@@ -10,6 +10,12 @@ function storageUrl(path, storageBase) {
   return `${storageBase}/storage/v1/object/public/marketplace-media/${encodedPath}`;
 }
 
+function getStorageBase() {
+  let base = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  while (base.endsWith('/')) base = base.slice(0, -1);
+  return base;
+}
+
 export default async (request) => {
   if (request.method !== 'GET') {
     return json({ error: 'Method not allowed.' }, 405, {
@@ -52,7 +58,7 @@ export default async (request) => {
     const categoryById = new Map(categories.map((category) => [category.id, category]));
     const categoryOrder = new Map(categories.map((category) => [category.id, Number(category.sort_order || 0)]));
     const mediaById = new Map(media.map((item) => [item.id, item]));
-    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+    const storageBase = getStorageBase();
 
     const result = subcategories
       .map((subcategory) => {
@@ -72,11 +78,9 @@ export default async (request) => {
       .sort((a, b) => a.category_sort_order - b.category_sort_order || Number(a.sort_order || 0) - Number(b.sort_order || 0) || String(a.name).localeCompare(String(b.name)))
       .map(({ category_sort_order, ...subcategory }) => subcategory);
 
-    return json(
-      { subcategories: result },
-      200,
-      { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' }
-    );
+    return json({ subcategories: result }, 200, {
+      'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+    });
   } catch (error) {
     console.error('[marketplace-subcategories] Data API read failed', {
       status: error?.status || null,
