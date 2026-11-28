@@ -58,6 +58,7 @@ describe('supabaseRestGet', () => {
     await supabaseRestGet('marketplace_categories');
 
     expect(fetchMock.mock.calls[0][1].headers.apikey).toBe('server-secret-test-key');
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
   });
 
   it('rejects table names that could alter the REST path', async () => {
