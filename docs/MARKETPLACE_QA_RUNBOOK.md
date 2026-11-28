@@ -5,6 +5,9 @@ This is a read-only verification suite. It does not apply database migrations, m
 ## 1. Local PostgreSQL TLS
 Keep TLS certificate validation enabled. If local PostgreSQL uses a non-public certificate authority, set `SUPABASE_DB_SSL_CA_FILE` to a PEM CA file that verifies the server certificate. Never use `NODE_TLS_REJECT_UNAUTHORIZED=0` or turn off `rejectUnauthorized`.
 
+
+For Termux, ensure Node can read the CA file and that the path is accessible to the shell session running Netlify. Obtain the CA certificate from the network/database administrator or another trusted source; do not blindly trust a certificate copied from a failing connection. Set the local-only environment variable to that PEM file path before starting `netlify functions:serve`, for example `SUPABASE_DB_SSL_CA_FILE=$HOME/certs/supabase-ca.pem`. The shared SSL helper loads the PEM and continues to require certificate validation. The same helper is used by marketplace category, subcategory, discovery-tile, admin-tile, and category-assignment database pools.
+
 ## 2. Verify migration/schema
 Set `SUPABASE_DB_URL` to the intended database and run `npm run qa:marketplace:db`. It verifies the required tables are present. A missing table is a stop condition: confirm the target database and migration history before applying SQL.
 
