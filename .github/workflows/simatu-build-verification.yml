@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/simatu-work
+      - codex/marketplace-stabilization
   pull_request:
     branches:
       - codex/simatu-work
