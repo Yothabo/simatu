@@ -5,6 +5,8 @@ const endpoints = [
   ['categories', '/marketplace-categories', 'categories'],
   ['subcategories', '/marketplace-subcategories', 'subcategories'],
   ['discovery tiles', '/marketplace-discovery-tiles', 'tiles'],
+  ['Poshies products', '/products?storefront=poshies', 'products'],
+  ['Yotaabo products', '/products?storefront=yotaabo', 'products'],
 ];
 const rounds = 4; // First round warms local function/runtime; the remaining rounds are measured.
 const samples = new Map(endpoints.map(([label]) => [label, []]));
