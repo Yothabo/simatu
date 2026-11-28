@@ -1,13 +1,4 @@
-import { Pool } from 'pg';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
-
-const pool = new Pool({
-  connectionString: process.env.SUPABASE_DB_URL,
-  ssl: marketplaceDbSsl(),
-  max: 2,
-  idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 10000,
-});
+import { supabaseRestGet } from './_shared/supabase-rest-read.mjs';
 
 export default async (request) => {
   if (request.method !== 'GET') {
@@ -18,25 +9,37 @@ export default async (request) => {
   }
 
   try {
-    const result = await pool.query(`
-      SELECT t.id,t.title,t.image_url,t.alt_text,t.subtitle,t.destination_path,t.sort_order,
-             c.name AS category_name,c.slug AS category_slug
-      FROM public.marketplace_discovery_tiles t
-      JOIN public.marketplace_categories c ON c.id=t.marketplace_category_id
-      WHERE t.is_active IS TRUE
-        AND c.is_active IS TRUE
-        AND c.publication_status='published'
-        AND c.audience_policy='general'
-      ORDER BY t.sort_order,t.title
-    `);
-    // Discovery tiles own their imagery and alt text. Category imagery belongs
-    // to category cards and must not override tile-specific content.
-    const tiles = result.rows;
-    return Response.json({ tiles }, {
+    const [categories, tiles] = await Promise.all([
+      supabaseRestGet('marketplace_categories', {
+        select: 'id,name,slug',
+        is_active: 'eq.true',
+        publication_status: 'eq.published',
+        audience_policy: 'eq.general',
+      }),
+      supabaseRestGet('marketplace_discovery_tiles', {
+        select: 'id,title,image_url,alt_text,subtitle,destination_path,sort_order,marketplace_category_id',
+        is_active: 'eq.true',
+        order: 'sort_order.asc,title.asc',
+      }),
+    ]);
+
+    const categoryById = new Map(categories.map((category) => [category.id, category]));
+    const result = tiles
+      .filter((tile) => categoryById.has(tile.marketplace_category_id))
+      .map((tile) => ({
+        ...tile,
+        category_name: categoryById.get(tile.marketplace_category_id).name,
+        category_slug: categoryById.get(tile.marketplace_category_id).slug,
+      }));
+
+    return Response.json({ tiles: result }, {
       headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' },
     });
   } catch (error) {
-    console.error('[marketplace-discovery-tiles] read failed', error?.code || error?.message);
+    console.error('[marketplace-discovery-tiles] Data API read failed', {
+      status: error?.status || null,
+      errorMessage: error?.message || 'Unknown Data API error',
+    });
     return Response.json({ error: 'Discovery tiles unavailable.' }, {
       status: 500,
       headers: { 'Cache-Control': 'no-store' },
