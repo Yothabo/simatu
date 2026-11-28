@@ -10,6 +10,12 @@ function storageUrl(path, storageBase) {
   return `${storageBase}/storage/v1/object/public/marketplace-media/${encodedPath}`;
 }
 
+function getStorageBase() {
+  let base = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  while (base.endsWith('/')) base = base.slice(0, -1);
+  return base;
+}
+
 /**
  * Public marketplace taxonomy read endpoint.
  * Restricted categories are intentionally omitted until server-side age
@@ -41,7 +47,7 @@ export default async (request) => {
       })
       : [];
     const mediaById = new Map(media.map((item) => [item.id, item]));
-    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+    const storageBase = getStorageBase();
 
     const result = categories.map((category) => {
       const image = mediaById.get(category.image_media_id) || {};
@@ -54,23 +60,16 @@ export default async (request) => {
       };
     });
 
-    return json(
-      { categories: result },
-      200,
-      {
-        'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
-      }
-    );
+    return json({ categories: result }, 200, {
+      'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+    });
   } catch (error) {
     console.error('[marketplace-categories] Data API read failed', {
       status: error?.status || null,
       errorMessage: error?.message || 'Unknown Data API error',
     });
-
-    return json(
-      { error: 'Marketplace categories are temporarily unavailable.' },
-      500,
-      { 'Cache-Control': 'no-store' }
-    );
+    return json({ error: 'Marketplace categories are temporarily unavailable.' }, 500, {
+      'Cache-Control': 'no-store',
+    });
   }
 };
