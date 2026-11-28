@@ -11,7 +11,8 @@ export async function supabaseRestGet(table, query = {}) {
     throw new Error('Invalid Supabase REST table name.');
   }
 
-  const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+  let baseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
   const apiKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!baseUrl || !apiKey) {
     throw new Error('Supabase Data API configuration is missing.');
@@ -27,7 +28,7 @@ export async function supabaseRestGet(table, query = {}) {
     throw new Error('Supabase Data API must use HTTPS.');
   }
 
-  const url = new URL(`${base.toString().replace(/\\/+$/, '')}/rest/v1/${table}`);
+  const url = new URL(`${baseUrl}/rest/v1/${table}`);
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
   }
