@@ -40,7 +40,7 @@ export async function supabaseRestGet(table, query = {}) {
       method: 'GET',
       headers: {
         apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
+        ...(apiKey.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${apiKey}` }),
         Accept: 'application/json',
       },
       signal: controller.signal,
