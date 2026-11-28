@@ -1,16 +1,13 @@
-import { Pool } from 'pg';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
-
-const pool = new Pool({
-  connectionString: process.env.SUPABASE_DB_URL,
-  ssl: marketplaceDbSsl(),
-  max: 2,
-  idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 10000,
-});
+import { supabaseRestGet } from './_shared/supabase-rest-read.mjs';
 
 function json(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers });
+}
+
+function storageUrl(path, storageBase) {
+  if (!path || !storageBase) return null;
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+  return `${storageBase}/storage/v1/object/public/marketplace-media/${encodedPath}`;
 }
 
 /**
@@ -27,35 +24,47 @@ export default async (request) => {
   }
 
   try {
-    const result = await pool.query(
-      `SELECT mc.id, mc.name, mc.slug, mc.description, mc.sort_order,
-              media.jpeg_path, media.jxl_path, media.alt_text AS image_alt_text
-       FROM public.marketplace_categories mc
-       LEFT JOIN public.marketplace_content_media media
-         ON media.id = mc.image_media_id AND media.retired_at IS NULL
-       WHERE mc.is_active IS TRUE
-         AND mc.publication_status = 'published'
-         AND mc.audience_policy = 'general'
-       ORDER BY mc.sort_order ASC, mc.name ASC`
-    );
-    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
-    const categories = result.rows.map(({ jpeg_path, jxl_path, ...category }) => ({
-      ...category,
-      image_url: jpeg_path && storageBase ? `${storageBase}/storage/v1/object/public/marketplace-media/${jpeg_path.split('/').map(encodeURIComponent).join('/')}` : null,
-      image_jxl_url: jxl_path && storageBase ? `${storageBase}/storage/v1/object/public/marketplace-media/${jxl_path.split('/').map(encodeURIComponent).join('/')}` : null,
-    }));
+    const categories = await supabaseRestGet('marketplace_categories', {
+      select: 'id,name,slug,description,sort_order,image_media_id',
+      is_active: 'eq.true',
+      publication_status: 'eq.published',
+      audience_policy: 'eq.general',
+      order: 'sort_order.asc,name.asc',
+    });
+
+    const mediaIds = [...new Set(categories.map((category) => category.image_media_id).filter(Boolean))];
+    const media = mediaIds.length
+      ? await supabaseRestGet('marketplace_content_media', {
+        select: 'id,jpeg_path,jxl_path,alt_text',
+        id: `in.(${mediaIds.join(',')})`,
+        retired_at: 'is.null',
+      })
+      : [];
+    const mediaById = new Map(media.map((item) => [item.id, item]));
+    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+
+    const result = categories.map((category) => {
+      const image = mediaById.get(category.image_media_id) || {};
+      const { image_media_id, ...publicCategory } = category;
+      return {
+        ...publicCategory,
+        image_alt_text: image.alt_text || null,
+        image_url: storageUrl(image.jpeg_path, storageBase),
+        image_jxl_url: storageUrl(image.jxl_path, storageBase),
+      };
+    });
 
     return json(
-      { categories },
+      { categories: result },
       200,
       {
         'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
       }
     );
   } catch (error) {
-    console.error('[marketplace-categories] query failed', {
-      errorCode: error?.code || null,
-      errorMessage: error?.message || 'Unknown database error',
+    console.error('[marketplace-categories] Data API read failed', {
+      status: error?.status || null,
+      errorMessage: error?.message || 'Unknown Data API error',
     });
 
     return json(
