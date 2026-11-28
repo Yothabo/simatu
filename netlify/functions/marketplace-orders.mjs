@@ -1,8 +1,9 @@
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
+import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
 
-const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false }, max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
+const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9]{3}-[89ab][0-9]{3}-[0-9a-f]{12}$/i;
 const orderStatuses = ['pending','confirmed','processing','shipped','delivered','cancelled'];
 const paymentStatuses = ['unpaid','pending','paid','failed','refunded'];
