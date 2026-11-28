@@ -16,7 +16,10 @@
     "test:watch": "vitest",
     "test:unit": "vitest run tests/unit",
     "check-architecture": "node scripts/check-architecture.js",
-    "images:unsplash-curate": "node scripts/unsplash-curate-discovery.mjs"
+    "images:unsplash-curate": "node scripts/unsplash-curate-discovery.mjs",
+    "qa:marketplace:db": "node scripts/qa-marketplace-db.mjs",
+    "qa:marketplace:api": "node scripts/qa-marketplace-api.mjs",
+    "qa:marketplace:ui": "node tests/e2e/marketplace-discovery.e2e.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",
