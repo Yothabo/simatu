@@ -127,6 +127,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>({});
   const [marketDataError, setMarketDataError] = useState('');
+  const [discoveryLayoutKeys, setDiscoveryLayoutKeys] = useState<string[] | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/marketplace-categories', { headers: { Accept: 'application/json' } })
@@ -249,21 +250,26 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const allTiles = useMemo(() => {
     const candidates = Array.from(new Map(boardTilePool.filter((item) => Boolean(item.image)).map((item) => [item.id, item])).values());
     const seenImages = new Set<string>();
-    const unique = candidates.filter((item) => {
-      const imageKey = item.image.trim();
-      if (!imageKey || seenImages.has(imageKey)) return false;
-      seenImages.add(imageKey);
-      return true;
-    });
+    const unique = candidates.filter((item) => { const imageKey = item.image.trim(); if (!imageKey || seenImages.has(imageKey)) return false; seenImages.add(imageKey); return true; });
     const dayKey = new Date().toISOString().slice(0, 10);
-    const score = (id: string) => {
-      let hash = 2166136261;
-      const input = dayKey + ':' + id;
-      for (let index = 0; index < input.length; index++) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619);
-      return hash >>> 0;
-    };
-    return unique.sort((a, b) => score(a.id) - score(b.id));
-  }, [boardTilePool]);
+    const score = (id: string) => { let hash = 2166136261; const input = dayKey + ':' + id; for (let index = 0; index < input.length; index++) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619); return hash >>> 0; };
+    const shuffled = unique.sort((a, b) => score(a.id) - score(b.id));
+    if (!discoveryLayoutKeys?.length) return shuffled;
+    const keyed = new Map<string, MoodboardItem>();
+    for (const market of marketItems) keyed.set(market.id === 'spaces' ? 'home-living' : market.id, market);
+    for (const market of marketItems) for (const sub of marketSubcategories[market.id] || []) keyed.set((market.id === 'spaces' ? 'home-living' : market.id) + '-' + sub.id, boardTilePool.find(tile => tile.id === market.id + '-' + sub.id) || ({ id: market.id + '-' + sub.id, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem));
+    const preferred = discoveryLayoutKeys.map(key => keyed.get(key)).filter((tile): tile is MoodboardItem => Boolean(tile && unique.some(candidate => candidate.id === tile.id)));
+    const used = new Set(preferred.map(tile => tile.id));
+    return [...preferred, ...shuffled.filter(tile => !used.has(tile.id))];
+  }, [boardTilePool, discoveryLayoutKeys, marketItems, marketSubcategories]);
+  useEffect(() => {
+    if (adminMode || decorativeOnly || items) return;
+    let cancelled = false;
+    fetch('/api/marketplace-discovery-layout', { headers: { Accept: 'application/json' } })
+      .then(async response => { const data = await response.json(); if (!response.ok || !Array.isArray(data.layout)) throw new Error('Discovery layout unavailable'); if (!cancelled) setDiscoveryLayoutKeys(data.layout.filter((key: unknown): key is string => typeof key === 'string')); })
+      .catch(() => { if (!cancelled) setDiscoveryLayoutKeys(null); });
+    return () => { cancelled = true; };
+  }, [adminMode, decorativeOnly, items]);
   const homepageTiles = useMemo(() => allTiles.slice(0, 64), [allTiles]);
   const tiles = useMemo(
     () => adminMode
