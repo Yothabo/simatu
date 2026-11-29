@@ -12,6 +12,7 @@ import type { MoodboardItem } from '../discover/KineticMoodboard';
 import MoodboardSearchBar from '../discover/MoodboardSearchBar';
 import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
+import { rotateByDay } from '../discover/discovery-engine';
 
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
 type CategoryProduct = { id: string; name: string; storefront: string; productSource?: 'store' | 'marketplace'; variants?: Array<{ id: string; sku: string; name?: string; price: number; options?: Record<string, unknown> }>; attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>; marketplace_subcategory_id?: string | null; sku?: string | null; sizes?: string[]; category?: string; subcategory?: string; brand?: string; description?: string | null; storeName: string; href: string; price?: number; image_url?: string | null };
@@ -43,7 +44,8 @@ export default function DiscoveryCategoryPage() {
   const market = getMarketById(categoryId);
   const marketplaceCategorySlug = categoryId === 'spaces' ? 'home-living' : categoryId;
   const item = (location.state as { discovery?: MoodboardItem } | null)?.discovery || market || fallback;
-  const subcategories = getSubcategories(market?.id || categoryId);
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const subcategories = useMemo(() => rotateByDay(getSubcategories(market?.id || categoryId), (market?.id || categoryId) + ':' + dayKey), [categoryId, market?.id, dayKey]);
   const selected = subcategories.find((sub) => sub.id === selectedSubcategory);
 
   useEffect(() => {
