@@ -94,12 +94,14 @@ export default function DiscoveryCategoryPage() {
     return () => { cancelled = true; };
   }, [categoryId]);
 
-  // Load the same public marketplace catalogue used by the dedicated product
-  // discovery route. Product image_url values are preserved for the product tiles.
+  // Development fixtures are independent of API availability and are loaded immediately.
+  // The live catalogue is supplemental; it must never gate the local mock catalogue.
   useEffect(() => {
     let cancelled = false;
+    if (import.meta.env.DEV) setProducts(DEV_CATALOGUE_FIXTURES);
     setProductsLoading(true);
     setProductsError('');
+
     Promise.all([
       fetch('/api/products?scope=marketplace', { headers: { Accept: 'application/json' } }).then(async (response) => {
         const data = await response.json();
@@ -135,19 +137,13 @@ export default function DiscoveryCategoryPage() {
             storeName: product.storeName || product.store_name || 'Simatu Marketplace',
             href: product.href || '/marketplace',
           }));
-        const devFixtures = import.meta.env.DEV
-          ? DEV_CATALOGUE_FIXTURES.map((fixture) => {
-              const taxonomy = marketplaceSubcategories.find((subcategory) => subcategory.category_slug === fixture.category_slug && subcategory.slug === fixture.subcategory_slug);
-              return taxonomy ? { ...fixture, marketplace_subcategory_id: taxonomy.id } : fixture;
-            })
-          : [];
+        const devFixtures = import.meta.env.DEV ? DEV_CATALOGUE_FIXTURES : [];
         setProducts([...mappedStoreProducts, ...mappedIndependentProducts, ...devFixtures]);
         setProductsError('');
       })
       .catch((error) => {
         if (!cancelled) {
-          const developmentFixtures = import.meta.env.DEV ? DEV_CATALOGUE_FIXTURES : [];
-          setProducts(developmentFixtures);
+          // Preserve the already-loaded local fixtures. API failure is diagnostic only.
           setProductsError(error instanceof Error ? error.message : 'Unable to load products');
         }
       })
