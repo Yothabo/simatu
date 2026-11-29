@@ -1,0 +1,24 @@
+import { Pool } from 'pg';
+import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
+
+const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9]{3}-[89ab][0-9]{3}-[0-9a-f]{12}$/i;
+export default async request=>{
+ if(request.method!=='POST')return json({error:'Method not allowed.'},405);
+ let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
+ const type=String(body?.event_type||''),category=String(body?.category_slug||''),sub=String(body?.subcategory_slug||''),product=body?.product_id?String(body.product_id):null,session=String(body?.session_key||'');
+ if(!['impression','click','save'].includes(type))return json({error:'Unsupported event. Purchase events are only recorded by trusted checkout.'},400);
+ if(!slug.test(category)||sub&&!slug.test(sub)||product&&!uuid.test(product)||session.length<8||session.length>120||!/^[a-zA-Z0-9_-]+$/.test(session))return json({error:'Invalid discovery event.'},400);
+ try{
+  const categoryResult=await pool.query("SELECT id FROM public.marketplace_categories WHERE slug=$1 AND is_active IS TRUE AND publication_status='published' AND audience_policy='general'",[category]);
+  if(!categoryResult.rowCount)return json({accepted:false},202);
+  if(sub){const subResult=await pool.query("SELECT id FROM public.marketplace_subcategories WHERE marketplace_category_id=$1 AND slug=$2 AND is_active IS TRUE AND publication_status='published'",[categoryResult.rows[0].id,sub]);if(!subResult.rowCount)return json({accepted:false},202);}
+  if(product){const p=await pool.query("SELECT id FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND marketplace_visible IS TRUE",[product]);if(!p.rowCount)return json({accepted:false},202);}
+  const tileKey=sub?category+'-'+sub:category;
+  await pool.query('INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key) VALUES($1,$2,$3,$4,$5,$6)',[type,tileKey,category,sub,product,session]);
+  await pool.query(`INSERT INTO public.marketplace_discovery_metrics_daily(metric_date,tile_key,category_slug,subcategory_slug,product_id,impressions,clicks,saves) VALUES(CURRENT_DATE,$1,$2,$3,$4,$5,$6,$7) ON CONFLICT(metric_date,tile_key) DO UPDATE SET impressions=marketplace_discovery_metrics_daily.impressions+EXCLUDED.impressions,clicks=marketplace_discovery_metrics_daily.clicks+EXCLUDED.clicks,saves=marketplace_discovery_metrics_daily.saves+EXCLUDED.saves`,[tileKey,category,sub,product,type==='impression'?1:0,type==='click'?1:0,type==='save'?1:0]);
+  return json({accepted:true},202);
+ }catch(e){console.error('[discovery-event] write',e?.code||e?.message);return json({error:'Event could not be recorded.'},500);}
+};
