@@ -851,3 +851,47 @@
     top: calc(79px + 190px + 8px) !important;
   }
 }
+
+/* Marketplace products use a conventional catalogue flow, not a moodboard canvas. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: auto !important;
+  grid-auto-columns: auto !important;
+  gap: 12px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 12px !important;
+  touch-action: auto !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  aspect-ratio: auto !important;
+  min-height: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image {
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+}
