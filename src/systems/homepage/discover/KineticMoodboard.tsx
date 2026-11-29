@@ -5,6 +5,13 @@ import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
+type HomeCampaign = { id: string; title: string; offer: string; subtitle: string; image: string; alt: string; destination: string; gridX: number; gridY: number; columns: number; rows: number; cells: Array<[number, number]>; labelCell: [number, number] };
+const HOME_CAMPAIGNS: HomeCampaign[] = [
+  { id: 'nail-studio', title: 'Nail Studio', offer: '30% OFF', subtitle: 'New client special · Limited offer', image: 'https://images.unsplash.com/photo-1632345031435-8727f6897d53?w=1200&q=85', alt: 'Nail artistry campaign', destination: '/discover/services', gridX: 0, gridY: 3, columns: 2, rows: 2, cells: [[0,0],[0,1],[1,1]], labelCell: [1,1] },
+  { id: 'fashion-edit', title: 'The Fashion Edit', offer: 'Discover the drop', subtitle: 'Fresh looks, new season', image: 'https://images.unsplash.com/photo-1595175131427-97f688d9000a?w=1200&q=85', alt: 'Fashion campaign', destination: '/discover/fashion', gridX: 3, gridY: 3, columns: 3, rows: 2, cells: [[0,0],[1,0],[2,0],[1,1]], labelCell: [1,1] },
+  { id: 'food-experience', title: 'Food & Experiences', offer: 'Made for sharing', subtitle: 'Explore local favourites', image: 'https://images.unsplash.com/photo-1761506389871-5f33c25d8057?w=1200&q=85', alt: 'Food campaign', destination: '/discover/food', gridX: 0, gridY: 6, columns: 2, rows: 2, cells: [[0,0],[1,0],[0,1],[1,1]], labelCell: [1,1] },
+  { id: 'wellness-feature', title: 'Move with purpose', offer: 'Find your rhythm', subtitle: 'Fitness, wellness and coaching', image: 'https://images.unsplash.com/photo-1623874514711-0f321325f318?w=1200&q=85', alt: 'Fitness campaign', destination: '/discover/sports', gridX: 4, gridY: 5, columns: 3, rows: 3, cells: [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2]], labelCell: [1,2] },
+];
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
 
@@ -97,6 +104,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     } catch { return []; }
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [activeCampaign, setActiveCampaign] = useState<HomeCampaign | null>(null);
   const getDiscoveryPath = (item: MoodboardItem) => '/discover/' + item.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
@@ -261,6 +269,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       const score = (product: NetworkProduct) => startsWithSearch(product.name) ? 0 : startsWithSearch(product.category) || startsWithSearch(product.subcategory || '') ? 1 : startsWithSearch(product.storeName) ? 2 : 3;
       return score(a) - score(b) || a.name.localeCompare(b.name);
     }).slice(0, 8) : [];
+  const campaignsEnabled = !adminMode && !decorativeOnly && !items && !selectedCategory && columns === 8;
+  const campaignCoveredIndexes = campaignsEnabled ? new Set(HOME_CAMPAIGNS.flatMap((campaign) => campaign.cells.map(([x, y]) => (campaign.gridY + y) * columns + campaign.gridX + x))) : new Set<number>();
+  const campaignCellSize = (campaign: HomeCampaign) => ({ width: campaign.columns * tileWidth + (campaign.columns - 1) * gap, height: campaign.rows * tileHeight + (campaign.rows - 1) * gap });
   const boardColumns = Math.max(1, Math.min(columns, tiles.length));
   const boardRows = Math.ceil(tiles.length / boardColumns);
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
@@ -401,6 +412,22 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         @media(max-width:640px){.kinetic-moodboard__join-network{right:max(var(--hp-size-16),env(safe-area-inset-right));bottom:max(var(--hp-size-18),env(safe-area-inset-bottom));min-height:var(--hp-size-48);padding:0 var(--hp-size-20);font-size:var(--hp-font-size-xs)}}
 
         .kinetic-moodboard__board{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(${boardColumns},${tileWidth}px);gap:${gap}px;will-change:transform;background:transparent}
+        .kinetic-moodboard__campaign-shape{position:absolute;z-index:5;display:grid;gap:0;pointer-events:none;overflow:visible}
+        .kinetic-moodboard__campaign-cell{position:relative;display:block;min-width:0;min-height:0;padding:0;border:0;border-radius:0;overflow:hidden;background-repeat:no-repeat;background-color:transparent;cursor:pointer;pointer-events:auto}
+        .kinetic-moodboard__campaign-cell:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.6) 100%);pointer-events:none}
+        .kinetic-moodboard__campaign-label{position:absolute;z-index:1;left:12px;right:8px;bottom:12px;display:flex;flex-direction:column;gap:3px;color:#fff;text-align:left;pointer-events:none}
+        .kinetic-moodboard__campaign-label strong{font-size:clamp(11px,1.6vw,18px);font-weight:700;letter-spacing:.05em}
+        .kinetic-moodboard__campaign-label small{font-size:clamp(8px,1vw,12px);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+        .kinetic-moodboard__campaign-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:stretch;justify-content:stretch;background:var(--hp-color-overlay);backdrop-filter:blur(10px);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+        .kinetic-moodboard__campaign-modal-content{position:relative;display:flex;align-items:flex-end;width:100%;min-height:100%;background-size:cover;background-position:center;background-repeat:no-repeat;color:#fff}
+        .kinetic-moodboard__campaign-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:46px;height:46px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:30px;line-height:1;backdrop-filter:blur(16px);cursor:pointer}
+        .kinetic-moodboard__campaign-copy{width:min(760px,100%);padding:clamp(24px,6vw,64px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+        .kinetic-moodboard__campaign-copy>span{font-size:11px;letter-spacing:.2em;font-weight:600}
+        .kinetic-moodboard__campaign-copy h2{margin:0;font-size:clamp(32px,7vw,76px);line-height:1.04;font-weight:600}
+        .kinetic-moodboard__campaign-copy h3{margin:0;font-size:clamp(24px,5vw,54px);line-height:1.05}
+        .kinetic-moodboard__campaign-copy p{margin:0;font-size:clamp(14px,2vw,20px);max-width:520px}
+        .kinetic-moodboard__campaign-cta{margin-top:12px;padding:14px 28px;border:0;border-radius:999px;background:#fff;color:#161616;font-weight:600;cursor:pointer}
+        @media(max-width:640px){.kinetic-moodboard__campaign-label{left:8px;right:6px;bottom:8px}.kinetic-moodboard__campaign-copy{padding:24px 18px calc(32px + env(safe-area-inset-bottom))}}
         .kinetic-moodboard__tile{position:relative;display:block;width:${tileWidth}px;height:${tileHeight}px;padding:0;overflow:hidden;border:0;border-radius:${borderRadius}px;background:transparent;color:inherit;text-align:left;cursor:pointer;opacity:1;transform:none}.kinetic-moodboard.is-color-revealing .kinetic-moodboard__tile{animation:discover-tile-in .72s cubic-bezier(.2,.65,.25,1) both;animation-delay:calc(var(--discover-row, 0) * 42ms)}
         .kinetic-moodboard__tile img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:filter 1s ease,transform .34s ease}.kinetic-moodboard.is-color-revealing .kinetic-moodboard__tile img{filter:grayscale(0)}
          .kinetic-moodboard__tile:hover img{transform:scale(1.055);filter:brightness(.82)}
@@ -491,7 +518,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onWheel={onWheel}
       >
         <div ref={boardRef} className="kinetic-moodboard__board" style={{ transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
-          {tiles.map((item, index) => (
+          {tiles.map((item, index) => campaignCoveredIndexes.has(index) ? null : (
             <button
               type="button"
               className="kinetic-moodboard__tile"
@@ -512,11 +539,28 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               {showLabels && <span className="kinetic-moodboard__label" style={{ transitionDelay: colorReveal ? `${Math.floor(index / columns) * 0.025}s` : "0s" }}><span className="kinetic-moodboard__category">{item.category}</span></span>}
             </button>
           ))}
+          {campaignsEnabled && HOME_CAMPAIGNS.map((campaign) => {
+            const size = campaignCellSize(campaign);
+            return (
+              <div key={campaign.id} className="kinetic-moodboard__campaign-shape" style={{ left: campaign.gridX * (tileWidth + gap), top: campaign.gridY * (tileHeight + gap), width: size.width, height: size.height, gridTemplateColumns: 'repeat(' + campaign.columns + ', ' + tileWidth + 'px)', gridTemplateRows: 'repeat(' + campaign.rows + ', ' + tileHeight + 'px)' }}>
+                {campaign.cells.map(([x, y]) => {
+                  const isLabel = campaign.labelCell[0] === x && campaign.labelCell[1] === y;
+                  return <button type="button" key={x + '-' + y} className="kinetic-moodboard__campaign-cell" aria-label={campaign.title + ' — ' + campaign.offer} onClick={() => setActiveCampaign(campaign)} style={{ gridColumn: x + 1, gridRow: y + 1, width: tileWidth + (x < campaign.columns - 1 ? gap : 0), height: tileHeight + (y < campaign.rows - 1 ? gap : 0), backgroundImage: 'url(' + campaign.image + ')', backgroundSize: size.width + 'px ' + size.height + 'px', backgroundPosition: (-x * (tileWidth + gap)) + 'px ' + (-y * (tileHeight + gap)) + 'px' }}>{isLabel && <span className="kinetic-moodboard__campaign-label"><strong>{campaign.offer}</strong><small>{campaign.title}</small></span>}</button>;
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
 
 
       
+      {!adminMode && activeCampaign && <div className="kinetic-moodboard__campaign-modal" role="dialog" aria-modal="true" aria-label={activeCampaign.title} onClick={() => setActiveCampaign(null)}>
+        <div className="kinetic-moodboard__campaign-modal-content" onClick={(event) => event.stopPropagation()} style={{ backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,.12) 15%, rgba(0,0,0,.76) 100%), url(' + activeCampaign.image + ')' }}>
+          <button type="button" className="kinetic-moodboard__campaign-close" aria-label="Close campaign" onClick={() => setActiveCampaign(null)}>×</button>
+          <div className="kinetic-moodboard__campaign-copy"><span>FEATURED CAMPAIGN</span><h2>{activeCampaign.title}</h2><h3>{activeCampaign.offer}</h3><p>{activeCampaign.subtitle}</p><button type="button" className="kinetic-moodboard__campaign-cta" onClick={() => { setActiveCampaign(null); navigate(activeCampaign.destination); }}>Explore</button></div>
+        </div>
+      </div>}
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} stores={searchStores.map(store => ({ key: store.key, name: store.name, href: store.href }))} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} />}
 
     </section>
