@@ -833,3 +833,21 @@
     top: calc(79px + min(94vw, 460px)) !important;
   }
 }
+
+/* Selected discovery: reposition the selector without enlarging its original cards. */
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
+  height: auto !important;
+  max-height: min(26dvh, 230px) !important;
+  aspect-ratio: 4 / 5 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results {
+  top: calc(98px + min(26dvh, 230px) + 8px) !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
+    max-height: 190px !important;
+  }
+  .discovery-category-page.discovery-category-page--products .discovery-results {
+    top: calc(79px + 190px + 8px) !important;
+  }
+}
