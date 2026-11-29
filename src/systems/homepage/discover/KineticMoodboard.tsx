@@ -68,7 +68,9 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
         for (const shape of variants) for (const [sx, sy] of shape) {
           const originX = x0 - sx; const originY = y0 - sy;
           const cells = shape.map(([x, y]) => (originY + y) * 8 + originX + x);
-          if (cells.every((index) => index >= 0 && index < 64 && Math.floor(index / 8) >= 0 && Math.floor(index / 8) < 8 && !occupied.has(index))) options.push({ cells, shape, size });
+          const maxX = Math.max(...shape.map(([x]) => x));
+          const maxY = Math.max(...shape.map(([, y]) => y));
+          if (originX >= 0 && originY >= 0 && originX + maxX < 8 && originY + maxY < 8 && cells.every((index) => index >= 0 && index < 64 && !occupied.has(index))) options.push({ cells, shape, size });
         }
       }
       for (const option of shuffleValues(options, random)) {
@@ -101,7 +103,28 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
     });
     return result;
   }
-  return [];
+  // Guaranteed fallback: create a randomized domino tiling, then reserve nine
+  // complete dominoes for the 18 category tiles. The remaining 23 dominoes are ads.
+  const random = Math.random;
+  const dominoes: number[][] = [];
+  const used = new Set<number>();
+  const rowsFirst = random() > 0.5;
+  for (let y = 0; y < 8; y += rowsFirst ? 2 : 1) for (let x = 0; x < 8; x += rowsFirst ? 1 : 2) {
+    const first = y * 8 + x;
+    const second = rowsFirst ? (y + 1) * 8 + x : y * 8 + x + 1;
+    if (second < 64) { dominoes.push([first, second]); used.add(first); used.add(second); }
+  }
+  const shuffledDominoes = shuffleValues(dominoes, random);
+  const categoryPairs = shuffledDominoes.slice(0, 9);
+  const result: MoodboardGridCell[] = new Array(64);
+  const categoryItems = shuffleValues(items.slice(0, 64), random);
+  let categoryIndex = 0;
+  categoryPairs.forEach((pair) => pair.forEach((index) => { result[index] = { kind: 'category', item: categoryItems[categoryIndex++], sourceIndex: categoryIndex }; }));
+  shuffledDominoes.slice(9).forEach((pair, placementIndex) => {
+    const campaign = HOME_CAMPAIGNS[placementIndex % HOME_CAMPAIGNS.length];
+    pair.forEach((index, cellIndex) => { result[index] = { kind: 'ad', campaign, cell: [cellIndex, 0], label: cellIndex === 0 }; });
+  });
+  return result;
 };
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
