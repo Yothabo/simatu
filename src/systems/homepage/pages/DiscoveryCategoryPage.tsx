@@ -312,7 +312,7 @@ export default function DiscoveryCategoryPage() {
         </div>
       </div>
     </section>
-    <section ref={carouselRef as React.Ref<HTMLElement>} className={"discovery-category-content" + (selectedSubcategory ? " discovery-category-content--selected" : "")} style={panel}>
+    <section ref={(node) => { carouselRef.current = node; }} className={"discovery-category-content" + (selectedSubcategory ? " discovery-category-content--selected" : "")} style={panel}>
       <Swiper
         modules={[A11y, Keyboard, Navigation, Pagination]}
         slidesPerView={1.35}
