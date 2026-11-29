@@ -78,52 +78,12 @@ export default function DiscoveryCategoryPage() {
     return () => { cancelled = true; };
   }, [categoryId]);
 
+  // The catalogue is currently a local prototype. Do not request marketplace
+  // products from APIs until the product database is connected.
   useEffect(() => {
-    let cancelled = false;
-    setProductsLoading(true);
-    Promise.all([
-      fetch('/api/products?scope=marketplace', { headers: { Accept: 'application/json' } }).then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Unable to load store marketplace products.');
-        return Array.isArray(data.products) ? data.products : [];
-      }),
-      fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } }).then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Unable to load Simatu catalogue products.');
-        return Array.isArray(data.products) ? data.products : [];
-      }),
-    ])
-      .then(([storeProducts, independentProducts]) => {
-        if (cancelled) return;
-        const mappedStoreProducts = storeProducts
-          .filter((product: any) => product && product.is_active !== false && typeof product.storefront === 'string')
-          .map((product: any) => ({
-            ...product,
-            productSource: 'store',
-            price: Number(product.price),
-            storeName: product.storefront === 'poshies' ? 'Poshies' : product.storefront === 'yotaabo' ? 'Yotaabo' : product.storefront,
-            href: '/' + product.storefront + '/catalog',
-          } as CategoryProduct));
-        const mappedIndependentProducts = independentProducts
-          .filter((product: any) => product && product.is_active !== false && product.marketplace_visible === true && typeof product.id === 'string')
-          .map((product: any) => ({
-            ...product,
-            productSource: 'marketplace',
-            storefront: 'marketplace',
-            category: product.category_name,
-            subcategory: product.subcategory_name,
-            marketplace_subcategory_id: product.marketplace_subcategory_id,
-            price: Number(product.price),
-            storeName: 'Simatu Marketplace',
-            href: '/discover',
-            sizes: [],
-          } as CategoryProduct));
-        setProducts([...mappedStoreProducts, ...mappedIndependentProducts]);
-        setProductsError('');
-      })
-      .catch((error) => { if (!cancelled) setProductsError(error instanceof Error ? error.message : 'Discovery is unavailable.'); })
-      .finally(() => { if (!cancelled) setProductsLoading(false); });
-    return () => { cancelled = true; };
+    setProducts([]);
+    setProductsLoading(false);
+    setProductsError('');
   }, []);
 
   // Marketplace products are sourced from the public product API and classified by
@@ -355,7 +315,6 @@ export default function DiscoveryCategoryPage() {
 
       {selected && <div className="discovery-results">
         <MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} fallbackImage={selected.image} onAddToCart={(product, variant, quantity) => { const price = variant?.price ?? product.price; if (typeof price !== 'number') { toast.error('Price unavailable'); return; } addToCart({ id: product.id, variantId: variant?.id, variantName: variant?.name, variantOptions: variant?.options || null, name: product.name + (variant?.name ? ' · ' + variant.name : ''), price: 'R ' + price.toFixed(2), placeholderColor: 'bg-[var(--sf-surface-soft)]', image_url: product.image_url ?? null, description: product.description ?? null, category: item.category, storefront: 'marketplace', storeName: 'Simatu Marketplace', size: null, quantity }); toast.success(quantity + ' × ' + product.name + ' added to cart'); }} />
-        {productsError && <p role="alert">{productsError}</p>}
         {marketplaceGroups.length > 0 && <div className="discovery-product-grid" style={{ display: 'grid', gap: 12, marginTop: 20 }}>
           {marketplaceGroups.map((group, index) => {
             const lowestOffer = group.offers[0];
@@ -391,7 +350,6 @@ export default function DiscoveryCategoryPage() {
             </article>;
           })}
         </div>}
-        {!productsLoading && !productsError && marketplaceGroups.length === 0 && <p style={{ marginTop: 24, color: 'rgba(244,241,236,.62)' }}>No marketplace products are listed in this category yet.</p>}
       </div>}
     </section>
       {selectedProductGroup && <div
