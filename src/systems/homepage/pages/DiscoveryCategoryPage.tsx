@@ -300,11 +300,11 @@ export default function DiscoveryCategoryPage() {
         <h1 style={{ fontSize: 'clamp(40px,8vw,96px)', lineHeight: .95, fontWeight: 500, margin: '18px 0' }}>{item.category}</h1>
         <p style={{ fontSize: 'clamp(14px,1.4vw,18px)', lineHeight: 1.65, maxWidth: 680, color: '#f4f1ec' }}>Explore products, services, independent businesses and things worth discovering.</p>
         
-        {!selectedSubcategory && }
+        
       </div>
     </section>
     <section ref={(node) => { carouselRef.current = node; }} className={"discovery-category-content" + (selectedSubcategory ? " discovery-category-content--selected" : "")} style={panel}>
-      {selectedSubcategory && }
+      
 
       <Swiper
         modules={[A11y, Keyboard, Navigation, Pagination]}
