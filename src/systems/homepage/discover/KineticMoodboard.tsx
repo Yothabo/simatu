@@ -535,7 +535,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               aria-label={`${item.category}: ${item.title}`}
               disabled={!interactive}
               data-reveal-final={index === tiles.length - 1 ? "true" : "false"}
-              style={{ '--discover-row': Math.floor(index / columns) } as React.CSSProperties}
+              style={{ '--discover-row': Math.floor(index / columns), gridColumn: (index % columns) + 1, gridRow: Math.floor(index / columns) + 1 } as React.CSSProperties}
               draggable={false}
             >
               <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} onError={(event) => {
