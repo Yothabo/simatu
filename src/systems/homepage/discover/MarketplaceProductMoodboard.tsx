@@ -12,7 +12,7 @@ export type MarketplaceMoodboardProduct = {
   attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>;
 };
 
-type Props = { products: MarketplaceMoodboardProduct[]; categoryLabel: string; subcategoryLabel: string; fallbackImage?: string };
+type Props = { products: MarketplaceMoodboardProduct[]; categoryLabel: string; subcategoryLabel: string; fallbackImage?: string; onAddToCart?: (product: MarketplaceMoodboardProduct, variant: MarketplaceMoodboardProduct['variants'][number] | undefined, quantity: number) => void };
 
 const demoNames = [
   'Essential relaxed tee','Everyday cotton shirt','Weekend denim','Classic straight-leg','Soft knit layer','Utility overshirt',
@@ -22,7 +22,7 @@ const demoNames = [
 const demoDescriptions = ['A versatile everyday piece with a relaxed feel.','Comfort-first design with an easy, clean silhouette.','An understated staple made for everyday styling.'];
 const demoPrices = [249,329,399,449,279,599,699,349,299,499,379,229,549,429,319,269,649,399];
 
-export default function MarketplaceProductMoodboard({ products, categoryLabel, subcategoryLabel, fallbackImage }: Props) {
+export default function MarketplaceProductMoodboard({ products, categoryLabel, subcategoryLabel, fallbackImage, onAddToCart }: Props) {
   const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -85,7 +85,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
           <p className="marketplace-product-detail__description">{activeProduct.description || demoDescriptions[0]}</p>
           {activeProduct.variants?.length ? <label className="marketplace-product-detail__field">Options<select value={selectedVariant} onChange={event => setSelectedVariant(event.target.value)}>{activeProduct.variants.map(variant => <option key={variant.id} value={variant.id}>{variant.name || Object.values(variant.options || {}).join(' · ') || variant.sku}</option>)}</select></label> : null}
           <div className="marketplace-product-detail__quantity"><span>Quantity</span><div><button type="button" onClick={() => setQuantity(value => Math.max(1,value-1))}>−</button><output>{quantity}</output><button type="button" onClick={() => setQuantity(value => value+1)}>+</button></div></div>
-          <button type="button" className="marketplace-product-detail__cart" onClick={() => { window.dispatchEvent(new CustomEvent('simatu-marketplace-prototype-add-to-cart',{detail:{product:activeProduct,variant:selected,quantity}})); setActiveProduct(null); }}>Add to cart</button>
+          <button type="button" className="marketplace-product-detail__cart" onClick={() => { onAddToCart?.(activeProduct, selected, quantity); setActiveProduct(null); }}>Add to cart</button>
           <div className="marketplace-product-detail__specs"><h3>Product details</h3>{activeProduct.attributes?.map((attribute,index) => <div key={index}><span>{attribute.label}</span><strong>{String(attribute.value)}{attribute.unit ? ' '+attribute.unit : ''}</strong></div>)}<div><span>SKU</span><strong>{activeProduct.sku || 'Pending'}</strong></div><div><span>Availability</span><strong>Available</strong></div></div>
         </div>
       </section>
