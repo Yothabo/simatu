@@ -197,8 +197,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   useEffect(() => {
     let cancelled = false;
     fetch('/api/marketplace-discovery-tiles', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
+      .then(async (response) => {        const data = await response.json();
         if (!response.ok || !Array.isArray(data.tiles)) throw new Error('Discovery tiles unavailable');
         const managed: MoodboardItem[] = data.tiles.map((tile: { category_slug?: string; category_name?: string; image_url?: string; image_jxl_url?: string; alt_text?: string; title?: string; subtitle?: string; sort_order?: number; destination_path?: string }) => ({
           id: String(tile.category_slug || '') === 'home-living' ? 'spaces' : String(tile.category_slug || ''),
@@ -248,20 +247,31 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     return [...sourceItems, ...subcategoryTiles];
   }, [sourceItems, marketItems, marketSubcategories]);
   const allTiles = useMemo(() => {
-    const candidates = Array.from(new Map(boardTilePool.filter((item) => Boolean(item.image)).map((item) => [item.id, item])).values());
+    const byId = new Map<string, MoodboardItem>();
     const seenImages = new Set<string>();
-    const unique = candidates.filter((item) => { const imageKey = item.image.trim(); if (!imageKey || seenImages.has(imageKey)) return false; seenImages.add(imageKey); return true; });
+    for (const item of boardTilePool) {
+      const imageKey = item.image.trim();
+      if (!item.image || byId.has(item.id) || !imageKey || seenImages.has(imageKey)) continue;
+      byId.set(item.id, item);
+      seenImages.add(imageKey);
+    }
+    const unique = Array.from(byId.values());
     const dayKey = new Date().toISOString().slice(0, 10);
     const score = (id: string) => { let hash = 2166136261; const input = dayKey + ':' + id; for (let index = 0; index < input.length; index++) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619); return hash >>> 0; };
     const shuffled = unique.sort((a, b) => score(a.id) - score(b.id));
     if (!discoveryLayoutKeys?.length) return shuffled;
     const keyed = new Map<string, MoodboardItem>();
+    const tileById = new Map(boardTilePool.map(tile => [tile.id, tile]));
     for (const market of marketItems) keyed.set(market.id === 'spaces' ? 'home-living' : market.id, market);
-    for (const market of marketItems) for (const sub of marketSubcategories[market.id] || []) keyed.set((market.id === 'spaces' ? 'home-living' : market.id) + '-' + sub.id, boardTilePool.find(tile => tile.id === market.id + '-' + sub.id) || ({ id: market.id + '-' + sub.id, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem));
+    for (const market of marketItems) for (const sub of marketSubcategories[market.id] || []) {
+      const tileId = market.id + '-' + sub.id;
+      keyed.set((market.id === 'spaces' ? 'home-living' : market.id) + '-' + sub.id, tileById.get(tileId) || ({ id: tileId, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem));
+    }
+    const validIds = new Set(unique.map(tile => tile.id));
     const mapped = discoveryLayoutKeys.map(key => key ? keyed.get(key) : undefined);
-    const used = new Set(mapped.filter((tile): tile is MoodboardItem => Boolean(tile && unique.some(candidate => candidate.id === tile.id))).map(tile => tile.id));
+    const used = new Set(mapped.filter((tile): tile is MoodboardItem => Boolean(tile && validIds.has(tile.id))).map(tile => tile.id));
     const fallback = shuffled.filter(tile => !used.has(tile.id));
-    const arranged = mapped.map(tile => tile && unique.some(candidate => candidate.id === tile.id) ? tile : fallback.shift()).filter((tile): tile is MoodboardItem => Boolean(tile));
+    const arranged = mapped.map(tile => tile && validIds.has(tile.id) ? tile : fallback.shift()).filter((tile): tile is MoodboardItem => Boolean(tile));
     return [...arranged, ...fallback];
   }, [boardTilePool, discoveryLayoutKeys, marketItems, marketSubcategories]);
   useEffect(() => {
@@ -320,8 +330,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const homepageBoardTilesFallback = adminMode || selectedCategory ? tiles : homepageTiles;
   const boardColumns = Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
   const boardRows = Math.ceil(homepageBoardTilesFallback.length / boardColumns);
-  const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
-  const boardHeight = boardRows * tileHeight + (boardRows - 1) * gap;
+  const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap + gap * 2;
+  const boardHeight = boardRows * tileHeight + (boardRows - 1) * gap + gap * 2;
 
   useEffect(() => {
     if (adminMode || decorativeOnly || !interactive || !viewportRef.current) return;
@@ -397,8 +407,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (!enableMomentum) return;
     let velocityX = vx;
     let velocityY = vy;
-    const step = () => {
-      velocityX *= 0.94;
+    const step = () => {      velocityX *= 0.94;
       velocityY *= 0.94;
       const current = positionRef.current;
       const nextX = clamp(current.x + velocityX, boundsRef.current.x, 0);
@@ -477,7 +486,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__join-network span{font-size:var(--hp-font-size-base);letter-spacing:normal}
         @media(max-width:640px){.kinetic-moodboard__join-network{right:max(var(--hp-size-16),env(safe-area-inset-right));bottom:max(var(--hp-size-18),env(safe-area-inset-bottom));min-height:var(--hp-size-48);padding:0 var(--hp-size-20);font-size:var(--hp-font-size-xs)}}
 
-        .kinetic-moodboard__board{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(${boardColumns},${tileWidth}px);grid-template-rows:repeat(${boardRows},${tileHeight}px);gap:${gap}px;will-change:transform;background:#292929}
+        .kinetic-moodboard__board{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(${boardColumns},${tileWidth}px);grid-template-rows:repeat(${boardRows},${tileHeight}px);gap:${gap}px;padding:${gap}px;box-sizing:border-box;will-change:transform;background:#292929}
         
         .kinetic-moodboard__tile{position:relative;display:block;width:${tileWidth}px;height:${tileHeight}px;padding:0;overflow:hidden;border:0;border-radius:${borderRadius}px;background:transparent;color:inherit;text-align:left;cursor:pointer;opacity:1;transform:none}.kinetic-moodboard.is-color-revealing .kinetic-moodboard__tile{animation:discover-tile-in .72s cubic-bezier(.2,.65,.25,1) both;animation-delay:calc(var(--discover-row, 0) * 42ms)}
         .kinetic-moodboard__tile img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:filter 1s ease,transform .34s ease}.kinetic-moodboard.is-color-revealing .kinetic-moodboard__tile img{filter:grayscale(0)}
