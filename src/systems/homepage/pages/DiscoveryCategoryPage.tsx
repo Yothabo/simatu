@@ -80,12 +80,58 @@ export default function DiscoveryCategoryPage() {
     return () => { cancelled = true; };
   }, [categoryId]);
 
-  // The catalogue is currently a local prototype. Do not request marketplace
-  // products from APIs until the product database is connected.
+  // Load the same public marketplace catalogue used by the dedicated product
+  // discovery route. Product image_url values are preserved for the product tiles.
   useEffect(() => {
-    setProducts([]);
-    setProductsLoading(false);
+    let cancelled = false;
+    setProductsLoading(true);
     setProductsError('');
+    Promise.all([
+      fetch('/api/products?scope=marketplace', { headers: { Accept: 'application/json' } }).then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Products unavailable');
+        return Array.isArray(data.products) ? data.products : [];
+      }),
+      fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } }).then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Catalogue unavailable');
+        return Array.isArray(data.products) ? data.products : [];
+      }),
+    ])
+      .then(([storeProducts, independentProducts]) => {
+        if (cancelled) return;
+        const mappedStoreProducts = storeProducts
+          .filter((product: any) => product && product.is_active !== false && typeof product.storefront === 'string')
+          .map((product: any) => ({
+            ...product,
+            price: Number(product.price),
+            productSource: 'store' as const,
+            storeName: product.storeName || product.store_name || 'Marketplace store',
+            href: product.href || '/marketplace',
+          }));
+        const mappedIndependentProducts = independentProducts
+          .filter((product: any) => product && product.is_active !== false && product.marketplace_visible === true && typeof product.id === 'string')
+          .map((product: any) => ({
+            ...product,
+            price: Number(product.price),
+            productSource: 'marketplace' as const,
+            storefront: product.storefront || 'marketplace',
+            storeName: product.storeName || product.store_name || 'Simatu Marketplace',
+            href: product.href || '/marketplace',
+          }));
+        setProducts([...mappedStoreProducts, ...mappedIndependentProducts]);
+        setProductsError('');
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setProducts([]);
+          setProductsError(error instanceof Error ? error.message : 'Unable to load products');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setProductsLoading(false);
+      });
+    return () => { cancelled = true; };
   }, []);
 
   // Marketplace products are sourced from the public product API and classified by
@@ -297,7 +343,6 @@ export default function DiscoveryCategoryPage() {
         pagination={subcategories.length > 1 ? { clickable: true } : false}
         keyboard={{ enabled: true, onlyInViewport: true }}
         grabCursor
-        slideToClickedSlide
         watchOverflow
         loop={false}
         aria-label={item.category + ' interests'}
@@ -309,8 +354,12 @@ export default function DiscoveryCategoryPage() {
             <button
               type="button"
               onClick={() => {
-                setSelectedSubcategory(sub.id);
-                subcategorySwiperRef.current?.slideTo(0, 420);
+                setSelectedSubcategory((current) => {
+                  if (current === null) {
+                    window.requestAnimationFrame(() => window.requestAnimationFrame(() => subcategorySwiperRef.current?.slideTo(0, 420)));
+                  }
+                  return sub.id;
+                });
                 window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
               }}
               aria-pressed={selectedSubcategory === sub.id}
