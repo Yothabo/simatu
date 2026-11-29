@@ -81,3 +81,6 @@
 
 /* The search field also has square right corners where it meets the cart. */
 .category-search-header .kinetic-moodboard__search-shell{border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+
+/* The cart between search and menu is a square-edged segment. */
+.category-search-header .kinetic-moodboard__search-cart{border-radius:0!important}
