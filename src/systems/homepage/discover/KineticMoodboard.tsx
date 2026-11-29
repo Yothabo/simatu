@@ -39,7 +39,10 @@ const shapeVariants = (cells: Array<[number, number]>): Array<Array<[number, num
 };
 const CAMPAIGN_SHAPES = [
   ...shapeVariants([[0,0],[1,0],[2,0],[3,0],[0,1],[0,2],[0,3],[1,3]]),
+  ...shapeVariants([[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[1,2],[2,2]]),
+  ...shapeVariants([[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]]),
   ...shapeVariants([[0,0],[1,0],[0,1],[1,1]]),
+  ...shapeVariants([[0,0],[1,0],[2,0],[1,1]]),
   ...shapeVariants([[0,0],[1,0],[2,0]]),
   ...shapeVariants([[0,0],[1,0]]),
 ];
