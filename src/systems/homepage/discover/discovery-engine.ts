@@ -37,12 +37,19 @@ export function scoreDiscoveryCandidate(candidate: DiscoveryCandidate, settings 
 function orderByScore(candidates: DiscoveryCandidate[], settings: DiscoverySettings, exclude: Set<string>, mode: DiscoveryZoneKey): DiscoveryCandidate[] {
   const eligible = candidates.filter(c => !exclude.has(c.key));
   const cohort = eligible;
-  return eligible.map(c => ({ c, score: scoreDiscoveryCandidate(c, settings, cohort) })).sort((a,b) => {
-    if (mode === 'popular') return (b.c.unitsSold ?? b.purchases) - (a.c.unitsSold ?? a.purchases) || b.score - a.score;
+  const sorted = eligible.map(c => ({ c, score: scoreDiscoveryCandidate(c, settings, cohort) })).sort((a,b) => {
+    if (mode === 'popular') return (b.c.unitsSold ?? b.c.purchases) - (a.c.unitsSold ?? a.c.purchases) || b.score - a.score;
     if (mode === 'new_arrivals') return (a.c.daysSincePublished ?? Number.MAX_SAFE_INTEGER) - (b.c.daysSincePublished ?? Number.MAX_SAFE_INTEGER) || b.score - a.score;
     if (mode === 'explore') return (a.c.exposureScore ?? a.c.impressions) - (b.c.exposureScore ?? b.c.impressions) || b.score - a.score;
     return b.score - a.score;
   }).map(x => x.c);
+  const chosen: DiscoveryCandidate[] = [], categories = new Map<string,number>(), stores = new Map<string,number>();
+  for (const c of sorted) {
+    const categoryCount=categories.get(c.categorySlug)||0, storeCount=c.storeId?stores.get(c.storeId)||0:0;
+    if(categoryCount>=settings.maxPerCategory || (c.storeId && storeCount>=settings.maxPerStore)) continue;
+    chosen.push(c);categories.set(c.categorySlug,categoryCount+1);if(c.storeId)stores.set(c.storeId,storeCount+1);
+  }
+  return chosen;
 }
 export function selectDiscoveryZones(candidates: DiscoveryCandidate[], settings = DEFAULT_DISCOVERY_SETTINGS, zoneSize = 16): Record<DiscoveryZoneKey, DiscoveryCandidate[]> {
   const selected: Record<DiscoveryZoneKey, DiscoveryCandidate[]> = { recommended: [], popular: [], new_arrivals: [], explore: [] };
@@ -50,12 +57,15 @@ export function selectDiscoveryZones(candidates: DiscoveryCandidate[], settings 
   const claimed = new Set<string>();
   for (const zone of settings.zones.filter(z => z.enabled)) {
     const key = zone.key;
+    const capacity = zone.rows * zone.columns || zoneSize;
     const pool = key === 'new_arrivals'
       ? candidates.filter(c => c.daysSincePublished != null && c.daysSincePublished <= settings.newArrivalsDays)
       : key === 'popular'
         ? candidates.filter(c => (c.unitsSold ?? c.purchases) > 0)
-        : candidates;
-    selected[key] = orderByScore(pool, settings, claimed, key).slice(0, zoneSize);
+        : key === 'explore'
+          ? candidates.filter(c => (c.exposureScore ?? c.impressions) <= Math.max(settings.minimumImpressions * 3, 30))
+          : candidates;
+    selected[key] = orderByScore(pool, settings, claimed, key).slice(0, capacity);
     selected[key].forEach(c => claimed.add(c.key));
   }
   return selected;
