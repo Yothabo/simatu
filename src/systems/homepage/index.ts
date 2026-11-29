@@ -6,3 +6,5 @@ export { default as NetworkApplicationPage } from './pages/NetworkApplicationPag
 export { default as Hero } from './hero/Hero';
 export { default as Header } from './header/Header';
 export { default as Footer } from './footer/Footer';
+
+export { default as MarketplaceProductDiscoveryPage } from './pages/MarketplaceProductDiscoveryPage';
