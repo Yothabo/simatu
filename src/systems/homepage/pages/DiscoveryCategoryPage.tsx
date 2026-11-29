@@ -42,7 +42,6 @@ export default function DiscoveryCategoryPage() {
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [carouselStartSubcategory, setCarouselStartSubcategory] = useState<string | null>(null);
   const carouselRef = useRef<HTMLElement | null>(null);
-  const subcategorySwiperRef = useRef<{ slideTo: (index: number, speed?: number) => void } | null>(null);
   const [outgoingStoreTitle, setOutgoingStoreTitle] = useState<string | null>(null);
   const [selectedProductGroup, setSelectedProductGroup] = useState<{ id: string; name: string; image_url: string | null; offers: CategoryProduct[] } | null>(null);
   const [purchaseSelections, setPurchaseSelections] = useState<Record<string, { quantity: number; sizeQuantities: Record<string, number> }>>({});
@@ -336,7 +335,6 @@ export default function DiscoveryCategoryPage() {
       <Swiper
         key={carouselStartSubcategory || 'default'}
         modules={[A11y, Keyboard, Pagination]}
-        onSwiper={(swiper) => { subcategorySwiperRef.current = swiper; }}
         onSlideChange={(swiper) => {
           if (selectedSubcategory === null) return;
           const activeSubcategory = carouselSubcategories[swiper.activeIndex];
