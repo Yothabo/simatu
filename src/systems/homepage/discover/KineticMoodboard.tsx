@@ -157,7 +157,24 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           };
           (grouped[categoryKey] ||= []).push(entry);
         }
-        if (!cancelled) setMarketSubcategories(grouped);
+        if (!cancelled) {
+          const merged: typeof grouped = {};
+          for (const market of DISCOVERY_MARKETS) {
+            const staticEntries = (DISCOVERY_SUBCATEGORIES[market.id] || []).map((entry) => ({
+              id: entry.id, title: entry.title, image: entry.image, imageJxl: entry.imageJxl, alt: entry.alt,
+              description: entry.description, terms: entry.terms,
+            }));
+            const apiEntries = grouped[market.id] || [];
+            const apiBySlug = new Map(apiEntries.map((entry) => [entry.id, entry]));
+            merged[market.id] = staticEntries.map((entry) => {
+              const api = apiBySlug.get(entry.id);
+              return api ? { ...entry, image: api.image || entry.image, imageJxl: api.imageJxl || entry.imageJxl, alt: api.alt || entry.alt, description: api.description || entry.description } : entry;
+            });
+            const known = new Set(staticEntries.map((entry) => entry.id));
+            merged[market.id].push(...apiEntries.filter((entry) => !known.has(entry.id) && Boolean(entry.image)));
+          }
+          setMarketSubcategories(merged);
+        }
       })
       .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Marketplace subcategories unavailable')); })
 
@@ -205,10 +222,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const sourceItems = items ?? marketItems;
   const boardTilePool = useMemo(() => {
     const subcategoryTiles = marketItems.flatMap((market) =>
-      (marketSubcategories[market.id] || []).map((subcategory) => ({
-        id: `${market.id}-${subcategory.id}`,
-        image: subcategory.image || market.image,
-        imageJxl: subcategory.imageJxl || market.imageJxl,
+      (marketSubcategories[market.id] || []).filter((subcategory) => Boolean(subcategory.image)).map((subcategory) => ({
+        id: market.id + '-' + subcategory.id,
+        image: subcategory.image,
+        imageJxl: subcategory.imageJxl,
         alt: subcategory.alt,
         category: market.category,
         title: subcategory.title,
@@ -216,8 +233,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     );
     return [...sourceItems, ...subcategoryTiles];
   }, [sourceItems, marketItems, marketSubcategories]);
-  const allTiles = useMemo(() => Array.from(new Map(boardTilePool.map((item) => [item.id, item])).values()), [boardTilePool]);
-  const homepageTiles = useMemo(() => allTiles.length ? Array.from({ length: 64 }, (_, index) => allTiles[index % allTiles.length]) : [], [allTiles]);
+  const allTiles = useMemo(() => {
+    const unique = Array.from(new Map(boardTilePool.filter((item) => Boolean(item.image)).map((item) => [item.id, item])).values());
+    const dayKey = new Date().toISOString().slice(0, 10);
+    const score = (id: string) => {
+      let hash = 2166136261;
+      const input = dayKey + ':' + id;
+      for (let index = 0; index < input.length; index++) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619);
+      return hash >>> 0;
+    };
+    return unique.sort((a, b) => score(a.id) - score(b.id));
+  }, [boardTilePool]);
+  const homepageTiles = useMemo(() => allTiles.slice(0, 64), [allTiles]);
   const tiles = useMemo(
     () => adminMode
       ? selectedCategory
