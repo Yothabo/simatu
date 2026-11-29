@@ -483,5 +483,6 @@ export default function DiscoveryCategoryPage() {
           </div>
         </section>
       </div>}
-  </main>;
+  {selected && <div className="discovery-products-modal" role="region" aria-label={selected.title + ' products'}><MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} fallbackImage={selected.image} onAddToCart={(product, variant, quantity) => { const price = variant?.price ?? product.price; if (typeof price !== 'number') { toast.error('Price unavailable'); return; } addToCart({ id: product.id, variantId: variant?.id, variantName: variant?.name, variantOptions: variant?.options || null, name: product.name + (variant?.name ? ' · ' + variant.name : ''), price: 'R ' + price.toFixed(2), placeholderColor: 'bg-[var(--sf-surface-soft)]', image_url: product.image_url ?? null, description: product.description ?? null, category: item.category, storefront: 'marketplace', storeName: 'Simatu Marketplace', size: null, quantity }); toast.success(quantity + ' × ' + product.name + ' added to cart'); }} />}{productsLoading && <p className="discovery-products-status">Loading products…</p>}{productsError && <p className="discovery-products-status" role="alert">{productsError}</p>}</div>}
+</main>;
 }
