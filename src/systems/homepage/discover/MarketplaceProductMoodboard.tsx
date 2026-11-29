@@ -32,7 +32,6 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const previewProducts = useMemo(() => {
     if (products.length) return products;
     const slug = subcategoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const hash = Array.from(slug).reduce((value, character) => ((value * 31) + character.charCodeAt(0)) >>> 0, 7);
     const productNames = demoNameStyles.map((style) => subcategoryLabel + ' ' + style);
     return productNames.map((name, index) => {
       return {
