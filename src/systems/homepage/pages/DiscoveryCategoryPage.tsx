@@ -341,7 +341,6 @@ export default function DiscoveryCategoryPage() {
             <button
               type="button"
               onClick={() => {
-                if (selectedSubcategory === sub.id) return;
                 navigate('/discover/' + categoryId + '/products/' + sub.id, { state: { discovery: item, subcategory: sub } });
               }}
               aria-pressed={selectedSubcategory === sub.id}
