@@ -14,7 +14,7 @@ function homepagePool(items: (MoodboardItem & { dbId?: string })[], subcategorie
   const pool=Array.from(new Map([...items,...(subcategories.length?dynamicSubs:fallbackSubs)].map((item)=>[item.id,item])).values()), random=seededRandom(29);
   for(let i=pool.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];} return pool;
 }
-export default function AdminMoodboardLayoutPreview({items,subcategories=[],hiddenMarketIds=[],onReactivateCategory,onItemClick,onAddCategory,onReturn}:Props) {
+export default function AdminMoodboardLayoutPreview({items,subcategories=[],hiddenMarketIds=[],onReactivateCategory,onItemClick,onAddCategory,onOpenSettings,onReturn}:Props) {
   const pool=useMemo(()=>homepagePool(items,subcategories),[items,subcategories]);
   const tiles=pool.slice(0,BOARD_COUNT-1);
   return <div className="admin-moodboard-layout-preview">
