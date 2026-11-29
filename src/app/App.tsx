@@ -24,7 +24,9 @@ const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
 const DiscoveryCategoryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryCategoryPage }) => ({ default: DiscoveryCategoryPage }))
 );
-const MarketplaceProductDiscoveryPage = React.lazy(\n  () => import('../systems/homepage').then(({ MarketplaceProductDiscoveryPage }) => ({ default: MarketplaceProductDiscoveryPage }))\n);\nconst NetworkApplicationPage = React.lazy(
+const MarketplaceProductDiscoveryPage = React.lazy(
+  () => import('../systems/homepage').then(({ MarketplaceProductDiscoveryPage }) => ({ default: MarketplaceProductDiscoveryPage }))
+);\nconst NetworkApplicationPage = React.lazy(
   () => import('../systems/homepage').then(({ NetworkApplicationPage }) => ({ default: NetworkApplicationPage }))
 );
 const AdminPage = React.lazy(() => import('../pages/admin/AdminPage'));
