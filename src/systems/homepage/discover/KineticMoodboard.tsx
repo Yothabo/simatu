@@ -48,7 +48,7 @@ const CAMPAIGN_SHAPES = [
 ];
 const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
   if (items.length < 18) return [];
-  const shapeCounts = new Map([[8, 3], [4, 3], [3, 2], [2, 2]]);
+  const shapeCounts = new Map([[8, 1], [4, 2], [2, 3]]);
   const random = Math.random;
   for (let attempt = 0; attempt < 24; attempt += 1) {
     const categoryPositions = new Set(shuffleValues(Array.from({ length: 64 }, (_, index) => index), random).slice(0, 18));
@@ -59,10 +59,10 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
     const solve = (): boolean => {
       nodes += 1;
       if (nodes > 65000) return false;
-      if ([...remaining.values()].every((count) => count === 0)) return occupied.size === 64;
+      if ([...remaining.values()].every((count) => count === 0)) return occupied.size === 40;
       let first = 0;
-      while (first < 64 && occupied.has(first)) first += 1;
-      if (first >= 64) return false;
+      while (first < 64 && (occupied.has(first) || occupied.size >= 40)) first += 1;
+      if (first >= 64 || occupied.size >= 40) return false;
       const x0 = first % 8; const y0 = Math.floor(first / 8);
       const options: Array<{ cells: number[]; shape: Array<[number, number]>; size: number }> = [];
       for (const [size, count] of remaining) {
@@ -106,25 +106,16 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
     });
     return result;
   }
-  // Guaranteed fallback: create a randomized domino tiling, then reserve nine
-  // complete dominoes for the 18 category tiles. The remaining 23 dominoes are ads.
-  const dominoes: number[][] = [];
-  const used = new Set<number>();
-  const rowsFirst = random() > 0.5;
-  for (let y = 0; y < 8; y += rowsFirst ? 2 : 1) for (let x = 0; x < 8; x += rowsFirst ? 1 : 2) {
-    const first = y * 8 + x;
-    const second = rowsFirst ? (y + 1) * 8 + x : y * 8 + x + 1;
-    if (second < 64) { dominoes.push([first, second]); used.add(first); used.add(second); }
-  }
-  const shuffledDominoes = shuffleValues(dominoes, random);
-  const categoryPairs = shuffledDominoes.slice(0, 9);
+  // Fallback: 18 categories, 22 ad cells, and 24 breathing-space cells.
+  const positions = shuffleValues(Array.from({ length: 64 }, (_, index) => index), random);
   const result: MoodboardGridCell[] = new Array(64);
   const categoryItems = shuffleValues(items.slice(0, 64), random);
-  let categoryIndex = 0;
-  categoryPairs.forEach((pair) => pair.forEach((index) => { result[index] = { kind: 'category', item: categoryItems[categoryIndex++], sourceIndex: categoryIndex }; }));
-  shuffledDominoes.slice(9).forEach((pair, placementIndex) => {
-    const campaign = HOME_CAMPAIGNS[placementIndex % HOME_CAMPAIGNS.length];
-    pair.forEach((index, cellIndex) => { result[index] = { kind: 'ad', campaign, cell: [cellIndex, 0], label: cellIndex === 0 }; });
+  positions.slice(0, 18).forEach((index, categoryIndex) => {
+    result[index] = { kind: 'category', item: categoryItems[categoryIndex], sourceIndex: categoryIndex };
+  });
+  positions.slice(18, 40).forEach((index, adIndex) => {
+    const campaign = HOME_CAMPAIGNS[Math.floor(adIndex / 2) % HOME_CAMPAIGNS.length];
+    result[index] = { kind: 'ad', campaign, cell: [adIndex % 2, 0], label: adIndex % 2 === 0 };
   });
   return result;
 };
@@ -640,7 +631,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onWheel={onWheel}
       >
         <div ref={boardRef} className="kinetic-moodboard__board" style={{ transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
-          {campaignsEnabled && homepageGrid.length === 64 ? homepageGrid.map((cell, index) => cell.kind === 'category' ? (
+          {campaignsEnabled && homepageGrid.length === 64 ? homepageGrid.map((cell, index) => !cell ? null : cell.kind === 'category' ? (
             <button type="button" className="kinetic-moodboard__tile" key={`category-${cell.item.id}-${index}`} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } openDiscovery(cell.item); }} aria-label={`${cell.item.category}: ${cell.item.title}`} disabled={!interactive} data-reveal-final={index === 63 ? "true" : "false"} style={{ '--discover-row': Math.floor(index / 8), gridColumn: (index % 8) + 1, gridRow: Math.floor(index / 8) + 1 } as React.CSSProperties} draggable={false}>
               <SharedImage src={cell.item.image} jxlSrc={cell.item.imageJxl} alt={cell.item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={cell.item.objectPosition || 'center'} />
               {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{cell.item.category}</span></span>}
