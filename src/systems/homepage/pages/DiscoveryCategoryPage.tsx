@@ -146,7 +146,8 @@ export default function DiscoveryCategoryPage() {
       })
       .catch((error) => {
         if (!cancelled) {
-          setProducts([]);
+          const developmentFixtures = import.meta.env.DEV ? DEV_CATALOGUE_FIXTURES : [];
+          setProducts(developmentFixtures);
           setProductsError(error instanceof Error ? error.message : 'Unable to load products');
         }
       })
