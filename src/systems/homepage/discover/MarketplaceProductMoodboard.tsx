@@ -45,21 +45,21 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
       attributes: [{ label: 'Fit', data_type: 'text', value: 'Relaxed' }, { label: 'Material', data_type: 'text', value: 'Cotton blend' }],
     }));
   }, [products, fallbackImage]);
-  const columns = Math.ceil(Math.max(previewProducts.length, 1) / 2);
+  const columns = Math.ceil(Math.max(previewProducts.length, 1) / 4);
   const onBoardWheel = (event: React.WheelEvent<HTMLDivElement>) => { const track = trackRef.current; if (!track || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return; const max = track.scrollWidth - track.clientWidth; const canMove = event.deltaY > 0 ? track.scrollLeft < max - 1 : track.scrollLeft > 0; if (canMove) { event.preventDefault(); track.scrollLeft += event.deltaY; } };
   const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   return <>
-    <section className="marketplace-product-moodboard" aria-label={subcategoryLabel + ' products'} style={{ height: `calc(100dvh + ${Math.max(columns - 1, 0)} * min(44vh, 260px))` }}><div className="marketplace-product-moodboard__sticky">
+    <section className="marketplace-product-moodboard" aria-label={subcategoryLabel + ' products'} style={{ height: `calc(100dvh + ${Math.max(columns - 1, 0)} * min(38vw, 360px))` }}><div className="marketplace-product-moodboard__sticky">
       <header className="marketplace-product-moodboard__heading">
         <div><p>{categoryLabel}</p><h2>{subcategoryLabel}</h2></div>
         <span>{previewProducts.length} items</span>
       </header>
-      <div className="marketplace-product-moodboard__grid" ref={trackRef} onWheel={onBoardWheel} tabIndex={0} aria-label="Scroll products horizontally">
+      <div className="marketplace-product-moodboard__canvas" ref={trackRef} onWheel={onBoardWheel} tabIndex={0} aria-label="Scroll products horizontally">
         {previewProducts.map((product, index) => {
           const available = (product as any).stock_status !== 'out_of_stock' && (product as any).is_available !== false;
-          return <button type="button" className="marketplace-product-tile" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}>
+          return <button type="button" className="marketplace-product-tile" key={product.id} style={{ gridColumn: `${(index % 4) * 2 + 1} / span 2`, gridRow: `${Math.floor(index / 4) * 2 + 1} / span 2` }} onClick={() => openProduct(product)} aria-label={'View ' + product.name}>
             <div className="marketplace-product-tile__image">
               {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async"/> : <div className="marketplace-product-tile__placeholder">{subcategoryLabel}</div>}
               <div className="marketplace-product-tile__shade"/>
