@@ -169,10 +169,20 @@ export default function DiscoveryCategoryPage() {
 
 
   const scopedProducts = useMemo(() => {
-    if (!selected) return marketProducts;
-    if (!selectedMarketplaceSubcategoryId) return import.meta.env.DEV ? marketProducts.filter((product) => (product as any).fixture_category_id === market?.id && (product as any).fixture_subcategory_id === selected.id : [];
-    return marketProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId || (import.meta.env.DEV && (product as any).fixture_category_id === market?.id && (product as any).fixture_subcategory_id === selected.id));
-  }, [marketProducts, selected, selectedMarketplaceSubcategoryId]);
+    if (!selected) return [];
+    const devProducts = import.meta.env.DEV
+      ? marketProducts.filter((product) => {
+          const fixture = product as CategoryProduct & { fixture_category_id?: string; fixture_subcategory_id?: string };
+          return fixture.fixture_category_id === market?.id && fixture.fixture_subcategory_id === selected.id;
+        })
+      : [];
+    const apiProducts = marketProducts.filter((product) => {
+      const isFixture = (product as CategoryProduct & { fixture_category_id?: string }).fixture_category_id;
+      if (import.meta.env.DEV && isFixture) return false;
+      return Boolean(selectedMarketplaceSubcategoryId && product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId);
+    });
+    return [...devProducts, ...apiProducts];
+  }, [marketProducts, selected, market?.id, selectedMarketplaceSubcategoryId]);
 
   const offerSelectionKey = (product: CategoryProduct) => product.storefront + ':' + product.id;
 
