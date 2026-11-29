@@ -51,7 +51,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   return <>
-    <section className="marketplace-product-moodboard" aria-label={subcategoryLabel + ' products'} style={{ height: `calc(100dvh + ${Math.max(columns - 1, 0)} * min(82vw, 420px))` }}><div className="marketplace-product-moodboard__sticky">
+    <section className="marketplace-product-moodboard" aria-label={subcategoryLabel + ' products'} style={{ height: `calc(100dvh + ${Math.max(columns - 1, 0)} * min(44vh, 260px))` }}><div className="marketplace-product-moodboard__sticky">
       <header className="marketplace-product-moodboard__heading">
         <div><p>{categoryLabel}</p><h2>{subcategoryLabel}</h2></div>
         <span>{previewProducts.length} items</span>
