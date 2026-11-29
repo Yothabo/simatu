@@ -108,6 +108,10 @@ export default function MoodboardSearchBar({
             <input className="kinetic-moodboard__search-input" type="search" placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} tabIndex={visible ? 0 : -1} aria-label={ariaLabel} />
           )}
         </div>
+        <Link to="/cart" className="kinetic-moodboard__search-cart" aria-label="Open cart" title="Cart" tabIndex={visible ? 0 : -1}>
+          <FaOpencart aria-hidden="true" />
+          {cartQuantity > 0 && <span className="kinetic-moodboard__search-cart-count" aria-hidden="true">{cartQuantity > 99 ? '99+' : cartQuantity}</span>}
+        </Link>
         {showMenu && <button type="button" className="kinetic-moodboard__menu-button" aria-label={className.includes("menu-expanded") ? "Close menu" : "Open menu"} onClick={onMenuClick} tabIndex={visible ? 0 : -1}>{className.includes("menu-expanded") ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}</button>}
       </div>
     </div>
