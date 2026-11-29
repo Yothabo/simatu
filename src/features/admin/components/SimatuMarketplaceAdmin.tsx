@@ -404,7 +404,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
     <>
     <div className="admin-marketplace-moodboard" aria-label="Marketplace management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
       {!activeMarket || !categoryDraft ? (
-        <AdminMoodboardLayoutPreview items={managedMarkets} hiddenMarketIds={hiddenMarketIds} onReactivateCategory={reactivateCategory} onItemClick={openMarket} onAddCategory={openAddCategory} onOpenManual={() => setManualOpen(true)} onReturn={onReturn} />
+        <AdminMoodboardLayoutPreview items={managedMarkets} subcategories={allSubcategories} hiddenMarketIds={hiddenMarketIds} onReactivateCategory={reactivateCategory} onItemClick={openMarket} onAddCategory={openAddCategory} onOpenManual={() => setManualOpen(true)} onReturn={onReturn} />
       ) : (
         <main style={{ height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column', background: '#111', color: '#f4f1ec', width: '100%', maxWidth: '100%', margin: 0, padding: 0, boxSizing: 'border-box' }}>
           <header className="admin-marketplace-category-header">
