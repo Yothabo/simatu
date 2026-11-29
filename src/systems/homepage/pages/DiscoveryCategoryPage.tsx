@@ -230,6 +230,10 @@ export default function DiscoveryCategoryPage() {
   };
 
   const goBack = () => {
+    if (selectedSubcategory) {
+      setSelectedSubcategory(null);
+      return;
+    }
     try { sessionStorage.setItem('simatu-discover-return', JSON.stringify({ position: (location.state as any)?.position || null })); } catch {}
     navigate('/', { state: { revealMoodboard: true } });
   };
@@ -252,7 +256,7 @@ export default function DiscoveryCategoryPage() {
   }
 
   return <main className={"discovery-category-page" + (selectedSubcategory ? " discovery-category-page--products" : "")} style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', overflowX: 'hidden' }}>
-    <MoodboardSearchBar value={searchQuery} onChange={setSearchQuery} ariaLabel="Search businesses, products or services" onBack={goBack} backIcon="arrow" className="category-search-header" fixed />
+    <MoodboardSearchBar value={searchQuery} onChange={setSearchQuery} ariaLabel="Search businesses, products or services" onBack={goBack} backIcon={selectedSubcategory ? "arrow" : "moodboard"} className="category-search-header" fixed />
     {normalizedQuery && <MoodboardPredictiveSearch query={searchQuery} loading={productsLoading} error={productsError} products={matchingProducts} className="category-search-results" ariaLabel={item.category + ' search suggestions'} />}
     <section className="discovery-hero" style={{ position: 'relative', minHeight: '42vh', display: 'flex', alignItems: 'flex-end', padding: 'clamp(24px,5vw,72px)', overflow: 'hidden' }}>
       <img className="discovery-hero-image" src={item.image} alt={item.alt} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: item.objectPosition || 'center' }} />
