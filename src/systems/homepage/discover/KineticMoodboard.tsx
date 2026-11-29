@@ -120,7 +120,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.categories)) throw new Error('Marketplace categories unavailable');
-        const mapped = data.categories.map((category: { id?: string; slug?: string; name?: string; description?: string; image_url?: string | null; image_jxl_url?: string | null; image_alt_text?: string | null }) => {
+        const mapped: MoodboardItem[] = data.categories.map((category: { id?: string; slug?: string; name?: string; description?: string; image_url?: string | null; image_jxl_url?: string | null; image_alt_text?: string | null }) => {
           const slug = String(category.slug || '');
           return {
             id: slug === 'home-living' ? 'spaces' : slug,
@@ -169,7 +169,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.tiles)) throw new Error('Discovery tiles unavailable');
-        const managed = data.tiles.map((tile: { category_slug?: string; category_name?: string; image_url?: string; image_jxl_url?: string; alt_text?: string; title?: string; subtitle?: string; sort_order?: number; destination_path?: string }) => ({
+        const managed: MoodboardItem[] = data.tiles.map((tile: { category_slug?: string; category_name?: string; image_url?: string; image_jxl_url?: string; alt_text?: string; title?: string; subtitle?: string; sort_order?: number; destination_path?: string }) => ({
           id: String(tile.category_slug || '') === 'home-living' ? 'spaces' : String(tile.category_slug || ''),
           image: String(tile.image_url || ''),
           imageJxl: tile.image_jxl_url || undefined,
