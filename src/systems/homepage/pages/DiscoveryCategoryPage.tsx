@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
+import { A11y, Keyboard, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -267,7 +267,7 @@ export default function DiscoveryCategoryPage() {
       
 
       <Swiper
-        modules={[A11y, Keyboard, Navigation, Pagination]}
+        modules={[A11y, Keyboard, Pagination]}
         slidesPerView={1.35}
         slidesPerGroup={1}
         spaceBetween={14}
@@ -281,7 +281,6 @@ export default function DiscoveryCategoryPage() {
           768: { slidesPerView: 3.15, spaceBetween: 20 },
           1100: { slidesPerView: 4.15, spaceBetween: 24 },
         }}
-        navigation={subcategories.length > 2}
         pagination={subcategories.length > 1 ? { clickable: true } : false}
         keyboard={{ enabled: true, onlyInViewport: true }}
         grabCursor
@@ -289,7 +288,8 @@ export default function DiscoveryCategoryPage() {
         watchOverflow
         loop={false}
         aria-label={item.category + ' interests'}
-        style={{ paddingBottom: 34, overflow: 'visible', '--swiper-theme-color': '#f4f1ec' } as React.CSSProperties}
+        className="discovery-subcategory-swiper"
+        style={{ paddingBottom: 0, overflow: 'visible', '--swiper-theme-color': '#f4f1ec' } as React.CSSProperties}
       >
         {subcategories.map((sub) => (
           <SwiperSlide key={sub.id}>
