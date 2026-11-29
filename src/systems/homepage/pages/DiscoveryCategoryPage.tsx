@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { FaBookmark, FaShareAlt } from 'react-icons/fa';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Keyboard, Pagination } from 'swiper/modules';
@@ -259,8 +260,14 @@ export default function DiscoveryCategoryPage() {
       <div className="discovery-hero-copy" style={{ position: 'relative', zIndex: 1, maxWidth: 760 }}>
         <h1 style={{ fontSize: 'clamp(40px,8vw,96px)', lineHeight: .95, fontWeight: 500, margin: '18px 0' }}>{item.category}</h1>
         <p style={{ fontSize: 'clamp(14px,1.4vw,18px)', lineHeight: 1.65, maxWidth: 680, color: '#f4f1ec' }}>Explore products, services, independent businesses and things worth discovering.</p>
-        
-        
+        <div className="discovery-category-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 22 }}>
+          <button type="button" onClick={toggleSavedDiscovery} aria-pressed={isSaved} aria-label={isSaved ? 'Remove category from saved discoveries' : 'Save category'} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 42, padding: '0 16px', border: '1px solid rgba(244,241,236,.7)', borderRadius: 999, background: isSaved ? '#f4f1ec' : 'rgba(17,17,17,.28)', color: isSaved ? '#111' : '#f4f1ec', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            <FaBookmark aria-hidden="true" />{isSaved ? 'Saved' : 'Save'}
+          </button>
+          <button type="button" onClick={() => { void shareDiscovery(); }} aria-label="Share category" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 42, padding: '0 16px', border: '1px solid rgba(244,241,236,.7)', borderRadius: 999, background: 'rgba(17,17,17,.28)', color: '#f4f1ec', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            <FaShareAlt aria-hidden="true" />Share
+          </button>
+        </div>
       </div>
     </section>
     <section ref={(node) => { carouselRef.current = node; }} className={"discovery-category-content" + (selectedSubcategory ? " discovery-category-content--selected" : "")} style={panel}>
