@@ -54,15 +54,11 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
     if (products.length) return products;
     const slug = subcategoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const hash = Array.from(slug).reduce((value, character) => ((value * 31) + character.charCodeAt(0)) >>> 0, 7);
-    const imagePool = demoImagePool.filter((url, index, all) => Boolean(url) && all.indexOf(url) === index);
+    const imagePool = [fallbackImage, ...demoImagePool]
+      .filter((url, index, all): url is string => Boolean(url) && all.indexOf(url) === index);
     const productNames = demoNameStyles.map((style) => subcategoryLabel + ' ' + style);
     return productNames.map((name, index) => {
-      const poolIndex = (hash + index) % Math.max(imagePool.length, 1);
-      const imageUrl = imagePool.length > index
-        ? imagePool[poolIndex]
-        : imagePool.length > 0 && index < imagePool.length
-          ? imagePool[poolIndex]
-          : demoImage(hash + index);
+      const imageUrl = imagePool[index] || demoImage(hash + index);
       return {
         id: 'prototype-' + slug + '-' + index,
         name,
