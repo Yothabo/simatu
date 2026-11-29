@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 export type MarketplaceMoodboardProduct = {
   id: string;
@@ -12,7 +12,7 @@ export type MarketplaceMoodboardProduct = {
   attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>;
 };
 
-type Props = { products: MarketplaceMoodboardProduct[]; categoryLabel: string; subcategoryLabel: string; fallbackImage?: string; onAddToCart?: (product: MarketplaceMoodboardProduct, variant: MarketplaceMoodboardProduct['variants'][number] | undefined, quantity: number) => void };
+type Props = { products: MarketplaceMoodboardProduct[]; categoryLabel: string; subcategoryLabel: string; fallbackImage?: string; onAddToCart?: (product: MarketplaceMoodboardProduct, variant: NonNullable<MarketplaceMoodboardProduct['variants']>[number] | undefined, quantity: number) => void };
 
 const demoNames = [
   'Essential relaxed tee','Everyday cotton shirt','Weekend denim','Classic straight-leg','Soft knit layer','Utility overshirt',
@@ -26,6 +26,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const trackRef = useRef<HTMLDivElement>(null);
   const previewProducts = useMemo(() => {
     if (products.length) return products;
     return demoNames.map((name, index) => ({
@@ -44,16 +45,18 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
       attributes: [{ label: 'Fit', data_type: 'text', value: 'Relaxed' }, { label: 'Material', data_type: 'text', value: 'Cotton blend' }],
     }));
   }, [products, fallbackImage]);
+  const columns = Math.ceil(Math.max(previewProducts.length, 1) / 2);
+  const onBoardWheel = (event: React.WheelEvent<HTMLDivElement>) => { const track = trackRef.current; if (!track || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return; const max = track.scrollWidth - track.clientWidth; const canMove = event.deltaY > 0 ? track.scrollLeft < max - 1 : track.scrollLeft > 0; if (canMove) { event.preventDefault(); track.scrollLeft += event.deltaY; } };
   const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   return <>
-    <section className="marketplace-product-moodboard" aria-label={subcategoryLabel + ' products'}>
+    <section className="marketplace-product-moodboard" aria-label={subcategoryLabel + ' products'} style={{ height: `calc(100dvh + ${Math.max(columns - 1, 0)} * min(82vw, 420px))` }}><div className="marketplace-product-moodboard__sticky">
       <header className="marketplace-product-moodboard__heading">
         <div><p>{categoryLabel}</p><h2>{subcategoryLabel}</h2></div>
         <span>{previewProducts.length} items</span>
       </header>
-      <div className="marketplace-product-moodboard__grid">
+      <div className="marketplace-product-moodboard__grid" ref={trackRef} onWheel={onBoardWheel} tabIndex={0} aria-label="Scroll products horizontally">
         {previewProducts.map((product, index) => {
           const available = (product as any).stock_status !== 'out_of_stock' && (product as any).is_available !== false;
           return <button type="button" className="marketplace-product-tile" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}>
@@ -67,6 +70,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
             </div>
           </button>;
         })}
+      </div>
       </div>
     </section>
     {activeProduct && <div className="marketplace-product-detail__backdrop" onClick={() => setActiveProduct(null)}>
