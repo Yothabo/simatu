@@ -89,3 +89,12 @@ export function stableRotation<T>(items: T[], seed: string): T[] {
   const offset = (hash >>> 0) % items.length;
   return items.slice(offset).concat(items.slice(0,offset));
 }
+
+export function rotateByDay<T>(items: T[], key: string, date = new Date()): T[] {
+  if (!items.length) return items;
+  let hash = 2166136261;
+  for (let i=0;i<key.length;i++) hash = Math.imul(hash ^ key.charCodeAt(i),16777619);
+  const day = Math.floor(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()) / 86400000);
+  const offset = ((day + (hash >>> 0)) % items.length + items.length) % items.length;
+  return items.slice(offset).concat(items.slice(0,offset));
+}
