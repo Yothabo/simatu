@@ -1,8 +1,9 @@
 import { Pool } from 'pg';
+import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
   connectionString: process.env.SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: marketplaceDbSsl(),
   max: 2,
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 10000,
