@@ -364,7 +364,7 @@ export default function DiscoveryCategoryPage() {
       </Swiper>
 
       {selected && <div className="discovery-results">
-        <MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} fallbackImage={selected.image} />
+        <MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} fallbackImage={selected.image} onAddToCart={(product, variant, quantity) => { const price = variant?.price ?? product.price; if (typeof price !== 'number') { toast.error('Price unavailable'); return; } addToCart({ id: product.id, variantId: variant?.id, variantName: variant?.name, variantOptions: variant?.options || null, name: product.name + (variant?.name ? ' · ' + variant.name : ''), price: 'R ' + price.toFixed(2), placeholderColor: 'bg-[var(--sf-surface-soft)]', image_url: product.image_url ?? null, description: product.description ?? null, category: item.category, storefront: 'marketplace', storeName: 'Simatu Marketplace', size: null, quantity }); toast.success(quantity + ' × ' + product.name + ' added to cart'); }} />
         {productsLoading && <p>Loading discoveries…</p>}
         {productsError && <p role="alert">{productsError}</p>}
         {marketplaceGroups.length > 0 && <div className="discovery-product-grid" style={{ display: 'grid', gap: 12, marginTop: 20 }}>
