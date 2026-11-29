@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { FaPalette, FaEllipsisV } from 'react-icons/fa';
+import { FaPalette, FaEllipsisV, FaHome } from 'react-icons/fa';
+import { FiSettings, FiArrowLeft } from 'react-icons/fi';
+import MarketplaceDiscoveryIntelligence from './MarketplaceDiscoveryIntelligence';
 import Modal from '../../../shared/components/Modal';
 import toast from 'react-hot-toast';
 import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
@@ -50,6 +52,7 @@ const addCardStyle: React.CSSProperties = {
 
 export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props) {
   const [activeMarket, setActiveMarket] = useState<CategoryDraft | null>(null);
+  const [marketplaceSettingsOpen, setMarketplaceSettingsOpen] = useState(false);
   const [categoryDraft, setCategoryDraft] = useState<CategoryDraft | null>(null);
   const [subcategoryDrafts, setSubcategoryDrafts] = useState<SubcategoryDraft[]>([]);
   const [isAddingSubcategory, setIsAddingSubcategory] = useState(false);
@@ -403,8 +406,19 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
   return (
     <>
     <div className="admin-marketplace-moodboard" aria-label="Marketplace management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
-      {!activeMarket || !categoryDraft ? (
-        <AdminMoodboardLayoutPreview items={managedMarkets} subcategories={allSubcategories} hiddenMarketIds={hiddenMarketIds} onReactivateCategory={reactivateCategory} onItemClick={openMarket} onAddCategory={openAddCategory} onOpenManual={() => setManualOpen(true)} onReturn={onReturn} />
+      {marketplaceSettingsOpen ? (
+        <main style={{ minHeight: '100dvh', width: '100%', background: 'var(--admin-page-bg, var(--admin-surface))', color: 'var(--admin-text-primary)', padding: 'clamp(16px, 3vw, 32px)', boxSizing: 'border-box' }}>
+          <div style={{ position: 'fixed', top: 16, left: 16, zIndex: 50, display: 'flex', gap: 10 }}>
+            <button type="button" onClick={onReturn} aria-label="Return to Admin overview" title="Admin overview" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', borderRadius: '50%', border: '1px solid var(--admin-border-subtle)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}><FaHome /></button>
+            <button type="button" onClick={() => setMarketplaceSettingsOpen(false)} aria-label="Back to Marketplace" title="Back to Marketplace" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', borderRadius: '50%', border: '1px solid var(--admin-border-subtle)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}><FiArrowLeft /></button>
+          </div>
+          <section style={{ width: '100%', maxWidth: 1100, margin: '64px auto 0' }}>
+            <header style={{ marginBottom: 24 }}><h1 style={{ margin: 0, fontSize: 'clamp(28px, 5vw, 42px)' }}>Marketplace settings</h1><p style={{ marginTop: 8, color: 'var(--admin-text-secondary)' }}>Configuration for Marketplace discovery and intelligence.</p></header>
+            <MarketplaceDiscoveryIntelligence accessToken={accessToken} />
+          </section>
+        </main>
+      ) : !activeMarket || !categoryDraft ? (
+        <AdminMoodboardLayoutPreview items={managedMarkets} subcategories={allSubcategories} hiddenMarketIds={hiddenMarketIds} onReactivateCategory={reactivateCategory} onItemClick={openMarket} onAddCategory={openAddCategory} onOpenManual={() => setManualOpen(true)} onOpenSettings={() => setMarketplaceSettingsOpen(true)} onReturn={onReturn} />
       ) : (
         <main style={{ height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column', background: '#111', color: '#f4f1ec', width: '100%', maxWidth: '100%', margin: 0, padding: 0, boxSizing: 'border-box' }}>
           <header className="admin-marketplace-category-header">
