@@ -908,3 +908,33 @@
   height: 100% !important;
   object-fit: cover !important;
 }
+
+
+/* Catalogue scrolling: products scroll vertically inside the space below the
+   already-positioned search/carousel rail. Keep rail styles untouched. */
+.discovery-category-page.discovery-category-page--products .discovery-results {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard,
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  grid-auto-flow: row !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-rows: auto !important;
+  grid-auto-columns: auto !important;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile {
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
