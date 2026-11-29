@@ -53,3 +53,14 @@
 .kinetic-moodboard__suggestion-detail{font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/var(--hp-line-height-normal) var(--hp-font-family);color:var(--hp-color-text-muted)}
 .kinetic-moodboard__suggestion-button{width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
 @media(max-width:640px){.kinetic-moodboard__search-results{top:var(--hp-size-80)}}
+/* Touch devices can retain :hover after a tap; keep the navigation control at rest. */
+@media (hover: none), (pointer: coarse) {
+  .kinetic-moodboard__search-back:hover {
+    background: rgba(128,128,128,.35);
+    box-shadow: 0 var(--hp-size-12) var(--hp-size-36) rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06);
+    transform: none;
+  }
+  .kinetic-moodboard__search-back:active {
+    transform: scale(.96);
+  }
+}
