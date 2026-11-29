@@ -49,8 +49,9 @@ const CAMPAIGN_SHAPES = [
 const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
   if (items.length < 18) return [];
   const shapeCounts = new Map([[8, 1], [4, 2], [2, 3]]);
-  const random = Math.random;
-  for (let attempt = 0; attempt < 24; attempt += 1) {
+  // Stable seed keeps the board spatially consistent across visits and rerenders.
+  const random = seededRandom(731942);
+  for (let attempt = 0; attempt < 1; attempt += 1) {
     const categoryPositions = new Set(shuffleValues(Array.from({ length: 64 }, (_, index) => index), random).slice(0, 18));
     const occupied = new Set(categoryPositions);
     const remaining = new Map(shapeCounts);
@@ -89,7 +90,7 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
     };
     if (!solve()) continue;
     const result: MoodboardGridCell[] = new Array(64);
-    const categoryItems = shuffleValues(items.slice(0, 64), random);
+    const categoryItems = shuffleValues(items.slice(0, 64), seededRandom(982451));
     let categoryIndex = 0;
     categoryPositions.forEach((index) => { result[index] = { kind: 'category', item: categoryItems[categoryIndex], sourceIndex: categoryIndex++ }; });
     placements.forEach((placement, campaignIndex) => {
@@ -107,7 +108,7 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
     return result;
   }
   // Fallback: 18 categories, 22 ad cells, and 24 breathing-space cells.
-  const positions = shuffleValues(Array.from({ length: 64 }, (_, index) => index), random);
+  const positions = shuffleValues(Array.from({ length: 64 }, (_, index) => index), seededRandom(731942));
   const result: MoodboardGridCell[] = new Array(64);
   const categoryItems = shuffleValues(items.slice(0, 64), random);
   positions.slice(0, 18).forEach((index, categoryIndex) => {
@@ -322,8 +323,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const subcategoryTiles = marketItems.flatMap((market) =>
       (marketSubcategories[market.id] || []).map((subcategory) => ({
         id: `${market.id}-${subcategory.id}`,
-        image: subcategory.image,
-        imageJxl: subcategory.imageJxl,
+        image: subcategory.image || market.image,
+        imageJxl: subcategory.imageJxl || market.imageJxl,
         alt: subcategory.alt,
         category: market.category,
         title: subcategory.title,
