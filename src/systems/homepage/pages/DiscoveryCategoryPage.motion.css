@@ -624,3 +624,32 @@
   line-height: 1;
   cursor: pointer;
 }
+
+/* Initial selector position is bottom-of-viewport; selected mode animates it to the top. */
+.discovery-category-page .discovery-category-content {
+  top: calc(100dvh - 224px) !important;
+  bottom: auto !important;
+  transition: top .56s cubic-bezier(.2,.72,.2,1), padding .42s ease;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: 100%;
+}
+.discovery-category-page.discovery-category-page--products .discovery-hero {
+  min-height: 0 !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0;
+  overflow: hidden !important;
+  transition: height .48s ease, min-height .48s ease, opacity .24s ease, padding .48s ease;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content {
+  padding: 6px 10px 8px !important;
+  background: #111 !important;
+}
