@@ -62,9 +62,9 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
               <div className="marketplace-product-tile__shade"/>
               <span className="marketplace-product-tile__availability">{available ? 'Available' : 'Sold out'}</span>
               <strong>{product.name}</strong>
-                <span className="marketplace-product-tile__price">{typeof product.price === 'number' ? 'R' + product.price.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Price unavailable'}</span>
+              <span className="marketplace-product-tile__description">{product.description || demoDescriptions[index % demoDescriptions.length]}</span>
+              <span className="marketplace-product-tile__price">{typeof product.price === 'number' ? 'R' + product.price.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Price unavailable'}</span>
             </div>
-            <span className="marketplace-product-tile__description">{product.description || demoDescriptions[index % demoDescriptions.length]}</span>
           </button>;
         })}
       </div>
