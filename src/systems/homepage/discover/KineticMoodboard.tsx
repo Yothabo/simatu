@@ -550,7 +550,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {campaignsEnabled && HOME_CAMPAIGNS.map((campaign) => {
             const size = campaignCellSize(campaign);
             return (
-              <div key={campaign.id} className="kinetic-moodboard__campaign-shape" style={{ left: campaign.gridX * (tileWidth + gap), top: campaign.gridY * (tileHeight + gap), width: size.width, height: size.height, gridTemplateColumns: 'repeat(' + (Math.max(...campaign.cells.map(([x]) => x)) + 1) + ', ' + tileWidth + 'px)', gridTemplateRows: 'repeat(' + (Math.max(...campaign.cells.map(([, y]) => y)) + 1) + ', ' + tileHeight + 'px)' }>
+              <div key={campaign.id} className="kinetic-moodboard__campaign-shape" style={{ left: campaign.gridX * (tileWidth + gap), top: campaign.gridY * (tileHeight + gap), width: size.width, height: size.height, gridTemplateColumns: 'repeat(' + (Math.max(...campaign.cells.map(([x]) => x)) + 1) + ', ' + tileWidth + 'px)', gridTemplateRows: `repeat(${Math.max(...campaign.cells.map(([, y]) => y)) + 1}, ${tileHeight}px)` }}>
                 {campaign.cells.map(([x, y]) => {
                   const isLabel = campaign.labelCell[0] === x && campaign.labelCell[1] === y;
                   return <button type="button" key={x + '-' + y} className="kinetic-moodboard__campaign-cell" aria-label={campaign.title + ' — ' + campaign.offer} onClick={() => setActiveCampaign(campaign)} style={{ gridColumn: x + 1, gridRow: y + 1, width: tileWidth, height: tileHeight }}>{isLabel && <span className="kinetic-moodboard__campaign-label"><strong>{campaign.offer}</strong><small>{campaign.title}</small></span>}</button>;
