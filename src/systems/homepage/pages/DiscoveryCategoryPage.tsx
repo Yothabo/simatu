@@ -11,6 +11,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { MoodboardItem } from '../discover/KineticMoodboard';
 import MoodboardSearchBar from '../discover/MoodboardSearchBar';
 import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
+import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
 import { rotateByDay } from '../discover/discovery-engine';
 
@@ -363,6 +364,7 @@ export default function DiscoveryCategoryPage() {
       </Swiper>
 
       {selected && <div className="discovery-results">
+        <MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} fallbackImage={selected.image} />
         {productsLoading && <p>Loading discoveries…</p>}
         {productsError && <p role="alert">{productsError}</p>}
         {marketplaceGroups.length > 0 && <div className="discovery-product-grid" style={{ display: 'grid', gap: 12, marginTop: 20 }}>
