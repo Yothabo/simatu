@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { FaHome } from 'react-icons/fa';
+import { FiSettings } from 'react-icons/fi';
 import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
 import { DISCOVERY_SUBCATEGORIES } from '../../../systems/homepage/discover/discovery-taxonomy';
 
 type AdminSubcategoryTile = { id: string; marketplaceCategoryId?: string; title: string; image: string; imageJxl?: string; alt: string; isActive?: boolean };
-type Props = { items: (MoodboardItem & { dbId?: string })[]; subcategories?: AdminSubcategoryTile[]; hiddenMarketIds?: string[]; onReactivateCategory?: (id: string) => void; onItemClick?: (item: MoodboardItem) => void; onAddCategory?: () => void; onOpenManual?: () => void; onReturn?: () => void };
+type Props = { items: (MoodboardItem & { dbId?: string })[]; subcategories?: AdminSubcategoryTile[]; hiddenMarketIds?: string[]; onReactivateCategory?: (id: string) => void; onItemClick?: (item: MoodboardItem) => void; onAddCategory?: () => void; onOpenManual?: () => void; onOpenSettings?: () => void; onReturn?: () => void };
 const BOARD_COUNT = 64;
 function seededRandom(seed: number) { let value=seed; return () => { value=(value*16807)%2147483647; return (value-1)/2147483646; }; }
 function homepagePool(items: (MoodboardItem & { dbId?: string })[], subcategories: AdminSubcategoryTile[]) {
@@ -17,7 +18,7 @@ export default function AdminMoodboardLayoutPreview({items,subcategories=[],hidd
   const pool=useMemo(()=>homepagePool(items,subcategories),[items,subcategories]);
   const tiles=pool.slice(0,BOARD_COUNT-1);
   return <div className="admin-moodboard-layout-preview">
-    <button type="button" className="admin-moodboard-home-button" onClick={onReturn} aria-label="Return to Admin dashboard" title="Home"><FaHome aria-hidden="true" /></button>
+    <div className="admin-moodboard-floating-actions"><button type="button" className="admin-moodboard-home-button" onClick={onReturn} aria-label="Return to Admin dashboard" title="Home"><FaHome aria-hidden="true" /></button><button type="button" className="admin-moodboard-settings-button" onClick={onOpenSettings} aria-label="Marketplace settings" title="Marketplace settings"><FiSettings aria-hidden="true" /></button></div>
     <div className="admin-moodboard-layout-preview__scroll">
       <div className="admin-moodboard-layout-preview__board" role="grid" aria-label="Homepage moodboard" style={{gridTemplateColumns:'repeat(8, 230px)',gridTemplateRows:'repeat(8, 290px)'}}>
         <button type="button" role="gridcell" className="admin-moodboard-layout-preview__add-category" onClick={onAddCategory} aria-label="Add category"><span>+</span><small>Category</small></button>
