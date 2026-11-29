@@ -105,6 +105,7 @@ export default function DiscoveryCategoryPage() {
           .map((product: any) => ({
             ...product,
             price: Number(product.price),
+            image_url: product.image_url || product.image || product.images?.[0] || product.image_urls?.[0] || product.primary_image_url || null,
             productSource: 'store' as const,
             storeName: product.storeName || product.store_name || 'Marketplace store',
             href: product.href || '/marketplace',
@@ -114,6 +115,7 @@ export default function DiscoveryCategoryPage() {
           .map((product: any) => ({
             ...product,
             price: Number(product.price),
+            image_url: product.image_url || product.image || product.images?.[0] || product.image_urls?.[0] || product.primary_image_url || null,
             productSource: 'marketplace' as const,
             storefront: product.storefront || 'marketplace',
             storeName: product.storeName || product.store_name || 'Simatu Marketplace',
