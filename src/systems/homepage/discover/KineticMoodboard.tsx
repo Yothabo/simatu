@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
-import { DISCOVERY_MARKETS } from './discovery-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
@@ -216,15 +216,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     );
     return [...sourceItems, ...subcategoryTiles];
   }, [sourceItems, marketItems, marketSubcategories]);
-  const allTiles = useMemo(() => {
-    const random = seededRandom(29);
-    const uniquePool = Array.from(new Map(boardTilePool.map((item) => [item.id, item])).values());
-    for (let i = uniquePool.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(random() * (i + 1));
-      [uniquePool[i], uniquePool[j]] = [uniquePool[j], uniquePool[i]];
-    }
-    return uniquePool;
-  }, [boardTilePool]);
+  const allTiles = useMemo(() => Array.from(new Map(boardTilePool.map((item) => [item.id, item])).values()), [boardTilePool]);
   const tiles = useMemo(
     () => adminMode
       ? selectedCategory
@@ -511,7 +503,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               style={{ '--discover-row': Math.floor(index / columns) } as React.CSSProperties}
               draggable={false}
             >
-              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} style={{ transitionDelay: colorReveal ? `${Math.floor(index / columns) * 0.05}s` : '0s' }} />
+              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} onError={(event) => {
+                const market = marketItems.find((entry) => entry.id === item.id);
+                const fallback = market ? DISCOVERY_SUBCATEGORIES[market.id]?.[0]?.image : undefined;
+                const image = event.currentTarget;
+                if (fallback && image.src !== fallback) image.src = fallback;
+              }} style={{ transitionDelay: colorReveal ? (Math.floor(index / columns) * 0.05) + 's' : '0s' }} />
               {showLabels && <span className="kinetic-moodboard__label" style={{ transitionDelay: colorReveal ? `${Math.floor(index / columns) * 0.025}s` : "0s" }}><span className="kinetic-moodboard__category">{item.category}</span></span>}
             </button>
           ))}
