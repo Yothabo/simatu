@@ -896,72 +896,15 @@
   }
 }
 
-
-/* Catalogue correction: preserve the selector's original card dimensions and
-   let products use document scrolling beneath its sticky rail. */
-.discovery-category-page.discovery-category-page--products .discovery-category-content--selected {
-  position: sticky !important;
-  top: 79px !important;
-  z-index: 110 !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
-  aspect-ratio: unset !important;
-  height: 100% !important;
-  max-height: unset !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-results {
-  position: relative !important;
-  z-index: 1 !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  height: auto !important;
-  overflow: visible !important;
-  margin: 0 !important;
-  background: transparent !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard {
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
-  position: static !important;
-  height: auto !important;
-  overflow: visible !important;
-  background: transparent !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
-  display: grid !important;
-  grid-auto-flow: row !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: auto !important;
-  grid-auto-columns: auto !important;
-  gap: 12px !important;
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-  padding: 12px !important;
-  touch-action: auto !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile {
-  grid-column: auto !important;
-  grid-row: auto !important;
-  display: block !important;
-  min-height: 0 !important;
-  height: auto !important;
-  aspect-ratio: unset !important;
-}
+ 
+/* Catalogue-only adjustment: shorten product cards without changing the
+   search bar, selector carousel, its position, colors, or sticky behaviour. */
 .discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image {
   height: auto !important;
-  aspect-ratio: 1 / 1 !important;
+  aspect-ratio: 16 / 9 !important;
 }
 .discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image img {
+  width: 100% !important;
   height: 100% !important;
-}
-.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile > div:last-child {
-  min-height: unset !important;
-  height: auto !important;
+  object-fit: cover !important;
 }
