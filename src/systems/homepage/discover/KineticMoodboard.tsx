@@ -40,6 +40,19 @@ interface KineticMoodboardProps {
 }
 
 
+const getDiscoverySessionKey = () => {
+  try {
+    const existing = localStorage.getItem('simatu-discovery-session-key');
+    if (existing && /^[a-zA-Z0-9_-]{8,120}$/.test(existing)) return existing;
+    const next = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'session-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    localStorage.setItem('simatu-discovery-session-key', next);
+    return next;
+  } catch { return 'session-' + Date.now(); }
+};
+const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: string, subcategorySlug = '') => {
+  if (!categorySlug) return;
+  fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug,session_key:getDiscoverySessionKey()}), keepalive:true }).catch(()=>{});
+};
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function seededRandom(seed: number) {
@@ -302,6 +315,26 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
   const boardHeight = boardRows * tileHeight + (boardRows - 1) * gap;
 
+  useEffect(() => {
+    if (adminMode || decorativeOnly || !interactive || !viewportRef.current) return;
+    const root = viewportRef.current;
+    const seen = new Set<string>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+        const el = entry.target as HTMLElement;
+        const categorySlug = el.dataset.discoveryCategory || '';
+        const subcategorySlug = el.dataset.discoverySubcategory || '';
+        const key = el.dataset.discoveryTileKey || '';
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        trackDiscoveryEvent('impression', categorySlug, subcategorySlug);
+        observer.unobserve(el);
+      }
+    }, { root, threshold: [0.5] });
+    root.querySelectorAll<HTMLElement>('.kinetic-moodboard__tile[data-discovery-category]').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [adminMode, decorativeOnly, interactive, homepageBoardTilesFallback, viewport.width, viewport.height]);
   const applyPosition = useCallback((x: number, y: number) => {
     const next = {
       x: clamp(x, Math.min(0, viewport.width - boardWidth), 0),
@@ -528,12 +561,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onWheel={onWheel}
       >
         <div ref={boardRef} className="kinetic-moodboard__board" style={{ transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
-          {homepageBoardTilesFallback.map((item, index) => (
-            <button type="button" className="kinetic-moodboard__tile" key={`${item.id}-${index}`} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } openDiscovery(item); }} aria-label={`${item.category}: ${item.title}`} disabled={!interactive} style={{ '--discover-row': Math.floor(index / boardColumns), gridColumn: (index % boardColumns) + 1, gridRow: Math.floor(index / boardColumns) + 1 } as React.CSSProperties} draggable={false}>
+          {homepageBoardTilesFallback.map((item, index) => {
+            const parent = marketItems.find(m => m.id === item.id || item.id.startsWith(m.id + '-'));
+            const categorySlug = parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '';
+            const subcategorySlug = parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '';
+            return (
+            <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } trackDiscoveryEvent('click', categorySlug, subcategorySlug); openDiscovery(item); }} aria-label={item.category + ': ' + item.title} disabled={!interactive} style={{ '--discover-row': Math.floor(index / boardColumns), gridColumn: (index % boardColumns) + 1, gridRow: Math.floor(index / boardColumns) + 1 } as React.CSSProperties} draggable={false}>
               <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
               {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.category}</span></span>}
             </button>
-          ))}
+            );
+          })}
         </div>
       </div>
 
