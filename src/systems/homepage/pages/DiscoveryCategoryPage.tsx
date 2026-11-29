@@ -274,7 +274,7 @@ export default function DiscoveryCategoryPage() {
   };
 
   if (categoryId === 'age-restricted') {
-    return <main className="discovery-category-page" style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', padding: 'clamp(24px,5vw,72px)', display: 'grid', placeItems: 'center' }}>
+    return <main className={"discovery-category-page" + (selectedSubcategory ? " discovery-category-page--products" : "")} style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', padding: 'clamp(24px,5vw,72px)', display: 'grid', placeItems: 'center' }}>
       <section style={{ maxWidth: 560, width: '100%', border: '1px solid rgba(255,255,255,.16)', borderRadius: 12, padding: 'clamp(24px,5vw,48px)' }}>
         <p style={{ letterSpacing: '.14em', textTransform: 'uppercase', opacity: .65, fontSize: 12 }}>Simatu · Restricted destination</p>
         <h1 style={{ fontSize: 'clamp(32px,6vw,56px)', lineHeight: 1.05, margin: '18px 0' }}>Age-Restricted</h1>
@@ -344,7 +344,7 @@ export default function DiscoveryCategoryPage() {
               type="button"
               onClick={() => {
                 setSelectedSubcategory(sub.id);
-                window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
+                
               }}
               aria-pressed={selectedSubcategory === sub.id}
               className="discovery-subcategory-card" style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '4 / 5', padding: 0, textAlign: 'left', border: selectedSubcategory === sub.id ? '1px solid #fff' : '1px solid rgba(255,255,255,.14)', borderRadius: 8, background: '#222', color: '#fff', cursor: 'pointer', overflow: 'hidden' }}
