@@ -100,8 +100,34 @@ async function updateOrder(request,body) {
   if(!uuidPattern.test(id)) return error('Invalid order ID.');
   if(!orderStatuses.includes(status)) return error('Invalid order status.');
   if(payment!==null&&!paymentStatuses.includes(payment)) return error('Invalid payment status.');
-  const result=await pool.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
-  return result.rowCount?json({order:result.rows[0]}):error('Order not found.',404);
+  const client=await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const previous=await client.query('SELECT payment_status FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
+    if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
+    const wasPaid=previous.rows[0].payment_status==='paid';
+    const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
+    if(!wasPaid&&payment==='paid'){
+      const lines=await client.query(`SELECT oi.marketplace_product_id,oi.quantity,oi.line_total,mp.marketplace_category_id,mc.slug category_slug,msc.slug subcategory_slug
+        FROM public.marketplace_order_items oi
+        JOIN public.marketplace_products mp ON mp.id=oi.marketplace_product_id
+        JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+        JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id
+        WHERE oi.order_id=$1`,[id]);
+      for(const line of lines.rows){
+        const key=line.category_slug+'-'+line.subcategory_slug;
+        await client.query(`INSERT INTO public.marketplace_discovery_metrics_daily(metric_date,tile_key,category_slug,subcategory_slug,product_id,purchases,units_sold,revenue)
+          VALUES(CURRENT_DATE,$1,$2,$3,$4,1,$5,$6)
+          ON CONFLICT(metric_date,tile_key) DO UPDATE SET purchases=public.marketplace_discovery_metrics_daily.purchases+1,units_sold=public.marketplace_discovery_metrics_daily.units_sold+EXCLUDED.units_sold,revenue=public.marketplace_discovery_metrics_daily.revenue+EXCLUDED.revenue`,
+          [key,line.category_slug,line.subcategory_slug,line.marketplace_product_id,line.quantity,Number(line.line_total)]);
+        await client.query(`INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,event_value)
+          VALUES('purchase',$1,$2,$3,$4,$5)`,[key,line.category_slug,line.subcategory_slug,line.marketplace_product_id,Number(line.line_total)]);
+      }
+    }
+    await client.query('COMMIT');
+    return result.rowCount?json({order:result.rows[0]}):error('Order not found.',404);
+  }catch(e){await client.query('ROLLBACK').catch(()=>{});console.error('[marketplace-orders] status update failed',{code:e?.code||null});return error('Order status could not be updated.',500);}
+  finally{client.release();}
 }
 export default async (request) => {
   try {
