@@ -602,3 +602,9 @@
     gap: 6px;
   }
 }
+
+.discovery-category-page .discovery-category-content--selected {
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+}
