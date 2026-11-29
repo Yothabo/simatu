@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -38,7 +38,8 @@ export default function DiscoveryCategoryPage() {
   const [marketplaceSubcategories, setMarketplaceSubcategories] = useState<Array<{ id: string; slug: string; category_slug: string }>>([]);
   const [productsLoading, setProductsLoading] = useState(false);
   const [productsError, setProductsError] = useState('');
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(() => getSubcategories(categoryId)[0]?.id ?? null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const carouselRef = useRef<HTMLElement | null>(null);
   const [outgoingStoreTitle, setOutgoingStoreTitle] = useState<string | null>(null);
   const [selectedProductGroup, setSelectedProductGroup] = useState<{ id: string; name: string; image_url: string | null; offers: CategoryProduct[] } | null>(null);
   const [purchaseSelections, setPurchaseSelections] = useState<Record<string, { quantity: number; sizeQuantities: Record<string, number> }>>({});
@@ -51,7 +52,7 @@ export default function DiscoveryCategoryPage() {
 
   useEffect(() => {
     setOutgoingStoreTitle(null);
-    setSelectedSubcategory(subcategories[0]?.id ?? null);
+    setSelectedSubcategory(null);
 
     const visitedCategory = market?.category || item.category;
     if (visitedCategory) {
@@ -286,7 +287,8 @@ export default function DiscoveryCategoryPage() {
         <p role="status" style={{ fontSize: 13, lineHeight: 1.5, opacity: .65, marginTop: 18 }}>{ageContinueClicked ? 'Age confirmation noted for this screen. Restricted listings remain unavailable until secure age verification and backend access controls are implemented.' : ageConfirmed ? 'Select Continue to proceed.' : 'Age confirmation is required to continue.'}</p>
         <button type="button" onClick={() => navigate('/discover')} style={{ marginTop: 8, background: 'transparent', color: '#f4f1ec', border: '1px solid rgba(255,255,255,.25)', borderRadius: 999, padding: '10px 16px', cursor: 'pointer' }}>Return to discovery</button>
       </section>
-    </main>;
+    {selected && <div className="discovery-products-modal" role="region" aria-label={selected.title + ' products'}><MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} fallbackImage={selected.image} onAddToCart={(product, variant, quantity) => { const price = variant?.price ?? product.price; if (typeof price !== 'number') { toast.error('Price unavailable'); return; } addToCart({ id: product.id, variantId: variant?.id, variantName: variant?.name, variantOptions: variant?.options || null, name: product.name + (variant?.name ? ' · ' + variant.name : ''), price: 'R ' + price.toFixed(2), placeholderColor: 'bg-[var(--sf-surface-soft)]', image_url: product.image_url ?? null, description: product.description ?? null, category: item.category, storefront: 'marketplace', storeName: 'Simatu Marketplace', size: null, quantity }); toast.success(quantity + ' × ' + product.name + ' added to cart'); }} />}{productsLoading && <p className="discovery-products-status">Loading products…</p>}{productsError && <p className="discovery-products-status" role="alert">{productsError}</p>}</div>}
+  </main>;
   }
 
   return <main className="discovery-category-page" style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', overflowX: 'hidden' }}>
@@ -310,7 +312,7 @@ export default function DiscoveryCategoryPage() {
         </div>
       </div>
     </section>
-    <section className="discovery-category-content" style={panel}>
+    <section ref={carouselRef as React.Ref<HTMLElement>} className={"discovery-category-content" + (selectedSubcategory ? " discovery-category-content--selected" : "")} style={panel}>
       <Swiper
         modules={[A11y, Keyboard, Navigation, Pagination]}
         slidesPerView={1.35}
@@ -341,7 +343,8 @@ export default function DiscoveryCategoryPage() {
             <button
               type="button"
               onClick={() => {
-                navigate('/discover/' + categoryId + '/products/' + sub.id, { state: { discovery: item, subcategory: sub } });
+                setSelectedSubcategory(sub.id);
+                window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
               }}
               aria-pressed={selectedSubcategory === sub.id}
               className="discovery-subcategory-card" style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '4 / 5', padding: 0, textAlign: 'left', border: selectedSubcategory === sub.id ? '1px solid #fff' : '1px solid rgba(255,255,255,.14)', borderRadius: 8, background: '#222', color: '#fff', cursor: 'pointer', overflow: 'hidden' }}
