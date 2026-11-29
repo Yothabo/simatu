@@ -12,19 +12,16 @@ export type MarketplaceMoodboardProduct = {
   attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>;
 };
 
-type Props = { products: MarketplaceMoodboardProduct[]; categoryLabel: string; subcategoryLabel: string; fallbackImage?: string; onAddToCart?: (product: MarketplaceMoodboardProduct, variant: NonNullable<MarketplaceMoodboardProduct['variants']>[number] | undefined, quantity: number) => void };
+type Props = { products: MarketplaceMoodboardProduct[]; categoryLabel: string; subcategoryLabel: string; fallbackImage?: string; demoImagePool?: string[]; onAddToCart?: (product: MarketplaceMoodboardProduct, variant: NonNullable<MarketplaceMoodboardProduct['variants']>[number] | undefined, quantity: number) => void };
 
-const demoNames = [
-  'Essential relaxed tee','Everyday cotton shirt','Weekend denim','Classic straight-leg','Soft knit layer','Utility overshirt',
-  'Lightweight jacket','Relaxed linen blend','Modern rib top','Daily wardrobe staple','Tailored casual','Minimal crew tee',
-  'Comfort-fit trousers','Button-front classic','Textured everyday','Clean-cut basics','Seasonal layer','Signature relaxed fit',
+const demoDescriptions = [
+  'A carefully selected everyday option from this collection.',
+  'A popular pick for this part of the marketplace.',
+  'A distinctive find selected for this category.',
+  'A practical choice with a considered design.',
+  'A standout option from the latest collection.',
 ];
-const demoDescriptions = ['A versatile everyday piece with a relaxed feel.','Comfort-first design with an easy, clean silhouette.','An understated staple made for everyday styling.'];
-const demoPrices = [249,329,399,449,279,599,699,349,299,499,379,229,549,429,319,269,649,399];
-
-// Distinct catalogue photography for the local prototype products. These are
-// intentionally independent of the category fallback so every demo card can
-// be reviewed with its own product image before the live catalogue is approved.
+const demoPrices = [249, 329, 399, 449, 279];
 const demoImageIds = [
   'photo-1792232017889-72eded6ebb8b',
   'photo-1606964212916-4d23bf4044cb',
@@ -46,30 +43,43 @@ const demoImageIds = [
   'photo-1566206091558-7f218b696731',
 ];
 const demoImage = (index: number) => `https://images.unsplash.com/${demoImageIds[index % demoImageIds.length]}?auto=format&fit=crop&w=1000&q=85`;
+const demoNameStyles = ['Essential', 'Everyday Pick', 'Signature', 'Classic', 'Featured'];
 
-export default function MarketplaceProductMoodboard({ products, categoryLabel, subcategoryLabel, fallbackImage, onAddToCart }: Props) {
+export default function MarketplaceProductMoodboard({ products, categoryLabel, subcategoryLabel, fallbackImage, demoImagePool = [], onAddToCart }: Props) {
   const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
   const trackRef = useRef<HTMLDivElement>(null);
   const previewProducts = useMemo(() => {
     if (products.length) return products;
-    return demoNames.map((name, index) => ({
-      id: 'prototype-' + index,
-      name: name + (index > 0 ? ' ' + (index + 1) : ''),
-      description: demoDescriptions[index % demoDescriptions.length],
-      price: demoPrices[index],
-      image_url: demoImage(index),
-      sku: 'DEMO-' + String(index + 1).padStart(3, '0'),
-      brand: index % 3 === 0 ? 'Simatu Edit' : undefined,
-      variants: index % 4 === 0 ? [
-        { id: 'v-' + index + '-s', sku: 'DEMO-' + index + '-S', name: 'Small', price: demoPrices[index], options: { size: 'S' } },
-        { id: 'v-' + index + '-m', sku: 'DEMO-' + index + '-m', name: 'Medium', price: demoPrices[index], options: { size: 'M' } },
-        { id: 'v-' + index + '-l', sku: 'DEMO-' + index + '-l', name: 'Large', price: demoPrices[index], options: { size: 'L' } },
-      ] : [],
-      attributes: [{ label: 'Fit', data_type: 'text', value: 'Relaxed' }, { label: 'Material', data_type: 'text', value: 'Cotton blend' }],
-    }));
-  }, [products, fallbackImage]);
+    const slug = subcategoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const hash = Array.from(slug).reduce((value, character) => ((value * 31) + character.charCodeAt(0)) >>> 0, 7);
+    const imagePool = demoImagePool.filter((url, index, all) => Boolean(url) && all.indexOf(url) === index);
+    const productNames = demoNameStyles.map((style) => subcategoryLabel + ' ' + style);
+    return productNames.map((name, index) => {
+      const poolIndex = (hash + index) % Math.max(imagePool.length, 1);
+      const imageUrl = imagePool.length > index
+        ? imagePool[poolIndex]
+        : imagePool.length > 0 && index < imagePool.length
+          ? imagePool[poolIndex]
+          : demoImage(hash + index);
+      return {
+        id: 'prototype-' + slug + '-' + index,
+        name,
+        description: demoDescriptions[index],
+        price: demoPrices[index],
+        image_url: imageUrl || fallbackImage || null,
+        sku: 'DEMO-' + slug.toUpperCase() + '-' + String(index + 1).padStart(2, '0'),
+        brand: index === 0 ? 'Simatu Edit' : undefined,
+        variants: index === 0 ? [
+          { id: 'v-' + slug + '-s', sku: 'DEMO-' + slug + '-S', name: 'Small', price: demoPrices[index], options: { size: 'S' } },
+          { id: 'v-' + slug + '-m', sku: 'DEMO-' + slug + '-M', name: 'Medium', price: demoPrices[index], options: { size: 'M' } },
+          { id: 'v-' + slug + '-l', sku: 'DEMO-' + slug + '-L', name: 'Large', price: demoPrices[index], options: { size: 'L' } },
+        ] : [],
+        attributes: [{ label: 'Collection', data_type: 'text', value: subcategoryLabel }, { label: 'Category', data_type: 'text', value: categoryLabel }],
+      };
+    });
+  }, [products, categoryLabel, subcategoryLabel, fallbackImage, demoImagePool]);
   const columns = Math.ceil(Math.max(previewProducts.length, 1) / 4);
   const onBoardWheel = (event: React.WheelEvent<HTMLDivElement>) => { const track = trackRef.current; if (!track || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return; const max = track.scrollWidth - track.clientWidth; const canMove = event.deltaY > 0 ? track.scrollLeft < max - 1 : track.scrollLeft > 0; if (canMove) { event.preventDefault(); track.scrollLeft += event.deltaY; } };
   const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
