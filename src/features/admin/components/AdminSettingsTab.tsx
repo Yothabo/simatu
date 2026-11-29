@@ -6,7 +6,6 @@ import { useStoreRequests } from '../hooks/useStoreRequests';
 import AdminCategories from './AdminCategories';
 import AdminManagement from './AdminManagement';
 import MarketplaceCategoryManagement from './MarketplaceCategoryManagement';
-import MarketplaceDiscoveryIntelligence from './MarketplaceDiscoveryIntelligence';
 import type { AdminTheme } from '../hooks/useAdminTheme';
 import type { Storefront } from '../types/admin.types';
 
