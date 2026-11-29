@@ -938,3 +938,30 @@
   grid-column: auto !important;
   grid-row: auto !important;
 }
+
+
+/* Keep clickable carousel pagination beneath the cards, without navigation arrows. */
+.discovery-category-page .discovery-subcategory-swiper .swiper-pagination {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 16px;
+  transform: none !important;
+}
+.discovery-category-page .discovery-subcategory-swiper .swiper-pagination-bullet {
+  width: 7px;
+  height: 7px;
+  margin: 0 !important;
+  background: rgba(244,241,236,.42);
+  opacity: 1;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+.discovery-category-page .discovery-subcategory-swiper .swiper-pagination-bullet-active {
+  width: 20px;
+  border-radius: 999px;
+  background: #f4f1ec;
+}
