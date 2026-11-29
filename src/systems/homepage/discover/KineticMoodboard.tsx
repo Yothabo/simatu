@@ -127,7 +127,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>({});
   const [marketDataError, setMarketDataError] = useState('');
-  const [discoveryLayoutKeys, setDiscoveryLayoutKeys] = useState<string[] | null>(null);
+  const [discoveryLayoutKeys, setDiscoveryLayoutKeys] = useState<Array<string | null> | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/marketplace-categories', { headers: { Accept: 'application/json' } })
@@ -258,15 +258,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const keyed = new Map<string, MoodboardItem>();
     for (const market of marketItems) keyed.set(market.id === 'spaces' ? 'home-living' : market.id, market);
     for (const market of marketItems) for (const sub of marketSubcategories[market.id] || []) keyed.set((market.id === 'spaces' ? 'home-living' : market.id) + '-' + sub.id, boardTilePool.find(tile => tile.id === market.id + '-' + sub.id) || ({ id: market.id + '-' + sub.id, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem));
-    const preferred = discoveryLayoutKeys.map(key => keyed.get(key)).filter((tile): tile is MoodboardItem => Boolean(tile && unique.some(candidate => candidate.id === tile.id)));
-    const used = new Set(preferred.map(tile => tile.id));
-    return [...preferred, ...shuffled.filter(tile => !used.has(tile.id))];
+    const mapped = discoveryLayoutKeys.map(key => key ? keyed.get(key) : undefined);
+    const used = new Set(mapped.filter((tile): tile is MoodboardItem => Boolean(tile && unique.some(candidate => candidate.id === tile.id))).map(tile => tile.id));
+    const fallback = shuffled.filter(tile => !used.has(tile.id));
+    const arranged = mapped.map(tile => tile && unique.some(candidate => candidate.id === tile.id) ? tile : fallback.shift()).filter((tile): tile is MoodboardItem => Boolean(tile));
+    return [...arranged, ...fallback];
   }, [boardTilePool, discoveryLayoutKeys, marketItems, marketSubcategories]);
   useEffect(() => {
     if (adminMode || decorativeOnly || items) return;
     let cancelled = false;
     fetch('/api/marketplace-discovery-layout', { headers: { Accept: 'application/json' } })
-      .then(async response => { const data = await response.json(); if (!response.ok || !Array.isArray(data.layout)) throw new Error('Discovery layout unavailable'); if (!cancelled) setDiscoveryLayoutKeys(data.layout.filter((key: unknown): key is string => typeof key === 'string')); })
+      .then(async response => { const data = await response.json(); if (!response.ok || !Array.isArray(data.layout)) throw new Error('Discovery layout unavailable'); if (!cancelled) setDiscoveryLayoutKeys(data.layout.map((key: unknown) => typeof key === 'string' ? key : null)); })
       .catch(() => { if (!cancelled) setDiscoveryLayoutKeys(null); });
     return () => { cancelled = true; };
   }, [adminMode, decorativeOnly, items]);
