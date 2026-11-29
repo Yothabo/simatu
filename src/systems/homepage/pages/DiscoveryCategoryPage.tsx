@@ -354,10 +354,12 @@ export default function DiscoveryCategoryPage() {
             <button
               type="button"
               onClick={() => {
-                const openingProducts = selectedSubcategory === null;
+                const clickedIndex = subcategories.findIndex((candidate) => candidate.id === sub.id);
                 setSelectedSubcategory(sub.id);
-                if (openingProducts) {
-                  window.requestAnimationFrame(() => window.requestAnimationFrame(() => subcategorySwiperRef.current?.slideTo(0, 420)));
+                if (clickedIndex >= 0) {
+                  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+                    subcategorySwiperRef.current?.slideTo(clickedIndex, 420);
+                  }));
                 }
                 window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
               }}
