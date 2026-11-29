@@ -27,7 +27,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .discovery-category-page .discovery-subcategory-card:hover {
-  transform: translateY(-5px);
   box-shadow: 0 16px 34px rgba(0,0,0,.28);
 }
 .discovery-category-page .discovery-subcategory-card:active {
