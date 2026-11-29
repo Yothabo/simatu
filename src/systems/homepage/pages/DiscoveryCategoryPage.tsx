@@ -335,13 +335,6 @@ export default function DiscoveryCategoryPage() {
       <Swiper
         key={carouselStartSubcategory || 'default'}
         modules={[A11y, Keyboard, Pagination]}
-        onSlideChange={(swiper) => {
-          if (selectedSubcategory === null) return;
-          const activeSubcategory = carouselSubcategories[swiper.activeIndex];
-          if (activeSubcategory && activeSubcategory.id !== selectedSubcategory) {
-            setSelectedSubcategory(activeSubcategory.id);
-          }
-        }}
         slidesPerView={1.35}
         slidesPerGroup={1}
         spaceBetween={14}
