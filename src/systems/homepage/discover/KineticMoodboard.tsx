@@ -147,7 +147,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         for (const item of data.subcategories as Array<{ id: string; slug: string; name: string; description?: string | null; category_slug: string; image_url?: string | null; image_jxl_url?: string | null; image_alt_text?: string | null }>) {
           const categoryKey = item.category_slug === 'home-living' ? 'spaces' : item.category_slug;
           const entry = {
-            id: item.id,
+            id: item.slug || item.id,
             title: item.name,
             image: item.image_url || '',
             imageJxl: item.image_jxl_url || undefined,
@@ -234,7 +234,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     return [...sourceItems, ...subcategoryTiles];
   }, [sourceItems, marketItems, marketSubcategories]);
   const allTiles = useMemo(() => {
-    const unique = Array.from(new Map(boardTilePool.filter((item) => Boolean(item.image)).map((item) => [item.id, item])).values());
+    const candidates = Array.from(new Map(boardTilePool.filter((item) => Boolean(item.image)).map((item) => [item.id, item])).values());
+    const seenImages = new Set<string>();
+    const unique = candidates.filter((item) => {
+      const imageKey = item.image.trim();
+      if (!imageKey || seenImages.has(imageKey)) return false;
+      seenImages.add(imageKey);
+      return true;
+    });
     const dayKey = new Date().toISOString().slice(0, 10);
     const score = (id: string) => {
       let hash = 2166136261;
