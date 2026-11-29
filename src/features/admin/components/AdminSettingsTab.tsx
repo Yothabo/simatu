@@ -6,6 +6,7 @@ import { useStoreRequests } from '../hooks/useStoreRequests';
 import AdminCategories from './AdminCategories';
 import AdminManagement from './AdminManagement';
 import MarketplaceCategoryManagement from './MarketplaceCategoryManagement';
+import MarketplaceDiscoveryIntelligence from './MarketplaceDiscoveryIntelligence';
 import type { AdminTheme } from '../hooks/useAdminTheme';
 import type { Storefront } from '../types/admin.types';
 
@@ -130,6 +131,11 @@ export default function AdminSettingsTab({
       {/* Platform-wide marketplace taxonomy and business assignment tools */}
       {isSuperAdmin && accessToken && (
         <MarketplaceCategoryManagement accessToken={accessToken} />
+      )}
+
+      {/* Discovery intelligence controls — super admin only */}
+      {isSuperAdmin && accessToken && (
+        <MarketplaceDiscoveryIntelligence accessToken={accessToken} />
       )}
 
       {/* Admin Management — only for super admin */}
