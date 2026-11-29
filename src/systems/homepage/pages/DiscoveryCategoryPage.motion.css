@@ -627,7 +627,7 @@
 
 /* Initial selector position is bottom-of-viewport; selected mode animates it to the top. */
 .discovery-category-page .discovery-category-content {
-  top: calc(100dvh - 224px) !important;
+  top: calc(100dvh - 280px) !important;
   bottom: auto !important;
   transition: top .56s cubic-bezier(.2,.72,.2,1), padding .42s ease;
 }
@@ -653,3 +653,5 @@
   padding: 6px 10px 8px !important;
   background: #111 !important;
 }
+
+@media(max-width:640px) { .discovery-category-page .discovery-category-content { top: calc(100dvh - 230px) !important; } }
