@@ -40,8 +40,8 @@ export default function DiscoveryCategoryPage() {
   const [productsLoading, setProductsLoading] = useState(false);
   const [productsError, setProductsError] = useState('');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const [carouselStartSubcategory, setCarouselStartSubcategory] = useState<string | null>(null);
   const carouselRef = useRef<HTMLElement | null>(null);
+  const swiperRef = useRef<any>(null);
   const [outgoingStoreTitle, setOutgoingStoreTitle] = useState<string | null>(null);
   const [selectedProductGroup, setSelectedProductGroup] = useState<{ id: string; name: string; image_url: string | null; offers: CategoryProduct[] } | null>(null);
   const [purchaseSelections, setPurchaseSelections] = useState<Record<string, { quantity: number; sizeQuantities: Record<string, number> }>>({});
@@ -50,19 +50,11 @@ export default function DiscoveryCategoryPage() {
   const item = (location.state as { discovery?: MoodboardItem } | null)?.discovery || market || fallback;
   const dayKey = new Date().toISOString().slice(0, 10);
   const subcategories = useMemo(() => rotateByDay(getSubcategories(market?.id || categoryId), (market?.id || categoryId) + ':' + dayKey), [categoryId, market?.id, dayKey]);
-  const carouselSubcategories = useMemo(() => {
-    if (!carouselStartSubcategory) return subcategories;
-    const startIndex = subcategories.findIndex((sub) => sub.id === carouselStartSubcategory);
-    return startIndex > 0
-      ? [...subcategories.slice(startIndex), ...subcategories.slice(0, startIndex)]
-      : subcategories;
-  }, [subcategories, carouselStartSubcategory]);
   const selected = subcategories.find((sub) => sub.id === selectedSubcategory);
 
   useEffect(() => {
     setOutgoingStoreTitle(null);
     setSelectedSubcategory(null);
-    setCarouselStartSubcategory(null);
 
     const visitedCategory = market?.category || item.category;
     if (visitedCategory) {
@@ -333,8 +325,8 @@ export default function DiscoveryCategoryPage() {
       
 
       <Swiper
-        key={carouselStartSubcategory || 'default'}
         modules={[A11y, Keyboard, Pagination]}
+        onSwiper={(swiper) => { swiperRef.current = swiper; }}
         slidesPerView={1.35}
         slidesPerGroup={1}
         spaceBetween={14}
@@ -357,13 +349,13 @@ export default function DiscoveryCategoryPage() {
         className="discovery-subcategory-swiper"
         style={{ paddingBottom: 0, overflow: 'visible', '--swiper-theme-color': '#f4f1ec' } as React.CSSProperties}
       >
-        {carouselSubcategories.map((sub) => (
+        {subcategories.map((sub, index) => (
           <SwiperSlide key={sub.id}>
             <button
               type="button"
               onClick={() => {
-                setCarouselStartSubcategory(sub.id);
                 setSelectedSubcategory(sub.id);
+                swiperRef.current?.slideTo(index, 520);
                 window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
               }}
               aria-pressed={selectedSubcategory === sub.id}
