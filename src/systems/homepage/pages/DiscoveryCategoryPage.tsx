@@ -80,47 +80,31 @@ export default function DiscoveryCategoryPage() {
     return () => { cancelled = true; };
   }, [categoryId]);
 
-  // Load catalogue data from the marketplace APIs. No local mock products are used.
+  // Discovery loads marketplace-native products only. Store product APIs are deliberately disconnected.
   useEffect(() => {
     let cancelled = false;
     setProductsLoading(true);
     setProductsError('');
-    Promise.all([
-      fetch('/api/products?scope=marketplace', { headers: { Accept: 'application/json' } }).then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Products unavailable');
-        return Array.isArray(data.products) ? data.products : [];
-      }),
-      fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } }).then(async (response) => {
+    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
+      .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Catalogue unavailable');
         return Array.isArray(data.products) ? data.products : [];
-      }),
-    ])
-      .then(([storeProducts, independentProducts]) => {
+      })
+      .then((marketplaceProducts) => {
         if (cancelled) return;
-        const mappedStoreProducts = storeProducts
-          .filter((product: any) => product && product.is_active !== false && typeof product.storefront === 'string')
-          .map((product: any) => ({
-            ...product,
-            price: Number(product.price),
-            image_url: product.image_url || product.image || product.images?.[0] || product.image_urls?.[0] || product.primary_image_url || null,
-            productSource: 'store' as const,
-            storeName: product.storeName || product.store_name || 'Marketplace store',
-            href: product.href || '/marketplace',
-          }));
-        const mappedIndependentProducts = independentProducts
+        const mappedMarketplaceProducts = marketplaceProducts
           .filter((product: any) => product && product.is_active !== false && product.marketplace_visible === true && typeof product.id === 'string')
           .map((product: any) => ({
             ...product,
             price: Number(product.price),
             image_url: product.image_url || product.image || product.images?.[0] || product.image_urls?.[0] || product.primary_image_url || null,
             productSource: 'marketplace' as const,
-            storefront: product.storefront || 'marketplace',
-            storeName: product.storeName || product.store_name || 'Simatu Marketplace',
-            href: product.href || '/marketplace',
+            storefront: 'marketplace',
+            storeName: 'Simatu Marketplace',
+            href: '/marketplace',
           }));
-        setProducts([...mappedStoreProducts, ...mappedIndependentProducts]);
+        setProducts(mappedMarketplaceProducts);
         setProductsError('');
       })
       .catch((error) => {
@@ -135,9 +119,7 @@ export default function DiscoveryCategoryPage() {
     return () => { cancelled = true; };
   }, []);
 
-  // Marketplace products are sourced from the public product API and classified by
-  // their marketplace subcategory. Store participation cards are supplementary and
-  // must not gate product visibility.
+  // Discovery is independent of storefronts and store product records.
   const marketProducts = useMemo(() => products, [products]);
 
   const selectedMarketplaceSubcategoryId = useMemo(() => {
@@ -151,7 +133,7 @@ export default function DiscoveryCategoryPage() {
     return marketProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId);
   }, [marketProducts, selected, selectedMarketplaceSubcategoryId]);
 
-  const offerSelectionKey = (product: CategoryProduct) => product.storefront + ':' + product.id;
+  const offerSelectionKey = (product: CategoryProduct) => 'marketplace:' + product.id;
 
   const openProductGroup = (group: { id: string; name: string; image_url: string | null; offers: CategoryProduct[] }) => {
     setPurchaseSelections((current) => {
@@ -187,36 +169,7 @@ export default function DiscoveryCategoryPage() {
       toast.success(selection.quantity+' × '+product.name+' added to cart');
       return;
     }
-    if (!product.storefront || typeof product.price !== 'number') return;
-    const selection = purchaseSelections[offerSelectionKey(product)] || { quantity: 1, sizeQuantities: {} };
-    const hasSizes = (product.sizes?.length || 0) > 0;
-    const allocations = hasSizes
-      ? Object.entries(selection.sizeQuantities).filter(([, quantity]) => quantity > 0)
-      : [[ '', selection.quantity ] as [string, number]];
-
-    if (hasSizes && allocations.length === 0) {
-      toast.error('Choose a quantity for at least one size');
-      return;
-    }
-
-    allocations.forEach(([size, quantity]) => {
-      addToCart({
-        id: product.id,
-        name: product.name,
-        price: 'R ' + product.price!.toFixed(2),
-        placeholderColor: 'bg-[#f1f1ee]',
-        image_url: product.image_url ?? null,
-        description: product.description ?? null,
-        category: product.category || item.category,
-        storefront: product.storefront,
-        storeName: product.storeName,
-        size: size || null,
-        quantity,
-      });
-    });
-
-    const allocatedQuantity = allocations.reduce((sum, [, quantity]) => sum + quantity, 0);
-    toast.success(allocatedQuantity + ' × ' + product.name + ' added to your shared cart');
+    toast.error('Unsupported marketplace product source');
   };
 
   const marketplaceGroups = useMemo(() => scopedProducts.map((product) => ({
