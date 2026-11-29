@@ -18,7 +18,7 @@ type MoodboardSearchBarProps = {
   ariaLabel?: string;
   className?: string;
   visible?: boolean;
-  backIcon?: 'home' | 'arrow';
+  backIcon?: 'home' | 'arrow' | 'moodboard';
   fixed?: boolean;
   showMenu?: boolean;
   onMenuClick?: () => void;
@@ -68,7 +68,7 @@ export default function MoodboardSearchBar({
   return (
     <div className={`kinetic-moodboard__search-header ${fixed ? 'moodboard-search-fixed' : ''} ${className}`} aria-hidden={!visible} style={!visible ? { transform: 'translate3d(0,-125%,0)', opacity: 0, pointerEvents: 'none' } : undefined}>
       <div className={`kinetic-moodboard__search-row ${showMenu ? "has-menu" : ""}`}>
-        {onBack && <button type="button" className="kinetic-moodboard__search-back" aria-label="Back" onClick={onBack} tabIndex={visible ? 0 : -1}>{backIcon === 'arrow' ? <TiArrowBack size={21} aria-hidden="true" /> : <FaHome size={18} aria-hidden="true" />}</button>}
+        {onBack && <button type="button" className="kinetic-moodboard__search-back" aria-label="Back" onClick={onBack} tabIndex={visible ? 0 : -1}>{backIcon === 'arrow' ? <TiArrowBack size={21} aria-hidden="true" /> : backIcon === 'moodboard' ? <FaThLarge size={18} aria-hidden="true" /> : <FaHome size={18} aria-hidden="true" />}</button>}
         <div className={`kinetic-moodboard__search-shell ${showMenu ? "has-menu" : ""}`}>
           {menuExpanded ? (
             <nav className="kinetic-moodboard__discover-tools" aria-label={adminMenuContent ? 'Marketplace admin menu' : storefrontMenuLinks ? 'Storefront navigation' : 'Discover tools'}>
