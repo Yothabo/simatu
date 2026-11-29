@@ -75,3 +75,6 @@
 .kinetic-moodboard__search-cart-count{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:#f4f1ec;color:#111;font-size:9px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.kinetic-moodboard__search-cart{width:var(--hp-size-55);height:var(--hp-size-55);flex-basis:var(--hp-size-55)}}
 @media (hover: none), (pointer: coarse){.kinetic-moodboard__search-cart:hover{background:rgba(128,128,128,.35);box-shadow:0 var(--hp-size-12) var(--hp-size-36) rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06);transform:none}.kinetic-moodboard__search-cart:active{transform:scale(.96)}}
+
+/* The cart joins the search shell with square left corners. */
+.category-search-header .kinetic-moodboard__search-cart{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
