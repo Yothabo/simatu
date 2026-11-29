@@ -3,16 +3,18 @@ import { FaHome } from 'react-icons/fa';
 import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
 import { DISCOVERY_SUBCATEGORIES } from '../../../systems/homepage/discover/discovery-taxonomy';
 
-type Props = { items: MoodboardItem[]; hiddenMarketIds?: string[]; onReactivateCategory?: (id: string) => void; onItemClick?: (item: MoodboardItem) => void; onAddCategory?: () => void; onOpenManual?: () => void; onReturn?: () => void };
+type AdminSubcategoryTile = { id: string; marketplaceCategoryId?: string; title: string; image: string; imageJxl?: string; alt: string; isActive?: boolean };
+type Props = { items: (MoodboardItem & { dbId?: string })[]; subcategories?: AdminSubcategoryTile[]; hiddenMarketIds?: string[]; onReactivateCategory?: (id: string) => void; onItemClick?: (item: MoodboardItem) => void; onAddCategory?: () => void; onOpenManual?: () => void; onReturn?: () => void };
 const BOARD_COUNT = 64;
 function seededRandom(seed: number) { let value=seed; return () => { value=(value*16807)%2147483647; return (value-1)/2147483646; }; }
-function homepagePool(items: MoodboardItem[]) {
-  const subs=items.flatMap((market)=>(DISCOVERY_SUBCATEGORIES[market.id]||[]).map((sub)=>({id:market.id+'-'+sub.id,image:sub.image,imageJxl:sub.imageJxl,alt:sub.alt,category:market.category,title:sub.title} as MoodboardItem)));
-  const pool=Array.from(new Map([...items,...subs].map((item)=>[item.id,item])).values()), random=seededRandom(29);
+function homepagePool(items: (MoodboardItem & { dbId?: string })[], subcategories: AdminSubcategoryTile[]) {
+  const dynamicSubs=items.flatMap((market)=>(subcategories.filter((sub)=>sub.isActive!==false && sub.marketplaceCategoryId===market.dbId).map((sub)=>({id:market.id+'-'+sub.id,image:sub.image,imageJxl:sub.imageJxl,alt:sub.alt,category:market.category,title:sub.title} as MoodboardItem))));
+  const fallbackSubs=subcategories.length?[]:items.flatMap((market)=>(DISCOVERY_SUBCATEGORIES[market.id]||[]).map((sub)=>({id:market.id+'-'+sub.id,image:sub.image,imageJxl:sub.imageJxl,alt:sub.alt,category:market.category,title:sub.title} as MoodboardItem)));
+  const pool=Array.from(new Map([...items,...(subcategories.length?dynamicSubs:fallbackSubs)].map((item)=>[item.id,item])).values()), random=seededRandom(29);
   for(let i=pool.length-1;i>0;i-=1){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];} return pool;
 }
-export default function AdminMoodboardLayoutPreview({items,hiddenMarketIds=[],onReactivateCategory,onItemClick,onAddCategory,onReturn}:Props) {
-  const pool=useMemo(()=>homepagePool(items),[items]);
+export default function AdminMoodboardLayoutPreview({items,subcategories=[],hiddenMarketIds=[],onReactivateCategory,onItemClick,onAddCategory,onReturn}:Props) {
+  const pool=useMemo(()=>homepagePool(items,subcategories),[items,subcategories]);
   const tiles=pool.slice(0,BOARD_COUNT-1);
   return <div className="admin-moodboard-layout-preview">
     <button type="button" className="admin-moodboard-home-button" onClick={onReturn} aria-label="Return to Admin dashboard" title="Home"><FaHome aria-hidden="true" /></button>
