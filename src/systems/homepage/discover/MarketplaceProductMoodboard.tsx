@@ -22,6 +22,31 @@ const demoNames = [
 const demoDescriptions = ['A versatile everyday piece with a relaxed feel.','Comfort-first design with an easy, clean silhouette.','An understated staple made for everyday styling.'];
 const demoPrices = [249,329,399,449,279,599,699,349,299,499,379,229,549,429,319,269,649,399];
 
+// Distinct catalogue photography for the local prototype products. These are
+// intentionally independent of the category fallback so every demo card can
+// be reviewed with its own product image before the live catalogue is approved.
+const demoImageIds = [
+  'photo-1792232017889-72eded6ebb8b',
+  'photo-1606964212916-4d23bf4044cb',
+  'photo-1793741158371-8ba3504f20a2',
+  'photo-1588609021245-df09ceb07de7',
+  'photo-1512117245022-861aeca0d689',
+  'photo-1793655915835-a6322663f6c3',
+  'photo-1598033129183-c4f50c736f10',
+  'photo-1529139574466-a303027c1d8b',
+  'photo-1539109136881-3be0616acf4b',
+  'photo-1483985988355-763728e1935b',
+  'photo-1485230895905-ec40ba36b9bc',
+  'photo-1490481651871-ab68de25d43d',
+  'photo-1503342217505-b0a15ec3261c',
+  'photo-1515886657613-9f3515b0c78f',
+  'photo-1525507119028-ed4c629a60a3',
+  'photo-1551232864-3f0890e580d9',
+  'photo-1551488831-00ddcb6c6bd3',
+  'photo-1566206091558-7f218b696731',
+];
+const demoImage = (index: number) => `https://images.unsplash.com/${demoImageIds[index % demoImageIds.length]}?auto=format&fit=crop&w=1000&q=85`;
+
 export default function MarketplaceProductMoodboard({ products, categoryLabel, subcategoryLabel, fallbackImage, onAddToCart }: Props) {
   const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
@@ -34,7 +59,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
       name: name + (index > 0 ? ' ' + (index + 1) : ''),
       description: demoDescriptions[index % demoDescriptions.length],
       price: demoPrices[index],
-      image_url: fallbackImage || null,
+      image_url: demoImage(index),
       sku: 'DEMO-' + String(index + 1).padStart(3, '0'),
       brand: index % 3 === 0 ? 'Simatu Edit' : undefined,
       variants: index % 4 === 0 ? [
