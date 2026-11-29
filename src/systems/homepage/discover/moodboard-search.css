@@ -78,3 +78,6 @@
 
 /* The cart joins the search shell with square left corners. */
 .category-search-header .kinetic-moodboard__search-cart{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+
+/* The search field also has square right corners where it meets the cart. */
+.category-search-header .kinetic-moodboard__search-shell{border-top-right-radius:0!important;border-bottom-right-radius:0!important}
