@@ -354,12 +354,11 @@ export default function DiscoveryCategoryPage() {
             <button
               type="button"
               onClick={() => {
-                setSelectedSubcategory((current) => {
-                  if (current === null) {
-                    window.requestAnimationFrame(() => window.requestAnimationFrame(() => subcategorySwiperRef.current?.slideTo(0, 420)));
-                  }
-                  return sub.id;
-                });
+                const openingProducts = selectedSubcategory === null;
+                setSelectedSubcategory(sub.id);
+                if (openingProducts) {
+                  window.requestAnimationFrame(() => window.requestAnimationFrame(() => subcategorySwiperRef.current?.slideTo(0, 420)));
+                }
                 window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
               }}
               aria-pressed={selectedSubcategory === sub.id}
