@@ -341,11 +341,7 @@ export default function DiscoveryCategoryPage() {
             <button
               type="button"
               onClick={() => {
-                if (selectedSubcategory === sub.id) {
-                  setOutgoingStoreTitle(selected?.title ?? null);
-                  setSelectedSubcategory(null);
-                  return;
-                }
+                if (selectedSubcategory === sub.id) return;
                 setOutgoingStoreTitle(selected?.title ?? null);
                 setSelectedSubcategory(sub.id);
               }}
