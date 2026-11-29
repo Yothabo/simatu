@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
+import { DISCOVERY_MARKETS } from './discovery-taxonomy';
 
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
@@ -110,13 +111,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     navigate(item.destinationPath || getDiscoveryPath(item), { state: { discovery: item, position: positionRef.current } });
   };
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
-  const [marketItems, setMarketItems] = useState<MoodboardItem[]>([]);
+  const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>({});
-  const [marketSubcategoriesLoaded, setMarketSubcategoriesLoaded] = useState(false);
-  const [marketCategoriesLoaded, setMarketCategoriesLoaded] = useState(false);
-  const [discoveryTilesLoaded, setDiscoveryTilesLoaded] = useState(false);
   const [marketDataError, setMarketDataError] = useState('');
-  const [criticalImagesLoaded, setCriticalImagesLoaded] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/marketplace-categories', { headers: { Accept: 'application/json' } })
@@ -127,17 +124,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           const slug = String(category.slug || '');
           return {
             id: slug === 'home-living' ? 'spaces' : slug,
-            image: String(category.image_url || ''),
+            image: String(category.image_url || DISCOVERY_MARKETS.find((fallback) => fallback.id === (slug === 'home-living' ? 'spaces' : slug))?.image || ''),
             imageJxl: category.image_jxl_url || undefined,
             alt: String(category.image_alt_text || category.name || 'Marketplace category'),
             category: String(category.name || slug),
             title: String(category.description || ('Discover ' + (category.name || slug))),
           } as MoodboardItem;
         }).filter((item: MoodboardItem) => Boolean(item.id));
-        if (!cancelled) setMarketItems(mapped);
+        if (!cancelled) setMarketItems(mapped.length ? DISCOVERY_MARKETS.map((fallback) => mapped.find((item) => item.id === fallback.id) || fallback) : DISCOVERY_MARKETS);
       })
       .catch((error) => { if (!cancelled) setMarketDataError(error instanceof Error ? error.message : 'Marketplace categories unavailable'); })
-      .finally(() => { if (!cancelled) setMarketCategoriesLoaded(true); });
+
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
@@ -163,7 +160,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         if (!cancelled) setMarketSubcategories(grouped);
       })
       .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Marketplace subcategories unavailable')); })
-      .finally(() => { if (!cancelled) setMarketSubcategoriesLoaded(true); });
+
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
@@ -181,33 +178,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           title: String(tile.subtitle || tile.title || tile.category_name || ''),
           destinationPath: String(tile.destination_path || ''),
         } as MoodboardItem)).filter((tile: MoodboardItem) => Boolean(tile.id && tile.image));
-        if (!cancelled && managed.length) setMarketItems(managed);
+        if (!cancelled && managed.length) setMarketItems(DISCOVERY_MARKETS.map((fallback) => managed.find((item) => item.id === fallback.id && item.image) || marketItems.find((item) => item.id === fallback.id && item.image) || fallback));
       })
       .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Discovery tiles unavailable')); })
-      .finally(() => { if (!cancelled) setDiscoveryTilesLoaded(true); });
+
     return () => { cancelled = true; };
   }, []);
-  useEffect(() => {
-    if (adminMode || items) return;
-    let cancelled = false;
-    const sources = Array.from(new Set([
-      ...marketItems.slice(0, 8).map((item) => item.image),
-      ...(marketSubcategoriesLoaded ? Object.values(marketSubcategories).flat().slice(0, 24).map((item) => item.image) : []),
-    ].filter((source): source is string => Boolean(source))));
-    if (!sources.length) {
-      setCriticalImagesLoaded(true);
-      return;
-    }
-    setCriticalImagesLoaded(false);
-    Promise.all(sources.map((source) => new Promise<void>((resolve) => {
-      const image = new Image();
-      image.onload = () => resolve();
-      image.onerror = () => resolve();
-      image.src = source;
-      if (image.complete) resolve();
-    }))).then(() => { if (!cancelled) setCriticalImagesLoaded(true); });
-    return () => { cancelled = true; };
-  }, [adminMode, items, marketItems, marketSubcategories, marketSubcategoriesLoaded]);
   const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>([]);
   const [networkLoading, setNetworkLoading] = useState(false);
   const [networkError, setNetworkError] = useState('');
@@ -239,7 +215,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       } as MoodboardItem))
     );
     return [...sourceItems, ...subcategoryTiles];
-  }, [sourceItems, marketItems, marketSubcategories, marketSubcategoriesLoaded]);
+  }, [sourceItems, marketItems, marketSubcategories]);
   const allTiles = useMemo(() => {
     const random = seededRandom(29);
     const uniquePool = Array.from(new Map(boardTilePool.map((item) => [item.id, item])).values());
@@ -293,7 +269,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       const score = (product: NetworkProduct) => startsWithSearch(product.name) ? 0 : startsWithSearch(product.category) || startsWithSearch(product.subcategory || '') ? 1 : startsWithSearch(product.storeName) ? 2 : 3;
       return score(a) - score(b) || a.name.localeCompare(b.name);
     }).slice(0, 8) : [];
-  const moodboardLoading = !adminMode && !items && (!marketCategoriesLoaded || !marketSubcategoriesLoaded || !discoveryTilesLoaded || !criticalImagesLoaded);
   const boardColumns = Math.max(1, Math.min(columns, tiles.length));
   const boardRows = Math.ceil(tiles.length / boardColumns);
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
@@ -411,23 +386,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     applyPosition(positionRef.current.x - event.deltaX - (event.shiftKey ? event.deltaY : 0), positionRef.current.y - (event.shiftKey ? 0 : event.deltaY));
   };
 
-  if (moodboardLoading) {
-    return (
-      <section className={`kinetic-moodboard kinetic-moodboard--loading ${className}`} style={style} aria-label="Loading marketplace discovery" aria-busy="true">
-        <style>{`
-          .kinetic-moodboard--loading{width:100%;height:100%;min-height:320px;overflow:hidden;background:transparent}
-          .kinetic-moodboard--loading .kinetic-moodboard__skeleton-board{display:grid;grid-template-columns:repeat(8,230px);gap:16px;width:max-content}
-          .kinetic-moodboard--loading .kinetic-moodboard__skeleton-tile{width:230px;height:290px;border-radius:3px;background:linear-gradient(100deg,#e9e9e9 20%,#f4f4f4 40%,#e9e9e9 60%);background-size:200% 100%;animation:market-skeleton-shimmer 1.35s ease-in-out infinite}
-          @keyframes market-skeleton-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
-          @media(max-width:640px){.kinetic-moodboard--loading .kinetic-moodboard__skeleton-board{grid-template-columns:repeat(8,190px);gap:12px}.kinetic-moodboard--loading .kinetic-moodboard__skeleton-tile{width:190px;height:240px}}
-          @media(prefers-reduced-motion:reduce){.kinetic-moodboard--loading .kinetic-moodboard__skeleton-tile{animation:none;background:#e9e9e9}}
-        `}</style>
-        <div className="kinetic-moodboard__skeleton-board" aria-hidden="true">
-          {Array.from({ length: 16 }, (_, index) => <div key={index} className="kinetic-moodboard__skeleton-tile" />)}
-        </div>
-      </section>
-    );
-  }
   if (marketDataError && !adminMode && !items && marketItems.length === 0) {
     return (
       <section className={`kinetic-moodboard kinetic-moodboard--error ${className}`} style={style} role="status" aria-label="Marketplace discovery unavailable">
