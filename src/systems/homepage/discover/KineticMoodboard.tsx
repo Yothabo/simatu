@@ -108,7 +108,6 @@ const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
   }
   // Guaranteed fallback: create a randomized domino tiling, then reserve nine
   // complete dominoes for the 18 category tiles. The remaining 23 dominoes are ads.
-  const random = Math.random;
   const dominoes: number[][] = [];
   const used = new Set<number>();
   const rowsFirst = random() > 0.5;
