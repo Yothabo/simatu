@@ -132,10 +132,6 @@ export default function AdminSettingsTab({
         <MarketplaceCategoryManagement accessToken={accessToken} />
       )}
 
-      {/* Discovery intelligence controls — super admin only */}
-      {isSuperAdmin && accessToken && (
-        <MarketplaceDiscoveryIntelligence accessToken={accessToken} />
-      )}
 
       {/* Admin Management — only for super admin */}
       {isSuperAdmin && accessToken && (
