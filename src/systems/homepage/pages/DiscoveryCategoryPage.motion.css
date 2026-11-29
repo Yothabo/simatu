@@ -492,3 +492,113 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Selected category transition: the carousel rises and becomes a compact sticky rail. */
+.discovery-category-page .discovery-category-content--selected {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 8px 12px 10px !important;
+  background: #111 !important;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  transition: padding .45s ease, background .45s ease;
+}
+.discovery-category-page .discovery-category-content--selected > .swiper {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.discovery-category-page .discovery-category-content--selected .swiper-slide {
+  height: 88px !important;
+}
+.discovery-category-page .discovery-category-content--selected .discovery-subcategory-card {
+  height: 82px !important;
+  max-height: 82px !important;
+  aspect-ratio: auto !important;
+  border-radius: 6px !important;
+}
+.discovery-category-page .discovery-category-content--selected .swiper-pagination {
+  display: none !important;
+}
+.discovery-products-modal {
+  position: fixed;
+  z-index: 50;
+  top: 106px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #111;
+  color: #f4f1ec;
+  overflow: hidden;
+  animation: discovery-products-reveal .42s cubic-bezier(.2,.7,.2,1) both;
+}
+.discovery-products-modal .marketplace-product-moodboard {
+  height: 100% !important;
+  margin: 0 !important;
+}
+.discovery-products-modal .marketplace-product-moodboard__sticky {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  top: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #111 !important;
+}
+.discovery-products-modal .marketplace-product-moodboard__heading {
+  flex: 0 0 auto;
+  padding: 12px 16px 8px;
+  margin: 0;
+}
+.discovery-products-modal .marketplace-product-moodboard__canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0,1fr));
+  grid-auto-columns: min(38vw,320px);
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 12px 12px;
+  touch-action: pan-x;
+}
+.discovery-products-modal .marketplace-product-tile,
+.discovery-products-modal .marketplace-product-tile__image {
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.discovery-products-status {
+  position: absolute;
+  z-index: 5;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  text-align: center;
+  color: rgba(244,241,236,.68);
+  font-size: 12px;
+}
+@keyframes discovery-products-reveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:640px) {
+  .discovery-category-page .discovery-category-content--selected {
+    padding: 6px 8px 8px !important;
+  }
+  .discovery-category-page .discovery-category-content--selected .swiper-slide {
+    height: 76px !important;
+  }
+  .discovery-category-page .discovery-category-content--selected .discovery-subcategory-card {
+    height: 70px !important;
+    max-height: 70px !important;
+  }
+  .discovery-products-modal {
+    top: 92px;
+  }
+  .discovery-products-modal .marketplace-product-moodboard__canvas {
+    grid-auto-columns: min(44vw,220px);
+    gap: 6px;
+  }
+}
