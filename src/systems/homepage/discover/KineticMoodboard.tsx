@@ -5,14 +5,104 @@ import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
-type HomeCampaign = { id: string; title: string; offer: string; subtitle: string; destination: string; gridX: number; gridY: number; cells: Array<[number, number]>; labelCell: [number, number] };
+type HomeCampaign = { id: string; title: string; offer: string; subtitle: string; destination: string; cells: Array<[number, number]>; labelCell: [number, number] };
 const HOME_CAMPAIGNS: HomeCampaign[] = [
-  { id: 'nail-studio', title: 'Nail Studio', offer: '30% OFF', subtitle: 'New client special · Limited offer', destination: '/discover/services', gridX: 0, gridY: 2, cells: [[0,0],[0,1],[1,1]], labelCell: [0,1] },
-  { id: 'fashion-edit', title: 'The Fashion Edit', offer: 'NEW DROP', subtitle: 'Fresh looks, new season', destination: '/discover/fashion', gridX: 3, gridY: 0, cells: [[0,0],[1,0],[2,0],[1,1]], labelCell: [1,0] },
-  { id: 'food-experience', title: 'Food & Experiences', offer: 'EXPLORE', subtitle: 'Made for sharing', destination: '/discover/food', gridX: 5, gridY: 2, cells: [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2]], labelCell: [1,1] },
-  { id: 'wellness-feature', title: 'Move with purpose', offer: 'FIND YOUR RHYTHM', subtitle: 'Fitness, wellness and coaching', destination: '/discover/sports', gridX: 3, gridY: 5, cells: [[0,0],[1,0],[2,0],[0,1]], labelCell: [1,0] },
-  { id: 'local-feature', title: 'Local favourites', offer: 'DISCOVER', subtitle: 'Find something new nearby', destination: '/discover/business', gridX: 0, gridY: 6, cells: [[0,0],[1,0],[0,1],[1,1],[2,1]], labelCell: [1,1] },
+  { id: 'campaign-1', title: 'Nail Studio', offer: '30% OFF', subtitle: 'New client special · Limited offer', destination: '/discover/services', cells: [], labelCell: [0, 0] },
+  { id: 'campaign-2', title: 'The Fashion Edit', offer: 'NEW DROP', subtitle: 'Fresh looks, new season', destination: '/discover/fashion', cells: [], labelCell: [0, 0] },
+  { id: 'campaign-3', title: 'Food & Experiences', offer: 'EXPLORE', subtitle: 'Made for sharing', destination: '/discover/food', cells: [], labelCell: [0, 0] },
+  { id: 'campaign-4', title: 'Move with purpose', offer: 'FIND YOUR RHYTHM', subtitle: 'Fitness, wellness and coaching', destination: '/discover/sports', cells: [], labelCell: [0, 0] },
+  { id: 'campaign-5', title: 'Local favourites', offer: 'DISCOVER', subtitle: 'Find something new nearby', destination: '/discover/business', cells: [], labelCell: [0, 0] },
 ];
+type MoodboardGridCell = { kind: 'category'; item: MoodboardItem; sourceIndex: number } | { kind: 'ad'; campaign: HomeCampaign; cell: [number, number]; label: boolean };
+const shuffleValues = <T,>(values: T[], random: () => number): T[] => {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i -= 1) { const j = Math.floor(random() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; }
+  return result;
+};
+const normalizeShape = (cells: Array<[number, number]>): Array<[number, number]> => {
+  const minX = Math.min(...cells.map(([x]) => x));
+  const minY = Math.min(...cells.map(([, y]) => y));
+  return cells.map(([x, y]) => [x - minX, y - minY]);
+};
+const shapeVariants = (cells: Array<[number, number]>): Array<Array<[number, number]>> => {
+  const variants = new Map<string, Array<[number, number]>>();
+  for (let mirror = 0; mirror < 2; mirror += 1) for (let rotation = 0; rotation < 4; rotation += 1) {
+    const transformed = cells.map(([rawX, rawY]) => {
+      let x = mirror ? -rawX : rawX; let y = rawY;
+      for (let turn = 0; turn < rotation; turn += 1) [x, y] = [-y, x];
+      return [x, y] as [number, number];
+    });
+    const normalized = normalizeShape(transformed).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    variants.set(normalized.map(([x, y]) => x + ',' + y).join(';'), normalized);
+  }
+  return [...variants.values()];
+};
+const CAMPAIGN_SHAPES = [
+  ...shapeVariants([[0,0],[1,0],[2,0],[3,0],[0,1],[0,2],[0,3],[1,3]]),
+  ...shapeVariants([[0,0],[1,0],[0,1],[1,1]]),
+  ...shapeVariants([[0,0],[1,0],[2,0]]),
+  ...shapeVariants([[0,0],[1,0]]),
+];
+const buildHomepageGrid = (items: MoodboardItem[]): MoodboardGridCell[] => {
+  if (items.length < 18) return [];
+  const shapeCounts = new Map([[8, 3], [4, 3], [3, 2], [2, 2]]);
+  const random = Math.random;
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    const categoryPositions = new Set(shuffleValues(Array.from({ length: 64 }, (_, index) => index), random).slice(0, 18));
+    const occupied = new Set(categoryPositions);
+    const remaining = new Map(shapeCounts);
+    const placements: Array<{ cells: number[]; shape: Array<[number, number]> }> = [];
+    let nodes = 0;
+    const solve = (): boolean => {
+      nodes += 1;
+      if (nodes > 65000) return false;
+      if ([...remaining.values()].every((count) => count === 0)) return occupied.size === 64;
+      let first = 0;
+      while (first < 64 && occupied.has(first)) first += 1;
+      if (first >= 64) return false;
+      const x0 = first % 8; const y0 = Math.floor(first / 8);
+      const options: Array<{ cells: number[]; shape: Array<[number, number]>; size: number }> = [];
+      for (const [size, count] of remaining) {
+        if (!count) continue;
+        const variants = CAMPAIGN_SHAPES.filter((shape) => shape.length === size);
+        for (const shape of variants) for (const [sx, sy] of shape) {
+          const originX = x0 - sx; const originY = y0 - sy;
+          const cells = shape.map(([x, y]) => (originY + y) * 8 + originX + x);
+          if (cells.every((index) => index >= 0 && index < 64 && Math.floor(index / 8) >= 0 && Math.floor(index / 8) < 8 && !occupied.has(index))) options.push({ cells, shape, size });
+        }
+      }
+      for (const option of shuffleValues(options, random)) {
+        option.cells.forEach((index) => occupied.add(index));
+        remaining.set(option.size, (remaining.get(option.size) || 0) - 1);
+        placements.push({ cells: option.cells, shape: option.shape });
+        if (solve()) return true;
+        placements.pop();
+        remaining.set(option.size, (remaining.get(option.size) || 0) + 1);
+        option.cells.forEach((index) => occupied.delete(index));
+      }
+      return false;
+    };
+    if (!solve()) continue;
+    const result: MoodboardGridCell[] = new Array(64);
+    const categoryItems = shuffleValues(items.slice(0, 64), random);
+    let categoryIndex = 0;
+    categoryPositions.forEach((index) => { result[index] = { kind: 'category', item: categoryItems[categoryIndex], sourceIndex: categoryIndex++ }; });
+    placements.forEach((placement, campaignIndex) => {
+      const campaign = HOME_CAMPAIGNS[campaignIndex % HOME_CAMPAIGNS.length];
+      const minX = Math.min(...placement.shape.map(([x]) => x));
+      const minY = Math.min(...placement.shape.map(([, y]) => y));
+      const maxX = Math.max(...placement.shape.map(([x]) => x));
+      const maxY = Math.max(...placement.shape.map(([, y]) => y));
+      const labelCell = placement.shape.find(([x, y]) => x === minX + Math.floor((maxX - minX) / 2) && y === minY + Math.floor((maxY - minY) / 2)) || placement.shape[0];
+      placement.cells.forEach((index, cellIndex) => {
+        const cell = placement.shape[cellIndex];
+        result[index] = { kind: 'ad', campaign, cell, label: cell[0] === labelCell[0] && cell[1] === labelCell[1] };
+      });
+    });
+    return result;
+  }
+  return [];
+};
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
 
@@ -277,9 +367,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return score(a) - score(b) || a.name.localeCompare(b.name);
     }).slice(0, 8) : [];
   const campaignsEnabled = !adminMode && !decorativeOnly && !items && !selectedCategory && columns === 8;
-  const homepageBoardTiles = campaignsEnabled ? homepageTiles : tiles;
-  const campaignCoveredIndexes = campaignsEnabled ? new Set(HOME_CAMPAIGNS.flatMap((campaign) => campaign.cells.map(([x, y]) => (campaign.gridY + y) * columns + campaign.gridX + x))) : new Set<number>();
-  const campaignCellSize = (campaign: HomeCampaign) => ({ width: Math.max(...campaign.cells.map(([x]) => x)) * (tileWidth + gap) + tileWidth, height: Math.max(...campaign.cells.map(([, y]) => y)) * (tileHeight + gap) + tileHeight });
+  const homepageGrid = useMemo(() => campaignsEnabled ? buildHomepageGrid(homepageTiles) : [], [campaignsEnabled, homepageTiles]);
+  const homepageBoardTilesFallback = campaignsEnabled ? homepageTiles : tiles;
   const boardColumns = campaignsEnabled ? 8 : Math.max(1, Math.min(columns, tiles.length));
   const boardRows = campaignsEnabled ? 8 : Math.ceil(tiles.length / boardColumns);
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
@@ -419,9 +508,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__join-network span{font-size:var(--hp-font-size-base);letter-spacing:normal}
         @media(max-width:640px){.kinetic-moodboard__join-network{right:max(var(--hp-size-16),env(safe-area-inset-right));bottom:max(var(--hp-size-18),env(safe-area-inset-bottom));min-height:var(--hp-size-48);padding:0 var(--hp-size-20);font-size:var(--hp-font-size-xs)}}
 
-        .kinetic-moodboard__board{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(${boardColumns},${tileWidth}px);gap:${gap}px;will-change:transform;background:#292929}
-        .kinetic-moodboard__campaign-shape{position:absolute;z-index:5;display:grid;gap:0;pointer-events:none;overflow:visible}.kinetic-moodboard__campaign-cell{background:#292929!important;background-image:none!important;border:0;border-radius:0}.kinetic-moodboard__campaign-cell:after{display:none}
-        .kinetic-moodboard__campaign-cell{position:relative;display:block;min-width:0;min-height:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#292929;cursor:pointer;pointer-events:auto}
+        .kinetic-moodboard__board{position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(${boardColumns},${tileWidth}px);grid-template-rows:repeat(${boardRows},${tileHeight}px);gap:${gap}px;will-change:transform;background:#292929}
+        .kinetic-moodboard__campaign-cell{position:relative;display:block;width:${tileWidth}px;height:${tileHeight}px;min-width:0;min-height:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#292929!important;background-image:none!important;color:#fff;cursor:pointer}.kinetic-moodboard__campaign-cell:after{display:none}
+        
         .kinetic-moodboard__campaign-cell:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.6) 100%);pointer-events:none}
         .kinetic-moodboard__campaign-label{position:absolute;z-index:1;left:12px;right:8px;bottom:12px;display:flex;flex-direction:column;gap:3px;color:#fff;text-align:left;pointer-events:none}
         .kinetic-moodboard__campaign-label strong{font-size:clamp(11px,1.6vw,18px);font-weight:700;letter-spacing:.05em}
@@ -526,38 +615,21 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onWheel={onWheel}
       >
         <div ref={boardRef} className="kinetic-moodboard__board" style={{ transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
-          {homepageBoardTiles.map((item, index) => campaignCoveredIndexes.has(index) ? null : (
-            <button
-              type="button"
-              className="kinetic-moodboard__tile"
-              key={`${item.id}-${index}`}
-              onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } openDiscovery(item); }}
-              aria-label={`${item.category}: ${item.title}`}
-              disabled={!interactive}
-              data-reveal-final={index === tiles.length - 1 ? "true" : "false"}
-              style={{ '--discover-row': Math.floor(index / columns), gridColumn: (index % columns) + 1, gridRow: Math.floor(index / columns) + 1 } as React.CSSProperties}
-              draggable={false}
-            >
-              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} onError={(event) => {
-                const market = marketItems.find((entry) => entry.id === item.id);
-                const fallback = market ? DISCOVERY_SUBCATEGORIES[market.id]?.[0]?.image : undefined;
-                const image = event.currentTarget;
-                if (fallback && image.src !== fallback) image.src = fallback;
-              }} style={{ transitionDelay: colorReveal ? (Math.floor(index / columns) * 0.05) + 's' : '0s' }} />
-              {showLabels && <span className="kinetic-moodboard__label" style={{ transitionDelay: colorReveal ? `${Math.floor(index / columns) * 0.025}s` : "0s" }}><span className="kinetic-moodboard__category">{item.category}</span></span>}
+          {campaignsEnabled && homepageGrid.length === 64 ? homepageGrid.map((cell, index) => cell.kind === 'category' ? (
+            <button type="button" className="kinetic-moodboard__tile" key={`category-${cell.item.id}-${index}`} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } openDiscovery(cell.item); }} aria-label={`${cell.item.category}: ${cell.item.title}`} disabled={!interactive} data-reveal-final={index === 63 ? "true" : "false"} style={{ '--discover-row': Math.floor(index / 8), gridColumn: (index % 8) + 1, gridRow: Math.floor(index / 8) + 1 } as React.CSSProperties} draggable={false}>
+              <SharedImage src={cell.item.image} jxlSrc={cell.item.imageJxl} alt={cell.item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={cell.item.objectPosition || 'center'} />
+              {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{cell.item.category}</span></span>}
+            </button>
+          ) : (
+            <button type="button" className="kinetic-moodboard__campaign-cell" key={`ad-${cell.campaign.id}-${index}`} aria-label={cell.campaign.title + ' — ' + cell.campaign.offer} onClick={() => setActiveCampaign(cell.campaign)} style={{ gridColumn: (index % 8) + 1, gridRow: Math.floor(index / 8) + 1 }}>
+              {cell.label && <span className="kinetic-moodboard__campaign-label"><strong>{cell.campaign.offer}</strong><small>{cell.campaign.title}</small></span>}
+            </button>
+          )) : homepageBoardTilesFallback.map((item, index) => (
+            <button type="button" className="kinetic-moodboard__tile" key={`${item.id}-${index}`} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } openDiscovery(item); }} aria-label={`${item.category}: ${item.title}`} disabled={!interactive} style={{ '--discover-row': Math.floor(index / columns), gridColumn: (index % columns) + 1, gridRow: Math.floor(index / columns) + 1 } as React.CSSProperties} draggable={false}>
+              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
+              {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.category}</span></span>}
             </button>
           ))}
-          {campaignsEnabled && HOME_CAMPAIGNS.map((campaign) => {
-            const size = campaignCellSize(campaign);
-            return (
-              <div key={campaign.id} className="kinetic-moodboard__campaign-shape" style={{ left: campaign.gridX * (tileWidth + gap), top: campaign.gridY * (tileHeight + gap), width: size.width, height: size.height, gridTemplateColumns: 'repeat(' + (Math.max(...campaign.cells.map(([x]) => x)) + 1) + ', ' + tileWidth + 'px)', gridTemplateRows: `repeat(${Math.max(...campaign.cells.map(([, y]) => y)) + 1}, ${tileHeight}px)` }}>
-                {campaign.cells.map(([x, y]) => {
-                  const isLabel = campaign.labelCell[0] === x && campaign.labelCell[1] === y;
-                  return <button type="button" key={x + '-' + y} className="kinetic-moodboard__campaign-cell" aria-label={campaign.title + ' — ' + campaign.offer} onClick={() => setActiveCampaign(campaign)} style={{ gridColumn: x + 1, gridRow: y + 1, width: tileWidth, height: tileHeight }}>{isLabel && <span className="kinetic-moodboard__campaign-label"><strong>{campaign.offer}</strong><small>{campaign.title}</small></span>}</button>;
-                })}
-              </div>
-            );
-          })}
         </div>
       </div>
 
