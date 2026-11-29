@@ -327,6 +327,13 @@ export default function DiscoveryCategoryPage() {
       <Swiper
         modules={[A11y, Keyboard, Pagination]}
         onSwiper={(swiper) => { subcategorySwiperRef.current = swiper; }}
+        onSlideChange={(swiper) => {
+          if (selectedSubcategory === null) return;
+          const activeSubcategory = subcategories[swiper.activeIndex];
+          if (activeSubcategory && activeSubcategory.id !== selectedSubcategory) {
+            setSelectedSubcategory(activeSubcategory.id);
+          }
+        }}
         slidesPerView={1.35}
         slidesPerGroup={1}
         spaceBetween={14}
