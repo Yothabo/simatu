@@ -41,6 +41,7 @@ export default function DiscoveryCategoryPage() {
   const [productsError, setProductsError] = useState('');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const carouselRef = useRef<HTMLElement | null>(null);
+  const subcategorySwiperRef = useRef<{ slideTo: (index: number, speed?: number) => void } | null>(null);
   const [outgoingStoreTitle, setOutgoingStoreTitle] = useState<string | null>(null);
   const [selectedProductGroup, setSelectedProductGroup] = useState<{ id: string; name: string; image_url: string | null; offers: CategoryProduct[] } | null>(null);
   const [purchaseSelections, setPurchaseSelections] = useState<Record<string, { quantity: number; sizeQuantities: Record<string, number> }>>({});
@@ -279,6 +280,7 @@ export default function DiscoveryCategoryPage() {
 
       <Swiper
         modules={[A11y, Keyboard, Pagination]}
+        onSwiper={(swiper) => { subcategorySwiperRef.current = swiper; }}
         slidesPerView={1.35}
         slidesPerGroup={1}
         spaceBetween={14}
@@ -308,6 +310,7 @@ export default function DiscoveryCategoryPage() {
               type="button"
               onClick={() => {
                 setSelectedSubcategory(sub.id);
+                subcategorySwiperRef.current?.slideTo(0, 420);
                 window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
               }}
               aria-pressed={selectedSubcategory === sub.id}
