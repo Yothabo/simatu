@@ -26,7 +26,6 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [galleryIndex, setGalleryIndex] = useState(0);
   const previewProducts = useMemo(() => {
     if (products.length) return products;
     return demoNames.map((name, index) => ({
@@ -45,7 +44,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
       attributes: [{ label: 'Fit', data_type: 'text', value: 'Relaxed' }, { label: 'Material', data_type: 'text', value: 'Cotton blend' }],
     }));
   }, [products, fallbackImage]);
-  const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); setGalleryIndex(0); };
+  const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   return <>
@@ -63,7 +62,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
               <div className="marketplace-product-tile__shade"/>
               <span className="marketplace-product-tile__availability">{available ? 'Available' : 'Sold out'}</span>
               <strong>{product.name}</strong>
-              <span className="marketplace-product-tile__price">{typeof product.price === 'number' ? 'R' + product.price.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Price unavailable'}</span>
+                <span className="marketplace-product-tile__price">{typeof product.price === 'number' ? 'R' + product.price.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Price unavailable'}</span>
             </div>
             <span className="marketplace-product-tile__description">{product.description || demoDescriptions[index % demoDescriptions.length]}</span>
           </button>;
@@ -75,7 +74,6 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
         <button type="button" className="marketplace-product-detail__close" aria-label="Close details" onClick={() => setActiveProduct(null)}>×</button>
         <div className="marketplace-product-detail__gallery">
           {activeProduct.image_url ? <img src={activeProduct.image_url} alt={activeProduct.name}/> : <div className="marketplace-product-tile__placeholder">{subcategoryLabel}</div>}
-          <div className="marketplace-product-detail__gallery-controls"><button type="button" onClick={() => setGalleryIndex(0)} aria-label="Show image 1">1</button><button type="button" onClick={() => setGalleryIndex(1)} aria-label="Show image 2">2</button></div>
         </div>
         <div className="marketplace-product-detail__body">
           <p className="marketplace-product-detail__eyebrow">{categoryLabel} / {subcategoryLabel}</p>
