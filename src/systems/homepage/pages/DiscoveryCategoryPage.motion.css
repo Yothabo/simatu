@@ -977,3 +977,18 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+
+/* Give marketplace product tiles more vertical presence while retaining two columns. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
