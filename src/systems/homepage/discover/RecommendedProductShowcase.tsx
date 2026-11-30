@@ -11,7 +11,7 @@ const CSS = [
 '.sr-product-card:hover img{filter:brightness(.92)}',
 '.sr-product-card.hero{top:13%;left:5%;width:36%;height:72%;z-index:4;pointer-events:none}',
 '.sr-product-card.thumb-0{left:45%;z-index:3}.sr-product-card.thumb-1{left:66%;z-index:2}.sr-product-card.thumb-2{left:87%;z-index:1}.sr-product-card.thumb-3{left:108%;z-index:1}',
-'.sr-product-copy{position:absolute;z-index:5;top:18%;bottom:18%;left:48%;width:44%;display:flex;flex-direction:column;gap:12px;align-items:flex-start}',
+'.sr-product-copy{position:absolute;z-index:5;top:13%;bottom:15%;left:48%;width:36%;display:flex;flex-direction:column;gap:12px;align-items:flex-start}',
 '.sr-product-copy h3{margin:0;font-size:clamp(22px,3.3vw,42px);line-height:1.04;letter-spacing:-.04em;font-weight:650}',
 '.sr-product-copy p{margin:0;max-width:28ch;color:#bbb;font-size:clamp(12px,1.2vw,15px);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
 '.sr-product-copy strong{margin-top:auto;font-size:clamp(15px,1.5vw,19px);font-weight:600}',
