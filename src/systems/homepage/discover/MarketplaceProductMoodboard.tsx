@@ -37,7 +37,6 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const onRecommendedScroll = () => { const track = recommendedRef.current; if (!track) return; setRecommendedPage(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))); };
   const goToRecommendedPage = (page: number) => { setRecommendedPage(page); recommendedRef.current?.scrollTo({ left: recommendedRef.current.clientWidth * page, behavior: 'smooth' }); };
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
-  const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   const formatPrice = (value?: number) => typeof value === 'number' ? 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable';
   return <>
