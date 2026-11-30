@@ -229,19 +229,14 @@ export default function DiscoveryCategoryPage() {
       <Swiper
         modules={[A11y, Keyboard]}
         onSwiper={(swiper) => { swiperRef.current = swiper; }}
-        slidesPerView={1.35}
+        slidesPerView="auto"
         slidesPerGroup={1}
-        spaceBetween={14}
+        spaceBetween={10}
         speed={520}
         threshold={6}
         resistanceRatio={0.85}
         roundLengths
         watchSlidesProgress
-        breakpoints={{
-          480: { slidesPerView: 2.15, spaceBetween: 16 },
-          768: { slidesPerView: 3.15, spaceBetween: 20 },
-          1100: { slidesPerView: 4.15, spaceBetween: 24 },
-        }}
         keyboard={{ enabled: true, onlyInViewport: true }}
         grabCursor
         watchOverflow
