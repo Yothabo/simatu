@@ -1028,3 +1028,8 @@
   margin: 0 !important;
   padding: 2px 0 8px !important;
 }
+
+/* Catalogue carousel: remove the inherited divider below subcategory chips. */
+.discovery-category-page--catalogue .discovery-category-content > .discovery-subcategory-swiper {
+  border-bottom: 0 !important;
+}
