@@ -1033,3 +1033,27 @@
 .discovery-category-page--catalogue .discovery-category-content > .discovery-subcategory-swiper {
   border-bottom: 0 !important;
 }
+
+/* Catalogue mode must opt back into results: legacy discovery rules hide this block. */
+.discovery-category-page--catalogue .discovery-results {
+  display: block !important;
+  position: static !important;
+  inset: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  padding: 0 12px 100px !important;
+  background: #111 !important;
+}
+.discovery-category-page--catalogue .discovery-results > div {
+  display: grid !important;
+  gap: 24px !important;
+}
+.discovery-category-page--catalogue .discovery-results section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
