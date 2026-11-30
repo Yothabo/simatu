@@ -34,6 +34,9 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const recommendedRef = useRef<HTMLDivElement>(null);
   const newArrivalsRef = useRef<HTMLDivElement>(null);
   const popularRef = useRef<HTMLDivElement>(null);
+  const discoveryRef = useRef<HTMLDivElement>(null);
+  const [activeSection, setActiveSection] = useState(0);
+  const onDiscoveryScroll = () => { const container = discoveryRef.current; if (!container) return; const sections = Array.from(container.querySelectorAll<HTMLElement>('.marketplace-product-discovery-snap-section')); const active = sections.reduce((nearest, section, index) => Math.abs(section.offsetTop - container.scrollTop) < Math.abs(sections[nearest].offsetTop - container.scrollTop) ? index : nearest, 0); setActiveSection(active); };
   const recommendedPages = Array.from({ length: Math.ceil(products.length / 4) }, (_, page) => products.slice(page * 4, page * 4 + 4));
   const newArrivals = [...products].sort((a, b) => dateValue(b) - dateValue(a));
   const newArrivalsPages = Array.from({ length: Math.ceil(newArrivals.length / 4) }, (_, page) => newArrivals.slice(page * 4, page * 4 + 4));
@@ -48,9 +51,9 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const price = selected?.price ?? activeProduct?.price;
   const formatPrice = (value?: number) => typeof value === 'number' ? 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable';
   return <>
-    <section className="marketplace-product-moodboard marketplace-product-discovery-snap-container" aria-label={subcategoryLabel + ' products'}>
+    <section ref={discoveryRef} onScroll={onDiscoveryScroll} className="marketplace-product-moodboard marketplace-product-discovery-snap-container" aria-label={subcategoryLabel + ' products'}>
       <div className="marketplace-product-moodboard__heading"><div><p>{categoryLabel}</p><h2>{subcategoryLabel}</h2></div><span>{products.length} products</span></div>
-      <section className="marketplace-product-list-section marketplace-product-list-section--recommended marketplace-product-discovery-snap-section">
+      <section className="marketplace-product-list-section marketplace-product-list-section--recommended marketplace-product-discovery-snap-section is-active">
         <header className="marketplace-product-list-section__header"><h2>Recommended</h2><span>{products.length} products</span></header>
         <div className="marketplace-product-recommended-carousel" ref={recommendedRef} onScroll={onRecommendedScroll} aria-label="Recommended products pages">
           {recommendedPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Page ' + (pageIndex + 1)}>
