@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FaBookmark, FaShareAlt } from 'react-icons/fa';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Keyboard, Pagination } from 'swiper/modules';
@@ -28,13 +27,7 @@ export default function DiscoveryCategoryPage() {
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [ageContinueClicked, setAgeContinueClicked] = useState(false);
   const { addToCart } = useGlobalCart();
-  const [savedDiscoveries, setSavedDiscoveries] = useState<MoodboardItem[]>(() => {
-    try {
-      const stored = localStorage.getItem('simatu-saved-discoveries');
-      const parsed = stored ? JSON.parse(stored) : [];
-      return Array.isArray(parsed) ? parsed as MoodboardItem[] : [];
-    } catch { return []; }
-  });
+
   const [products, setProducts] = useState<CategoryProduct[]>([]);
   const [marketplaceSubcategories, setMarketplaceSubcategories] = useState<Array<{ id: string; slug: string; category_slug: string }>>([]);
   const [productsLoading, setProductsLoading] = useState(false);
@@ -212,35 +205,6 @@ export default function DiscoveryCategoryPage() {
     };
   }, [selectedProductGroup]);
 
-  const isSaved = savedDiscoveries.some((saved) => saved.id === item.id);
-
-  const toggleSavedDiscovery = () => {
-    setSavedDiscoveries((current) => {
-      const next = current.some((saved) => saved.id === item.id)
-        ? current.filter((saved) => saved.id !== item.id)
-        : [item, ...current];
-      try { localStorage.setItem('simatu-saved-discoveries', JSON.stringify(next)); } catch {}
-      return next;
-    });
-  };
-
-  const shareDiscovery = async () => {
-    const url = window.location.origin + window.location.pathname;
-    try {
-      if (typeof navigator.share === 'function') {
-        await navigator.share({ title: item.title, text: 'Discover ' + item.title + ' on Simatu', url });
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        window.prompt('Copy this discovery link:', url);
-      }
-    } catch (error) {
-      if (!(error instanceof Error && error.name === 'AbortError')) {
-        try { window.prompt('Copy this discovery link:', url); } catch {}
-      }
-    }
-  };
-
   const goBack = () => {
     if (selectedSubcategory) {
       setSelectedSubcategory(null);
@@ -269,7 +233,7 @@ export default function DiscoveryCategoryPage() {
 
   return <main className="discovery-category-page discovery-category-page--catalogue" style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', overflowX: 'hidden', paddingBottom: 82 }}>
     <header className="discovery-catalogue-header" style={{ padding: '18px 16px 10px', display: 'grid', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div><p style={{ margin: 0, opacity: .6, fontSize: 12 }}>Discover</p><h1 style={{ margin: '3px 0 0', fontSize: 30, lineHeight: 1.1, fontWeight: 550 }}>{item.category}</h1><p style={{ margin: '7px 0 0', maxWidth: 620, fontSize: 13, lineHeight: 1.5, opacity: .68 }}>Explore products, independent businesses and things worth discovering.</p></div><button type="button" onClick={toggleSavedDiscovery} aria-pressed={isSaved} aria-label={isSaved ? 'Remove saved category' : 'Save category'} style={{ border: '1px solid rgba(255,255,255,.2)', background: 'transparent', color: '#f4f1ec', borderRadius: 999, padding: 10 }}>{isSaved ? 'Saved' : '♡'}</button></div>
+      <div><p style={{ margin: 0, opacity: .6, fontSize: 12 }}>Discover</p><h1 style={{ margin: '3px 0 0', fontSize: 30, lineHeight: 1.1, fontWeight: 550 }}>{item.category}</h1><p style={{ margin: '7px 0 0', maxWidth: 620, fontSize: 13, lineHeight: 1.5, opacity: .68 }}>Explore products, independent businesses and things worth discovering.</p></div>
       <div style={{ position: 'relative' }}><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder={'Search ' + item.category.toLowerCase() + '...'} aria-label={'Search ' + item.category} style={{ width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: '#202020', color: '#f4f1ec', padding: '0 14px', font: 'inherit' }} />{normalizedQuery && <MoodboardPredictiveSearch query={searchQuery} loading={productsLoading} error={productsError} products={matchingProducts} className="category-search-results" ariaLabel={item.category + ' search suggestions'} />}</div>
     </header>
     <section ref={(node) => { carouselRef.current = node; }} className="discovery-category-content" style={panel}>
