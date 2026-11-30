@@ -9,7 +9,6 @@ import 'swiper/css/pagination';
 import './DiscoveryCategoryPage.motion.css';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { MoodboardItem } from '../discover/KineticMoodboard';
-import MoodboardSearchBar from '../discover/MoodboardSearchBar';
 import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
 import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
@@ -33,7 +32,6 @@ export default function DiscoveryCategoryPage() {
   const [productsLoading, setProductsLoading] = useState(false);
   const [productsError, setProductsError] = useState('');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const carouselRef = useRef<HTMLElement | null>(null);
   const swiperRef = useRef<any>(null);
   const [selectedProductGroup, setSelectedProductGroup] = useState<{ id: string; name: string; image_url: string | null; offers: CategoryProduct[] } | null>(null);
   const [purchaseSelections, setPurchaseSelections] = useState<Record<string, { quantity: number; sizeQuantities: Record<string, number> }>>({});
@@ -203,15 +201,6 @@ export default function DiscoveryCategoryPage() {
     };
   }, [selectedProductGroup]);
 
-  const goBack = () => {
-    if (selectedSubcategory) {
-      setSelectedSubcategory(null);
-      return;
-    }
-    try { sessionStorage.setItem('simatu-discover-return', JSON.stringify({ position: (location.state as any)?.position || null })); } catch {}
-    navigate('/', { state: { revealMoodboard: true } });
-  };
-
   if (categoryId === 'age-restricted') {
     return <main className="discovery-category-page" style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', padding: 'clamp(24px,5vw,72px)', display: 'grid', placeItems: 'center' }}>
       <section style={{ maxWidth: 560, width: '100%', border: '1px solid rgba(255,255,255,.16)', borderRadius: 12, padding: 'clamp(24px,5vw,48px)' }}>
@@ -234,7 +223,7 @@ export default function DiscoveryCategoryPage() {
       <div><p style={{ margin: 0, opacity: .6, fontSize: 12 }}>Discover</p><h1 style={{ margin: '3px 0 0', fontSize: 30, lineHeight: 1.1, fontWeight: 550 }}>{item.category}</h1><p style={{ margin: '7px 0 0', maxWidth: 620, fontSize: 13, lineHeight: 1.5, opacity: .68 }}>Explore products, independent businesses and things worth discovering.</p></div>
       <div style={{ position: 'relative' }}><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder={'Search ' + item.category.toLowerCase() + '...'} aria-label={'Search ' + item.category} style={{ width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: '#202020', color: '#f4f1ec', padding: '0 14px', font: 'inherit' }} />{normalizedQuery && <MoodboardPredictiveSearch query={searchQuery} loading={productsLoading} error={productsError} products={matchingProducts} className="category-search-results" ariaLabel={item.category + ' search suggestions'} />}</div>
     </header>
-    <section ref={(node) => { carouselRef.current = node; }} className="discovery-category-content" style={panel}>
+    <section className="discovery-category-content" style={panel}>
       
 
       <Swiper
