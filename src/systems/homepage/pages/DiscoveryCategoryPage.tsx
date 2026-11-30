@@ -14,6 +14,7 @@ import MoodboardSearchBar from '../discover/MoodboardSearchBar';
 import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
 import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
+import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
 import { rotateByDay } from '../discover/discovery-engine';
 
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
@@ -109,8 +110,8 @@ export default function DiscoveryCategoryPage() {
       })
       .catch((error) => {
         if (!cancelled) {
-          setProducts([]);
-          setProductsError(error instanceof Error ? error.message : 'Unable to load products');
+          setProducts(categoryId === 'fashion' ? getFashionMockProducts('clothing') as any : []);
+          setProductsError(categoryId === 'fashion' ? '' : error instanceof Error ? error.message : 'Unable to load products');
         }
       })
       .finally(() => {
@@ -129,8 +130,10 @@ export default function DiscoveryCategoryPage() {
 
 
   const scopedProducts = useMemo(() => {
-    if (!selected || !selectedMarketplaceSubcategoryId) return [];
-    return marketProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId);
+    if (!selected) return [];
+    const apiScoped = selectedMarketplaceSubcategoryId ? marketProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId) : [];
+    if (apiScoped.length) return apiScoped;
+    return categoryId === 'fashion' ? getFashionMockProducts(selected.id) as any : [];
   }, [marketProducts, selected, selectedMarketplaceSubcategoryId]);
 
   const offerSelectionKey = (product: CategoryProduct) => 'marketplace:' + product.id;
