@@ -34,11 +34,11 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const recommendedRef = useRef<HTMLDivElement>(null);
   const newArrivalsRef = useRef<HTMLDivElement>(null);
   const popularRef = useRef<HTMLDivElement>(null);
-  const recommendedPages = Array.from({ length: Math.ceil(products.length / 7) }, (_, page) => products.slice(page * 7, page * 7 + 7));
+  const recommendedPages = Array.from({ length: Math.ceil(products.length / 7) }, (_, page) => products.slice(page * 7, page * 7 + 8));
   const newArrivals = [...products].sort((a, b) => dateValue(b) - dateValue(a));
-  const newArrivalsPages = Array.from({ length: Math.ceil(newArrivals.length / 7) }, (_, page) => newArrivals.slice(page * 7, page * 7 + 7));
+  const newArrivalsPages = Array.from({ length: Math.ceil(newArrivals.length / 7) }, (_, page) => newArrivals.slice(page * 7, page * 7 + 8));
   const popular = [...products].sort((a, b) => popularityValue(b) - popularityValue(a));
-  const popularPages = Array.from({ length: Math.ceil(popular.length / 7) }, (_, page) => popular.slice(page * 7, page * 7 + 7));
+  const popularPages = Array.from({ length: Math.ceil(popular.length / 7) }, (_, page) => popular.slice(page * 7, page * 7 + 8));
   const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
   const onRecommendedScroll = () => { const track = recommendedRef.current; if (!track) return; setRecommendedPage(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))); };
   const goToRecommendedPage = (page: number) => { setRecommendedPage(page); recommendedRef.current?.scrollTo({ left: recommendedRef.current.clientWidth * page, behavior: 'smooth' }); };
