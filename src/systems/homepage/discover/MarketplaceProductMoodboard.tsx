@@ -29,13 +29,21 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [recommendedPage, setRecommendedPage] = useState(0);
+  const [newArrivalsPage, setNewArrivalsPage] = useState(0);
+  const [popularPage, setPopularPage] = useState(0);
   const recommendedRef = useRef<HTMLDivElement>(null);
+  const newArrivalsRef = useRef<HTMLDivElement>(null);
+  const popularRef = useRef<HTMLDivElement>(null);
   const recommendedPages = Array.from({ length: Math.ceil(products.length / 7) }, (_, page) => products.slice(page * 7, page * 7 + 7));
   const newArrivals = [...products].sort((a, b) => dateValue(b) - dateValue(a));
+  const newArrivalsPages = Array.from({ length: Math.ceil(newArrivals.length / 7) }, (_, page) => newArrivals.slice(page * 7, page * 7 + 7));
   const popular = [...products].sort((a, b) => popularityValue(b) - popularityValue(a));
+  const popularPages = Array.from({ length: Math.ceil(popular.length / 7) }, (_, page) => popular.slice(page * 7, page * 7 + 7));
   const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
   const onRecommendedScroll = () => { const track = recommendedRef.current; if (!track) return; setRecommendedPage(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))); };
   const goToRecommendedPage = (page: number) => { setRecommendedPage(page); recommendedRef.current?.scrollTo({ left: recommendedRef.current.clientWidth * page, behavior: 'smooth' }); };
+  const syncPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void) => { const track = ref.current; if (track) setter(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))); };
+  const goToPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void, page: number) => { setter(page); ref.current?.scrollTo({ left: ref.current.clientWidth * page, behavior: 'smooth' }); };
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   const formatPrice = (value?: number) => typeof value === 'number' ? 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable';
@@ -57,15 +65,24 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
         </div>
         {recommendedPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToRecommendedPage(Math.max(0, recommendedPage - 1))} disabled={recommendedPage === 0} aria-label="Previous recommended products">‹</button><div>{recommendedPages.map((_, index) => <button type="button" key={index} className={recommendedPage === index ? 'is-active' : ''} onClick={() => goToRecommendedPage(index)} aria-label={'Go to recommended page ' + (index + 1)} />)}</div><span>{recommendedPage + 1} / {recommendedPages.length}</span><button type="button" onClick={() => goToRecommendedPage(Math.min(recommendedPages.length - 1, recommendedPage + 1))} disabled={recommendedPage === recommendedPages.length - 1} aria-label="Next recommended products">›</button></div>}
       </section>
-      <section className="marketplace-product-list-section"><header className="marketplace-product-list-section__header"><h2>New arrivals</h2></header><div className="marketplace-product-list-scroll">{newArrivals.map(product => {
-        const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
-        return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}><div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div><div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div></button>;
-      })}</div></section>
-      <section className="marketplace-product-list-section"><header className="marketplace-product-list-section__header"><h2>Popular</h2></header><div className="marketplace-product-list-scroll">{popular.map(product => {
-        const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
-        return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}><div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div><div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div></button>;
-      })}</div></section>
-    </section>
+      <section className="marketplace-product-list-section marketplace-product-list-section--new-arrivals"><header className="marketplace-product-list-section__header"><h2>New arrivals</h2></header>
+        <div className="marketplace-product-recommended-carousel" ref={newArrivalsRef} onScroll={() => syncPage(newArrivalsRef, setNewArrivalsPage)} aria-label="New arrivals product pages">
+          {newArrivalsPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'New arrivals page ' + (pageIndex + 1)}>{pageProducts.map(product => {
+          const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
+          return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}><div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div><div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div></button>;
+        })}</div>)}
+        </div>
+        {newArrivalsPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, Math.max(0, newArrivalsPage - 1))} disabled={newArrivalsPage === 0} aria-label="Previous new arrivals page">‹</button><div>{newArrivalsPages.map((_, index) => <button type="button" key={index} className={newArrivalsPage === index ? 'is-active' : ''} onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, index)} aria-label={'Go to new arrivals page ' + (index + 1)} />)}</div><span>{newArrivalsPage + 1} / {newArrivalsPages.length}</span><button type="button" onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, Math.min(newArrivalsPages.length - 1, newArrivalsPage + 1))} disabled={newArrivalsPage === newArrivalsPages.length - 1} aria-label="Next new arrivals page">›</button></div>}
+      </section>
+      <section className="marketplace-product-list-section marketplace-product-list-section--popular"><header className="marketplace-product-list-section__header"><h2>Popular</h2></header>
+        <div className="marketplace-product-recommended-carousel" ref={popularRef} onScroll={() => syncPage(popularRef, setPopularPage)} aria-label="Popular product pages">
+          {popularPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Popular page ' + (pageIndex + 1)}>{pageProducts.map(product => {
+          const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
+          return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}><div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div><div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div></button>;
+        })}</div>)}
+        </div>
+        {popularPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToPage(popularRef, setPopularPage, Math.max(0, popularPage - 1))} disabled={popularPage === 0} aria-label="Previous popular page">‹</button><div>{popularPages.map((_, index) => <button type="button" key={index} className={popularPage === index ? 'is-active' : ''} onClick={() => goToPage(popularRef, setPopularPage, index)} aria-label={'Go to popular page ' + (index + 1)} />)}</div><span>{popularPage + 1} / {popularPages.length}</span><button type="button" onClick={() => goToPage(popularRef, setPopularPage, Math.min(popularPages.length - 1, popularPage + 1))} disabled={popularPage === popularPages.length - 1} aria-label="Next popular page">›</button></div>}
+      </section>>
     {activeProduct && <div className="marketplace-product-detail__backdrop" onClick={() => setActiveProduct(null)}>
       <section className="marketplace-product-detail" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={event => event.stopPropagation()}>
         <button type="button" className="marketplace-product-detail__close" aria-label="Close details" onClick={() => setActiveProduct(null)}>×</button>
