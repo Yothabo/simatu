@@ -222,7 +222,7 @@ export default function DiscoveryCategoryPage() {
 
   return <main className="discovery-category-page discovery-category-page--catalogue" style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', overflowX: 'hidden', paddingBottom: 82 }}>
     <header className="discovery-catalogue-header" style={{ padding: '18px 16px 10px', display: 'grid', gap: 10 }}>
-      <div><p style={{ margin: 0, opacity: .6, fontSize: 12 }}>Discover</p><h1 style={{ margin: '3px 0 0', fontSize: 30, lineHeight: 1.1, fontWeight: 550 }}>{item.category}</h1><p style={{ margin: '7px 0 0', maxWidth: 620, fontSize: 13, lineHeight: 1.5, opacity: .68 }}>Explore products, independent businesses and things worth discovering.</p></div>
+      <div><h1 style={{ margin: '3px 0 0', fontSize: 30, lineHeight: 1.1, fontWeight: 550 }}>{item.category}</h1><p style={{ margin: '7px 0 0', maxWidth: 620, fontSize: 13, lineHeight: 1.5, opacity: .68 }}>Explore products, independent businesses and things worth discovering.</p></div>
       <div style={{ position: 'relative' }}><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder={'Search ' + item.category.toLowerCase() + '...'} aria-label={'Search ' + item.category} style={{ width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: '#202020', color: '#f4f1ec', padding: '0 14px', font: 'inherit' }} />{normalizedQuery && <MoodboardPredictiveSearch query={searchQuery} loading={productsLoading} error={productsError} products={matchingProducts} className="category-search-results" ariaLabel={item.category + ' search suggestions'} />}</div>
     </header>
     <section className="discovery-category-content" style={panel}>
