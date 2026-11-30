@@ -17,7 +17,7 @@ import { rotateByDay } from '../discover/discovery-engine';
 
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
 type CategoryProduct = { id: string; name: string; storefront: string; productSource?: 'store' | 'marketplace'; variants?: Array<{ id: string; sku: string; name?: string; price: number; options?: Record<string, unknown> }>; attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>; marketplace_subcategory_id?: string | null; sku?: string | null; sizes?: string[]; category?: string; subcategory?: string; brand?: string; description?: string | null; storeName: string; href: string; price?: number; image_url?: string | null };
-const panel: React.CSSProperties = { padding: '12px 12px 100px', background: '#111', color: '#f4f1ec', fontFamily: 'inherit' };
+const panel: React.CSSProperties = { padding: '0 12px 100px', background: '#111', color: '#f4f1ec', fontFamily: 'inherit' };
 
 export default function DiscoveryCategoryPage() {
   const navigate = useNavigate();
