@@ -82,7 +82,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
         })}</div>)}
         </div>
         {popularPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToPage(popularRef, setPopularPage, Math.max(0, popularPage - 1))} disabled={popularPage === 0} aria-label="Previous popular page">‹</button><div>{popularPages.map((_, index) => <button type="button" key={index} className={popularPage === index ? 'is-active' : ''} onClick={() => goToPage(popularRef, setPopularPage, index)} aria-label={'Go to popular page ' + (index + 1)} />)}</div><span>{popularPage + 1} / {popularPages.length}</span><button type="button" onClick={() => goToPage(popularRef, setPopularPage, Math.min(popularPages.length - 1, popularPage + 1))} disabled={popularPage === popularPages.length - 1} aria-label="Next popular page">›</button></div>}
-      </section>>
+      </section>
     {activeProduct && <div className="marketplace-product-detail__backdrop" onClick={() => setActiveProduct(null)}>
       <section className="marketplace-product-detail" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={event => event.stopPropagation()}>
         <button type="button" className="marketplace-product-detail__close" aria-label="Close details" onClick={() => setActiveProduct(null)}>×</button>
