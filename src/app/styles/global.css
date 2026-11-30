@@ -202,40 +202,50 @@ input:-webkit-autofill:active {
 /* marketplace product-row peek + spacing refinement */
 .marketplace-product-list-section { gap: 2px; margin: 0 0 16px; }
 .marketplace-product-list-section__header { padding: 0 16px 10px; }
-.marketplace-product-recommended-carousel { padding: 0 0 2px; }
-.marketplace-product-recommended-page {
-  height: calc(5 * 102px + 42px);
-  max-height: calc(5 * 102px + 42px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+.marketplace-product-recommended-carousel {
+  display:flex;
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
 }
-.marketplace-product-recommended-page::-webkit-scrollbar { display:none; }
+.marketplace-product-recommended-carousel::-webkit-scrollbar { display:none; }
+.marketplace-product-recommended-page {
+  flex:0 0 100%;
+  min-width:100%;
+  max-width:100%;
+  height:calc(7 * 102px + 34px);
+  max-height:calc(7 * 102px + 34px);
+  display:flex;
+  flex-direction:column;
+  scroll-snap-align:start;
+  overflow:hidden;
+}
 .marketplace-product-recommended-page .marketplace-product-list-row {
-  min-height: 96px;
-  padding: 8px 12px;
-  gap: 12px;
+  min-height:102px;
+  padding:8px 12px;
+  gap:12px;
 }
 .marketplace-product-recommended-page .marketplace-product-list-row__image {
-  width: 76px;
-  height: 76px;
-  flex-basis: 76px;
+  width:78px;
+  height:78px;
+  flex-basis:78px;
 }
-.marketplace-product-list-row__details { gap: 5px; }
-@media (max-width: 480px) {
+.marketplace-product-list-row__details { gap:5px; }
+@media (max-width:480px) {
   .marketplace-product-recommended-page {
-    height: calc(5 * 96px + 42px);
-    max-height: calc(5 * 96px + 42px);
+    height:calc(7 * 104px + 34px);
+    max-height:calc(7 * 104px + 34px);
   }
   .marketplace-product-recommended-page .marketplace-product-list-row {
-    min-height: 96px;
-    padding: 8px 10px;
+    min-height:104px;
+    padding:8px 10px;
   }
   .marketplace-product-recommended-page .marketplace-product-list-row__image {
-    width: 76px;
-    height: 76px;
-    flex-basis: 76px;
+    width:84px;
+    height:84px;
+    flex-basis:84px;
   }
 }
