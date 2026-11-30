@@ -12,14 +12,13 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { MoodboardItem } from '../discover/KineticMoodboard';
 import MoodboardSearchBar from '../discover/MoodboardSearchBar';
 import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
-import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
 import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
 import { rotateByDay } from '../discover/discovery-engine';
 
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
 type CategoryProduct = { id: string; name: string; storefront: string; productSource?: 'store' | 'marketplace'; variants?: Array<{ id: string; sku: string; name?: string; price: number; options?: Record<string, unknown> }>; attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>; marketplace_subcategory_id?: string | null; sku?: string | null; sizes?: string[]; category?: string; subcategory?: string; brand?: string; description?: string | null; storeName: string; href: string; price?: number; image_url?: string | null };
-const panel: React.CSSProperties = { padding: 'clamp(24px,5vw,72px)', background: '#111', color: '#f4f1ec', fontFamily: 'inherit' };
+const panel: React.CSSProperties = { padding: '12px 12px 100px', background: '#111', color: '#f4f1ec', fontFamily: 'inherit' };
 
 export default function DiscoveryCategoryPage() {
   const navigate = useNavigate();
@@ -130,11 +129,16 @@ export default function DiscoveryCategoryPage() {
 
 
   const scopedProducts = useMemo<CategoryProduct[]>(() => {
-    if (!selected) return [];
-    const apiScoped = selectedMarketplaceSubcategoryId ? marketProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId) : [];
+    const categoryProducts = marketProducts.filter((product) => {
+      const category = String(product.category || '').toLowerCase().replace(/\\s+/g, '-');
+      return category === marketplaceCategorySlug || category === categoryId || category.includes(marketplaceCategorySlug);
+    });
+    const baseProducts = categoryProducts.length ? categoryProducts : categoryId === 'fashion' ? getFashionMockProducts('clothing') : [];
+    if (!selected) return baseProducts;
+    const apiScoped = selectedMarketplaceSubcategoryId ? baseProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId) : [];
     if (apiScoped.length) return apiScoped;
     return categoryId === 'fashion' ? getFashionMockProducts(selected.id) : [];
-  }, [marketProducts, selected, selectedMarketplaceSubcategoryId]);
+  }, [marketProducts, selected, selectedMarketplaceSubcategoryId, marketplaceCategorySlug, categoryId]);
 
   const offerSelectionKey = (product: CategoryProduct) => 'marketplace:' + product.id;
 
@@ -258,26 +262,12 @@ export default function DiscoveryCategoryPage() {
   </main>;
   }
 
-  return <main className={"discovery-category-page" + (selectedSubcategory ? " discovery-category-page--products" : "")} style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', overflowX: 'hidden' }}>
-    <MoodboardSearchBar value={searchQuery} onChange={setSearchQuery} ariaLabel="Search businesses, products or services" onBack={goBack} backIcon={selectedSubcategory ? "arrow" : "moodboard"} className="category-search-header" fixed />
-    {normalizedQuery && <MoodboardPredictiveSearch query={searchQuery} loading={productsLoading} error={productsError} products={matchingProducts} className="category-search-results" ariaLabel={item.category + ' search suggestions'} />}
-    <section className="discovery-hero" style={{ position: 'relative', minHeight: '42vh', display: 'flex', alignItems: 'flex-end', padding: 'clamp(24px,5vw,72px)', overflow: 'hidden' }}>
-      <img className="discovery-hero-image" src={item.image} alt={item.alt} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: item.objectPosition || 'center' }} />
-      <div className="discovery-hero-overlay" aria-hidden="true" style={{ position: 'absolute', inset: '-1px 0 -3px', background: 'linear-gradient(0deg, #111 0%, rgba(17,17,17,.92) 14%, rgba(17,17,17,.38) 58%, rgba(17,17,17,0) 100%)' }} />
-      <div className="discovery-hero-copy" style={{ position: 'relative', zIndex: 1, maxWidth: 760 }}>
-        <h1 style={{ fontSize: 'clamp(40px,8vw,96px)', lineHeight: .95, fontWeight: 500, margin: '18px 0' }}>{item.category}</h1>
-        <p style={{ fontSize: 'clamp(14px,1.4vw,18px)', lineHeight: 1.65, maxWidth: 680, color: '#f4f1ec' }}>Explore products, services, independent businesses and things worth discovering.</p>
-        <div className="discovery-category-actions" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 22 }}>
-          <button type="button" onClick={toggleSavedDiscovery} aria-pressed={isSaved} aria-label={isSaved ? 'Remove category from saved discoveries' : 'Save category'} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 42, padding: '0 16px', border: '1px solid rgba(244,241,236,.7)', borderRadius: 999, background: isSaved ? '#f4f1ec' : 'rgba(17,17,17,.28)', color: isSaved ? '#111' : '#f4f1ec', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-            <FaBookmark aria-hidden="true" />{isSaved ? 'Saved' : 'Save'}
-          </button>
-          <button type="button" onClick={() => { void shareDiscovery(); }} aria-label="Share category" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 42, padding: '0 16px', border: '1px solid rgba(244,241,236,.7)', borderRadius: 999, background: 'rgba(17,17,17,.28)', color: '#f4f1ec', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-            <FaShareAlt aria-hidden="true" />Share
-          </button>
-        </div>
-      </div>
-    </section>
-    <section ref={(node) => { carouselRef.current = node; }} className={"discovery-category-content" + (selectedSubcategory ? " discovery-category-content--selected" : "")} style={panel}>
+  return <main className="discovery-category-page discovery-category-page--catalogue" style={{ minHeight: '100dvh', background: '#111', color: '#f4f1ec', overflowX: 'hidden', paddingBottom: 82 }}>
+    <header className="discovery-catalogue-header" style={{ padding: '18px 16px 10px', display: 'grid', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div><p style={{ margin: 0, opacity: .6, fontSize: 12 }}>Discover</p><h1 style={{ margin: '3px 0 0', fontSize: 30, lineHeight: 1.1, fontWeight: 550 }}>{item.category}</h1></div><button type="button" onClick={toggleSavedDiscovery} aria-pressed={isSaved} aria-label={isSaved ? 'Remove saved category' : 'Save category'} style={{ border: '1px solid rgba(255,255,255,.2)', background: 'transparent', color: '#f4f1ec', borderRadius: 999, padding: 10 }}>{isSaved ? 'Saved' : '♡'}</button></div>
+      <div style={{ position: 'relative' }}><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder={'Search ' + item.category.toLowerCase() + '...'} aria-label={'Search ' + item.category} style={{ width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: '#202020', color: '#f4f1ec', padding: '0 14px', font: 'inherit' }} />{normalizedQuery && <MoodboardPredictiveSearch query={searchQuery} loading={productsLoading} error={productsError} products={matchingProducts} className="category-search-results" ariaLabel={item.category + ' search suggestions'} />}</div>
+    </header>
+    <section ref={(node) => { carouselRef.current = node; }} className="discovery-category-content" style={panel}>
       
 
       <Swiper
@@ -307,30 +297,16 @@ export default function DiscoveryCategoryPage() {
       >
         {subcategories.map((sub, index) => (
           <SwiperSlide key={sub.id}>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSubcategory(sub.id);
-                swiperRef.current?.slideTo(index, 520);
-                window.requestAnimationFrame(() => window.requestAnimationFrame(() => carouselRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })));
-              }}
-              aria-pressed={selectedSubcategory === sub.id}
-              className="discovery-subcategory-card" style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '4 / 5', padding: 0, textAlign: 'left', border: selectedSubcategory === sub.id ? '1px solid #fff' : '1px solid rgba(255,255,255,.14)', borderRadius: 8, background: '#222', color: '#fff', cursor: 'pointer', overflow: 'hidden' }}
-            >
-              <img className="discovery-subcategory-image" src={sub.image} alt={sub.alt} loading="lazy" decoding="async" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: selectedSubcategory === sub.id ? 'brightness(.72)' : 'brightness(.58)', transition: 'filter .25s' }} />
-              <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,.02) 76%)' }} />
-              <span style={{ position: 'absolute', left: 16, right: 16, bottom: 16, zIndex: 1 }}>
-                <strong style={{ display: 'block', fontSize: 18, fontWeight: 500 }}>{sub.title}</strong>
-                {selectedSubcategory === sub.id && <span className="discovery-subcategory-description" style={{ display: 'block', marginTop: 7, fontSize: 13, lineHeight: 1.45, fontWeight: 400, color: 'rgba(255,255,255,.82)' }}>{sub.description}</span>}
-              </span>
-            </button>
+            <button type="button" onClick={() => { const next = selectedSubcategory === sub.id ? null : sub.id; setSelectedSubcategory(next); swiperRef.current?.slideTo(index, 360); }} aria-pressed={selectedSubcategory === sub.id} className="discovery-subcategory-chip" style={{ border: selectedSubcategory === sub.id ? '1px solid #f4f1ec' : '1px solid rgba(255,255,255,.14)', borderRadius: 999, padding: '9px 15px', whiteSpace: 'nowrap', background: selectedSubcategory === sub.id ? '#f4f1ec' : '#202020', color: selectedSubcategory === sub.id ? '#111' : '#f4f1ec', font: 'inherit', fontSize: 13, cursor: 'pointer' }}>{sub.title}</button>
           </SwiperSlide>
         ))}
       </Swiper>
 
-      {selected && <div className="discovery-results">
-        <MarketplaceProductMoodboard products={scopedProducts} categoryLabel={item.category} subcategoryLabel={selected.title} onAddToCart={(product, variant, quantity) => { const price = variant?.price ?? product.price; if (typeof price !== 'number') { toast.error('Price unavailable'); return; } addToCart({ id: product.id, variantId: variant?.id, variantName: variant?.name, variantOptions: variant?.options || null, name: product.name + (variant?.name ? ' · ' + variant.name : ''), price: 'R ' + price.toFixed(2), placeholderColor: 'bg-[var(--sf-surface-soft)]', image_url: product.image_url ?? null, description: product.description ?? null, category: item.category, storefront: 'marketplace', storeName: 'Simatu Marketplace', size: null, quantity }); toast.success(quantity + ' × ' + product.name + ' added to cart'); }} />
-        {marketplaceGroups.length > 0 && <div className="discovery-product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginTop: 20 }}>
+      <div className="discovery-campaign-banner" role="complementary" aria-label="Marketplace campaign" style={{ margin: '10px 0 20px', minHeight: 126, borderRadius: 14, padding: 18, background: 'linear-gradient(120deg,#242424,#151515)', border: '1px solid rgba(255,255,255,.1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><div><p style={{ margin: 0, fontSize: 11, opacity: .6, letterSpacing: '.08em', textTransform: 'uppercase' }}>Marketplace</p><strong style={{ display: 'block', fontSize: 20, marginTop: 6 }}>Discover something worth having.</strong><span style={{ display: 'block', fontSize: 12, opacity: .65, marginTop: 5 }}>Independent products. New finds. Everyday essentials.</span></div><span aria-hidden="true" style={{ fontSize: 28, opacity: .5 }}>✦</span></div>
+      <div className="discovery-results">
+        {productsLoading && !marketplaceGroups.length && <p style={{ opacity: .6, fontSize: 13 }}>Loading products…</p>}
+        {!productsLoading && !marketplaceGroups.length && <p style={{ opacity: .6, fontSize: 13 }}>{productsError || 'No products in this category yet.'}</p>}
+        {marketplaceGroups.length > 0 && <div className="discovery-product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginTop: 8 } }>
           {marketplaceGroups.map((group, index) => {
             const lowestOffer = group.offers[0];
             return <article
@@ -365,8 +341,11 @@ export default function DiscoveryCategoryPage() {
             </article>;
           })}
         </div>}
-      </div>}
+      </div>
     </section>
+    <nav aria-label="Marketplace navigation" className="discovery-bottom-nav" style={{ position: 'fixed', zIndex: 120, left: 0, right: 0, bottom: 0, display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', padding: '9px 4px calc(9px + env(safe-area-inset-bottom))', background: 'rgba(17,17,17,.96)', borderTop: '1px solid rgba(255,255,255,.12)', backdropFilter: 'blur(14px)' }}>
+      {[{label:'Moodboard',icon:'⌘',to:'/'},{label:'Cart',icon:'🛒',to:'/cart'},{label:'Wishlist',icon:'♡',to:'/wishlist'},{label:'Profile',icon:'◉',to:'/profile'},{label:'Settings',icon:'⚙',to:'/settings'}].map(link => <button key={link.label} type="button" onClick={() => navigate(link.to)} style={{ display:'grid', justifyItems:'center', gap:4, border:0, background:'transparent', color:'#c5c5c5', font: 'inherit', fontSize:10, padding:4 }}><span style={{fontSize:18,lineHeight:1}}>{link.icon}</span>{link.label}</button>)}
+    </nav>
       {selectedProductGroup && <div
         role="presentation"
         onClick={() => setSelectedProductGroup(null)}
