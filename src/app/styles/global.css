@@ -197,3 +197,10 @@ input:-webkit-autofill:active {
 
 .marketplace-product-discovery-page .marketplace-product-moodboard { height:auto !important; min-height:unset !important; }
 .marketplace-product-moodboard__heading { display:none !important; }
+
+
+/* marketplace product-row peek */
+.marketplace-product-recommended-page { max-height: calc(7 * 102px + 34px); overflow: hidden; }
+@media (max-width: 480px) {
+  .marketplace-product-recommended-page { max-height: calc(7 * 104px + 34px); }
+}
