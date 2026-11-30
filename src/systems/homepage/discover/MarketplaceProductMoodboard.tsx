@@ -40,10 +40,10 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   const popular = [...products].sort((a, b) => popularityValue(b) - popularityValue(a));
   const popularPages = Array.from({ length: Math.ceil(popular.length / 7) }, (_, page) => popular.slice(page * 7, page * 7 + 8));
   const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
-  const onRecommendedScroll = () => { const track = recommendedRef.current; if (!track) return; setRecommendedPage(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))); };
+  const pageIndexFromScroll = (track: HTMLDivElement) => { const pages = Array.from(track.children) as HTMLElement[]; if (!pages.length) return 0; return pages.reduce((nearest, page, index) => Math.abs(page.offsetLeft - track.scrollLeft) < Math.abs(pages[nearest].offsetLeft - track.scrollLeft) ? index : nearest, 0); }; const onRecommendedScroll = () => { const track = recommendedRef.current; if (track) setRecommendedPage(pageIndexFromScroll(track)); };
   const goToRecommendedPage = (page: number) => { setRecommendedPage(page); recommendedRef.current?.scrollTo({ left: recommendedRef.current.clientWidth * page, behavior: 'smooth' }); };
-  const syncPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void) => { const track = ref.current; if (track) setter(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))); };
-  const goToPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void, page: number) => { setter(page); ref.current?.scrollTo({ left: ref.current.clientWidth * page, behavior: 'smooth' }); };
+  const syncPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void) => { const track = ref.current; if (track) setter(pageIndexFromScroll(track)); };
+  const goToPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void, page: number) => { setter(page); const track = ref.current; const target = track?.children[page] as HTMLElement | undefined; if (target) track?.scrollTo({ left: target.offsetLeft, behavior: 'smooth' }); };
   const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
   const formatPrice = (value?: number) => typeof value === 'number' ? 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable';
