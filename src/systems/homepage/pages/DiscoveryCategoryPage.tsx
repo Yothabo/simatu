@@ -258,8 +258,7 @@ export default function DiscoveryCategoryPage() {
 
       <div className="category-mock-sections" style={{ display: 'grid', gap: 26, padding: '12px 0 100px', background: 'transparent', color: '#f4f1ec' }}>
         <section aria-label="Designer collection" style={{ display: 'grid', gridTemplateColumns: '34px 34px minmax(0,1fr)', alignItems: 'center', gap: 6, minHeight: 340, background: 'transparent', padding: '18px 0' }}>
-          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(22px,5vw,34px)', fontWeight: 550, letterSpacing: '-.04em', opacity: .55, lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Designer</h2>
-          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Collection</h2>
+          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Featured</h2>
           <div style={{ minWidth: 0, display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
               {[{name:'Black lotion',price:199.95,image:'photo-1594035910387-fea47794261f'},{name:'Black spray',price:299.95,image:'photo-1592945403244-b3fbafd7f539'},{name:'Black candle',price:249.95,image:'photo-1603006905003-be475563bc59'},{name:'Black diffuser',price:349.95,image:'photo-1608571423902-eedb9a6d4a1f'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', display: 'grid', gap: 6, color: '#f4f1ec' }}>
