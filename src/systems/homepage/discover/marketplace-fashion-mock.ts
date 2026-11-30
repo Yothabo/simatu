@@ -14,7 +14,7 @@ const collections: Record<string,{names:string[];base:number;brand:string;varian
  'modest-fashion':{base:300,brand:'Modest Edit',variants:['S','M','L','XL','XXL'],names:['Flowing Maxi Dress','Longline Tunic','Modest Co-Ord Set','Pleated Maxi Skirt','Lightweight Abaya','High Neck Blouse','Wide Leg Set','Long Sleeve Midi','Layering Kimono','Relaxed Jumpsuit','Covered Occasion Dress','Linen Tunic Dress','Soft Knit Maxi','Tailored Long Jacket','Full Length Shirt Dress','Elegant Cape','Everyday Headscarf','Textured Wrap']},
  vintage:{base:240,brand:'ReLoved Finds',variants:['S','M','L','XL','One Size'],names:['Vintage Denim Jacket','Retro Graphic Tee','Classic Leather Bag','Pre-Loved Knit','90s Straight Jeans','Retro Track Jacket','Vintage Midi Skirt','Classic Blazer','Vintage Canvas Tote','Statement Belt','Old School Sneakers','Retro Button Shirt','Denim Overalls','Vintage Windbreaker','Classic Wool Coat','Pre-Loved Dress','Retro Sweater','Vintage Shoulder Bag']}
 };
-const optionsFor = (slug:string, value:string) => slug==='bags' ? {Size:value} : slug==='footwear' ? {Size:value} : slug==='vintage' && value==='One Size' ? {Fit:value} : {Size:value};
+const optionsFor = (slug:string, value:string): Record<string,string> => slug==='bags' ? {Size:value} : slug==='footwear' ? {Size:value} : slug==='vintage' && value==='One Size' ? {Fit:value} : {Size:value};
 export const FASHION_MOCK_PRODUCTS: FashionMockProduct[] = Object.entries(collections).flatMap(([slug,collection]) =>
   collection.names.map((name,index) => {
     const id='fashion-mock-'+slug+'-'+String(index+1).padStart(2,'0');
