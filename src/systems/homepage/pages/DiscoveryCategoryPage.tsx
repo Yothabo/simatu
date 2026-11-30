@@ -12,7 +12,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { MoodboardItem } from '../discover/KineticMoodboard';
 import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
-import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
+import { getFashionMockProducts, FASHION_MOCK_PRODUCTS } from '../discover/marketplace-fashion-mock';
 import { rotateByDay } from '../discover/discovery-engine';
 
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
@@ -176,6 +176,8 @@ export default function DiscoveryCategoryPage() {
     return scopedProducts.filter((product) => [product.name, product.category, product.subcategory, product.brand, product.description].filter(Boolean).join(' ').toLowerCase().includes(normalizedQuery));
   }, [scopedProducts, normalizedQuery]);
 
+  const mockSectionGroups = useMemo(() => FASHION_MOCK_PRODUCTS.slice(0, 12).map((product) => ({ id: 'mock-section:' + product.id, name: product.name, image_url: product.image_url, offers: [product], })), []);
+
   const marketplaceGroups = useMemo(() => feedProducts.map((product) => ({
     id: product.storefront + ':' + product.id,
     name: product.name,
@@ -259,27 +261,9 @@ export default function DiscoveryCategoryPage() {
         {productsLoading && !marketplaceGroups.length && <p style={{ opacity: .6, fontSize: 13 }}>Loading products…</p>}
         {!productsLoading && !marketplaceGroups.length && <p style={{ opacity: .6, fontSize: 13 }}>{productsError || 'No products in this category yet.'}</p>}
         {marketplaceGroups.length > 0 && <>
-          {marketplaceGroups.slice(0, 6).length > 0 && <section aria-label="Featured products" style={{ margin: '8px 0 24px' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 550, margin: '0 0 12px' }}>Featured products</h2>
-            <Swiper modules={[A11y, Keyboard]} slidesPerView="auto" spaceBetween={12} speed={400} keyboard={{ enabled: true, onlyInViewport: true }} grabCursor watchOverflow className="discovery-featured-products-swiper" style={{ overflow: 'visible' }}>
-              {marketplaceGroups.slice(0, 6).map((group, index) => {
-                const offer = group.offers[0];
-                return <SwiperSlide key={group.id} style={{ width: 'min(72vw, 280px)', height: 'auto' }}>
-                  <article className="discovery-product-card" role="button" tabIndex={0} aria-label={`View details for ${group.name}`} onClick={() => openProductGroup(group)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductGroup(group); } }} style={{ height: '100%', minWidth: 0, color: '#f4f1ec', border: '1px solid rgba(255,255,255,.12)', borderRadius: 10, overflow: 'hidden', cursor: 'pointer', background: '#191919' }}>
-                    <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 5', background: '#222', overflow: 'hidden' }}>
-                      {group.image_url && <img src={group.image_url} alt={group.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-                      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.08) 50%,transparent 72%)' }} />
-                      <strong style={{ position: 'absolute', left: 12, right: 12, bottom: 12, zIndex: 1, fontSize: 14, lineHeight: 1.25, fontWeight: 550 }}>{group.name}</strong>
-                    </div>
-                    <div style={{ padding: '10px 11px 12px', display: 'grid', gap: 8 }}>
-                      <strong style={{ fontSize: 14 }}>{offer && typeof offer.price === 'number' ? 'R ' + offer.price.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable'}</strong>
-                      <button type="button" onClick={event => { event.stopPropagation(); openProductGroup(group); }} style={{ minHeight: 36, width: '100%', border: '1px solid rgba(255,255,255,.5)', borderRadius: 999, background: '#f4f1ec', color: '#111', font: 'inherit', fontSize: 11, fontWeight: 650, cursor: 'pointer' }}>Choose options</button>
-                    </div>
-                  </article>
-                </SwiperSlide>;
-              })}
-            </Swiper>
-          </section>}
+          <section aria-label="Featured" style={{ margin: '8px 0 24px' }}><h2 style={{ fontSize: 18, fontWeight: 550, margin: '0 0 12px' }}>Featured</h2><Swiper modules={[A11y, Keyboard]} slidesPerView="auto" spaceBetween={12} speed={400} keyboard={{ enabled: true, onlyInViewport: true }} grabCursor watchOverflow className="discovery-featured-products-swiper" style={{ overflow: 'visible' }}>{mockSectionGroups.slice(0,4).map(group => { const offer=group.offers[0]; return <SwiperSlide key={group.id} style={{ width: 'min(72vw, 280px)', height: 'auto' }}><article className="discovery-product-card" role="button" tabIndex={0} onClick={() => openProductGroup(group)} style={{ height:'100%',color:'#f4f1ec',border:'1px solid rgba(255,255,255,.12)',borderRadius:10,overflow:'hidden',cursor:'pointer',background:'#191919' }}><div style={{position:'relative',aspectRatio:'4 / 5',background:'#222'}}><img src={group.image_url||''} alt={group.name} loading="lazy" style={{width:'100%',height:'100%',objectFit:'cover'}}/><div style={{position:'absolute',inset:0,background:'linear-gradient(0deg,rgba(0,0,0,.82),transparent 72%)'}}/><strong style={{position:'absolute',left:12,right:12,bottom:12,fontSize:14}}>{group.name}</strong></div><div style={{padding:11,display:'grid',gap:8}}><strong>R {offer.price.toLocaleString('en-ZA',{minimumFractionDigits:2})}</strong><button type="button" onClick={e=>{e.stopPropagation();openProductGroup(group);}}>Choose options</button></div></article></SwiperSlide>;})}</Swiper></section>
+          {['Recommended','Popular'].map((section,sectionIndex)=><section key={section} aria-label={section} style={{margin:'0 0 24px'}}><h2 style={{fontSize:18,fontWeight:550,margin:'0 0 12px'}}>{section}</h2><div style={{display:'grid',gap:10}}>{mockSectionGroups.slice(sectionIndex===0?4:8,sectionIndex===0?8:12).map(group=>{const offer=group.offers[0];return <article key={group.id} onClick={()=>openProductGroup(group)} style={{display:'grid',gridTemplateColumns:'96px minmax(0,1fr)',gap:12,padding:10,border:'1px solid rgba(255,255,255,.12)',borderRadius:10,background:'#191919',cursor:'pointer'}}><img src={group.image_url||''} alt={group.name} loading="lazy" style={{width:96,height:116,objectFit:'cover',borderRadius:7}}/><div style={{display:'flex',flexDirection:'column',justifyContent:'center',gap:8}}><strong>{group.name}</strong><span>R {offer.price.toLocaleString('en-ZA',{minimumFractionDigits:2})}</span><button type="button" onClick={e=>{e.stopPropagation();openProductGroup(group);}}>View product</button></div></article>;})}</div></section>)}
+          <section aria-label="Featured stores" style={{margin:'0 0 24px'}}><h2 style={{fontSize:18,fontWeight:550,margin:'0 0 12px'}}>Featured stores</h2><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10}}>{[{name:'Poshies',tagline:'Style for every day',image:'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80'},{name:'Street Form',tagline:'Urban essentials',image:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=80'},{name:'Carry Studio',tagline:'Carry your world',image:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80'},{name:'Urban Step',tagline:'Step into your style',image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80'}].map(store=><article key={store.name} style={{borderRadius:10,overflow:'hidden',background:'#191919',border:'1px solid rgba(255,255,255,.12)'}}><div style={{position:'relative',aspectRatio:'4 / 3'}}><img src={store.image} alt={store.name} loading="lazy" style={{width:'100%',height:'100%',objectFit:'cover'}}/><div style={{position:'absolute',inset:0,background:'linear-gradient(0deg,rgba(0,0,0,.75),transparent 75%)'}}/><strong style={{position:'absolute',bottom:10,left:10,color:'#fff',fontSize:14}}>{store.name}</strong></div><div style={{padding:10,color:'#f4f1ec',fontSize:12,opacity:.8}}>{store.tagline}</div></article>)}</div></section>
           {marketplaceGroups.slice(6, 10).length > 0 && <section aria-label="Recommended products" style={{ margin: '0 0 24px' }}>
             <h2 style={{ fontSize: 18, fontWeight: 550, margin: '0 0 12px' }}>Recommended</h2>
             <div style={{ display: 'grid', gap: 10 }}>
