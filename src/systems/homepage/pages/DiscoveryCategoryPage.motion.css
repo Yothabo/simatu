@@ -964,3 +964,16 @@
   border-radius: 999px;
   background: #f4f1ec;
 }
+
+
+/* Fix the real marketplace product canvas: two product cards per row at every viewport. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  grid-auto-columns: auto !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
