@@ -66,10 +66,9 @@ export default function RecommendedProductShowcase({ products }: Props) {
       })}
     </div>
     <div className="sr-product-copy" key={active} aria-live="polite">
-      <small>{current.brand || 'Simatu Marketplace'}</small>
       <h3>{current.name}</h3>
-      <strong>R {current.price.toFixed(2)}</strong>
       {current.description && <p>{current.description}</p>}
+      <strong>R {current.price.toFixed(2)}</strong>
     </div>
   </section>;
 }
