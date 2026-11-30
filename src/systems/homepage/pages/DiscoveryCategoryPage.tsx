@@ -258,41 +258,53 @@ export default function DiscoveryCategoryPage() {
       <div className="discovery-results">
         {productsLoading && !marketplaceGroups.length && <p style={{ opacity: .6, fontSize: 13 }}>Loading products…</p>}
         {!productsLoading && !marketplaceGroups.length && <p style={{ opacity: .6, fontSize: 13 }}>{productsError || 'No products in this category yet.'}</p>}
-        {marketplaceGroups.length > 0 && <div className="discovery-product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginTop: 8 } }>
-          {marketplaceGroups.map((group, index) => {
-            const lowestOffer = group.offers[0];
-            return <article
-              className="discovery-product-card"
-              key={group.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`View details for ${group.name}`}
-              onClick={() => openProductGroup(group)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  openProductGroup(group);
-                }
-              }}
-              style={{ animationDelay: `${Math.min(index, 8) * 45}ms`, minWidth: 0, color: '#f4f1ec', border: '1px solid rgba(255,255,255,.12)', borderRadius: 8, overflow: 'hidden', cursor: 'pointer' }}
-            >
-              <div style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', background: '#222', overflow: 'hidden' }}>
-                {group.image_url && <img src={group.image_url} alt={group.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-                <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.22) 36%,transparent 72%)' }} />
-                <strong style={{ position: 'absolute', left: 12, right: 12, bottom: 12, zIndex: 1, display: '-webkit-box', overflow: 'hidden', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, fontSize: 14, lineHeight: 1.25, fontWeight: 550, textShadow: '0 1px 8px rgba(0,0,0,.45)' }}>{group.name}</strong>
-              </div>
-              <div style={{ display: 'grid', gridTemplateRows: '1fr auto', gap: 8, minHeight: 92, padding: '10px 11px 11px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 7, alignContent: 'end', fontSize: 11 }}>
-                  <span style={{ opacity: .58 }}>From</span>
-                  <strong style={{ fontSize: 14, whiteSpace: 'nowrap' }}>{lowestOffer && typeof lowestOffer.price === 'number' ? 'R' + lowestOffer.price.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable'}</strong>
-                </div>
-                <button type="button" onClick={(event) => { event.stopPropagation(); openProductGroup(group); }} disabled={!lowestOffer} style={{ minHeight: 36, width: '100%', marginTop: 'auto', padding: '0 10px', border: '1px solid rgba(255,255,255,.55)', borderRadius: 999, background: '#f4f1ec', color: '#111', font: 'inherit', fontSize: 11, fontWeight: 650, cursor: 'pointer' }}>
-                  Choose options
-                </button>
-              </div>
-            </article>;
-          })}
-        </div>}
+        {marketplaceGroups.length > 0 && <>
+          {marketplaceGroups.slice(0, 6).length > 0 && <section aria-label="Featured products" style={{ margin: '8px 0 24px' }}>
+            <h2 style={{ fontSize: 18, fontWeight: 550, margin: '0 0 12px' }}>Featured products</h2>
+            <Swiper modules={[A11y, Keyboard]} slidesPerView="auto" spaceBetween={12} speed={400} keyboard={{ enabled: true, onlyInViewport: true }} grabCursor watchOverflow className="discovery-featured-products-swiper" style={{ overflow: 'visible' }}>
+              {marketplaceGroups.slice(0, 6).map((group, index) => {
+                const offer = group.offers[0];
+                return <SwiperSlide key={group.id} style={{ width: 'min(72vw, 280px)', height: 'auto' }}>
+                  <article className="discovery-product-card" role="button" tabIndex={0} aria-label={`View details for ${group.name}`} onClick={() => openProductGroup(group)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductGroup(group); } }} style={{ height: '100%', minWidth: 0, color: '#f4f1ec', border: '1px solid rgba(255,255,255,.12)', borderRadius: 10, overflow: 'hidden', cursor: 'pointer', background: '#191919' }}>
+                    <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 5', background: '#222', overflow: 'hidden' }}>
+                      {group.image_url && <img src={group.image_url} alt={group.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.08) 50%,transparent 72%)' }} />
+                      <strong style={{ position: 'absolute', left: 12, right: 12, bottom: 12, zIndex: 1, fontSize: 14, lineHeight: 1.25, fontWeight: 550 }}>{group.name}</strong>
+                    </div>
+                    <div style={{ padding: '10px 11px 12px', display: 'grid', gap: 8 }}>
+                      <strong style={{ fontSize: 14 }}>{offer && typeof offer.price === 'number' ? 'R ' + offer.price.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable'}</strong>
+                      <button type="button" onClick={event => { event.stopPropagation(); openProductGroup(group); }} style={{ minHeight: 36, width: '100%', border: '1px solid rgba(255,255,255,.5)', borderRadius: 999, background: '#f4f1ec', color: '#111', font: 'inherit', fontSize: 11, fontWeight: 650, cursor: 'pointer' }}>Choose options</button>
+                    </div>
+                  </article>
+                </SwiperSlide>;
+              })}
+            </Swiper>
+          </section>}
+          {marketplaceGroups.slice(6, 10).length > 0 && <section aria-label="Recommended products" style={{ margin: '0 0 24px' }}>
+            <h2 style={{ fontSize: 18, fontWeight: 550, margin: '0 0 12px' }}>Recommended</h2>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {marketplaceGroups.slice(6, 10).map(group => {
+                const offer = group.offers[0];
+                return <article key={group.id} onClick={() => openProductGroup(group)} style={{ display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', gap: 12, padding: 10, border: '1px solid rgba(255,255,255,.12)', borderRadius: 10, background: '#191919', cursor: 'pointer' }}>
+                  <div style={{ width: 96, height: 116, borderRadius: 7, overflow: 'hidden', background: '#222' }}>{group.image_url && <img src={group.image_url} alt={group.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
+                  <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 }}><strong style={{ fontSize: 14, lineHeight: 1.3 }}>{group.name}</strong><span style={{ fontSize: 13, opacity: .8 }}>{offer && typeof offer.price === 'number' ? 'R ' + offer.price.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable'}</span><button type="button" onClick={event => { event.stopPropagation(); openProductGroup(group); }} style={{ alignSelf: 'start', border: '1px solid rgba(255,255,255,.4)', borderRadius: 999, padding: '7px 14px', background: 'transparent', color: '#f4f1ec', font: 'inherit', fontSize: 11 }}>View product</button></div>
+                </article>;
+              })}
+            </div>
+          </section>}
+          {marketplaceGroups.slice(10).length > 0 && <section aria-label="All products">
+            <h2 style={{ fontSize: 18, fontWeight: 550, margin: '0 0 12px' }}>All products</h2>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {marketplaceGroups.slice(10).map(group => {
+                const offer = group.offers[0];
+                return <article key={group.id} onClick={() => openProductGroup(group)} style={{ display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', gap: 12, padding: 10, border: '1px solid rgba(255,255,255,.12)', borderRadius: 10, background: '#191919', cursor: 'pointer' }}>
+                  <div style={{ width: 96, height: 116, borderRadius: 7, overflow: 'hidden', background: '#222' }}>{group.image_url && <img src={group.image_url} alt={group.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
+                  <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 }}><strong style={{ fontSize: 14, lineHeight: 1.3 }}>{group.name}</strong><span style={{ fontSize: 13, opacity: .8 }}>{offer && typeof offer.price === 'number' ? 'R ' + offer.price.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximum: 2 }) : 'Price unavailable'}</span><button type="button" onClick={event => { event.stopPropagation(); openProductGroup(group); }} style={{ alignSelf: 'start', border: '1px solid rgba(255,255,255,.4)', borderRadius: 999, padding: '7px 14px', background: 'transparent', color: '#f4f1ec', font: 'inherit', fontSize: 11 }}>View product</button></div>
+                </article>;
+              })}
+            </div>
+          </section>}
+        </>}
       </div>
     </section>
     <nav aria-label="Marketplace navigation" className="discovery-bottom-nav" style={{ position: 'fixed', zIndex: 120, left: 0, right: 0, bottom: 0, display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', padding: '9px 4px calc(9px + env(safe-area-inset-bottom))', background: 'rgba(17,17,17,.96)', borderTop: '1px solid rgba(255,255,255,.12)', backdropFilter: 'blur(14px)' }}>
