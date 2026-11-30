@@ -992,3 +992,16 @@
   height: 100% !important;
   object-fit: cover !important;
 }
+
+/* Category catalogue redesign: compact text-only subcategory rail and continuous product grid. */
+.discovery-category-page--catalogue .discovery-category-content { padding: 0 12px 100px !important; background: #111 !important; }
+.discovery-category-page--catalogue .discovery-subcategory-swiper { margin: 0 !important; overflow: visible !important; padding: 2px 0 8px !important; }
+.discovery-category-page--catalogue .discovery-subcategory-swiper .swiper-slide { width: auto !important; height: auto !important; display: flex !important; align-items: center !important; }
+.discovery-category-page--catalogue .discovery-subcategory-chip { width: auto !important; min-height: 36px; max-width: none; }
+.discovery-category-page--catalogue .discovery-subcategory-swiper .swiper-pagination { display: none !important; }
+.discovery-category-page--catalogue .discovery-product-card { background: #191919; }
+.discovery-category-page--catalogue .discovery-product-card > div:first-child { aspect-ratio: 4 / 5 !important; }
+.discovery-category-page--catalogue .discovery-product-card > div:last-child { min-height: 82px !important; padding: 8px 9px 9px !important; }
+.discovery-category-page--catalogue .discovery-bottom-nav button { min-height: 42px; }
+@media (min-width: 640px) { .discovery-category-page--catalogue .discovery-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (min-width: 900px) { .discovery-category-page--catalogue .discovery-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .discovery-category-page--catalogue .discovery-category-content { max-width: 1440px; margin: 0 auto !important; } }
