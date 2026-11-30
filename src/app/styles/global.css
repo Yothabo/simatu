@@ -249,3 +249,19 @@ input:-webkit-autofill:active {
     flex-basis:84px;
   }
 }
+
+
+/* marketplace preview row width */
+.marketplace-product-recommended-page .marketplace-product-list-row--peek {
+  width: 82%;
+  max-width: 82%;
+  align-self: flex-start;
+  margin-left: 12px;
+}
+@media (max-width: 480px) {
+  .marketplace-product-recommended-page .marketplace-product-list-row--peek {
+    width: 76%;
+    max-width: 76%;
+    margin-left: 10px;
+  }
+}
