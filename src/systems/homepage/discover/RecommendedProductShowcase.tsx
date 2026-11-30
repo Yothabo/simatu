@@ -19,7 +19,7 @@ const CSS = [
 '.sr-product-meta{position:absolute;top:calc(100% + 8px);left:0;width:100%;opacity:0;display:grid;gap:3px;text-align:left;transition:opacity 180ms ease}',
 '.sr-product-card:hover .sr-product-meta,.sr-product-card:focus-visible .sr-product-meta{opacity:1}',
 '.sr-product-meta b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr-product-meta small{font-size:10px;color:#aaa}',
-'@media(max-width:600px){.simatu-recommended-showcase{height:520px;min-height:480px}.sr-product-card.hero{top:17%;left:6%;width:49%;height:46%}.sr-product-copy{top:19%;left:60%;width:34%;gap:8px}.sr-product-copy h3{font-size:clamp(17px,5vw,25px)}.sr-product-copy p{font-size:11px;line-height:1.4}.sr-product-copy strong{font-size:13px}.sr-product-card{top:71%;width:25%;height:18%}.sr-product-card.thumb-0{left:6%}.sr-product-card.thumb-1{left:34%}.sr-product-card.thumb-2{left:62%}.sr-product-card.thumb-3{left:90%}.sr-product-count{top:5%;left:6%}}',
+'@media(max-width:600px){.simatu-recommended-showcase{height:520px;min-height:480px}.sr-product-card.hero{top:17%;left:6%;width:49%;height:46%}.sr-product-copy{top:19%;left:60%;width:34%;gap:8px}.sr-product-copy h3{font-size:clamp(17px,5vw,25px)}.sr-product-copy p{font-size:11px;line-height:1.4}.sr-product-copy strong{font-size:13px}.sr-product-card{top:71%;width:25%;height:18%}.sr-product-card.thumb-0{left:6%}.sr-product-card.thumb-1{left:34%}.sr-product-card.thumb-2{left:62%}.sr-product-card.thumb-3{left:90%}}',
 '@media(prefers-reduced-motion:reduce){.sr-product-card{transition-duration:1ms!important}}'
 ].join('\n');
 
