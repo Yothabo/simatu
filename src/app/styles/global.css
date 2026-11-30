@@ -194,3 +194,6 @@ input:-webkit-autofill:active {
 .marketplace-product-recommended-pagination > div button { border:0; width:7px; height:7px; border-radius:50%; padding:0; background:rgba(255,255,255,.3); }
 .marketplace-product-recommended-pagination > div button.is-active { width:18px; border-radius:6px; background:#f4f1ec; }
 .marketplace-product-recommended-pagination > span { font-size:11px; color:rgba(244,241,236,.55); }
+
+.marketplace-product-discovery-page .marketplace-product-moodboard { height:auto !important; min-height:unset !important; }
+.marketplace-product-moodboard__heading { display:none !important; }
