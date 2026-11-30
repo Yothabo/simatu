@@ -110,7 +110,7 @@ export default function DiscoveryCategoryPage() {
       })
       .catch((error) => {
         if (!cancelled) {
-          setProducts(categoryId === 'fashion' ? getFashionMockProducts('clothing') as any : []);
+          setProducts(categoryId === 'fashion' ? getFashionMockProducts('clothing') : []);
           setProductsError(categoryId === 'fashion' ? '' : error instanceof Error ? error.message : 'Unable to load products');
         }
       })
@@ -129,11 +129,11 @@ export default function DiscoveryCategoryPage() {
   }, [selected, marketplaceSubcategories, marketplaceCategorySlug]);
 
 
-  const scopedProducts = useMemo(() => {
+  const scopedProducts = useMemo<CategoryProduct[]>(() => {
     if (!selected) return [];
     const apiScoped = selectedMarketplaceSubcategoryId ? marketProducts.filter((product) => product.marketplace_subcategory_id === selectedMarketplaceSubcategoryId) : [];
     if (apiScoped.length) return apiScoped;
-    return categoryId === 'fashion' ? getFashionMockProducts(selected.id) as any : [];
+    return categoryId === 'fashion' ? getFashionMockProducts(selected.id) : [];
   }, [marketProducts, selected, selectedMarketplaceSubcategoryId]);
 
   const offerSelectionKey = (product: CategoryProduct) => 'marketplace:' + product.id;
