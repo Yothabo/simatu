@@ -56,7 +56,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
           {recommendedPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Page ' + (pageIndex + 1)}>
             {pageProducts.map((product, productIndex) => {
               const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
-              return <button type="button" className={'marketplace-product-list-row' + ()} key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}>
+              return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}>
                 <div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div>
                 <div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div>
               </button>;
