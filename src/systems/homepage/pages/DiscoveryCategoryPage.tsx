@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { A11y, Keyboard, Pagination } from 'swiper/modules';
+import { A11y, Keyboard } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -35,7 +35,6 @@ export default function DiscoveryCategoryPage() {
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const carouselRef = useRef<HTMLElement | null>(null);
   const swiperRef = useRef<any>(null);
-  const [outgoingStoreTitle, setOutgoingStoreTitle] = useState<string | null>(null);
   const [selectedProductGroup, setSelectedProductGroup] = useState<{ id: string; name: string; image_url: string | null; offers: CategoryProduct[] } | null>(null);
   const [purchaseSelections, setPurchaseSelections] = useState<Record<string, { quantity: number; sizeQuantities: Record<string, number> }>>({});
   const market = getMarketById(categoryId);
@@ -46,7 +45,6 @@ export default function DiscoveryCategoryPage() {
   const selected = subcategories.find((sub) => sub.id === selectedSubcategory);
 
   useEffect(() => {
-    setOutgoingStoreTitle(null);
     setSelectedSubcategory(null);
 
     const visitedCategory = market?.category || item.category;
@@ -240,7 +238,7 @@ export default function DiscoveryCategoryPage() {
       
 
       <Swiper
-        modules={[A11y, Keyboard, Pagination]}
+        modules={[A11y, Keyboard]}
         onSwiper={(swiper) => { swiperRef.current = swiper; }}
         slidesPerView={1.35}
         slidesPerGroup={1}
@@ -255,7 +253,6 @@ export default function DiscoveryCategoryPage() {
           768: { slidesPerView: 3.15, spaceBetween: 20 },
           1100: { slidesPerView: 4.15, spaceBetween: 24 },
         }}
-        pagination={subcategories.length > 1 ? { clickable: true } : false}
         keyboard={{ enabled: true, onlyInViewport: true }}
         grabCursor
         watchOverflow
@@ -313,7 +310,7 @@ export default function DiscoveryCategoryPage() {
       </div>
     </section>
     <nav aria-label="Marketplace navigation" className="discovery-bottom-nav" style={{ position: 'fixed', zIndex: 120, left: 0, right: 0, bottom: 0, display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', padding: '9px 4px calc(9px + env(safe-area-inset-bottom))', background: 'rgba(17,17,17,.96)', borderTop: '1px solid rgba(255,255,255,.12)', backdropFilter: 'blur(14px)' }}>
-      {[{label:'Moodboard',icon:'⌘',to:'/'},{label:'Cart',icon:'🛒',to:'/cart'},{label:'Wishlist',icon:'♡',to:'/wishlist'},{label:'Profile',icon:'◉',to:'/profile'},{label:'Settings',icon:'⚙',to:'/settings'}].map(link => <button key={link.label} type="button" onClick={() => navigate(link.to)} style={{ display:'grid', justifyItems:'center', gap:4, border:0, background:'transparent', color:'#c5c5c5', font: 'inherit', fontSize:10, padding:4 }}><span style={{fontSize:18,lineHeight:1}}>{link.icon}</span>{link.label}</button>)}
+      {[{label:'Moodboard',icon:<FaThLarge />,to:'/'},{label:'Cart',icon:<FaShoppingCart />,to:'/cart'},{label:'Wishlist',icon:<FaHeart />,to:'/wishlist'},{label:'Profile',icon:<FaUser />,to:'/profile'},{label:'Settings',icon:<FaCog />,to:'/settings'}].map(link => <button key={link.label} type="button" onClick={() => navigate(link.to)} style={{ display:'grid', justifyItems:'center', gap:4, border:0, background:'transparent', color:'#c5c5c5', font: 'inherit', fontSize:10, padding:4 }}><span style={{fontSize:18,lineHeight:1}}>{link.icon}</span>{link.label}</button>)}
     </nav>
       {selectedProductGroup && <div
         role="presentation"
