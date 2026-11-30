@@ -174,3 +174,23 @@ input:-webkit-autofill:active {
 .marketplace-product-section-dots span { width:6px; height:6px; border-radius:999px; background:rgba(255,255,255,.3); }
 .marketplace-product-section-dots span.is-active { width:18px; background:#f4f1ec; }
 @media (max-width:480px) { .marketplace-product-list-row { min-height:104px; gap:12px; } .marketplace-product-list-row__image { width:84px; height:84px; flex-basis:84px; } }
+
+/* Discovery sections: stacked lists with a seven-item swipe-paginated Recommended carousel. */
+.marketplace-product-moodboard { display:flex; flex-direction:column; gap:22px; }
+.marketplace-product-list-section { display:flex; flex-direction:column; min-width:0; }
+.marketplace-product-list-section__header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 14px 8px; }
+.marketplace-product-list-section__header h2 { margin:0; font-size:16px; font-weight:650; }
+.marketplace-product-list-section__header span { color:rgba(244,241,236,.5); font-size:11px; }
+.marketplace-product-recommended-carousel { display:flex; width:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.marketplace-product-recommended-carousel::-webkit-scrollbar { display:none; }
+.marketplace-product-recommended-page { flex:0 0 100%; min-width:100%; max-width:100%; display:flex; flex-direction:column; scroll-snap-align:start; }
+.marketplace-product-list-section .marketplace-product-list-scroll { padding:0 12px; }
+.marketplace-product-recommended-page .marketplace-product-list-row { padding:10px 2px; min-height:102px; }
+.marketplace-product-recommended-page .marketplace-product-list-row__image { width:78px; height:78px; flex-basis:78px; }
+.marketplace-product-recommended-pagination { display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 14px 2px; }
+.marketplace-product-recommended-pagination > button { border:0; background:transparent; color:#f4f1ec; font-size:24px; line-height:1; padding:4px 8px; }
+.marketplace-product-recommended-pagination > button:disabled { opacity:.3; }
+.marketplace-product-recommended-pagination > div { display:flex; align-items:center; gap:5px; }
+.marketplace-product-recommended-pagination > div button { border:0; width:7px; height:7px; border-radius:50%; padding:0; background:rgba(255,255,255,.3); }
+.marketplace-product-recommended-pagination > div button.is-active { width:18px; border-radius:6px; background:#f4f1ec; }
+.marketplace-product-recommended-pagination > span { font-size:11px; color:rgba(244,241,236,.55); }
