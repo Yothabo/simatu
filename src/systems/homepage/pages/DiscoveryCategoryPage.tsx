@@ -179,12 +179,17 @@ export default function DiscoveryCategoryPage() {
     toast.error('Unsupported marketplace product source');
   };
 
-  const marketplaceGroups = useMemo(() => scopedProducts.map((product) => ({
+  const feedProducts = useMemo(() => {
+    if (!normalizedQuery) return scopedProducts;
+    return scopedProducts.filter((product) => [product.name, product.category, product.subcategory, product.brand, product.description].filter(Boolean).join(' ').toLowerCase().includes(normalizedQuery));
+  }, [scopedProducts, normalizedQuery]);
+
+  const marketplaceGroups = useMemo(() => feedProducts.map((product) => ({
     id: product.storefront + ':' + product.id,
     name: product.name,
     image_url: product.image_url || null,
     offers: [product],
-  })), [scopedProducts]);
+  })), [feedProducts]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const matchingProducts = useMemo(() => {
