@@ -14,6 +14,20 @@ const collections: Record<string,{names:string[];base:number;brand:string;varian
  'modest-fashion':{base:300,brand:'Modest Edit',variants:['S','M','L','XL','XXL'],names:['Flowing Maxi Dress','Longline Tunic','Modest Co-Ord Set','Pleated Maxi Skirt','Lightweight Abaya','High Neck Blouse','Wide Leg Set','Long Sleeve Midi','Layering Kimono','Relaxed Jumpsuit','Covered Occasion Dress','Linen Tunic Dress','Soft Knit Maxi','Tailored Long Jacket','Full Length Shirt Dress','Elegant Cape','Everyday Headscarf','Textured Wrap']},
  vintage:{base:240,brand:'ReLoved Finds',variants:['S','M','L','XL','One Size'],names:['Vintage Denim Jacket','Retro Graphic Tee','Classic Leather Bag','Pre-Loved Knit','90s Straight Jeans','Retro Track Jacket','Vintage Midi Skirt','Classic Blazer','Vintage Canvas Tote','Statement Belt','Old School Sneakers','Retro Button Shirt','Denim Overalls','Vintage Windbreaker','Classic Wool Coat','Pre-Loved Dress','Retro Sweater','Vintage Shoulder Bag']}
 };
+const fashionImages: Record<string, string[]> = {
+  clothing: ['photo-1483985988355-763728e1935b','photo-1521572163474-6864f9cf17ab','photo-1529139574466-a303027c1d8b'],
+  streetwear: ['photo-1523398002811-999ca8dec234','photo-1523398002811-999ca8dec234','photo-1529139574466-a303027c1d8b'],
+  footwear: ['photo-1542291026-7eec264c27ff','photo-1542291026-7eec264c27ff','photo-1542291026-7eec264c27ff'],
+  bags: ['photo-1584917865442-de89df76afd3','photo-1584917865442-de89df76afd3','photo-1584917865442-de89df76afd3'],
+  'modest-fashion': ['photo-1594633312681-425c7b97ccd1','photo-1594633312681-425c7b97ccd1','photo-1529139574466-a303027c1d8b'],
+  vintage: ['photo-1539109136881-3be0616acf4b','photo-1539109136881-3be0616acf4b','photo-1483985988355-763728e1935b'],
+};
+const imageFor = (slug: string, index: number): string => {
+  const images = fashionImages[slug] || fashionImages.clothing;
+  const photoId = images[index % images.length];
+  return 'https://images.unsplash.com/' + photoId + '?auto=format&fit=crop&w=900&q=80';
+};
+
 const optionsFor = (slug:string, value:string): Record<string,string> => slug==='bags' ? {Size:value} : slug==='footwear' ? {Size:value} : slug==='vintage' && value==='One Size' ? {Fit:value} : {Size:value};
 export const FASHION_MOCK_PRODUCTS: FashionMockProduct[] = Object.entries(collections).flatMap(([slug,collection]) =>
   collection.names.map((name,index) => {
@@ -21,7 +35,7 @@ export const FASHION_MOCK_PRODUCTS: FashionMockProduct[] = Object.entries(collec
     const price=collection.base+(index%6)*75;
     const stock=4+(index%13);
     const options=collection.variants.slice(0,2);
-    return {id,name,description:'Mock marketplace listing for '+name+'. Explore the '+slug.replace(/-/g,' ')+' collection.',price,brand:collection.brand,sku:id.toUpperCase(),category:'Fashion',subcategory:slug,subcategory_slug:slug,marketplace_subcategory_id:null,storefront:'marketplace' as const,storeName:'Simatu Marketplace' as const,productSource:'marketplace' as const,image_url:null,variants:options.map((value,variantIndex)=>({id:id+'-variant-'+variantIndex,sku:id+'-'+variantIndex,name:value,price,options:optionsFor(slug,value)})),attributes:[{label:'Collection',data_type:'text',value:slug.replace(/-/g,' ')},{label:'Availability',data_type:'text',value:'In stock'}],stock_quantity:stock,is_available:true,href:'/marketplace' as const};
+    return {id,name,description:'Mock marketplace listing for '+name+'. Explore the '+slug.replace(/-/g,' ')+' collection.',price,brand:collection.brand,sku:id.toUpperCase(),category:'Fashion',subcategory:slug,subcategory_slug:slug,marketplace_subcategory_id:null,storefront:'marketplace' as const,storeName:'Simatu Marketplace' as const,productSource:'marketplace' as const,image_url:imageFor(slug,index),variants:options.map((value,variantIndex)=>({id:id+'-variant-'+variantIndex,sku:id+'-'+variantIndex,name:value,price,options:optionsFor(slug,value)})),attributes:[{label:'Collection',data_type:'text',value:slug.replace(/-/g,' ')},{label:'Availability',data_type:'text',value:'In stock'}],stock_quantity:stock,is_available:true,href:'/marketplace' as const};
   })
 );
 export const getFashionMockProducts=(subcategorySlug:string)=>FASHION_MOCK_PRODUCTS.filter(product=>product.subcategory_slug===subcategorySlug);
