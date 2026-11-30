@@ -53,7 +53,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
   return <>
     <section ref={discoveryRef} onScroll={onDiscoveryScroll} className="marketplace-product-moodboard marketplace-product-discovery-snap-container" aria-label={subcategoryLabel + ' products'}>
       <div className="marketplace-product-moodboard__heading"><div><p>{categoryLabel}</p><h2>{subcategoryLabel}</h2></div><span>{products.length} products</span></div>
-      <section className="marketplace-product-list-section marketplace-product-list-section--recommended marketplace-product-discovery-snap-section is-active">
+      <section className={"marketplace-product-list-section marketplace-product-list-section--recommended marketplace-product-discovery-snap-section" + (activeSection === 0 ? " is-active" : "")}>
         <header className="marketplace-product-list-section__header"><h2>Recommended</h2><span>{products.length} products</span></header>
         <div className="marketplace-product-recommended-carousel" ref={recommendedRef} onScroll={onRecommendedScroll} aria-label="Recommended products pages">
           {recommendedPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Page ' + (pageIndex + 1)}>
@@ -68,7 +68,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
         </div>
         {recommendedPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToRecommendedPage(Math.max(0, recommendedPage - 1))} disabled={recommendedPage === 0} aria-label="Previous recommended products">‹</button><div>{recommendedPages.map((_, index) => <button type="button" key={index} className={recommendedPage === index ? 'is-active' : ''} onClick={() => goToRecommendedPage(index)} aria-label={'Go to recommended page ' + (index + 1)} />)}</div><span>{recommendedPage + 1} / {recommendedPages.length}</span><button type="button" onClick={() => goToRecommendedPage(Math.min(recommendedPages.length - 1, recommendedPage + 1))} disabled={recommendedPage === recommendedPages.length - 1} aria-label="Next recommended products">›</button></div>}
       </section>
-      <section className="marketplace-product-list-section marketplace-product-list-section--new-arrivals marketplace-product-discovery-snap-section"><header className="marketplace-product-list-section__header"><h2>New arrivals</h2></header>
+      <section className={"marketplace-product-list-section marketplace-product-list-section--new-arrivals marketplace-product-discovery-snap-section" + (activeSection === 1 ? " is-active" : "")}><header className="marketplace-product-list-section__header"><h2>New arrivals</h2></header>
         <div className="marketplace-product-recommended-carousel" ref={newArrivalsRef} onScroll={() => syncPage(newArrivalsRef, setNewArrivalsPage)} aria-label="New arrivals product pages">
           {newArrivalsPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'New arrivals page ' + (pageIndex + 1)}>{pageProducts.map((product, productIndex) => {
           const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
@@ -77,7 +77,7 @@ export default function MarketplaceProductMoodboard({ products, categoryLabel, s
         </div>
         {newArrivalsPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, Math.max(0, newArrivalsPage - 1))} disabled={newArrivalsPage === 0} aria-label="Previous new arrivals page">‹</button><div>{newArrivalsPages.map((_, index) => <button type="button" key={index} className={newArrivalsPage === index ? 'is-active' : ''} onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, index)} aria-label={'Go to new arrivals page ' + (index + 1)} />)}</div><span>{newArrivalsPage + 1} / {newArrivalsPages.length}</span><button type="button" onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, Math.min(newArrivalsPages.length - 1, newArrivalsPage + 1))} disabled={newArrivalsPage === newArrivalsPages.length - 1} aria-label="Next new arrivals page">›</button></div>}
       </section>
-      <section className="marketplace-product-list-section marketplace-product-list-section--popular marketplace-product-discovery-snap-section"><header className="marketplace-product-list-section__header"><h2>Popular</h2></header>
+      <section className={"marketplace-product-list-section marketplace-product-list-section--popular marketplace-product-discovery-snap-section" + (activeSection === 2 ? " is-active" : "")}><header className="marketplace-product-list-section__header"><h2>Popular</h2></header>
         <div className="marketplace-product-recommended-carousel" ref={popularRef} onScroll={() => syncPage(popularRef, setPopularPage)} aria-label="Popular product pages">
           {popularPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Popular page ' + (pageIndex + 1)}>{pageProducts.map((product, productIndex) => {
           const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
