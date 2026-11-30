@@ -276,13 +276,18 @@ export default function DiscoveryCategoryPage() {
             <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</div>
           </div>
         </section>
-        <RecommendedProductShowcase products={[
+        <section aria-label="Recommended products" style={{ display: 'grid', gridTemplateColumns: '34px minmax(0,1fr)', alignItems: 'center', gap: 6, minHeight: 340, background: 'transparent', padding: '18px 0' }}>
+          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Recommended</h2>
+          <div style={{ minWidth: 0 }}>
+          <RecommendedProductShowcase products={[
           {name:'Soft Knit Cardigan',price:520,image:'photo-1434389677669-e08b4cac3105',brand:'Simatu Selection',description:'A considered everyday layer with a soft knit texture and relaxed styling.'},
           {name:'Crossbody Bag',price:420,image:'photo-1548036328-c9fa89d128fa',brand:'Simatu Selection',description:'A versatile carry piece designed to move effortlessly from day to day.'},
           {name:'Minimal Flats',price:460,image:'photo-1515347618082-69a7d1c5b1a4',brand:'Simatu Selection',description:'Clean lines and understated comfort for everyday wear.'},
           {name:'Linen Blend Shirt',price:390,image:'photo-1529139574466-a303027c1d8b',brand:'Simatu Selection',description:'An easy, lightweight staple with a relaxed editorial feel.'},
           {name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff',brand:'Simatu Selection',description:'A casual essential built around simple, versatile styling.'}
         ]} />
+          </div>
+        </section>
         <section key="popular" style={{display:'grid',gap:10}}>
           <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1 }}>Popular</h2>
           <div style={{display:'flex',gap:12,overflowX:'auto',scrollSnapType:'x mandatory',paddingBottom:4}}>
