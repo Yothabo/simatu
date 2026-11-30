@@ -256,10 +256,9 @@ export default function DiscoveryCategoryPage() {
         ))}
       </Swiper>
 
-      <div className="discovery-campaign-banner" role="complementary" aria-label="Marketplace campaign" style={{ margin: '10px 0 20px', minHeight: 126, borderRadius: 14, padding: 18, background: 'linear-gradient(120deg,#242424,#151515)', border: '1px solid rgba(255,255,255,.1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><div><p style={{ margin: 0, fontSize: 11, opacity: .6, letterSpacing: '.08em', textTransform: 'uppercase' }}>Marketplace</p><strong style={{ display: 'block', fontSize: 20, marginTop: 6 }}>Discover something worth having.</strong><span style={{ display: 'block', fontSize: 12, opacity: .65, marginTop: 5 }}>Independent products. New finds. Everyday essentials.</span></div></div>
       <div className="category-mock-sections" style={{ display: 'grid', gap: 26, padding: '12px 0 100px', background: 'transparent', color: '#f4f1ec' }}>
         <section aria-label="Designer collection" style={{ display: 'grid', gridTemplateColumns: '34px 34px minmax(0,1fr)', alignItems: 'center', gap: 6, minHeight: 340, background: 'transparent', padding: '18px 0' }}>
-          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Designer</h2>
+          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(22px,5vw,34px)', fontWeight: 550, letterSpacing: '-.04em', opacity: .55, lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Designer</h2>
           <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Collection</h2>
           <div style={{ minWidth: 0, display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
