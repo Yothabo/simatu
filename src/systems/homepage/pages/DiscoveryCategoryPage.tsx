@@ -169,6 +169,8 @@ export default function DiscoveryCategoryPage() {
     toast.error('Unsupported marketplace product source');
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const feedProducts = useMemo(() => {
     if (!normalizedQuery) return scopedProducts;
     return scopedProducts.filter((product) => [product.name, product.category, product.subcategory, product.brand, product.description].filter(Boolean).join(' ').toLowerCase().includes(normalizedQuery));
@@ -181,7 +183,6 @@ export default function DiscoveryCategoryPage() {
     offers: [product],
   })), [feedProducts]);
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
   const matchingProducts = useMemo(() => {
     if (!normalizedQuery) return [];
     return scopedProducts.filter((product) => [product.name, product.category, product.subcategory, product.brand, product.storeName].filter(Boolean).join(' ').toLowerCase().includes(normalizedQuery))
