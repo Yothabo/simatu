@@ -272,3 +272,24 @@ input:-webkit-autofill:active {
   .marketplace-product-recommended-carousel { gap: 8px; padding-right: 12px; }
   .marketplace-product-recommended-page { flex: 0 0 92%; min-width: 92%; max-width: 92%; }
 }
+
+/* Marketplace carousel refinement: four rows, tight pagination and native tactile swipe. */
+.marketplace-product-recommended-page {
+  height: calc(4 * 102px);
+  max-height: calc(4 * 102px);
+  scroll-snap-stop: always;
+}
+.marketplace-product-recommended-carousel {
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: x mandatory;
+}
+.marketplace-product-recommended-pagination { padding-top: 4px; }
+@media (max-width: 480px) {
+  .marketplace-product-recommended-page {
+    height: calc(4 * 104px);
+    max-height: calc(4 * 104px);
+  }
+  .marketplace-product-recommended-carousel { scroll-snap-type: x mandatory; }
+}
