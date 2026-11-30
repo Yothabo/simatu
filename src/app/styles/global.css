@@ -216,8 +216,8 @@ input:-webkit-autofill:active {
   flex:0 0 100%;
   min-width:100%;
   max-width:100%;
-  height:calc(7 * 102px + 34px);
-  max-height:calc(7 * 102px + 34px);
+  height:calc(5 * 102px + 34px);
+  max-height:calc(5 * 102px + 34px);
   display:flex;
   flex-direction:column;
   scroll-snap-align:start;
@@ -236,8 +236,8 @@ input:-webkit-autofill:active {
 .marketplace-product-list-row__details { gap:5px; }
 @media (max-width:480px) {
   .marketplace-product-recommended-page {
-    height:calc(7 * 104px + 34px);
-    max-height:calc(7 * 104px + 34px);
+    height:calc(5 * 104px + 34px);
+    max-height:calc(5 * 104px + 34px);
   }
   .marketplace-product-recommended-page .marketplace-product-list-row {
     min-height:104px;
