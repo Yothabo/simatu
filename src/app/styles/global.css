@@ -265,3 +265,10 @@ input:-webkit-autofill:active {
     margin-left: 10px;
   }
 }
+
+
+/* mobile next-page carousel peek */
+@media (max-width: 480px) {
+  .marketplace-product-recommended-carousel { gap: 8px; padding-right: 12px; }
+  .marketplace-product-recommended-page { flex: 0 0 92%; min-width: 92%; max-width: 92%; }
+}
