@@ -258,8 +258,22 @@ export default function DiscoveryCategoryPage() {
 
       <div className="discovery-campaign-banner" role="complementary" aria-label="Marketplace campaign" style={{ margin: '10px 0 20px', minHeight: 126, borderRadius: 14, padding: 18, background: 'linear-gradient(120deg,#242424,#151515)', border: '1px solid rgba(255,255,255,.1)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><div><p style={{ margin: 0, fontSize: 11, opacity: .6, letterSpacing: '.08em', textTransform: 'uppercase' }}>Marketplace</p><strong style={{ display: 'block', fontSize: 20, marginTop: 6 }}>Discover something worth having.</strong><span style={{ display: 'block', fontSize: 12, opacity: .65, marginTop: 5 }}>Independent products. New finds. Everyday essentials.</span></div></div>
       <div className="category-mock-sections" style={{ display: 'grid', gap: 26, padding: '12px 0 100px', background: 'transparent', color: '#f4f1ec' }}>
+        <section aria-label="Black collection" style={{ display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 12, minHeight: 340, background: '#000', padding: '18px 0' }}>
+          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Black collection.</h2>
+          <div style={{ minWidth: 0, display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
+              {[{name:'Black lotion',price:199.95,image:'photo-1594035910387-fea47794261f'},{name:'Black spray',price:299.95,image:'photo-1592945403244-b3fbafd7f539'},{name:'Black candle',price:249.95,image:'photo-1603006905003-be475563bc59'},{name:'Black diffuser',price:349.95,image:'photo-1608571423902-eedb9a6d4a1f'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', display: 'grid', gap: 6, color: '#f4f1ec' }}>
+                <div style={{ background: '#f3eeee', borderRadius: 12, overflow: 'hidden', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center' }}>
+                  <img src={`https://images.unsplash.com/${product.image}?auto=format&fit=crop&w=600&q=85`} alt={product.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 10, whiteSpace: 'nowrap' }}><span>{product.name}</span><span>R{product.price.toFixed(2)}</span></div>
+                <button type="button" onClick={() => toast('Demo collection item — cart integration pending')} style={{ justifySelf: 'center', marginTop: 5, border: '1px solid #d8d8d8', borderRadius: 7, background: '#f1efed', color: '#161616', padding: '7px 12px', fontSize: 10, fontWeight: 500 }}>♧ Add to Cart</button>
+              </article>)}
+            </div>
+            <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</div>
+          </div>
+        </section>
         {[
-          { title: 'Featured', products: [{name:'Everyday Tote',price:349,image:'photo-1548036328-c9fa89d128fa'},{name:'Classic Sneakers',price:699,image:'photo-1542291026-7eec264c27ff'},{name:'Relaxed Cotton Tee',price:249,image:'photo-1521572163474-6864f9cf17ab'},{name:'Canvas Shopper',price:199,image:'photo-1590874103328-eac38a683ce7'}] },
           { title: 'Recommended', products: [{name:'Soft Knit Cardigan',price:520,image:'photo-1434389677669-e08b4cac3105'},{name:'Crossbody Bag',price:420,image:'photo-1548036328-c9fa89d128fa'},{name:'Minimal Flats',price:460,image:'photo-1515347618082-69a7d1c5b1a4'},{name:'Linen Blend Shirt',price:390,image:'photo-1529139574466-a303027c1d8b'}] },
           { title: 'Popular', products: [{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'},{name:'Structured Handbag',price:890,image:'photo-1584917865442-de89df76afd3'},{name:'Graphic Hoodie',price:650,image:'photo-1556821840-6f4f3f1a5b2'},{name:'Weekend Duffel',price:560,image:'photo-1553062407-98eeb64c6a62'}] }
         ].map(section => <section key={section.title} style={{display:'grid',gap:10}}>
