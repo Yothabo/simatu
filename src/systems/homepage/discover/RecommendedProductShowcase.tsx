@@ -4,7 +4,7 @@ export type RecommendedItem = { name: string; price: number; image: string; desc
 type Props = { products: RecommendedItem[] };
 
 const CSS = [
-'.simatu-recommended-showcase{position:relative;min-height:370px;height:min(64vw,540px);max-height:540px;overflow:hidden;background:#111;color:#f4f1ec;border-radius:12px;isolation:isolate}',
+'.simatu-recommended-showcase{position:relative;flex:0 0 clamp(178px,42vw,220px);width:clamp(178px,42vw,220px);aspect-ratio:1/1;height:auto;min-height:0;max-height:none;overflow:hidden;background:#111;color:#f4f1ec;border-radius:12px;isolation:isolate}',
 '.sr-product-deck{position:absolute;inset:0}',
 '.sr-product-card{position:absolute;top:67%;left:-25%;width:19%;height:26%;overflow:hidden;border:0;padding:0;background:#222;transition:left 720ms cubic-bezier(.22,1,.36,1),top 720ms cubic-bezier(.22,1,.36,1),width 720ms cubic-bezier(.22,1,.36,1),height 720ms cubic-bezier(.22,1,.36,1);cursor:pointer}',
 '.sr-product-card img{width:100%;height:100%;display:block;object-fit:cover;transition:filter 240ms ease,opacity 360ms ease}',
