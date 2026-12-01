@@ -14,7 +14,6 @@ import MoodboardPredictiveSearch from '../discover/MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
 import { getFashionMockProducts, FASHION_MOCK_PRODUCTS } from '../discover/marketplace-fashion-mock';
 import { rotateByDay } from '../discover/discovery-engine';
-import RecommendedProductShowcase from '../discover/RecommendedProductShowcase';
 
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
 type CategoryProduct = { id: string; name: string; storefront: string; productSource?: 'store' | 'marketplace'; variants?: Array<{ id: string; sku: string; name?: string; price: number; options?: Record<string, unknown> }>; attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>; marketplace_subcategory_id?: string | null; sku?: string | null; sizes?: string[]; category?: string; subcategory?: string; brand?: string; description?: string | null; storeName: string; href: string; price?: number; image_url?: string | null };
@@ -276,30 +275,36 @@ export default function DiscoveryCategoryPage() {
             <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</div>
           </div>
         </section>
-        <section aria-label="Recommended products" style={{ display: 'grid', gridTemplateColumns: '34px minmax(0,1fr)', alignItems: 'center', gap: 6, minHeight: 340, background: 'transparent', padding: '18px 0' }}>
-          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Recommended</h2>
-          <div style={{ minWidth: 0 }}>
-          <RecommendedProductShowcase products={[
-          {name:'Soft Knit Cardigan',price:520,image:'photo-1434389677669-e08b4cac3105',brand:'Simatu Selection',description:'A considered everyday layer with a soft knit texture and relaxed styling.'},
-          {name:'Crossbody Bag',price:420,image:'photo-1548036328-c9fa89d128fa',brand:'Simatu Selection',description:'A versatile carry piece designed to move effortlessly from day to day.'},
-          {name:'Minimal Flats',price:460,image:'photo-1515347618082-69a7d1c5b1a4',brand:'Simatu Selection',description:'Clean lines and understated comfort for everyday wear.'},
-          {name:'Linen Blend Shirt',price:390,image:'photo-1529139574466-a303027c1d8b',brand:'Simatu Selection',description:'An easy, lightweight staple with a relaxed editorial feel.'},
-          {name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff',brand:'Simatu Selection',description:'A casual essential built around simple, versatile styling.'}
-        ]} />
-          </div>
-        </section>
-        <section key="popular" style={{display:'grid',gap:10}}>
-          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1 }}>Popular</h2>
-          <div style={{display:'flex',gap:12,overflowX:'auto',scrollSnapType:'x mandatory',paddingBottom:4}}>
-            {[{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'},{name:'Structured Handbag',price:890,image:'photo-1584917865442-de89df76afd3'},{name:'Graphic Hoodie',price:650,image:'photo-1556821840-6f4f3f1a5b2'},{name:'Weekend Duffel',price:560,image:'photo-1553062407-98eeb64c6a62'}].map(product=><article key={product.name} style={{flex:'0 0 154px',scrollSnapAlign:'start',display:'grid',gridTemplateRows:'auto 1fr',overflow:'hidden',borderRadius:10,background:'#191919'}}>
-              <img src={'https://images.unsplash.com/' + product.image + '?auto=format&fit=crop&w=450&q=80'} alt={product.name} loading="lazy" style={{width:'100%',height:166,objectFit:'cover',display:'block'}}/>
-              <div style={{padding:10,display:'grid',gap:5,alignContent:'start'}}><strong style={{fontSize:13,lineHeight:1.25}}>{product.name}</strong><span style={{fontSize:13}}>R {product.price}</span></div>
+        <section aria-label="Recommended products" style={{display:"grid",gridTemplateColumns:"34px minmax(0,1fr)",alignItems:"start",gap:6}}>
+          <h2 style={{margin:0,color:"#777",fontSize:"clamp(28px,7vw,44px)",fontWeight:600,letterSpacing:"-.04em",lineHeight:1,writingMode:"vertical-rl",transform:"rotate(180deg)",textAlign:"center"}}>Recommended</h2>
+          <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
+            {[{name:'Soft Knit Cardigan',price:520,image:'photo-1434389677669-e08b4cac3105'},{name:'Crossbody Bag',price:420,image:'photo-1548036328-c9fa89d128fa'},{name:'Minimal Flats',price:460,image:'photo-1515347618082-69a7d1c5b1a4'},{name:'Linen Blend Shirt',price:390,image:'photo-1529139574466-a303027c1d8b'},{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'}].map(product=><article key={product.name} style={{{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}}>
+              <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+              <div aria-hidden="true" style={{position:'absolute',inset:'auto 0 0',height:'52%',background:'linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94))'}}/>
+              <div style={{position:"absolute",inset:"auto 12px 12px",display:"flex",alignItems:"end",justifyContent:"space-between",gap:8,zIndex:1,fontSize:12,fontWeight:550,lineHeight:1.2}}><span style={{minWidth:0,overflow:"hidden",textOverflow:"ellipsis"}}>{product.name}</span><span style={{whiteSpace:"nowrap"}}>R{product.price.toFixed(2)}</span></div>
             </article>)}
           </div>
         </section>
-        <section style={{display:'grid',gap:10}}><h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1 }}>Featured stores</h2><div style={{display:'flex',gap:12,overflowX:'auto',scrollSnapType:'x mandatory'}}>{[{name:'Poshies',caption:'Style for every day',image:'photo-1483985988355-763728e1935b'},{name:'Street Form',caption:'Urban essentials',image:'photo-1529139574466-a303027c1d8b'},{name:'Carry Studio',caption:'Carry your world',image:'photo-1548036328-c9fa89d128fa'},{name:'Urban Step',caption:'Step into your style',image:'photo-1542291026-7eec264c27ff'}].map(store=><article key={store.name} style={{flex:'0 0 154px',scrollSnapAlign:'start',background:'#191919',borderRadius:10,overflow:'hidden'}}><img src={`https://images.unsplash.com/${store.image}?auto=format&fit=crop&w=450&q=80`} alt={store.name} loading="lazy" style={{width:'100%',height:128,objectFit:'cover',display:'block'}}/><div style={{padding:10}}><strong>{store.name}</strong><p style={{fontSize:11,opacity:.7,margin:'5px 0 0'}}>{store.caption}</p></div></article>)}</div></section>
-      </div>
-    </section>
+        <section aria-label="Popular" style={{display:"grid",gridTemplateColumns:"34px minmax(0,1fr)",alignItems:"start",gap:6}}>
+          <h2 style={{margin:0,color:"#777",fontSize:"clamp(28px,7vw,44px)",fontWeight:600,letterSpacing:"-.04em",lineHeight:1,writingMode:"vertical-rl",transform:"rotate(180deg)",textAlign:"center"}}>Popular</h2>
+          <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
+            {[{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'},{name:'Structured Handbag',price:890,image:'photo-1584917865442-de89df76afd3'},{name:'Graphic Hoodie',price:650,image:'photo-1556821840-6f4f3f1a5b2'},{name:'Weekend Duffel',price:560,image:'photo-1553062407-98eeb64c6a62'}].map(product=><article key={product.name} style={{{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}}>
+              <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+              <div aria-hidden="true" style={{position:'absolute',inset:'auto 0 0',height:'52%',background:'linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94))'}}/>
+              <div style={{position:"absolute",inset:"auto 12px 12px",display:"flex",alignItems:"end",justifyContent:"space-between",gap:8,zIndex:1,fontSize:12,fontWeight:550,lineHeight:1.2}}><span style={{minWidth:0,overflow:"hidden",textOverflow:"ellipsis"}}>{product.name}</span><span style={{whiteSpace:"nowrap"}}>R{product.price.toFixed(2)}</span></div>
+            </article>)}
+          </div>
+        </section>
+        <section aria-label="Featured stores" style={{display:"grid",gridTemplateColumns:"34px minmax(0,1fr)",alignItems:"start",gap:6}}>
+          <h2 style={{margin:0,color:"#777",fontSize:"clamp(28px,7vw,44px)",fontWeight:600,letterSpacing:"-.04em",lineHeight:1,writingMode:"vertical-rl",transform:"rotate(180deg)",textAlign:"center"}}>Featured stores</h2>
+          <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
+            {[{name:'Poshies',caption:'Style for every day',image:'photo-1483985988355-763728e1935b'},{name:'Street Form',caption:'Urban essentials',image:'photo-1529139574466-a303027c1d8b'},{name:'Carry Studio',caption:'Carry your world',image:'photo-1548036328-c9fa89d128fa'},{name:'Urban Step',caption:'Step into your style',image:'photo-1542291026-7eec264c27ff'}].map(store=><article key={store.name} style={{{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}}>
+              <img src={'https://images.unsplash.com/'+store.image+'?auto=format&fit=crop&w=600&q=85'} alt={store.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+              <div aria-hidden="true" style={{position:'absolute',inset:'auto 0 0',height:'52%',background:'linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94))'}}/>
+              <div style={{position:"absolute",inset:"auto 12px 12px",display:"grid",gap:4,zIndex:1}}><strong style={{fontSize:12,fontWeight:550,lineHeight:1.2}}>{store.name}</strong><span style={{fontSize:11,opacity:.78}}>{store.caption}</span></div>
+            </article>)}
+          </div>
+        </section>
     <nav aria-label="Marketplace navigation" className="discovery-bottom-nav" style={{ position: 'fixed', zIndex: 120, left: 0, right: 0, bottom: 0, display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', padding: '9px 4px calc(9px + env(safe-area-inset-bottom))', background: 'rgba(17,17,17,.96)', borderTop: '1px solid rgba(255,255,255,.12)', backdropFilter: 'blur(14px)' }}>
       {[{label:'Moodboard',icon:<FaThLarge />,to:'/'},{label:'Cart',icon:<FaOpencart />,to:'/cart'},{label:'Wishlist',icon:<FaHeart />,to:'/wishlist'},{label:'Profile',icon:<FaUser />,to:'/profile'},{label:'Settings',icon:<FaCog />,to:'/settings'}].map(link => <button key={link.label} type="button" onClick={() => navigate(link.to)} style={{ display:'grid', justifyItems:'center', gap:4, border:0, background:'transparent', color:'#c5c5c5', font: 'inherit', fontSize:10, padding:4 }}><span style={{fontSize:18,lineHeight:1}}>{link.icon}</span>{link.label}</button>)}
     </nav>
