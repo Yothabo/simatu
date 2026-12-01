@@ -1,7 +1,6 @@
 import React, { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useGlobalCart } from '../../../shared/cart/CartContext';
-import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge, FaOpencart, FaCreditCard } from 'react-icons/fa';
+import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge, FaCreditCard } from 'react-icons/fa';
 import { TiArrowBack } from 'react-icons/ti';
 import './moodboard-search.css';
 import './search-bar-expansion.css';
@@ -61,8 +60,6 @@ export default function MoodboardSearchBar({
 }: MoodboardSearchBarProps) {
   const [savedOpen, setSavedOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
-  const { cartItems } = useGlobalCart();
-  const cartQuantity = cartItems.reduce((total, item) => total + item.quantity, 0);
   const menuExpanded = className.includes("menu-expanded");
   return (
     <div className={`kinetic-moodboard__search-header ${fixed ? 'moodboard-search-fixed' : ''} ${className}`} aria-hidden={!visible} style={!visible ? { transform: 'translate3d(0,-125%,0)', opacity: 0, pointerEvents: 'none' } : undefined}>
@@ -106,10 +103,7 @@ export default function MoodboardSearchBar({
           )}
         </div>
         {showMenu && <button type="button" className="kinetic-moodboard__menu-button" aria-label={className.includes("menu-expanded") ? "Close menu" : "Open menu"} onClick={onMenuClick} tabIndex={visible ? 0 : -1}>{className.includes("menu-expanded") ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}</button>}
-        <Link to="/cart" className="kinetic-moodboard__search-cart" aria-label="Open cart" title="Cart" tabIndex={visible ? 0 : -1}>
-          <FaOpencart aria-hidden="true" />
-          {cartQuantity > 0 && <span className="kinetic-moodboard__search-cart-count" aria-hidden="true">{cartQuantity > 99 ? '99+' : cartQuantity}</span>}
-        </Link>
+
       </div>
     </div>
   );
