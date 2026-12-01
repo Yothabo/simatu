@@ -270,7 +270,7 @@ export default function DiscoveryCategoryPage() {
                 <div style={{ position: 'absolute', inset: 'auto 12px 12px', display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: 8, zIndex: 1, fontSize: 12, fontWeight: 550, lineHeight: 1.2 }}>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.name}</span><span style={{ whiteSpace: 'nowrap' }}>R{product.price.toFixed(2)}</span>
                 </div>
-              </article>)}
+              </article></SwiperSlide>) }
             </div>
             <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</Swiper>
           </section>
@@ -281,7 +281,7 @@ export default function DiscoveryCategoryPage() {
               <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
               <div aria-hidden="true" style={{position:'absolute',inset:'auto 0 0',height:'52%',background:'linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94))'}}/>
               <div style={{position:"absolute",inset:"auto 12px 12px",display:"flex",alignItems:"end",justifyContent:"space-between",gap:8,zIndex:1,fontSize:12,fontWeight:550,lineHeight:1.2}}><span style={{minWidth:0,overflow:"hidden",textOverflow:"ellipsis"}}>{product.name}</span><span style={{whiteSpace:"nowrap"}}>R{product.price.toFixed(2)}</span></div>
-            </article>)}
+            </article></SwiperSlide>) }
           </Swiper>
         </section>
         <section aria-label="Popular" style={{display:"block",background:"transparent"}}>
@@ -291,7 +291,7 @@ export default function DiscoveryCategoryPage() {
               <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
               <div aria-hidden="true" style={{position:'absolute',inset:'auto 0 0',height:'52%',background:'linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94))'}}/>
               <div style={{position:"absolute",inset:"auto 12px 12px",display:"flex",alignItems:"end",justifyContent:"space-between",gap:8,zIndex:1,fontSize:12,fontWeight:550,lineHeight:1.2}}><span style={{minWidth:0,overflow:"hidden",textOverflow:"ellipsis"}}>{product.name}</span><span style={{whiteSpace:"nowrap"}}>R{product.price.toFixed(2)}</span></div>
-            </article>)}
+            </article></SwiperSlide>) }
           </Swiper>
         </section>
         <section aria-label="Featured stores" style={{display:"block",background:"transparent"}}>
@@ -301,7 +301,7 @@ export default function DiscoveryCategoryPage() {
               <img src={'https://images.unsplash.com/'+store.image+'?auto=format&fit=crop&w=600&q=85'} alt={store.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
               <div aria-hidden="true" style={{position:'absolute',inset:'auto 0 0',height:'52%',background:'linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.94))'}}/>
               <div style={{position:"absolute",inset:"auto 12px 12px",display:"grid",gap:4,zIndex:1}}><strong style={{fontSize:12,fontWeight:550,lineHeight:1.2}}>{store.name}</strong><span style={{fontSize:11,opacity:.78}}>{store.caption}</span></div>
-            </article>)}
+            </article></SwiperSlide>) }
           </Swiper>
         </section>
       </div>
