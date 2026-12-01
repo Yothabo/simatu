@@ -112,7 +112,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [categoriesOverlayOpen, setCategoriesOverlayOpen] = useState(false);
-  const getDiscoveryPath = (item: MoodboardItem) => '/discover/' + item.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 8);
@@ -565,8 +564,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onRecentCategorySelect={(category) => {
           const market = marketItems.find((entry) => entry.category === category);
           if (!market) return;
-          try { sessionStorage.setItem('simatu-discover-return', JSON.stringify({ position: positionRef.current })); } catch {}
-          navigate('/discover/' + market.id, { state: { discovery: market, position: positionRef.current } });
+          recordVisitedCategory(market.category);
+          setSelectedCategory(market.category);
+          setSearchQuery("");
         }}
         onClearCategory={() => setSelectedCategory(null)}
         onRandomDiscovery={() => {
