@@ -260,7 +260,7 @@ export default function DiscoveryCategoryPage() {
 
       <div className="category-mock-sections" style={{ display: 'grid', gap: 0, padding: '0 0 100px', background: 'transparent', color: '#f4f1ec' }}>
         <section aria-label="Designer collection" style={{ display: 'block', background: 'transparent' }}>
-          <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Featured</h2>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:12}}><h2 style={{margin:0,color:"#777",fontSize:"clamp(20px,5vw,28px)",fontWeight:600,letterSpacing:"-.03em",lineHeight:1.1}}>Featured</h2><button type="button" onClick={() => navigate("/marketplace")} style={{border:0,background:"transparent",color:"#f4f1ec",padding:"6px 0",font:"inherit",fontSize:12,whiteSpace:"nowrap",cursor:"pointer"}}>View all →</button></div>
           
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
               {[{name:'Black lotion',price:199.95,image:'photo-1594035910387-fea47794261f'},{name:'Black spray',price:299.95,image:'photo-1592945403244-b3fbafd7f539'},{name:'Black candle',price:249.95,image:'photo-1603006905003-be475563bc59'},{name:'Black diffuser',price:349.95,image:'photo-1608571423902-eedb9a6d4a1f'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
@@ -274,8 +274,8 @@ export default function DiscoveryCategoryPage() {
             </div>
             <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</div>
           </section>
-        <section aria-label="Recommended products" style={{display:"grid",gridTemplateColumns:"34px minmax(0,1fr)",alignItems:"start",gap:6}}>
-          <h2 style={{margin:0,color:"#777",fontSize:"clamp(28px,7vw,44px)",fontWeight:600,letterSpacing:"-.04em",lineHeight:1,writingMode:"vertical-rl",transform:"rotate(180deg)",textAlign:"center"}}>Recommended</h2>
+        <section aria-label="Recommended products" style={{display:"block",background:"transparent"}}>
+          undefined
           <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
             {[{name:'Soft Knit Cardigan',price:520,image:'photo-1434389677669-e08b4cac3105'},{name:'Crossbody Bag',price:420,image:'photo-1548036328-c9fa89d128fa'},{name:'Minimal Flats',price:460,image:'photo-1515347618082-69a7d1c5b1a4'},{name:'Linen Blend Shirt',price:390,image:'photo-1529139574466-a303027c1d8b'},{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
               <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
@@ -284,8 +284,8 @@ export default function DiscoveryCategoryPage() {
             </article>)}
           </div>
         </section>
-        <section aria-label="Popular" style={{display:"grid",gridTemplateColumns:"34px minmax(0,1fr)",alignItems:"start",gap:6}}>
-          <h2 style={{margin:0,color:"#777",fontSize:"clamp(28px,7vw,44px)",fontWeight:600,letterSpacing:"-.04em",lineHeight:1,writingMode:"vertical-rl",transform:"rotate(180deg)",textAlign:"center"}}>Popular</h2>
+        <section aria-label="Popular" style={{display:"block",background:"transparent"}}>
+          undefined
           <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
             {[{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'},{name:'Structured Handbag',price:890,image:'photo-1584917865442-de89df76afd3'},{name:'Graphic Hoodie',price:650,image:'photo-1556821840-6f4f3f1a5b2'},{name:'Weekend Duffel',price:560,image:'photo-1553062407-98eeb64c6a62'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
               <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
@@ -294,8 +294,8 @@ export default function DiscoveryCategoryPage() {
             </article>)}
           </div>
         </section>
-        <section aria-label="Featured stores" style={{display:"grid",gridTemplateColumns:"34px minmax(0,1fr)",alignItems:"start",gap:6}}>
-          <h2 style={{margin:0,color:"#777",fontSize:"clamp(28px,7vw,44px)",fontWeight:600,letterSpacing:"-.04em",lineHeight:1,writingMode:"vertical-rl",transform:"rotate(180deg)",textAlign:"center"}}>Featured stores</h2>
+        <section aria-label="Featured stores" style={{display:"block",background:"transparent"}}>
+          undefined
           <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
             {[{name:'Poshies',caption:'Style for every day',image:'photo-1483985988355-763728e1935b'},{name:'Street Form',caption:'Urban essentials',image:'photo-1529139574466-a303027c1d8b'},{name:'Carry Studio',caption:'Carry your world',image:'photo-1548036328-c9fa89d128fa'},{name:'Urban Step',caption:'Step into your style',image:'photo-1542291026-7eec264c27ff'}].map(store=><article key={store.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
               <img src={'https://images.unsplash.com/'+store.image+'?auto=format&fit=crop&w=600&q=85'} alt={store.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
