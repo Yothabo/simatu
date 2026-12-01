@@ -1,6 +1,6 @@
 import React, { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge, FaCreditCard } from 'react-icons/fa';
+import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge, FaCreditCard, FaOpencart } from 'react-icons/fa';
 import { TiArrowBack } from 'react-icons/ti';
 import './moodboard-search.css';
 import './search-bar-expansion.css';
@@ -84,7 +84,7 @@ export default function MoodboardSearchBar({
                 </div>
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Shopping</strong><small>Your shared Simatu basket</small></div>
-                <Link to="/cart" className="kinetic-moodboard__discover-tool"><FaOpencart aria-hidden="true" /><span>Cart</span><small>{cartQuantity}</small></Link>
+                <Link to="/cart" className="kinetic-moodboard__discover-tool"><FaOpencart aria-hidden="true" /><span>Cart</span></Link>
                 <Link to="/checkout" className="kinetic-moodboard__discover-tool"><FaCreditCard aria-hidden="true" /><span>Checkout</span></Link>
               </div>
               <div className="kinetic-moodboard__discover-group">
