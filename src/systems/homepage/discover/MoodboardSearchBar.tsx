@@ -28,7 +28,6 @@ type MoodboardSearchBarProps = {
   recentCategories?: DiscoveryCategory[];
   activeCategory?: string | null;
   onCategorySelect?: (category: string) => void;
-  onBrowseCategories?: () => void;
   onRecentCategorySelect?: (category: string) => void;
   onClearCategory?: () => void;
   onRandomDiscovery?: () => void;
@@ -54,14 +53,12 @@ export default function MoodboardSearchBar({
   recentCategories = [],
   activeCategory = null,
   onCategorySelect,
-  onBrowseCategories,
   onRecentCategorySelect,
   onClearCategory,
   onRandomDiscovery,
   storefrontMenuLinks,
   adminMenuContent,
 }: MoodboardSearchBarProps) {
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
   const { cartItems } = useGlobalCart();
@@ -87,8 +84,7 @@ export default function MoodboardSearchBar({
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Discovery</strong><small>Find something different</small></div>
                 <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { onRandomDiscovery?.(); onMenuClick?.(); }}><FaRandom aria-hidden="true" /><span>Explore Randomly</span></button>
-                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { setCategoriesOpen(false); onBrowseCategories?.(); onMenuClick?.(); }}><FaThLarge aria-hidden="true" /><span>Browse Categories</span></button>
-              </div>
+                </div>
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Shopping</strong><small>Your shared Simatu basket</small></div>
                 <Link to="/cart" className="kinetic-moodboard__discover-tool"><FaOpencart aria-hidden="true" /><span>Cart</span><small>{cartQuantity}</small></Link>
