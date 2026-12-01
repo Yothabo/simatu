@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
-import DiscoveryCategoryPage from '../pages/DiscoveryCategoryPage';
 import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
@@ -111,7 +110,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     } catch { return []; }
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [categoriesOverlayOpen, setCategoriesOverlayOpen] = useState(false);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 8);
@@ -123,7 +121,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     recordVisitedCategory(item.category);
     setSelectedCategory(item.category);
     setSearchQuery("");
-    setCategoriesOverlayOpen(false);
   };
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
@@ -560,7 +557,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         recentCategories={recentCategories}
         activeCategory={selectedCategory}
         onCategorySelect={(category) => { recordVisitedCategory(category); setSelectedCategory(category); setSearchQuery(""); }}
-        onBrowseCategories={() => setCategoriesOverlayOpen(true)}
         onRecentCategorySelect={(category) => {
           const market = marketItems.find((entry) => entry.category === category);
           if (!market) return;
@@ -603,7 +599,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
       
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} stores={searchStores.map(store => ({ key: store.key, name: store.name, href: store.href }))} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} />}
-      {!adminMode && categoriesOverlayOpen && <DiscoveryCategoryPage categories={marketItems} onClose={() => setCategoriesOverlayOpen(false)} onSelect={(category) => { recordVisitedCategory(category); setSelectedCategory(category); setSearchQuery(""); setCategoriesOverlayOpen(false); }} />}
 
     </section>
   );
