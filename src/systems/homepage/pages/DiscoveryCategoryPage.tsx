@@ -275,7 +275,7 @@ export default function DiscoveryCategoryPage() {
             <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</div>
           </section>
         <section aria-label="Recommended products" style={{display:"block",background:"transparent"}}>
-          undefined
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:12}}><h2 style={{margin:0,color:"#777",fontSize:"clamp(20px,5vw,28px)",fontWeight:600,letterSpacing:"-.03em",lineHeight:1.1}}>Recommended</h2><button type="button" onClick={() => navigate("/marketplace")} style={{border:0,background:"transparent",color:"#f4f1ec",padding:"6px 0",font:"inherit",fontSize:12,whiteSpace:"nowrap",cursor:"pointer"}}>View all →</button></div>
           <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
             {[{name:'Soft Knit Cardigan',price:520,image:'photo-1434389677669-e08b4cac3105'},{name:'Crossbody Bag',price:420,image:'photo-1548036328-c9fa89d128fa'},{name:'Minimal Flats',price:460,image:'photo-1515347618082-69a7d1c5b1a4'},{name:'Linen Blend Shirt',price:390,image:'photo-1529139574466-a303027c1d8b'},{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
               <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
@@ -285,7 +285,7 @@ export default function DiscoveryCategoryPage() {
           </div>
         </section>
         <section aria-label="Popular" style={{display:"block",background:"transparent"}}>
-          undefined
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:12}}><h2 style={{margin:0,color:"#777",fontSize:"clamp(20px,5vw,28px)",fontWeight:600,letterSpacing:"-.03em",lineHeight:1.1}}>Popular</h2><button type="button" onClick={() => navigate("/marketplace")} style={{border:0,background:"transparent",color:"#f4f1ec",padding:"6px 0",font:"inherit",fontSize:12,whiteSpace:"nowrap",cursor:"pointer"}}>View all →</button></div>
           <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
             {[{name:'Everyday Sneakers',price:799,image:'photo-1542291026-7eec264c27ff'},{name:'Structured Handbag',price:890,image:'photo-1584917865442-de89df76afd3'},{name:'Graphic Hoodie',price:650,image:'photo-1556821840-6f4f3f1a5b2'},{name:'Weekend Duffel',price:560,image:'photo-1553062407-98eeb64c6a62'}].map(product=><article key={product.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
               <img src={'https://images.unsplash.com/'+product.image+'?auto=format&fit=crop&w=600&q=85'} alt={product.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
@@ -295,7 +295,7 @@ export default function DiscoveryCategoryPage() {
           </div>
         </section>
         <section aria-label="Featured stores" style={{display:"block",background:"transparent"}}>
-          undefined
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:12}}><h2 style={{margin:0,color:"#777",fontSize:"clamp(20px,5vw,28px)",fontWeight:600,letterSpacing:"-.03em",lineHeight:1.1}}>Featured stores</h2><button type="button" onClick={() => navigate("/marketplace")} style={{border:0,background:"transparent",color:"#f4f1ec",padding:"6px 0",font:"inherit",fontSize:12,whiteSpace:"nowrap",cursor:"pointer"}}>View all →</button></div>
           <div style={{display:"flex",gap:12,overflowX:"auto",scrollSnapType:"x mandatory",paddingBottom:4}}>
             {[{name:'Poshies',caption:'Style for every day',image:'photo-1483985988355-763728e1935b'},{name:'Street Form',caption:'Urban essentials',image:'photo-1529139574466-a303027c1d8b'},{name:'Carry Studio',caption:'Carry your world',image:'photo-1548036328-c9fa89d128fa'},{name:'Urban Step',caption:'Step into your style',image:'photo-1542291026-7eec264c27ff'}].map(store=><article key={store.name} style={{ flex: '0 0 clamp(178px,42vw,220px)', scrollSnapAlign: 'start', position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', color: '#f4f1ec' }}>
               <img src={'https://images.unsplash.com/'+store.image+'?auto=format&fit=crop&w=600&q=85'} alt={store.name} loading='lazy' style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
