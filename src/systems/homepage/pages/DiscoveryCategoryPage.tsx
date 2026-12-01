@@ -15,6 +15,16 @@ import { DISCOVERY_MARKETS, getMarketById, getSubcategories } from '../discover/
 import { getFashionMockProducts, FASHION_MOCK_PRODUCTS } from '../discover/marketplace-fashion-mock';
 import { rotateByDay } from '../discover/discovery-engine';
 
+const PRODUCT_CAROUSEL_CONFIG = {
+  modules: [A11y, Keyboard],
+  slidesPerView: 'auto' as const,
+  spaceBetween: 12,
+  grabCursor: true,
+  touchStartPreventDefault: false,
+  watchOverflow: true,
+  keyboard: { enabled: true, onlyInViewport: true },
+};
+
 const fallback: MoodboardItem = DISCOVERY_MARKETS[0];
 type CategoryProduct = { id: string; name: string; storefront: string; productSource?: 'store' | 'marketplace'; variants?: Array<{ id: string; sku: string; name?: string; price: number; options?: Record<string, unknown> }>; attributes?: Array<{ label: string; data_type: string; unit?: string | null; value: unknown }>; marketplace_subcategory_id?: string | null; sku?: string | null; sizes?: string[]; category?: string; subcategory?: string; brand?: string; description?: string | null; storeName: string; href: string; price?: number; image_url?: string | null };
 const panel: React.CSSProperties = { padding: '0 12px 100px', background: '#111', color: '#f4f1ec', fontFamily: 'inherit' };
@@ -262,7 +272,7 @@ export default function DiscoveryCategoryPage() {
         <section aria-label="Designer collection" style={{ display: 'block', background: 'transparent' }}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:12}}><h2 style={{margin:0,color:"#777",fontSize:"clamp(20px,5vw,28px)",fontWeight:600,letterSpacing:"-.03em",lineHeight:1.1}}>Featured</h2><button type="button" onClick={() => navigate("/marketplace")} style={{border:0,background:"transparent",color:"#f4f1ec",padding:"6px 0",font:"inherit",fontSize:12,whiteSpace:"nowrap",cursor:"pointer"}}>View all →</button></div>
           
-            <Swiper modules={[A11y, Keyboard]} slidesPerView="auto" spaceBetween={12} grabCursor touchStartPreventDefault={false} watchOverflow keyboard={{ enabled: true, onlyInViewport: true }} className="discovery-product-carousel" style={{ paddingBottom: 4 }}>
+            <Swiper {...PRODUCT_CAROUSEL_CONFIG} className="discovery-product-carousel" style={{ paddingBottom: 4 }}>
               {[{name:'Black lotion',price:199.95,image:'photo-1594035910387-fea47794261f'},{name:'Black spray',price:299.95,image:'photo-1592945403244-b3fbafd7f539'},{name:'Black candle',price:249.95,image:'photo-1603006905003-be475563bc59'},{name:'Black diffuser',price:349.95,image:'photo-1608571423902-eedb9a6d4a1f'}].map(product=><SwiperSlide key={product.name} style={{ width: "clamp(178px,42vw,220px)" }}><article style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 12, overflow: "hidden", color: "#f4f1ec" }}>
                 <img src={`https://images.unsplash.com/${product.image}?auto=format&fit=crop&w=600&q=85`} alt={product.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 <div aria-hidden="true" style={{ position: 'absolute', inset: 'auto 0 0', height: '52%', background: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.94))' }} />
