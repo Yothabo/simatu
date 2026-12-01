@@ -271,8 +271,8 @@ export default function DiscoveryCategoryPage() {
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.name}</span><span style={{ whiteSpace: 'nowrap' }}>R{product.price.toFixed(2)}</span>
                 </div>
               </article></SwiperSlide>) }
-            </div>
-            <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</Swiper>
+            </Swiper>
+            <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', gap: 4, paddingTop: 4 }}><span style={{ width: 4, height: 4, borderRadius: '50%', background: '#eee' }}/>{[0,1,2,3].map(dot=><span key={dot} style={{ width: 4, height: 4, borderRadius: '50%', background: '#555' }}/>)}</div>
           </section>
         <section aria-label="Recommended products" style={{display:"block",background:"transparent"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:12}}><h2 style={{margin:0,color:"#777",fontSize:"clamp(20px,5vw,28px)",fontWeight:600,letterSpacing:"-.03em",lineHeight:1.1}}>Recommended</h2><button type="button" onClick={() => navigate("/marketplace")} style={{border:0,background:"transparent",color:"#f4f1ec",padding:"6px 0",font:"inherit",fontSize:12,whiteSpace:"nowrap",cursor:"pointer"}}>View all →</button></div>
