@@ -28,6 +28,7 @@ type MoodboardSearchBarProps = {
   recentCategories?: DiscoveryCategory[];
   activeCategory?: string | null;
   onCategorySelect?: (category: string) => void;
+  onBrowseCategories?: () => void;
   onRecentCategorySelect?: (category: string) => void;
   onClearCategory?: () => void;
   onRandomDiscovery?: () => void;
@@ -53,6 +54,7 @@ export default function MoodboardSearchBar({
   recentCategories = [],
   activeCategory = null,
   onCategorySelect,
+  onBrowseCategories,
   onRecentCategorySelect,
   onClearCategory,
   onRandomDiscovery,
@@ -85,8 +87,7 @@ export default function MoodboardSearchBar({
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Discovery</strong><small>Find something different</small></div>
                 <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { onRandomDiscovery?.(); onMenuClick?.(); }}><FaRandom aria-hidden="true" /><span>Explore Randomly</span></button>
-                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => setCategoriesOpen((open) => !open)} aria-expanded={categoriesOpen}><FaThLarge aria-hidden="true" /><span>Browse Categories</span></button>
-                {categoriesOpen && <div className="kinetic-moodboard__discover-category-list" aria-label="Browse discovery categories">{categories.map((category) => <button type="button" key={category.id} className="kinetic-moodboard__discover-category" onClick={() => { onCategorySelect?.(category.category); setCategoriesOpen(false); onMenuClick?.(); }}>{category.category}</button>)}</div>}
+                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { setCategoriesOpen(false); onBrowseCategories?.(); onMenuClick?.(); }}><FaThLarge aria-hidden="true" /><span>Browse Categories</span></button>
               </div>
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Shopping</strong><small>Your shared Simatu basket</small></div>
