@@ -1059,11 +1059,12 @@
 }
 
 
-/* Product discovery carousels: explicit gesture ownership and slide sizing. */
+/* Product discovery carousels: consistent touch gesture handling. */
 .discovery-category-page .discovery-product-carousel {
+  display: block;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   touch-action: pan-y;
   pointer-events: auto;
 }
@@ -1077,7 +1078,6 @@
   touch-action: pan-y;
   pointer-events: auto;
 }
-.discovery-category-page .discovery-product-carousel img,
-.discovery-category-page .discovery-product-carousel [aria-hidden="true"] {
+.discovery-category-page .discovery-product-carousel img {
   pointer-events: none;
 }
