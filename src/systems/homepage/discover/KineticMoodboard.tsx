@@ -122,8 +122,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
   const openDiscovery = (item: MoodboardItem) => {
     recordVisitedCategory(item.category);
-    try { sessionStorage.setItem('simatu-discover-return', JSON.stringify({ position: positionRef.current })); } catch {}
-    navigate(item.destinationPath || getDiscoveryPath(item), { state: { discovery: item, position: positionRef.current } });
+    setSelectedCategory(item.category);
+    setSearchQuery("");
+    setCategoriesOverlayOpen(false);
   };
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
