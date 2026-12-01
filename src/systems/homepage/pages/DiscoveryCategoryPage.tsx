@@ -259,8 +259,8 @@ export default function DiscoveryCategoryPage() {
         ))}
       </Swiper>
 
-      <div className="category-mock-sections" style={{ display: 'grid', gap: 8, padding: '4px 0 100px', background: 'transparent', color: '#f4f1ec' }}>
-        <section aria-label="Designer collection" style={{ display: 'grid', gridTemplateColumns: '34px minmax(0,1fr)', alignItems: 'center', gap: 6, minHeight: 340, background: 'transparent', padding: '6px 0' }}>
+      <div className="category-mock-sections" style={{ display: 'grid', gap: 0, padding: '0 0 100px', background: 'transparent', color: '#f4f1ec' }}>
+        <section aria-label="Designer collection" style={{ display: 'grid', gridTemplateColumns: '34px minmax(0,1fr)', alignItems: 'start', gap: 6, minHeight: 0, background: 'transparent', padding: '0' }}>
           <h2 style={{ margin: 0, color: '#777', fontSize: 'clamp(28px,7vw,44px)', fontWeight: 600, letterSpacing: '-.04em', lineHeight: 1, writingMode: 'vertical-rl', transform: 'rotate(180deg)', textAlign: 'center' }}>Featured</h2>
           <div style={{ minWidth: 0, display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 4 }}>
