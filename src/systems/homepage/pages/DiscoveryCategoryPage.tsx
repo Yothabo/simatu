@@ -305,6 +305,8 @@ export default function DiscoveryCategoryPage() {
             </article>)}
           </div>
         </section>
+      </div>
+    </section>
     <nav aria-label="Marketplace navigation" className="discovery-bottom-nav" style={{ position: 'fixed', zIndex: 120, left: 0, right: 0, bottom: 0, display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', padding: '9px 4px calc(9px + env(safe-area-inset-bottom))', background: 'rgba(17,17,17,.96)', borderTop: '1px solid rgba(255,255,255,.12)', backdropFilter: 'blur(14px)' }}>
       {[{label:'Moodboard',icon:<FaThLarge />,to:'/'},{label:'Cart',icon:<FaOpencart />,to:'/cart'},{label:'Wishlist',icon:<FaHeart />,to:'/wishlist'},{label:'Profile',icon:<FaUser />,to:'/profile'},{label:'Settings',icon:<FaCog />,to:'/settings'}].map(link => <button key={link.label} type="button" onClick={() => navigate(link.to)} style={{ display:'grid', justifyItems:'center', gap:4, border:0, background:'transparent', color:'#c5c5c5', font: 'inherit', fontSize:10, padding:4 }}><span style={{fontSize:18,lineHeight:1}}>{link.icon}</span>{link.label}</button>)}
     </nav>
