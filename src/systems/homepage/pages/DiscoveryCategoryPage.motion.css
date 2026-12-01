@@ -1057,3 +1057,27 @@
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+
+/* Product discovery carousels: explicit gesture ownership and slide sizing. */
+.discovery-category-page .discovery-product-carousel {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+.discovery-category-page .discovery-product-carousel .swiper-wrapper {
+  align-items: stretch;
+  touch-action: pan-y;
+}
+.discovery-category-page .discovery-product-carousel .swiper-slide {
+  flex-shrink: 0;
+  height: auto;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+.discovery-category-page .discovery-product-carousel img,
+.discovery-category-page .discovery-product-carousel [aria-hidden="true"] {
+  pointer-events: none;
+}
