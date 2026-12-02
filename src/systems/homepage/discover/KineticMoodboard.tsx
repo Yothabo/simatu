@@ -327,7 +327,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       const score = (product: NetworkProduct) => startsWithSearch(product.name) ? 0 : startsWithSearch(product.category) || startsWithSearch(product.subcategory || '') ? 1 : startsWithSearch(product.storeName) ? 2 : 3;
       return score(a) - score(b) || a.name.localeCompare(b.name);
     }).slice(0, 8) : [];
-  const homepageBoardTilesFallback = adminMode || selectedCategory ? tiles : homepageTiles;
+  const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const boardColumns = Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
   const boardRows = Math.ceil(homepageBoardTilesFallback.length / boardColumns);
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
