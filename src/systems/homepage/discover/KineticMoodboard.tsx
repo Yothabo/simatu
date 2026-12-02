@@ -110,6 +110,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     } catch { return []; }
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 8);
@@ -129,6 +130,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       }
       return category;
     });
+    setSelectedSubcategory(null);
     setSearchQuery("");
   };
   const returnToMoodboard = () => {
@@ -148,6 +150,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (!selectedCategory || adminMode) return;
     const handlePopState = () => {
       setSelectedCategory(null);
+      setSelectedSubcategory(null);
       setSearchQuery("");
     };
     const handleKeyboard = (event: KeyboardEvent) => {
@@ -338,6 +341,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     [adminMode, allTiles, boardTilePool, marketItems, selectedCategory]
   );
   const selectedCategoryItem = selectedCategory ? marketItems.find((market) => market.category === selectedCategory) : undefined;
+  const selectedCategorySubcategories = selectedCategoryItem ? (marketSubcategories[selectedCategoryItem.id] || []) : [];
   const recentCategories = useMemo(
     () => recentCategoryNames
       .map((name) => marketItems.find((market) => market.category === name))
@@ -643,7 +647,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           })}
         </div>
       </div>
-
+      {!adminMode && selectedCategoryItem && <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} subcategories`}>
+        <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory">
+          {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory((current) => current === subcategory.id ? null : subcategory.id)}>{subcategory.title}</button>)}
+        </div>
+        <div className="kinetic-moodboard__subcategory-content" aria-live="polite">
+          {selectedSubcategory && <p className="kinetic-moodboard__subcategory-empty">{selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.description || selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title}</p>}
+        </div>
+      </div>}
 
       
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} stores={searchStores.map(store => ({ key: store.key, name: store.name, href: store.href }))} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} />}
