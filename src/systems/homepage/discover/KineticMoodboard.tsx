@@ -117,11 +117,56 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return next;
     });
   };
-  const openDiscovery = (item: MoodboardItem) => {
-    recordVisitedCategory(item.category);
-    setSelectedCategory(item.category);
+  const categoryHistoryState = 'simatuDiscoveryCategory';
+  const selectCategory = (category: string) => {
+    setSelectedCategory((current) => {
+      if (!current && category) {
+        window.history.pushState(
+          { ...(window.history.state || {}), [categoryHistoryState]: true },
+          '',
+          window.location.href
+        );
+      }
+      return category;
+    });
     setSearchQuery("");
   };
+  const returnToMoodboard = () => {
+    if (selectedCategory && window.history.state?.[categoryHistoryState]) {
+      window.history.back();
+      return;
+    }
+    setSelectedCategory(null);
+    setSearchQuery("");
+  };
+  const openDiscovery = (item: MoodboardItem) => {
+    recordVisitedCategory(item.category);
+    selectCategory(item.category);
+  };
+
+  useEffect(() => {
+    if (!selectedCategory || adminMode) return;
+    const handlePopState = () => {
+      setSelectedCategory(null);
+      setSearchQuery("");
+    };
+    const handleKeyboard = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isTyping = Boolean(target && (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+      ));
+      if (isTyping || (event.key !== 'Escape' && event.key !== 'Backspace')) return;
+      event.preventDefault();
+      returnToMoodboard();
+    };
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('keydown', handleKeyboard);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('keydown', handleKeyboard);
+    };
+  }, [selectedCategory, adminMode]);
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>({});
@@ -557,15 +602,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         categories={marketItems}
         recentCategories={recentCategories}
         activeCategory={selectedCategory}
-        onCategorySelect={(category) => { recordVisitedCategory(category); setSelectedCategory(category); setSearchQuery(""); }}
+        onCategorySelect={(category) => { recordVisitedCategory(category); selectCategory(category); }}
         onRecentCategorySelect={(category) => {
           const market = marketItems.find((entry) => entry.category === category);
           if (!market) return;
           recordVisitedCategory(market.category);
-          setSelectedCategory(market.category);
-          setSearchQuery("");
+          selectCategory(market.category);
         }}
-        onClearCategory={() => setSelectedCategory(null)}
+        onClearCategory={returnToMoodboard}
         onRandomDiscovery={() => {
           if (tiles.length) openDiscovery(tiles[Math.floor(Math.random() * tiles.length)]);
         }}
