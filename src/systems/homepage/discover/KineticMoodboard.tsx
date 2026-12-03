@@ -5,12 +5,12 @@ import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
+type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeName: string; href: string };
 type MockDirectoryEntry = { id: string; name: string; description: string; category: string; subcategoryId: string; kind: 'store' | 'provider'; href: string };
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
   'mobile-detailing', 'car-wash', 'repairs', 'customisation', 'auto-electrical',
-  'pet-services', 'creative-services', 'weddings', 'event-decor', 'venues', 'event-services',
+  'pet-care', 'pet-services', 'creative-services', 'weddings', 'event-decor', 'venues', 'event-services',
   'home-services', 'personal-beauty-services', 'professional', 'photography',
   'education-services', 'fitness-services', 'it-technical-services',
   'stays', 'tours', 'experiences', 'business-support', 'marketing', 'finance', 'legal', 'property',
@@ -57,9 +57,8 @@ const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = Object.entries(DISCOVERY_SUBCATE
       subcategory: subcategory.id,
       brand: 'Simatu Edit',
       image_url: MOCK_PRODUCT_IMAGE_IDS[(subcategoryIndex + productIndex) % MOCK_PRODUCT_IMAGE_IDS.length],
-      storeKey: (productIndex % 2 === 0 ? 'poshies' : 'yotaabo') as NetworkProduct['storeKey'],
-      storeName: productIndex % 2 === 0 ? 'Poshies' : 'Yotaabo',
-      href: productIndex % 2 === 0 ? '/poshies/catalog' : '/yotaabo/catalog',
+      storeName: MOCK_STORES.find((store) => store.subcategoryId === subcategory.id)?.name || 'Independent Marketplace Store',
+      href: '/stores',
     }))
   )
 );
