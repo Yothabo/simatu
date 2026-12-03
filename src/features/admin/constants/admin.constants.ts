@@ -2,7 +2,7 @@ export const ADMIN_ITEMS_PER_PAGE = 20;
 export const ADMIN_ORDERS_PER_PAGE = 20;
 
 export const ADMIN_STORAGE_KEYS = {
-  productsCache: 'yotaabo-admin-products-cache',
+  productsCache: 'simatu-marketplace-admin-products-cache',
   ordersCache: 'yotaabo-admin-orders-cache',
   activitiesCache: 'yotaabo-admin-activities-cache',
   inventoryCache: 'yotaabo-admin-inventory-cache',
