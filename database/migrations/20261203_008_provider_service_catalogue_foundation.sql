@@ -97,7 +97,7 @@ CREATE TABLE public.provider_service_prices (
   CONSTRAINT provider_service_prices_amount_valid
     CHECK (
       (price_type = 'quote_required' AND amount_minor IS NULL AND minimum_amount_minor IS NULL AND maximum_amount_minor IS NULL)
-      OR (price_type = 'free' AND amount_minor = 0 AND minimum_amount_minor IS NULL AND maximum_amount_minor IS NULL)
+      OR (price_type = 'free' AND amount_minor IS NOT NULL AND amount_minor = 0 AND minimum_amount_minor IS NULL AND maximum_amount_minor IS NULL)
       OR (
         price_type NOT IN ('quote_required', 'free')
         AND amount_minor IS NOT NULL AND amount_minor >= 0
