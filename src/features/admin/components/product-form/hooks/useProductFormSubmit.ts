@@ -29,6 +29,8 @@ export function useProductFormSubmit({
 }: UseProductFormSubmitArgs) {
   const handleSubmit = useCallback(async () => {
     if (!form.name.trim()) return toast.error('Name is required');
+    if (!form.sku?.trim()) return toast.error('A unique SKU is required');
+    if (!form.image_url?.trim()) return toast.error('A product image is required');
     if (form.price <= 0) return toast.error('Price must be greater than 0');
     if (
       form.supplier_cost != null &&
@@ -39,12 +41,11 @@ export function useProductFormSubmit({
     if (isLoadingMarketplaceTaxonomy) return toast.error('Marketplace categories are still loading');
     if (marketplaceTaxonomyError) return toast.error('Marketplace categories could not be loaded');
     if (!form.marketplace_category_slug || !form.marketplace_subcategory_id) {
-      return toast.error('Select a marketplace category and subcategory assigned to this store');
+      return toast.error('Select a marketplace category and subcategory');
     }
     setIsSaving(true);
 
     const payload = {
-      storefront: form.storefront,
       name: form.name.trim(),
       price: form.price,
       supplier_cost: form.supplier_cost ?? null,
@@ -53,12 +54,11 @@ export function useProductFormSubmit({
       image_url: form.image_url?.trim() || null,
       is_active: form.is_active,
       marketplace_visible: form.marketplace_visible,
-      storefront_visible: form.storefront_visible,
       sort_order: form.sort_order,
       sizes: form.sizes,
       order_count: form.order_count,
-      marketplace_category_slug: form.marketplace_category_slug,
-      marketplace_subcategory_id: form.marketplace_subcategory_id,
+      category_slug: form.marketplace_category_slug,
+      subcategory_id: form.marketplace_subcategory_id,
     };
 
     try {
@@ -70,7 +70,7 @@ export function useProductFormSubmit({
         throw new Error('Your session has expired. Please sign in again.');
       }
 
-      const response = await fetch('/api/products', {
+      const response = await fetch('/api/marketplace-products', {
         method: productToEdit?.id ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
