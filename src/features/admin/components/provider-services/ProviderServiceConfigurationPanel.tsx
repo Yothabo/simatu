@@ -8,6 +8,7 @@ type Resource = { id: string; name: string; resource_type: string; capacity: num
 type Assignment = { id: string; person_id: string | null; resource_id: string | null; is_active: boolean };
 type Coverage = { id: string; coverage_type: string; locality: string | null; is_active: boolean };
 type Rule = { id: string; weekday: number; start_local_time: string; end_local_time: string; timezone: string; is_active: boolean };
+type Media = { id: string; media_url: string; alt_text: string; caption: string | null; sort_order: number };
 
 type Props = { service: Service; accessToken: string; onClose: () => void };
 const control: CSSProperties = { width: '100%', minHeight: 38, border: '1px solid var(--admin-border-subtle)', borderRadius: 8, padding: '7px 9px', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', fontSize: 12 };
@@ -21,6 +22,10 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
   const [coverage, setCoverage] = useState<Coverage[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
+  const [media, setMedia] = useState<Media[]>([]);
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaAlt, setMediaAlt] = useState('');
+  const [mediaCaption, setMediaCaption] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -48,19 +53,22 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
     setLoading(true);
     setError('');
     try {
-      const [deliveryResponse, availabilityResponse] = await Promise.all([
+      const [deliveryResponse, availabilityResponse, mediaResponse] = await Promise.all([
         fetch('/api/provider-delivery-config?serviceId=' + encodeURIComponent(service.id), { headers: { Authorization: 'Bearer ' + accessToken } }),
         fetch('/api/provider-service-availability?serviceId=' + encodeURIComponent(service.id), { headers: { Authorization: 'Bearer ' + accessToken } }),
+        fetch('/api/provider-service-media?serviceId=' + encodeURIComponent(service.id), { headers: { Authorization: 'Bearer ' + accessToken } }),
       ]);
-      const [deliveryData, availabilityData] = await Promise.all([deliveryResponse.json(), availabilityResponse.json()]);
+      const [deliveryData, availabilityData, mediaData] = await Promise.all([deliveryResponse.json(), availabilityResponse.json(), mediaResponse.json()]);
       if (!deliveryResponse.ok) throw new Error(deliveryData.error || 'Unable to load delivery configuration.');
       if (!availabilityResponse.ok) throw new Error(availabilityData.error || 'Unable to load service availability.');
+      if (!mediaResponse.ok) throw new Error(mediaData.error || 'Unable to load service media.');
       setLocations(deliveryData.locations || []);
       setPeople(deliveryData.people || []);
       setResources(deliveryData.resources || []);
       setCoverage(deliveryData.coverage || []);
       setAssignments(deliveryData.assignments || []);
       setRules(availabilityData.rules || []);
+      setMedia(mediaData.media || []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load service configuration.');
     } finally {
@@ -119,6 +127,32 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
       ...(resourceId ? { resourceId } : {}),
       assignmentRole: 'delivery',
     }).then(() => { setPersonId(''); setResourceId(''); });
+  };
+  const addMedia = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void post('/api/provider-service-media', {
+      serviceId: service.id, mediaUrl, altText: mediaAlt, caption: mediaCaption || null,
+      sortOrder: media.length,
+    }).then(() => { setMediaUrl(''); setMediaAlt(''); setMediaCaption(''); });
+  };
+  const removeMedia = async (mediaId: string) => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch('/api/provider-service-media', {
+        method: 'DELETE', headers,
+        body: JSON.stringify({ serviceId: service.id, mediaId }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to remove service media.');
+      setNotice('Media reference removed.');
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to remove service media.');
+    } finally {
+      setBusy(false);
+    }
   };
   const addRule = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -190,6 +224,21 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
               <button disabled={busy || (!personId && !resourceId)}>Assign to service</button>
             </form>
             <p style={{ margin: 0, fontSize: 11, color: 'var(--admin-text-secondary)' }}>{assignments.filter((item) => item.is_active).length} active assignments</p>
+          </div>
+          <div style={sectionStyle}>
+            <h4 style={titleStyle}>Service media</h4>
+            {media.map((item) => (
+              <div key={item.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11 }}>
+                <span style={{ minWidth: 0, overflowWrap: 'anywhere', color: 'var(--admin-text-secondary)' }}>{item.alt_text}</span>
+                <button type="button" disabled={busy} style={action} onClick={() => void removeMedia(item.id)}>Remove</button>
+              </div>
+            ))}
+            <form onSubmit={addMedia} style={{ display: 'grid', gap: 7 }}>
+              <input required type="url" pattern="https://.+" style={control} value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} placeholder="HTTPS image URL" />
+              <input required maxLength={250} style={control} value={mediaAlt} onChange={(e) => setMediaAlt(e.target.value)} placeholder="Image description (alt text)" />
+              <input maxLength={500} style={control} value={mediaCaption} onChange={(e) => setMediaCaption(e.target.value)} placeholder="Caption (optional)" />
+              <button disabled={busy || !mediaUrl || !mediaAlt}>Add media reference</button>
+            </form>
           </div>
           <div style={sectionStyle}>
             <h4 style={titleStyle}>Weekly availability</h4>
