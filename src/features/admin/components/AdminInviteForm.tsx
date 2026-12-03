@@ -67,10 +67,10 @@ export default function AdminInviteForm({
             id="new-admin-store"
             value={storeSlug}
             onChange={(e) =>
-              setStoreSlug(e.target.value as 'yotaabo' | 'poshies')
+              setStoreSlug(e.target.value)
             }
             options={stores.map((store) => ({ value: store.slug, label: store.name }))}
-            disabled={isInviting}
+            disabled={isInviting || stores.length === 0}
           />
         </AdminField>
 
