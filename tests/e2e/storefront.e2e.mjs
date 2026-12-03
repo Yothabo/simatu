@@ -18,169 +18,50 @@ options.addArguments(
 );
 
 const service = new chrome.ServiceBuilder(CHROMEDRIVER);
-
 let driver;
 
-function xpathLiteral(value) {
-  if (!value.includes("'")) return `'${value}'`;
-  if (!value.includes('"')) return `"${value}"`;
-
-  return `concat(${value.split("'").map((part, index) =>
-    `${index ? `,"'",` : ''}'${part}'`
-  ).join(',')})`;
-}
-
-async function getCatalogue(store) {
+async function verifyRetiredProductApi(storefront) {
   const response = await fetch(
-    `${BASE_URL}/api/products?storefront=${store}`
+    `${BASE_URL}/api/products?storefront=${encodeURIComponent(storefront)}`
   );
+  const payload = await response.json();
 
-  assert.equal(response.status, 200, `${store} API must return HTTP 200`);
-
-  const result = await response.json();
-  assert.ok(Array.isArray(result.products), `${store} must return a products array`);
-  assert.ok(result.products.length > 0, `${store} must have products`);
-
-  return result.products
-    .filter(product => product.is_active)
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  assert.equal(response.status, 410, `${storefront} legacy product API must be retired`);
+  assert.match(payload.error, /provider storefront product catalogue is retired/i);
+  console.log(`PASS: ${storefront} legacy product API returns HTTP 410`);
 }
 
-async function waitForBodyText(value) {
-  await driver.wait(async () => {
-    const body = await driver.findElement(By.css('body')).getText();
-    return body.includes(value);
-  }, 45000, `Expected page text: ${value}`);
-}
-
-async function readCart(key) {
-  return driver.executeScript(
-    'return JSON.parse(localStorage.getItem(arguments[0]) || "[]")',
-    key
-  );
-}
-
-async function waitForCartItem(key, productId) {
-  await driver.wait(async () => {
-    const items = await readCart(key);
-    return items.some(item => item.id === productId);
-  }, 15000, `Product ${productId} was not saved to ${key}`);
-}
-
-async function addFirstProduct(store, product) {
-  await driver.get(`${BASE_URL}/${store}/catalog`);
+async function verifyServicesRoute(storefront) {
+  await driver.get(`${BASE_URL}/${storefront}/catalog`);
 
   await driver.wait(
-    until.elementLocated(By.css('h4')),
-    45000,
-    `${store} catalogue did not render product cards`
-  );
-
-  const title = await driver.wait(
-    until.elementLocated(
-      By.xpath(`//h4[normalize-space(.)=${xpathLiteral(product.name)}]`)
-    ),
+    until.urlContains(`/${storefront}/services`),
     15000,
-    `Expected newest product "${product.name}" was not displayed`
+    `${storefront} legacy catalogue did not redirect to services`
   );
 
-  await title.click();
-
-  const addButton = await driver.wait(
-    until.elementLocated(
-      By.xpath("//button[contains(., 'Add to Cart')]")
-    ),
+  await driver.wait(
+    until.elementLocated(By.xpath("//*[contains(normalize-space(.), 'Service catalogue coming soon')]")),
     15000,
-    'Product modal did not open'
+    `${storefront} service catalogue state did not render`
   );
 
-  await addButton.click();
+  const body = await driver.findElement(By.css('body')).getText();
+  assert.match(body, /Provider services/i);
+  assert.match(body, /Published services, details and booking options will appear here/i);
+  assert.doesNotMatch(body, /Newly Added/i);
 
-  const key = `${store}-cart`;
-  await waitForCartItem(key, product.id);
-
-  const items = await readCart(key);
-  const added = items.find(item => item.id === product.id);
-
-  assert.equal(added.quantity, 1, `${store} product should start at quantity 1`);
-
-  console.log(`PASS: ${store} product added through the UI: ${product.name}`);
-}
-
-async function verifyCart(store, product) {
-  await driver.get(`${BASE_URL}/${store}/cart`);
-  await waitForBodyText(product.name);
-
-  let items = await readCart(`${store}-cart`);
-  assert.ok(items.some(item => item.id === product.id));
-
-  await driver.navigate().refresh();
-  await waitForBodyText(product.name);
-
-  items = await readCart(`${store}-cart`);
-  assert.ok(items.some(item => item.id === product.id));
-
-  console.log(`PASS: ${store} cart survives page refresh`);
+  console.log(`PASS: ${storefront} storefront presents service discovery, not a product catalogue`);
 }
 
 async function run() {
-  const catalogues = {
-    yotaabo: await getCatalogue('yotaabo'),
-    poshies: await getCatalogue('poshies'),
-  };
+  await verifyRetiredProductApi('yotaabo');
+  await verifyRetiredProductApi('poshies');
 
-  console.log('Yotaabo active products:', catalogues.yotaabo.length);
-  console.log('Poshies active products:', catalogues.poshies.length);
+  await verifyServicesRoute('yotaabo');
+  await verifyServicesRoute('poshies');
 
-  const yotaaboIds = new Set(catalogues.yotaabo.map(product => product.id));
-  const poshiesIds = new Set(catalogues.poshies.map(product => product.id));
-
-  assert.ok(
-    catalogues.yotaabo.every(product => !poshiesIds.has(product.id)),
-    'Yotaabo API contains product IDs assigned to Poshies'
-  );
-
-  assert.ok(
-    catalogues.poshies.every(product => !yotaaboIds.has(product.id)),
-    'Poshies API contains product IDs assigned to Yotaabo'
-  );
-
-  console.log('PASS: API product IDs are isolated between storefronts');
-
-  await addFirstProduct('yotaabo', catalogues.yotaabo[0]);
-  await verifyCart('yotaabo', catalogues.yotaabo[0]);
-
-  await driver.get(`${BASE_URL}/poshies/cart`);
-  await waitForBodyText('Your cart is empty.');
-
-  assert.equal((await readCart('poshies-cart')).length, 0);
-  console.log('PASS: Yotaabo cart does not populate Poshies cart');
-
-  await addFirstProduct('poshies', catalogues.poshies[0]);
-  await verifyCart('poshies', catalogues.poshies[0]);
-
-  await driver.get(`${BASE_URL}/yotaabo/cart`);
-  await waitForBodyText(catalogues.yotaabo[0].name);
-
-  assert.ok(
-    (await readCart('yotaabo-cart')).some(
-      item => item.id === catalogues.yotaabo[0].id
-    )
-  );
-
-  console.log('PASS: Poshies activity does not overwrite Yotaabo cart');
-
-  await driver.get(`${BASE_URL}/poshies/cart`);
-  await waitForBodyText(catalogues.poshies[0].name);
-
-  assert.ok(
-    (await readCart('poshies-cart')).some(
-      item => item.id === catalogues.poshies[0].id
-    )
-  );
-
-  console.log('PASS: Both storefront carts retain their own products');
-  console.log('\nALL STOREFRONT E2E CHECKS PASSED');
+  console.log('\\nALL PROVIDER STOREFRONT TRANSITION CHECKS PASSED');
 }
 
 try {
@@ -205,7 +86,7 @@ try {
 
   await run();
 } catch (error) {
-  console.error('\nSTOREFRONT E2E FAILED');
+  console.error('\\nPROVIDER STOREFRONT TRANSITION E2E FAILED');
   console.error(error.stack || error.message);
   process.exitCode = 1;
 } finally {
