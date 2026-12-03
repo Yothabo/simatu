@@ -94,24 +94,24 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
       locationType: 'business', publicAddress: false,
     }).then(() => { setLocationName(''); });
   };
-  const createPerson = (event: React.FormEvent<HTMLFormElement>) => {
+  const createPerson = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void post('/api/provider-delivery-config', { action: 'create_person', displayName: personName })
       .then(() => setPersonName(''));
   };
-  const createResource = (event: React.FormEvent<HTMLFormElement>) => {
+  const createResource = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void post('/api/provider-delivery-config', { action: 'create_resource', name: resourceName, resourceType, capacity: 1 })
       .then(() => setResourceName(''));
   };
-  const addCoverage = (event: React.FormEvent<HTMLFormElement>) => {
+  const addCoverage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void post('/api/provider-delivery-config', {
       action: 'add_coverage', serviceId: service.id, coverageType,
       ...(coverageType === 'location' ? { locationId: coverageValue } : { countryCode: 'ZA', [coverageType === 'locality' ? 'locality' : 'postalCode']: coverageValue }),
     });
   };
-  const assign = (event: React.FormEvent<HTMLFormElement>) => {
+  const assign = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void post('/api/provider-delivery-config', {
       action: 'assign_delivery', serviceId: service.id,
@@ -120,7 +120,7 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
       assignmentRole: 'delivery',
     }).then(() => { setPersonId(''); setResourceId(''); });
   };
-  const addRule = (event: React.FormEvent<HTMLFormElement>) => {
+  const addRule = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void post('/api/provider-service-availability?serviceId=' + encodeURIComponent(service.id), {
       action: 'create_rule', weekday: Number(weekday), startLocalTime: startTime,
