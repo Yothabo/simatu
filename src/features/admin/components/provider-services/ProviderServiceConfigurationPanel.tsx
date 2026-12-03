@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 
 type Service = { id: string; name: string };
 type Location = { id: string; name: string; locality: string; country_code: string; is_active: boolean };
@@ -87,7 +87,7 @@ export default function ProviderServiceConfigurationPanel({ service, accessToken
     }
   };
 
-  const createLocation = (event: React.FormEvent<HTMLFormElement>) => {
+  const createLocation = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void post('/api/provider-delivery-config', {
       action: 'create_location', name: locationName, locality, countryCode: 'ZA',
