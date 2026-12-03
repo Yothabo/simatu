@@ -30,7 +30,7 @@ type Props = { accessToken: string };
 
 const statusLabel = (status: string | null) => {
   if (!status) return 'Profile not initialized';
-  return status.replaceAll('_', ' ');
+  return status.replace(/_/g, ' ');
 };
 
 const statusTone = (status: string | null) => {
