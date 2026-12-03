@@ -9,8 +9,17 @@ const positions = [
 const zoneColors: Record<string,string> = {recommended:'#dce7f2',popular:'#dce9dd',new_arrivals:'#f2e4cc',explore:'#e8deef'};
 const labels: Record<string,string> = {recommended:'Recommended',popular:'Popular',new_arrivals:'New Arrivals',explore:'Explore'};
 type Props={accessToken?:string};
+type DiscoveryProduct = {
+ id:string; name:string; sku:string; description:string; image_url:string; price:number; supplier_cost:number|null;
+ category_slug:string; marketplace_subcategory_id:string; is_active:boolean; marketplace_visible:boolean;
+ sort_order:number; is_featured:boolean; is_recommended:boolean; variants:any[]; attributes:any[];
+};
 export default function MarketplaceDiscoveryIntelligence({accessToken}:Props){
  const [settings,setSettings]=useState<DiscoverySettings>(DEFAULT_DISCOVERY_SETTINGS);
+ const [products,setProducts]=useState<DiscoveryProduct[]>([]);
+ const [productsLoading,setProductsLoading]=useState(false);
+ const [productSaving,setProductSaving]=useState<string|null>(null);
+ const [productError,setProductError]=useState('');
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const requestHeaders=useMemo(()=>({Accept:'application/json',...(accessToken?{Authorization:'Bearer '+accessToken}:{})}),[accessToken]);
  const load=useCallback(async()=>{
@@ -20,6 +29,36 @@ export default function MarketplaceDiscoveryIntelligence({accessToken}:Props){
   finally{setLoading(false);}
  },[requestHeaders]);
  useEffect(()=>{void load();},[load]);
+ const loadProducts=useCallback(async()=>{
+  setProductsLoading(true);setProductError('');
+  try{
+   const res=await fetch('/api/marketplace-products?scope=admin',{headers:requestHeaders,cache:'no-store'});
+   const data=await res.json();
+   if(!res.ok)throw new Error(data.error||'Unable to load marketplace products.');
+   setProducts(Array.isArray(data.products)?data.products:[]);
+  }catch(e){setProductError(e instanceof Error?e.message:'Unable to load marketplace products.');}
+  finally{setProductsLoading(false);}
+ },[requestHeaders]);
+ useEffect(()=>{void loadProducts();},[loadProducts]);
+ const updateProductFlag=async(product:DiscoveryProduct,flag:'is_featured'|'is_recommended')=>{
+  const next={...product,[flag]:!product[flag]};
+  setProductSaving(product.id);setProductError('');
+  try{
+   const res=await fetch('/api/marketplace-products',{method:'PATCH',headers:{...requestHeaders,'Content-Type':'application/json'},body:JSON.stringify({
+    id:product.id,name:product.name,sku:product.sku,description:product.description||'',image_url:product.image_url,
+    price:Number(product.price),supplier_cost:product.supplier_cost,category_slug:product.category_slug,
+    subcategory_id:product.marketplace_subcategory_id,variants:product.variants||[],attributes:(product.attributes||[]).map(a=>({
+     key:a.attribute_key,label:a.label,data_type:a.data_type,unit:a.unit,validation:a.validation,required:a.is_required,
+     sort_order:a.sort_order,is_active:a.is_active,value:a.value
+    })),is_active:product.is_active,marketplace_visible:product.marketplace_visible,sort_order:product.sort_order,
+    is_featured:next.is_featured,is_recommended:next.is_recommended
+   })});
+   const data=await res.json();
+   if(!res.ok)throw new Error(data.error||'Product discovery flags could not be saved.');
+   setProducts(items=>items.map(item=>item.id===product.id?next:item));
+  }catch(e){setProductError(e instanceof Error?e.message:'Product discovery flags could not be saved.');}
+  finally{setProductSaving(null);}
+ };
  const updateZone=(key:string,position:string)=>{
   const p=positions.find(x=>x.label===position);if(!p)return;
   setSettings(s=>({...s,zones:s.zones.map(z=>z.key===key?{...z,row:p.row,column:p.column}:z)}));
@@ -48,5 +87,20 @@ export default function MarketplaceDiscoveryIntelligence({accessToken}:Props){
    <div className="grid gap-3 sm:grid-cols-2"><label className="flex flex-col gap-1 text-sm">Refresh interval (minutes)<input type="number" min={15} max={1440} value={settings.refreshMinutes} onChange={e=>setSettings(s=>({...s,refreshMinutes:Number(e.target.value)}))} className="rounded-lg border px-3 py-2" /></label><label className="flex flex-col gap-1 text-sm">New arrivals window (days)<input type="number" min={1} max={180} value={settings.newArrivalsDays} onChange={e=>setSettings(s=>({...s,newArrivalsDays:Number(e.target.value)}))} className="rounded-lg border px-3 py-2"/></label><label className="flex flex-col gap-1 text-sm">Minimum impressions<input type="number" min={0} max={100000} value={settings.minimumImpressions} onChange={e=>setSettings(s=>({...s,minimumImpressions:Number(e.target.value)}))} className="rounded-lg border px-3 py-2"/></label><label className="flex flex-col gap-1 text-sm">Maximum items per category<input type="number" min={1} max={16} value={settings.maxPerCategory} onChange={e=>setSettings(s=>({...s,maxPerCategory:Number(e.target.value)}))} className="rounded-lg border px-3 py-2"/></label><label className="flex flex-col gap-1 text-sm">Maximum items per store<input type="number" min={1} max={16} value={settings.maxPerStore} onChange={e=>setSettings(s=>({...s,maxPerStore:Number(e.target.value)}))} className="rounded-lg border px-3 py-2"/></label><label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable discovery engines</label></div>
    <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-sm">{error&&<span className="text-red-600">{error}</span>}{notice&&<span className="text-green-700">{notice}</span>}</div><button onClick={()=>void save()} disabled={saving||loading||Boolean(zoneError)} className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={{background:'var(--admin-accent,#222)'}}><FiSave/>{saving?'Saving…':'Save intelligence'}</button></div>
   </>}
+  <details className="border-t pt-4" style={{borderColor:'var(--admin-border-subtle)'}}>
+   <summary className="cursor-pointer text-sm font-semibold">Product section assignments</summary>
+   <p className="mt-2 text-xs" style={{color:'var(--admin-text-secondary)'}}>Assign products to Recommended and Featured. Trending and Popular are calculated from actual sales and product engagement; New Arrivals uses the publication date.</p>
+   <div className="mt-3 flex items-center justify-between gap-2"><span className="text-xs">{products.length} marketplace products</span><button type="button" onClick={()=>void loadProducts()} disabled={productsLoading} className="rounded-lg border px-3 py-1.5 text-xs" style={{borderColor:'var(--admin-border-subtle)'}}>Refresh</button></div>
+   {productError&&<p role="alert" className="text-sm text-red-600">{productError}</p>}
+   {productsLoading?<p className="text-sm">Loading marketplace products…</p>:products.length===0?<p className="text-sm">No marketplace products are available to assign.</p>:<div className="mt-3 flex max-h-96 flex-col gap-2 overflow-y-auto">
+    {products.map(product=><div key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3" style={{borderColor:'var(--admin-border-subtle)'}}>
+     <div className="min-w-0 flex-1"><p className="m-0 truncate text-sm font-medium">{product.name}</p><p className="m-0 text-xs" style={{color:'var(--admin-text-secondary)'}}>{product.category_slug} / {product.sku}</p></div>
+     <div className="flex items-center gap-3 text-xs">
+      <label className="flex items-center gap-1.5"><input type="checkbox" checked={product.is_recommended} disabled={productSaving===product.id} onChange={()=>void updateProductFlag(product,'is_recommended')}/> Recommended</label>
+      <label className="flex items-center gap-1.5"><input type="checkbox" checked={product.is_featured} disabled={productSaving===product.id} onChange={()=>void updateProductFlag(product,'is_featured')}/> Featured</label>
+     </div>
+    </div>)}
+   </div>}
+  </details>
  </section>;
 }
