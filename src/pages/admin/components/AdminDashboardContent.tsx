@@ -67,6 +67,10 @@ export default function AdminDashboardContent({
           onAddProduct={onAddProduct}
           orders={orders}
           products={products}
+          storefrontFilter={storefrontFilter}
+          onStorefrontChange={(value) => {
+            if (adminRole === 'super_admin') setStorefrontFilter(value);
+          }}
           canSwitchStore={adminRole === 'super_admin'}
           storeCreatedAt={storeCreatedAt}
           onRefresh={async () => {
