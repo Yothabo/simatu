@@ -36,7 +36,6 @@ export default function AdminDashboardContent({
   onSelectProduct,
   onSelectOrder,
   storefrontFilter,
-  setStorefrontFilter,
   categoryFilter,
   setCategoryFilter,
   availableCategories,
@@ -117,11 +116,7 @@ export default function AdminDashboardContent({
       )}
 
       {activeTab === 'inventory' && isPlatformAdmin && (
-        <AdminInventory
-          storefrontFilter="all"
-          accessToken={accessToken}
-          userId={userId}
-        />
+        <AdminInventory storefrontFilter="all" accessToken={accessToken} userId={userId} />
       )}
 
       {activeTab === 'orders' && isPlatformAdmin && (
@@ -164,10 +159,6 @@ export default function AdminDashboardContent({
 
       {activeTab === 'settings' && (
         <AdminSettingsTab
-          adminTheme={adminTheme}
-          toggleTheme={() => setAdminTheme((current) => current === 'light' ? 'dark' : 'light')}
-          storefrontFilter={storefrontFilter}
-          setStorefrontFilter={setStorefrontFilter}
           adminRole={adminRole}
           adminStoreSlug={adminStoreSlug}
           accessToken={accessToken}
