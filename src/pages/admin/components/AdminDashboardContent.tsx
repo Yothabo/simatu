@@ -84,6 +84,12 @@ export default function AdminDashboardContent({
         />
       )}
 
+      {activeTab === 'products' && adminRole !== 'super_admin' && (
+        <section role="status" style={{ padding: 'var(--admin-space-xl)', color: 'var(--admin-text-secondary)' }}>
+          Physical products are managed centrally by Simatu Marketplace. Provider storefronts will manage services separately.
+        </section>
+      )}
+
       {activeTab === 'products' && adminRole === 'super_admin' && (
         <AdminProducts
           searchQuery={searchQuery}
