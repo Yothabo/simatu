@@ -711,7 +711,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               .map(normalizeTaxonomyValue)
               .filter(Boolean);
             const categoryKey = selectedCategoryItem?.id || '';
-            const categoryProducts = MOCK_NETWORK_PRODUCTS.filter((product) => product.category === categoryKey);
+            const normalizeCategoryKey = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
+            const categoryProducts = networkProducts.filter((product) =>
+              normalizeCategoryKey(product.category) === normalizeCategoryKey(categoryKey) ||
+              normalizeCategoryKey(product.category) === normalizeCategoryKey(selectedCategoryItem?.category)
+            );
             const exactSubcategoryProducts = activeSubcategory
               ? categoryProducts.filter((product) => normalizeTaxonomyValue(product.subcategory) === normalizeTaxonomyValue(activeSubcategory.id))
               : [];
@@ -746,7 +750,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
-            const categoryProducts = MOCK_NETWORK_PRODUCTS.filter((product) => product.category === (selectedCategoryItem?.id || ''));
+            const categoryKey = selectedCategoryItem?.id || '';
+            const normalizeCategoryKey = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
+            const categoryProducts = networkProducts.filter((product) =>
+              normalizeCategoryKey(product.category) === normalizeCategoryKey(categoryKey) ||
+              normalizeCategoryKey(product.category) === normalizeCategoryKey(selectedCategoryItem?.category)
+            );
             const scopedProducts = activeSubcategory
               ? categoryProducts.filter((product) => product.subcategory === activeSubcategory.id)
               : categoryProducts;
