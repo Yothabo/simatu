@@ -1118,7 +1118,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
             const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
             const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)).slice(0, 8);
-            return <>{renderSection(firstTitle, recommendedProducts, 'recommended')}{renderSection(secondTitle, popularProducts, 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
+            return <>{renderSection('Recommended', recommendedProducts, 'recommended')}{renderSection('Popular', popularProducts, 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
           })()}
         </div>
       </div>}
