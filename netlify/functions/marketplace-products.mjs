@@ -141,8 +141,17 @@ async function save(body, update) {
       const d=await client.query("INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",[a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false]);
       await client.query('INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) VALUES($1,$2,$3) ON CONFLICT(marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[productId,d.rows[0].id,JSON.stringify(a.value)]);
     }
+    const hydrated = await client.query(
+      `SELECT mp.*, mc.slug AS category_slug, mc.name AS category_name,
+              msc.slug AS subcategory_slug, msc.name AS subcategory_name
+       FROM public.marketplace_products mp
+       JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+       JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id
+       WHERE mp.id=$1`,
+      [productId],
+    );
     await client.query('COMMIT');
-    return json({ product:saved.rows[0] },update?200:201);
+    return json({ product: hydrated.rows[0] }, update ? 200 : 201);
   } catch(e) { await client.query('ROLLBACK').catch(()=>{}); if(e?.code==='23505') return json({ error:'Product or variant SKU is already in use.' },409); throw e; } finally { client.release(); }
 }
 
