@@ -143,8 +143,8 @@ export default async function handler(request) {
       }, 403);
     }
 
-    if (!['yotaabo', 'poshies'].includes(storeSlug)) {
-      return json({ error: 'Select a valid storefront.' }, 400);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storeSlug)) {
+      return json({ error: 'Select a valid provider storefront.' }, 400);
     }
 
     const storeResult = await pool.query(
