@@ -59,7 +59,7 @@ async function profile(user, body = null) {
 async function claimOrder(request, user, verifiedPhone) {
   const body = await request.json().catch(() => null);
   const orderNumber = typeof body?.order_number === 'string' ? body.order_number.trim() : '';
-  if (!/^SM-[0-9]{6}-[A-F0-9]{6}$/i.test(orderNumber)) return json({ error: 'Enter a valid order reference.' }, 400);
+  if (!/^SM-[0-9]{6}-(?:[A-F0-9]{6}|[A-F0-9]{16})$/i.test(orderNumber)) return json({ error: 'Enter a valid order reference.' }, 400);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
