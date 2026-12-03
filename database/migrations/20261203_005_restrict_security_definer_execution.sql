@@ -10,6 +10,11 @@ ALTER FUNCTION public.increment_order_count(uuid[])
 REVOKE EXECUTE ON FUNCTION public.increment_order_count(uuid[])
   FROM PUBLIC, anon, authenticated;
 
+-- Application migrations run as postgres. New public-schema functions
+-- must require explicit EXECUTE grants instead of inheriting browser access.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated;
+
 -- Event-trigger function: PostgreSQL invokes it through its registered event
 -- trigger. It must not be directly executable by browser roles.
 REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()
