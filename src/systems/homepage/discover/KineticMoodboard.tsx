@@ -230,6 +230,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [searchDismissed, setSearchDismissed] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
   const subcategoryScrollTopRef = useRef(0);
+  const subcategoryContentRef = useRef<HTMLDivElement>(null);
   const subcategoryTrackMotionRef = useRef<{ scrollLeft: number; resetTimer: ReturnType<typeof setTimeout> | null }>({ scrollLeft: 0, resetTimer: null });
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -278,6 +279,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [showAllSubcategoryProducts, setShowAllSubcategoryProducts] = useState(false);
+  useEffect(() => {
+    setShowAllSubcategoryProducts(false);
+    setHeaderVisible(true);
+    subcategoryScrollTopRef.current = 0;
+    const content = subcategoryContentRef.current;
+    if (content) {
+      content.scrollTop = 0;
+      content.querySelectorAll<HTMLElement>('.kinetic-moodboard__product-track, .kinetic-moodboard__store-track').forEach((track) => {
+        track.scrollLeft = 0;
+      });
+    }
+  }, [selectedSubcategory]);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 8);
@@ -964,7 +977,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory" onScroll={handleSubcategoryTrackScroll}>
           {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>{subcategory.title}</button>)}
         </div>
-        <div className="kinetic-moodboard__subcategory-content" aria-live="polite" onScroll={(event) => {
+        <div key={`${selectedCategoryItem?.id || ''}-${selectedSubcategory || ''}`} ref={subcategoryContentRef} className="kinetic-moodboard__subcategory-content" aria-live="polite" onScroll={(event) => {
           const nextTop = event.currentTarget.scrollTop;
           const previousTop = subcategoryScrollTopRef.current;
           subcategoryScrollTopRef.current = nextTop;
@@ -990,7 +1003,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
                 <div className="kinetic-moodboard__section-heading is-sticky">
                   <h2>{title}</h2>
-                  {!serviceFocused && products.length > 12 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
+                  {products.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
                 </div>
                 {products.length ? (
                   <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
@@ -1009,8 +1022,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 )}
                 {mixedKidsSubcategory && serviceOfferings.length > 0 && (
                   <div className="kinetic-moodboard__subcategory-service-list">
-                    <div className="kinetic-moodboard__section-heading"><h2>Available services</h2></div>
-                    <div className="kinetic-moodboard__product-track">
+                    <div className="kinetic-moodboard__section-heading"><h2>Available services</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button></div>
+                    <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
                       {serviceOfferings.map((offering) => (
                         <article className="kinetic-moodboard__product-card" key={offering.id}>
                           <div className="kinetic-moodboard__product-image"><SharedImage src={offering.image_url} alt={offering.name} loading="lazy" decoding="async" /></div>
