@@ -182,7 +182,7 @@ export default async function handler(request) {
     if (!result.rowCount) return json({ error: 'Draft service not found or no longer editable.' }, 404);
     return json({ service: result.rows[0] });
   } catch (error) {
-    if (error?.code === '23514' || error?.code === '23503') return json({ error: error.message }, 422);
+    if (['23514', '23503', '23502', '22P02', '22003'].includes(error?.code)) return json({ error: error.message }, 422);
     console.error('[provider-services] request failed', error?.code || error?.message);
     return json({ error: 'Provider services are temporarily unavailable.' }, 500);
   }
