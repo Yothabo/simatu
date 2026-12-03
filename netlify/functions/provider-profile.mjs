@@ -122,8 +122,11 @@ export default async function handler(request) {
     const assignments = fields.map((field, index) => `${field} = $${index + 2}`);
     const result = await pool.query(
       `UPDATE public.store_provider_profiles
-       SET ${assignments.join(', ')}, updated_at = NOW()
+       SET ${assignments.join(', ')},
+           profile_status = CASE WHEN profile_status = 'published' THEN 'pending_review' ELSE profile_status END,
+           updated_at = NOW()
        WHERE store_id = $1
+         AND profile_status IN ('draft', 'published')
        RETURNING store_id, display_name, short_description, description,
                  logo_url, cover_url, contact_email, contact_phone, website_url,
                  public_contact_enabled, profile_status, created_at, updated_at`,
