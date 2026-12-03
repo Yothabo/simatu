@@ -1,30 +1,46 @@
 # Simatu Marketplace Product & Service Architecture
 
-**Status:** Proposed architecture — owner review required before schema implementation  
+**Status:** Owner-approved current-phase architecture — schema implementation remains gated  
 **Branch:** `codex/simatu-work`  
-**Scope:** Marketplace catalogue, product/service classification, attributes, provider discovery, service fulfilment and compatibility with existing commerce  
+**Scope:** Service-provider storefronts, provider discovery and service fulfilment; Simatu-owned marketplace products; taxonomy, attributes and compatibility with existing commerce  
 **Supersedes:** No existing approved product-core or taxonomy governance specification. This document extends and reconciles them.
 
 ## 1. Executive decision
 
-Simatu will operate **one marketplace discovery and catalogue experience with distinct product and service operational domains**.
+Simatu will operate a marketplace with two deliberately separate commercial domains:
+
+1. **Simatu product marketplace:** Simatu owns and sells the current product catalogue. Product identity, variants, product discovery, cart, checkout, inventory/fulfilment policy and product orders belong to the platform marketplace.
+2. **Service-provider storefronts:** storefronts such as Yotaabo and Poshies represent service providers. They present provider profiles and services, and support enquiries, bookings, quotations and service delivery. They are not product-selling stores in this phase.
 
 The architecture has four boundaries:
 
-1. **Shared marketplace offering contract:** common identity for discovery, classification, publication, media, search, promotion and reviews.
-2. **Product Core:** authoritative product identity, product attributes, variants and product fulfilment characteristics.
-3. **Service domain:** provider-delivered work, appointment services, on-demand jobs, consultations, projects, recurring work and experiences.
-4. **Commerce and operations:** product orders, inventory, service bookings, requests, project delivery, payments and historical transaction records.
+1. **Provider storefront and identity:** the accountable service provider, its public storefront, staff access and service-category participation.
+2. **Product Core:** the platform-owned product identity, attributes, variants and product fulfilment characteristics.
+3. **Service domain:** provider-owned service definitions, appointment services, on-demand jobs, consultations, projects, recurring work and experiences.
+4. **Commerce and operations:** platform product orders and inventory remain separate from provider service bookings, requests, projects, payments and historical service engagements.
 
-A service is not a product with a service flag. Product stock, variants and fulfilment are not interchangeable with service availability, capacity, booking and delivery.
+A service is not a product with a service flag. A provider storefront is not a product seller in the current phase. Product stock, variants and fulfilment are not interchangeable with service availability, capacity, booking and delivery.
+
+### 1.0 Current-phase business rules
+
+- Every current `stores` record represents a service-provider storefront/tenant, not a seller of marketplace products.
+- `admins.store_id` continues to scope provider administration to that storefront. The existing platform-level administrator remains separately scoped.
+- `marketplace_products` is the platform-owned product catalogue. Current products do not belong to Yotaabo, Poshies or another provider storefront.
+- Providers publish service definitions through a provider service catalogue. Provider discovery and category participation must work without legacy product rows.
+- Product checkout and product orders remain platform marketplace workflows. Service bookings and engagements remain provider workflows.
+- Third-party product sellers, store-owned product listings, seller inventory, seller fulfilment, commission and settlement are future capabilities and are explicitly out of scope for this phase.
+- Do not deploy `store_product_listings` as part of the current provider/service implementation. Its existing migration is deferred and must be revisited only when third-party product-selling stores are approved.
+
+For the current phase, retain the existing `stores` table and its IDs as the provider storefront/tenant identity. Do not introduce a second provider identity table without a demonstrated requirement. Before implementation, confirm the authorization and lifecycle requirements for provider staff, multiple locations and individual professionals; extend the provider model explicitly if those requirements cannot safely fit the existing tenant relationship.
 
 ### 1.1 Product identity decision
 
-The existing Product Core transition plan remains authoritative:
+The existing Product Core transition plan remains authoritative, with its seller-listing stage deferred:
 
-- `public.marketplace_products` is the candidate canonical product identity to evolve.
-- `public.store_product_listings` is the store-specific commercial listing foundation.
-- `public.products` is legacy store-owned catalogue infrastructure and must not become the target identity model.
+- `public.marketplace_products` is the canonical platform product identity to evolve.
+- Simatu is the seller for current marketplace products; they are not listed by provider storefronts.
+- `public.store_product_listings` is a proposed future seller-store listing foundation only. It is not part of the current phase and must not be deployed now.
+- `public.products` is legacy store-associated catalogue infrastructure and must not become the target marketplace product identity model. Its existing operational and inventory dependencies must be preserved during any later retirement.
 - No third competing product identity or name/SKU-based crosswalk will be created.
 
 A shared offering identity is a **domain-level contract** across product and service. If persisted as a common supertype in a later stage, existing product UUIDs must be preserved: each existing `marketplace_products.id` becomes the same UUID as its shared offering ID, and `marketplace_products` becomes a product subtype. It must not create a second independent product identity.
@@ -33,9 +49,9 @@ The common identity migration is a separate, gated change. Do not introduce it u
 
 ### 1.2 Service identity decision
 
-A marketplace service is a provider-owned service definition. It has its own service configuration and lifecycle. It must not depend on a product row existing.
+A marketplace service is owned by a service-provider storefront (`stores.id`) in the current phase. It has its own service configuration and lifecycle. It must not depend on a product row existing.
 
-A service provider must be discoverable even when they have no products. Provider identity and provider category participation must therefore be independent of product listings.
+A provider must be discoverable when it has eligible services even if it has no legacy `products` rows. Provider identity and provider category participation are therefore independent of product listings. `store_marketplace_categories` is to be treated as provider service-category participation, not permission to sell marketplace products.
 
 ### 1.3 After-care decision
 
@@ -60,7 +76,7 @@ The following are present in the audited branch snapshot:
 | `public.marketplace_products` | Independent marketplace product records | Evolve toward Product Core; preserve IDs and API compatibility during transition |
 | `public.marketplace_product_variants` | Product variants, SKU, options and price | Retain; use stable variant identity and retirement rather than destructive replacement |
 | `public.marketplace_orders` / `marketplace_order_items` | Product order and historical line snapshots | Preserve; do not turn product order lines into service bookings |
-| `public.store_product_listings` | Store-specific product price, status and presentation | Retain and complete; inventory remains separately owned |
+| `public.store_product_listings` | Proposed future seller-store product listing | Deferred; do not deploy for provider storefronts in this phase |
 | `product_attribute_definitions` | Legacy/system/store/product and marketplace-product definitions | Compatibility foundation only; do not extend its current owner-scope model to represent taxonomy inheritance |
 | `marketplace_product_attribute_values` | Marketplace product attribute values | Retain during migration; converge on governed offering values after data and API audit |
 | `marketplace_categories` / `marketplace_subcategories` | Platform-owned discovery taxonomy | Authoritative taxonomy; do not recreate store-specific marketplace taxonomies |
@@ -110,16 +126,18 @@ The common contract must not own product stock, booking schedules, project miles
 
 ### 3.2 Identity and provider ownership
 
-The provider identity must support a business or an individual professional operating on the marketplace. It must not assume that every provider is one of the platform's own storefronts.
+**Current-phase decision:** `public.stores` is the provider storefront/tenant identity. Each current storefront represents a service provider. `admins.store_id` remains the provider-administration boundary, and platform administrators remain separately scoped. Service definitions reference the provider storefront through a real foreign key; they do not reference product listings.
 
-Before adding provider foreign keys, inspect the live identity, user, store and organisation schemas and settle:
-- whether an individual can publish directly;
-- whether a business profile can have multiple users;
-- whether one provider can operate multiple service locations;
-- whether an existing store is a provider, a sales channel, or both;
-- which actor owns the source offering and who may edit it.
+Do not create a parallel `marketplace_providers` identity table in the first implementation unless a concrete requirement proves that a provider must exist independently of a storefront. The audited live schema has no separate user, business, organisation or membership model, so adding one now would create an ungrounded identity layer.
 
-Do not use an unchecked polymorphic `owner_type + owner_id` reference. Use explicit, constrained relationships once the identity model is confirmed.
+The Phase 1 design must still define:
+- provider profile fields and public/private profile boundaries;
+- whether one provider storefront can have multiple service locations;
+- how provider staff are authorized, given the current `admins.store_id` model;
+- whether an individual professional can be represented as a provider storefront;
+- how provider suspension, transfer and closure affect services and active engagements.
+
+If individual providers or multi-user membership require a distinct identity later, introduce it through explicit, constrained foreign keys and a reviewed migration. Do not use an unchecked polymorphic `owner_type + owner_id` reference.
 
 ### 3.3 Product and service separation
 
@@ -527,7 +545,12 @@ Service-specific examples such as duration may be descriptive attributes, but bo
 
 ## 9. Discovery, search and provider discovery
 
-Discovery must query one normalized offering read model/API that can return products and services without forcing them into one operational table.
+Discovery must present two kinds of marketplace destinations through a consistent customer experience while preserving distinct ownership and APIs:
+
+- **Products:** query the Simatu-owned `marketplace_products` catalogue. Provider storefronts do not own, list or sell these products in the current phase.
+- **Services and providers:** query provider storefronts and their provider-owned service definitions. Provider eligibility is based on provider status, service-category participation and eligible published services—not on product records.
+
+A normalized discovery read model may combine the two result sets for search and presentation, but it must not imply shared ownership or shared transaction lifecycles.
 
 The read model must expose:
 - offering ID and kind;
@@ -540,7 +563,7 @@ The read model must expose:
 - publication/eligibility state;
 - ranking and promotion metadata.
 
-Provider discovery must not depend on the existence of a legacy product row. A service-only provider with an approved category assignment and at least one eligible service must be discoverable.
+Provider discovery must not depend on the existence of a legacy product row. A service-only provider with an approved service-category assignment and at least one eligible published service must be discoverable. `store_marketplace_categories` must be governed as provider category participation for this purpose; it must not be interpreted as a seller-product listing permission.
 
 Search must apply offering kind and audience restrictions server-side. Restricted content must never leak through direct-ID fetches, search suggestions, recommendation candidates or cached responses.
 
@@ -548,9 +571,11 @@ Search must apply offering kind and audience restrictions server-side. Restricte
 
 ### 10.1 Products
 
-Existing product cart, checkout, order, variant and order-item contracts remain product-only during the transition. Preserve the existing order IDs and snapshots.
+Existing product cart, checkout, order, variant and order-item contracts remain product-only. Simatu is the seller for the current platform-owned `marketplace_products` catalogue. Preserve existing product and order IDs and snapshots.
 
-Store-specific price and availability belong to store listings and inventory. The current direct marketplace order path must be treated as a compatibility channel until the commerce ownership model and price source are settled.
+Current product price and product availability/fulfilment are platform marketplace concerns. Do not route them through Yotaabo, Poshies or other provider storefronts, and do not create provider product listings or seller inventory in this phase. The legacy `public.products` data and inventory/POS workflows remain compatibility infrastructure for their existing consumers; they are not the source of current marketplace product ownership.
+
+The proposed `store_product_listings` migration is deferred until a separately approved phase introduces third-party product-selling stores. Do not apply or extend it as part of provider service work.
 
 ### 10.2 Services
 
@@ -584,38 +609,48 @@ Do not implement mixed product/service checkout until the transaction orchestrat
 
 ## 12. Migration and implementation sequence
 
-No destructive migration or data rewrite is authorized by this specification alone.
+No destructive migration or data rewrite is authorized by this specification alone. The owner-approved business model in this document authorizes architecture and implementation planning, not automatic production migration execution.
 
-### Phase 0 — evidence and schema reconciliation
-1. Read the live database schema, constraints, indexes, triggers, RLS and grants for products, marketplace products, variants, listings, orders, stores, users and taxonomy.
-2. Reconcile both `database/migrations` and `supabase/migrations` histories and document the authoritative application order. Do not replay or move old migrations blindly.
-3. Trace all consumers of `public.products`, `marketplace_products`, variants, store listings, cart, POS, inventory, order history and discovery.
-4. Confirm provider/business identity and ownership model.
-5. Capture pre-migration counts and backups.
+### Phase 0 — evidence and schema reconciliation (completed as a read-only audit)
+1. Read the live database schema, constraints, indexes, triggers, RLS and grants for products, marketplace products, variants, listings, orders, stores, admins and taxonomy.
+2. Reconcile the visible migration directories and identify migration-history gaps. No migration ledger or complete application history was found; do not replay old migrations blindly.
+3. Trace the known consumers of `public.products`, `marketplace_products`, variants, store listings, cart, POS, inventory, order history and discovery.
+4. Record the owner decision: current `stores` are service-provider storefronts; Simatu owns and sells marketplace products; third-party product-selling stores are deferred.
+5. Preserve the live schema as deployment truth and capture counts before any future migration.
 
-### Phase 1 — taxonomy and attribute contract
-1. Approve the category/subcategory allowed-kind matrix.
+### Phase 1 — provider and service architecture (next implementation phase)
+1. Treat `stores` as the current provider storefront/tenant identity and preserve `admins.store_id` authorization boundaries.
+2. Define provider profile/publication state and provider category participation without product dependencies.
+3. Design the provider-owned service catalogue, delivery models, service pricing and service attributes.
+4. Define service locations, coverage, provider staff/resource assignments and the authorization model.
+5. Define after-care/service relationships and the separate booking, request, quotation, project and recurring-service lifecycles.
+6. Design service-only provider discovery and remove its dependency on legacy `products`.
+7. Specify RLS, server-side authorization, audit events and public/private data boundaries before implementation.
+
+### Phase 2 — taxonomy and attribute contract
+1. Review and approve the category/subcategory allowed-kind matrix for both platform products and provider services.
 2. Review Technology and Culture subcategory candidates.
 3. Keep restricted taxonomy gated.
-4. Normalize the attribute type contract.
-5. Add category/subcategory applicability rules and inheritance resolution.
-6. Add typed validation and option integrity tests.
+4. Correct the marketplace attribute scope constraint defect and normalize the attribute type contract (`select` compatibility to `single_select`).
+5. Add category/subcategory applicability rules and deterministic inheritance resolution.
+6. Add typed validation, option integrity and authorization tests.
 
-### Phase 2 — Product Core compatibility
-1. Complete the existing Product Core and Store Listing transition plan.
+### Phase 3 — platform Product Core compatibility
+1. Evolve `marketplace_products` as the single canonical platform product identity.
 2. Preserve product and variant UUIDs.
-3. Separate source identity from store price, publication and inventory.
+3. Keep current marketplace product pricing and selling under Simatu's platform commerce domain.
 4. Fix variant update semantics to retire referenced variants rather than delete them.
 5. Keep old API response compatibility until every consumer is migrated.
+6. Do not deploy `store_product_listings`; its seller-store capability is deferred.
 
-### Phase 3 — service catalogue foundation
-1. Add provider/service identity and ownership.
-2. Add service definitions and delivery-model validation.
-3. Add service pricing, locations, service areas and provider/resource assignments.
+### Phase 4 — service catalogue foundation
+1. Add provider-owned service definitions referencing `stores` with explicit foreign keys.
+2. Add service delivery-model validation and service pricing.
+3. Add service locations, service areas and provider/resource assignments.
 4. Add after-care and service relationship records.
 5. Add service-specific attribute values using the shared attribute rules.
 
-### Phase 4 — service operations
+### Phase 5 — service operations
 1. Availability schedules and exceptions.
 2. Appointment and experience bookings.
 3. On-demand service requests and quotation workflow.
@@ -623,14 +658,14 @@ No destructive migration or data rewrite is authorized by this specification alo
 5. Recurring agreements and service instances.
 6. Payment/refund integration after lifecycle rules are approved.
 
-### Phase 5 — admin and discovery
+### Phase 6 — admin and discovery
 1. Dynamic product/service creation forms driven by category rules.
 2. Provider management and service publishing.
 3. Unified discovery read model and service-only provider discovery.
 4. Search/filter/ranking support for both kinds.
 5. Marketplace cards and detail pages with kind-specific actions.
 
-### Phase 6 — regression and retirement gates
+### Phase 7 — regression and retirement gates
 1. Product create/edit/variant/order regression.
 2. Store listing and inventory isolation regression.
 3. Service booking/request/project lifecycle tests.
@@ -643,8 +678,11 @@ No destructive migration or data rewrite is authorized by this specification alo
 
 The architecture is ready for implementation only when:
 
-- There is one canonical product identity and no competing product table.
-- A service can be created, published and discovered without creating a product.
+- There is one canonical platform product identity and no competing product table.
+- Current provider storefronts do not own or sell marketplace products.
+- Simatu-owned marketplace products can be discovered and purchased without a provider storefront listing.
+- A service can be created, published and discovered under a provider storefront without creating a product.
+- Provider discovery works without legacy product rows.
 - One provider can offer multiple service delivery models.
 - A mixed subcategory can contain product and service offerings.
 - Category rules and subcategory overrides resolve deterministically.
@@ -659,12 +697,16 @@ The architecture is ready for implementation only when:
 
 ## 14. Explicit non-goals for the first implementation
 
+- Third-party product-selling stores, seller accounts and seller-owned product listings.
+- Deploying or using `store_product_listings` for current provider storefronts.
+- Store-specific marketplace product prices, seller inventory, seller fulfilment, seller commission or settlement.
 - Replacing the current product order system in one migration.
 - Automatically matching legacy products by name or SKU.
 - Creating fake products to represent services.
 - Treating after-care as a top-level category or separate engine.
 - Implementing mixed cart checkout before transaction orchestration is specified.
 - Rewriting existing store categories or legacy product rows.
+- Making Yotaabo, Poshies or another provider storefront a product seller in this phase.
 - Opening the restricted catalogue based only on a frontend age checkbox.
 - Treating internal Simatu platform services as marketplace provider services.
 
@@ -679,7 +721,7 @@ The architecture is ready for implementation only when:
 - `database/migrations/20261127_001_product_attribute_engine_foundation.sql`
 - `database/migrations/20261127_002_marketplace_independent_products.sql`
 - `database/migrations/20261127_004_marketplace_orders.sql`
-- `database/migrations/20261127_006_store_product_listings_foundation.sql`
+- `database/migrations/20261127_006_store_product_listings_foundation.sql` (deferred future seller-store capability; do not apply in this phase)
 - `database/migrations/20261127_007_simatu_platform_services_foundation.sql`
 - `supabase/migrations/20261126130000_create_platform_marketplace_categories.sql`
 - `supabase/migrations/20261126150000_create_marketplace_subcategories.sql`
