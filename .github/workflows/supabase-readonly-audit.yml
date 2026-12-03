@@ -224,6 +224,9 @@ jobs:
       - name: Publish report in GitHub Actions summary
         shell: bash
         run: |
+          echo "===== SUPABASE READ-ONLY AUDIT JSON BEGIN ====="
+          cat audit-output/supabase-schema-audit.json
+          echo "===== SUPABASE READ-ONLY AUDIT JSON END ====="
           {
             echo "## Supabase read-only audit"
             echo
