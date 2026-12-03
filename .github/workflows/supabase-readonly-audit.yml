@@ -29,6 +29,16 @@ jobs:
             echo "::error::Repository Actions secret SUPABASE_DB_URL is not configured."
             exit 1
           fi
+
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Run metadata-only audit
+        shell: bash
+        run: |
           DB_URL="$(printf '%s' "$SUPABASE_DB_URL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
           DB_URL="${DB_URL#export SUPABASE_DB_URL=}"
           DB_URL="${DB_URL#SUPABASE_DB_URL=}"
@@ -41,15 +51,6 @@ jobs:
             exit 1
           fi
           printf 'Database connection string format validated (value hidden).\n'
-
-      - name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
-
-      - name: Run metadata-only audit
-        shell: bash
-        run: |
           mkdir -p audit-output
           psql "$DB_URL" -X -v ON_ERROR_STOP=1 --no-align --tuples-only > audit-output/supabase-schema-audit.json <<'SQL'
           BEGIN READ ONLY;
