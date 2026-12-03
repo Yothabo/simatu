@@ -14,6 +14,7 @@ export type AdminOverviewProps = {
   storefrontFilter: 'all' | Storefront;
   onStorefrontChange: (value: 'all' | Storefront) => void;
   canSwitchStore: boolean;
+  canAddProduct: boolean;
   storeCreatedAt: Partial<Record<Storefront, string>>;
   onRefresh: () => Promise<void>;
   ordersLoadError: string | null;
