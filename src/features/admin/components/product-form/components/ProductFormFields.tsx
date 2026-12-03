@@ -12,7 +12,7 @@ const SECTION_STYLE: CSSProperties = { display: 'grid', gap: 'var(--admin-space-
 export default function ProductFormFields(props: ProductFormFieldsProps) {
   return (
     <>
-      <ProductIdentityFields form={props.form} adminRole={props.adminRole} statusValue={props.statusValue} setStatusValue={props.setStatusValue} onChange={props.onChange} />
+      <ProductIdentityFields form={props.form} statusValue={props.statusValue} setStatusValue={props.setStatusValue} onChange={props.onChange} />
       <ProductPricingFields form={props.form} onChange={props.onChange} />
 
       <section style={SECTION_STYLE}>
