@@ -47,6 +47,25 @@ function validateCore(body) {
   if (body.marketplaceSubcategoryId != null && !uuidPattern.test(String(body.marketplaceSubcategoryId))) return 'marketplaceSubcategoryId must be a valid UUID or null.';
   if (!['appointment', 'on_demand', 'consultation', 'project', 'recurring', 'experience'].includes(body.deliveryModel)) return 'A supported deliveryModel is required.';
   if (!['at_provider', 'at_customer', 'remote', 'venue', 'hybrid'].includes(body.deliveryMode)) return 'A supported deliveryMode is required.';
+  for (const field of ['durationMinutes', 'bufferBeforeMinutes', 'bufferAfterMinutes', 'leadTimeMinutes', 'bookingWindowDays', 'capacityPerSlot', 'minimumParticipants', 'maximumParticipants']) {
+    if (body[field] !== undefined && body[field] !== null && (!Number.isSafeInteger(body[field]) || body[field] < 0)) return field + ' must be a non-negative integer.';
+  }
+  if (body.requiresApproval !== undefined && typeof body.requiresApproval !== 'boolean') return 'requiresApproval must be a boolean.';
+  if (body.description != null && (typeof body.description !== 'string' || body.description.length > 10000)) return 'description must be 10000 characters or fewer.';
+  if (body.price !== undefined) {
+    const price = body.price;
+    const allowedTypes = ['fixed', 'starting_at', 'hourly', 'per_person', 'package', 'recurring', 'quote_required', 'free'];
+    const allowedUnits = ['session', 'hour', 'person', 'visit', 'project', 'month', 'package'];
+    if (!price || typeof price !== 'object' || Array.isArray(price) || !allowedTypes.includes(price.priceType) || typeof price.currencyCode !== 'string' || !/^[A-Z]{3}$/.test(price.currencyCode)) return 'Initial price type and currency are invalid.';
+    if (price.billingUnit != null && !allowedUnits.includes(price.billingUnit)) return 'Initial price billingUnit is invalid.';
+    for (const amount of ['amountMinor', 'minimumAmountMinor', 'maximumAmountMinor']) {
+      if (price[amount] != null && (!Number.isSafeInteger(price[amount]) || price[amount] < 0)) return 'Initial price amounts must be non-negative integers.';
+    }
+    if (price.priceType === 'quote_required' && (price.amountMinor != null || price.minimumAmountMinor != null || price.maximumAmountMinor != null)) return 'Quote-required pricing must not include an amount.';
+    if (price.priceType === 'free' && (price.amountMinor !== 0 || price.minimumAmountMinor != null || price.maximumAmountMinor != null)) return 'Free pricing must use an amount of zero.';
+    if (!['quote_required', 'free'].includes(price.priceType) && price.amountMinor == null) return 'An amount is required for this price type.';
+    if (price.minimumAmountMinor != null && price.maximumAmountMinor != null && price.maximumAmountMinor < price.minimumAmountMinor) return 'Maximum price cannot be lower than minimum price.';
+  }
   return null;
 }
 
@@ -108,7 +127,7 @@ export default async function handler(request) {
         return json({ service: submitted.rows[0] }, 202);
       } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
-        if (error?.code === '23514' || error?.code === '23503') return json({ error: error.message }, 422);
+        if (['23514', '23503', '23502', '22P02', '22003'].includes(error?.code)) return json({ error: error.message }, 422);
         throw error;
       } finally {
         client.release();
@@ -138,7 +157,7 @@ export default async function handler(request) {
       } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
         if (error?.code === '23505') return json({ error: 'A service with this slug already exists for the provider.' }, 409);
-        if (error?.code === '23514' || error?.code === '23503') return json({ error: error.message }, 422);
+        if (['23514', '23503', '23502', '22P02', '22003'].includes(error?.code)) return json({ error: error.message }, 422);
         throw error;
       } finally {
         client.release();
