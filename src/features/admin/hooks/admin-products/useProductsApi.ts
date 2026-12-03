@@ -13,12 +13,14 @@ export function useProductsApi(userId: string | null) {
     ) =>
       requestAdminApi({
         userId,
-        url: adminScope ? '/api/products?scope=admin' : '/api/products',
+        url: adminScope
+          ? '/api/marketplace-products?scope=admin'
+          : '/api/marketplace-products',
         method,
         body,
         resource: 'products',
         responseCollection: 'products',
-        fallbackError: 'The product request failed.',
+        fallbackError: 'The marketplace product request failed.',
       }),
     [userId],
   );
