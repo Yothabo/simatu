@@ -430,6 +430,49 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
+    if (adminMode || decorativeOnly || items) return;
+    let cancelled = false;
+    setNetworkLoading(true);
+    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.products)) throw new Error('Marketplace products unavailable');
+        const liveProducts: NetworkProduct[] = data.products.map((product: {
+          id: string;
+          name: string;
+          price: number | string;
+          image_url?: string | null;
+          brand?: string | null;
+          category_slug: string;
+          subcategory_slug: string;
+          created_at?: string | null;
+          is_featured?: boolean;
+        }) => ({
+          id: String(product.id),
+          name: String(product.name || ''),
+          price: Number(product.price) || 0,
+          category: product.category_slug === 'home-living' ? 'spaces' : String(product.category_slug || ''),
+          subcategory: String(product.subcategory_slug || ''),
+          brand: product.brand || undefined,
+          image_url: product.image_url || null,
+          createdAt: product.created_at || undefined,
+          isFeatured: Boolean(product.is_featured),
+        })).filter((product: NetworkProduct) => Boolean(product.id && product.name && product.category && product.subcategory));
+        if (!cancelled) {
+          setNetworkProducts(liveProducts);
+          setNetworkError('');
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Marketplace products unavailable');
+      })
+      .finally(() => {
+        if (!cancelled) setNetworkLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [adminMode, decorativeOnly, items]);
+
+  useEffect(() => {
     if (decorativeOnly) return;
     try {
       const saved = sessionStorage.getItem('simatu-discover-return');
