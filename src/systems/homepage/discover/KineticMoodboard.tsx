@@ -617,6 +617,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__dialog-close{border:0;border-radius:50%;width:var(--hp-size-36);height:var(--hp-size-36);background:transparent;color:var(--hp-color-text);font-size:var(--hp-size-22);cursor:pointer}
         .kinetic-moodboard__store-sub{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/var(--hp-line-height-normal) var(--hp-font-family);margin-top:var(--hp-size-md)}
         @media(max-width:640px){.kinetic-moodboard__search-header{padding:var(--hp-size-12)}.kinetic-moodboard__search-shell{height:var(--hp-size-55);width:calc(100vw - var(--hp-size-24))}.kinetic-moodboard__search-results{top:var(--hp-size-80)}.kinetic-moodboard__dialog-backdrop{padding:0;padding-top:max(0px,env(safe-area-inset-top))}.kinetic-moodboard__dialog{width:100%;max-height:min(92vh,900px);max-height:min(92dvh,var(--hp-size-950));padding:0 var(--hp-size-18) calc(var(--hp-size-18) + env(safe-area-inset-bottom));border-radius:var(--hp-size-22) var(--hp-size-22) 0 0;overflow-y:auto;overscroll-behavior:contain}.kinetic-moodboard__dialog-heading{top:0;margin:0 -var(--hp-size-18);padding:var(--hp-size-18)}}
+        /* Keep tile painting isolated so image hover/reveal work stays local. */
+        .kinetic-moodboard__tile{contain:paint}
+        .kinetic-moodboard__tile img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+        .kinetic-moodboard__product-image img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+        /* Mobile GPUs pay heavily for large live backdrop filters; retain the glass treatment with a lighter blur. */
+        @media (hover:none) and (pointer:coarse){
+          .kinetic-moodboard__search-back,.kinetic-moodboard__search-shell,.kinetic-moodboard__menu-button,.kinetic-moodboard__search-cart,.kinetic-moodboard__join-network,.kinetic-moodboard__search-header.cart-expanded .kinetic-moodboard__search-shell{backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+        }
+        @media (prefers-reduced-motion:reduce){
+          .kinetic-moodboard__tile,.kinetic-moodboard__tile img,.kinetic-moodboard__search-header,.kinetic-moodboard__join-network,.kinetic-moodboard__viewport.has-selected-category,.kinetic-moodboard__subcategory-panel,.kinetic-moodboard__category-action,.kinetic-moodboard__product-track,.kinetic-moodboard__section-view-all{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+        }
       `}</style>
       {!adminMode && <MoodboardSearchBar
         value={searchQuery}
