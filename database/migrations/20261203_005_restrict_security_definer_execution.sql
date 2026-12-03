@@ -1,9 +1,8 @@
 BEGIN;
 
--- This privileged helper only updates the legacy products table. Current
--- application flows use server-side order APIs and do not call it directly.
--- Keep service_role access for controlled backend maintenance, but remove
--- direct browser execution.
+-- This privileged helper only updates the legacy products table. Keep
+-- service_role access for controlled backend maintenance, but remove direct
+-- browser execution.
 ALTER FUNCTION public.increment_order_count(uuid[])
   SET search_path = pg_catalog, public, pg_temp;
 
