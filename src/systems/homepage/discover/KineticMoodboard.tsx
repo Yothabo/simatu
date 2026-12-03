@@ -662,13 +662,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         <div className="kinetic-moodboard__subcategory-content" aria-live="polite">
           {selectedSubcategory && (() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory);
+            const normalizeTaxonomyValue = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const subcategoryTerms = [activeSubcategory?.id, activeSubcategory?.title, ...(activeSubcategory?.terms || [])]
+              .map(normalizeTaxonomyValue)
+              .filter(Boolean);
             const matches = networkProducts.filter((product) => {
-              const productSubcategory = String(product.subcategory || '').trim().toLowerCase();
-              const productCategory = String(product.category || '').trim().toLowerCase();
-              const subcategoryTerms = [activeSubcategory?.id, activeSubcategory?.title].filter(Boolean).map((value) => String(value).trim().toLowerCase());
-              const categoryName = String(selectedCategoryItem?.category || '').trim().toLowerCase();
-              return subcategoryTerms.some((term) => term === productSubcategory || term === productSubcategory.replace(/-/g, ' ') || term === productCategory)
-                && (!categoryName || productCategory === categoryName || productSubcategory === categoryName);
+              const productSubcategory = normalizeTaxonomyValue(product.subcategory);
+              const productCategory = normalizeTaxonomyValue(product.category);
+              const productTerms = [productSubcategory, productCategory].filter(Boolean);
+              return subcategoryTerms.some((term) => productTerms.some((value) =>
+                value === term || value.includes(term) || term.includes(value)
+              ));
             });
             const visibleProducts = matches.slice(0, 12);
             return (
@@ -684,7 +688,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                     {(showAllSubcategoryProducts ? matches : visibleProducts).map((product) => (
                       <article className="kinetic-moodboard__product-card" key={product.id}>
                         <div className="kinetic-moodboard__product-image">
-                          {product.image_url ? <SharedImage src={product.image_url} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
+                          {(product.image_url || (product as any).image || (product as any).primary_image_url || (product as any).thumbnail_url) ? <SharedImage src={String(product.image_url || (product as any).image || (product as any).primary_image_url || (product as any).thumbnail_url)} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
                         </div>
                         <h3>{product.name}</h3>
                         <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(product.price) || 0)}</p>
