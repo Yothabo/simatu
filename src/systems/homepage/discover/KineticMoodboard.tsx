@@ -5,7 +5,7 @@ import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean };
+type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
@@ -447,6 +447,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           subcategory_slug: string;
           created_at?: string | null;
           is_featured?: boolean;
+          is_recommended?: boolean;
+          sort_order?: number;
+          sales_count?: number;
+          recent_sales_count?: number;
+          recent_engagement_count?: number;
+          previous_engagement_count?: number;
+          trend_score?: number;
+          previous_trend_score?: number;
         }) => ({
           id: String(product.id),
           name: String(product.name || ''),
@@ -457,6 +465,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           image_url: product.image_url || null,
           createdAt: product.created_at || undefined,
           isFeatured: Boolean(product.is_featured),
+          isRecommended: Boolean(product.is_recommended),
+          sortOrder: Number(product.sort_order) || 0,
+          salesCount: Number(product.sales_count) || 0,
+          recentSalesCount: Number(product.recent_sales_count) || 0,
+          recentEngagementCount: Number(product.recent_engagement_count) || 0,
+          previousEngagementCount: Number(product.previous_engagement_count) || 0,
+          trendScore: Number(product.trend_score) || 0,
+          previousTrendScore: Number(product.previous_trend_score) || 0,
         })).filter((product: NetworkProduct) => Boolean(product.id && product.name && product.category && product.subcategory));
         if (!cancelled) {
           setNetworkProducts(liveProducts);
@@ -1022,17 +1038,20 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
             const mixedKidsSubcategory = selectedCategoryItem?.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
             const serviceOfferings = selectedCategoryItem?.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
-            const visible = products.slice(0, 12);
+            const trendingProducts = products
+              .filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0))
+              .sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
+            const visible = trendingProducts.slice(0, 12);
             const title = serviceFocused ? 'Trending services' : 'Trending products';
             return (
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
                 <div className="kinetic-moodboard__section-heading is-sticky">
                   <h2>{title}</h2>
-                  {products.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll('trending')} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
+                  {trendingProducts.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll('trending')} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
                 </div>
                 {products.length ? (
                   <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
-                    {(showAllSubcategoryProducts ? products : visible).map((entry) => (
+                    {(showAllSubcategoryProducts ? trendingProducts : visible).map((entry) => (
                       <article className="kinetic-moodboard__product-card" key={entry.id}>
                         <div className="kinetic-moodboard__product-image">
                           {entry.image_url ? <SharedImage src={entry.image_url} alt={entry.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
@@ -1089,11 +1108,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ) : <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here as products become available.'}</p>}
               </section>
             );
-            const firstTitle = serviceFocused ? 'Recommended services' : 'Recommended products';
-            const secondTitle = serviceFocused ? 'Popular services' : 'Popular products';
-            const newArrivals = products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
+            const recommendedProducts = products.filter((product) => product.isRecommended).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
+            const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 8);
+            const newArrivals = products.filter((product) => {
+              const createdAt = Date.parse(product.createdAt || '');
+              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - 30 * 24 * 60 * 60 * 1000;
+            }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
             const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
-            return <>{renderSection(firstTitle, products.slice().reverse().slice(0, 8), 'recommended')}{renderSection(secondTitle, products.slice(0, 8), 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
+            const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)).slice(0, 8);
+            return <>{renderSection(firstTitle, recommendedProducts, 'recommended')}{renderSection(secondTitle, popularProducts, 'popular')}{renderSection('Trending', trendingProducts, 'trending')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
           })()}
         </div>
       </div>}
@@ -1144,7 +1167,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ))}
               </div>
             ) : <p className="kinetic-moodboard__subcategory-empty">Services will appear here as they are added to the marketplace.</p>;
-            const newArrivals = products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
+            const recommendedProducts = products.filter((product) => product.isRecommended).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
+            const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
+            const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
+            const newArrivals = products.filter((product) => {
+              const createdAt = Date.parse(product.createdAt || '');
+              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - 30 * 24 * 60 * 60 * 1000;
+            }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
             const featuredProducts = products.filter((product) => product.isFeatured);
             const allSectionProducts = products;
             const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
@@ -1154,9 +1183,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               : viewAllSection === 'featured' ? 'Featured'
               : viewAllSection === 'services' ? 'Available services'
               : 'All products';
-            const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(products.slice().reverse()))
-              : viewAllSection === 'trending' ? renderProducts(products)
-              : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(products))
+            const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(recommendedProducts))
+              : viewAllSection === 'trending' ? renderProducts(trendingProducts)
+              : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(popularProducts))
               : viewAllSection === 'new-arrivals' ? renderProducts(newArrivals)
               : viewAllSection === 'featured' ? renderProducts(featuredProducts)
               : viewAllSection === 'services' ? renderServices()
