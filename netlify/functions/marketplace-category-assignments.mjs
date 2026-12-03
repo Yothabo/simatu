@@ -53,7 +53,8 @@ export default async (request) => {
                'id', mc.id,
                'name', mc.name,
                'slug', mc.slug,
-               'is_primary', smc.is_primary
+               'is_primary', smc.is_primary,
+               'participation_status', smc.participation_status
              ) ORDER BY mc.sort_order, mc.name)
              FILTER (WHERE mc.id IS NOT NULL),
              '[]'::json
