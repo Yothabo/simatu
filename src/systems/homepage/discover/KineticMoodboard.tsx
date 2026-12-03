@@ -1016,7 +1016,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                           <div className="kinetic-moodboard__product-image"><SharedImage src={offering.image_url} alt={offering.name} loading="lazy" decoding="async" /></div>
                           <h3>{offering.name}</h3>
                           <p>{offering.priceLabel}</p>
-                          <span>{offering.provider}</span>
                         </article>
                       ))}
                     </div>
