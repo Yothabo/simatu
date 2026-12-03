@@ -96,13 +96,32 @@ SELECT id, name, public, file_size_limit, allowed_mime_types
 FROM storage.buckets
 ORDER BY id;
 
-\echo '=== STORAGE OBJECT RLS ==='
+\echo '=== STORAGE OBJECT RLS AND PRIVILEGES ==='
 SELECT c.relname AS table_name,
+       c.relowner::regrole AS table_owner,
        c.relrowsecurity AS rls_enabled,
-       c.relforcerowsecurity AS force_rls
+       c.relforcerowsecurity AS force_rls,
+       has_table_privilege('anon', c.oid, 'SELECT') AS anon_select,
+       has_table_privilege('anon', c.oid, 'INSERT') AS anon_insert,
+       has_table_privilege('anon', c.oid, 'UPDATE') AS anon_update,
+       has_table_privilege('anon', c.oid, 'DELETE') AS anon_delete,
+       has_table_privilege('authenticated', c.oid, 'SELECT') AS authenticated_select,
+       has_table_privilege('authenticated', c.oid, 'INSERT') AS authenticated_insert,
+       has_table_privilege('authenticated', c.oid, 'UPDATE') AS authenticated_update,
+       has_table_privilege('authenticated', c.oid, 'DELETE') AS authenticated_delete,
+       has_table_privilege('service_role', c.oid, 'SELECT') AS service_select,
+       has_table_privilege('service_role', c.oid, 'INSERT') AS service_insert,
+       has_table_privilege('service_role', c.oid, 'UPDATE') AS service_update,
+       has_table_privilege('service_role', c.oid, 'DELETE') AS service_delete
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'storage' AND c.relname = 'objects';
+
+\echo '=== MIGRATION LEDGER TABLES ==='
+SELECT schemaname, tablename
+FROM pg_tables
+WHERE tablename ILIKE '%migration%'
+ORDER BY schemaname, tablename;
 
 \echo '=== INSTALLED EXTENSIONS ==='
 SELECT e.extname, e.extversion, n.nspname AS schema_name
