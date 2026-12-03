@@ -2,17 +2,15 @@ import {
   AdminField,
   AdminInput,
 } from '../../../../../../design-system/components';
-import CustomDropdown from '../../../AdminDropdown';
 import type { ProductFormFieldsProps } from '../ProductFormFields.types';
 
 type Props = Pick<
   ProductFormFieldsProps,
-  'form' | 'adminRole' | 'statusValue' | 'setStatusValue' | 'onChange'
+  'form' | 'statusValue' | 'setStatusValue' | 'onChange'
 >;
 
 export default function ProductIdentityFields({
   form,
-  adminRole,
   statusValue,
   setStatusValue,
   onChange,
@@ -77,7 +75,7 @@ export default function ProductIdentityFields({
           />
         </AdminField>
 
-        <AdminField label="SKU">
+        <AdminField label="SKU" required>
           <AdminInput
             value={form.sku ?? ''}
             onChange={(e) => onChange('sku', e.target.value.toUpperCase())}
