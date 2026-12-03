@@ -234,6 +234,7 @@ jobs:
           DB_URL="${DB_URL#\'}"
           DB_URL="${DB_URL%\'}"
           psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f database/audits/20261203_read_only_security_inventory.sql > audit-output/security-inventory.txt
+          cat audit-output/security-inventory.txt
           {
             echo
             echo "## Extended read-only security inventory"
