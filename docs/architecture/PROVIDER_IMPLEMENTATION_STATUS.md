@@ -34,7 +34,7 @@ Migration: `database/migrations/20261203_007_provider_profile_and_category_parti
 
 ### Provider service catalogue
 
-Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundation.sql` and `database/migrations/20261203_009_provider_delivery_configuration.sql`
+Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundation.sql` `database/migrations/20261203_009_provider_delivery_configuration.sql` and `database/migrations/20261203_010_provider_service_availability.sql`
 
 - Adds `provider_services`, `provider_service_prices` and `provider_service_media`.
 - Services have provider ownership, category/subcategory, delivery model/mode, duration, buffers, lead time, booking window and capacity fields.
@@ -45,6 +45,9 @@ Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundat
 - Service coverage is stored as searchable country, administrative-area, locality, postal-code or specific-location records; radius-based coverage remains deferred.
 - Provider deliverers and capacity resources are separate from dashboard administrators and auth identities.
 - Service-to-person/resource assignments use composite foreign keys to enforce same-provider ownership.
+- Weekly availability rules store local times with validated IANA timezones, weekday and effective-date bounds; overnight windows must be split explicitly.
+- Dated availability exceptions use absolute timestamps, explicit closed/extra-hours/capacity-override types and non-overlapping intervals.
+- Database triggers serialize scheduling configuration changes against the service row and reject overlapping rules/exceptions or unassigned delivery scopes.
 - Database triggers enforce active provider ownership, approved category participation, published taxonomy, immutable store ownership and provider-profile publication before service submission/publication.
 - Published services require an active price.
 
@@ -58,6 +61,7 @@ Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundat
 - `/.netlify/functions/provider-service-prices` — draft service price management.
 - `/.netlify/functions/provider-service-media` — draft service media reference management.
 - `/.netlify/functions/provider-delivery-config` — tenant-scoped location, coverage, deliverer, resource and service-assignment management.
+- `/.netlify/functions/provider-service-availability` — provider-scoped weekly rules and dated availability exceptions.
 - `/.netlify/functions/admin-provider-service-reviews` — platform service review queue and decisions.
 - `/.netlify/functions/provider-discovery` — public discovery projection containing only published services from active, published providers with approved category participation and eligible general-audience taxonomy.
 
