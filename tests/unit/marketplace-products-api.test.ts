@@ -32,6 +32,18 @@ function makeRequest(query = '') {
   });
 }
 
+function makeStatusRequest(isActive: boolean) {
+  return new Request('https://example.test/.netlify/functions/marketplace-products', {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer test-token',
+    },
+    body: JSON.stringify({ action: 'set-status', id: productId, is_active: isActive }),
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.poolQuery.mockImplementation(async (sql: string) => {
@@ -112,5 +124,46 @@ describe('marketplace products API: public field projection', () => {
 
     expect(productQuery).toContain('mp.*');
     expect(variantQuery).toContain('SELECT *');
+  });
+});
+
+
+describe('marketplace products API: administrative mutations', () => {
+  it('allows only super admins to update product visibility status', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'admin-id',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+    mocks.poolQuery.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{ id: productId, name: 'Marketplace product', is_active: false }],
+    });
+
+    const response = await handler(makeStatusRequest(false));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.product).toMatchObject({ id: productId, is_active: false });
+    expect(mocks.requireAdmin).toHaveBeenCalledOnce();
+    expect(mocks.poolQuery).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE public.marketplace_products SET is_active'),
+      [false, productId],
+    );
+  });
+
+  it('rejects store admins from marketplace product mutations', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'store-admin-id',
+      role: 'store_admin',
+      store_id: productId,
+      is_active: true,
+    });
+
+    const response = await handler(makeStatusRequest(false));
+
+    expect(response.status).toBe(403);
+    expect(mocks.poolQuery).not.toHaveBeenCalled();
   });
 });
