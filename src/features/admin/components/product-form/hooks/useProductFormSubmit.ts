@@ -55,8 +55,6 @@ export function useProductFormSubmit({
       is_active: form.is_active,
       marketplace_visible: form.marketplace_visible,
       sort_order: form.sort_order,
-      sizes: form.sizes,
-      order_count: form.order_count,
       category_slug: form.marketplace_category_slug,
       subcategory_id: form.marketplace_subcategory_id,
     };
