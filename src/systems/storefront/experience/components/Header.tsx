@@ -35,7 +35,7 @@ export default function Header({ sticky = true }: HeaderProps) {
               <Link to={pathFor('catalog')} className="storefront-controls__menu-item" onClick={() => setMenuOpen(false)}><FaShoppingBag aria-hidden="true" /><span>{navigation.catalogueLabel}</span></Link>
             </nav>
           ) : <>
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products…" autoComplete="off" aria-label={`Search ${storeName}`} />
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search services…" autoComplete="off" aria-label={`Search ${storeName}`} />
             {query && <button type="button" className="storefront-controls__clear" onClick={() => setQuery('')} aria-label="Clear search"><FaTimes /></button>}
           </>}
         </div>
