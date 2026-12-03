@@ -62,7 +62,8 @@ async function list(request) {
     WITH sales AS (
       SELECT oi.marketplace_product_id,
         COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled'),0)::int AS sales_count,
-        COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '7 days'),0)::int AS recent_sales_count
+        COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '7 days'),0)::int AS recent_sales_count,
+        COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '14 days' AND o.created_at < NOW()-INTERVAL '7 days'),0)::int AS previous_sales_count
       FROM public.marketplace_order_items oi
       JOIN public.marketplace_orders o ON o.id=oi.order_id
       GROUP BY oi.marketplace_product_id
@@ -79,10 +80,11 @@ async function list(request) {
       msc.slug AS subcategory_slug, msc.name AS subcategory_name,
       COALESCE(s.sales_count,0)::int AS sales_count,
       COALESCE(s.recent_sales_count,0)::int AS recent_sales_count,
+      COALESCE(s.previous_sales_count,0)::int AS previous_sales_count,
       COALESCE(e.recent_engagement_count,0)::int AS recent_engagement_count,
       COALESCE(e.previous_engagement_count,0)::int AS previous_engagement_count,
       (COALESCE(s.recent_sales_count,0)*3 + COALESCE(e.recent_engagement_count,0)*2)::int AS trend_score,
-      (COALESCE(e.previous_engagement_count,0)*2)::int AS previous_trend_score
+      (COALESCE(s.previous_sales_count,0)*3 + COALESCE(e.previous_engagement_count,0)*2)::int AS previous_trend_score
     FROM public.marketplace_products mp
     JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
     JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id AND msc.marketplace_category_id=mc.id
