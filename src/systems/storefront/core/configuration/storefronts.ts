@@ -89,7 +89,7 @@ export const STOREFRONTS: Record<string, StorefrontConfiguration> = {
     navigation: {
       variant: 'sections',
       homeLabel: 'Home',
-      catalogueLabel: 'Catalogue',
+      catalogueLabel: 'Services',
       categoryLabel: 'Categories',
       sections: [
         { id: 'home', label: 'Home' },
@@ -198,7 +198,7 @@ export const STOREFRONTS: Record<string, StorefrontConfiguration> = {
     navigation: {
       variant: 'expanded',
       homeLabel: 'Home',
-      catalogueLabel: 'Catalogue',
+      catalogueLabel: 'Services',
       categoryLabel: 'Categories',
       sections: [],
       categories: [
