@@ -64,7 +64,7 @@ async function claimOrder(request, user, verifiedPhone) {
   try {
     await client.query('BEGIN');
     const order = await client.query(
-      `SELECT id, order_number, customer_phone, customer_id, subtotal, status, payment_status
+      `SELECT id, order_number, customer_name, customer_phone, customer_id, subtotal, status, payment_status
        FROM public.marketplace_orders WHERE order_number = $1 FOR UPDATE`, [orderNumber],
     );
     if (!order.rowCount) { await client.query('ROLLBACK'); return json({ error: 'We could not verify that order against this account.' }, 404); }
@@ -78,6 +78,11 @@ async function claimOrder(request, user, verifiedPhone) {
       await client.query('ROLLBACK'); return json({ error: 'This order is already linked to another customer profile.' }, 409);
     }
     if (!current) {
+      await client.query(
+        `UPDATE public.customer_profiles
+         SET display_name = COALESCE(display_name, $2), updated_at = NOW()
+         WHERE customer_id = $1`, [account.customer.id, order.rows[0].customer_name],
+      );
       await client.query(
         `INSERT INTO public.customer_transaction_claims(customer_id, auth_user_id, marketplace_order_id)
          VALUES($1, $2, $3)`, [account.customer.id, user.id, order.rows[0].id],
