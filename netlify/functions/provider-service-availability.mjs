@@ -109,11 +109,11 @@ export default async function handler(request) {
       return json({ deactivatedException: result.rows[0].id });
     }
 
-    const draft = await pool.query(
-      "SELECT 1 FROM public.provider_services WHERE id = $1 AND store_id = $2 AND status = 'draft'",
+    const eligible = await pool.query(
+      "SELECT 1 FROM public.provider_services WHERE id = $1 AND store_id = $2 AND status IN ('draft', 'pending_review', 'published')",
       [serviceId, storeId],
     );
-    if (!draft.rowCount) return json({ error: 'Availability can only be configured for a draft service owned by this provider.' }, 409);
+    if (!eligible.rowCount) return json({ error: 'Availability can only be configured for an eligible service owned by this provider.' }, 409);
 
     const personId = body.personId || null;
     const resourceId = body.resourceId || null;
@@ -133,7 +133,7 @@ export default async function handler(request) {
         return json({ error: 'Weekday, local times, IANA timezone or effective dates are invalid. Overnight windows must be split across weekdays.' }, 400);
       }
       const timezoneResult = await pool.query(
-        'SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name = $1 LIMIT 1',
+        "SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name = $1 AND (position('/' IN name) > 0 OR name = 'UTC') LIMIT 1",
         [timezone],
       );
       if (!timezoneResult.rowCount) return json({ error: 'A valid IANA timezone is required.' }, 400);
