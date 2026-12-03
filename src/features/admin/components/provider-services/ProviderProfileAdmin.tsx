@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 
 type Profile = {
   display_name: string;
@@ -13,7 +14,7 @@ type Profile = {
 
 type Props = { accessToken: string };
 
-const inputStyle: React.CSSProperties = {
+const inputStyle: CSSProperties = {
   width: '100%',
   minHeight: 42,
   border: '1px solid var(--admin-border-subtle)',
@@ -60,7 +61,7 @@ export default function ProviderProfileAdmin({ accessToken }: Props) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!profile) return;
     setSaving(true);
