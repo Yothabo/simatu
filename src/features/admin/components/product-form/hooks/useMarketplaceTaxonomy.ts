@@ -1,21 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { supabase } from '../../../../../utils/supabase';
 import type { CategoryOption } from '../types';
 
 type MarketplaceSubcategory = {
   id: string;
   slug: string;
   name: string;
-  category_id: string;
   category_slug: string;
   category_name: string;
 };
 
-type MarketplaceCategory = { id: string; slug: string; name: string };
+type MarketplaceCategory = { slug: string; name: string };
 
 export function useMarketplaceTaxonomy(
   enabled: boolean,
-  storefront: string,
+  _storefront: string,
   selectedCategorySlug: string | null,
   selectedSubcategoryId: string | null,
 ) {
@@ -30,42 +28,47 @@ export function useMarketplaceTaxonomy(
     async function load() {
       setIsLoadingMarketplaceTaxonomy(true);
       setMarketplaceTaxonomyError(null);
-      setCategories([]);
-      setItems([]);
-
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.access_token) throw new Error('Sign in again to load store marketplace classifications.');
-
-        const query = new URLSearchParams({ storefront });
-        const response = await fetch('/api/admin-store-marketplace-taxonomy?' + query.toString(), {
-          headers: { Accept: 'application/json', Authorization: 'Bearer ' + session.access_token },
+        const response = await fetch('/api/marketplace-subcategories', {
+          headers: { Accept: 'application/json' },
           cache: 'no-store',
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Store marketplace taxonomy unavailable.');
+        if (!response.ok) throw new Error(data.error || 'Marketplace taxonomy unavailable.');
+
+        const subcategories = Array.isArray(data.subcategories)
+          ? data.subcategories as MarketplaceSubcategory[]
+          : [];
+        const categoryMap = new Map<string, MarketplaceCategory>();
+        for (const item of subcategories) {
+          if (item.category_slug && item.category_name) {
+            categoryMap.set(item.category_slug, {
+              slug: item.category_slug,
+              name: item.category_name,
+            });
+          }
+        }
 
         if (!cancelled) {
-          setCategories(Array.isArray(data.categories) ? data.categories as MarketplaceCategory[] : []);
-          setItems(Array.isArray(data.subcategories) ? data.subcategories as MarketplaceSubcategory[] : []);
+          setItems(subcategories);
+          setCategories(Array.from(categoryMap.values()));
         }
       } catch (error) {
-        if (!cancelled) setMarketplaceTaxonomyError(error instanceof Error ? error.message : 'Store marketplace taxonomy unavailable.');
+        if (!cancelled) {
+          setMarketplaceTaxonomyError(
+            error instanceof Error ? error.message : 'Marketplace taxonomy unavailable.',
+          );
+        }
       } finally {
         if (!cancelled) setIsLoadingMarketplaceTaxonomy(false);
       }
     }
 
-    if (!enabled) {
-      setIsLoadingMarketplaceTaxonomy(false);
-    } else if (storefront) void load();
-    else {
-      setIsLoadingMarketplaceTaxonomy(false);
-      setMarketplaceTaxonomyError('Choose a storefront before classifying marketplace products.');
-    }
+    if (enabled) void load();
+    else setIsLoadingMarketplaceTaxonomy(false);
 
     return () => { cancelled = true; };
-  }, [enabled, storefront]);
+  }, [enabled]);
 
   const marketplaceCategoryOptions: CategoryOption[] = useMemo(
     () => categories.map((item) => ({ value: item.slug, label: item.name })),
@@ -77,7 +80,8 @@ export function useMarketplaceTaxonomy(
       .map((item) => ({ value: item.id, label: item.name })),
     [items, selectedCategorySlug],
   );
-  const selectedSubcategoryCategorySlug = items.find((item) => item.id === selectedSubcategoryId)?.category_slug ?? null;
+  const selectedSubcategoryCategorySlug =
+    items.find((item) => item.id === selectedSubcategoryId)?.category_slug ?? null;
 
   return {
     marketplaceCategoryOptions,
