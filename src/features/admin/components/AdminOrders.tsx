@@ -1,5 +1,4 @@
 import { AdminSectionHeader } from '../../../design-system/components';
-import OverviewStoreSelector from './overview/header/OverviewStoreSelector';
 import type {
   Order,
   OrderFilter,
@@ -22,7 +21,6 @@ type AdminOrdersProps = {
   orderPage: number;
   totalOrderPages: number;
   storefrontFilter: 'all' | Storefront;
-  onStorefrontChange: (value: 'all' | Storefront) => void;
   onSearchChange: (value: string) => void;
   onFilterChange: (value: OrderFilter) => void;
   onPageChange: (page: number) => void;
@@ -39,7 +37,6 @@ export default function AdminOrders({
   orderPage,
   totalOrderPages,
   storefrontFilter,
-  onStorefrontChange,
   onSearchChange,
   onFilterChange,
   onPageChange,
@@ -47,12 +44,9 @@ export default function AdminOrders({
   onRefresh,
 }: AdminOrdersProps) {
   return (
-    <div
-      className="flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-md)' }}
-    >
+    <div className="flex w-full flex-col" style={{ gap: 'var(--admin-space-md)' }}>
       <AdminSectionHeader
-        title="Orders"
+        title="Marketplace orders"
         as="h1"
         action={
           <OrdersToolbar
@@ -66,53 +60,21 @@ export default function AdminOrders({
         }
       />
 
-      <div className="overview-store-row">
-        <OverviewStoreSelector
-          value={storefrontFilter}
-          onChange={onStorefrontChange}
-        />
-      </div>
-
-      <OrdersFilterBar
-        orderFilter={orderFilter}
-        onFilterChange={onFilterChange}
-      />
+      <OrdersFilterBar orderFilter={orderFilter} onFilterChange={onFilterChange} />
 
       <div className="admin-order-list-region">
         {isLoadingOrders ? (
-          <p
-            style={{
-              padding: 'var(--admin-space-2xl) 0',
-              textAlign: 'center',
-              fontSize: 'var(--admin-size-supporting)',
-              color: 'var(--admin-text-tertiary)',
-              margin: 0,
-            }}
-          >
-            Loading orders...
+          <p style={{ padding: 'var(--admin-space-2xl) 0', textAlign: 'center', fontSize: 'var(--admin-size-supporting)', color: 'var(--admin-text-tertiary)', margin: 0 }}>
+            Loading marketplace orders...
           </p>
         ) : filteredOrders.length === 0 ? (
-          <p
-            style={{
-              padding: 'var(--admin-space-2xl) 0',
-              textAlign: 'center',
-              fontSize: 'var(--admin-size-supporting)',
-              color: 'var(--admin-text-tertiary)',
-              margin: 0,
-            }}
-          >
-            No orders match your filters.
+          <p style={{ padding: 'var(--admin-space-2xl) 0', textAlign: 'center', fontSize: 'var(--admin-size-supporting)', color: 'var(--admin-text-tertiary)', margin: 0 }}>
+            No marketplace orders match your filters.
           </p>
         ) : (
           <>
-            <OrderListMobile
-              paginatedOrders={paginatedOrders}
-              onSelectOrder={onSelectOrder}
-            />
-            <OrderListTable
-              paginatedOrders={paginatedOrders}
-              onSelectOrder={onSelectOrder}
-            />
+            <OrderListMobile paginatedOrders={paginatedOrders} onSelectOrder={onSelectOrder} />
+            <OrderListTable paginatedOrders={paginatedOrders} onSelectOrder={onSelectOrder} />
           </>
         )}
       </div>
