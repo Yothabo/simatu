@@ -484,28 +484,26 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
 
   const settlePosition = () => {
-    let vx = 0;
-    let vy = 0;
+    stopMotion();
     const step = () => {
       const current = positionRef.current;
       const targetX = clamp(current.x, boundsRef.current.x, 0);
       const targetY = clamp(current.y, boundsRef.current.y, 0);
       const displacementX = targetX - current.x;
       const displacementY = targetY - current.y;
-      // A firm, damped spring returns both axes together without a second rebound.
-      vx = (vx + displacementX * 0.42) * 0.52;
-      vy = (vy + displacementY * 0.42) * 0.52;
-      const nextX = current.x + vx;
-      const nextY = current.y + vy;
-      applyPosition(nextX, nextY);
-      if (Math.abs(displacementX) > 0.45 || Math.abs(displacementY) > 0.45 || Math.abs(vx) > 0.25 || Math.abs(vy) > 0.25) {
-        frameRef.current = requestAnimationFrame(step);
-      } else {
+
+      // Ease the overscrolled board back toward its exact boundary.
+      // Snap only when both axes are within a sub-pixel tolerance.
+      const nextX = current.x + displacementX * 0.24;
+      const nextY = current.y + displacementY * 0.24;
+      if (Math.abs(displacementX) <= 0.35 && Math.abs(displacementY) <= 0.35) {
         applyPosition(targetX, targetY);
         frameRef.current = null;
+        return;
       }
+      applyPosition(nextX, nextY);
+      frameRef.current = requestAnimationFrame(step);
     };
-    stopMotion();
     frameRef.current = requestAnimationFrame(step);
   };
 
