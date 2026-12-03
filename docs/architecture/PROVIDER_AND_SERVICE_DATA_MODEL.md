@@ -442,14 +442,14 @@ These are not assumed capabilities of the first service implementation.
 4. Enforce booking capacity transactionally with deterministic locking, expiring holds and idempotent commands.
 5. Add append-only workflow events, customer privacy controls and transactional notification outbox.
 
-### Phase 1E — implementation readiness, APIs and interface
-1. Reconcile approved 1A–1D designs against live schema, RLS, grants, auth helpers, migration history and media infrastructure.
-2. Decouple provider discovery from legacy products.
-3. Add provider profile, service catalogue and operational command APIs.
-4. Add public provider/service discovery and provider/customer operational interfaces.
-5. Add integration, concurrency, authorization, privacy and lifecycle regression suites.
+### Phase 1E — implementation-readiness audit
+1. Reconcile Phases 1A–1D against the current repository and deployed schema.
+2. Verify migration history, live constraints/indexes, RLS, grants, runtime roles, auth/session helpers, media and audit infrastructure.
+3. Record known repository defects and compatibility risks, including legacy-product-dependent provider discovery.
+4. Approve the first narrow implementation slice and its authorization, privacy, migration and test contracts.
+5. Keep migration drafting and application blocked until live evidence and owner decisions are complete.
 
-No SQL migration should be written until Phase 1A decisions are approved and the relevant constraints, grants, indexes and RLS behaviour have been re-read from the live database.
+The Phase 1E audit is specified in `docs/architecture/PROVIDER_IMPLEMENTATION_READINESS_PHASE_1E.md`. It does not implement APIs or interfaces. API, discovery and interface work follows the approved migration slices. No SQL migration should be written until the live evidence package is reconciled and the Phase 1A migration sequence is approved.
 
 ## 13. Acceptance criteria
 
@@ -477,6 +477,7 @@ The model is ready for migration design when:
 - `docs/architecture/PROVIDER_SERVICE_CATALOGUE_PHASE_1B.md` (provider-owned service definitions, taxonomy, delivery models, pricing and media)
 - `docs/architecture/PROVIDER_DELIVERY_CONFIGURATION_PHASE_1C.md` (provider locations, service coverage, people/resources, assignments, weekly availability and exceptions)
 - `docs/architecture/PROVIDER_SERVICE_OPERATIONS_PHASE_1D.md` (bookings, requests, immutable quotes, projects, recurring agreements, concurrency, audit and notifications)
+- `docs/architecture/PROVIDER_IMPLEMENTATION_READINESS_PHASE_1E.md` (cross-phase readiness audit, live database evidence requirements, migration gates and first implementation slice)
 - `src/domain/marketplace/types.ts`
 - `src/shared/products/productCore.types.ts`
 - `netlify/functions/marketplace-businesses.mjs`
