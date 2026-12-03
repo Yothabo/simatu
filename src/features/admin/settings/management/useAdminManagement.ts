@@ -12,7 +12,8 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const [isInviting, setIsInviting] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [email, setEmail] = useState('');
-  const [storeSlug, setStoreSlug] = useState<'yotaabo' | 'poshies'>('yotaabo');
+  const [storeSlug, setStoreSlug] = useState('');
+  const [stores, setStores] = useState<Array<{ id: string; name: string; slug: string }>>([]);
   const [loadError, setLoadError] = useState('');
 
   const loadAdmins = useCallback(async () => {
@@ -26,6 +27,11 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
       if (!response.ok) throw new Error('Failed to load admins');
       const data = await response.json();
       setAdmins(Array.isArray(data.admins) ? data.admins : []);
+      const availableStores = Array.isArray(data.stores) ? data.stores : [];
+      setStores(availableStores);
+      setStoreSlug((current) => availableStores.some((store: { slug: string }) => store.slug === current)
+        ? current
+        : availableStores[0]?.slug || '');
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load admins');
     } finally {
@@ -122,7 +128,7 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   return {
     admins, isLoading, isInviting, actionLoadingId,
     email, setEmail,
-    storeSlug, setStoreSlug,
+    storeSlug, setStoreSlug, stores,
     loadError,
     loadAdmins,
     handleInvite,
