@@ -619,7 +619,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         @media(max-width:640px){.kinetic-moodboard__search-header{padding:var(--hp-size-12)}.kinetic-moodboard__search-shell{height:var(--hp-size-55);width:calc(100vw - var(--hp-size-24))}.kinetic-moodboard__search-results{top:var(--hp-size-80)}.kinetic-moodboard__dialog-backdrop{padding:0;padding-top:max(0px,env(safe-area-inset-top))}.kinetic-moodboard__dialog{width:100%;max-height:min(92vh,900px);max-height:min(92dvh,var(--hp-size-950));padding:0 var(--hp-size-18) calc(var(--hp-size-18) + env(safe-area-inset-bottom));border-radius:var(--hp-size-22) var(--hp-size-22) 0 0;overflow-y:auto;overscroll-behavior:contain}.kinetic-moodboard__dialog-heading{top:0;margin:0 -var(--hp-size-18);padding:var(--hp-size-18)}}
         /* Fixed category layout: keep the first container at 20dvh; the subcategory panel occupies all remaining space. */
         .kinetic-moodboard.has-category-selection{display:flex;flex-direction:column}
-        .kinetic-moodboard.has-category-selection .kinetic-moodboard__viewport.has-selected-category{position:relative;inset:auto;flex:0 0 20dvh;width:100%;height:20dvh;min-height:0;transition:none}
+        .kinetic-moodboard.has-category-selection .kinetic-moodboard__viewport.has-selected-category{position:relative;inset:auto;flex:0 0 30dvh;width:100%;height:30dvh;min-height:0;transition:none}
         .kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-panel{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;flex:1 1 0%;width:100%;min-height:0;transition:none}
         /* Keep tile painting isolated so image hover/reveal work stays local. */
         .kinetic-moodboard__tile{contain:paint}
