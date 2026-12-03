@@ -129,22 +129,42 @@ export default async (request) => {
 
     if (action === 'assign') {
       await client.query(
-        `INSERT INTO public.store_marketplace_categories (store_id, marketplace_category_id, is_primary)
-         VALUES ($1, $2, NOT EXISTS (
-           SELECT 1 FROM public.store_marketplace_categories
-           WHERE store_id = $1 AND is_primary IS TRUE
-         ))
-         ON CONFLICT (store_id, marketplace_category_id) DO NOTHING`,
-        [storeId, categoryId]
+        `INSERT INTO public.store_marketplace_categories (
+           store_id, marketplace_category_id, is_primary,
+           participation_status, requested_at, reviewed_at, reviewed_by, review_note
+         )
+         VALUES (
+           $1, $2,
+           NOT EXISTS (
+             SELECT 1 FROM public.store_marketplace_categories
+             WHERE store_id = $1
+               AND is_primary IS TRUE
+               AND participation_status = 'approved'
+           ),
+           'approved', NOW(), NOW(), $3, NULL
+         )
+         ON CONFLICT (store_id, marketplace_category_id) DO UPDATE
+         SET participation_status = 'approved',
+             reviewed_at = NOW(),
+             reviewed_by = EXCLUDED.reviewed_by,
+             review_note = NULL,
+             is_primary = public.store_marketplace_categories.is_primary OR NOT EXISTS (
+               SELECT 1 FROM public.store_marketplace_categories existing
+               WHERE existing.store_id = EXCLUDED.store_id
+                 AND existing.participation_status = 'approved'
+                 AND existing.is_primary IS TRUE
+                 AND existing.marketplace_category_id <> EXCLUDED.marketplace_category_id
+             )`,
+        [storeId, categoryId, admin.id]
       );
     } else if (action === 'set-primary') {
       const assignment = await client.query(
-        'SELECT 1 FROM public.store_marketplace_categories WHERE store_id=$1 AND marketplace_category_id=$2',
+        'SELECT participation_status FROM public.store_marketplace_categories WHERE store_id=$1 AND marketplace_category_id=$2',
         [storeId, categoryId]
       );
-      if (!assignment.rowCount) {
+      if (!assignment.rowCount || assignment.rows[0].participation_status !== 'approved') {
         await client.query('ROLLBACK');
-        return json({ error: 'Assign the category to the store before making it primary.' }, 409, { 'Cache-Control': 'no-store' });
+        return json({ error: 'Only an approved provider category can be made primary.' }, 409, { 'Cache-Control': 'no-store' });
       }
       await client.query(
         'UPDATE public.store_marketplace_categories SET is_primary=FALSE WHERE store_id=$1 AND is_primary IS TRUE',
@@ -156,7 +176,7 @@ export default async (request) => {
       );
     } else {
       const assignmentCount = await client.query(
-        'SELECT COUNT(*)::integer AS count FROM public.store_marketplace_categories WHERE store_id=$1',
+        "SELECT COUNT(*)::integer AS count FROM public.store_marketplace_categories WHERE store_id=$1 AND participation_status='approved'",
         [storeId]
       );
       if (Number(assignmentCount.rows[0]?.count || 0) <= 1) {
@@ -172,7 +192,8 @@ export default async (request) => {
       if (removed.rows[0]?.is_primary) {
         const next = await client.query(
           `SELECT marketplace_category_id FROM public.store_marketplace_categories
-           WHERE store_id=$1 ORDER BY created_at, marketplace_category_id LIMIT 1`,
+           WHERE store_id=$1 AND participation_status='approved'
+           ORDER BY created_at, marketplace_category_id LIMIT 1`,
           [storeId]
         );
         if (next.rowCount) {
