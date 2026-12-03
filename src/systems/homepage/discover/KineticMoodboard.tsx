@@ -720,6 +720,50 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               </section>
             );
           })()}
+          {(() => {
+            const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
+              || selectedCategorySubcategories[0];
+            const categoryProducts = MOCK_NETWORK_PRODUCTS.filter((product) => product.category === (selectedCategoryItem?.id || ''));
+            const scopedProducts = activeSubcategory
+              ? categoryProducts.filter((product) => product.subcategory === activeSubcategory.id)
+              : categoryProducts;
+            const products = scopedProducts.length ? scopedProducts : categoryProducts;
+            const recommended = products.slice().reverse().slice(0, 8);
+            const popular = products.slice(0, 8);
+            const renderProductSection = (title: string, sectionProducts: NetworkProduct[]) => (
+              <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
+                <div className="kinetic-moodboard__section-heading"><h2>{title}</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)}>View all</button></div>
+                {sectionProducts.length ? (
+                  <div className="kinetic-moodboard__product-track">
+                    {sectionProducts.map((product) => (
+                      <article className="kinetic-moodboard__product-card" key={title + '-' + product.id}>
+                        <div className="kinetic-moodboard__product-image">
+                          {product.image_url ? <SharedImage src={product.image_url} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
+                        </div>
+                        <h3>{product.name}</h3>
+                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(product.price) || 0)}</p>
+                      </article>
+                    ))}
+                  </div>
+                ) : <p className="kinetic-moodboard__subcategory-empty">{title} products will appear here as they become available.</p>}
+              </section>
+            );
+            return <>{renderProductSection('Recommended', recommended)}{renderProductSection('Popular', popular)}</>;
+          })()}
+          <section className="kinetic-moodboard__subcategory-section" aria-label="Featured stores">
+            <div className="kinetic-moodboard__section-heading"><h2>Featured stores</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => navigate('/stores')}>View all</button></div>
+            <div className="kinetic-moodboard__product-track">
+              {NETWORK_STORES.map((store) => (
+                <a className="kinetic-moodboard__product-card" key={store.key} href={store.href} style={{ textDecoration: 'none' }}>
+                  <div className="kinetic-moodboard__product-image" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--hp-size-16)', boxSizing: 'border-box', background: 'var(--hp-color-surface)' }}>
+                    <span style={{ font: 'var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family)', color: 'var(--hp-color-text)' }}>{store.name}</span>
+                  </div>
+                  <h3>{store.name}</h3>
+                  <p>{store.description}</p>
+                </a>
+              ))}
+            </div>
+          </section>
         </div>
       </div>}
 
