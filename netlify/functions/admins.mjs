@@ -103,7 +103,14 @@ export default async function handler(request) {
           a.created_at ASC
       `);
 
-      return json({ admins: result.rows });
+      const storesResult = await pool.query(\
+        `SELECT id, name, slug\
+         FROM public.stores\
+         WHERE is_active IS TRUE\
+         ORDER BY name ASC`\
+      );\
+\
+      return json({ admins: result.rows, stores: storesResult.rows });
     }
 
     const body = await request.json().catch(() => null);
@@ -118,7 +125,7 @@ export default async function handler(request) {
         : '';
 
     const role = body.role;
-    const storeSlug = body.storeSlug;
+    const storeSlug = typeof (body.storeSlug || body.store_slug) === 'string'\n      ? (body.storeSlug || body.store_slug).trim().toLowerCase()\n      : '';
 
     if (
       !email ||
