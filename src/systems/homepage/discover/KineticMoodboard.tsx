@@ -911,43 +911,33 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalizeTaxonomyValue = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-            const subcategoryTerms = [activeSubcategory?.id, activeSubcategory?.title, ...(activeSubcategory?.terms || [])]
-              .map(normalizeTaxonomyValue)
-              .filter(Boolean);
-            const categoryKey = selectedCategoryItem?.id || '';
-            const normalizeCategoryKey = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
-            const categoryProducts = networkProducts.filter((product) =>
-              normalizeCategoryKey(product.category) === normalizeCategoryKey(categoryKey) ||
-              normalizeCategoryKey(product.category) === normalizeCategoryKey(selectedCategoryItem?.category)
-            );
-            const exactSubcategoryProducts = activeSubcategory
-              ? categoryProducts.filter((product) => normalizeTaxonomyValue(product.subcategory) === normalizeTaxonomyValue(activeSubcategory.id))
-              : [];
-            const matches = exactSubcategoryProducts;
-            const visibleProducts = matches.slice(0, 12);
+            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const products = networkProducts.filter((product) =>
+              normalize(product.category) === normalize(selectedCategoryItem?.id)
+              || normalize(product.category) === normalize(selectedCategoryItem?.category)
+            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
+            const visible = products.slice(0, 12);
+            const title = serviceFocused ? 'Trending services' : 'Trending products';
             return (
-              <section className="kinetic-moodboard__subcategory-section" aria-label={serviceFocused ? 'Trending services' : 'Trending products'}>
+              <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
                 <div className="kinetic-moodboard__section-heading is-sticky">
-                  <h2>{serviceFocused ? 'Trending services' : 'Trending products'}</h2>
-                  <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)} aria-expanded={showAllSubcategoryProducts}>
-                    {showAllSubcategoryProducts ? 'Show less' : 'View all'}
-                  </button>
+                  <h2>{title}</h2>
+                  {!serviceFocused && products.length > 12 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
                 </div>
-                {matches.length ? (
+                {products.length ? (
                   <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
-                    {(showAllSubcategoryProducts ? matches : visibleProducts).map((product) => (
-                      <article className="kinetic-moodboard__product-card" key={product.id}>
+                    {(showAllSubcategoryProducts ? products : visible).map((entry) => (
+                      <article className="kinetic-moodboard__product-card" key={entry.id}>
                         <div className="kinetic-moodboard__product-image">
-                          {product.image_url ? <SharedImage src={product.image_url} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
+                          {entry.image_url ? <SharedImage src={entry.image_url} alt={entry.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
                         </div>
-                        <h3>{product.name}</h3>
-                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(product.price) || 0)}</p>
+                        <h3>{entry.name}</h3>
+                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(entry.price) || 0)}</p>
                       </article>
                     ))}
                   </div>
                 ) : (
-                  <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here when providers publish bookable offerings.' : 'Products will appear here as they become available.'}</p>
+                  <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Bookable services will appear here when providers publish their offerings.' : 'Products will appear here as they become available.'}</p>
                 )}
               </section>
             );
@@ -955,37 +945,33 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
-            const categoryKey = selectedCategoryItem?.id || '';
-            const normalizeCategoryKey = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_\s]+/g, '-');
-            const categoryProducts = networkProducts.filter((product) =>
-              normalizeCategoryKey(product.category) === normalizeCategoryKey(categoryKey) ||
-              normalizeCategoryKey(product.category) === normalizeCategoryKey(selectedCategoryItem?.category)
-            );
-            const scopedProducts = activeSubcategory
-              ? categoryProducts.filter((product) => product.subcategory === activeSubcategory.id)
-              : categoryProducts;
-            const products = scopedProducts.length ? scopedProducts : categoryProducts;
-            const recommended = products.slice().reverse().slice(0, 8);
-            const popular = products.slice(0, 8);
-            const renderProductSection = (title: string, sectionProducts: NetworkProduct[]) => (
+            const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
+            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const products = networkProducts.filter((product) =>
+              normalize(product.category) === normalize(selectedCategoryItem?.id)
+              || normalize(product.category) === normalize(selectedCategoryItem?.category)
+            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
+            const renderSection = (title: string, entries: NetworkProduct[]) => (
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
-                <div className="kinetic-moodboard__section-heading is-sticky"><h2>{title}</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)}>View all</button></div>
-                {sectionProducts.length ? (
+                <div className="kinetic-moodboard__section-heading is-sticky"><h2>{title}</h2></div>
+                {entries.length ? (
                   <div className="kinetic-moodboard__product-track">
-                    {sectionProducts.map((product) => (
-                      <article className="kinetic-moodboard__product-card" key={title + '-' + product.id}>
+                    {entries.map((entry) => (
+                      <article className="kinetic-moodboard__product-card" key={title + '-' + entry.id}>
                         <div className="kinetic-moodboard__product-image">
-                          {product.image_url ? <SharedImage src={product.image_url} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
+                          {entry.image_url ? <SharedImage src={entry.image_url} alt={entry.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
                         </div>
-                        <h3>{product.name}</h3>
-                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(product.price) || 0)}</p>
+                        <h3>{entry.name}</h3>
+                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(entry.price) || 0)}</p>
                       </article>
                     ))}
                   </div>
-                ) : <p className="kinetic-moodboard__subcategory-empty">{title} products will appear here as they become available.</p>}
+                ) : <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Bookable services will appear here when providers publish their offerings.' : title + ' will appear here as products become available.'}</p>}
               </section>
             );
-            return <>{renderProductSection('Recommended', recommended)}{renderProductSection('Popular', popular)}</>;
+            const firstTitle = serviceFocused ? 'Recommended services' : 'Recommended products';
+            const secondTitle = serviceFocused ? 'Popular services' : 'Popular products';
+            return <>{renderSection(firstTitle, products.slice().reverse().slice(0, 8))}{renderSection(secondTitle, products.slice(0, 8))}</>;
           })()}
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
