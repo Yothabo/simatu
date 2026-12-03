@@ -5,7 +5,7 @@ import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null };
+type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
@@ -75,9 +75,15 @@ const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = [...Object.entries(DISCOVERY_SUB
         subcategory: subcategory.id,
         brand: 'Simatu Edit',
         image_url: MOCK_PRODUCT_IMAGE_IDS[(subcategoryIndex + productIndex) % MOCK_PRODUCT_IMAGE_IDS.length],
+        createdAt: new Date(Date.UTC(2026, 11, 1 + productIndex)).toISOString(),
+        isFeatured: productIndex === 0,
       }))
     )
-), ...KIDS_PRODUCT_CATALOGUE];
+), ...KIDS_PRODUCT_CATALOGUE.map((product, index) => ({
+  ...product,
+  createdAt: new Date(Date.UTC(2026, 11, 1 + (index % 3))).toISOString(),
+  isFeatured: index % 5 === 0,
+}))];
 
 export interface MoodboardItem {
   id: string;
@@ -1042,7 +1048,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             );
             const firstTitle = serviceFocused ? 'Recommended services' : 'Recommended products';
             const secondTitle = serviceFocused ? 'Popular services' : 'Popular products';
-            return <>{renderSection(firstTitle, products.slice().reverse().slice(0, 8), 'recommended')}{renderSection(secondTitle, products.slice(0, 8), 'popular')}</>;
+            const newArrivals = products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
+            const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
+            return <>{renderSection(firstTitle, products.slice().reverse().slice(0, 8), 'recommended')}{renderSection(secondTitle, products.slice(0, 8), 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}</>;
           })()}
         </div>
       </div>}
@@ -1099,6 +1107,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 {mixedKidsSubcategory && serviceOfferings.length > 0 && <section className="kinetic-moodboard__view-all-section" data-view-all-section="services"><h2>Available services</h2>{renderServices()}</section>}
                 <section className="kinetic-moodboard__view-all-section" data-view-all-section="recommended"><h2>{serviceFocused ? 'Recommended services' : 'Recommended products'}</h2>{serviceFocused ? renderServices() : renderProducts(products.slice().reverse())}</section>
                 <section className="kinetic-moodboard__view-all-section" data-view-all-section="popular"><h2>{serviceFocused ? 'Popular services' : 'Popular products'}</h2>{serviceFocused ? renderServices() : renderProducts(products)}</section>
+                <section className="kinetic-moodboard__view-all-section" data-view-all-section="new-arrivals"><h2>New arrivals</h2>{renderProducts(products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')))}</section>
+                <section className="kinetic-moodboard__view-all-section" data-view-all-section="featured"><h2>Featured</h2>{renderProducts(products.filter((product) => product.isFeatured))}</section>
               </div>
             );
           })()}
