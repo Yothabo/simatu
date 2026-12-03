@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import { useCart } from '../../core/context/CartContext';
 import { FiTrash2, FiPlus, FiMinus } from 'react-icons/fi';
@@ -8,38 +8,18 @@ import RippleButton from '../components/RippleButton';
 import toast from 'react-hot-toast';
 import ConfirmModal from '../../../../shared/components/ConfirmModal';
 import ProductModal from '../components/ProductModal';
-import CheckoutModal from '../components/CheckoutModal';
 import useStorefront from '../../core/hooks/useStorefront';
 
 export default function CartPage() {
   const { primaryAccent } = useStorefront();
-  const location = useLocation();
-  const isCheckoutView = location.pathname === '/checkout';
   const { cartItems, removeFromCart, increaseQuantity, decreaseQuantity } = useCart();
-  const initialStorefronts = Array.from(new Set(cartItems.map((item) => item.storefront)));
-  const [selectedStorefronts, setSelectedStorefronts] = useState<string[]>(initialStorefronts);
-  const previousStorefrontsRef = useRef<string[]>(initialStorefronts);
   const storeGroups = Array.from(new Map(cartItems.map((item) => [item.storefront, {
     storefront: item.storefront,
     storeName: item.storeName,
     items: cartItems.filter((candidate) => candidate.storefront === item.storefront),
   }] as const)).values());
-  const selectedCartItems = cartItems.filter((item) => selectedStorefronts.includes(item.storefront));
-  const selectedCartTotal = selectedCartItems.reduce((total, item) => total + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity, 0);
-
-  useEffect(() => {
-    const availableStores = Array.from(new Set(cartItems.map((item) => item.storefront)));
-    const newlyAddedStores = availableStores.filter((store) => !previousStorefrontsRef.current.includes(store));
-    setSelectedStorefronts((current) => [
-      ...current.filter((store) => availableStores.includes(store)),
-      ...newlyAddedStores,
-    ]);
-    previousStorefrontsRef.current = availableStores;
-  }, [cartItems]);
-
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<{ id: string; name: string } | null>(null);
-  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<typeof cartItems[number] | null>(null);
 
   const handleRemoveClick = (id: string, name: string) => {
@@ -70,8 +50,8 @@ export default function CartPage() {
         <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col">
 
           {cartItems.length > 0 && <header className="mb-8 mt-8">
-            <h1 className="font-heading text-3xl italic text-[var(--sf-inverse-text)]">{isCheckoutView ? 'Choose stores to checkout' : 'Your shared cart'}</h1>
-            <p className="mt-2 max-w-xl font-heading text-sm leading-relaxed text-[var(--sf-inverse-text-muted)]">Your products stay together here, grouped by the stores selling them. Select the stores you want to purchase from now.</p>
+            <h1 className="font-heading text-3xl italic text-[var(--sf-inverse-text)]">Saved storefront items</h1>
+            <p className="mt-2 max-w-xl font-heading text-sm leading-relaxed text-[var(--sf-inverse-text-muted)]">These items were saved from an earlier storefront catalogue. Provider storefronts are moving to service discovery and bookings; physical products are purchased centrally through Simatu Marketplace.</p>
           </header>}
 
           {cartItems.length === 0 ? (
@@ -101,11 +81,10 @@ export default function CartPage() {
             <div className="flex flex-1 flex-col gap-2">
               {storeGroups.map((group) => (
                 <section key={group.storefront} className="mb-5">
-                  <label className="mb-3 flex items-center gap-3 border-b border-[var(--sf-inverse-border)] pb-3 text-sm text-[var(--sf-inverse-text)]">
-                    <input type="checkbox" checked={selectedStorefronts.includes(group.storefront)} onChange={(event) => setSelectedStorefronts((current) => event.target.checked ? [...current, group.storefront] : current.filter((store) => store !== group.storefront))} />
+                  <div className="mb-3 flex items-center gap-3 border-b border-[var(--sf-inverse-border)] pb-3 text-sm text-[var(--sf-inverse-text)]">
                     <strong>{group.storeName}</strong>
-                    <span className="text-xs text-[var(--sf-inverse-text-muted)]">{group.items.length} {group.items.length === 1 ? 'product' : 'products'}</span>
-                  </label>
+                    <span className="text-xs text-[var(--sf-inverse-text-muted)]">{group.items.length} saved {group.items.length === 1 ? 'item' : 'items'}</span>
+                  </div>
                   {group.items.map((item) => (
                 <div
                   key={item.id}
@@ -185,26 +164,16 @@ export default function CartPage() {
                 </section>
               ))}
 
-              <div className="sticky bottom-0 mt-6 flex flex-col items-end gap-4 border-t border-[var(--sf-inverse-border)] bg-[var(--sf-inverse-background)] pt-4 pb-6">
-                <div className="font-heading text-xl text-[var(--sf-inverse-text)]">
-                  Selected checkout subtotal: <span className="font-medium">R {selectedCartTotal.toFixed(2)}</span>
-                </div>
-
-                <div className="flex gap-4">
-                  <Link
-                    to="/"
-                    className="inline-flex min-h-12 items-center justify-center bg-[var(--sf-inverse-background)] px-8 text-xs font-semibold tracking-wide text-[var(--sf-inverse-text-muted)] transition-colors hover:bg-[var(--sf-accent)] hover:text-[var(--sf-inverse-text)] active:bg-[var(--sf-accent)]"
-                  >
-                    Continue Shopping
-                  </Link>
-                  <button
-                    onClick={() => setShowCheckoutModal(true)}
-                    disabled={selectedCartItems.length === 0}
-                    className="inline-flex min-h-12 items-center justify-center border border-[var(--sf-accent)] bg-[var(--sf-accent)] px-8 text-xs font-semibold tracking-wide text-[var(--sf-accent-contrast)] transition-colors hover:bg-transparent hover:text-[var(--sf-accent)] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {isCheckoutView ? 'Continue to checkout' : 'Checkout selected stores'}
-                  </button>
-                </div>
+              <div className="sticky bottom-0 mt-6 flex flex-col items-start gap-4 border-t border-[var(--sf-inverse-border)] bg-[var(--sf-inverse-background)] pt-5 pb-6">
+                <p className="max-w-2xl font-heading text-sm leading-relaxed text-[var(--sf-inverse-text-muted)]">
+                  Storefront product checkout is retired. Your saved items remain here so you can review or remove them, but they cannot be purchased through a provider storefront.
+                </p>
+                <Link
+                  to="/"
+                  className="inline-flex min-h-12 items-center justify-center border border-[var(--sf-accent)] bg-[var(--sf-accent)] px-8 text-xs font-semibold tracking-wide text-[var(--sf-accent-contrast)] transition-colors hover:bg-transparent hover:text-[var(--sf-accent)]"
+                >
+                  Explore Simatu Marketplace
+                </Link>
               </div>
             </div>
           )}
@@ -252,13 +221,6 @@ export default function CartPage() {
         onCancel={() => setItemToDelete(null)}
       />
 
-      <CheckoutModal
-        isOpen={showCheckoutModal}
-        onClose={() => setShowCheckoutModal(false)}
-        cartItems={selectedCartItems}
-        cartTotal={selectedCartTotal}
-        onSuccess={() => selectedCartItems.forEach((item) => removeFromCart(item.id))}
-      />
     </>
   );
 }
