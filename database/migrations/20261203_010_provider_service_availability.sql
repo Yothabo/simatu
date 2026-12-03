@@ -149,18 +149,6 @@ BEGIN
       RAISE EXCEPTION 'Availability rules cannot overlap for the same service and delivery scope.'
         USING ERRCODE = '23505';
     END IF;
-  ELSE
-    IF EXISTS (
-      SELECT 1 FROM public.service_availability_exceptions e
-      WHERE e.service_id = NEW.service_id AND e.store_id = NEW.store_id
-        AND e.is_active IS TRUE AND e.id <> NEW.id
-        AND e.person_id IS NOT DISTINCT FROM NEW.person_id
-        AND e.resource_id IS NOT DISTINCT FROM NEW.resource_id
-        AND e.starts_at < NEW.ends_at AND NEW.starts_at < e.ends_at
-    ) THEN
-      RAISE EXCEPTION 'Availability exceptions cannot overlap for the same service and delivery scope.'
-        USING ERRCODE = '23505';
-    END IF;
   END IF;
 
   RETURN NEW;
