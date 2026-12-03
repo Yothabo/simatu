@@ -16,9 +16,7 @@ import StoreComparison from './sections/StoreComparison';
 import RecentActivity from './sections/RecentActivity';
 
 import OverviewLoadStatus from './overview/OverviewLoadStatus';
-import {
-  QUICK_ACTION_OPTIONS,
-} from './overview/overview.constants';
+import { QUICK_ACTION_OPTIONS } from './overview/overview.constants';
 import {
   getActiveQuickAction,
   getFirstName,
@@ -37,6 +35,7 @@ export default function AdminOverview({
   storefrontFilter,
   onStorefrontChange,
   canSwitchStore,
+  canAddProduct,
   storeCreatedAt,
   onRefresh,
   ordersLoadError,
@@ -47,69 +46,48 @@ export default function AdminOverview({
   isLoadingActivities,
   onViewAllActivities,
 }: AdminOverviewProps) {
-  const [dateRange, setDateRange] = useState<OverviewDateSelection>(
-    () => readOverviewDateSelection(userId),
-  );
+  const [dateRange, setDateRange] = useState<OverviewDateSelection>(() => readOverviewDateSelection(userId));
 
   const storeStartDate = useMemo(() => {
-    const dates =
-      storefrontFilter === 'all'
-        ? Object.values(storeCreatedAt)
-        : [storeCreatedAt[storefrontFilter]];
-
+    const dates = storefrontFilter === 'all'
+      ? Object.values(storeCreatedAt)
+      : [storeCreatedAt[storefrontFilter]];
     return dates
       .filter((value): value is string => Boolean(value))
-      .sort(
-        (a, b) =>
-          new Date(a).getTime() - new Date(b).getTime(),
-      )[0];
+      .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
   }, [storeCreatedAt, storefrontFilter]);
 
   const analytics = useMemo(
-    () =>
-      calculateOverviewAnalytics({
-        orders,
-        dateRange: getOverviewDateRange(dateRange, storeStartDate),
-        catalogue: {
-          total: products.length,
-          active: products.filter((product) => product.is_active).length,
-          hidden: products.filter((product) => !product.is_active).length,
-        },
-        selectedStore: storefrontFilter,
-      }),
-    [
+    () => calculateOverviewAnalytics({
       orders,
-      products,
-      dateRange,
-      storefrontFilter,
-      storeStartDate,
-    ],
+      dateRange: getOverviewDateRange(dateRange, storeStartDate),
+      catalogue: {
+        total: products.length,
+        active: products.filter((product) => product.is_active).length,
+        hidden: products.filter((product) => !product.is_active).length,
+      },
+      selectedStore: 'all',
+    }),
+    [orders, products, dateRange, storeStartDate],
   );
 
   const hasLoadError = Boolean(ordersLoadError || productsLoadError);
   const isLoading = isLoadingOrders || isLoadingProducts;
   const activeQuickAction = getActiveQuickAction(dateRange);
-
   const greeting = getTimeBasedGreeting();
   const firstName = getFirstName(userName);
 
   function handleDateFilterChange(value: string) {
     const dates = getQuickActionDates(value);
-
     if (dates.length === 0) return;
-
-    const selection: OverviewDateSelection = {
-      type: 'dates',
-      dates,
-    };
-
+    const selection: OverviewDateSelection = { type: 'dates', dates };
     writeOverviewDateSelection(userId, selection);
     setDateRange(selection);
   }
 
   function handleExport() {
     if (hasLoadError) return;
-    downloadOverviewReport(analytics, storefrontFilter, dateRange);
+    downloadOverviewReport(analytics, 'all', dateRange);
   }
 
   function handleRefresh() {
@@ -118,15 +96,13 @@ export default function AdminOverview({
   }
 
   return (
-    <section
-      className="admin-overview flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-5xl)' }}
-    >
+    <section className="admin-overview flex w-full flex-col" style={{ gap: 'var(--admin-space-5xl)' }}>
       <OverviewHeader
         greeting={greeting}
         userName={firstName}
         canSwitchStore={canSwitchStore}
-        storefrontFilter={storefrontFilter}
+        canAddProduct={canAddProduct}
+        storefrontFilter="all"
         onStorefrontChange={onStorefrontChange}
         activeQuickAction={activeQuickAction}
         quickActionOptions={QUICK_ACTION_OPTIONS}
@@ -136,24 +112,13 @@ export default function AdminOverview({
         onRefresh={handleRefresh}
         onAdd={onAddProduct}
       />
-
-      <OverviewLoadStatus
-        isLoading={isLoading}
-        ordersLoadError={ordersLoadError}
-        productsLoadError={productsLoadError}
-      />
-
+      <OverviewLoadStatus isLoading={isLoading} ordersLoadError={ordersLoadError} productsLoadError={productsLoadError} />
       <BusinessSummary data={analytics.businessSummary} />
       <SalesPerformance data={analytics.salesPerformance} />
       <OrderOperations data={analytics.orderOperations} />
       <ProductPerformance data={analytics.productPerformance} />
       <StoreComparison data={analytics.storeComparison} />
-
-      <RecentActivity
-        activities={activities}
-        isLoading={isLoadingActivities}
-        onViewAll={onViewAllActivities}
-      />
+      <RecentActivity activities={activities} isLoading={isLoadingActivities} onViewAll={onViewAllActivities} />
     </section>
   );
 }
