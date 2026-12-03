@@ -66,20 +66,25 @@ function readCart(storageKey: string): CartItem[] {
 export function CartProvider({
   storageKey,
   defaultStorefront,
+  forceStorefront,
   children,
 }: {
   storageKey: string;
   defaultStorefront?: string;
+  forceStorefront?: string;
   children: ReactNode;
 }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => readCart(storageKey));
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    const items = readCart(storageKey);
+    return forceStorefront ? items.filter((item) => item.storefront === forceStorefront) : items;
+  });
 
   useEffect(() => {
     try { window.localStorage.setItem(storageKey, JSON.stringify(cartItems)); } catch {}
   }, [storageKey, cartItems]);
 
   const addToCart = (item: NewCartItem) => setCartItems(prev => {
-    const storefront = item.storefront || defaultStorefront || 'unknown';
+    const storefront = forceStorefront || item.storefront || defaultStorefront || 'unknown';
     const requestedQuantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
     const found = prev.find(p => p.id === item.id && p.storefront === storefront && (p.size || null) === (item.size || null) && (p.variantId || null) === (item.variantId || null));
     if (found) return prev.map(p => p.id === item.id && p.storefront === storefront && (p.size || null) === (item.size || null) && (p.variantId || null) === (item.variantId || null) ? { ...p, quantity: p.quantity + requestedQuantity } : p);
@@ -109,7 +114,7 @@ export function useScopedCart() {
 }
 
 export function GlobalCartProvider({ children }: { children: ReactNode }) {
-  return <CartProvider storageKey={MARKETPLACE_CART_KEY} defaultStorefront="marketplace">{children}</CartProvider>;
+  return <CartProvider storageKey={MARKETPLACE_CART_KEY} defaultStorefront="marketplace" forceStorefront="marketplace">{children}</CartProvider>;
 }
 
 export const useGlobalCart = useScopedCart;
