@@ -52,7 +52,7 @@ export default async function handler(request) {
         COALESCE(services.published, 0)::integer AS services_published,
         COALESCE(services.suspended, 0)::integer AS services_suspended
       FROM public.stores s
-      LEFT JOIN public.store_provider_profiles p ON p.store_id = s.id
+      INNER JOIN public.store_provider_profiles p ON p.store_id = s.id
       LEFT JOIN LATERAL (
         SELECT json_agg(json_build_object(
           'id', mc.id,
@@ -75,6 +75,12 @@ export default async function handler(request) {
         FROM public.provider_services
         WHERE store_id = s.id
       ) services ON TRUE
+      WHERE p.profile_status IN ('pending_review', 'published', 'suspended')
+         OR EXISTS (
+           SELECT 1
+           FROM public.provider_services provider_service
+           WHERE provider_service.store_id = s.id
+         )
       ORDER BY s.is_active DESC, p.updated_at DESC NULLS LAST, s.name ASC
     `);
 
