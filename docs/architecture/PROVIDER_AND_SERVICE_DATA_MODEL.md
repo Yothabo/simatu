@@ -473,6 +473,7 @@ The model is ready for migration design when:
 
 - `docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md`
 - `docs/architecture/PROVIDER_FOUNDATION_PHASE_1A.md` (provider profile, category review, authorization and discovery gates)
+- `docs/architecture/PROVIDER_SERVICE_CATALOGUE_PHASE_1B.md` (provider-owned service definitions, taxonomy, delivery models, pricing and media)
 - `src/domain/marketplace/types.ts`
 - `src/shared/products/productCore.types.ts`
 - `netlify/functions/marketplace-businesses.mjs`
