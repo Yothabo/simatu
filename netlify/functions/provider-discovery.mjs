@@ -50,7 +50,7 @@ export default async function handler(request) {
       "JOIN public.marketplace_categories mc ON mc.id = s.marketplace_category_id AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general'",
       "JOIN public.store_marketplace_categories participation ON participation.store_id = st.id AND participation.marketplace_category_id = mc.id AND participation.participation_status = 'approved'",
       "LEFT JOIN public.marketplace_subcategories msc ON msc.id = s.marketplace_subcategory_id AND msc.is_active IS TRUE AND msc.publication_status = 'published'",
-      "WHERE s.status = 'published'",
+      "WHERE s.status = 'published' AND (s.marketplace_subcategory_id IS NULL OR (msc.is_active IS TRUE AND msc.publication_status = 'published'))",
       'AND ($1::uuid IS NULL OR s.marketplace_category_id = $1)',
       'AND ($2::uuid IS NULL OR s.marketplace_subcategory_id = $2)',
       "AND ($3::text = '' OR s.name ILIKE '%' || $3 || '%' OR s.description ILIKE '%' || $3 || '%' OR p.display_name ILIKE '%' || $3 || '%' OR p.short_description ILIKE '%' || $3 || '%')",
