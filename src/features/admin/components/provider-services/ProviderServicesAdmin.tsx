@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
+import ProviderProfileAdmin from './ProviderProfileAdmin';
 
 type CategoryParticipation = {
   marketplace_category_id: string;
@@ -10,6 +11,7 @@ type Subcategory = {
   id: string;
   category_id: string;
   name: string;
+  category_name: string;
 };
 type ServicePrice = {
   price_type: string;
@@ -103,9 +105,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
       if (!participationResponse.ok) throw new Error(participationData.error || 'Unable to load approved marketplace categories.');
       if (!taxonomyResponse.ok) throw new Error(taxonomyData.error || 'Unable to load marketplace taxonomy.');
       setServices(Array.isArray(serviceData.services) ? serviceData.services : []);
-      setCategories(Array.isArray(participationData.participation)
-        ? participationData.participation.filter((item: CategoryParticipation) => item.participation_status === 'approved')
-        : []);
+      setCategories(Array.isArray(participationData.participation) ? participationData.participation : []);
       setSubcategories(Array.isArray(taxonomyData.subcategories) ? taxonomyData.subcategories : []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Provider services are unavailable.');
@@ -115,6 +115,16 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
   }, [accessToken]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const approvedCategories = useMemo(
+    () => categories.filter((item) => item.participation_status === 'approved'),
+    [categories],
+  );
+  const categoryChoices = useMemo(() => {
+    const unique = new Map<string, { id: string; name: string }>();
+    subcategories.forEach((item) => unique.set(item.category_id, { id: item.category_id, name: item.category_name }));
+    return Array.from(unique.values());
+  }, [subcategories]);
 
   const availableSubcategories = useMemo(
     () => subcategories.filter((item) => item.category_id === categoryId),
@@ -174,6 +184,27 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
     }
   };
 
+  const requestCategory = async (categoryId: string) => {
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch('/api/provider-category-participation', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ categoryId }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to request category participation.');
+      setNotice('Category participation request submitted for platform review.');
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to request category participation.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const submitForReview = async (serviceId: string) => {
     setSaving(true);
     setError('');
@@ -218,6 +249,30 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
         </button>
       </header>
 
+      <ProviderProfileAdmin accessToken={accessToken} />
+
+      {categoryChoices.length > 0 && (
+        <section style={{ display: 'grid', gap: 9, padding: 14, border: '1px solid var(--admin-border-subtle)', borderRadius: 14, background: 'var(--admin-surface)' }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--admin-text-primary)' }}>Marketplace categories</h2>
+            <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>Request approval for the categories that match your services.</p>
+          </div>
+          <div style={{ display: 'grid', gap: 7 }}>
+            {categoryChoices.map((item) => {
+              const participation = categories.find((category) => category.marketplace_category_id === item.id);
+              const approved = participation?.participation_status === 'approved';
+              const requested = participation?.participation_status === 'requested';
+              return (
+                <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontSize: 13 }}>
+                  <span style={{ color: 'var(--admin-text-primary)' }}>{item.name}</span>
+                  {approved ? <span style={{ fontSize: 11, color: 'var(--admin-text-secondary)' }}>Approved</span> : requested ? <span style={{ fontSize: 11, color: 'var(--admin-text-secondary)' }}>Under review</span> : <button type="button" disabled={saving || participation?.participation_status === 'suspended'} style={{ ...buttonStyle, minHeight: 34, padding: '6px 10px' }} onClick={() => void requestCategory(item.id)}>Request access</button>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {error && <div role="alert" style={{ border: '1px solid #d97757', borderRadius: 10, padding: 12, color: 'var(--admin-text-primary)', fontSize: 13 }}>{error}</div>}
       {notice && <div role="status" style={{ border: '1px solid var(--admin-border-subtle)', borderRadius: 10, padding: 12, color: 'var(--admin-text-primary)', fontSize: 13 }}>{notice}</div>}
 
@@ -234,7 +289,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
             <label style={labelStyle}>Marketplace category
               <select required style={fieldStyle} value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setSubcategoryId(''); }}>
                 <option value="">Select approved category</option>
-                {categories.map((item) => <option key={item.marketplace_category_id} value={item.marketplace_category_id}>{item.name}</option>)}
+                {approvedCategories.map((item) => <option key={item.marketplace_category_id} value={item.marketplace_category_id}>{item.name}</option>)}
               </select>
             </label>
             <label style={labelStyle}>Subcategory
@@ -280,9 +335,9 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
           </label>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button type="button" style={buttonStyle} onClick={() => { setShowForm(false); resetForm(); }}>Cancel</button>
-            <button type="submit" disabled={saving || !categories.length} style={{ ...buttonStyle, background: 'var(--admin-text-primary)', color: 'var(--admin-surface)', opacity: saving || !categories.length ? 0.5 : 1 }}>{saving ? 'Saving…' : 'Save draft service'}</button>
+            <button type="submit" disabled={saving || !approvedCategories.length} style={{ ...buttonStyle, background: 'var(--admin-text-primary)', color: 'var(--admin-surface)', opacity: saving || !approvedCategories.length ? 0.5 : 1 }}>{saving ? 'Saving…' : 'Save draft service'}</button>
           </div>
-          {!categories.length && <p style={{ margin: 0, fontSize: 12, color: 'var(--admin-text-secondary)' }}>Your provider account needs an approved marketplace category before services can be created.</p>}
+          {!approvedCategories.length && <p style={{ margin: 0, fontSize: 12, color: 'var(--admin-text-secondary)' }}>Your provider account needs an approved marketplace category before services can be created.</p>}
         </form>
       )}
 
