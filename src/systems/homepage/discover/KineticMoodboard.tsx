@@ -8,6 +8,30 @@ import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; storeKey: 'yotaabo' | 'poshies'; storeName: string; href: string };
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
 
+const MOCK_PRODUCT_IMAGE_IDS = [
+  'photo-1523275335684-37898b6baf30',
+  'photo-1542291026-7eec264c27ff',
+  'photo-1526170375885-4d8ecf77b99f',
+  'photo-1505740420928-5e560c06d30e',
+  'photo-1548036328-c9fa89d128fa',
+];
+const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = Object.entries(DISCOVERY_SUBCATEGORIES).flatMap(([category, subcategories]) =>
+  subcategories.flatMap((subcategory, subcategoryIndex) =>
+    Array.from({ length: 3 }, (_, productIndex) => ({
+      id: `mock-${category}-${subcategory.id}-${productIndex + 1}`,
+      name: [`Everyday ${subcategory.title}`, `Essential ${subcategory.title}`, `Signature ${subcategory.title}`][productIndex],
+      price: [349, 599, 899][productIndex],
+      category,
+      subcategory: subcategory.id,
+      brand: 'Simatu Edit',
+      image_url: MOCK_PRODUCT_IMAGE_IDS[(subcategoryIndex + productIndex) % MOCK_PRODUCT_IMAGE_IDS.length],
+      storeKey: (productIndex % 2 === 0 ? 'poshies' : 'yotaabo') as NetworkProduct['storeKey'],
+      storeName: productIndex % 2 === 0 ? 'Poshies' : 'Yotaabo',
+      href: productIndex % 2 === 0 ? '/poshies/catalog' : '/yotaabo/catalog',
+    }))
+  )
+);
+
 export interface MoodboardItem {
   id: string;
   image: string;
@@ -263,7 +287,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
     return () => { cancelled = true; };
   }, []);
-  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>([]);
+  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(MOCK_NETWORK_PRODUCTS);
   const [networkLoading, setNetworkLoading] = useState(false);
   const [networkError, setNetworkError] = useState('');
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
@@ -362,8 +386,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       if (!response.ok) throw new Error(data.error || ('Unable to load ' + store.name + ' products.'));
       return (Array.isArray(data.products) ? data.products : []).filter((product: any) => product && product.is_active !== false).map((product: any) => ({ ...product, storeKey: store.key, storeName: store.name, href: store.href } as NetworkProduct));
     }))
-      .then((results) => { if (!cancelled) { setNetworkProducts(results.flat()); setNetworkError(''); } })
-      .catch((error) => { if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Network search unavailable.'); })
+      .then((results) => { if (!cancelled) { const databaseProducts = results.flat(); setNetworkProducts(databaseProducts.length ? databaseProducts : MOCK_NETWORK_PRODUCTS); setNetworkError(''); } })
+      .catch(() => { if (!cancelled) { setNetworkProducts(MOCK_NETWORK_PRODUCTS); setNetworkError(''); } })
       .finally(() => { if (!cancelled) setNetworkLoading(false); });
     return () => { cancelled = true; };
   }, [interactive, decorativeOnly, adminMode]);
