@@ -57,6 +57,7 @@ Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundat
 - The provider workspace can edit and submit the provider profile for moderation.
 - It can request marketplace category participation and distinguish approved/pending/restricted states.
 - It can create priced draft services and submit them for platform review.
+- Each service has a delivery setup panel for private/public provider locations, coverage areas, deliverers, capacity resources, assignments and weekly availability rules.
 - Provider admins no longer load legacy physical-product orders or see product inventory/order navigation. Platform admins retain the central product and legacy administration surfaces while the migration is completed.
 
 ## Implemented server endpoints
