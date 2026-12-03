@@ -75,7 +75,11 @@ export default async function handler(request) {
            review_note = $5
        WHERE store_id = $1
          AND marketplace_category_id = $2
-         AND participation_status IN ('requested', 'approved', 'rejected', 'suspended')
+         AND (
+           ($3 = 'approved' AND participation_status IN ('requested', 'suspended'))
+           OR ($3 = 'rejected' AND participation_status = 'requested')
+           OR ($3 = 'suspended' AND participation_status = 'approved')
+         )
        RETURNING store_id, marketplace_category_id, participation_status,
                  requested_at, reviewed_at, reviewed_by, review_note`,
       [storeId, categoryId, decision, admin.id, reviewNote],
