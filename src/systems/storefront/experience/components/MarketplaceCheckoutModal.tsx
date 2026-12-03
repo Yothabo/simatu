@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PhoneInput from 'react-phone-number-input';
-import { customerSupabase } from '../../../systems/customer-identity/customerAuth';
+import { customerSupabase } from '../../../customer-identity';
 import Modal from '../../../../shared/components/Modal';
 import toast from 'react-hot-toast';
 import type { CartItem } from '../../../../shared/cart/CartContext';
