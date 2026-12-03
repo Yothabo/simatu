@@ -2,13 +2,13 @@
 
 ## Implemented foundation
 - One platform-wide customer account linked to Supabase Auth; no store-specific customer identity.
-- Optional display and preferred names are stored separately from authentication credentials.
+- Optional display and preferred names are stored separately from authentication credentials; a claimed profile reuses the checkout name automatically.
 - Customer OTP uses an isolated Supabase client storage key and cannot replace the administrator session.
 - Marketplace checkout remains available without an account.
 - After checkout, a customer can request an SMS code and activate a profile without a password or long registration form.
 - The server validates the Supabase access token and requires a confirmed phone number.
 - A guest marketplace order is claimed only when its order reference and stored phone match the authenticated, phone-verified customer.
-- Each claim is audited; an order can be claimed once and cannot be reassigned.
+- Each claim is audited; an order can be claimed once and cannot be reassigned. Claim and consent audit records are append-only at the database layer.
 - Original order name, phone and delivery-address snapshots remain unchanged.
 - Consent is modelled separately. Account activation does not grant marketing consent.
 - Provider service bookings are not modified by this marketplace identity slice.
@@ -26,5 +26,5 @@
 - Consent management UI and marketing subscriptions.
 - Support, account deletion and data export workflows.
 
-## Production dependency
+## Migrations\nApply 20261203_011 and then 20261203_012 in sequence. The first creates the central identity and claim model; the second hardens link immutability and append-only audit integrity.\n\n## Production dependency
 The SMS OTP flow depends on Supabase Auth phone sign-in and a configured SMS provider. Configure and test the provider, rate limits, abuse controls and South African number delivery before enabling this in production. Only a server-validated Supabase session can create or link the customer identity.
