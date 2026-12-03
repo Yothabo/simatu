@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { CARD_CHROME } from './shared/cardChrome';
 import RequestPanel from './RequestPanel';
 import NewRequestForm from './NewRequestForm';
 import { useStoreRequests } from '../hooks/useStoreRequests';
@@ -20,34 +19,27 @@ type AdminSettingsTabProps = {
   onStorefrontChange: () => void;
 };
 
-
-
 export default function AdminSettingsTab({
-
-
   adminRole,
   adminStoreSlug,
   accessToken,
 }: AdminSettingsTabProps) {
   const isSuperAdmin = adminRole === 'super_admin';
-
-  // Store requests (general tickets to the technical team)
+  const isStoreAdmin = adminRole === 'store_admin';
   const { requests, addRequest } = useStoreRequests();
   const [newRequestStore, setNewRequestStore] = useState<Storefront | null>(null);
 
-  // For store admins: show only their assigned store.
-  // For super admins: show both stores stacked.
-  const storesToShow: { slug: Storefront; label: string; color: string }[] =
-    adminStoreSlug === 'yotaabo' || adminStoreSlug === 'poshies'
-      ? [{ slug: adminStoreSlug, label: adminStoreSlug === 'yotaabo' ? 'Yotaabo' : 'Poshies', color: adminStoreSlug === 'yotaabo' ? '#8aa89b' : '#ff1493' }]
-      : [
-          { slug: 'yotaabo' as Storefront, label: 'Yotaabo', color: '#8aa89b' },
-          { slug: 'poshies' as Storefront, label: 'Poshies', color: '#ff1493' },
-        ];
+  const assignedStore =
+    isStoreAdmin && (adminStoreSlug === 'yotaabo' || adminStoreSlug === 'poshies')
+      ? {
+          slug: adminStoreSlug,
+          label: adminStoreSlug === 'yotaabo' ? 'Yotaabo' : 'Poshies',
+          color: adminStoreSlug === 'yotaabo' ? '#8aa89b' : '#ff1493',
+        }
+      : null;
 
   return (
     <div className="flex w-full flex-col" style={{ gap: 'var(--admin-space-3xl)' }}>
-      {/* Header — big title + theme toggle */}
       <header className="flex w-full flex-col" style={{ gap: 'var(--admin-space-xl)' }}>
         <div className="flex items-start justify-between" style={{ gap: 'var(--admin-space-md)' }}>
           <div className="flex flex-col" style={{ gap: 'var(--admin-space-xs)' }}>
@@ -60,7 +52,7 @@ export default function AdminSettingsTab({
                 margin: 0,
               }}
             >
-              Settings
+              {isSuperAdmin ? 'Platform administration' : 'Store settings'}
             </h1>
             <p
               style={{
@@ -71,74 +63,64 @@ export default function AdminSettingsTab({
                 lineHeight: 1.5,
               }}
             >
-              Manage your stores, categories, and admin access.
+              {isSuperAdmin
+                ? 'Manage platform access, marketplace taxonomy and governance.'
+                : 'Manage settings and support requests for your assigned storefront.'}
             </p>
           </div>
         </div>
       </header>
 
-      {/* Categories — one section per store */}
-      {accessToken && adminRole && (
-        <>
-          {storesToShow.map((store) => (
-            <section
-              key={store.slug}
-              className="flex w-full flex-col"
-              style={{ gap: 'var(--admin-space-md)' }}
+      {isStoreAdmin && assignedStore && accessToken && (
+        <section
+          className="flex w-full flex-col"
+          style={{ gap: 'var(--admin-space-md)' }}
+        >
+          <div
+            style={{
+              width: '100%',
+              backgroundColor: assignedStore.color,
+              borderRadius: 'var(--ds-radius-lg)',
+              paddingInline: 'var(--admin-space-md)',
+              paddingBlock: 'var(--admin-space-sm)',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <h2
+              style={{
+                fontSize: 'var(--admin-size-heading-2)',
+                fontWeight: 'var(--admin-weight-semibold)',
+                color: 'var(--admin-on-accent)',
+                margin: 0,
+                lineHeight: 1.2,
+              }}
             >
-              <div
-                style={{
-                  width: '100%',
-                  backgroundColor: store.color,
-                  borderRadius: 'var(--ds-radius-lg)',
-                  paddingInline: 'var(--admin-space-md)',
-                  paddingBlock: 'var(--admin-space-sm)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-start',
-                }}
-              >
-                <h2
-                  style={{
-                    fontSize: 'var(--admin-size-heading-2)',
-                    fontWeight: 'var(--admin-weight-semibold)',
-                    color: 'var(--admin-on-accent)',
-                    margin: 0,
-                    lineHeight: 1.2,
-                  }}
-                >
-                  {store.label} storefront
-                </h2>
-              </div>
+              Assigned storefront
+            </h2>
+          </div>
 
-              <AdminCategories
-                accessToken={accessToken}
-                adminRole={adminRole as 'super_admin' | 'store_admin'}
-                assignedStorefront={store.slug}
-              />
+          <AdminCategories
+            accessToken={accessToken}
+            adminRole="store_admin"
+            assignedStorefront={assignedStore.slug}
+          />
 
-              <RequestPanel
-                storeLabel={store.label}
-                requests={requests.filter((r) => r.storefront === store.slug)}
-                onNewRequest={() => setNewRequestStore(store.slug)}
-              />
-            </section>
-          ))}
+          <RequestPanel
+            storeLabel={assignedStore.label}
+            requests={requests.filter((request) => request.storefront === assignedStore.slug)}
+            onNewRequest={() => setNewRequestStore(assignedStore.slug)}
+          />
+        </section>
+      )}
+
+      {isSuperAdmin && accessToken && (
+        <>
+          <MarketplaceCategoryManagement accessToken={accessToken} />
+          <AdminManagement accessToken={accessToken} />
         </>
       )}
 
-      {/* Platform-wide marketplace taxonomy and business assignment tools */}
-      {isSuperAdmin && accessToken && (
-        <MarketplaceCategoryManagement accessToken={accessToken} />
-      )}
-
-
-      {/* Admin Management — only for super admin */}
-      {isSuperAdmin && accessToken && (
-        <AdminManagement accessToken={accessToken} />
-      )}
-
-      {/* New request form — floats over the whole section */}
       {newRequestStore && (
         <NewRequestForm
           isOpen
