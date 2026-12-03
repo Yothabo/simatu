@@ -177,16 +177,24 @@ export default async function handler(request) {
         if (typeof body.countryCode !== 'string' || !/^[A-Z]{2}$/.test(body.countryCode)) return json({ error: 'countryCode must be a two-letter uppercase code.' }, 400);
         coverage.country_code = body.countryCode;
         if (body.coverageType === 'administrative_area') {
-          if (!requiredText(body.administrativeArea, 120, 'administrativeArea')) return json({ error: 'administrativeArea is required.' }, 400);
+          const invalidArea = requiredText(body.administrativeArea, 120, 'administrativeArea');
+          if (invalidArea) return json({ error: invalidArea }, 400);
           coverage.administrative_area = body.administrativeArea.trim();
         } else if (body.coverageType === 'locality') {
-          if (!requiredText(body.locality, 120, 'locality')) return json({ error: 'locality is required.' }, 400);
+          const invalidLocality = requiredText(body.locality, 120, 'locality');
+          if (invalidLocality) return json({ error: invalidLocality }, 400);
           coverage.locality = body.locality.trim();
         } else if (body.coverageType === 'postal_code') {
-          if (!requiredText(body.postalCode, 24, 'postalCode')) return json({ error: 'postalCode is required.' }, 400);
+          const invalidPostalCode = requiredText(body.postalCode, 24, 'postalCode');
+          if (invalidPostalCode) return json({ error: invalidPostalCode }, 400);
           coverage.postal_code = body.postalCode.trim();
         }
       }
+      const draft = await pool.query(
+        "SELECT 1 FROM public.provider_services WHERE id = $1 AND store_id = $2 AND status = 'draft'",
+        [serviceIdValue, storeId],
+      );
+      if (!draft.rowCount) return json({ error: 'Coverage can only be changed for a draft service owned by this provider.' }, 409);
       const result = await pool.query(
         'INSERT INTO public.provider_service_coverage (store_id, service_id, location_id, coverage_type, country_code, administrative_area, locality, postal_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
         [storeId, serviceIdValue, coverage.location_id, body.coverageType, coverage.country_code, coverage.administrative_area, coverage.locality, coverage.postal_code],
@@ -207,6 +215,11 @@ export default async function handler(request) {
       if ((body.startsAt != null && Number.isNaN(startsAt.getTime())) || (body.endsAt != null && Number.isNaN(endsAt.getTime())) || (startsAt && endsAt && endsAt <= startsAt)) {
         return json({ error: 'Assignment dates are invalid.' }, 400);
       }
+      const draft = await pool.query(
+        "SELECT 1 FROM public.provider_services WHERE id = $1 AND store_id = $2 AND status = 'draft'",
+        [serviceIdValue, storeId],
+      );
+      if (!draft.rowCount) return json({ error: 'Delivery assignments can only be changed for a draft service owned by this provider.' }, 409);
       const result = await pool.query(
         'INSERT INTO public.provider_service_assignments (store_id, service_id, person_id, resource_id, assignment_role, starts_at, ends_at) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
         [storeId, serviceIdValue, personId, resourceId, body.assignmentRole || 'delivery', startsAt, endsAt],
