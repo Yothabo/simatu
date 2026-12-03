@@ -105,6 +105,21 @@ export default async function handler(request) {
       if (!deactivateTables[entityType] || !uuidPattern.test(entityId) || body.isActive !== false) {
         return json({ error: 'Only deactivation of a valid delivery configuration record is supported.' }, 400);
       }
+      if (entityType === 'location') {
+        const used = await pool.query(
+          'SELECT 1 FROM public.provider_service_coverage WHERE location_id = $1 AND store_id = $2 AND is_active IS TRUE LIMIT 1',
+          [entityId, storeId],
+        );
+        if (used.rowCount) return json({ error: 'Remove or deactivate this location coverage before deactivating the location.' }, 409);
+      }
+      if (entityType === 'person' || entityType === 'resource') {
+        const column = entityType === 'person' ? 'person_id' : 'resource_id';
+        const used = await pool.query(
+          'SELECT 1 FROM public.provider_service_assignments WHERE ' + column + ' = $1 AND store_id = $2 AND is_active IS TRUE LIMIT 1',
+          [entityId, storeId],
+        );
+        if (used.rowCount) return json({ error: 'Remove or deactivate active service assignments before deactivating this delivery record.' }, 409);
+      }
       const [table, idColumn] = deactivateTables[entityType];
       const result = await pool.query(
         'UPDATE public.' + table + ' SET is_active = FALSE' +
