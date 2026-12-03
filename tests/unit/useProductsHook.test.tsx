@@ -12,21 +12,17 @@ afterEach(() => {
 });
 
 describe('provider storefront product feed retirement', () => {
-  it.each(['/yotaabo', '/poshies'])(
-    'does not request or expose physical products in %s',
-    (path) => {
-      const fetchMock = vi.fn();
-      vi.stubGlobal('fetch', fetchMock);
+  it('does not request or expose physical products', () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
 
-      const { result } = renderHook(() => useProducts());
+    const { result } = renderHook(() => useProducts());
 
-      expect(result.current).toEqual({
-        products: [],
-        isLoading: false,
-        error: null,
-      });
-      expect(fetchMock).not.toHaveBeenCalled();
-      expect(path).toMatch(/^\/(yotaabo|poshies)$/);
-    },
-  );
+    expect(result.current).toEqual({
+      products: [],
+      isLoading: false,
+      error: null,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
