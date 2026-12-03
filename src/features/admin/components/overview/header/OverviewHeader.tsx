@@ -14,6 +14,7 @@ type OverviewHeaderProps = {
   greeting: string;
   userName: string;
   canSwitchStore: boolean;
+  canAddProduct: boolean;
   storefrontFilter: 'all' | Storefront;
   onStorefrontChange: (value: 'all' | Storefront) => void;
   activeQuickAction: string;
@@ -29,6 +30,7 @@ export default function OverviewHeader({
   greeting,
   userName,
   canSwitchStore,
+  canAddProduct,
   storefrontFilter,
   onStorefrontChange,
   activeQuickAction,
@@ -39,62 +41,24 @@ export default function OverviewHeader({
   onRefresh,
   onAdd,
 }: OverviewHeaderProps) {
-
   return (
-    <header
-      className="flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-md)' }}
-    >
-      <div
-        className="flex w-full flex-col"
-        style={{ gap: 'var(--admin-space-xs)' }}
-      >
-        <h1
-          style={{
-            fontSize: 'var(--admin-greeting-size)',
-            lineHeight: 'var(--admin-greeting-line)',
-            fontWeight: 'var(--admin-greeting-weight)',
-            color: 'var(--admin-text-primary)',
-            margin: 0,
-          }}
-        >
+    <header className="flex w-full flex-col" style={{ gap: 'var(--admin-space-md)' }}>
+      <div className="flex w-full flex-col" style={{ gap: 'var(--admin-space-xs)' }}>
+        <h1 style={{ fontSize: 'var(--admin-greeting-size)', lineHeight: 'var(--admin-greeting-line)', fontWeight: 'var(--admin-greeting-weight)', color: 'var(--admin-text-primary)', margin: 0 }}>
           {greeting},{' '}
-          <span
-            style={{
-              fontSize: 'var(--admin-text-page-title-size)',
-              fontWeight: 'var(--admin-weight-semibold)',
-              color: 'var(--admin-text-primary)',
-              lineHeight: 1.1,
-            }}
-          >
+          <span style={{ fontSize: 'var(--admin-text-page-title-size)', fontWeight: 'var(--admin-weight-semibold)', color: 'var(--admin-text-primary)', lineHeight: 1.1 }}>
             {userName}
           </span>
         </h1>
       </div>
 
       <OverviewToolbar align="end">
-        <AccentButton
-          variant="neutral"
-          shape="circle"
-          ariaLabel="Export overview report"
-          onClick={onExport}
-        >
+        <AccentButton variant="neutral" shape="circle" ariaLabel="Export overview report" onClick={onExport}>
           <FiDownload size={18} aria-hidden="true" />
         </AccentButton>
-
-        <AccentButton
-          variant="neutral"
-          shape="circle"
-          ariaLabel={isLoading ? 'Refreshing overview' : 'Refresh overview'}
-          onClick={onRefresh}
-        >
-          <FiRefreshCw
-            size={18}
-            aria-hidden="true"
-            className={isLoading ? 'animate-spin' : ''}
-          />
+        <AccentButton variant="neutral" shape="circle" ariaLabel={isLoading ? 'Refreshing overview' : 'Refresh overview'} onClick={onRefresh}>
+          <FiRefreshCw size={18} aria-hidden="true" className={isLoading ? 'animate-spin' : ''} />
         </AccentButton>
-
         <AdminDropdown
           value={activeQuickAction}
           onChange={onQuickActionChange}
@@ -109,16 +73,12 @@ export default function OverviewHeader({
           ariaLabel="Filter overview by date"
           triggerIcon={<FiFilter size={18} aria-hidden="true" />}
         />
-
-        {canSwitchStore && <OverviewAddMenu onAddProduct={onAdd} />}
+        {canAddProduct && <OverviewAddMenu onAddProduct={onAdd} />}
       </OverviewToolbar>
 
       {canSwitchStore && (
         <div className="overview-store-row">
-          <OverviewStoreSelector
-            value={storefrontFilter}
-            onChange={onStorefrontChange}
-          />
+          <OverviewStoreSelector value={storefrontFilter} onChange={onStorefrontChange} />
         </div>
       )}
     </header>
