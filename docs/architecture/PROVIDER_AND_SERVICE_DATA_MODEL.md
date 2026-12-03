@@ -436,18 +436,18 @@ These are not assumed capabilities of the first service implementation.
 5. Keep booking transactions, capacity locks and customer operations in Phase 1D.
 
 ### Phase 1D — service operations
-1. Add appointments and experience bookings.
-2. Add on-demand/consultation requests and versioned quotations.
-3. Add projects and milestones.
-4. Add recurring agreements and occurrences.
-5. Add audit events and customer notifications.
+1. Implement distinct appointment/experience bookings and on-demand/consultation requests.
+2. Add immutable, versioned quotations and project/milestone workflows.
+3. Add recurring agreements and bounded, idempotent occurrence generation.
+4. Enforce booking capacity transactionally with deterministic locking, expiring holds and idempotent commands.
+5. Add append-only workflow events, customer privacy controls and transactional notification outbox.
 
-### Phase 1E — API and interface
-1. Decouple provider discovery from legacy products.
-2. Add provider profile and service management APIs.
-3. Add public provider/service discovery and detail APIs.
-4. Add provider admin service workflows.
-5. Add integration, authorization and lifecycle regression suites.
+### Phase 1E — implementation readiness, APIs and interface
+1. Reconcile approved 1A–1D designs against live schema, RLS, grants, auth helpers, migration history and media infrastructure.
+2. Decouple provider discovery from legacy products.
+3. Add provider profile, service catalogue and operational command APIs.
+4. Add public provider/service discovery and provider/customer operational interfaces.
+5. Add integration, concurrency, authorization, privacy and lifecycle regression suites.
 
 No SQL migration should be written until Phase 1A decisions are approved and the relevant constraints, grants, indexes and RLS behaviour have been re-read from the live database.
 
@@ -476,6 +476,7 @@ The model is ready for migration design when:
 - `docs/architecture/PROVIDER_FOUNDATION_PHASE_1A.md` (provider profile, category review, authorization and discovery gates)
 - `docs/architecture/PROVIDER_SERVICE_CATALOGUE_PHASE_1B.md` (provider-owned service definitions, taxonomy, delivery models, pricing and media)
 - `docs/architecture/PROVIDER_DELIVERY_CONFIGURATION_PHASE_1C.md` (provider locations, service coverage, people/resources, assignments, weekly availability and exceptions)
+- `docs/architecture/PROVIDER_SERVICE_OPERATIONS_PHASE_1D.md` (bookings, requests, immutable quotes, projects, recurring agreements, concurrency, audit and notifications)
 - `src/domain/marketplace/types.ts`
 - `src/shared/products/productCore.types.ts`
 - `netlify/functions/marketplace-businesses.mjs`
