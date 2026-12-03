@@ -26,7 +26,11 @@ export function normalizeAdminRows(value: unknown): unknown {
       subcategory_id: item.marketplace_subcategory_id ?? null,
       marketplace_category_slug: item.category_slug ?? item.marketplace_category_slug ?? null,
       marketplace_subcategory_id: item.marketplace_subcategory_id ?? null,
-      sizes: Array.isArray(item.sizes) ? item.sizes : [],
+      sizes: Array.isArray(item.sizes)
+        ? item.sizes
+        : Array.isArray(item.attributes)
+          ? ((item.attributes as Array<Record<string, unknown>>).find((attribute) => attribute.attribute_key === 'sizes')?.value as string[] | undefined) ?? []
+          : [],
       order_count: Number(item.sales_count ?? item.order_count ?? 0),
       price: typeof item.price === 'string' && item.price.trim() !== ''
         ? Number(item.price)
