@@ -131,7 +131,7 @@ export default async function handler(request) {
 
     if (
       !existing.store_name ||
-      !['yotaabo', 'poshies'].includes(existing.store_slug) ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(existing.store_slug || '') ||
       existing.store_is_active !== true
     ) {
       await client.query('ROLLBACK');
