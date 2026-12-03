@@ -78,7 +78,7 @@ export default async function handler(request) {
       if (!currentProfile.display_name?.trim() || !currentProfile.description?.trim()) {
         return json({ error: 'Add a provider name and description before submitting for review.' }, 422);
       }
-      if (!['draft', 'rejected'].includes(currentProfile.profile_status)) {
+      if (currentProfile.profile_status !== 'draft') {
         return json({ error: 'This profile is already submitted or is not eligible for submission.' }, 409);
       }
       const submitted = await pool.query(
