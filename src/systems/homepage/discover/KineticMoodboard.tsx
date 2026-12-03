@@ -48,19 +48,21 @@ const MOCK_PRODUCT_IMAGE_IDS = [
   'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=640&auto=format&fit=crop&q=80',
 ];
 const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = Object.entries(DISCOVERY_SUBCATEGORIES).flatMap(([category, subcategories]) =>
-  subcategories.flatMap((subcategory, subcategoryIndex) =>
-    Array.from({ length: 3 }, (_, productIndex) => ({
-      id: `mock-${category}-${subcategory.id}-${productIndex + 1}`,
-      name: [`Everyday ${subcategory.title}`, `Essential ${subcategory.title}`, `Signature ${subcategory.title}`][productIndex],
-      price: [349, 599, 899][productIndex],
-      category,
-      subcategory: subcategory.id,
-      brand: 'Simatu Edit',
-      image_url: MOCK_PRODUCT_IMAGE_IDS[(subcategoryIndex + productIndex) % MOCK_PRODUCT_IMAGE_IDS.length],
-      storeName: MOCK_STORES.find((store) => store.subcategoryId === subcategory.id)?.name || 'Independent Marketplace Store',
-      href: '/stores',
-    }))
-  )
+  subcategories
+    .filter((subcategory) => !SERVICE_SUBCATEGORY_IDS.has(subcategory.id))
+    .flatMap((subcategory, subcategoryIndex) =>
+      Array.from({ length: 3 }, (_, productIndex) => ({
+        id: `mock-${category}-${subcategory.id}-${productIndex + 1}`,
+        name: [`Everyday ${subcategory.title}`, `Essential ${subcategory.title}`, `Signature ${subcategory.title}`][productIndex],
+        price: [349, 599, 899][productIndex],
+        category,
+        subcategory: subcategory.id,
+        brand: 'Simatu Edit',
+        image_url: MOCK_PRODUCT_IMAGE_IDS[(subcategoryIndex + productIndex) % MOCK_PRODUCT_IMAGE_IDS.length],
+        storeName: MOCK_STORES.find((store) => store.subcategoryId === subcategory.id)?.name || 'Independent Marketplace Store',
+        href: '/stores',
+      }))
+    )
 );
 
 export interface MoodboardItem {
@@ -908,6 +910,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
+            const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
             const normalizeTaxonomyValue = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const subcategoryTerms = [activeSubcategory?.id, activeSubcategory?.title, ...(activeSubcategory?.terms || [])]
               .map(normalizeTaxonomyValue)
@@ -921,12 +924,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const exactSubcategoryProducts = activeSubcategory
               ? categoryProducts.filter((product) => normalizeTaxonomyValue(product.subcategory) === normalizeTaxonomyValue(activeSubcategory.id))
               : [];
-            const matches = exactSubcategoryProducts.length ? exactSubcategoryProducts : categoryProducts;
+            const matches = exactSubcategoryProducts;
             const visibleProducts = matches.slice(0, 12);
             return (
-              <section className="kinetic-moodboard__subcategory-section" aria-label="Trending products">
+              <section className="kinetic-moodboard__subcategory-section" aria-label={serviceFocused ? 'Trending services' : 'Trending products'}>
                 <div className="kinetic-moodboard__section-heading is-sticky">
-                  <h2>Trending</h2>
+                  <h2>{serviceFocused ? 'Trending services' : 'Trending products'}</h2>
                   <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)} aria-expanded={showAllSubcategoryProducts}>
                     {showAllSubcategoryProducts ? 'Show less' : 'View all'}
                   </button>
@@ -944,7 +947,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="kinetic-moodboard__subcategory-empty">Trending products will appear here as they become available.</p>
+                  <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here when providers publish bookable offerings.' : 'Products will appear here as they become available.'}</p>
                 )}
               </section>
             );
