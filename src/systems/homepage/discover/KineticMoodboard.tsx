@@ -1110,9 +1110,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               : viewAllSection === 'featured' ? 'Featured'
               : viewAllSection === 'services' ? 'Available services'
               : 'All products';
-            const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(products.slice().reverse().slice(0, 8)))
+            const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(products.slice().reverse()))
               : viewAllSection === 'trending' ? renderProducts(products)
-              : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(products.slice(0, 8)))
+              : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(products))
               : viewAllSection === 'new-arrivals' ? renderProducts(newArrivals)
               : viewAllSection === 'featured' ? renderProducts(featuredProducts)
               : viewAllSection === 'services' ? renderServices()
