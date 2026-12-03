@@ -51,6 +51,14 @@ Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundat
 - Database triggers enforce active provider ownership, approved category participation, published taxonomy, immutable store ownership and provider-profile publication before service submission/publication.
 - Published services require an active price.
 
+## Implemented provider admin UI
+
+- Provider administrators now see a Services workspace instead of physical Products.
+- The provider workspace can edit and submit the provider profile for moderation.
+- It can request marketplace category participation and distinguish approved/pending/restricted states.
+- It can create priced draft services and submit them for platform review.
+- Provider admins no longer load legacy physical-product orders or see product inventory/order navigation. Platform admins retain the central product and legacy administration surfaces while the migration is completed.
+
 ## Implemented server endpoints
 
 - `/.netlify/functions/provider-profile` — provider profile read/update/submit.
