@@ -764,7 +764,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const popular = products.slice(0, 8);
             const renderProductSection = (title: string, sectionProducts: NetworkProduct[]) => (
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
-                <div className={`kinetic-moodboard__section-heading${title === 'Recommended' ? ' is-sticky' : ''}`}><h2>{title}</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)}>View all</button></div>
+                <div className="kinetic-moodboard__section-heading is-sticky"><h2>{title}</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => setShowAllSubcategoryProducts((current) => !current)}>View all</button></div>
                 {sectionProducts.length ? (
                   <div className="kinetic-moodboard__product-track">
                     {sectionProducts.map((product) => (
@@ -783,7 +783,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             return <>{renderProductSection('Recommended', recommended)}{renderProductSection('Popular', popular)}</>;
           })()}
           <section className="kinetic-moodboard__subcategory-section" aria-label="Featured stores">
-            <div className="kinetic-moodboard__section-heading"><h2>Featured stores</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => navigate('/stores')}>View all</button></div>
+            <div className="kinetic-moodboard__section-heading is-sticky"><h2>Featured stores</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => navigate('/stores')}>View all</button></div>
             <div className="kinetic-moodboard__product-track">
               {NETWORK_STORES.map((store) => (
                 <a className="kinetic-moodboard__product-card" key={store.key} href={store.href} style={{ textDecoration: 'none' }}>
