@@ -77,6 +77,15 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
   if (!categorySlug) return;
   fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug,session_key:getDiscoverySessionKey()}), keepalive:true }).catch(()=>{});
 };
+const trackDiscoveryImpressions = (events: Array<{ category_slug: string; subcategory_slug: string; session_key: string }>) => {
+  if (!events.length) return;
+  fetch('/api/marketplace-discovery-event', {
+    method:'POST',
+    headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({events:events.map(event=>({event_type:'impression',...event}))}),
+    keepalive:true,
+  }).catch(()=>{});
+};
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 function seededRandom(seed: number) {
   let value = seed;
@@ -419,6 +428,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (adminMode || decorativeOnly || !interactive || !viewportRef.current) return;
     const root = viewportRef.current;
     const seen = new Set<string>();
+    const pending: Array<{category_slug:string;subcategory_slug:string;session_key:string}> = [];
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    const flush = () => {
+      if (flushTimer !== null) clearTimeout(flushTimer);
+      flushTimer = null;
+      if (pending.length) trackDiscoveryImpressions(pending.splice(0,50));
+    };
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
@@ -426,14 +442,19 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         const categorySlug = el.dataset.discoveryCategory || '';
         const subcategorySlug = el.dataset.discoverySubcategory || '';
         const key = el.dataset.discoveryTileKey || '';
-        if (!key || seen.has(key)) continue;
+        if (!key || !categorySlug || seen.has(key)) continue;
         seen.add(key);
-        trackDiscoveryEvent('impression', categorySlug, subcategorySlug);
+        pending.push({category_slug:categorySlug,subcategory_slug:subcategorySlug,session_key:getDiscoverySessionKey()});
         observer.unobserve(el);
       }
+      if (pending.length >= 12) flush();
+      else if (pending.length && flushTimer === null) flushTimer = setTimeout(flush,650);
     }, { root, threshold: [0.5] });
     root.querySelectorAll<HTMLElement>('.kinetic-moodboard__tile[data-discovery-category]').forEach(el => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      flush();
+    };
   }, [adminMode, decorativeOnly, interactive, homepageBoardTilesFallback, viewport.width, viewport.height]);
   const applyPosition = useCallback((x: number, y: number) => {
     const minX = Math.min(0, viewport.width - boardWidth);
