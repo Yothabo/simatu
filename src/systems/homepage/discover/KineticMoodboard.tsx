@@ -9,11 +9,11 @@ type NetworkProduct = { id: string; name: string; price: number; category: strin
 const NETWORK_STORES = [{ key: 'yotaabo' as const, name: 'Yotaabo', href: '/yotaabo/catalog', description: 'A curated selection of fragrance, fashion, and spaces for everyday living.', categories: ['His', 'Hers', 'Spaces'] }, { key: 'poshies' as const, name: 'Poshies', href: '/poshies/catalog', description: 'Fashion, accessories, and lifestyle pieces with a bold, expressive point of view.', categories: ['Hers', 'His', 'Lounge'] }];
 
 const MOCK_PRODUCT_IMAGE_IDS = [
-  'photo-1523275335684-37898b6baf30',
-  'photo-1542291026-7eec264c27ff',
-  'photo-1526170375885-4d8ecf77b99f',
-  'photo-1505740420928-5e560c06d30e',
-  'photo-1548036328-c9fa89d128fa',
+  'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=640&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=640&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=640&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=640&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=640&auto=format&fit=crop&q=80',
 ];
 const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = Object.entries(DISCOVERY_SUBCATEGORIES).flatMap(([category, subcategories]) =>
   subcategories.flatMap((subcategory, subcategoryIndex) =>
@@ -684,20 +684,19 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory((current) => current === subcategory.id ? null : subcategory.id)}>{subcategory.title}</button>)}
         </div>
         <div className="kinetic-moodboard__subcategory-content" aria-live="polite">
-          {selectedSubcategory && (() => {
-            const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory);
-            const normalizeTaxonomyValue = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+          {(() => {
+            const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
+              || selectedCategorySubcategories[0];
+            const normalizeTaxonomyValue = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const subcategoryTerms = [activeSubcategory?.id, activeSubcategory?.title, ...(activeSubcategory?.terms || [])]
               .map(normalizeTaxonomyValue)
               .filter(Boolean);
-            const matches = networkProducts.filter((product) => {
-              const productSubcategory = normalizeTaxonomyValue(product.subcategory);
-              const productCategory = normalizeTaxonomyValue(product.category);
-              const productTerms = [productSubcategory, productCategory].filter(Boolean);
-              return subcategoryTerms.some((term) => productTerms.some((value) =>
-                value === term || value.includes(term) || term.includes(value)
-              ));
-            });
+            const matches = activeSubcategory
+              ? networkProducts.filter((product) => {
+                  const productSubcategory = normalizeTaxonomyValue(product.subcategory);
+                  return subcategoryTerms.some((term) => productSubcategory === term);
+                })
+              : [];
             const visibleProducts = matches.slice(0, 12);
             return (
               <section className="kinetic-moodboard__subcategory-section" aria-label="Trending products">
@@ -712,7 +711,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                     {(showAllSubcategoryProducts ? matches : visibleProducts).map((product) => (
                       <article className="kinetic-moodboard__product-card" key={product.id}>
                         <div className="kinetic-moodboard__product-image">
-                          {(product.image_url || (product as any).image || (product as any).primary_image_url || (product as any).thumbnail_url) ? <SharedImage src={String(product.image_url || (product as any).image || (product as any).primary_image_url || (product as any).thumbnail_url)} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
+                          {product.image_url ? <SharedImage src={product.image_url} alt={product.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
                         </div>
                         <h3>{product.name}</h3>
                         <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(product.price) || 0)}</p>
@@ -720,7 +719,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading trending products…' : 'Trending products will appear here as they become available.'}</p>
+                  <p className="kinetic-moodboard__subcategory-empty">Trending products will appear here as they become available.</p>
                 )}
               </section>
             );
