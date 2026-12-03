@@ -1050,7 +1050,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const secondTitle = serviceFocused ? 'Popular services' : 'Popular products';
             const newArrivals = products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
             const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
-            return <>{renderSection(firstTitle, products.slice().reverse().slice(0, 8), 'recommended')}{renderSection(secondTitle, products.slice(0, 8), 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}</>;
+            return <>{renderSection(firstTitle, products.slice().reverse().slice(0, 8), 'recommended')}{renderSection(secondTitle, products.slice(0, 8), 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
           })()}
         </div>
       </div>}
@@ -1101,14 +1101,28 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ))}
               </div>
             ) : <p className="kinetic-moodboard__subcategory-empty">Services will appear here as they are added to the marketplace.</p>;
+            const newArrivals = products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
+            const featuredProducts = products.filter((product) => product.isFeatured);
+            const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
+              : viewAllSection === 'trending' ? (serviceFocused ? 'Trending services' : 'Trending products')
+              : viewAllSection === 'popular' ? (serviceFocused ? 'Popular services' : 'Popular products')
+              : viewAllSection === 'new-arrivals' ? 'New arrivals'
+              : viewAllSection === 'featured' ? 'Featured'
+              : viewAllSection === 'services' ? 'Available services'
+              : 'All products';
+            const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(products.slice().reverse().slice(0, 8)))
+              : viewAllSection === 'trending' ? renderProducts(products)
+              : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(products.slice(0, 8)))
+              : viewAllSection === 'new-arrivals' ? renderProducts(newArrivals)
+              : viewAllSection === 'featured' ? renderProducts(featuredProducts)
+              : viewAllSection === 'services' ? renderServices()
+              : renderProducts(products);
             return (
               <div className="kinetic-moodboard__view-all-sections">
-                <section className="kinetic-moodboard__view-all-section" data-view-all-section="trending"><h2>{serviceFocused ? 'Trending services' : 'Trending products'}</h2>{renderProducts(products)}</section>
-                {mixedKidsSubcategory && serviceOfferings.length > 0 && <section className="kinetic-moodboard__view-all-section" data-view-all-section="services"><h2>Available services</h2>{renderServices()}</section>}
-                <section className="kinetic-moodboard__view-all-section" data-view-all-section="recommended"><h2>{serviceFocused ? 'Recommended services' : 'Recommended products'}</h2>{serviceFocused ? renderServices() : renderProducts(products.slice().reverse())}</section>
-                <section className="kinetic-moodboard__view-all-section" data-view-all-section="popular"><h2>{serviceFocused ? 'Popular services' : 'Popular products'}</h2>{serviceFocused ? renderServices() : renderProducts(products)}</section>
-                <section className="kinetic-moodboard__view-all-section" data-view-all-section="new-arrivals"><h2>New arrivals</h2>{renderProducts(products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')))}</section>
-                <section className="kinetic-moodboard__view-all-section" data-view-all-section="featured"><h2>Featured</h2>{renderProducts(products.filter((product) => product.isFeatured))}</section>
+                <section className="kinetic-moodboard__view-all-section" data-view-all-section={viewAllSection || 'all-products'}>
+                  <h2>{selectedTitle}</h2>
+                  {selectedContent}
+                </section>
               </div>
             );
           })()}
