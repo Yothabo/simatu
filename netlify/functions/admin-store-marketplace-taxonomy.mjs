@@ -51,6 +51,7 @@ export default async (request) => {
        JOIN public.marketplace_subcategories msc ON msc.marketplace_category_id = mc.id
        WHERE s.slug = $1
          AND s.is_active IS TRUE
+         AND smc.participation_status = 'approved'
          AND mc.is_active IS TRUE
          AND mc.publication_status = 'published'
          AND mc.audience_policy = 'general'
