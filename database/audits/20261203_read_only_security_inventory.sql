@@ -68,7 +68,9 @@ ORDER BY c.relname;
 SELECT n.nspname AS schema_name,
        p.proname AS function_name,
        pg_get_function_identity_arguments(p.oid) AS arguments,
+       p.proowner::regrole AS function_owner,
        p.proconfig AS function_settings,
+       pg_get_functiondef(p.oid) AS function_definition,
        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_execute,
        has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated_execute,
        has_function_privilege('service_role', p.oid, 'EXECUTE') AS service_execute
