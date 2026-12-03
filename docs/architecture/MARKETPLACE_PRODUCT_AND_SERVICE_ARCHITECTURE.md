@@ -712,6 +712,7 @@ The architecture is ready for implementation only when:
 
 ## 15. Source specifications and implementation references
 
+- `docs/architecture/PROVIDER_AND_SERVICE_DATA_MODEL.md` (Phase 1 provider/service relational design)
 - `docs/architecture/product-catalogue/SIMATU_PRODUCT_CORE_PERSISTENCE_TRANSITION_PLAN.md`
 - `docs/architecture/product-catalogue/PRODUCT_DATA_MODEL.md`
 - `docs/architecture/PRODUCT_CATALOGUE_ARCHITECTURE.md`
