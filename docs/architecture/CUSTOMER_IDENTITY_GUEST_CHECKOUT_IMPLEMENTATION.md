@@ -8,7 +8,7 @@
 - After checkout, a customer can request an SMS code and activate a profile without a password or long registration form.
 - The server validates the Supabase access token and requires a confirmed phone number.
 - A guest marketplace order is claimed only when its order reference and stored phone match the authenticated, phone-verified customer.
-- Each claim is audited; an order can be claimed once and cannot be reassigned. Claim and consent audit records are append-only at the database layer.
+- Each claim is audited; an order can be claimed once and cannot be reassigned. Claim and consent audit records are append-only at the database layer. New order references use 64 bits of random suffix entropy; legacy six-character references remain claimable.
 - Original order name, phone and delivery-address snapshots remain unchanged.
 - Consent is modelled separately. Account activation does not grant marketing consent.
 - Provider service bookings are not modified by this marketplace identity slice.
