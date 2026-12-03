@@ -84,7 +84,8 @@ async function list(request) {
       COALESCE(e.recent_engagement_count,0)::int AS recent_engagement_count,
       COALESCE(e.previous_engagement_count,0)::int AS previous_engagement_count,
       (COALESCE(s.recent_sales_count,0)*3 + COALESCE(e.recent_engagement_count,0)*2)::int AS trend_score,
-      (COALESCE(s.previous_sales_count,0)*3 + COALESCE(e.previous_engagement_count,0)*2)::int AS previous_trend_score
+      (COALESCE(s.previous_sales_count,0)*3 + COALESCE(e.previous_engagement_count,0)*2)::int AS previous_trend_score,
+      COALESCE((SELECT new_arrivals_days FROM public.marketplace_discovery_engine_settings WHERE id=TRUE),30)::int AS new_arrivals_window_days
     FROM public.marketplace_products mp
     JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
     JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id AND msc.marketplace_category_id=mc.id
