@@ -286,7 +286,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           title: String(tile.subtitle || tile.title || tile.category_name || ''),
           destinationPath: String(tile.destination_path || ''),
         } as MoodboardItem)).filter((tile: MoodboardItem) => Boolean(tile.id && tile.image));
-        if (!cancelled && managed.length) setMarketItems(DISCOVERY_MARKETS.map((fallback) => managed.find((item) => item.id === fallback.id && item.image) || marketItems.find((item) => item.id === fallback.id && item.image) || fallback));
+        if (!cancelled && managed.length) {
+          setMarketItems((current) => DISCOVERY_MARKETS.map((fallback) =>
+            managed.find((item) => item.id === fallback.id && item.image)
+            || current.find((item) => item.id === fallback.id && item.image)
+            || fallback
+          ));
+        }
       })
       .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Discovery tiles unavailable')); })
 
