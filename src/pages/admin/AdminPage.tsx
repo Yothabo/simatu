@@ -37,7 +37,7 @@ export default function AdminPage() {
   } = useAdminAuth();
 
   const productData = useAdminProducts(isAdmin === true && admin?.role === 'super_admin', session?.user.id ?? null);
-  const orderData = useAdminOrders(isAdmin, session?.user.id ?? null);
+  const orderData = useAdminOrders(isAdmin === true && admin?.role === 'super_admin', session?.user.id ?? null);
   const activityData = useAdminActivity(isAdmin, session?.user.id ?? null);
 
   const [email, setEmail] = useState('');
