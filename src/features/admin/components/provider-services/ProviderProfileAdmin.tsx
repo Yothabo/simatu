@@ -23,7 +23,7 @@ const inputStyle: CSSProperties = {
   background: 'var(--admin-surface)',
   color: 'var(--admin-text-primary)',
 };
-const labelStyle: React.CSSProperties = {
+const labelStyle: CSSProperties = {
   display: 'grid',
   gap: 6,
   fontSize: 12,
