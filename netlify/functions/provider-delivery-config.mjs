@@ -227,6 +227,13 @@ export default async function handler(request) {
         [serviceIdValue, storeId],
       );
       if (!draft.rowCount) return json({ error: 'Coverage can only be changed for a draft service owned by this provider.' }, 409);
+      if (coverage.location_id) {
+        const location = await pool.query(
+          'SELECT 1 FROM public.store_service_locations WHERE id = $1 AND store_id = $2 AND is_active IS TRUE',
+          [coverage.location_id, storeId],
+        );
+        if (!location.rowCount) return json({ error: 'Coverage must reference an active location owned by this provider.' }, 409);
+      }
       const result = await pool.query(
         'INSERT INTO public.provider_service_coverage (store_id, service_id, location_id, coverage_type, country_code, administrative_area, locality, postal_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
         [storeId, serviceIdValue, coverage.location_id, body.coverageType, coverage.country_code, coverage.administrative_area, coverage.locality, coverage.postal_code],
@@ -242,9 +249,10 @@ export default async function handler(request) {
         return json({ error: 'A valid serviceId and at least one valid personId or resourceId are required.' }, 400);
       }
       if (!assignmentRoles.includes(body.assignmentRole || 'delivery')) return json({ error: 'assignmentRole is invalid.' }, 400);
+      const hasOffset = (value) => typeof value === 'string' && /(Z|[+-]\d{2}:\d{2})$/i.test(value);
       const startsAt = body.startsAt == null ? null : new Date(body.startsAt);
       const endsAt = body.endsAt == null ? null : new Date(body.endsAt);
-      if ((body.startsAt != null && Number.isNaN(startsAt.getTime())) || (body.endsAt != null && Number.isNaN(endsAt.getTime())) || (startsAt && endsAt && endsAt <= startsAt)) {
+      if ((body.startsAt != null && (!hasOffset(body.startsAt) || Number.isNaN(startsAt.getTime()))) || (body.endsAt != null && (!hasOffset(body.endsAt) || Number.isNaN(endsAt.getTime()))) || (startsAt && endsAt && endsAt <= startsAt)) {
         return json({ error: 'Assignment dates are invalid.' }, 400);
       }
       const draft = await pool.query(
