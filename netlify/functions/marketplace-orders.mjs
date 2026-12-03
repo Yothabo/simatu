@@ -11,7 +11,7 @@ const json = (data, status=200, headers={}) => Response.json(data,{status,header
 const error = (message,status=400) => json({error:message},status);
 const orderNumber = () => {
   const date = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',year:'2-digit',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/\//g,'');
-  return 'SM-'+date+'-'+randomBytes(3).toString('hex').toUpperCase();
+  return 'SM-'+date+'-'+randomBytes(8).toString('hex').toUpperCase();
 };
 
 async function createOrder(body) {
