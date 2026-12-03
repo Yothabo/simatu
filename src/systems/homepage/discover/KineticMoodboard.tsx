@@ -109,7 +109,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const viewportRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
-  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false });
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 });
   const positionRef = useRef({ x: 0, y: 0 });
   const boundsRef = useRef({ x: 0, y: 0 });
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
@@ -542,7 +542,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     stopMotion();
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { active: true, startX: event.clientX, startY: event.clientY, originX: positionRef.current.x, originY: positionRef.current.y, lastX: event.clientX, lastY: event.clientY, lastTime: performance.now(), velocityX: 0, velocityY: 0, moved: false };
+    dragRef.current = { active: true, startX: event.clientX, startY: event.clientY, originX: positionRef.current.x, originY: positionRef.current.y, lastX: event.clientX, lastY: event.clientY, lastTime: performance.now(), velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 };
     setDragging(true);
   };
 
@@ -553,7 +553,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const dy = event.clientY - drag.startY;
     const verticalDelta = event.clientY - drag.lastY;
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-    if (Math.abs(verticalDelta) > 2) setHeaderVisible(verticalDelta > 0);
+    if (Math.abs(verticalDelta) > 2) {
+      const direction = verticalDelta > 0 ? 1 : -1;
+      if (direction !== drag.headerDirection) {
+        drag.headerDirection = direction;
+        setHeaderVisible(direction > 0);
+      }
+    }
     const now = performance.now();
     const elapsed = Math.max(1, now - drag.lastTime);
     drag.velocityX = (event.clientX - drag.lastX) / elapsed * 16;
@@ -561,7 +567,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
     drag.lastTime = now;
-    applyPosition(drag.originX + dx, drag.originY + dy);
+    const nextX = drag.originX + dx;
+    const nextY = drag.originY + dy;
+    drag.overscrolled = drag.overscrolled || nextX > 0 || nextX < boundsRef.current.x || nextY > 0 || nextY < boundsRef.current.y;
+    applyPosition(nextX, nextY);
   };
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -570,7 +579,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     drag.active = false;
     setDragging(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    const isOverscrolled = positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y;
+    const isOverscrolled = drag.overscrolled || positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y;
+    // Once this gesture has stretched an edge, release only restores the resting position.
+    // Do not hand the release velocity to momentum after the spring.
     if (isOverscrolled) settlePosition();
     else if (drag.moved) startMomentum(drag.velocityX, drag.velocityY);
   };
