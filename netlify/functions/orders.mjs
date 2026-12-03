@@ -250,6 +250,11 @@ export default async (request) => {
     const method = request.method.toUpperCase();
 
     if (method === 'POST') {
+      return error(
+        'Storefront physical-product checkout is retired. Marketplace products must be ordered through Simatu Marketplace.',
+        410
+      );
+
       let body;
       try {
         body = await request.json();
