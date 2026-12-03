@@ -6,6 +6,7 @@ import AdminActivities from '../../../features/admin/components/AdminActivities'
 import AdminBusinessCenter from '../../../features/admin/components/business-center/AdminBusinessCenter';
 import AdminSettingsTab from '../../../features/admin/components/AdminSettingsTab';
 import SimatuMarketplaceAdmin from '../../../features/admin/components/SimatuMarketplaceAdmin';
+import AdminProviderNetwork from '../../../features/admin/components/AdminProviderNetwork';
 import ProviderServicesAdmin from '../../../features/admin/components/provider-services/ProviderServicesAdmin';
 import type { AdminDashboardContentProps } from './AdminDashboardContent.types';
 
@@ -159,6 +160,10 @@ export default function AdminDashboardContent({
 
       {activeTab === 'marketplace' && adminRole === 'super_admin' && (
         <SimatuMarketplaceAdmin accessToken={accessToken} onReturn={() => setActiveTab('overview')} />
+      )}
+
+      {activeTab === 'service-network' && adminRole === 'super_admin' && (
+        <AdminProviderNetwork accessToken={accessToken} />
       )}
 
       {activeTab === 'activities' && (
