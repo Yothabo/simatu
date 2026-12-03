@@ -439,12 +439,19 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const applyPosition = useCallback((x: number, y: number) => {
     const minX = Math.min(0, viewport.width - boardWidth);
     const minY = Math.min(0, viewport.height - boardHeight);
-    const next = {
-      x: applyElasticResistance(x, minX, 0, viewport.width),
-      y: applyElasticResistance(y, minY, 0, viewport.height),
-    };
-    positionRef.current = next;
-    if (boardRef.current) boardRef.current.style.transform = `translate3d(${next.x}px,${next.y}px,0)`;
+    const boundedX = clamp(x, minX, 0);
+    const boundedY = clamp(y, minY, 0);
+    const overX = x > 0 ? x : x < minX ? minX - x : 0;
+    const overY = y > 0 ? y : y < minY ? minY - y : 0;
+    const stretchX = 1 + Math.min(0.12, (overX * 0.22) / Math.max(1, viewport.width));
+    const stretchY = 1 + Math.min(0.12, (overY * 0.22) / Math.max(1, viewport.height));
+    positionRef.current = { x, y };
+    if (boardRef.current) {
+      const originX = x > 0 ? 'left' : x < minX ? 'right' : 'center';
+      const originY = y > 0 ? 'top' : y < minY ? 'bottom' : 'center';
+      boardRef.current.style.transformOrigin = `${originX} ${originY}`;
+      boardRef.current.style.transform = `translate3d(${boundedX}px,${boundedY}px,0) scale(${stretchX},${stretchY})`;
+    }
   }, [boardWidth, boardHeight, viewport.width, viewport.height]);
 
   useEffect(() => {
