@@ -472,6 +472,7 @@ The model is ready for migration design when:
 ## 14. Related implementation references
 
 - `docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md`
+- `docs/architecture/PROVIDER_FOUNDATION_PHASE_1A.md` (provider profile, category review, authorization and discovery gates)
 - `src/domain/marketplace/types.ts`
 - `src/shared/products/productCore.types.ts`
 - `netlify/functions/marketplace-businesses.mjs`
