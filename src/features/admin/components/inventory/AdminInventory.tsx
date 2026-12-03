@@ -4,7 +4,6 @@ import {
   AdminButton,
   AdminSectionHeader,
 } from '../../../../design-system/components';
-import OverviewStoreSelector from '../overview/header/OverviewStoreSelector';
 import { SECTIONS } from './constants';
 import { useInventoryData, useStockAction } from './hooks';
 import {
@@ -20,7 +19,6 @@ import type { InventoryProps, InventorySection } from './types';
 
 export default function AdminInventory({
   storefrontFilter,
-  onStorefrontChange,
   accessToken,
   userId,
 }: InventoryProps) {
@@ -35,11 +33,7 @@ export default function AdminInventory({
     refreshInventory,
     applyInventoryResponse,
     setLoadError,
-  } = useInventoryData({
-    storefrontFilter,
-    accessToken,
-    userId,
-  });
+  } = useInventoryData({ storefrontFilter, accessToken, userId });
 
   const stock = useStockAction({
     inventory,
@@ -51,10 +45,7 @@ export default function AdminInventory({
   const activeSection = SECTIONS.find((item) => item.id === section)!;
 
   return (
-    <section
-      className="flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-xl)' }}
-    >
+    <section className="flex w-full flex-col" style={{ gap: 'var(--admin-space-xl)' }}>
       <InventoryPageHeader
         inventory={inventory}
         storefrontFilter={storefrontFilter}
@@ -63,43 +54,19 @@ export default function AdminInventory({
         onRefresh={refreshInventory}
       />
 
-      <div className="overview-store-row">
-        <OverviewStoreSelector
-          value={storefrontFilter}
-          onChange={onStorefrontChange}
-        />
-      </div>
-
-      <InventorySectionNavigation
-        section={section}
-        onSectionChange={setSection}
-      />
+      <InventorySectionNavigation section={section} onSectionChange={setSection} />
 
       <AdminSectionHeader
         title={activeSection.label}
         description={activeSection.description}
         action={
           section === 'sales' ? (
-            <AdminButton
-              variant="neutral"
-              shape="pill"
-              ariaLabel="New direct sale"
-              onClick={() => {
-                // Not wired yet.
-              }}
-            >
+            <AdminButton variant="neutral" shape="pill" ariaLabel="New direct sale" onClick={() => {}}>
               <FiPlus size={16} aria-hidden="true" />
               <span>New direct sale</span>
             </AdminButton>
           ) : section === 'receipts' ? (
-            <AdminButton
-              variant="neutral"
-              shape="pill"
-              ariaLabel="New receipt"
-              onClick={() => {
-                // Not wired yet.
-              }}
-            >
+            <AdminButton variant="neutral" shape="pill" ariaLabel="New receipt" onClick={() => {}}>
               <FiPlus size={16} aria-hidden="true" />
               <span>New receipt</span>
             </AdminButton>
@@ -108,40 +75,17 @@ export default function AdminInventory({
       />
 
       {loadError && (
-        <p
-          role="alert"
-          className="rounded-lg border p-3 text-sm"
-          style={{
-            background: 'var(--admin-page)',
-            borderColor: 'var(--admin-border-subtle)',
-            color: 'var(--admin-text-primary)',
-          }}
-        >
+        <p role="alert" className="rounded-lg border p-3 text-sm" style={{ background: 'var(--admin-page)', borderColor: 'var(--admin-border-subtle)', color: 'var(--admin-text-primary)' }}>
           {loadError}
         </p>
       )}
 
       {section === 'overview' && (
-        <InventoryOverviewSection
-          inventory={inventory}
-          movements={movements}
-          stockSummary={stockSummary}
-          isLoading={isLoading}
-          loadError={loadError}
-        />
+        <InventoryOverviewSection inventory={inventory} movements={movements} stockSummary={stockSummary} isLoading={isLoading} loadError={loadError} />
       )}
-
       {section === 'stock' && (
-        <InventoryStockSection
-          inventory={inventory}
-          stockSummary={stockSummary}
-          isLoading={isLoading}
-          loadError={loadError}
-          onReceive={stock.openReceive}
-          onAdjust={stock.openAdjust}
-        />
+        <InventoryStockSection inventory={inventory} stockSummary={stockSummary} isLoading={isLoading} loadError={loadError} onReceive={stock.openReceive} onAdjust={stock.openAdjust} />
       )}
-
       {section === 'sales' && <InventorySalesSection />}
       {section === 'receipts' && <InventoryReceiptsSection />}
 
