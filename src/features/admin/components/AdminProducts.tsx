@@ -1,9 +1,7 @@
 import { AdminSectionHeader } from '../../../design-system/components';
-import OverviewStoreSelector from './overview/header/OverviewStoreSelector';
 import type {
   AdminRow,
   CategoryFilter,
-  Storefront,
 } from '../types/admin.types';
 import {
   ProductListMobile,
@@ -21,9 +19,7 @@ type AdminProductsProps = {
   paginatedProducts: AdminRow[];
   currentPage: number;
   totalPages: number;
-  storefrontFilter: 'all' | Storefront;
   isLoadingProducts: boolean;
-  onStorefrontChange: (value: 'all' | Storefront) => void;
   onSearchChange: (value: string) => void;
   onCategoryChange: (value: CategoryFilter) => void;
   onPageChange: (page: number) => void;
@@ -40,9 +36,7 @@ export default function AdminProducts({
   paginatedProducts,
   currentPage,
   totalPages,
-  storefrontFilter,
   isLoadingProducts,
-  onStorefrontChange,
   onSearchChange,
   onCategoryChange,
   onPageChange,
@@ -62,7 +56,7 @@ export default function AdminProducts({
           <ProductsToolbar
             searchQuery={searchQuery}
             filteredProducts={filteredProducts}
-            storefrontFilter={storefrontFilter}
+            storefrontFilter="all"
             isLoadingProducts={isLoadingProducts}
             onSearchChange={onSearchChange}
             onAddProduct={onAddProduct}
@@ -70,13 +64,6 @@ export default function AdminProducts({
           />
         }
       />
-
-      <div className="overview-store-row">
-        <OverviewStoreSelector
-          value={storefrontFilter}
-          onChange={onStorefrontChange}
-        />
-      </div>
 
       <ProductsCategoryFilter
         availableCategories={availableCategories}
