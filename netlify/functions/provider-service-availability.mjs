@@ -28,6 +28,10 @@ function parseInstant(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
+function timeSeconds(value) {
+  const [hours, minutes, seconds = '0'] = value.split(':');
+  return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+}
 function validDate(value) {
   if (value == null) return true;
   if (typeof value !== 'string' || !datePattern.test(value)) return false;
@@ -84,12 +88,12 @@ export default async function handler(request) {
 
   try {
     if (request.method === 'PATCH') {
-      if (typeof body.ruleId !== 'string' || !uuidPattern.test(body.ruleId) || body.isActive !== false) {
-        if (typeof body.exceptionId !== 'string' || !uuidPattern.test(body.exceptionId) || body.isActive !== false) {
-          return json({ error: 'Supply a valid ruleId or exceptionId and isActive=false.' }, 400);
-        }
+      const hasRuleId = typeof body.ruleId === 'string' && uuidPattern.test(body.ruleId);
+      const hasExceptionId = typeof body.exceptionId === 'string' && uuidPattern.test(body.exceptionId);
+      if (body.isActive !== false || hasRuleId === hasExceptionId) {
+        return json({ error: 'Supply exactly one valid ruleId or exceptionId and isActive=false.' }, 400);
       }
-      if (body.ruleId) {
+      if (hasRuleId) {
         const result = await pool.query(
           'UPDATE public.service_availability_rules SET is_active = FALSE, updated_at = NOW() WHERE id = $1 AND service_id = $2 AND store_id = $3 RETURNING id',
           [body.ruleId, serviceId, storeId],
@@ -122,7 +126,7 @@ export default async function handler(request) {
       if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 ||
           typeof startLocalTime !== 'string' || !timePattern.test(startLocalTime) ||
           typeof endLocalTime !== 'string' || !timePattern.test(endLocalTime) ||
-          startLocalTime >= endLocalTime ||
+          timeSeconds(startLocalTime) >= timeSeconds(endLocalTime) ||
           typeof timezone !== 'string' || !timezone.trim() || timezone.length > 100 ||
           !validDate(body.effectiveFrom) || !validDate(body.effectiveUntil) ||
           (body.effectiveFrom && body.effectiveUntil && body.effectiveUntil < body.effectiveFrom)) {
