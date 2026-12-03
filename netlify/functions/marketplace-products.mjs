@@ -58,6 +58,16 @@ async function list(request) {
   const sub = url.searchParams.get('subcategory_id');
   if (cat) { vals.push(cat); filters.push('mc.slug = $' + vals.length); }
   if (sub && uuidPattern.test(sub)) { vals.push(sub); filters.push('mp.marketplace_subcategory_id = $' + vals.length); }
+  const productColumns = adminScope
+    ? 'mp.*'
+    : `mp.id, mp.name, mp.sku, mp.description, mp.price, mp.image_url,
+       mp.marketplace_category_id, mp.marketplace_subcategory_id,
+       mp.is_active, mp.marketplace_visible, mp.sort_order,
+       mp.is_featured, mp.is_recommended, mp.created_at, mp.updated_at`;
+  const variantColumns = adminScope
+    ? '*'
+    : 'id, marketplace_product_id, sku, name, price, options, is_active, sort_order, created_at, updated_at';
+
   const result = await pool.query(`
     WITH sales AS (
       SELECT oi.marketplace_product_id,
@@ -76,7 +86,7 @@ async function list(request) {
       WHERE product_id IS NOT NULL AND created_at >= NOW()-INTERVAL '14 days'
       GROUP BY product_id
     )
-    SELECT mp.*, mc.slug AS category_slug, mc.name AS category_name,
+    SELECT ${productColumns}, mc.slug AS category_slug, mc.name AS category_name,
       msc.slug AS subcategory_slug, msc.name AS subcategory_name,
       COALESCE(s.sales_count,0)::int AS sales_count,
       COALESCE(s.recent_sales_count,0)::int AS recent_sales_count,
@@ -95,7 +105,7 @@ async function list(request) {
   const ids = result.rows.map(x => x.id);
   if (!ids.length) return json({ products: [] }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
   const [vr, ar] = await Promise.all([
-    pool.query('SELECT * FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
+    pool.query('SELECT ' + variantColumns + ' FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
     pool.query("SELECT v.marketplace_product_id,d.attribute_key,d.label,d.data_type,d.unit,d.validation,d.is_required,d.sort_order,d.is_active,v.value FROM public.marketplace_product_attribute_values v JOIN public.product_attribute_definitions d ON d.id=v.definition_id AND d.scope='marketplace'" + (adminScope ? '' : ' AND d.is_active IS TRUE') + " WHERE v.marketplace_product_id=ANY($1::uuid[])", [ids])
   ]);
   const vm = new Map(), am = new Map();
