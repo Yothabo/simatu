@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import ProviderProfileAdmin from './ProviderProfileAdmin';
+import ProviderServiceConfigurationPanel from './ProviderServiceConfigurationPanel';
 
 type CategoryParticipation = {
   marketplace_category_id: string;
@@ -69,6 +70,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [configuringServiceId, setConfiguringServiceId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
@@ -360,10 +362,20 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
                 {service.prices?.map((price, index) => <span key={index}>{money(price)}</span>)}
               </div>
               {service.description && <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--admin-text-secondary)' }}>{service.description}</p>}
-              {service.status === 'draft' && (
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" style={buttonStyle} onClick={() => setConfiguringServiceId((current) => current === service.id ? null : service.id)}>
+                  {configuringServiceId === service.id ? 'Close delivery setup' : 'Configure delivery'}
+                </button>
+                {service.status === 'draft' && (
                   <button type="button" disabled={saving} style={buttonStyle} onClick={() => void submitForReview(service.id)}>Submit for review</button>
-                </div>
+                )}
+              </div>
+              {configuringServiceId === service.id && (
+                <ProviderServiceConfigurationPanel
+                  service={service}
+                  accessToken={accessToken}
+                  onClose={() => setConfiguringServiceId(null)}
+                />
               )}
             </article>
           ))}
