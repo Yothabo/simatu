@@ -131,8 +131,12 @@ async function save(body, update) {
       if (!saved.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Product not found.' }, 404); }
     } else saved=await client.query("INSERT INTO public.marketplace_products(name,sku,description,price,supplier_cost,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,is_featured,is_recommended,product_source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'platform') RETURNING *",params.concat([p.is_featured,p.is_recommended]));
     const productId=saved.rows[0].id;
-    await client.query('DELETE FROM public.marketplace_product_variants WHERE marketplace_product_id=$1',[productId]);
-    for (const [i,v] of p.variants.entries()) await client.query('INSERT INTO public.marketplace_product_variants(marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false]);
+    // An omitted variants field means the caller is editing product-level
+    // details only. Preserve existing variant IDs and inventory references.
+    if (Array.isArray(body.variants)) {
+      await client.query('DELETE FROM public.marketplace_product_variants WHERE marketplace_product_id=$1',[productId]);
+      for (const [i,v] of p.variants.entries()) await client.query('INSERT INTO public.marketplace_product_variants(marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false]);
+    }
     for (const [i,a] of p.attributes.entries()) {
       const d=await client.query("INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",[a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false]);
       await client.query('INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) VALUES($1,$2,$3) ON CONFLICT(marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[productId,d.rows[0].id,JSON.stringify(a.value)]);
@@ -155,6 +159,18 @@ export default async (request) => {
     const auth=await superAdmin(request); if(auth.response) return auth.response;
     let body; try { body=await request.json(); } catch { return json({error:'Malformed JSON.'},400); }
     if(request.method==='DELETE') return await remove(body);
+    if (request.method === 'PATCH' && body?.action === 'set-status') {
+      if (!uuidPattern.test(String(body.id || '')) || typeof body.is_active !== 'boolean') {
+        return json({ error: 'Valid product ID and status are required.' }, 400);
+      }
+      const updated = await pool.query(
+        'UPDATE public.marketplace_products SET is_active=$1, updated_at=now() WHERE id=$2 RETURNING id,name,is_active',
+        [body.is_active, body.id],
+      );
+      return updated.rowCount
+        ? json({ product: updated.rows[0] })
+        : json({ error: 'Product not found.' }, 404);
+    }
     return await save(body,request.method==='PATCH');
   } catch(e) {
     console.error('[marketplace-products]',{code:e?.code||null,message:e?.message||'Unknown error'});
