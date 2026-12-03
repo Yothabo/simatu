@@ -34,13 +34,17 @@ Migration: `database/migrations/20261203_007_provider_profile_and_category_parti
 
 ### Provider service catalogue
 
-Migration: `database/migrations/20261203_008_provider_service_catalogue_foundation.sql`
+Migrations: `database/migrations/20261203_008_provider_service_catalogue_foundation.sql` and `database/migrations/20261203_009_provider_delivery_configuration.sql`
 
 - Adds `provider_services`, `provider_service_prices` and `provider_service_media`.
 - Services have provider ownership, category/subcategory, delivery model/mode, duration, buffers, lead time, booking window and capacity fields.
 - Service prices use integer minor currency units and explicit three-letter currency codes.
 - Quote-required and free pricing are explicit types.
 - Service media references are separate from service definitions.
+- Provider locations support public/private address disclosure, with private addresses excluded from public service discovery.
+- Service coverage is stored as searchable country, administrative-area, locality, postal-code or specific-location records; radius-based coverage remains deferred.
+- Provider deliverers and capacity resources are separate from dashboard administrators and auth identities.
+- Service-to-person/resource assignments use composite foreign keys to enforce same-provider ownership.
 - Database triggers enforce active provider ownership, approved category participation, published taxonomy, immutable store ownership and provider-profile publication before service submission/publication.
 - Published services require an active price.
 
@@ -53,6 +57,7 @@ Migration: `database/migrations/20261203_008_provider_service_catalogue_foundati
 - `/.netlify/functions/provider-services` — tenant-scoped service list/create/edit/submit.
 - `/.netlify/functions/provider-service-prices` — draft service price management.
 - `/.netlify/functions/provider-service-media` — draft service media reference management.
+- `/.netlify/functions/provider-delivery-config` — tenant-scoped location, coverage, deliverer, resource and service-assignment management.
 - `/.netlify/functions/admin-provider-service-reviews` — platform service review queue and decisions.
 - `/.netlify/functions/provider-discovery` — public discovery projection containing only published services from active, published providers with approved category participation and eligible general-audience taxonomy.
 
@@ -60,8 +65,7 @@ All administrative endpoints use server-side `requireAdmin` authorization and pr
 
 ## Not implemented yet
 
-- Provider service locations and service coverage.
-- Provider people/resources and service assignments.
+- Weekly availability schedules and dated exceptions.
 - Service-specific attribute definitions and values.
 - Availability schedules and exceptions.
 - Booking holds, bookings, requests, quotations, projects and recurring engagements.
