@@ -109,6 +109,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const viewportRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
+  const dragFrameRef = useRef<number | null>(null);
+  const wheelFrameRef = useRef<number | null>(null);
+  const pendingDragPositionRef = useRef<{ x: number; y: number } | null>(null);
+  const wheelTargetRef = useRef<{ x: number; y: number } | null>(null);
   const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 });
   const positionRef = useRef({ x: 0, y: 0 });
   const transformOriginRef = useRef('');
@@ -481,11 +485,16 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
   useEffect(() => () => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+    if (wheelFrameRef.current !== null) cancelAnimationFrame(wheelFrameRef.current);
   }, []);
 
   const stopMotion = () => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
+    if (wheelFrameRef.current !== null) cancelAnimationFrame(wheelFrameRef.current);
+    wheelFrameRef.current = null;
+    wheelTargetRef.current = null;
   };
 
   const settlePosition = () => {
@@ -544,6 +553,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (!interactive) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     stopMotion();
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+    dragFrameRef.current = null;
+    pendingDragPositionRef.current = null;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { active: true, startX: event.clientX, startY: event.clientY, originX: positionRef.current.x, originY: positionRef.current.y, lastX: event.clientX, lastY: event.clientY, lastTime: performance.now(), velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 };
     setDragging(true);
@@ -554,10 +566,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (!drag.active) return;
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
-    const verticalDelta = event.clientY - drag.lastY;
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-    if (Math.abs(verticalDelta) > 2) {
-      const direction = verticalDelta > 0 ? 1 : -1;
+    if (Math.abs(dy) > 14) {
+      const direction = dy > 0 ? 1 : -1;
       if (direction !== drag.headerDirection) {
         drag.headerDirection = direction;
         setHeaderVisible(direction > 0);
@@ -573,13 +584,26 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const nextX = drag.originX + dx;
     const nextY = drag.originY + dy;
     drag.overscrolled = drag.overscrolled || nextX > 0 || nextX < boundsRef.current.x || nextY > 0 || nextY < boundsRef.current.y;
-    applyPosition(nextX, nextY);
+    pendingDragPositionRef.current = { x: nextX, y: nextY };
+    if (dragFrameRef.current === null) {
+      dragFrameRef.current = requestAnimationFrame(() => {
+        dragFrameRef.current = null;
+        const pending = pendingDragPositionRef.current;
+        pendingDragPositionRef.current = null;
+        if (pending && dragRef.current.active) applyPosition(pending.x, pending.y);
+      });
+    }
   };
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag.active) return;
     drag.active = false;
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+    dragFrameRef.current = null;
+    const pending = pendingDragPositionRef.current;
+    pendingDragPositionRef.current = null;
+    if (pending) applyPosition(pending.x, pending.y);
     setDragging(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     const isOverscrolled = drag.overscrolled || positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y;
@@ -592,8 +616,36 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (!enableWheel || !interactive) return;
     event.preventDefault();
-    stopMotion();
-    applyPosition(positionRef.current.x - event.deltaX - (event.shiftKey ? event.deltaY : 0), positionRef.current.y - (event.shiftKey ? 0 : event.deltaY));
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.height : 1;
+    const deltaX = (event.deltaX + (event.shiftKey ? event.deltaY : 0)) * unit;
+    const deltaY = (event.shiftKey ? 0 : event.deltaY) * unit;
+    const base = wheelTargetRef.current || positionRef.current;
+    wheelTargetRef.current = {
+      x: clamp(base.x - deltaX, boundsRef.current.x, 0),
+      y: clamp(base.y - deltaY, boundsRef.current.y, 0),
+    };
+    if (wheelFrameRef.current !== null) return;
+    const step = () => {
+      const target = wheelTargetRef.current;
+      if (!target) {
+        wheelFrameRef.current = null;
+        return;
+      }
+      const current = positionRef.current;
+      const dx = target.x - current.x;
+      const dy = target.y - current.y;
+      if (Math.abs(dx) < 0.45 && Math.abs(dy) < 0.45) {
+        applyPosition(target.x, target.y);
+        wheelTargetRef.current = null;
+        wheelFrameRef.current = null;
+        return;
+      }
+      applyPosition(current.x + dx * 0.32, current.y + dy * 0.32);
+      wheelFrameRef.current = requestAnimationFrame(step);
+    };
+    wheelFrameRef.current = requestAnimationFrame(step);
   };
 
   if (marketDataError && !adminMode && !items && marketItems.length === 0) {
@@ -745,7 +797,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const subcategorySlug = parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '';
             return (
             <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } trackDiscoveryEvent('click', categorySlug, subcategorySlug); openDiscovery(item); }} aria-label={item.category + ': ' + item.title} disabled={!interactive} style={{ '--discover-row': Math.floor(index / boardColumns), gridColumn: (index % boardColumns) + 1, gridRow: Math.floor(index / boardColumns) + 1 } as React.CSSProperties} draggable={false}>
-              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading={index < 18 ? 'eager' : 'lazy'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
+              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading="eager" fetchPriority={index < 12 ? 'high' : 'low'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
               {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.category}</span></span>}
             </button>
             );
