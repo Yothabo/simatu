@@ -18,7 +18,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 
 /**
  * Platform-only marketplace category assignment management.
- * POST body: { action: 'assign'|'unassign', storeId, categoryId }
+ * POST body: { action: 'assign'|'unassign'|'set-primary', storeId, categoryId }
  */
 export default async (request) => {
   if (!['GET', 'POST'].includes(request.method)) {
@@ -129,7 +129,7 @@ export default async (request) => {
 
     if (action === 'assign') {
       await client.query(
-        `INSERT INTO public.store_marketplace_categories (
+        `INSERT INTO public.store_marketplace_categories AS current_assignment (
            store_id, marketplace_category_id, is_primary,
            participation_status, requested_at, reviewed_at, reviewed_by, review_note
          )
@@ -148,7 +148,7 @@ export default async (request) => {
              reviewed_at = NOW(),
              reviewed_by = EXCLUDED.reviewed_by,
              review_note = NULL,
-             is_primary = public.store_marketplace_categories.is_primary OR NOT EXISTS (
+             is_primary = current_assignment.is_primary OR NOT EXISTS (
                SELECT 1 FROM public.store_marketplace_categories existing
                WHERE existing.store_id = EXCLUDED.store_id
                  AND existing.participation_status = 'approved'
@@ -175,13 +175,26 @@ export default async (request) => {
         [storeId, categoryId]
       );
     } else {
-      const assignmentCount = await client.query(
-        "SELECT COUNT(*)::integer AS count FROM public.store_marketplace_categories WHERE store_id=$1 AND participation_status='approved'",
-        [storeId]
+      const assignment = await client.query(
+        `SELECT participation_status
+         FROM public.store_marketplace_categories
+         WHERE store_id = $1 AND marketplace_category_id = $2
+         FOR UPDATE`,
+        [storeId, categoryId]
       );
-      if (Number(assignmentCount.rows[0]?.count || 0) <= 1) {
+      if (!assignment.rowCount) {
         await client.query('ROLLBACK');
-        return json({ error: 'Every classified store must retain at least one marketplace category.' }, 409, { 'Cache-Control': 'no-store' });
+        return json({ error: 'Provider category assignment not found.' }, 404, { 'Cache-Control': 'no-store' });
+      }
+      if (assignment.rows[0].participation_status === 'approved') {
+        const assignmentCount = await client.query(
+          "SELECT COUNT(*)::integer AS count FROM public.store_marketplace_categories WHERE store_id=$1 AND participation_status='approved'",
+          [storeId]
+        );
+        if (Number(assignmentCount.rows[0]?.count || 0) <= 1) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Every classified store must retain at least one approved marketplace category.' }, 409, { 'Cache-Control': 'no-store' });
+        }
       }
       const removed = await client.query(
         `DELETE FROM public.store_marketplace_categories
