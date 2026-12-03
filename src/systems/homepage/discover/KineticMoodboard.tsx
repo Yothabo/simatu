@@ -1144,15 +1144,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ))}
               </div>
             ) : <p className="kinetic-moodboard__subcategory-empty">Services will appear here as they are added to the marketplace.</p>;
-            const trendingProducts = products;
-            const recommendedProducts = products.slice().reverse();
-            const popularProducts = products;
             const newArrivals = products.slice().sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
             const featuredProducts = products.filter((product) => product.isFeatured);
-            const allSectionProducts = Array.from(new Map(
-              [...trendingProducts, ...recommendedProducts, ...popularProducts, ...newArrivals, ...featuredProducts]
-                .map((product) => [product.id, product])
-            ).values());
+            const allSectionProducts = products;
             const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
               : viewAllSection === 'trending' ? (serviceFocused ? 'Trending services' : 'Trending products')
               : viewAllSection === 'popular' ? (serviceFocused ? 'Popular services' : 'Popular products')
