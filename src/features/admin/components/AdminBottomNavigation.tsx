@@ -1,4 +1,4 @@
-import { FiGrid, FiPackage, FiSettings, FiBriefcase, FiShoppingBag } from 'react-icons/fi';
+import { FiGrid, FiPackage, FiSettings, FiBriefcase, FiShoppingBag, FiUsers } from 'react-icons/fi';
 import { VscPackage } from 'react-icons/vsc';
 import { FaOpencart } from 'react-icons/fa';
 import type { Tab } from '../types/admin.types';
@@ -21,9 +21,10 @@ export default function AdminBottomNavigation({
     ...(adminRole === 'super_admin' ? [
       { tab: 'orders' as Tab, label: 'Orders', Icon: FaOpencart },
       { tab: 'inventory' as Tab, label: 'Inventory', Icon: FiPackage },
+      { tab: 'marketplace' as Tab, label: 'Discovery', Icon: FiShoppingBag },
+      { tab: 'service-network' as Tab, label: 'Service network', Icon: FiUsers },
     ] : []),
     { tab: 'business', label: 'Business', Icon: FiBriefcase },
-    ...(adminRole === 'super_admin' ? [{ tab: 'marketplace' as Tab, label: 'Market', Icon: FiShoppingBag }] : []),
     { tab: 'settings', label: 'Settings', Icon: FiSettings },
   ];
 
@@ -67,7 +68,6 @@ export default function AdminBottomNavigation({
             </AccentButton>
           );
         })}
-
       </div>
     </nav>
   );
