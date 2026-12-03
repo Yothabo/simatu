@@ -368,6 +368,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   );
   const selectedCategoryItem = selectedCategory ? marketItems.find((market) => market.category === selectedCategory) : undefined;
   const selectedCategorySubcategories = selectedCategoryItem ? (marketSubcategories[selectedCategoryItem.id]?.length ? marketSubcategories[selectedCategoryItem.id] : (DISCOVERY_SUBCATEGORIES[selectedCategoryItem.id] || [])) : [];
+  useEffect(() => {
+    if (adminMode || !selectedCategory || !selectedCategorySubcategories.length) return;
+    setSelectedSubcategory((current) => selectedCategorySubcategories.some((subcategory) => subcategory.id === current) ? current : selectedCategorySubcategories[0].id);
+  }, [adminMode, selectedCategory, selectedCategorySubcategories]);
   const recentCategories = useMemo(
     () => recentCategoryNames
       .map((name) => marketItems.find((market) => market.category === name))
@@ -673,7 +677,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       </div>
       {!adminMode && selectedCategoryItem && <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} subcategories`}>
         <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory">
-          {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory((current) => current === subcategory.id ? null : subcategory.id)}>{subcategory.title}</button>)}
+          {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>{subcategory.title}</button>)}
         </div>
         <div className="kinetic-moodboard__subcategory-content" aria-live="polite">
           {(() => {
