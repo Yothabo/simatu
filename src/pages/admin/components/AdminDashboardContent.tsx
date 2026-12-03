@@ -56,8 +56,9 @@ export default function AdminDashboardContent({
   filteredOrders,
   paginatedOrders,
   totalOrderPages,
-  onStorefrontChange,
 }: AdminDashboardContentProps) {
+  const isPlatformAdmin = adminRole === 'super_admin';
+
   return (
     <>
       {activeTab === 'overview' && (
@@ -68,11 +69,10 @@ export default function AdminDashboardContent({
           onAddProduct={onAddProduct}
           orders={orders}
           products={products}
-          storefrontFilter={storefrontFilter}
-          onStorefrontChange={(value) => {
-            if (adminRole === 'super_admin') setStorefrontFilter(value);
-          }}
-          canSwitchStore={adminRole === 'super_admin'}
+          storefrontFilter="all"
+          onStorefrontChange={() => undefined}
+          canSwitchStore={false}
+          canAddProduct={isPlatformAdmin}
           storeCreatedAt={storeCreatedAt}
           onRefresh={async () => {
             await Promise.all([loadOrders(), loadProducts()]);
@@ -90,11 +90,11 @@ export default function AdminDashboardContent({
         />
       )}
 
-      {activeTab === 'products' && adminRole !== 'super_admin' && (
+      {activeTab === 'products' && !isPlatformAdmin && (
         <ProviderServicesAdmin accessToken={accessToken} />
       )}
 
-      {activeTab === 'products' && adminRole === 'super_admin' && (
+      {activeTab === 'products' && isPlatformAdmin && (
         <AdminProducts
           searchQuery={searchQuery}
           categoryFilter={categoryFilter}
@@ -112,22 +112,19 @@ export default function AdminDashboardContent({
           onPageChange={setCurrentPage}
           onAddProduct={onAddProduct}
           onSelectProduct={onSelectProduct}
-          onRefresh={() => {
-            void loadProducts();
-          }}
+          onRefresh={() => void loadProducts()}
         />
       )}
 
-      {activeTab === 'inventory' && adminRole === 'super_admin' && (
+      {activeTab === 'inventory' && isPlatformAdmin && (
         <AdminInventory
-          storefrontFilter={storefrontFilter}
-          onStorefrontChange={setStorefrontFilter}
+          storefrontFilter="all"
           accessToken={accessToken}
           userId={userId}
         />
       )}
 
-      {activeTab === 'orders' && adminRole === 'super_admin' && (
+      {activeTab === 'orders' && isPlatformAdmin && (
         <AdminOrders
           orderSearch={orderSearch}
           orderFilter={orderFilter}
@@ -136,10 +133,7 @@ export default function AdminDashboardContent({
           isLoadingOrders={isLoadingOrders}
           orderPage={orderPage}
           totalOrderPages={totalOrderPages}
-          storefrontFilter={storefrontFilter}
-          onStorefrontChange={(value) => {
-            if (adminRole === 'super_admin') setStorefrontFilter(value);
-          }}
+          storefrontFilter="all"
           onSearchChange={(value) => {
             setOrderSearch(value);
             setOrderPage(1);
@@ -150,43 +144,33 @@ export default function AdminDashboardContent({
           }}
           onPageChange={setOrderPage}
           onSelectOrder={onSelectOrder}
-          onRefresh={() => {
-            void loadOrders();
-          }}
+          onRefresh={() => void loadOrders()}
         />
       )}
 
       {activeTab === 'business' && <AdminBusinessCenter />}
 
-      {activeTab === 'marketplace' && adminRole === 'super_admin' && (
+      {activeTab === 'marketplace' && isPlatformAdmin && (
         <SimatuMarketplaceAdmin accessToken={accessToken} onReturn={() => setActiveTab('overview')} />
       )}
 
-      {activeTab === 'service-network' && adminRole === 'super_admin' && (
+      {activeTab === 'service-network' && isPlatformAdmin && (
         <AdminProviderNetwork accessToken={accessToken} />
       )}
 
       {activeTab === 'activities' && (
-        <AdminActivities
-          activities={activities}
-          isLoadingActivities={isLoadingActivities}
-        />
+        <AdminActivities activities={activities} isLoadingActivities={isLoadingActivities} />
       )}
 
       {activeTab === 'settings' && (
         <AdminSettingsTab
           adminTheme={adminTheme}
-          toggleTheme={() =>
-            setAdminTheme((current) =>
-              current === 'light' ? 'dark' : 'light',
-            )
-          }
+          toggleTheme={() => setAdminTheme((current) => current === 'light' ? 'dark' : 'light')}
           storefrontFilter={storefrontFilter}
           setStorefrontFilter={setStorefrontFilter}
           adminRole={adminRole}
           adminStoreSlug={adminStoreSlug}
           accessToken={accessToken}
-          onStorefrontChange={onStorefrontChange}
         />
       )}
     </>
