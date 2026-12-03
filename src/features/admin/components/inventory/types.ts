@@ -60,7 +60,6 @@ export type AddAction = 'direct-sale' | 'new-product' | 'receipt';
 
 export type InventoryProps = {
   storefrontFilter: StorefrontFilter;
-  onStorefrontChange: (value: StorefrontFilter) => void;
   accessToken: string;
   userId: string;
 };
