@@ -150,8 +150,28 @@ async function save(body, update) {
        WHERE mp.id=$1`,
       [productId],
     );
+    const [variantRows, attributeRows] = await Promise.all([
+      client.query(
+        'SELECT id, marketplace_product_id, sku, name, price, options, is_active, sort_order FROM public.marketplace_product_variants WHERE marketplace_product_id=$1 ORDER BY sort_order',
+        [productId],
+      ),
+      client.query(
+        `SELECT d.attribute_key, d.label, d.data_type, d.unit, d.validation,
+                d.is_required, d.sort_order, d.is_active, v.value
+         FROM public.marketplace_product_attribute_values v
+         JOIN public.product_attribute_definitions d ON d.id=v.definition_id
+         WHERE v.marketplace_product_id=$1 AND d.scope='marketplace'`,
+        [productId],
+      ),
+    ]);
     await client.query('COMMIT');
-    return json({ product: hydrated.rows[0] }, update ? 200 : 201);
+    return json({
+      product: {
+        ...hydrated.rows[0],
+        variants: variantRows.rows,
+        attributes: attributeRows.rows,
+      },
+    }, update ? 200 : 201);
   } catch(e) { await client.query('ROLLBACK').catch(()=>{}); if(e?.code==='23505') return json({ error:'Product or variant SKU is already in use.' },409); throw e; } finally { client.release(); }
 }
 
