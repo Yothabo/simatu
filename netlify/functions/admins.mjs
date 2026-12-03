@@ -124,7 +124,7 @@ export default async function handler(request) {
         ? body.email.trim().toLowerCase()
         : '';
 
-    const role = body.role;
+    const role = body.role || 'store_admin';
     const storeSlug = typeof (body.storeSlug || body.store_slug) === 'string'
       ? (body.storeSlug || body.store_slug).trim().toLowerCase()
       : '';
