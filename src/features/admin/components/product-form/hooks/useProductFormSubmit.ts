@@ -55,6 +55,14 @@ export function useProductFormSubmit({
       is_active: form.is_active,
       marketplace_visible: form.marketplace_visible,
       sort_order: form.sort_order,
+      attributes: form.sizes.length
+        ? [{
+            key: 'sizes',
+            label: 'Available sizes',
+            data_type: 'multi_select',
+            value: form.sizes,
+          }]
+        : [],
       category_slug: form.marketplace_category_slug,
       subcategory_id: form.marketplace_subcategory_id,
     };
