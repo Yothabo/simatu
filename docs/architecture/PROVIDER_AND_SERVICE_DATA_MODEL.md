@@ -429,10 +429,11 @@ These are not assumed capabilities of the first service implementation.
 5. Add service attribute integration only after the shared attribute scope/type correction is designed.
 
 ### Phase 1C — delivery configuration
-1. Add locations and service coverage.
-2. Add service people/resources and assignments.
-3. Add weekly availability rules and exceptions.
-4. Add transactional booking/capacity protection.
+1. Add provider locations and service coverage.
+2. Add service people/resources and tenant-safe assignments.
+3. Add weekly availability rules, timezone semantics and dated exceptions.
+4. Define publication-readiness checks without creating bookable slots or reserving capacity.
+5. Keep booking transactions, capacity locks and customer operations in Phase 1D.
 
 ### Phase 1D — service operations
 1. Add appointments and experience bookings.
@@ -474,6 +475,7 @@ The model is ready for migration design when:
 - `docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md`
 - `docs/architecture/PROVIDER_FOUNDATION_PHASE_1A.md` (provider profile, category review, authorization and discovery gates)
 - `docs/architecture/PROVIDER_SERVICE_CATALOGUE_PHASE_1B.md` (provider-owned service definitions, taxonomy, delivery models, pricing and media)
+- `docs/architecture/PROVIDER_DELIVERY_CONFIGURATION_PHASE_1C.md` (provider locations, service coverage, people/resources, assignments, weekly availability and exceptions)
 - `src/domain/marketplace/types.ts`
 - `src/shared/products/productCore.types.ts`
 - `netlify/functions/marketplace-businesses.mjs`
