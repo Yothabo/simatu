@@ -100,13 +100,14 @@ BEGIN
   WHERE id = NEW.service_id AND store_id = NEW.store_id
   FOR UPDATE;
 
-  IF v_service_status IS DISTINCT FROM 'draft' THEN
-    RAISE EXCEPTION 'Availability can only be configured for a draft service.'
+  IF NEW.is_active IS TRUE AND v_service_status NOT IN ('draft', 'pending_review', 'published') THEN
+    RAISE EXCEPTION 'Availability can only be activated for an eligible service.'
       USING ERRCODE = '23514';
   END IF;
 
   SELECT EXISTS (
     SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name = NEW.timezone
+      AND (position('/' IN name) > 0 OR name = 'UTC')
   ) INTO v_timezone_valid;
 
   IF NOT v_timezone_valid THEN
@@ -114,7 +115,7 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF NEW.person_id IS NOT NULL AND NOT EXISTS (
+  IF NEW.is_active IS TRUE AND NEW.person_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM public.provider_service_assignments
     WHERE service_id = NEW.service_id AND store_id = NEW.store_id
       AND person_id = NEW.person_id AND is_active IS TRUE
@@ -123,7 +124,7 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF NEW.resource_id IS NOT NULL AND NOT EXISTS (
+  IF NEW.is_active IS TRUE AND NEW.resource_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM public.provider_service_assignments
     WHERE service_id = NEW.service_id AND store_id = NEW.store_id
       AND resource_id = NEW.resource_id AND is_active IS TRUE
@@ -132,7 +133,7 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF TG_TABLE_NAME = 'service_availability_rules' THEN
+  IF NEW.is_active IS TRUE THEN
     IF EXISTS (
       SELECT 1 FROM public.service_availability_rules r
       WHERE r.service_id = NEW.service_id AND r.store_id = NEW.store_id
@@ -184,12 +185,12 @@ BEGIN
   WHERE id = NEW.service_id AND store_id = NEW.store_id
   FOR UPDATE;
 
-  IF v_service_status IS DISTINCT FROM 'draft' THEN
-    RAISE EXCEPTION 'Availability exceptions can only be configured for a draft service.'
+  IF NEW.is_active IS TRUE AND v_service_status NOT IN ('draft', 'pending_review', 'published') THEN
+    RAISE EXCEPTION 'Availability exceptions can only be activated for an eligible service.'
       USING ERRCODE = '23514';
   END IF;
 
-  IF NEW.person_id IS NOT NULL AND NOT EXISTS (
+  IF NEW.is_active IS TRUE AND NEW.person_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM public.provider_service_assignments
     WHERE service_id = NEW.service_id AND store_id = NEW.store_id
       AND person_id = NEW.person_id AND is_active IS TRUE
@@ -198,7 +199,7 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF NEW.resource_id IS NOT NULL AND NOT EXISTS (
+  IF NEW.is_active IS TRUE AND NEW.resource_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM public.provider_service_assignments
     WHERE service_id = NEW.service_id AND store_id = NEW.store_id
       AND resource_id = NEW.resource_id AND is_active IS TRUE
@@ -207,7 +208,7 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF EXISTS (
+  IF NEW.is_active IS TRUE AND EXISTS (
     SELECT 1 FROM public.service_availability_exceptions e
     WHERE e.service_id = NEW.service_id AND e.store_id = NEW.store_id
       AND e.is_active IS TRUE AND e.id <> NEW.id
