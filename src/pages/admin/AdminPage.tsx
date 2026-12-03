@@ -8,7 +8,7 @@ import '../../design-system/styles/admin-theme.css';
 import '../../design-system/components/AdminButton/AdminButton.css';
 import '../../design-system/components/AdminRow/AdminRow.css';
 
-import type { Tab, Storefront } from '../../features/admin/types/admin.types';
+import type { Tab } from '../../features/admin/types/admin.types';
 import AdminBottomNavigation from '../../features/admin/components/AdminBottomNavigation';
 import { useAdminAuth } from '../../features/admin/hooks/useAdminAuth';
 import { useAdminProducts } from '../../features/admin/hooks/useAdminProducts';
@@ -36,7 +36,7 @@ export default function AdminPage() {
     logout,
   } = useAdminAuth();
 
-  const productData = useAdminProducts(isAdmin, session?.user.id ?? null);
+  const productData = useAdminProducts(isAdmin === true && admin?.role === 'super_admin', session?.user.id ?? null);
   const orderData = useAdminOrders(isAdmin, session?.user.id ?? null);
   const activityData = useAdminActivity(isAdmin, session?.user.id ?? null);
 
@@ -68,12 +68,9 @@ export default function AdminPage() {
   });
 
   useEffect(() => {
-    if (admin?.role === 'store_admin' && admin.storeSlug) {
-      filters.setStorefrontFilter(admin.storeSlug as Storefront);
-    } else if (admin?.role === 'super_admin') {
-      filters.setStorefrontFilter('all');
-    }
-  }, [admin?.role, admin?.storeSlug]);
+    // Physical products are centrally owned; never scope them to a provider store.
+    filters.setStorefrontFilter('all');
+  }, [filters.setStorefrontFilter]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
