@@ -34,7 +34,7 @@ function resolveStore(admin, request) {
 }
 
 export default async function handler(request) {
-  if (!['GET', 'PATCH'].includes(request.method)) {
+  if (!['GET', 'PATCH', 'POST'].includes(request.method)) {
     return json({ error: 'Method not allowed.' }, 405);
   }
 
@@ -59,7 +59,41 @@ export default async function handler(request) {
       return json({ error: 'Provider storefront not found or inactive.' }, 404);
     }
 
-    if (request.method === 'GET') {
+      if (request.method === 'POST') {
+      if (admin.role !== 'store_admin') {
+        return json({ error: 'Only a provider administrator may submit a profile for review.' }, 403);
+      }
+      const body = await request.json().catch(() => null);
+      if (body?.action !== 'submit') return json({ error: 'Action must be submit.' }, 400);
+
+      const profile = await pool.query(
+        `SELECT display_name, short_description, description, profile_status
+         FROM public.store_provider_profiles
+         WHERE store_id = $1
+         FOR UPDATE`,
+        [storeId],
+      );
+      if (!profile.rowCount) return json({ error: 'Provider profile has not been initialized.' }, 404);
+      const currentProfile = profile.rows[0];
+      if (!currentProfile.display_name?.trim() || !currentProfile.description?.trim()) {
+        return json({ error: 'Add a provider name and description before submitting for review.' }, 422);
+      }
+      if (!['draft', 'rejected'].includes(currentProfile.profile_status)) {
+        return json({ error: 'This profile is already submitted or is not eligible for submission.' }, 409);
+      }
+      const submitted = await pool.query(
+        `UPDATE public.store_provider_profiles
+         SET profile_status = 'pending_review', updated_at = NOW()
+         WHERE store_id = $1
+         RETURNING store_id, display_name, short_description, description,
+                   logo_url, cover_url, contact_email, contact_phone, website_url,
+                   public_contact_enabled, profile_status, created_at, updated_at`,
+        [storeId],
+      );
+      return json({ profile: submitted.rows[0] }, 202);
+    }
+
+  if (request.method === 'GET') {
       const result = await pool.query(
         `SELECT store_id, display_name, short_description, description,
                 logo_url, cover_url, contact_email, contact_phone, website_url,
