@@ -6,6 +6,7 @@ import AdminActivities from '../../../features/admin/components/AdminActivities'
 import AdminBusinessCenter from '../../../features/admin/components/business-center/AdminBusinessCenter';
 import AdminSettingsTab from '../../../features/admin/components/AdminSettingsTab';
 import SimatuMarketplaceAdmin from '../../../features/admin/components/SimatuMarketplaceAdmin';
+import ProviderServicesAdmin from '../../../features/admin/components/provider-services/ProviderServicesAdmin';
 import type { AdminDashboardContentProps } from './AdminDashboardContent.types';
 
 export default function AdminDashboardContent({
@@ -85,9 +86,7 @@ export default function AdminDashboardContent({
       )}
 
       {activeTab === 'products' && adminRole !== 'super_admin' && (
-        <section role="status" style={{ padding: 'var(--admin-space-xl)', color: 'var(--admin-text-secondary)' }}>
-          Physical products are managed centrally by Simatu Marketplace. Provider storefronts will manage services separately.
-        </section>
+        <ProviderServicesAdmin accessToken={accessToken} />
       )}
 
       {activeTab === 'products' && adminRole === 'super_admin' && (
@@ -114,7 +113,7 @@ export default function AdminDashboardContent({
         />
       )}
 
-      {activeTab === 'inventory' && (
+      {activeTab === 'inventory' && adminRole === 'super_admin' && (
         <AdminInventory
           storefrontFilter={storefrontFilter}
           onStorefrontChange={setStorefrontFilter}
@@ -123,7 +122,7 @@ export default function AdminDashboardContent({
         />
       )}
 
-      {activeTab === 'orders' && (
+      {activeTab === 'orders' && adminRole === 'super_admin' && (
         <AdminOrders
           orderSearch={orderSearch}
           orderFilter={orderFilter}
