@@ -531,7 +531,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (!enableWheel || !interactive) return;
     event.preventDefault();
-    if (!event.shiftKey && Math.abs(event.deltaY) > 2) setHeaderVisible(event.deltaY < 0);
     stopMotion();
     applyPosition(positionRef.current.x - event.deltaX - (event.shiftKey ? event.deltaY : 0), positionRef.current.y - (event.shiftKey ? 0 : event.deltaY));
   };
@@ -680,7 +679,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory">
           {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>{subcategory.title}</button>)}
         </div>
-        <div className="kinetic-moodboard__subcategory-content" aria-live="polite" onScroll={(event) => { const nextTop = event.currentTarget.scrollTop; const delta = nextTop - subcategoryScrollTopRef.current; if (Math.abs(delta) > 2) setHeaderVisible(delta < 0 || nextTop <= 0); subcategoryScrollTopRef.current = nextTop; }}>
+        <div className="kinetic-moodboard__subcategory-content" aria-live="polite" onScroll={(event) => {
+          const nextTop = event.currentTarget.scrollTop;
+          const previousTop = subcategoryScrollTopRef.current;
+          subcategoryScrollTopRef.current = nextTop;
+          // Use stable scroll-position thresholds instead of reacting to every direction change.
+          // This prevents touch momentum and tiny scroll deltas from repeatedly reversing the header transition.
+          if (nextTop <= 12 && previousTop > 12) setHeaderVisible(true);
+          else if (nextTop >= 56 && previousTop < 56) setHeaderVisible(false);
+        }}>
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
