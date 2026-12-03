@@ -89,6 +89,20 @@ const KIDS_SERVICE_OFFERINGS: MockServiceOffering[] = [
   { id: 'kids-service-online-tutoring', name: 'Online Tutoring', provider: 'LearnAtHome Academy', subcategoryId: 'learning', priceLabel: 'From R120/hour', image_url: 'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?w=640&auto=format&fit=crop&q=80' },
   { id: 'kids-service-learning-support', name: 'Learning Support', provider: 'Little Learners Support Studio', subcategoryId: 'learning', priceLabel: 'From R180/hour', image_url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=640&auto=format&fit=crop&q=80' },
 ];
+const KIDS_PRODUCT_STORE_DIRECTORY: MockDirectoryEntry[] = [
+  { id: 'kids-store-baby-essentials', name: 'Baby Essentials House', description: 'Feeding, bathing, changing and everyday baby-care essentials.', category: 'Kids & Family', subcategoryId: 'baby', kind: 'store', href: '/stores' },
+  { id: 'kids-store-maternity', name: 'Maternity & Nursing Shop', description: 'Maternity essentials, nursing accessories and products for new parents.', category: 'Kids & Family', subcategoryId: 'baby', kind: 'store', href: '/stores' },
+  { id: 'kids-store-little-street', name: 'Little Streetwear', description: 'Everyday clothing, outfits and accessories for children.', category: 'Kids & Family', subcategoryId: 'kids-clothing', kind: 'store', href: '/stores' },
+  { id: 'kids-store-little-steps', name: 'Little Steps Footwear', description: 'Comfortable everyday shoes, sneakers and school footwear for kids.', category: 'Kids & Family', subcategoryId: 'kids-clothing', kind: 'store', href: '/stores' },
+  { id: 'kids-store-playlab', name: 'PlayLab Toy Shop', description: 'Toys, games and imaginative play for different age groups.', category: 'Kids & Family', subcategoryId: 'toys', kind: 'store', href: '/stores' },
+  { id: 'kids-store-brightminds', name: 'BrightMinds Toys', description: 'Puzzles, educational toys and hands-on learning through play.', category: 'Kids & Family', subcategoryId: 'toys', kind: 'store', href: '/stores' },
+  { id: 'kids-store-playactive', name: 'PlayActive Toys', description: 'Active play, outdoor toys and recreational equipment for children.', category: 'Kids & Family', subcategoryId: 'toys', kind: 'store', href: '/stores' },
+  { id: 'kids-store-brightstart', name: 'BrightStart Learning Supplies', description: 'Workbooks, readers and structured learning resources for young learners.', category: 'Kids & Family', subcategoryId: 'learning', kind: 'store', href: '/stores' },
+  { id: 'kids-store-littlelearners', name: 'Little Learners Education Shop', description: 'Flashcards, activity kits and practical educational materials.', category: 'Kids & Family', subcategoryId: 'learning', kind: 'store', href: '/stores' },
+  { id: 'kids-store-schoolready', name: 'SchoolReady Supplies', description: 'School stationery packs and classroom essentials.', category: 'Kids & Family', subcategoryId: 'learning', kind: 'store', href: '/stores' },
+  { id: 'kids-store-littlenest', name: 'Little Nest Nursery Store', description: 'Cots, bedding, blankets and thoughtful nursery-room essentials.', category: 'Kids & Family', subcategoryId: 'nursery', kind: 'store', href: '/stores' },
+  { id: 'kids-store-safenest', name: 'SafeNest Baby Tech', description: 'Baby monitors and practical products for a safer nursery.', category: 'Kids & Family', subcategoryId: 'nursery', kind: 'store', href: '/stores' },
+];
 const KIDS_SERVICE_PROVIDER_DIRECTORY: MockDirectoryEntry[] = [
   { id: 'kids-provider-creche', name: 'Little Steps Early Learning Centre', description: 'Creche and full-day childcare for young children.', category: 'Kids & Family', subcategoryId: 'nursery', kind: 'provider', href: '/stores' },
   { id: 'kids-provider-preschool', name: 'Bright Beginnings Preschool', description: 'Early learning and preschool programmes for growing minds.', category: 'Kids & Family', subcategoryId: 'nursery', kind: 'provider', href: '/stores' },
@@ -1045,10 +1059,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const directory = (serviceFocused ? MOCK_SERVICE_PROVIDERS : MOCK_STORES)
+            const baseDirectory = (serviceFocused ? MOCK_SERVICE_PROVIDERS : MOCK_STORES)
               .filter((entry) => entry.subcategoryId === activeSubcategory?.id);
+            const kidsStores = selectedCategoryItem?.id === 'kids' ? KIDS_PRODUCT_STORE_DIRECTORY.filter((entry) => entry.subcategoryId === activeSubcategory?.id) : [];
             const kidsProviders = selectedCategoryItem?.id === 'kids' ? KIDS_SERVICE_PROVIDER_DIRECTORY.filter((entry) => entry.subcategoryId === activeSubcategory?.id) : [];
-            const combinedDirectory = [...directory, ...kidsProviders];
+            const combinedDirectory = selectedCategoryItem?.id === 'kids' ? [...kidsStores, ...kidsProviders] : baseDirectory;
             const sectionTitle = serviceFocused ? 'Service providers' : (kidsProviders.length ? 'Stores & service providers' : 'Stores');
             return (
               <section className="kinetic-moodboard__subcategory-section" aria-label={sectionTitle}>
