@@ -68,6 +68,28 @@ export default async function handler(request) {
         await client.query('ROLLBACK');
         return json({ error: 'currencyCode must be a three-letter uppercase code.' }, 400);
       }
+      for (const field of ['amountMinor', 'minimumAmountMinor', 'maximumAmountMinor']) {
+        if (body[field] != null && (!Number.isSafeInteger(body[field]) || body[field] < 0)) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Price amounts must be non-negative integers.' }, 400);
+        }
+      }
+      if (type === 'quote_required' && ['amountMinor', 'minimumAmountMinor', 'maximumAmountMinor'].some((field) => body[field] != null)) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Quote-required pricing must not include an amount.' }, 400);
+      }
+      if (type === 'free' && (body.amountMinor !== 0 || body.minimumAmountMinor != null || body.maximumAmountMinor != null)) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Free pricing must use an amount of zero.' }, 400);
+      }
+      if (!['quote_required', 'free'].includes(type) && body.amountMinor == null) {
+        await client.query('ROLLBACK');
+        return json({ error: 'An amount is required for this price type.' }, 400);
+      }
+      if (body.minimumAmountMinor != null && body.maximumAmountMinor != null && body.maximumAmountMinor < body.minimumAmountMinor) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Maximum price cannot be lower than minimum price.' }, 400);
+      }
       if (body.billingUnit != null && !billingUnits.includes(body.billingUnit)) {
         await client.query('ROLLBACK');
         return json({ error: 'Unsupported billingUnit.' }, 400);
