@@ -1,7 +1,9 @@
 name: Supabase Read-Only Audit
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - codex/simatu-work
 
 permissions:
   contents: read
@@ -205,10 +207,17 @@ jobs:
           COMMIT;
           SQL
 
-      - name: Upload audit report
-        uses: actions/upload-artifact@v4
-        with:
-          name: supabase-readonly-audit
-          path: audit-output/supabase-schema-audit.json
-          if-no-files-found: error
-          retention-days: 7
+      - name: Publish report in GitHub Actions summary
+        shell: bash
+        run: |
+          {
+            echo "## Supabase read-only audit"
+            echo
+            echo "Generated from database metadata only. No application rows were queried or modified."
+            echo
+            echo '### Full schema report'
+            echo
+            printf '%s\n' '```json'
+            cat audit-output/supabase-schema-audit.json
+            printf '%s\n' '```'
+          } >> "$GITHUB_STEP_SUMMARY"
