@@ -62,7 +62,7 @@ describe('customer account API', () => {
     mocks.clientQuery
       .mockResolvedValueOnce({}) // BEGIN
       .mockResolvedValueOnce({ rowCount: 1, rows: [{
-        id: orderId, order_number: 'SM-031226-A1B2C3',
+        id: orderId, order_number: 'SM-031226-A1B2C3', customer_name: 'Test Customer',
         customer_phone: '27829999999', customer_id: null,
         subtotal: '250.00', status: 'pending', payment_status: 'unpaid',
       }] })
@@ -83,12 +83,13 @@ describe('customer account API', () => {
     mocks.clientQuery
       .mockResolvedValueOnce({}) // BEGIN
       .mockResolvedValueOnce({ rowCount: 1, rows: [{
-        id: orderId, order_number: 'SM-031226-A1B2C3',
+        id: orderId, order_number: 'SM-031226-A1B2C3', customer_name: 'Test Customer',
         customer_phone: '27821234567', customer_id: null,
         subtotal: '250.00', status: 'pending', payment_status: 'unpaid',
       }] })
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: customerId, account_status: 'active' }] })
       .mockResolvedValueOnce({}) // profile creation
+      .mockResolvedValueOnce({}) // profile display name seed
       .mockResolvedValueOnce({}) // audit insert
       .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // order link
       .mockResolvedValueOnce({}); // COMMIT
@@ -103,15 +104,16 @@ describe('customer account API', () => {
     expect(payload.linked).toBe(true);
     expect(payload.order.order_number).toBe('SM-031226-A1B2C3');
     expect(mocks.clientQuery.mock.calls[2][1]).toEqual([authUser.id]);
-    expect(mocks.clientQuery.mock.calls[4][1]).toEqual([customerId, authUser.id, orderId]);
-    expect(mocks.clientQuery.mock.calls[5][1]).toEqual([customerId, orderId]);
+    expect(mocks.clientQuery.mock.calls[4][1]).toEqual([customerId, 'Test Customer']);
+    expect(mocks.clientQuery.mock.calls[5][1]).toEqual([customerId, authUser.id, orderId]);
+    expect(mocks.clientQuery.mock.calls[6][1]).toEqual([customerId, orderId]);
   });
 
   it('does not allow a claimed order to be reassigned to another customer identity', async () => {
     mocks.clientQuery
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({ rowCount: 1, rows: [{
-        id: orderId, order_number: 'SM-031226-A1B2C3',
+        id: orderId, order_number: 'SM-031226-A1B2C3', customer_name: 'Test Customer',
         customer_phone: '27821234567', customer_id: '723e4567-e89b-42d3-a456-426614174000',
         subtotal: '250.00', status: 'pending', payment_status: 'unpaid',
       }] })
