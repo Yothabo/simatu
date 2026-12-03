@@ -538,7 +538,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
-  const searchStores = normalizedSearch.length ? MOCK_STORES.filter((store) => startsWithSearch(store.name)).slice(0, 4).map((store) => ({ key: store.id, name: store.name, href: store.href })) : [];
+  const searchableStores = [...MOCK_STORES, ...KIDS_PRODUCT_STORE_DIRECTORY];
+  const searchStores = normalizedSearch.length ? searchableStores.filter((store) => startsWithSearch(store.name)).slice(0, 4).map((store) => ({ key: store.id, name: store.name, href: store.href })) : [];
   const searchCategories = normalizedSearch.length ? Array.from(new Set(networkProducts.flatMap((product) => [product.category, product.subcategory || '']).filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 6) : [];
   const matchingProducts = normalizedSearch.length ? networkProducts
     .filter((product) => searchMatches(product.name + ' ' + product.category + ' ' + (product.subcategory || '') + ' ' + (product.brand || '') + ' ' + product.storeName))
