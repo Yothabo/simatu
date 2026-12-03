@@ -424,7 +424,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
     return () => { cancelled = true; };
   }, []);
-  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(MOCK_NETWORK_PRODUCTS);
+  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(() => (adminMode || decorativeOnly || items ? MOCK_NETWORK_PRODUCTS : []));
   const [networkLoading, setNetworkLoading] = useState(false);
   const [networkError, setNetworkError] = useState('');
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
