@@ -5,7 +5,7 @@ import SharedImage from '../../../components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number };
+type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
@@ -455,6 +455,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           previous_engagement_count?: number;
           trend_score?: number;
           previous_trend_score?: number;
+          new_arrivals_window_days?: number;
         }) => ({
           id: String(product.id),
           name: String(product.name || ''),
@@ -473,6 +474,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           previousEngagementCount: Number(product.previous_engagement_count) || 0,
           trendScore: Number(product.trend_score) || 0,
           previousTrendScore: Number(product.previous_trend_score) || 0,
+          newArrivalsWindowDays: Number(product.new_arrivals_window_days) || 30,
         })).filter((product: NetworkProduct) => Boolean(product.id && product.name && product.category && product.subcategory));
         if (!cancelled) {
           setNetworkProducts(liveProducts);
@@ -1112,7 +1114,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 8);
             const newArrivals = products.filter((product) => {
               const createdAt = Date.parse(product.createdAt || '');
-              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - 30 * 24 * 60 * 60 * 1000;
+              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
             }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
             const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
             const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)).slice(0, 8);
@@ -1172,7 +1174,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
             const newArrivals = products.filter((product) => {
               const createdAt = Date.parse(product.createdAt || '');
-              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - 30 * 24 * 60 * 60 * 1000;
+              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
             }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
             const featuredProducts = products.filter((product) => product.isFeatured);
             const allSectionProducts = products;
