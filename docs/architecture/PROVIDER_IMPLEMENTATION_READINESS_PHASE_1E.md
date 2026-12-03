@@ -319,3 +319,52 @@ Phase 1E is complete as a design/readiness document. **Implementation readiness 
 - the initial API and test contracts are approved.
 
 Once those conditions are met, the next task is to draft the Phase 1A migration and its tests only. Do not jump directly to Phase 1B–1D migrations or implement the full booking platform in one pass.
+
+## 11. Verified repository snapshot details
+
+The following implementation details were checked directly on `codex/simatu-work` while completing this readiness audit. They supplement the earlier repository review above.
+
+### 11.1 Provider discovery query
+
+The current `netlify/functions/marketplace-businesses.mjs` query joins `marketplace_categories`, `store_marketplace_categories`, `stores` and legacy `products`. It requires a product whose `store_id` matches the provider, whose `storefront` matches the store slug, and whose active, marketplace-visible and non-age-restricted flags pass. The returned count is a count of eligible legacy product rows.
+
+This is a concrete blocker for the provider-first model: a provider with valid services but no legacy product rows cannot be returned. The query also has no provider-profile publication gate or reviewed category-participation state gate. Replace it only after Phase 1A and 1B schema and service publication contracts are implemented and verified.
+
+### 11.2 Shared authorization helper
+
+The current `netlify/functions/_shared/auth.mjs` `requireAdmin` helper performs remote Supabase user validation, extracts the Supabase `session_id` claim, resolves an active `admins` row, validates the role/store relationship, checks `admin_sessions` for an active non-revoked session and updates its heartbeat. The helper returns the authenticated admin and its server-resolved `store_id`.
+
+This helper is the canonical starting point for protected provider endpoints. It does not remove the need for explicit per-operation authorization, tenant predicates, public allowlisted projections, RLS/grant verification or cross-tenant tests. Never accept a request-body `store_id` as authority.
+
+### 11.3 Product API boundary
+
+The current `netlify/functions/marketplace-products.mjs` operates on `marketplace_products`, product variants and marketplace product attribute values. It uses `requireAdmin` and an explicit `super_admin` check for administrative product listing. Keep this API and product commerce separate from provider service definitions and service operations.
+
+The product API validates attribute data types using `select` and `multi_select` among its accepted values. The previously identified SQL mismatch between the original scope CHECK and the later owner CHECK must be fixed as a separate, evidence-backed product migration. Do not reuse the product attribute engine for provider service fields.
+
+### 11.4 Migration and infrastructure separation
+
+The repository contains a deferred `20261127_006_store_product_listings_foundation.sql` and an internal `20261127_007_simatu_platform_services_foundation.sql`. Neither is the provider service catalogue. The first remains prohibited in this phase; the second remains Simatu's internal services domain.
+
+## 12. Historical live audit observations — not current certification
+
+The most recent owner-provided live audit available during this documentation work previously reported:
+
+- two provider stores (Yotaabo and Poshies);
+- 18 marketplace categories and 87 subcategories;
+- no rows in `store_marketplace_categories`;
+- no rows in `marketplace_products`, product variants, product orders or product order items;
+- no `store_product_listings` table;
+- `stores` containing only identity/name/slug/active/created fields;
+- an active unscoped super-admin and an inactive Yotaabo store-admin;
+- no confirmed migration ledger in the inspected locations.
+
+These are historical observations supplied from an earlier database inspection. They are not re-certified by this repository review and must all be queried again against the intended target project before migration drafting. In particular, re-check exact store UUIDs, active states, table columns, constraints, indexes, RLS, policies, grants, triggers, role ownership and all migration metadata. Do not backfill or publish a provider based solely on the historical row counts.
+
+## 13. Phase 1E execution outcome and remaining gate
+
+Repository review confirms the architectural blockers and the existing authentication foundation described above. It does not provide access to the current live Supabase catalog or prove the deployed runtime database role's RLS behavior.
+
+Therefore the readiness status remains **BLOCKED for SQL and application implementation** until the live evidence package in Section 5 is freshly collected and reconciled. The recommended first implementation remains Phase 1A provider foundation only, with existing providers backfilled as draft and with no automatic public discovery. The first operational booking slice remains a later, separately approved decision.
+
+No migration was written or applied, no application endpoint or frontend file was changed, and no live database was modified as part of this audit.
