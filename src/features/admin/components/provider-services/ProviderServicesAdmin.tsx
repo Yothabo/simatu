@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 
 type CategoryParticipation = {
   marketplace_category_id: string;
@@ -32,7 +33,7 @@ type ProviderService = {
 
 type Props = { accessToken: string };
 
-const fieldStyle: React.CSSProperties = {
+const fieldStyle: CSSProperties = {
   width: '100%',
   minHeight: 44,
   border: '1px solid var(--admin-border-subtle)',
@@ -133,7 +134,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
     setBillingUnit('session');
   };
 
-  const createService = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createService = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setError('');
