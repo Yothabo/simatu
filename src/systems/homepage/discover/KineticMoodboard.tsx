@@ -483,25 +483,29 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     frameRef.current = null;
   };
 
-  const settlePosition = (velocityX = 0, velocityY = 0) => {
-    let vx = velocityX;
-    let vy = velocityY;
+  const settlePosition = () => {
+    let vx = 0;
+    let vy = 0;
     const step = () => {
       const current = positionRef.current;
       const targetX = clamp(current.x, boundsRef.current.x, 0);
       const targetY = clamp(current.y, boundsRef.current.y, 0);
-      vx = (vx + (targetX - current.x) * 0.18) * 0.68;
-      vy = (vy + (targetY - current.y) * 0.18) * 0.68;
+      const displacementX = targetX - current.x;
+      const displacementY = targetY - current.y;
+      // A firm, damped spring returns both axes together without a second rebound.
+      vx = (vx + displacementX * 0.42) * 0.52;
+      vy = (vy + displacementY * 0.42) * 0.52;
       const nextX = current.x + vx;
       const nextY = current.y + vy;
       applyPosition(nextX, nextY);
-      if (Math.abs(targetX - nextX) > 0.35 || Math.abs(targetY - nextY) > 0.35 || Math.abs(vx) > 0.2 || Math.abs(vy) > 0.2) {
+      if (Math.abs(displacementX) > 0.45 || Math.abs(displacementY) > 0.45 || Math.abs(vx) > 0.25 || Math.abs(vy) > 0.25) {
         frameRef.current = requestAnimationFrame(step);
       } else {
         applyPosition(targetX, targetY);
         frameRef.current = null;
       }
     };
+    stopMotion();
     frameRef.current = requestAnimationFrame(step);
   };
 
@@ -516,11 +520,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       velocityX *= 0.94;
       velocityY *= 0.94;
       const current = positionRef.current;
-      applyPosition(current.x + velocityX, current.y + velocityY);
-      if (Math.abs(velocityX) > 0.25 || Math.abs(velocityY) > 0.25) {
+      const nextX = current.x + velocityX;
+      const nextY = current.y + velocityY;
+      applyPosition(nextX, nextY);
+      const hitHorizontalEdge = nextX > 0 || nextX < boundsRef.current.x;
+      const hitVerticalEdge = nextY > 0 || nextY < boundsRef.current.y;
+      if (hitHorizontalEdge || hitVerticalEdge) {
+        settlePosition();
+      } else if (Math.abs(velocityX) > 0.25 || Math.abs(velocityY) > 0.25) {
         frameRef.current = requestAnimationFrame(step);
       } else {
-        settlePosition(velocityX, velocityY);
+        frameRef.current = null;
       }
     };
     stopMotion();
@@ -560,8 +570,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     drag.active = false;
     setDragging(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    if (drag.moved) startMomentum(drag.velocityX, drag.velocityY);
-    else if (positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y) settlePosition();
+    const isOverscrolled = positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y;
+    if (isOverscrolled) settlePosition();
+    else if (drag.moved) startMomentum(drag.velocityX, drag.velocityY);
   };
 
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
