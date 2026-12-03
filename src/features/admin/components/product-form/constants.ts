@@ -1,6 +1,6 @@
 import type { AdminProduct } from './types';
 
-export const DRAFT_STORAGE_KEY = 'yotaabo-admin-product-form-draft';
+export const DRAFT_STORAGE_KEY = 'simatu-marketplace-admin-product-form-draft';
 
 export const EMPTY_PRODUCT: AdminProduct = {
   storefront: 'yotaabo',
