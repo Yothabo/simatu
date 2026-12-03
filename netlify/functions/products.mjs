@@ -264,6 +264,9 @@ async function listProducts(request, requestId) {
     if (!admin) {
       return json({ error: 'You are not authorised to view products.' }, 401, { 'x-request-id': requestId });
     }
+    if (admin.role !== 'super_admin') {
+      return json({ error: 'Physical products are managed centrally by Simatu Marketplace.' }, 403, { 'x-request-id': requestId });
+    }
 
     if (admin.role === 'store_admin') {
       if (requestedStorefront && requestedStorefront !== admin.store_slug) {
@@ -273,7 +276,17 @@ async function listProducts(request, requestId) {
     }
   }
 
-  const storefrontFilter = requestedStorefront || (isAdminRequest || isMarketplaceRequest ? null : 'yotaabo');
+  // The legacy products table is retained for historical references only.
+  // Public storefront and marketplace catalogue reads now use the central
+  // marketplace_products catalogue exclusively.
+  if (!isAdminRequest) {
+    return json({ products: [] }, 200, {
+      'x-request-id': requestId,
+      'Cache-Control': 'no-store',
+    });
+  }
+
+  const storefrontFilter = requestedStorefront || null;
   const filters = [];
   const queryValues = [];
 
@@ -478,6 +491,13 @@ export default async (request) => {
     if (!admin) {
       return json({ error: 'You are not authorised to manage products.' }, 401);
     }
+    if (admin.role !== 'super_admin') {
+      return json({ error: 'Physical products are managed centrally by Simatu Marketplace.' }, 403);
+    }
+
+    return json({
+      error: 'Legacy store-owned product mutations are retired. Use the central marketplace product administration.',
+    }, 410);
 
     let body;
     try {
