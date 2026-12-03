@@ -111,6 +111,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const frameRef = useRef<number | null>(null);
   const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 });
   const positionRef = useRef({ x: 0, y: 0 });
+  const transformOriginRef = useRef('');
   const boundsRef = useRef({ x: 0, y: 0 });
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
@@ -437,7 +438,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (boardRef.current) {
       const originX = x > 0 ? 'left' : x < minX ? 'right' : 'center';
       const originY = y > 0 ? 'top' : y < minY ? 'bottom' : 'center';
-      boardRef.current.style.transformOrigin = `${originX} ${originY}`;
+      const nextOrigin = `${originX} ${originY}`;
+      if (transformOriginRef.current !== nextOrigin) {
+        boardRef.current.style.transformOrigin = nextOrigin;
+        transformOriginRef.current = nextOrigin;
+      }
       boardRef.current.style.transform = `translate3d(${boundedX}px,${boundedY}px,0) scale(${stretchX},${stretchY})`;
     }
   }, [boardWidth, boardHeight, viewport.width, viewport.height]);
@@ -616,7 +621,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
         .kinetic-moodboard__board{position:absolute;top:0;left:0;display:grid;width:${boardWidth}px;height:${boardHeight}px;grid-template-columns:repeat(${boardColumns},${tileWidth}px);grid-template-rows:repeat(${boardRows},${tileHeight}px);gap:${gap}px;padding:0;box-sizing:border-box;will-change:transform;background:transparent}
         
-        .kinetic-moodboard__tile{position:relative;display:block;width:${tileWidth}px;height:${tileHeight}px;padding:0;overflow:hidden;border:0;border-radius:${borderRadius}px;background:transparent;color:inherit;text-align:left;cursor:pointer;opacity:1;transform:none}.kinetic-moodboard.is-color-revealing .kinetic-moodboard__tile{animation:discover-tile-in .72s cubic-bezier(.2,.65,.25,1) both;animation-delay:calc(var(--discover-row, 0) * 42ms)}
+        .kinetic-moodboard__tile{position:relative;display:block;width:${tileWidth}px;height:${tileHeight}px;padding:0;overflow:hidden;border:0;border-radius:${borderRadius}px;background:rgba(128,128,128,.08);color:inherit;text-align:left;cursor:pointer;opacity:1;transform:none;animation:none!important}
         .kinetic-moodboard__tile:nth-child(-n-${boardColumns}){border-top-left-radius:0;border-top-right-radius:0}
         .kinetic-moodboard__tile:nth-child(${boardColumns}n+1){border-top-left-radius:0;border-bottom-left-radius:0}
         .kinetic-moodboard__tile:nth-child(${boardColumns}n){border-top-right-radius:0;border-bottom-right-radius:0}
@@ -679,6 +684,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-panel{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;flex:1 1 0%;width:100%;min-height:0;transition:none}
         /* Keep tile painting isolated so image hover/reveal work stays local. */
         .kinetic-moodboard__tile{contain:paint}
+        .kinetic-moodboard__board{backface-visibility:hidden;-webkit-backface-visibility:hidden}
         .kinetic-moodboard__tile img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
         .kinetic-moodboard__product-image img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
         /* Mobile GPUs pay heavily for large live backdrop filters; retain the glass treatment with a lighter blur. */
