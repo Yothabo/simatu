@@ -13,6 +13,17 @@ WHERE rolname IN ('anon', 'authenticated', 'service_role', 'authenticator',
                   'postgres', 'supabase_admin')
 ORDER BY rolname;
 
+\echo '=== PRIVILEGED ROLE MEMBERSHIPS ==='
+SELECT member_role.rolname AS member_role,
+       granted_role.rolname AS granted_role,
+       m.admin_option
+FROM pg_auth_members m
+JOIN pg_roles member_role ON member_role.oid = m.member
+JOIN pg_roles granted_role ON granted_role.oid = m.roleid
+WHERE member_role.rolname IN ('postgres', 'supabase_admin')
+   OR granted_role.rolname IN ('postgres', 'supabase_admin')
+ORDER BY member_role.rolname, granted_role.rolname;
+
 \echo '=== PUBLIC SCHEMA PRIVILEGES ==='
 SELECT role_name,
        has_schema_privilege(role_name, 'public', 'USAGE') AS schema_usage,
