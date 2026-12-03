@@ -22,6 +22,7 @@ export default function AdminManagement({ accessToken }: AdminManagementProps) {
         setEmail={m.setEmail}
         storeSlug={m.storeSlug}
         setStoreSlug={m.setStoreSlug}
+        stores={m.stores}
         isInviting={m.isInviting}
         onSubmit={m.handleInvite}
       />
