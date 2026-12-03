@@ -78,18 +78,6 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
   fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug,session_key:getDiscoverySessionKey()}), keepalive:true }).catch(()=>{});
 };
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const applyElasticResistance = (value: number, min: number, max: number, dimension: number) => {
-  if (value > max) {
-    const excess = value - max;
-    return max + (excess * 0.28) / (1 + excess / Math.max(1, dimension * 0.42));
-  }
-  if (value < min) {
-    const excess = min - value;
-    return min - (excess * 0.28) / (1 + excess / Math.max(1, dimension * 0.42));
-  }
-  return value;
-};
-
 function seededRandom(seed: number) {
   let value = seed;
   return () => {
