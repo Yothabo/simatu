@@ -8,6 +8,61 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9]{3}-[89ab][0-9]{3}-[0-9a-f]{12}$/
 export default async request=>{
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
+ const batch=Array.isArray(body?.events)?body.events:null;
+ if(batch){
+  if(batch.length<1||batch.length>50)return json({error:'A batch must contain between 1 and 50 events.'},400);
+  const events=[];
+  for(const item of batch){
+   const category=String(item?.category_slug||''),sub=String(item?.subcategory_slug||''),session=String(item?.session_key||'');
+   if(String(item?.event_type||'')!=='impression'||!slug.test(category)||sub&&!slug.test(sub)||session.length<8||session.length>120||!/^[a-zA-Z0-9_-]+$/.test(session))return json({error:'Invalid discovery impression batch.'},400);
+   events.push({event_type:'impression',category_slug:category,subcategory_slug:sub,session_key:session});
+  }
+  try{
+   const result=await pool.query(`
+    WITH input AS (
+      SELECT * FROM jsonb_to_recordset($1::jsonb)
+        AS e(event_type text,category_slug text,subcategory_slug text,session_key text)
+    ),
+    valid AS (
+      SELECT i.event_type,i.category_slug,i.subcategory_slug,
+             i.category_slug||CASE WHEN i.subcategory_slug='' THEN '' ELSE '-'||i.subcategory_slug END AS tile_key,
+             i.session_key
+      FROM input i
+      JOIN public.marketplace_categories c
+        ON c.slug=i.category_slug AND c.is_active IS TRUE
+       AND c.publication_status='published' AND c.audience_policy='general'
+      LEFT JOIN public.marketplace_subcategories s
+        ON s.marketplace_category_id=c.id AND s.slug=i.subcategory_slug
+       AND s.is_active IS TRUE AND s.publication_status='published'
+      WHERE i.subcategory_slug='' OR s.id IS NOT NULL
+    ),
+    inserted AS (
+      INSERT INTO public.marketplace_discovery_events
+        (event_type,tile_key,category_slug,subcategory_slug,session_key,event_day)
+      SELECT event_type,tile_key,category_slug,subcategory_slug,session_key,CURRENT_DATE
+      FROM valid
+      ON CONFLICT DO NOTHING
+      RETURNING tile_key,category_slug,subcategory_slug
+    ),
+    aggregated AS (
+      SELECT tile_key,category_slug,subcategory_slug,COUNT(*)::int AS impressions
+      FROM inserted
+      GROUP BY tile_key,category_slug,subcategory_slug
+    ),
+    metric_write AS (
+      INSERT INTO public.marketplace_discovery_metrics_daily
+        (metric_date,tile_key,category_slug,subcategory_slug,impressions,clicks,saves)
+      SELECT CURRENT_DATE,tile_key,category_slug,subcategory_slug,impressions,0,0
+      FROM aggregated
+      ON CONFLICT(metric_date,tile_key) DO UPDATE
+        SET impressions=public.marketplace_discovery_metrics_daily.impressions+EXCLUDED.impressions
+      RETURNING tile_key
+    )
+    SELECT COUNT(*)::int AS accepted FROM inserted
+   `,[JSON.stringify(events)]);
+   return json({accepted:result.rows[0]?.accepted||0},202);
+  }catch(e){console.error('[discovery-event] batch write',e?.code||e?.message);return json({error:'Discovery impressions could not be recorded.'},500);}
+ }
  const type=String(body?.event_type||''),category=String(body?.category_slug||''),sub=String(body?.subcategory_slug||''),product=body?.product_id?String(body.product_id):null,session=String(body?.session_key||'');
  if(!['impression','click','save'].includes(type))return json({error:'Unsupported event. Purchase events are only recorded by trusted checkout.'},400);
  if(!slug.test(category)||sub&&!slug.test(sub)||product&&!uuid.test(product)||session.length<8||session.length>120||!/^[a-zA-Z0-9_-]+$/.test(session))return json({error:'Invalid discovery event.'},400);
