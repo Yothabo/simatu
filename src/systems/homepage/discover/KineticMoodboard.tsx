@@ -376,21 +376,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     [recentCategoryNames, marketItems]
   );
 
+  // Discovery currently runs on a deterministic mock catalogue until real inventory is seeded.
   useEffect(() => {
-    if (decorativeOnly || adminMode || !interactive) return;
-    let cancelled = false;
-    setNetworkLoading(true);
-    Promise.all(NETWORK_STORES.map(async (store) => {
-      const response = await fetch('/api/products?storefront=' + encodeURIComponent(store.key), { headers: { Accept: 'application/json' } });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || ('Unable to load ' + store.name + ' products.'));
-      return (Array.isArray(data.products) ? data.products : []).filter((product: any) => product && product.is_active !== false).map((product: any) => ({ ...product, storeKey: store.key, storeName: store.name, href: store.href } as NetworkProduct));
-    }))
-      .then((results) => { if (!cancelled) { const databaseProducts = results.flat(); setNetworkProducts(databaseProducts.length ? databaseProducts : MOCK_NETWORK_PRODUCTS); setNetworkError(''); } })
-      .catch(() => { if (!cancelled) { setNetworkProducts(MOCK_NETWORK_PRODUCTS); setNetworkError(''); } })
-      .finally(() => { if (!cancelled) setNetworkLoading(false); });
-    return () => { cancelled = true; };
-  }, [interactive, decorativeOnly, adminMode]);
+    setNetworkProducts(MOCK_NETWORK_PRODUCTS);
+    setNetworkLoading(false);
+    setNetworkError('');
+  }, []);
+
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
@@ -691,12 +683,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const subcategoryTerms = [activeSubcategory?.id, activeSubcategory?.title, ...(activeSubcategory?.terms || [])]
               .map(normalizeTaxonomyValue)
               .filter(Boolean);
-            const matches = activeSubcategory
-              ? networkProducts.filter((product) => {
-                  const productSubcategory = normalizeTaxonomyValue(product.subcategory);
-                  return subcategoryTerms.some((term) => productSubcategory === term);
-                })
+            const categoryKey = selectedCategoryItem?.id || '';
+            const categoryProducts = MOCK_NETWORK_PRODUCTS.filter((product) => product.category === categoryKey);
+            const exactSubcategoryProducts = activeSubcategory
+              ? categoryProducts.filter((product) => normalizeTaxonomyValue(product.subcategory) === normalizeTaxonomyValue(activeSubcategory.id))
               : [];
+            const matches = exactSubcategoryProducts.length ? exactSubcategoryProducts : categoryProducts;
             const visibleProducts = matches.slice(0, 12);
             return (
               <section className="kinetic-moodboard__subcategory-section" aria-label="Trending products">
