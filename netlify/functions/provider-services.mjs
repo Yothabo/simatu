@@ -78,6 +78,43 @@ export default async function handler(request) {
       return json({ services: result.rows });
     }
 
+    if (request.method === 'POST' && body.action === 'submit') {
+      const serviceId = typeof body.serviceId === 'string' ? body.serviceId : '';
+      if (!uuidPattern.test(serviceId)) return json({ error: 'A valid serviceId is required.' }, 400);
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const service = await client.query(
+          'SELECT id, status FROM public.provider_services WHERE id = $1 AND store_id = $2 FOR UPDATE',
+          [serviceId, storeId],
+        );
+        if (!service.rowCount || service.rows[0].status !== 'draft') {
+          await client.query('ROLLBACK');
+          return json({ error: 'Draft service not found or no longer eligible for submission.' }, 409);
+        }
+        const price = await client.query(
+          'SELECT 1 FROM public.provider_service_prices WHERE service_id = $1 AND is_active IS TRUE AND valid_from <= NOW() AND (valid_until IS NULL OR valid_until > NOW()) LIMIT 1',
+          [serviceId],
+        );
+        if (!price.rowCount) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Add an active service price, including quote-required or free pricing, before submission.' }, 422);
+        }
+        const submitted = await client.query(
+          "UPDATE public.provider_services SET status = 'pending_review', updated_at = NOW() WHERE id = $1 AND store_id = $2 RETURNING *",
+          [serviceId, storeId],
+        );
+        await client.query('COMMIT');
+        return json({ service: submitted.rows[0] }, 202);
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        if (error?.code === '23514' || error?.code === '23503') return json({ error: error.message }, 422);
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+
     if (request.method === 'POST') {
       const validationError = validateCore(body);
       if (validationError) return json({ error: validationError }, 400);
