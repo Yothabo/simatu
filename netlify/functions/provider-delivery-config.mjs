@@ -119,13 +119,15 @@ export default async function handler(request) {
         );
         if (!assignment.rowCount) return json({ error: 'Delivery configuration record not found.' }, 404);
         const row = assignment.rows[0];
-        const scopeColumn = row.person_id ? 'person_id' : 'resource_id';
-        const scopeId = row.person_id || row.resource_id;
-        const [rules, exceptions] = await Promise.all([
-          pool.query('SELECT 1 FROM public.service_availability_rules WHERE service_id = $1 AND store_id = $2 AND ' + scopeColumn + ' = $3 AND is_active IS TRUE LIMIT 1', [row.service_id, storeId, scopeId]),
-          pool.query('SELECT 1 FROM public.service_availability_exceptions WHERE service_id = $1 AND store_id = $2 AND ' + scopeColumn + ' = $3 AND is_active IS TRUE LIMIT 1', [row.service_id, storeId, scopeId]),
-        ]);
-        if (rules.rowCount || exceptions.rowCount) return json({ error: 'Deactivate this person/resource availability before removing its service assignment.' }, 409);
+        const scopes = [
+          ...(row.person_id ? [{ column: 'person_id', id: row.person_id }] : []),
+          ...(row.resource_id ? [{ column: 'resource_id', id: row.resource_id }] : []),
+        ];
+        const references = await Promise.all(scopes.flatMap((scope) => [
+          pool.query('SELECT 1 FROM public.service_availability_rules WHERE service_id = $1 AND store_id = $2 AND ' + scope.column + ' = $3 AND is_active IS TRUE LIMIT 1', [row.service_id, storeId, scope.id]),
+          pool.query('SELECT 1 FROM public.service_availability_exceptions WHERE service_id = $1 AND store_id = $2 AND ' + scope.column + ' = $3 AND is_active IS TRUE LIMIT 1', [row.service_id, storeId, scope.id]),
+        ]));
+        if (references.some((result) => result.rowCount)) return json({ error: 'Deactivate this person/resource availability before removing its service assignment.' }, 409);
       }
       if (entityType === 'person' || entityType === 'resource') {
         const column = entityType === 'person' ? 'person_id' : 'resource_id';
