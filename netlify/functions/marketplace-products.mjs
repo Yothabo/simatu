@@ -21,6 +21,8 @@ function validate(body) {
     attributes: body?.attributes ?? [],
     is_active: body?.is_active !== false,
     marketplace_visible: body?.marketplace_visible !== false,
+    is_featured: body?.is_featured === true,
+    is_recommended: body?.is_recommended === true,
     sort_order: Number.isInteger(body?.sort_order) && body.sort_order >= 0 ? body.sort_order : 0,
   };
   if (!p.name || p.name.length > 200) return 'Product name is required (max 200 characters).';
@@ -56,7 +58,37 @@ async function list(request) {
   const sub = url.searchParams.get('subcategory_id');
   if (cat) { vals.push(cat); filters.push('mc.slug = $' + vals.length); }
   if (sub && uuidPattern.test(sub)) { vals.push(sub); filters.push('mp.marketplace_subcategory_id = $' + vals.length); }
-  const result = await pool.query('SELECT mp.*, mc.slug AS category_slug, mc.name AS category_name, msc.slug AS subcategory_slug, msc.name AS subcategory_name FROM public.marketplace_products mp JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id AND msc.marketplace_category_id=mc.id WHERE ' + filters.join(' AND ') + ' ORDER BY mc.sort_order,msc.sort_order,mp.sort_order,mp.created_at DESC', vals);
+  const result = await pool.query(`
+    WITH sales AS (
+      SELECT oi.marketplace_product_id,
+        COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled'),0)::int AS sales_count,
+        COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '7 days'),0)::int AS recent_sales_count
+      FROM public.marketplace_order_items oi
+      JOIN public.marketplace_orders o ON o.id=oi.order_id
+      GROUP BY oi.marketplace_product_id
+    ),
+    engagement AS (
+      SELECT product_id,
+        COUNT(*) FILTER (WHERE event_type IN ('click','save') AND created_at >= NOW()-INTERVAL '7 days')::int AS recent_engagement_count,
+        COUNT(*) FILTER (WHERE event_type IN ('click','save') AND created_at >= NOW()-INTERVAL '14 days' AND created_at < NOW()-INTERVAL '7 days')::int AS previous_engagement_count
+      FROM public.marketplace_discovery_events
+      WHERE product_id IS NOT NULL AND created_at >= NOW()-INTERVAL '14 days'
+      GROUP BY product_id
+    )
+    SELECT mp.*, mc.slug AS category_slug, mc.name AS category_name,
+      msc.slug AS subcategory_slug, msc.name AS subcategory_name,
+      COALESCE(s.sales_count,0)::int AS sales_count,
+      COALESCE(s.recent_sales_count,0)::int AS recent_sales_count,
+      COALESCE(e.recent_engagement_count,0)::int AS recent_engagement_count,
+      COALESCE(e.previous_engagement_count,0)::int AS previous_engagement_count,
+      (COALESCE(s.recent_sales_count,0)*3 + COALESCE(e.recent_engagement_count,0)*2)::int AS trend_score,
+      (COALESCE(e.previous_engagement_count,0)*2)::int AS previous_trend_score
+    FROM public.marketplace_products mp
+    JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+    JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id AND msc.marketplace_category_id=mc.id
+    LEFT JOIN sales s ON s.marketplace_product_id=mp.id
+    LEFT JOIN engagement e ON e.product_id=mp.id
+    WHERE ` + filters.join(' AND ') + ' ORDER BY mc.sort_order,msc.sort_order,mp.sort_order,mp.created_at DESC', vals);
   const ids = result.rows.map(x => x.id);
   if (!ids.length) return json({ products: [] }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
   const [vr, ar] = await Promise.all([
@@ -82,9 +114,9 @@ async function save(body, update) {
     const params=[p.name,p.sku,p.description,p.price,p.supplier_cost,p.image_url,t.category_id,t.subcategory_id,p.is_active,p.marketplace_visible,p.sort_order];
     let saved;
     if (update) {
-      saved=await client.query('UPDATE public.marketplace_products SET name=$1,sku=$2,description=$3,price=$4,supplier_cost=$5,image_url=$6,marketplace_category_id=$7,marketplace_subcategory_id=$8,is_active=$9,marketplace_visible=$10,sort_order=$11,updated_at=now() WHERE id=$12 RETURNING *',params.concat(body.id));
+      saved=await client.query('UPDATE public.marketplace_products SET name=$1,sku=$2,description=$3,price=$4,supplier_cost=$5,image_url=$6,marketplace_category_id=$7,marketplace_subcategory_id=$8,is_active=$9,marketplace_visible=$10,sort_order=$11,is_featured=$12,is_recommended=$13,updated_at=now() WHERE id=$14 RETURNING *',params.concat([p.is_featured,p.is_recommended,body.id]));
       if (!saved.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Product not found.' }, 404); }
-    } else saved=await client.query("INSERT INTO public.marketplace_products(name,sku,description,price,supplier_cost,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,product_source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'platform') RETURNING *",params);
+    } else saved=await client.query("INSERT INTO public.marketplace_products(name,sku,description,price,supplier_cost,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,is_featured,is_recommended,product_source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'platform') RETURNING *",params.concat([p.is_featured,p.is_recommended]));
     const productId=saved.rows[0].id;
     await client.query('DELETE FROM public.marketplace_product_variants WHERE marketplace_product_id=$1',[productId]);
     for (const [i,v] of p.variants.entries()) await client.query('INSERT INTO public.marketplace_product_variants(marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false]);
