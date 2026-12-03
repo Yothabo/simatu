@@ -45,14 +45,14 @@ const fieldStyle: CSSProperties = {
   background: 'var(--admin-surface)',
   color: 'var(--admin-text-primary)',
 };
-const labelStyle: React.CSSProperties = {
+const labelStyle: CSSProperties = {
   display: 'grid',
   gap: 6,
   fontSize: 13,
   fontWeight: 600,
   color: 'var(--admin-text-secondary)',
 };
-const buttonStyle: React.CSSProperties = {
+const buttonStyle: CSSProperties = {
   minHeight: 42,
   borderRadius: 10,
   padding: '9px 14px',
