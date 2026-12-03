@@ -566,7 +566,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     setDragging(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (drag.moved) startMomentum(drag.velocityX, drag.velocityY);
-    else if (positionRef.current.x < 0 || positionRef.current.y < 0 || positionRef.current.x > boundsRef.current.x || positionRef.current.y > boundsRef.current.y) settlePosition();
+    else if (positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y) settlePosition();
   };
 
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
