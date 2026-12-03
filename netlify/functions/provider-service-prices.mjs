@@ -114,8 +114,8 @@ export default async function handler(request) {
       await client.query('UPDATE public.provider_service_prices SET is_primary = FALSE WHERE service_id = $1 AND is_active IS TRUE', [serviceId]);
     }
     const updated = await client.query(
-      'UPDATE public.provider_service_prices SET is_active = $3, is_primary = $4, updated_at = NOW() WHERE id = $1 AND service_id = $2 RETURNING *',
-      [priceId, serviceId, body.isActive, body.isActive && body.isPrimary === true],
+      'UPDATE public.provider_service_prices SET is_active = $3, is_primary = CASE WHEN $4::boolean IS NULL THEN (is_primary AND $3) ELSE ($4 AND $3) END, updated_at = NOW() WHERE id = $1 AND service_id = $2 RETURNING *',
+      [priceId, serviceId, body.isActive, body.isPrimary === undefined ? null : body.isPrimary],
     );
     if (!updated.rowCount) {
       await client.query('ROLLBACK');
