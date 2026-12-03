@@ -93,11 +93,7 @@ export default function AdminDashboardContent({
           paginatedProducts={paginatedProducts}
           currentPage={currentPage}
           totalPages={totalPages}
-          storefrontFilter={storefrontFilter}
           isLoadingProducts={isLoadingProducts}
-          onStorefrontChange={(value) => {
-            if (adminRole === 'super_admin') setStorefrontFilter(value);
-          }}
           onSearchChange={(value) => {
             setSearchQuery(value);
             setCurrentPage(1);
