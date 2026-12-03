@@ -17,9 +17,11 @@ export default function AdminBottomNavigation({
 }: AdminBottomNavigationProps) {
   const tabs: { tab: Tab; label: string; Icon: typeof FiGrid }[] = [
     { tab: 'overview', label: 'Overview', Icon: FiGrid },
-    { tab: 'products', label: 'Products', Icon: VscPackage },
-    { tab: 'orders', label: 'Orders', Icon: FaOpencart },
-    { tab: 'inventory', label: 'Inventory', Icon: FiPackage },
+    { tab: 'products', label: adminRole === 'super_admin' ? 'Products' : 'Services', Icon: VscPackage },
+    ...(adminRole === 'super_admin' ? [
+      { tab: 'orders' as Tab, label: 'Orders', Icon: FaOpencart },
+      { tab: 'inventory' as Tab, label: 'Inventory', Icon: FiPackage },
+    ] : []),
     { tab: 'business', label: 'Business', Icon: FiBriefcase },
     ...(adminRole === 'super_admin' ? [{ tab: 'marketplace' as Tab, label: 'Market', Icon: FiShoppingBag }] : []),
     { tab: 'settings', label: 'Settings', Icon: FiSettings },
