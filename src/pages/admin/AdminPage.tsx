@@ -77,15 +77,8 @@ export default function AdminPage() {
   }
 
   const formUserId = isAdmin === true ? session?.user.id ?? null : null;
-  const storeSlug =
-    admin?.storeSlug === 'yotaabo' || admin?.storeSlug === 'poshies'
-      ? admin.storeSlug
-      : null;
-
   const pageActions = useAdminPageActions({
     formUserId,
-    adminRole: admin?.role ?? null,
-    storeSlug,
     productData,
     orderData,
     loadActivities: activityData.loadActivities,
