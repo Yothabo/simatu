@@ -260,9 +260,10 @@ WITH checks(check_name, passed, detail) AS (
           AND table_name = 'marketplace_orders'
           AND column_name = 'reservation_expires_at'
       )
+      AND to_regclass('public.marketplace_inventory_reservations') IS NOT NULL
       AND EXISTS (
         SELECT 1 FROM pg_constraint
-        WHERE conrelid = 'public.marketplace_inventory_reservations'::regclass
+        WHERE conrelid = to_regclass('public.marketplace_inventory_reservations')
           AND conname = 'marketplace_inventory_reservations_status_check'
           AND pg_get_constraintdef(oid) ILIKE '%expired%'
       ),
@@ -330,9 +331,10 @@ BEGIN
          AND table_name = 'marketplace_orders'
          AND column_name = 'reservation_expires_at'
      )
+     OR to_regclass('public.marketplace_inventory_reservations') IS NULL
      OR NOT EXISTS (
        SELECT 1 FROM pg_constraint
-       WHERE conrelid = 'public.marketplace_inventory_reservations'::regclass
+       WHERE conrelid = to_regclass('public.marketplace_inventory_reservations')
          AND conname = 'marketplace_inventory_reservations_status_check'
          AND pg_get_constraintdef(oid) ILIKE '%expired%'
      ) THEN
