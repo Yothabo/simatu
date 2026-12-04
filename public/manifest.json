@@ -1,7 +1,7 @@
 {
   "name": "Simatu Cooperative",
-  "short_name": "Simatu Cooperative",
-  "description": "Discover fragrances that match your mood, define your style, and leave a lasting impression.",
+  "short_name": "Simatu",
+  "description": "Discover businesses, products, services and opportunities across the Simatu network.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
