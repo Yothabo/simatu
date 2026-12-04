@@ -30,6 +30,7 @@ export type AdminProductFormProps = {
   productToEdit?: AdminProduct | null;
   adminRole?: 'super_admin' | 'store_admin' | null;
   storeSlug?: 'yotaabo' | 'poshies' | null;
+  adminUserId: string | null;
 };
 
 export type CategoryOption = {
