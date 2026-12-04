@@ -21,6 +21,7 @@ export function useAdminAuth(): UseAdminAuthResult {
     authorization.session,
     authorization.admin,
     authorization.isAdmin,
+    authorization.retryAuthorization,
   );
 
   async function login(email: string, password: string) {
