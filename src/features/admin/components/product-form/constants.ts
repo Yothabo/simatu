@@ -2,6 +2,12 @@ import type { AdminProduct } from './types';
 
 export const DRAFT_STORAGE_KEY = 'simatu-marketplace-admin-product-form-draft';
 
+export function getProductDraftStorageKey(adminUserId: string | null): string | null {
+  return adminUserId
+    ? `${DRAFT_STORAGE_KEY}:${adminUserId}`
+    : null;
+}
+
 export const EMPTY_PRODUCT: AdminProduct = {
   storefront: 'yotaabo',
   name: '',
