@@ -319,6 +319,41 @@ WITH checks(check_name, passed, detail) AS (
     'Marketplace order and payment state transitions must be captured by an enabled private audit trigger.'
   UNION ALL
   SELECT
+    'marketplace_payment_verification_is_enforced',
+    to_regclass('public.marketplace_payment_verifications') IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM pg_class
+        WHERE oid = to_regclass('public.marketplace_payment_verifications')
+          AND relrowsecurity IS TRUE
+      )
+      AND NOT has_table_privilege('anon', 'public.marketplace_payment_verifications', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'SELECT')
+      AND NOT has_table_privilege('anon', 'public.marketplace_payment_verifications', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'INSERT')
+      AND EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgrelid = to_regclass('public.marketplace_payment_verifications')
+          AND tgname = 'marketplace_payment_verification_immutable'
+          AND tgenabled <> 'D'
+      )
+      AND EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgrelid = to_regclass('public.marketplace_orders')
+          AND tgname = 'marketplace_payment_verification_required'
+          AND tgenabled <> 'D'
+      )
+      AND to_regprocedure('public.require_marketplace_payment_verification()') IS NOT NULL
+      AND NOT has_function_privilege('anon', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
+      AND EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = to_regclass('public.marketplace_payment_verifications')
+          AND contype = 'u'
+          AND pg_get_constraintdef(oid) ILIKE '%order_id%'
+      ),
+    'Marketplace orders may only become paid after a same-actor, exact-amount verification record; records are append-only and inaccessible to browser roles.'
+  UNION ALL
+  SELECT
     'marketplace_product_media_is_platform_admin_only',
     (
       SELECT COUNT(*) = 3
@@ -449,5 +484,38 @@ BEGIN
   END IF;
 END;
 $marketplace_order_audit$;
+
+
+DO $payment_verification$
+BEGIN
+  IF to_regclass('public.marketplace_payment_verifications') IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_class
+       WHERE oid = to_regclass('public.marketplace_payment_verifications')
+         AND relrowsecurity IS TRUE
+     )
+     OR has_table_privilege('anon', 'public.marketplace_payment_verifications', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'SELECT')
+     OR has_table_privilege('anon', 'public.marketplace_payment_verifications', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'INSERT')
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = to_regclass('public.marketplace_payment_verifications')
+         AND tgname = 'marketplace_payment_verification_immutable'
+         AND tgenabled <> 'D'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = to_regclass('public.marketplace_orders')
+         AND tgname = 'marketplace_payment_verification_required'
+         AND tgenabled <> 'D'
+     )
+     OR to_regprocedure('public.require_marketplace_payment_verification()') IS NULL
+     OR has_function_privilege('anon', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
+     OR has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE') THEN
+    RAISE EXCEPTION 'Security assertion failed: marketplace payment verification is missing, mutable, or browser-accessible.';
+  END IF;
+END;
+$payment_verification$;
 
 ROLLBACK;
