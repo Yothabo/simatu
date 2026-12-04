@@ -6,10 +6,10 @@ import {
 
 export function useAdminOrdersApi(userId: string | null) {
   return useCallback(
-    (method: AdminApiMethod, body?: Record<string, string>) =>
+    (method: 'GET' | 'PATCH', body?: Record<string, string>) =>
       requestAdminApi({
         userId,
-        url: '/api/orders',
+        url: '/api/marketplace-orders',
         method,
         body,
         resource: 'orders',
