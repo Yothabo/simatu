@@ -233,7 +233,8 @@ jobs:
           DB_URL="${DB_URL%\"}"
           DB_URL="${DB_URL#\'}"
           DB_URL="${DB_URL%\'}"
-          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f database/audits/20261203_read_only_security_inventory.sql > audit-output/security-inventory.txt
+          audit_status=0
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f database/audits/20261203_read_only_security_inventory.sql > audit-output/security-inventory.txt 2>&1 || audit_status=$?
           cat audit-output/security-inventory.txt
           {
             echo
@@ -243,6 +244,7 @@ jobs:
             echo
             cat audit-output/security-inventory.txt
           } >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
       - name: Publish report in GitHub Actions summary
         shell: bash
         run: |
