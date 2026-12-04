@@ -20,6 +20,7 @@ vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
 import handler from '../../netlify/functions/marketplace-inventory.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
+const variantId = '123e4567-e89b-42d3-a456-426614174001';
 const makeRequest = (method = 'GET', body?: unknown) => new Request(
   'https://example.test/.netlify/functions/marketplace-inventory',
   {
@@ -75,15 +76,65 @@ describe('marketplace inventory API', () => {
     expect(mocks.connect).not.toHaveBeenCalled();
   });
 
-  it('lists central balances without a legacy store scope', async () => {
+  it('lists central product and variant balances without a legacy store scope', async () => {
     mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
     mocks.poolQuery
-      .mockResolvedValueOnce({ rowCount: 1, rows: [{ marketplace_product_id: productId, on_hand_quantity: 8, reserved_quantity: 2, available_quantity: 6 }] })
-      .mockResolvedValueOnce({ rowCount: 0, rows: [] });
+      .mockResolvedValueOnce({
+        rowCount: 2,
+        rows: [
+          {
+            product_id: productId,
+            product_name: 'Test product',
+            sku: 'BASE-001',
+            variant_id: null,
+            variant_name: null,
+            price: 100,
+            supplier_cost: 50,
+            is_active: true,
+            on_hand_quantity: 8,
+            reserved_quantity: 2,
+            available_quantity: 6,
+            is_initialized: true,
+            updated_at: '2026-12-04T10:00:00.000Z',
+          },
+          {
+            product_id: productId,
+            product_name: 'Test product',
+            sku: 'VAR-001',
+            variant_id: variantId,
+            variant_name: 'Large',
+            price: 120,
+            supplier_cost: 60,
+            is_active: true,
+            on_hand_quantity: 4,
+            reserved_quantity: 1,
+            available_quantity: 3,
+            is_initialized: true,
+            updated_at: '2026-12-04T10:00:00.000Z',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ received: 12, adjusted: 2 }] });
+
     const response = await handler(makeRequest());
     const payload = await response.json();
+
     expect(response.status).toBe(200);
-    expect(payload.inventory[0]).toMatchObject({ marketplace_product_id: productId, available_quantity: 6 });
+    expect(payload.inventory).toHaveLength(2);
+    expect(payload.inventory[0]).toMatchObject({
+      product_id: productId,
+      variant_id: null,
+      available_quantity: 6,
+    });
+    expect(payload.inventory[1]).toMatchObject({
+      product_id: productId,
+      variant_id: variantId,
+      variant_name: 'Large',
+      available_quantity: 3,
+    });
+    expect(payload.aggregates).toEqual({ received: 12, adjusted: 2 });
+    expect(mocks.poolQuery).toHaveBeenCalledTimes(3);
     expect(mocks.poolQuery.mock.calls[0][0]).toContain('marketplace_inventory_balances');
     expect(mocks.poolQuery.mock.calls[0][0]).not.toContain('store_id');
   });
