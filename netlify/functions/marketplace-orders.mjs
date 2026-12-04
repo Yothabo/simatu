@@ -193,7 +193,7 @@ async function updateOrder(request,body) {
           VALUES($1,$2,'fulfilment',$3,$4,'order',$5,'Payment verified; reservation committed')
         `,[reservation.marketplace_product_id,reservation.marketplace_variant_id,-reservation.quantity,-reservation.quantity,id]);
       }
-    } else if(!wasPaid&&(nextPayment==='failed'||status==='cancelled')){
+    } else if(!wasPaid&&(nextPayment==='failed'||nextPayment==='refunded'||status==='cancelled')){
       const reservations=await client.query(`
         SELECT id,marketplace_product_id,marketplace_variant_id,quantity
         FROM public.marketplace_inventory_reservations
@@ -217,7 +217,7 @@ async function updateOrder(request,body) {
             (marketplace_product_id,marketplace_variant_id,movement_type,
              quantity_delta,reserved_delta,source_type,source_id,reason)
           VALUES($1,$2,'reservation_release',0,$3,'order',$4,$5)
-        `,[reservation.marketplace_product_id,reservation.marketplace_variant_id,-reservation.quantity,id,nextPayment==='failed'?'Payment failed; reservation released':'Unpaid order cancelled; reservation released']);
+        `,[reservation.marketplace_product_id,reservation.marketplace_variant_id,-reservation.quantity,id,nextPayment==='failed'?'Payment failed; reservation released':nextPayment==='refunded'?'Unpaid order marked refunded; reservation released':'Unpaid order cancelled; reservation released']);
       }
     }
     if(!wasPaid&&nextPayment==='paid'){
