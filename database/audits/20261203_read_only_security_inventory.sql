@@ -342,9 +342,32 @@ WITH checks(check_name, passed, detail) AS (
           AND tgname = 'marketplace_payment_verification_required'
           AND tgenabled <> 'D'
       )
+      AND to_regclass('public.marketplace_refund_verifications') IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM pg_class
+        WHERE oid = to_regclass('public.marketplace_refund_verifications')
+          AND relrowsecurity IS TRUE
+      )
+      AND NOT has_table_privilege('anon', 'public.marketplace_refund_verifications', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'SELECT')
+      AND EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgrelid = to_regclass('public.marketplace_refund_verifications')
+          AND tgname = 'marketplace_refund_verification_immutable'
+          AND tgenabled <> 'D'
+      )
+      AND EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgrelid = to_regclass('public.marketplace_orders')
+          AND tgname = 'marketplace_refund_verification_required'
+          AND tgenabled <> 'D'
+      )
       AND to_regprocedure('public.require_marketplace_payment_verification()') IS NOT NULL
+      AND to_regprocedure('public.require_marketplace_refund_verification()') IS NOT NULL
       AND NOT has_function_privilege('anon', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
       AND NOT has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
+      AND NOT has_function_privilege('anon', to_regprocedure('public.require_marketplace_refund_verification()'), 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_refund_verification()'), 'EXECUTE')
       AND EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conrelid = to_regclass('public.marketplace_payment_verifications')
@@ -510,9 +533,32 @@ BEGIN
          AND tgname = 'marketplace_payment_verification_required'
          AND tgenabled <> 'D'
      )
+     OR to_regclass('public.marketplace_refund_verifications') IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_class
+       WHERE oid = to_regclass('public.marketplace_refund_verifications')
+         AND relrowsecurity IS TRUE
+     )
+     OR has_table_privilege('anon', 'public.marketplace_refund_verifications', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'SELECT')
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = to_regclass('public.marketplace_refund_verifications')
+         AND tgname = 'marketplace_refund_verification_immutable'
+         AND tgenabled <> 'D'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = to_regclass('public.marketplace_orders')
+         AND tgname = 'marketplace_refund_verification_required'
+         AND tgenabled <> 'D'
+     )
      OR to_regprocedure('public.require_marketplace_payment_verification()') IS NULL
+     OR to_regprocedure('public.require_marketplace_refund_verification()') IS NULL
      OR has_function_privilege('anon', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
-     OR has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE') THEN
+     OR has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_payment_verification()'), 'EXECUTE')
+     OR has_function_privilege('anon', to_regprocedure('public.require_marketplace_refund_verification()'), 'EXECUTE')
+     OR has_function_privilege('authenticated', to_regprocedure('public.require_marketplace_refund_verification()'), 'EXECUTE') THEN
     RAISE EXCEPTION 'Security assertion failed: marketplace payment verification is missing, mutable, or browser-accessible.';
   END IF;
 END;
