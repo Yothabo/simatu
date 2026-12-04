@@ -23,6 +23,8 @@ export type OverviewLoadState =
 export type OverviewOrderStatus =
   | 'pending'
   | 'confirmed'
+  | 'processing'
+  | 'shipped'
   | 'delivered'
   | 'cancelled';
 
