@@ -2,7 +2,6 @@ import { useState } from 'react';
 import RequestPanel from './RequestPanel';
 import NewRequestForm from './NewRequestForm';
 import { useStoreRequests } from '../hooks/useStoreRequests';
-import AdminCategories from './AdminCategories';
 import AdminManagement from './AdminManagement';
 import type { Storefront } from '../types/admin.types';
 
@@ -41,12 +40,12 @@ export default function AdminSettingsTab({
         <div className="flex items-start justify-between" style={{ gap: 'var(--admin-space-md)' }}>
           <div className="flex flex-col" style={{ gap: 'var(--admin-space-xs)' }}>
             <h1 style={{ fontSize: 'var(--admin-greeting-size)', lineHeight: 'var(--admin-greeting-line)', fontWeight: 'var(--admin-greeting-weight)', color: 'var(--admin-text-primary)', margin: 0 }}>
-              {isSuperAdmin ? 'Platform administration' : 'Store settings'}
+              {isSuperAdmin ? 'Platform administration' : 'Account settings'}
             </h1>
             <p style={{ fontSize: 'var(--admin-size-supporting)', fontWeight: 'var(--admin-weight-normal)', color: 'var(--admin-text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isSuperAdmin
-                ? 'Manage platform access and governance. Marketplace categories and subcategories are managed in Discovery.'
-                : 'Manage settings and support requests for your assigned storefront.'}
+                ? 'Manage platform access and governance. Marketplace taxonomy is managed in Discovery.'
+                : 'Manage support requests for your account.'}
             </p>
           </div>
         </div>
@@ -56,11 +55,9 @@ export default function AdminSettingsTab({
         <section className="flex w-full flex-col" style={{ gap: 'var(--admin-space-md)' }}>
           <div style={{ width: '100%', backgroundColor: assignedStore.color, borderRadius: 'var(--ds-radius-lg)', paddingInline: 'var(--admin-space-md)', paddingBlock: 'var(--admin-space-sm)', display: 'flex', alignItems: 'center' }}>
             <h2 style={{ fontSize: 'var(--admin-size-heading-2)', fontWeight: 'var(--admin-weight-semibold)', color: 'var(--admin-on-accent)', margin: 0, lineHeight: 1.2 }}>
-              Assigned storefront
+              Support requests
             </h2>
           </div>
-
-          <AdminCategories accessToken={accessToken} adminRole="store_admin" assignedStorefront={assignedStore.slug} />
 
           <RequestPanel
             storeLabel={assignedStore.label}
@@ -71,9 +68,7 @@ export default function AdminSettingsTab({
       )}
 
       {isSuperAdmin && accessToken && (
-        <>
-          <AdminManagement accessToken={accessToken} />
-        </>
+        <AdminManagement accessToken={accessToken} />
       )}
 
       {newRequestStore && (
