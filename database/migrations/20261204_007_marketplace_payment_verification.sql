@@ -103,10 +103,13 @@ BEGIN
     SELECT EXISTS (
       SELECT 1
       FROM public.marketplace_payment_verifications v
+      JOIN public.admins a ON a.id = v.verified_by_admin_id
       WHERE v.order_id = NEW.id
         AND v.verified_amount = NEW.subtotal
         AND v.currency = 'ZAR'
         AND v.verified_by_admin_id = actor_admin_id
+        AND a.role = 'super_admin'
+        AND a.is_active IS TRUE
     )
     INTO verification_exists;
 
@@ -150,10 +153,13 @@ BEGIN
     SELECT EXISTS (
       SELECT 1
       FROM public.marketplace_refund_verifications v
+      JOIN public.admins a ON a.id = v.verified_by_admin_id
       WHERE v.order_id = NEW.id
         AND v.verified_amount = NEW.subtotal
         AND v.currency = 'ZAR'
         AND v.verified_by_admin_id = actor_admin_id
+        AND a.role = 'super_admin'
+        AND a.is_active IS TRUE
     )
     INTO verification_exists;
 
