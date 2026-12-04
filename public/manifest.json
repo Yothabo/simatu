@@ -1,6 +1,6 @@
 {
-  "name": "Yotaabo",
-  "short_name": "Yotaabo",
+  "name": "Simatu Cooperative",
+  "short_name": "Simatu Cooperative",
   "description": "Discover fragrances that match your mood, define your style, and leave a lasting impression.",
   "start_url": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "scope": "/",
   "categories": [
     "shopping",
-    "lifestyle"
+    "business"
   ],
   "icons": [
     {
