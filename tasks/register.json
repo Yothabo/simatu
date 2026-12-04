@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-04T21:58:28.644Z",
+  "updatedAt": "2026-12-04T23:07:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -414,7 +414,7 @@
           "completedAt": "2026-12-04T21:34:27.161Z"
         },
         "plan": {
-          "evidence": "Recommended phased remediation plan: Phase 1—reduce admin authorization from multiple sequential database calls to one joined admin/store/session lookup; move last_seen_at writes out of every protected request and into the existing 60-second heartbeat endpoint; preserve per-request Supabase validation and active/revoked application-session checks; add tests for bootstrap, inactive roles, ended/revoked sessions and heartbeat updates. Phase 2—verify the actual Supabase connection host/port; use Supavisor transaction pooling for serverless if not already configured; standardize bounded pool acquisition and endpoint-appropriate statement timeouts; retry only safe idempotent reads, never blind-retry writes. Phase 3—secure local development by defaulting Vite to loopback and providing an explicit LAN-only command if the owner needs it; add secret scanning and sanitize raw exception logging; rotate credentials only if exposure is found. Phase 4—measure isolated and full test timings on Termux, then split pure Node tests from DOM tests; upgrade Vite, plugin-react, Vitest and Netlify CLI as a coordinated dependency change; refresh caniuse-lite. Phase 5—add request and pool telemetry, then consider an admin bootstrap endpoint only if the measured initial dashboard fan-out remains material. Explicitly excluded from immediate changes: the already-correct discovery-event route, speculative JWT response caching, blanket retries, arbitrary heap/cache settings, and broad dependency upgrades before compatibility tests.",
+          "evidence": "Recommended phased remediation plan: Phase 1—reduce admin authorization from multiple sequential database calls to one joined admin/store/session lookup; move last_seen_at writes out of every protected request and into the existing 60-second heartbeat endpoint; preserve per-request Supabase validation and active/revoked application-session checks; add tests for bootstrap, inactive roles, ended/revoked sessions and heartbeat updates. Phase 2—verify the actual Supabase connection host/port; use Supavisor transaction pooling for serverless if not already configured; standardize bounded pool acquisition and endpoint-appropriate statement timeouts; retry only safe idempotent reads, never blind-retry writes. Phase 3—secure local development by defaulting Vite to loopback and providing an explicit LAN-only command if the owner needs it; add secret scanning and sanitize raw exception logging; rotate credentials only if exposure is found. Phase 4—measure isolated and full test timings on Termux, then split pure Node tests from DOM tests; upgrade Vite, plugin-react, Vitest and Netlify CLI as a coordinated dependency change; refresh caniuse-lite. Phase 5—add request and pool telemetry, then consider an admin bootstrap endpoint only if the measured initial dashboard fan-out remains material. Explicitly excluded from immediate changes: the already-correct discovery-event route, speculative JWT response caching, blanket retries, arbitrary heap/cache settings, and broad dependency upgrades before compatibility tests. Additional infrastructure evidence: the redacted SUPABASE_DB_URL host is aws-0-eu-west-1.pooler.supabase.com on port 5432, confirming Supavisor shared-pooler session mode (not direct Postgres). Current Supabase guidance recommends shared-pooler transaction mode on port 6543 for serverless functions. Preserve the existing session-mode SUPABASE_DB_URL for Termux psql migrations and introduce a separate SUPABASE_DB_RUNTIME_URL for Netlify/runtime pg pools; configure the runtime variable to the same pooler host on port 6543. Representative runtime handlers use explicit BEGIN/COMMIT transactions and marketplace-orders uses pg_advisory_xact_lock (transaction-scoped); no session-level feature requirement was found in those inspected paths. Before switching all pools, complete a repository-wide compatibility scan for session-state SQL, named prepared statements, temporary tables and other transaction-pooler-incompatible behavior. Do not change the connection string or production environment during assessment.",
           "completedAt": "2026-12-04T21:34:37.059Z"
         }
       },
@@ -450,7 +450,8 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Confirm SUPABASE_DB_URL host and port only (redact username, password, project secrets) to identify direct/session/transaction pooling mode.",
+        "Complete a repository-wide transaction-pooler compatibility scan of every pg.Pool consumer, including named prepared statements, session-level SET, LISTEN/NOTIFY, session advisory locks and temporary tables.",
+        "Configure and verify SUPABASE_DB_RUNTIME_URL in Netlify and local development using the shared pooler host on port 6543; preserve SUPABASE_DB_URL on port 5432 for Termux psql migrations.",
         "Confirm Supabase JWT signing algorithm from Auth settings before considering local JWKS verification; do not add token caching or skip revocation checks.",
         "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
         "Run a warm and cold production build plus isolated AdminOverview test on Termux to establish device-specific baselines.",
@@ -458,7 +459,7 @@
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-04T21:34:37.059Z",
+      "updatedAt": "2026-12-04T23:07:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
