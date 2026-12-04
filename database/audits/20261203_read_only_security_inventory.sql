@@ -270,6 +270,35 @@ WITH checks(check_name, passed, detail) AS (
     'Unpaid checkout reservations must have expiry metadata, an expiry processor, and no browser-role execution grant.'
   UNION ALL
   SELECT
+    'legacy_orders_are_archived_not_deleted',
+    to_regclass('public.orders') IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'orders'
+          AND column_name = 'archived_at'
+      )
+      AND EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'orders'
+          AND column_name = 'archived_by_admin_id'
+      )
+      AND EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'orders'
+          AND column_name = 'archive_reason'
+      )
+      AND EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgrelid = to_regclass('public.orders')
+          AND tgname = 'orders_archive_activity'
+          AND tgenabled <> 'D'
+      )
+      AND to_regprocedure('public.capture_order_archive_activity()') IS NOT NULL
+      AND NOT has_function_privilege('anon', to_regprocedure('public.capture_order_archive_activity()'), 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', to_regprocedure('public.capture_order_archive_activity()'), 'EXECUTE'),
+    'Legacy orders must support retained soft-archive metadata and an enabled archive audit trigger.'
+  UNION ALL
+  SELECT
     'marketplace_product_media_is_platform_admin_only',
     (
       SELECT COUNT(*) = 3
@@ -342,5 +371,37 @@ BEGIN
   END IF;
 END;
 $expiry$;
+
+DO $archive$
+BEGIN
+  IF to_regclass('public.orders') IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'orders'
+         AND column_name = 'archived_at'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'orders'
+         AND column_name = 'archived_by_admin_id'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'orders'
+         AND column_name = 'archive_reason'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = to_regclass('public.orders')
+         AND tgname = 'orders_archive_activity'
+         AND tgenabled <> 'D'
+     )
+     OR to_regprocedure('public.capture_order_archive_activity()') IS NULL
+     OR has_function_privilege('anon', to_regprocedure('public.capture_order_archive_activity()'), 'EXECUTE')
+     OR has_function_privilege('authenticated', to_regprocedure('public.capture_order_archive_activity()'), 'EXECUTE') THEN
+    RAISE EXCEPTION 'Security assertion failed: legacy order soft-archive and audit controls are missing.';
+  END IF;
+END;
+$archive$;
 
 ROLLBACK;
