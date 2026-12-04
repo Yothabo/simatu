@@ -2,7 +2,6 @@ import type { AdminProduct, CategoryOption } from '../types';
 
 export type ProductFormFieldsProps = {
   form: AdminProduct;
-  adminRole: 'super_admin' | 'store_admin' | null | undefined;
   statusValue: string;
   setStatusValue: (value: string) => void;
   sizeInput: string;
