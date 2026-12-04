@@ -16,7 +16,6 @@ type OrderDetailsModalProps = {
   products: PreviewProduct[];
   onClose: () => void;
   onStatusChange: (order: Order, newStatus: Order['status']) => void;
-  onDelete: (order: Order) => void;
 };
 
 const STATUS_BADGE: Record<
@@ -29,6 +28,14 @@ const STATUS_BADGE: Record<
   },
   confirmed: {
     bg: 'var(--admin-accent)',
+    color: 'var(--admin-on-accent)',
+  },
+  processing: {
+    bg: 'var(--admin-accent)',
+    color: 'var(--admin-on-accent)',
+  },
+  shipped: {
+    bg: 'var(--admin-status-green)',
     color: 'var(--admin-on-accent)',
   },
   delivered: {
@@ -46,7 +53,6 @@ export default function OrderDetailsModal({
   products,
   onClose,
   onStatusChange,
-  onDelete,
 }: OrderDetailsModalProps) {
   const [selectedProduct, setSelectedProduct] = useState<PreviewProduct | null>(
     null,
@@ -125,11 +131,7 @@ export default function OrderDetailsModal({
         </div>
 
         {/* Sticky footer */}
-        <OrderDetailsFooter
-          order={order}
-          onDelete={onDelete}
-          onClose={onClose}
-        />
+        <OrderDetailsFooter onClose={onClose} />
       </div>
 
       <OrderProductPreview
