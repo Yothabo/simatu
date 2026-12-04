@@ -13,11 +13,17 @@ vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
 }));
 
 import {
+  config as marketplaceOrderConfig,
   canTransitionMarketplaceOrder,
   canTransitionMarketplacePayment,
 } from '../../netlify/functions/marketplace-orders.mjs';
 
 describe('marketplace order state machine', () => {
+  it('binds its IP rate limit to the public checkout API path', () => {
+    expect(marketplaceOrderConfig.path).toBe('/api/marketplace-orders');
+    expect(marketplaceOrderConfig.rateLimit).toMatchObject({ aggregateBy: 'ip', windowSize: 60, windowLimit: 20 });
+  });
+
   it('allows only forward order workflow transitions and cancellation', () => {
     expect(canTransitionMarketplaceOrder('pending', 'confirmed')).toBe(true);
     expect(canTransitionMarketplaceOrder('confirmed', 'processing')).toBe(true);
