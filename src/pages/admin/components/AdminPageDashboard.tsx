@@ -52,7 +52,6 @@ export default function AdminPageDashboard({
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         adminRole={admin?.role}
-        adminStoreSlug={admin?.storeSlug ?? undefined}
         userId={session.user.id ?? ''}
         userName={userName}
         accessToken={session.access_token ?? ''}
