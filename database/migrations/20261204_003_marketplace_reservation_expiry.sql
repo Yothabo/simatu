@@ -68,6 +68,7 @@ BEGIN
     LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 100), 500))
     FOR UPDATE OF o SKIP LOCKED
   LOOP
+    BEGIN
     SELECT COUNT(*)::INTEGER
       INTO expected_item_count
     FROM public.marketplace_order_items
@@ -134,6 +135,11 @@ BEGIN
       AND payment_status IN ('unpaid','pending');
 
     expired_count := expired_count + 1;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING
+        'Skipped expired marketplace order % due to reservation integrity error (%): %',
+        order_row.id, SQLSTATE, SQLERRM;
+    END;
   END LOOP;
 
   RETURN expired_count;
