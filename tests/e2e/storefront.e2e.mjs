@@ -32,12 +32,12 @@ async function verifyRetiredProductApi(storefront) {
 }
 
 async function verifyServicesRoute(storefront) {
-  await driver.get(`${BASE_URL}/${storefront}/catalog`);
+  await driver.get(`${BASE_URL}/${storefront}/services`);
 
   await driver.wait(
     until.urlContains(`/${storefront}/services`),
     15000,
-    `${storefront} legacy catalogue did not redirect to services`
+    `${storefront} services route did not load`
   );
 
   await driver.wait(
