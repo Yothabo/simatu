@@ -268,7 +268,7 @@ ORDER BY check_name;
 -- Keep this assertion executable: a green workflow must not conceal a failed
 -- storage-hardening check. The migration that hardens the legacy bucket must
 -- be applied before this read-only audit can pass.
-DO $
+DO $audit$
 BEGIN
   IF NOT EXISTS (
     SELECT 1
@@ -280,6 +280,6 @@ BEGIN
     RAISE EXCEPTION 'Security assertion failed: the products bucket must enforce a 5 MiB WebP-only upload limit.';
   END IF;
 END;
-$;
+$audit$;
 
 ROLLBACK;
