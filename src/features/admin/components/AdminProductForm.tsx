@@ -26,6 +26,7 @@ export default function AdminProductForm({
   productToEdit,
   adminRole,
   storeSlug,
+  adminUserId,
 }: AdminProductFormProps) {
   const [form, setForm] = useState<AdminProduct>(EMPTY_PRODUCT);
   const [statusValue, setStatusValue] = useState<string>('');
@@ -37,6 +38,7 @@ export default function AdminProductForm({
     productToEdit,
     adminRole,
     storeSlug,
+    adminUserId,
     form,
     setForm,
     statusValue,
@@ -51,7 +53,6 @@ export default function AdminProductForm({
     }
   }, [form.marketplace_subcategory_id, form.marketplace_category_slug, selectedSubcategoryCategorySlug]);
 
-
   const { isUploading, handleImageUpload } = useProductImageUpload({
     setForm,
   });
@@ -64,7 +65,6 @@ export default function AdminProductForm({
 
   const handleChange = useCallback(
     (field: keyof AdminProduct, value: unknown) => {
-      // storefront change resets category/subcategory
       if (field === 'storefront') {
         setForm((prev) => ({
           ...prev,
