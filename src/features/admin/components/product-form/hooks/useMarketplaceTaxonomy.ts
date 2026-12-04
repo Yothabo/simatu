@@ -13,7 +13,6 @@ type MarketplaceCategory = { slug: string; name: string };
 
 export function useMarketplaceTaxonomy(
   enabled: boolean,
-  _storefront: string,
   selectedCategorySlug: string | null,
   selectedSubcategoryId: string | null,
 ) {
