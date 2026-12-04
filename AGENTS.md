@@ -52,7 +52,7 @@ Moving from PLAN to IMPLEMENT requires explicit owner approval. Pass --approved 
 - Do not dump or scan the entire repository when a targeted inventory is sufficient.
 
 ### Checkpoints and recovery
-Create checkpoints after each completed stage and meaningful implementation batch, and before pausing. A checkpoint records the note, current stage, branch, Git status and changed paths when Git is available.
+Every stage transition automatically writes a checkpoint containing the completed stage, timestamp, branch, Git status and changed paths. Do not create a duplicate manual checkpoint for the same transition. Use npm run task:checkpoint after a meaningful implementation batch or before pausing. A checkpoint records the note, current stage, branch, Git status and changed paths.
 
 After interruption, resume from the last confirmed checkpoint. Do not restart completed stages or repeat repository-wide investigation without a specific reason. If a checkpoint reveals a different branch, stop and ask; never auto-correct it.
 
@@ -73,9 +73,9 @@ The task register update is part of the task deliverable and must be included in
 - npm run task:status — show active, queued, blocked and completed tasks.
 - npm run task:create -- ID "title" — register a queued task.
 - npm run task:activate -- ID — activate a queued task when no other task is active.
-- npm run task:advance -- --evidence "..." — advance one stage.
+- npm run task:advance -- --evidence "..." — advance one stage and automatically save a checkpoint.
 - npm run task:advance -- --evidence "approval evidence" --approved — advance PLAN to IMPLEMENT only after explicit owner approval.
-- npm run task:checkpoint -- --note "..." — save a checkpoint and capture Git state.
+- npm run task:checkpoint -- --note "..." — save an additional checkpoint after a meaningful implementation batch or before pausing.
 - npm run task:record-check -- --name "..." --status passed|failed|not-run — record verification.
 - npm run task:review-diff -- --confirmed — record final diff review.
 - npm run task:complete -- --evidence "..." — close a verified task.

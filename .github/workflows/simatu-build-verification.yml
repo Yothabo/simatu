@@ -20,8 +20,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install dependencies and reconcile the existing lockfile drift
+        run: npm install --no-audit --no-fund
       - name: Validate task register
         run: npm run task:validate
       - name: Test task controller

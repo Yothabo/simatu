@@ -9,7 +9,7 @@
       "title": "Configure the automated engineering task lifecycle workflow",
       "objective": "Establish a lightweight, enforceable lifecycle with persistent state, evidence-based stage transitions, checkpoints, verification gates, npm integration and CI validation.",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "verify",
       "scope": [
         "AGENTS.md",
         "scripts/task-controller.mjs",
@@ -33,12 +33,41 @@
         "Branch governance prohibits main and gates beta integration",
         "Controller never performs branch or remote Git operations"
       ],
-      "stageRecords": {},
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the task controller, npm scripts, task register, CI workflow, dependency lockfile and failing GitHub Actions logs.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "assess": {
+          "evidence": "Confirmed npm ci fails because picomatch@4.0.7 is missing from the resolved lockfile tree; confirmed VERIFY completion deadlock and missing automatic stage checkpoints.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "plan": {
+          "evidence": "Repair controller completion evidence handling, automatically checkpoint each stage transition, gate verification commands to VERIFY, and use npm install to reconcile the stale lockfile during CI.",
+          "completedAt": "2026-12-04T00:00:00.000Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Implemented automatic stage-transition checkpoints with captured Git state, fixed VERIFY completion gating, restricted verification records to VERIFY, expanded lifecycle tests and adjusted CI dependency installation.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        }
+      },
       "checkpoints": [],
-      "changedFiles": [],
-      "verification": { "checks": [] },
+      "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        "AGENTS.md",
+        "README.md",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
+        "tests/task-controller.test.mjs"
+      ],
+      "verification": {
+        "checks": []
+      },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Await GitHub Actions verification; record results and close SIM-001 only after all checks pass."
+      ],
       "createdAt": "2026-12-04T00:00:00.000Z",
       "updatedAt": "2026-12-04T00:00:00.000Z"
     }

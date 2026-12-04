@@ -1,8 +1,63 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceTask, canComplete, validateRegister } from '../scripts/task-controller.mjs';
-function makeTask(){return {id:'TEST-1',status:'active',currentStage:'inspect',stageRecords:{},checkpoints:[],changedFiles:[],outstanding:[],verification:{checks:[]},finalDiffReviewed:false};}
-test('validates one active task',()=>{const t=makeTask();assert.deepEqual(validateRegister({version:1,activeTaskId:t.id,tasks:[t]}),[]);});
-test('rejects multiple active tasks',()=>{const a=makeTask(),b={...makeTask(),id:'TEST-2'};assert.ok(validateRegister({version:1,activeTaskId:a.id,tasks:[a,b]}).some(x=>x.includes('Only one task')));});
-test('advances sequentially and requires evidence and approval',()=>{const t=makeTask();assert.throws(()=>advanceTask(t,''),/evidence/);advanceTask(t,'Inspected relevant files.');assert.equal(t.currentStage,'assess');advanceTask(t,'Findings recorded.');assert.equal(t.currentStage,'plan');assert.throws(()=>advanceTask(t,'Plan ready.'),/approval/);advanceTask(t,'Owner approved plan.',true);assert.equal(t.currentStage,'implement');});
-test('requires verification, passing checks and diff review to complete',()=>{const t=makeTask();t.currentStage='verify';t.stageRecords.verify={evidence:'Verification recorded.'};t.verification.checks=[{name:'controller tests',status:'passed'}];assert.equal(canComplete(t),false);t.finalDiffReviewed=true;assert.equal(canComplete(t),true);t.verification.checks.push({name:'build',status:'failed'});assert.equal(canComplete(t),false);});
+
+function makeTask() {
+  return {
+    id: 'TEST-1',
+    status: 'active',
+    currentStage: 'inspect',
+    stageRecords: {},
+    checkpoints: [],
+    changedFiles: [],
+    outstanding: [],
+    verification: { checks: [] },
+    finalDiffReviewed: false
+  };
+}
+
+test('validates a register with one active task', () => {
+  const task = makeTask();
+  assert.deepEqual(validateRegister({ version: 1, activeTaskId: task.id, tasks: [task] }), []);
+});
+
+test('rejects multiple active tasks', () => {
+  const first = makeTask();
+  const second = { ...makeTask(), id: 'TEST-2' };
+  assert.ok(validateRegister({ version: 1, activeTaskId: first.id, tasks: [first, second] })
+    .some(error => error.includes('Only one task')));
+});
+
+test('advances sequentially, requires evidence and owner approval, and checkpoints automatically', () => {
+  const task = makeTask();
+  assert.throws(() => advanceTask(task, ''), /evidence/);
+  advanceTask(task, 'Inspected relevant files.', false, {
+    branch: 'codex/simatu-work',
+    status: ' M src/example.ts',
+    files: ['src/example.ts']
+  });
+  assert.equal(task.currentStage, 'assess');
+  assert.equal(task.checkpoints.length, 1);
+  assert.equal(task.checkpoints[0].stage, 'inspect');
+  assert.deepEqual(task.checkpoints[0].changedFiles, ['src/example.ts']);
+  assert.deepEqual(task.changedFiles, ['src/example.ts']);
+
+  advanceTask(task, 'Assessment findings recorded.');
+  assert.equal(task.currentStage, 'plan');
+  assert.throws(() => advanceTask(task, 'Plan ready.'), /approval/);
+  advanceTask(task, 'Owner approved the implementation plan.', true);
+  assert.equal(task.currentStage, 'implement');
+  assert.equal(task.checkpoints.length, 3);
+});
+
+test('completion accepts verification evidence only when checks pass and diff is reviewed', () => {
+  const task = makeTask();
+  task.currentStage = 'verify';
+  task.verification.checks = [{ name: 'controller tests', status: 'passed' }];
+  assert.equal(canComplete(task, ''), false);
+  assert.equal(canComplete(task, 'Verification evidence recorded.'), false);
+  task.finalDiffReviewed = true;
+  assert.equal(canComplete(task, 'Verification evidence recorded.'), true);
+  task.verification.checks.push({ name: 'build', status: 'failed' });
+  assert.equal(canComplete(task, 'Verification evidence recorded.'), false);
+});

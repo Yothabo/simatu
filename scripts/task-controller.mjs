@@ -3,105 +3,323 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const ROOT=process.cwd();
-const REGISTER=path.join(ROOT,'tasks','register.json');
-export const STAGES=['inspect','assess','plan','implement','verify'];
+const ROOT = process.cwd();
+const REGISTER = path.join(ROOT, 'tasks', 'register.json');
+export const STAGES = ['inspect', 'assess', 'plan', 'implement', 'verify'];
 
-export function validateRegister(data){
- const errors=[];
- if(!data||data.version!==1||!Array.isArray(data.tasks)) return ['Register must have version 1 and a tasks array.'];
- const ids=new Set(); let active=0;
- for(const task of data.tasks){
-  if(!task||typeof task.id!=='string'||!task.id.trim()) errors.push('Every task requires an ID.');
-  if(ids.has(task.id)) errors.push('Duplicate task ID: '+task.id);
-  ids.add(task.id);
-  if(!['queued','active','complete','blocked'].includes(task.status)) errors.push('Invalid status for '+task.id+'.');
-  if(task.status==='active') active++;
-  if(task.status==='active'&&!STAGES.includes(task.currentStage)) errors.push('Invalid current stage for '+task.id+'.');
-  if(!task.stageRecords||typeof task.stageRecords!=='object') errors.push('Missing stage records for '+task.id+'.');
-  if(!Array.isArray(task.checkpoints)||!Array.isArray(task.changedFiles)||!Array.isArray(task.outstanding)) errors.push('Malformed tracking arrays for '+task.id+'.');
- }
- if(active>1) errors.push('Only one task may be active at a time.');
- if(data.activeTaskId&&!data.tasks.some(t=>t.id===data.activeTaskId&&t.status==='active')) errors.push('activeTaskId must reference the active task.');
- if(!data.activeTaskId&&active!==0) errors.push('An active task must be referenced by activeTaskId.');
- return errors;
+export function validateRegister(data) {
+  const errors = [];
+  if (!data || data.version !== 1 || !Array.isArray(data.tasks)) {
+    return ['Register must have version 1 and a tasks array.'];
+  }
+  const ids = new Set();
+  let activeCount = 0;
+  for (const task of data.tasks) {
+    if (!task || typeof task.id !== 'string' || !task.id.trim()) {
+      errors.push('Every task requires an ID.');
+      continue;
+    }
+    if (ids.has(task.id)) errors.push('Duplicate task ID: ' + task.id);
+    ids.add(task.id);
+    if (!['queued', 'active', 'complete', 'blocked'].includes(task.status)) {
+      errors.push('Invalid status for ' + task.id + '.');
+    }
+    if (task.status === 'active') activeCount += 1;
+    if (task.status === 'active' && !STAGES.includes(task.currentStage)) {
+      errors.push('Invalid current stage for ' + task.id + '.');
+    }
+    if (!task.stageRecords || typeof task.stageRecords !== 'object' || Array.isArray(task.stageRecords)) {
+      errors.push('Missing stage records for ' + task.id + '.');
+    }
+    for (const field of ['checkpoints', 'changedFiles', 'outstanding']) {
+      if (!Array.isArray(task[field])) errors.push('Malformed ' + field + ' for ' + task.id + '.');
+    }
+    if (!task.verification || !Array.isArray(task.verification.checks)) {
+      errors.push('Malformed verification checks for ' + task.id + '.');
+    }
+  }
+  if (activeCount > 1) errors.push('Only one task may be active at a time.');
+  if (data.activeTaskId && !data.tasks.some(task => task.id === data.activeTaskId && task.status === 'active')) {
+    errors.push('activeTaskId must reference the active task.');
+  }
+  if (!data.activeTaskId && activeCount !== 0) errors.push('An active task must be referenced by activeTaskId.');
+  return errors;
 }
-export function advanceTask(task,evidence,approved=false){
- if(typeof evidence!=='string'||!evidence.trim()) throw new Error('Stage advancement requires non-empty evidence.');
- const index=STAGES.indexOf(task.currentStage);
- if(index<0||index===STAGES.length-1) throw new Error('Task is at the final stage; use complete after verification.');
- if(task.currentStage==='plan'&&!approved) throw new Error('Implementation requires explicit owner approval; pass --approved only after authorization.');
- task.stageRecords[task.currentStage]={evidence:evidence.trim(),completedAt:new Date().toISOString(),...(task.currentStage==='plan'?{approvedToImplement:true}:{})};
- task.currentStage=STAGES[index+1];
- task.updatedAt=new Date().toISOString();
- return task;
+
+export function advanceTask(task, evidence, approved = false, snapshot = {}) {
+  if (typeof evidence !== 'string' || !evidence.trim()) {
+    throw new Error('Stage advancement requires non-empty evidence.');
+  }
+  const index = STAGES.indexOf(task.currentStage);
+  if (index < 0 || index === STAGES.length - 1) {
+    throw new Error('Task is at the final stage; use complete after verification.');
+  }
+  if (task.currentStage === 'plan' && !approved) {
+    throw new Error('Implementation requires explicit owner approval; pass --approved only after authorization.');
+  }
+
+  const completedStage = task.currentStage;
+  const timestamp = new Date().toISOString();
+  const changedFiles = Array.isArray(snapshot.files) ? snapshot.files : [];
+  task.stageRecords[completedStage] = {
+    evidence: evidence.trim(),
+    completedAt: timestamp,
+    ...(completedStage === 'plan' ? { approvedToImplement: true } : {})
+  };
+
+  // Every stage transition creates its own durable checkpoint automatically.
+  task.checkpoints.push({
+    note: 'Automatic checkpoint: ' + completedStage.toUpperCase() + ' completed',
+    stage: completedStage,
+    createdAt: timestamp,
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable',
+    changedFiles
+  });
+  task.changedFiles = [...new Set([...(task.changedFiles || []), ...changedFiles])].sort();
+  task.currentStage = STAGES[index + 1];
+  task.updatedAt = timestamp;
+  return task;
 }
-export function canComplete(task){
- const checks=task.verification?.checks??[];
- return task.status==='active'&&task.currentStage==='verify'&&Boolean(task.stageRecords?.verify?.evidence)&&checks.length>0&&checks.every(c=>c.status==='passed')&&task.finalDiffReviewed===true;
+
+export function canComplete(task, verifyEvidence = '') {
+  const checks = task.verification?.checks ?? [];
+  return task.status === 'active'
+    && task.currentStage === 'verify'
+    && Boolean((verifyEvidence || task.stageRecords?.verify?.evidence || '').trim())
+    && checks.length > 0
+    && checks.every(check => check.status === 'passed')
+    && task.finalDiffReviewed === true;
 }
-function read(){return JSON.parse(fs.readFileSync(REGISTER,'utf8'));}
-function write(data){
- const errors=validateRegister(data); if(errors.length) throw new Error(errors.join('\n'));
- data.updatedAt=new Date().toISOString();
- fs.mkdirSync(path.dirname(REGISTER),{recursive:true});
- const temp=REGISTER+'.tmp'; fs.writeFileSync(temp,JSON.stringify(data,null,2)+'\n'); fs.renameSync(temp,REGISTER);
+
+function read() {
+  return JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
 }
-function options(args){
- const out={};
- for(let i=0;i<args.length;i++){if(!args[i].startsWith('--'))continue;const key=args[i].slice(2),value=args[i+1];if(value&&!value.startsWith('--')){out[key]=value;i++;}else out[key]=true;}
- return out;
+
+function write(data) {
+  const errors = validateRegister(data);
+  if (errors.length) throw new Error(errors.join('\n'));
+  data.updatedAt = new Date().toISOString();
+  fs.mkdirSync(path.dirname(REGISTER), { recursive: true });
+  const temporaryPath = REGISTER + '.tmp';
+  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2) + '\n');
+  fs.renameSync(temporaryPath, REGISTER);
 }
-function required(o,key){if(typeof o[key]!=='string'||!o[key].trim())throw new Error('Missing required --'+key+' value.');return o[key].trim();}
-function active(data){const t=data.tasks.find(x=>x.id===data.activeTaskId&&x.status==='active');if(!t)throw new Error('There is no active task.');return t;}
-function gitState(){
- const run=args=>{try{return execFileSync('git',args,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{return 'unavailable';}};
- const status=run(['status','--short','--untracked-files=all']);
- const names=[run(['diff','--name-only','HEAD']),run(['diff','--cached','--name-only']),status.split('\n').map(x=>x.slice(3).trim()).join('\n')].join('\n');
- return {branch:run(['branch','--show-current']),status,files:[...new Set(names.split('\n').filter(Boolean))].sort()};
+
+function options(args) {
+  const result = {};
+  for (let index = 0; index < args.length; index += 1) {
+    if (!args[index].startsWith('--')) continue;
+    const key = args[index].slice(2);
+    const value = args[index + 1];
+    if (value && !value.startsWith('--')) {
+      result[key] = value;
+      index += 1;
+    } else {
+      result[key] = true;
+    }
+  }
+  return result;
 }
-function execute(command,args){
- const data=read(),errors=validateRegister(data);if(errors.length)throw new Error(errors.join('\n'));
- const o=options(args);
- if(command==='validate'){console.log('Task register structure and lifecycle invariants are valid.');return;}
- if(command==='status'){
-  const t=data.tasks.find(x=>x.id===data.activeTaskId);
-  console.log('Active: '+(t?t.id+' — '+t.title+' ['+t.currentStage.toUpperCase()+']':'none'));
-  for(const x of data.tasks)if(x.status!=='active')console.log(x.status+': '+x.id+' — '+x.title);
-  return;
- }
- if(command==='create'){
-  const id=args[0],title=args.slice(1).filter(x=>!x.startsWith('--')).join(' ').trim();
-  if(!id||!title)throw new Error('Usage: task:create -- ID "title" [--scope "item;item"]');
-  if(data.tasks.some(x=>x.id===id))throw new Error('Task already exists: '+id);
-  data.tasks.push({id,title,status:'queued',currentStage:null,scope:(o.scope||'').split(';').map(x=>x.trim()).filter(Boolean),acceptanceCriteria:[],stageRecords:{},checkpoints:[],changedFiles:[],verification:{checks:[]},finalDiffReviewed:false,outstanding:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
-  write(data);console.log('Created queued task '+id+'.');return;
- }
- if(command==='activate'){
-  if(data.activeTaskId)throw new Error('Task '+data.activeTaskId+' is already active.');
-  const t=data.tasks.find(x=>x.id===args[0]&&x.status==='queued');if(!t)throw new Error('Queued task not found: '+args[0]);
-  t.status='active';t.currentStage='inspect';t.activatedAt=new Date().toISOString();data.activeTaskId=t.id;write(data);console.log('Activated '+t.id+' at INSPECT.');return;
- }
- const t=active(data);
- if(command==='advance'){advanceTask(t,required(o,'evidence'),Boolean(o.approved));write(data);console.log('Advanced '+t.id+' to '+t.currentStage.toUpperCase()+'.');return;}
- if(command==='checkpoint'){
-  const g=gitState();if(g.branch!=='codex/simatu-work'&&g.branch!=='unavailable')throw new Error('Refusing checkpoint on unauthorized branch: '+g.branch);
-  t.checkpoints.push({note:required(o,'note'),stage:t.currentStage,createdAt:new Date().toISOString(),branch:g.branch,gitStatus:g.status});
-  t.changedFiles=[...new Set([...t.changedFiles,...g.files])].sort();write(data);console.log('Checkpoint saved; captured '+g.files.length+' changed paths.');return;
- }
- if(command==='record-check'){
-  const name=required(o,'name'),status=required(o,'status');if(!['passed','failed','not-run'].includes(status))throw new Error('Status must be passed, failed, or not-run.');
-  t.verification.checks=t.verification.checks.filter(x=>x.name!==name);t.verification.checks.push({name,status,details:o.details||'',recordedAt:new Date().toISOString()});write(data);console.log('Recorded '+name+': '+status+'.');return;
- }
- if(command==='review-diff'){if(o.confirmed!==true)throw new Error('Confirm diff review with --confirmed.');t.finalDiffReviewed=true;t.diffReviewedAt=new Date().toISOString();write(data);console.log('Final diff review recorded.');return;}
- if(command==='complete'){
-  const evidence=required(o,'evidence');if(!canComplete(t))throw new Error('Cannot complete: VERIFY evidence, passing checks and final diff review are required.');
-  t.stageRecords.verify.completedAt=new Date().toISOString();t.stageRecords.verify.evidence=evidence;t.status='complete';t.completedAt=new Date().toISOString();t.outstanding=(o.outstanding||'').split(';').map(x=>x.trim()).filter(Boolean);
-  data.activeTaskId=null;data.nextTaskId=data.tasks.find(x=>x.status==='queued')?.id??null;write(data);console.log('Completed '+t.id+'. Next queued task: '+(data.nextTaskId||'none')+'.');return;
- }
- if(command==='block'){t.status='blocked';t.blockReason=required(o,'reason');t.blockedAt=new Date().toISOString();data.activeTaskId=null;data.nextTaskId=t.id;write(data);console.log('Blocked '+t.id+'; progress preserved.');return;}
- throw new Error('Unknown command. Supported: status, validate, create, activate, advance, checkpoint, record-check, review-diff, complete, block.');
+
+function required(values, key) {
+  if (typeof values[key] !== 'string' || !values[key].trim()) {
+    throw new Error('Missing required --' + key + ' value.');
+  }
+  return values[key].trim();
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{execute(process.argv[2]||'status',process.argv.slice(3));}catch(error){console.error('Task controller: '+error.message);process.exitCode=1;}
+
+function active(data) {
+  const task = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active');
+  if (!task) throw new Error('There is no active task.');
+  return task;
+}
+
+function gitState() {
+  const run = args => {
+    try {
+      return execFileSync('git', args, {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      }).trim();
+    } catch {
+      return 'unavailable';
+    }
+  };
+  const status = run(['status', '--short', '--untracked-files=all']);
+  const names = [
+    run(['diff', '--name-only', 'HEAD']),
+    run(['diff', '--cached', '--name-only']),
+    status.split('\n').map(line => line.slice(3).trim()).join('\n')
+  ].join('\n');
+  return {
+    branch: run(['branch', '--show-current']),
+    status,
+    files: [...new Set(names.split('\n').filter(Boolean))].sort()
+  };
+}
+
+function assertAuthorizedBranch(snapshot) {
+  if (snapshot.branch !== 'codex/simatu-work') {
+    throw new Error('Refusing task-state mutation on unauthorized or unknown branch: ' + snapshot.branch);
+  }
+}
+
+function execute(command, args) {
+  const data = read();
+  const errors = validateRegister(data);
+  if (errors.length) throw new Error(errors.join('\n'));
+  const values = options(args);
+
+  if (command === 'validate') {
+    console.log('Task register structure and lifecycle invariants are valid.');
+    return;
+  }
+  if (command === 'status') {
+    const task = data.tasks.find(item => item.id === data.activeTaskId);
+    console.log('Active: ' + (task ? task.id + ' — ' + task.title + ' [' + task.currentStage.toUpperCase() + ']' : 'none'));
+    for (const item of data.tasks) {
+      if (item.status !== 'active') console.log(item.status + ': ' + item.id + ' — ' + item.title);
+    }
+    console.log('Next queued: ' + (data.tasks.find(item => item.status === 'queued')?.id || 'none'));
+    return;
+  }
+
+  const snapshot = gitState();
+  assertAuthorizedBranch(snapshot);
+
+  if (command === 'create') {
+    const id = args[0];
+    const title = args[1];
+    if (!id || !title || title.startsWith('--')) {
+      throw new Error('Usage: npm run task:create -- ID "task title" [--scope "item;item"]');
+    }
+    if (data.tasks.some(item => item.id === id)) throw new Error('Task already exists: ' + id);
+    data.tasks.push({
+      id,
+      title,
+      status: 'queued',
+      currentStage: null,
+      scope: (values.scope || '').split(';').map(item => item.trim()).filter(Boolean),
+      acceptanceCriteria: [],
+      stageRecords: {},
+      checkpoints: [],
+      changedFiles: [],
+      verification: { checks: [] },
+      finalDiffReviewed: false,
+      outstanding: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    write(data);
+    console.log('Created queued task ' + id + '.');
+    return;
+  }
+
+  if (command === 'activate') {
+    if (data.activeTaskId) throw new Error('Task ' + data.activeTaskId + ' is already active.');
+    const task = data.tasks.find(item => item.id === args[0] && item.status === 'queued');
+    if (!task) throw new Error('Queued task not found: ' + args[0]);
+    task.status = 'active';
+    task.currentStage = 'inspect';
+    task.activatedAt = new Date().toISOString();
+    data.activeTaskId = task.id;
+    data.nextTaskId = null;
+    write(data);
+    console.log('Activated ' + task.id + ' at INSPECT.');
+    return;
+  }
+
+  const task = active(data);
+
+  if (command === 'advance') {
+    advanceTask(task, required(values, 'evidence'), Boolean(values.approved), snapshot);
+    write(data);
+    console.log('Advanced ' + task.id + ' to ' + task.currentStage.toUpperCase() + '; automatic checkpoint saved.');
+    return;
+  }
+
+  if (command === 'checkpoint') {
+    task.checkpoints.push({
+      note: required(values, 'note'),
+      stage: task.currentStage,
+      createdAt: new Date().toISOString(),
+      branch: snapshot.branch,
+      gitStatus: snapshot.status,
+      changedFiles: snapshot.files
+    });
+    task.changedFiles = [...new Set([...task.changedFiles, ...snapshot.files])].sort();
+    write(data);
+    console.log('Checkpoint saved; captured ' + snapshot.files.length + ' changed paths.');
+    return;
+  }
+
+  if (command === 'record-check') {
+    if (task.currentStage !== 'verify') throw new Error('Verification checks can only be recorded during VERIFY.');
+    const name = required(values, 'name');
+    const status = required(values, 'status');
+    if (!['passed', 'failed', 'not-run'].includes(status)) {
+      throw new Error('Status must be passed, failed, or not-run.');
+    }
+    task.verification.checks = task.verification.checks.filter(check => check.name !== name);
+    task.verification.checks.push({
+      name,
+      status,
+      details: values.details || '',
+      recordedAt: new Date().toISOString()
+    });
+    write(data);
+    console.log('Recorded ' + name + ': ' + status + '.');
+    return;
+  }
+
+  if (command === 'review-diff') {
+    if (task.currentStage !== 'verify') throw new Error('Final diff review can only be recorded during VERIFY.');
+    if (values.confirmed !== true) throw new Error('Confirm diff review with --confirmed.');
+    task.finalDiffReviewed = true;
+    task.diffReviewedAt = new Date().toISOString();
+    write(data);
+    console.log('Final diff review recorded.');
+    return;
+  }
+
+  if (command === 'complete') {
+    if (task.currentStage !== 'verify') throw new Error('Only a task in VERIFY can be completed.');
+    const evidence = required(values, 'evidence');
+    if (!canComplete(task, evidence)) {
+      throw new Error('Cannot complete: VERIFY evidence, at least one passing check, all checks passing and final diff review are required.');
+    }
+    task.stageRecords.verify = { evidence, completedAt: new Date().toISOString() };
+    task.status = 'complete';
+    task.completedAt = new Date().toISOString();
+    task.outstanding = (values.outstanding || '').split(';').map(item => item.trim()).filter(Boolean);
+    data.activeTaskId = null;
+    data.nextTaskId = data.tasks.find(item => item.status === 'queued')?.id ?? null;
+    write(data);
+    console.log('Completed ' + task.id + '. Next queued task: ' + (data.nextTaskId || 'none') + '.');
+    return;
+  }
+
+  if (command === 'block') {
+    task.status = 'blocked';
+    task.blockReason = required(values, 'reason');
+    task.blockedAt = new Date().toISOString();
+    data.activeTaskId = null;
+    data.nextTaskId = task.id;
+    write(data);
+    console.log('Blocked ' + task.id + '; progress preserved.');
+    return;
+  }
+
+  throw new Error('Unknown command. Supported: status, validate, create, activate, advance, checkpoint, record-check, review-diff, complete, block.');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    execute(process.argv[2] || 'status', process.argv.slice(3));
+  } catch (error) {
+    console.error('Task controller: ' + error.message);
+    process.exitCode = 1;
+  }
 }
