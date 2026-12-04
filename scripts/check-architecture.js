@@ -17,7 +17,7 @@ function collectFiles(directory) {
 }
 
 function importsIn(source) {
-  const pattern = /(?:from\\s*|import\\s*\\(|import\\s*|@import\\s*(?:url\\s*\\()?)['"]([^'"]+)['"]/g;
+  const pattern = /(?:from\s*|import\s*\(|import\s*|@import\s*(?:url\s*\()?)['"]([^'"]+)['"]/g;
   return [...source.matchAll(pattern)].map((match) => match[1]);
 }
 
@@ -122,7 +122,7 @@ const appSource = fs.existsSync(appPath) ? fs.readFileSync(appPath, 'utf8') : ''
 if (!/GlobalCartProvider/.test(appSource) || !/MarketplaceLayout/.test(appSource)) {
   errors.push('src/app/App.tsx must scope the global cart provider to marketplace routes');
 }
-if (/STOREFRONTS|['"]\\/(?:poshies|yotaabo)(?:\\/|['"])/i.test(appSource)) {
+if (/STOREFRONTS|['"]\/(?:poshies|yotaabo)(?:\/|['"])/i.test(appSource)) {
   errors.push('src/app/App.tsx must not register retired brand storefront routes');
 }
 
@@ -136,8 +136,8 @@ const categoryApiPath = path.resolve('netlify/functions/marketplace-categories.m
 const categoryApiSource = fs.existsSync(categoryApiPath)
   ? fs.readFileSync(categoryApiPath, 'utf8')
   : '';
-if (!/FROM public\\.marketplace_categories/.test(categoryApiSource) ||
-    /FROM public\\.stores|FROM public\\.categories/.test(categoryApiSource)) {
+if (!/FROM public\.marketplace_categories/.test(categoryApiSource) ||
+    /FROM public\.stores|FROM public\.categories/.test(categoryApiSource)) {
   errors.push('Marketplace taxonomy API must read the central marketplace_categories table');
 }
 
@@ -145,8 +145,8 @@ const ordersApiPath = path.resolve('netlify/functions/marketplace-orders.mjs');
 const ordersApiSource = fs.existsSync(ordersApiPath)
   ? fs.readFileSync(ordersApiPath, 'utf8')
   : '';
-if (!/public\\.marketplace_orders/.test(ordersApiSource) ||
-    /public\\.orders\\b/.test(ordersApiSource)) {
+if (!/public\.marketplace_orders/.test(ordersApiSource) ||
+    /public\.orders\b/.test(ordersApiSource)) {
   errors.push('Marketplace order API must use central marketplace order tables only');
 }
 
@@ -154,8 +154,8 @@ const productsApiPath = path.resolve('netlify/functions/marketplace-products.mjs
 const productsApiSource = fs.existsSync(productsApiPath)
   ? fs.readFileSync(productsApiPath, 'utf8')
   : '';
-if (!/public\\.marketplace_products/.test(productsApiSource) ||
-    /public\\.products\\b/.test(productsApiSource)) {
+if (!/public\.marketplace_products/.test(productsApiSource) ||
+    /public\.products\b/.test(productsApiSource)) {
   errors.push('Marketplace product API must use central marketplace product tables only');
 }
 
