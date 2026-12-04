@@ -270,6 +270,12 @@ WITH checks(check_name, passed, detail) AS (
     'Unpaid checkout reservations must have expiry metadata, an expiry processor, and no browser-role execution grant.'
   UNION ALL
   SELECT
+    'marketplace_guest_checkout_phone_throttle_index_exists',
+    to_regclass('public.marketplace_orders') IS NOT NULL
+      AND to_regclass('public.marketplace_orders_customer_phone_created_idx') IS NOT NULL,
+    'Guest checkout must index normalized customer phone and creation time for transaction-locked hourly limits.'
+  UNION ALL
+  SELECT
     'legacy_orders_are_archived_not_deleted',
     to_regclass('public.orders') IS NOT NULL
       AND EXISTS (
@@ -403,5 +409,14 @@ BEGIN
   END IF;
 END;
 $archive$;
+
+DO $checkout$
+BEGIN
+  IF to_regclass('public.marketplace_orders') IS NULL
+     OR to_regclass('public.marketplace_orders_customer_phone_created_idx') IS NULL THEN
+    RAISE EXCEPTION 'Security assertion failed: guest checkout phone throttling index is missing.';
+  END IF;
+END;
+$checkout$;
 
 ROLLBACK;
