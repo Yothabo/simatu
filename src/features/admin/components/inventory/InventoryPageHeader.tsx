@@ -3,7 +3,6 @@ import {
   AdminButton,
   AdminSectionHeader,
 } from '../../../../design-system/components';
-import AddMenu from './shared/AddMenu';
 import { exportInventoryCsv } from './utils';
 import type { InventoryItem } from './types';
 
@@ -31,8 +30,7 @@ export default function InventoryPageHeader({
             shape="circle"
             ariaLabel="Export inventory report"
             onClick={() => {
-              if (isLoading || loadError) return;
-              exportInventoryCsv(inventory);
+              if (!isLoading && !loadError) exportInventoryCsv(inventory);
             }}
             disabled={isLoading || !!loadError || inventory.length === 0}
           >
@@ -49,7 +47,6 @@ export default function InventoryPageHeader({
           >
             <FiRefreshCw size={18} aria-hidden="true" className={isLoading ? 'animate-spin' : ''} />
           </AdminButton>
-          <AddMenu />
         </div>
       }
     />
