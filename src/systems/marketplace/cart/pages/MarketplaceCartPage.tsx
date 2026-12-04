@@ -83,7 +83,7 @@ export default function MarketplaceCartPage() {
               </Link>
             </div>
           ) : (
-            <div className="marketplace-cart__groups">
+            <div className="marketplace-cart__items-list">
               <section className="marketplace-cart__items">
                 {cartItems.map((item) => (
                   <div
