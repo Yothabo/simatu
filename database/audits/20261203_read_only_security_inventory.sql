@@ -242,6 +242,33 @@ WITH checks(check_name, passed, detail) AS (
     'The legacy product bucket must cap uploads at 5 MiB and accept only the WebP format emitted by the admin uploader.'
   UNION ALL
   SELECT
+    'marketplace_reservation_expiry_is_private',
+    to_regprocedure('public.expire_marketplace_inventory_reservations(integer,uuid)') IS NOT NULL
+      AND NOT has_function_privilege(
+        'anon',
+        to_regprocedure('public.expire_marketplace_inventory_reservations(integer,uuid)'),
+        'EXECUTE'
+      )
+      AND NOT has_function_privilege(
+        'authenticated',
+        to_regprocedure('public.expire_marketplace_inventory_reservations(integer,uuid)'),
+        'EXECUTE'
+      )
+      AND EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'marketplace_orders'
+          AND column_name = 'reservation_expires_at'
+      )
+      AND EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'public.marketplace_inventory_reservations'::regclass
+          AND conname = 'marketplace_inventory_reservations_status_check'
+          AND pg_get_constraintdef(oid) ILIKE '%expired%'
+      ),
+    'Unpaid checkout reservations must have expiry metadata, an expiry processor, and no browser-role execution grant.'
+  UNION ALL
+  SELECT
     'marketplace_product_media_is_platform_admin_only',
     (
       SELECT COUNT(*) = 3
@@ -281,5 +308,37 @@ BEGIN
   END IF;
 END;
 $audit$;
+
+-- Reservation expiry is part of the checkout safety boundary. Keep the audit
+-- red until the expiry migration is installed and the processor is private.
+DO $expiry$
+BEGIN
+  IF to_regprocedure('public.expire_marketplace_inventory_reservations(integer,uuid)') IS NULL
+     OR has_function_privilege(
+       'anon',
+       to_regprocedure('public.expire_marketplace_inventory_reservations(integer,uuid)'),
+       'EXECUTE'
+     )
+     OR has_function_privilege(
+       'authenticated',
+       to_regprocedure('public.expire_marketplace_inventory_reservations(integer,uuid)'),
+       'EXECUTE'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public'
+         AND table_name = 'marketplace_orders'
+         AND column_name = 'reservation_expires_at'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_constraint
+       WHERE conrelid = 'public.marketplace_inventory_reservations'::regclass
+         AND conname = 'marketplace_inventory_reservations_status_check'
+         AND pg_get_constraintdef(oid) ILIKE '%expired%'
+     ) THEN
+    RAISE EXCEPTION 'Security assertion failed: marketplace reservation expiry is missing or browser-executable.';
+  END IF;
+END;
+$expiry$;
 
 ROLLBACK;
