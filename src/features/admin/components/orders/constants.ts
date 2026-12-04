@@ -4,6 +4,8 @@ export const FILTERS: OrderFilter[] = [
   'All',
   'Pending',
   'Confirmed',
+  'Processing',
+  'Shipped',
   'Delivered',
   'Cancelled',
 ];
