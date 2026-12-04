@@ -186,6 +186,10 @@ async function updateOrder(request,body) {
       await client.query('ROLLBACK');
       return error('A full refund must be paired with order cancellation.',409);
     }
+    if(nextPayment==='failed'&&status!=='cancelled'){
+      await client.query('ROLLBACK');
+      return error('A failed payment must cancel the order and release its reservation.',409);
+    }
     if(status==='cancelled'&&(wasPaid||nextPayment==='paid')&&nextPayment!=='refunded'){
       await client.query('ROLLBACK');
       return error('Refund the paid order before cancelling it.',409);
