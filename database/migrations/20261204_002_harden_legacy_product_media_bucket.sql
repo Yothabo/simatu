@@ -8,7 +8,7 @@ SET file_size_limit = 5242880,
     allowed_mime_types = ARRAY['image/webp']::text[]
 WHERE id = 'products';
 
-DO $$
+DO $bucket$
 BEGIN
   IF NOT EXISTS (
     SELECT 1
@@ -20,6 +20,6 @@ BEGIN
     RAISE EXCEPTION 'The products storage bucket could not be hardened.';
   END IF;
 END;
-$$;
+$bucket$;
 
 COMMIT;
