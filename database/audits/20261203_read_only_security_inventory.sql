@@ -148,7 +148,7 @@ SELECT to_regclass('supabase_migrations.schema_migrations') AS supabase_migratio
        to_regclass('supabase_migrations.migrations') AS alternate_supabase_migration_ledger;
 
 
-\\echo '=== SECURITY POSTURE ASSERTIONS ==='
+\echo '=== SECURITY POSTURE ASSERTIONS ==='
 WITH checks(check_name, passed, detail) AS (
   SELECT
     'legacy_products_browser_access_revoked',
