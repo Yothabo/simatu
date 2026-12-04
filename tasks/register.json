@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-003",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-04T21:29:17.084Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-004",
+  "updatedAt": "2026-12-04T21:31:03.038Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -236,7 +236,7 @@
       "id": "SIM-003",
       "title": "Normalize package lockfile for deterministic CI installs",
       "objective": "Resolve the package-lock dependency tree mismatch so clean CI environments can use npm ci without mutating the lockfile.",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "scope": [
         ".github/workflows/simatu-build-verification.yml",
@@ -266,6 +266,10 @@
         "implement": {
           "evidence": "Regenerated package-lock.json, verified npm ci successfully, restored npm ci --no-audit --no-fund in the build verification workflow, and removed the temporary one-off workflow.",
           "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions run 47429083837 passed clean npm ci from the regenerated committed lockfile, task register validation, changed-file scope guard, task controller tests, TypeScript, production build, and all application unit tests. The temporary one-off lockfile repair workflow was removed. Supabase read-only audit run 47429083811 also passed.",
+          "completedAt": "2026-12-04T21:31:03.038Z"
         }
       },
       "checkpoints": [
@@ -314,13 +318,102 @@
         ".github/workflows/simatu-lockfile-repair.yml"
       ],
       "verification": {
+        "checks": [
+          {
+            "name": "Clean npm ci",
+            "status": "passed",
+            "details": "GitHub Actions installed dependencies from the committed lockfile using npm ci --no-audit --no-fund."
+          },
+          {
+            "name": "Lockfile stability",
+            "status": "passed",
+            "details": "npm ci completed from a clean checkout without rewriting package-lock.json."
+          },
+          {
+            "name": "Task governance",
+            "status": "passed",
+            "details": "Register validation, changed-file scope guard, and task controller tests passed."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "All 355 tests across 34 test files passed."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Workflow run 47429083811 completed successfully."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T21:31:03.038Z",
+      "activatedAt": "2026-12-04T21:27:57.719Z",
+      "diffReviewedAt": "2026-12-04T21:31:03.038Z",
+      "completedAt": "2026-12-04T21:31:03.038Z"
+    },
+    {
+      "id": "SIM-004",
+      "title": "Validate and remediate the performance, latency and security assessment",
+      "objective": "Independently verify the supplied A–F findings against current Simatu source, infrastructure configuration and test behavior; produce a risk-ranked evidence-based remediation plan and implement only approved, safe changes in phased scope.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        "netlify/functions/_shared/auth.mjs",
+        "netlify/functions/admin-context.mjs",
+        "netlify/functions/admin-session.mjs",
+        "netlify/functions/activity.mjs",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "netlify/functions/marketplace-discovery-event.mjs",
+        "netlify/functions",
+        "src/features/admin/auth",
+        "src/features/admin/hooks",
+        "src",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "package.json",
+        "package-lock.json",
+        "netlify.toml",
+        ".gitignore",
+        ".github/workflows",
+        "tests/unit",
+        "tests/setup.ts",
+        "scripts"
+      ],
+      "acceptanceCriteria": [
+        "Verify each reported finding against current code or authoritative runtime evidence; distinguish confirmed, partially confirmed, unverified and incorrect claims.",
+        "Map admin request latency stages and identify safe round-trip reductions without weakening revocation, session validation or store authorization.",
+        "Verify discovery-event client URL, route registration, and retry behavior; correct any confirmed mismatch.",
+        "Assess pool configuration and connection usage; do not assume Supabase pooler mode without connection evidence.",
+        "Audit secret exposure boundaries, environment loading, development bind addresses and telemetry visibility without exposing secret values.",
+        "Measure test environment setup and isolate the slow AdminOverview test before changing test tooling.",
+        "Measure repeat production build timing before changing Vite or esbuild versions.",
+        "Produce a phased remediation plan with regression tests and explicit risk notes for auth and infrastructure changes.",
+        "Run TypeScript, production build, relevant tests and full unit tests for implemented changes."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
-      "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T21:29:17.084Z",
-      "activatedAt": "2026-12-04T21:27:57.719Z"
+      "createdAt": "2026-12-04T21:31:03.038Z",
+      "updatedAt": "2026-12-04T21:31:03.038Z"
     }
   ]
 }
