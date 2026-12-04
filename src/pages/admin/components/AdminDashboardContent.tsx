@@ -6,8 +6,6 @@ import AdminActivities from '../../../features/admin/components/AdminActivities'
 import AdminBusinessCenter from '../../../features/admin/components/business-center/AdminBusinessCenter';
 import AdminSettingsTab from '../../../features/admin/components/AdminSettingsTab';
 import SimatuMarketplaceAdmin from '../../../features/admin/components/SimatuMarketplaceAdmin';
-import AdminProviderNetwork from '../../../features/admin/components/AdminProviderNetwork';
-import ProviderServicesAdmin from '../../../features/admin/components/provider-services/ProviderServicesAdmin';
 import type { AdminDashboardContentProps } from './AdminDashboardContent.types';
 
 export default function AdminDashboardContent({
@@ -89,10 +87,6 @@ export default function AdminDashboardContent({
         />
       )}
 
-      {activeTab === 'products' && !isPlatformAdmin && (
-        <ProviderServicesAdmin accessToken={accessToken} />
-      )}
-
       {activeTab === 'products' && isPlatformAdmin && (
         <AdminProducts
           searchQuery={searchQuery}
@@ -113,6 +107,17 @@ export default function AdminDashboardContent({
           onSelectProduct={onSelectProduct}
           onRefresh={() => void loadProducts()}
         />
+      )}
+
+      {activeTab === 'products' && !isPlatformAdmin && (
+        <section className="admin-card-bg" style={{ padding: 'var(--admin-space-xl)', borderRadius: 'var(--ds-radius-lg)' }}>
+          <h2 style={{ margin: 0, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-heading-2)' }}>
+            Product catalogue
+          </h2>
+          <p style={{ margin: 'var(--admin-space-xs) 0 0', color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-supporting)', lineHeight: 1.5 }}>
+            Product catalogue management is handled centrally by platform administration.
+          </p>
+        </section>
       )}
 
       {activeTab === 'inventory' && isPlatformAdmin && (
@@ -147,10 +152,6 @@ export default function AdminDashboardContent({
 
       {activeTab === 'marketplace' && isPlatformAdmin && (
         <SimatuMarketplaceAdmin accessToken={accessToken} onReturn={() => setActiveTab('overview')} />
-      )}
-
-      {activeTab === 'service-network' && isPlatformAdmin && (
-        <AdminProviderNetwork accessToken={accessToken} />
       )}
 
       {activeTab === 'activities' && (
