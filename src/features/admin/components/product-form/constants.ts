@@ -1,6 +1,7 @@
 import type { AdminProduct } from './types';
+import { ADMIN_STORAGE_KEYS } from '../../constants/admin.constants';
 
-export const DRAFT_STORAGE_KEY = 'simatu-marketplace-admin-product-form-draft';
+export const DRAFT_STORAGE_KEY = ADMIN_STORAGE_KEYS.productFormDraft;
 
 export function getProductDraftStorageKey(adminUserId: string | null): string | null {
   return adminUserId
