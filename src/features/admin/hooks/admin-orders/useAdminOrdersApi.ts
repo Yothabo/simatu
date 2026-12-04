@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import {
   requestAdminApi,
-  type AdminApiMethod,
 } from '../../auth/adminApiRequest';
 
 export function useAdminOrdersApi(userId: string | null) {
