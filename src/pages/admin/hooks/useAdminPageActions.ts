@@ -62,10 +62,7 @@ export function useAdminPageActions({
       typeof product.id === 'string',
   );
 
-  async function handleOrderStatusChange(
-    order: Order,
-    newStatus: OrderStatus,
-  ) {
+  async function handleOrderStatusChange(order: Order, newStatus: OrderStatus) {
     const success = await orderData.changeOrderStatus(order, newStatus);
     if (success) {
       setViewingOrder(null);
@@ -103,6 +100,7 @@ export function useAdminPageActions({
     onSavedProduct: productData.upsertProduct,
     adminRole,
     storeSlug,
+    adminUserId: formUserId,
     confirmDelete: productActions.confirmDelete,
     isHiding: productActions.isHidingProduct,
     onConfirmHide: productActions.handleHideProduct,
