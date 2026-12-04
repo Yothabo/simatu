@@ -22,7 +22,8 @@ export function createVisitorKey(request, context) {
  const userAgent=(request.headers.get('user-agent')||'').slice(0,512);
  const secret=process.env.DISCOVERY_EVENT_HMAC_SECRET||process.env.SUPABASE_DB_URL;
  if(!isIP(ip)||!secret)return null;
- return createHmac('sha256',secret).update(`simatu-discovery-v1\0${ip}\0${userAgent}`).digest('hex');
+ const day=new Date().toISOString().slice(0,10);
+ return createHmac('sha256',secret).update(`simatu-discovery-v1\0${day}\0${ip}\0${userAgent}`).digest('hex');
 }
 
 export default async (request, context)=>{
