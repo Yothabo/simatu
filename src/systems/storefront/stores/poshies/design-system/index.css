@@ -54,7 +54,6 @@
 :root[data-storefront='poshies'] .storefront-collection-panel,
 :root[data-storefront='poshies'] .storefront-collection-carousel,
 :root[data-storefront='poshies'] .poshies-featured,
-:root[data-storefront='poshies'] .storefront-product-carousel,
 :root[data-storefront='poshies'] .storefront-footer--campaign,
 :root[data-storefront='poshies'] .storefront-footer,
 :root[data-storefront='poshies'] .storefront-footer__inner {
@@ -183,35 +182,6 @@
 :root[data-storefront='poshies'] .storefront-collection-carousel :is(h1,h2,h3,h4,p) {
   color: var(--poshies-color-text) !important;
 }
-
-/* Carousel rails are transparent; product preview image frame stays hot pink. */
-:root[data-storefront='poshies'] .storefront-product-swiper,
-:root[data-storefront='poshies'] .storefront-product-swiper .swiper-wrapper,
-:root[data-storefront='poshies'] .storefront-product-swiper .swiper-slide,
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial,
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-wrapper,
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-slide {
-  background: transparent !important;
-  background-image: none !important;
-}
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-slide > button > div:first-child {
-  background: var(--poshies-color-accent) !important;
-  background-image: none !important;
-}
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-slide > button > div:last-child {
-  background: var(--poshies-color-surface) !important;
-  color: var(--poshies-color-text) !important;
-}
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-slide h4 { color: var(--poshies-color-text) !important; }
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-slide p { color: var(--poshies-color-accent) !important; }
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-button-next,
-:root[data-storefront='poshies'] .storefront-product-swiper--editorial .swiper-button-prev {
-  background: var(--poshies-color-surface) !important;
-  border-color: var(--poshies-color-border) !important;
-  color: var(--poshies-color-text) !important;
-  box-shadow: none !important;
-}
-:root[data-storefront='poshies'] .swiper-pagination-bullet-active { background: var(--poshies-color-accent) !important; }
 
 /* Legacy neutral utilities are normalized to the white/charcoal system. */
 :root[data-storefront='poshies'] .storefront-page [class*='bg-stone'],
