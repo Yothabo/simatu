@@ -64,7 +64,43 @@ async function createOrder(body) {
       lines.push({product_id:product.id,variant_id:item.variantId,product_name:product.name,variant_name:variantName,sku:variantSku,unit_price:(cents/100).toFixed(2),quantity:item.quantity,line_total:(lineCents/100).toFixed(2),options});
     }
     const order=await client.query('INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status) VALUES($1,$2,$3,$4,$5,\'pending\',\'unpaid\') RETURNING id,order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,created_at',[orderNumber(),name,phone,address,(totalCents/100).toFixed(2)]);
-    for (const line of lines) await client.query('INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[order.rows[0].id,line.product_id,line.variant_id,line.product_name,line.variant_name,line.sku,line.unit_price,line.quantity,line.line_total,JSON.stringify(line.options)]);
+    for (const line of lines) {
+      const orderItem=await client.query(
+        'INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id',
+        [order.rows[0].id,line.product_id,line.variant_id,line.product_name,line.variant_name,line.sku,line.unit_price,line.quantity,line.line_total,JSON.stringify(line.options)]
+      );
+      const balance=await client.query(`
+        SELECT id,on_hand_quantity,reserved_quantity,is_initialized
+        FROM public.marketplace_inventory_balances
+        WHERE marketplace_product_id=$1
+          AND marketplace_variant_id IS NOT DISTINCT FROM $2::uuid
+        FOR UPDATE
+      `,[line.product_id,line.variant_id]);
+      if(!balance.rowCount||!balance.rows[0].is_initialized){
+        await client.query('ROLLBACK');
+        return error('This product is not available for purchase yet.',409);
+      }
+      const stock=balance.rows[0];
+      if(stock.on_hand_quantity-stock.reserved_quantity<line.quantity){
+        await client.query('ROLLBACK');
+        return error('There is not enough available stock for one or more cart items.',409);
+      }
+      await client.query(
+        'UPDATE public.marketplace_inventory_balances SET reserved_quantity=reserved_quantity+$1,updated_at=now() WHERE id=$2',
+        [line.quantity,stock.id]
+      );
+      await client.query(`
+        INSERT INTO public.marketplace_inventory_reservations
+          (order_id,order_item_id,marketplace_product_id,marketplace_variant_id,quantity,status)
+        VALUES($1,$2,$3,$4,$5,'reserved')
+      `,[order.rows[0].id,orderItem.rows[0].id,line.product_id,line.variant_id,line.quantity]);
+      await client.query(`
+        INSERT INTO public.marketplace_inventory_movements
+          (marketplace_product_id,marketplace_variant_id,movement_type,
+           quantity_delta,reserved_delta,source_type,source_id,reason)
+        VALUES($1,$2,'reservation',0,$3,'order',$4,'Checkout stock reservation')
+      `,[line.product_id,line.variant_id,line.quantity,order.rows[0].id]);
+    }
     await client.query('COMMIT');
     return json({order:{...order.rows[0],subtotal:Number(order.rows[0].subtotal),items:lines}},201);
   } catch(e) {
@@ -107,7 +143,71 @@ async function updateOrder(request,body) {
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const wasPaid=previous.rows[0].payment_status==='paid';
     const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
-    if(!wasPaid&&payment==='paid'){
+    const nextPayment=payment===null?previous.rows[0].payment_status:payment;
+    if(!wasPaid&&nextPayment==='paid'){
+      const reservations=await client.query(`
+        SELECT r.id,r.marketplace_product_id,r.marketplace_variant_id,r.quantity,
+               b.id AS balance_id,b.on_hand_quantity,b.reserved_quantity
+        FROM public.marketplace_inventory_reservations r
+        JOIN public.marketplace_inventory_balances b
+          ON b.marketplace_product_id=r.marketplace_product_id
+         AND b.marketplace_variant_id IS NOT DISTINCT FROM r.marketplace_variant_id
+        WHERE r.order_id=$1 AND r.status='reserved'
+        ORDER BY r.marketplace_product_id,r.marketplace_variant_id NULLS FIRST
+        FOR UPDATE OF r,b
+      `,[id]);
+      const itemCount=await client.query('SELECT COUNT(*)::int AS count FROM public.marketplace_order_items WHERE order_id=$1',[id]);
+      if(reservations.rowCount!==itemCount.rows[0].count){
+        await client.query('ROLLBACK');
+        return error('Order inventory reservation is incomplete; payment cannot be confirmed.',409);
+      }
+      for(const reservation of reservations.rows){
+        if(reservation.on_hand_quantity<reservation.quantity||reservation.reserved_quantity<reservation.quantity){
+          await client.query('ROLLBACK');
+          return error('Reserved stock is inconsistent; payment cannot be confirmed.',409);
+        }
+        await client.query(`
+          UPDATE public.marketplace_inventory_balances
+          SET on_hand_quantity=on_hand_quantity-$1,
+              reserved_quantity=reserved_quantity-$1,updated_at=now()
+          WHERE id=$2
+        `,[reservation.quantity,reservation.balance_id]);
+        await client.query("UPDATE public.marketplace_inventory_reservations SET status='committed',updated_at=now() WHERE id=$1",[reservation.id]);
+        await client.query(`
+          INSERT INTO public.marketplace_inventory_movements
+            (marketplace_product_id,marketplace_variant_id,movement_type,
+             quantity_delta,reserved_delta,source_type,source_id,reason)
+          VALUES($1,$2,'fulfilment',$3,$4,'order',$5,'Payment verified; reservation committed')
+        `,[reservation.marketplace_product_id,reservation.marketplace_variant_id,-reservation.quantity,-reservation.quantity,id]);
+      }
+    } else if(!wasPaid&&(nextPayment==='failed'||status==='cancelled')){
+      const reservations=await client.query(`
+        SELECT id,marketplace_product_id,marketplace_variant_id,quantity
+        FROM public.marketplace_inventory_reservations
+        WHERE order_id=$1 AND status='reserved'
+        ORDER BY marketplace_product_id,marketplace_variant_id NULLS FIRST
+        FOR UPDATE
+      `,[id]);
+      for(const reservation of reservations.rows){
+        const released=await client.query(`
+          UPDATE public.marketplace_inventory_balances
+          SET reserved_quantity=reserved_quantity-$1,updated_at=now()
+          WHERE marketplace_product_id=$2
+            AND marketplace_variant_id IS NOT DISTINCT FROM $3::uuid
+            AND reserved_quantity >= $1
+          RETURNING id
+        `,[reservation.quantity,reservation.marketplace_product_id,reservation.marketplace_variant_id]);
+        if(!released.rowCount) throw Object.assign(new Error('Inventory reservation balance is inconsistent.'),{code:'23514'});
+        await client.query("UPDATE public.marketplace_inventory_reservations SET status='released',updated_at=now() WHERE id=$1",[reservation.id]);
+        await client.query(`
+          INSERT INTO public.marketplace_inventory_movements
+            (marketplace_product_id,marketplace_variant_id,movement_type,
+             quantity_delta,reserved_delta,source_type,source_id,reason)
+          VALUES($1,$2,'reservation_release',0,$3,'order',$4,$5)
+        `,[reservation.marketplace_product_id,reservation.marketplace_variant_id,-reservation.quantity,id,nextPayment==='failed'?'Payment failed; reservation released':'Unpaid order cancelled; reservation released']);
+      }
+    }
+    if(!wasPaid&&nextPayment==='paid'){
       const lines=await client.query(`SELECT oi.marketplace_product_id,oi.quantity,oi.line_total,mp.marketplace_category_id,mc.slug category_slug,msc.slug subcategory_slug
         FROM public.marketplace_order_items oi
         JOIN public.marketplace_products mp ON mp.id=oi.marketplace_product_id
