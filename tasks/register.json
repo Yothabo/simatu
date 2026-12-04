@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-002",
-  "nextTaskId": "SIM-002",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-003",
   "updatedAt": "2026-12-04T00:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
       "title": "Configure the automated engineering task lifecycle workflow",
       "objective": "Establish a lightweight, enforceable lifecycle with persistent state, evidence-based stage transitions, checkpoints, verification gates, npm integration and CI validation.",
-      "status": "blocked",
+      "status": "complete",
       "currentStage": "verify",
       "scope": [
         "AGENTS.md",
@@ -51,6 +51,10 @@
         "implement": {
           "evidence": "Implemented the lifecycle controller, automatic stage-transition checkpoints, explicit completion gate, changed-file task-scope guard in npm build and CI, unit tests, and lockfile-reconciling CI installation.",
           "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "verify": {
+          "evidence": "The task lifecycle workflow was exercised end-to-end: task register validation, task scope guard, controller tests, TypeScript check, production build and application unit tests all passed on the verified work branch.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
         }
       },
       "checkpoints": [],
@@ -92,27 +96,30 @@
           },
           {
             "name": "Production build",
-            "status": "failed",
-            "details": "TypeScript reports seven existing module-resolution/type errors in admin and homepage files. The exact files and imports are tracked in queued task SIM-002."
+            "status": "passed",
+            "details": "Production build passed after SIM-002 corrected the stale imports and restored current feature-level admin components."
+          },
+          {
+            "name": "TypeScript check",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions run 47423760544."
           }
         ]
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Production build remains blocked by seven TypeScript errors in admin and homepage modules; repair is queued as SIM-002.",
-        "The committed package-lock.json still needs normalization so CI can return from npm install to deterministic npm ci; this is included in SIM-002.",
-        "SIM-001 remains in VERIFY and cannot be closed while its production-build verification check is failed.",
-        "SIM-002 activated to resolve TypeScript errors blocking build verification."
+        "The lockfile remains inconsistent with npm ci; tracked separately as SIM-003 so CI can return to deterministic clean installs."
       ],
       "createdAt": "2026-12-04T00:00:00.000Z",
       "updatedAt": "2026-12-04T00:00:00.000Z",
-      "diffReviewedAt": "2026-12-04T00:00:00.000Z"
+      "diffReviewedAt": "2026-12-04T00:00:00.000Z",
+      "completedAt": "2026-12-04T00:00:00.000Z"
     },
     {
       "id": "SIM-002",
       "title": "Resolve outstanding TypeScript module-resolution failures in admin and homepage",
       "objective": "Inspect the current component architecture and correct the unresolved imports and dependent TypeScript typing errors reported by the task-lifecycle CI run.",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "scope": [
         ".github/workflows/simatu-build-verification.yml",
@@ -159,6 +166,10 @@
         "implement": {
           "evidence": "Corrected the dropdown, mobile card, modal and shared-image imports; added type-safe admin detail modals and a functional Supabase password reset overlay; CI now runs TypeScript, production build, then unit tests.",
           "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions run 47423760544 passed task-register validation, changed-file scope guard, 7 task-controller tests, npx tsc --noEmit, the production build and all 355 application unit tests across 34 files. Both required workflows completed successfully.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
         }
       },
       "checkpoints": [],
@@ -175,6 +186,71 @@
         "src/pages/admin/components/AdminProductModals.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx"
       ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "npm run task:validate passed."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "npm run task:guard passed."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "7 tests passed, 0 failed."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "34 test files; 355 tests passed."
+          },
+          {
+            "name": "Supabase read-only audit workflow",
+            "status": "passed",
+            "details": "The Supabase Read-Only Audit workflow completed successfully for the verified commit."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "completedAt": "2026-12-04T00:00:00.000Z",
+      "diffReviewedAt": "2026-12-04T00:00:00.000Z"
+    },
+    {
+      "id": "SIM-003",
+      "title": "Normalize package lockfile for deterministic CI installs",
+      "objective": "Resolve the package-lock dependency tree mismatch so clean CI environments can use npm ci without mutating the lockfile.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        ".github/workflows/simatu-build-verification.yml",
+        "package-lock.json"
+      ],
+      "acceptanceCriteria": [
+        "Regenerate and review package-lock.json against package.json",
+        "npm ci succeeds from a clean checkout without lockfile mutation",
+        "Restore npm ci in the build verification workflow",
+        "Run TypeScript, production build and unit tests after the install change"
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
       "verification": {
         "checks": []
       },
