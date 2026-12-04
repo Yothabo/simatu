@@ -152,7 +152,9 @@ describe('provider delivery configuration API', () => {
   });
 
   it('deactivates records only inside the authenticated provider tenant', async () => {
-    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    mocks.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
     const response = await providerDeliveryConfig(makeRequest('PATCH', {
       entityType: 'person',
@@ -161,6 +163,8 @@ describe('provider delivery configuration API', () => {
     }));
 
     expect(response.status).toBe(404);
+    expect(mocks.query).toHaveBeenCalledTimes(2);
     expect(mocks.query.mock.calls[0][1]).toEqual([locationId, storeId]);
+    expect(mocks.query.mock.calls[1][1]).toEqual([locationId, storeId]);
   });
 });
