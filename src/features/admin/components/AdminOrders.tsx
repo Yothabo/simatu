@@ -1,9 +1,5 @@
 import { AdminSectionHeader } from '../../../design-system/components';
-import type {
-  Order,
-  OrderFilter,
-  Storefront,
-} from '../types/admin.types';
+import type { Order, OrderFilter } from '../types/admin.types';
 import {
   OrderListMobile,
   OrderListTable,
@@ -20,7 +16,6 @@ type AdminOrdersProps = {
   isLoadingOrders: boolean;
   orderPage: number;
   totalOrderPages: number;
-  storefrontFilter: 'all' | Storefront;
   onSearchChange: (value: string) => void;
   onFilterChange: (value: OrderFilter) => void;
   onPageChange: (page: number) => void;
@@ -36,7 +31,6 @@ export default function AdminOrders({
   isLoadingOrders,
   orderPage,
   totalOrderPages,
-  storefrontFilter,
   onSearchChange,
   onFilterChange,
   onPageChange,
@@ -52,7 +46,6 @@ export default function AdminOrders({
           <OrdersToolbar
             orderSearch={orderSearch}
             filteredOrders={filteredOrders}
-            storefrontFilter={storefrontFilter}
             isLoadingOrders={isLoadingOrders}
             onSearchChange={onSearchChange}
             onRefresh={onRefresh}
