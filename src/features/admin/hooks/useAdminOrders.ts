@@ -34,6 +34,5 @@ export function useAdminOrders(
     ordersLoadError,
     loadOrders,
     changeOrderStatus,
-    deleteOrder,
   };
 }
