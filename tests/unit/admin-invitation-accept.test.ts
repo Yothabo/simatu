@@ -83,9 +83,7 @@ describe('administrator invitation acceptance authorization', () => {
     expect(await response.json()).toMatchObject({
       error: 'This invitation is not eligible for Store Admin activation.',
     });
-    expect(mocks.query.mock.calls.map(([sql]) => sql)).not.toContain(
-      expect.stringContaining('UPDATE public.admins'),
-    );
+    expect(mocks.query.mock.calls.some(([sql]) => String(sql).includes('UPDATE public.admins'))).toBe(false);
   });
 
   it('rejects a Store Admin invitation when its store is inactive', async () => {
