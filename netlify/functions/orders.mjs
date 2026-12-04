@@ -311,13 +311,18 @@ export default async (request) => {
            WHERE id = $2
              AND archived_at IS NULL
              AND ($3::text IS NULL OR storefront = $3)
+             AND (
+               status = $1
+               OR (status = 'pending' AND $1 IN ('confirmed', 'cancelled'))
+               OR (status = 'confirmed' AND $1 IN ('delivered', 'cancelled'))
+             )
            RETURNING id, order_number, status`,
           [status, id, admin.role === 'store_admin' ? admin.store_slug : null]
         );
 
         if (!result.rowCount) {
           await client.query('ROLLBACK');
-          return error('Order not found.', 404);
+          return error('Order not found or this status transition is not permitted.', 409);
         }
 
         await client.query('COMMIT');
