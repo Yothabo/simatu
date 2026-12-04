@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS public.marketplace_payment_verifications (
   currency CHAR(3) NOT NULL DEFAULT 'ZAR' CHECK (currency = 'ZAR'),
   verification_note TEXT NOT NULL
     CHECK (length(trim(verification_note)) BETWEEN 10 AND 500),
-  verified_by_admin_id UUID NOT NULL,
+  verified_by_admin_id UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
   verified_by_email TEXT NOT NULL
     CHECK (length(trim(verified_by_email)) BETWEEN 3 AND 254),
   verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
