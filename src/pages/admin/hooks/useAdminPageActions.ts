@@ -22,8 +22,6 @@ type OrderModalProps = ComponentProps<typeof AdminOrderModals>;
 
 type UseAdminPageActionsArgs = {
   formUserId: string | null;
-  adminRole: ProductModalProps['adminRole'];
-  storeSlug: ProductModalProps['storeSlug'];
   productData: ProductData;
   orderData: OrderData;
   loadActivities: ActivityData['loadActivities'];
@@ -31,8 +29,6 @@ type UseAdminPageActionsArgs = {
 
 export function useAdminPageActions({
   formUserId,
-  adminRole,
-  storeSlug,
   productData,
   orderData,
   loadActivities,
@@ -90,8 +86,6 @@ export function useAdminPageActions({
     editing,
     onCloseForm: closeForm,
     onSavedProduct: productData.upsertProduct,
-    adminRole,
-    storeSlug,
     adminUserId: formUserId,
     confirmDelete: productActions.confirmDelete,
     isHiding: productActions.isHidingProduct,
