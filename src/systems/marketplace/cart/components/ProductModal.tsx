@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../../shared/cart/CartContext';
 import RippleButton from './RippleButton.tsx';
 import ConfirmModal from '../../../../shared/components/ConfirmModal.tsx';
-import SharedImage from '../../../../components/SharedImage';
+import SharedImage from '../../../../shared/components/SharedImage';
 
 type Product = {
   id: string;
