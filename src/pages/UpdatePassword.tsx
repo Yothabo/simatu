@@ -122,7 +122,7 @@ export default function UpdatePassword() {
                 className="fill-[#8aa89b]"
                 fontSize="100"
               >
-                yotaabo
+                simatu
               </text>
             </svg>
           </div>
