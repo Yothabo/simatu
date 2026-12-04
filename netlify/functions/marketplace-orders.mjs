@@ -170,6 +170,7 @@ async function adminList(request) {
 }
 async function updateOrder(request,body) {
   const auth=await authorizeSuperAdmin(request); if(auth.response) return auth.response;
+  const admin=auth.admin;
   const id=String(body?.id||''); const status=String(body?.status||''); const payment=body?.payment_status==null?null:String(body.payment_status);
   if(!uuidPattern.test(id)) return error('Invalid order ID.');
   if(!orderStatuses.includes(status)) return error('Invalid order status.');
@@ -177,6 +178,10 @@ async function updateOrder(request,body) {
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
+    await client.query(
+      "SELECT set_config('app.actor_email',$1,true), set_config('app.actor_id',$2,true)",
+      [admin.email || '', admin.id],
+    );
     const previous=await client.query('SELECT payment_status,status,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const previousStatus=previous.rows[0].status;
