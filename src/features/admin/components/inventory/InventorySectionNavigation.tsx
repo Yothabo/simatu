@@ -14,12 +14,11 @@ export default function InventorySectionNavigation({
   return (
     <nav
       aria-label="Inventory sections"
-      className="grid grid-cols-2 sm:grid-cols-4"
+      className="grid grid-cols-2"
       style={{ gap: 'var(--admin-space-xs)' }}
     >
       {SECTIONS.map(({ id, label, Icon }) => {
         const selected = section === id;
-
         return (
           <AdminButton
             key={id}
