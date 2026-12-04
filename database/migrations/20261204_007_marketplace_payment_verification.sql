@@ -74,9 +74,6 @@ CREATE TRIGGER marketplace_payment_verification_immutable
 REVOKE ALL ON FUNCTION public.prevent_marketplace_payment_verification_mutation()
   FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION public.prevent_marketplace_payment_verification_mutation()
-  FROM PUBLIC, anon, authenticated;
-
 CREATE UNIQUE INDEX IF NOT EXISTS marketplace_refund_verifications_reference_idx
   ON public.marketplace_refund_verifications(refund_method, lower(trim(refund_reference)));
 
@@ -247,5 +244,8 @@ REVOKE ALL ON FUNCTION public.capture_marketplace_order_state_activity()
 
 COMMENT ON TABLE public.marketplace_payment_verifications IS
   'Append-only manual payment verification attestations for Simatu marketplace orders. Each record captures the verifying administrator, transaction reference, amount and verification method.';
+
+COMMENT ON TABLE public.marketplace_refund_verifications IS
+  'Append-only full-refund verification attestations for Simatu marketplace orders, recorded only after the refund is confirmed against an authoritative financial record.';
 
 COMMIT;
