@@ -330,6 +330,10 @@ WITH checks(check_name, passed, detail) AS (
       AND NOT has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'SELECT')
       AND NOT has_table_privilege('anon', 'public.marketplace_payment_verifications', 'INSERT')
       AND NOT has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'INSERT')
+      AND NOT has_table_privilege('anon', 'public.marketplace_payment_verifications', 'UPDATE')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'UPDATE')
+      AND NOT has_table_privilege('anon', 'public.marketplace_payment_verifications', 'DELETE')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'DELETE')
       AND EXISTS (
         SELECT 1 FROM pg_trigger
         WHERE tgrelid = to_regclass('public.marketplace_payment_verifications')
@@ -350,6 +354,12 @@ WITH checks(check_name, passed, detail) AS (
       )
       AND NOT has_table_privilege('anon', 'public.marketplace_refund_verifications', 'SELECT')
       AND NOT has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'SELECT')
+      AND NOT has_table_privilege('anon', 'public.marketplace_refund_verifications', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'INSERT')
+      AND NOT has_table_privilege('anon', 'public.marketplace_refund_verifications', 'UPDATE')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'UPDATE')
+      AND NOT has_table_privilege('anon', 'public.marketplace_refund_verifications', 'DELETE')
+      AND NOT has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'DELETE')
       AND EXISTS (
         SELECT 1 FROM pg_trigger
         WHERE tgrelid = to_regclass('public.marketplace_refund_verifications')
@@ -521,6 +531,10 @@ BEGIN
      OR has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'SELECT')
      OR has_table_privilege('anon', 'public.marketplace_payment_verifications', 'INSERT')
      OR has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'INSERT')
+     OR has_table_privilege('anon', 'public.marketplace_payment_verifications', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'UPDATE')
+     OR has_table_privilege('anon', 'public.marketplace_payment_verifications', 'DELETE')
+     OR has_table_privilege('authenticated', 'public.marketplace_payment_verifications', 'DELETE')
      OR NOT EXISTS (
        SELECT 1 FROM pg_trigger
        WHERE tgrelid = to_regclass('public.marketplace_payment_verifications')
@@ -541,6 +555,12 @@ BEGIN
      )
      OR has_table_privilege('anon', 'public.marketplace_refund_verifications', 'SELECT')
      OR has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'SELECT')
+     OR has_table_privilege('anon', 'public.marketplace_refund_verifications', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'INSERT')
+     OR has_table_privilege('anon', 'public.marketplace_refund_verifications', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'UPDATE')
+     OR has_table_privilege('anon', 'public.marketplace_refund_verifications', 'DELETE')
+     OR has_table_privilege('authenticated', 'public.marketplace_refund_verifications', 'DELETE')
      OR NOT EXISTS (
        SELECT 1 FROM pg_trigger
        WHERE tgrelid = to_regclass('public.marketplace_refund_verifications')
