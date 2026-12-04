@@ -231,6 +231,16 @@ WITH checks(check_name, passed, detail) AS (
     'Every public table and partitioned table must have RLS enabled.'
   UNION ALL
   SELECT
+    'product_media_bucket_has_upload_size_limit',
+    EXISTS (
+      SELECT 1 FROM storage.buckets
+      WHERE id = 'products'
+        AND file_size_limit IS NOT NULL
+        AND file_size_limit <= 5242880
+    ),
+    'The public product-media bucket must cap each new upload at 5 MiB.'
+  UNION ALL
+  SELECT
     'marketplace_product_media_is_platform_admin_only',
     (
       SELECT COUNT(*) = 3

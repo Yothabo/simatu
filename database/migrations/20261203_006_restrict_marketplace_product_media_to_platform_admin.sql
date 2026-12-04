@@ -5,6 +5,17 @@ BEGIN;
 DROP POLICY IF EXISTS "Active administrators may upload product media" ON storage.objects;
 DROP POLICY IF EXISTS "Active administrators may update product media" ON storage.objects;
 DROP POLICY IF EXISTS "Active administrators may delete product media" ON storage.objects;
+DROP POLICY IF EXISTS "Active platform administrators may upload marketplace product media" ON storage.objects;
+DROP POLICY IF EXISTS "Active platform administrators may update marketplace product media" ON storage.objects;
+DROP POLICY IF EXISTS "Active platform administrators may delete marketplace product media" ON storage.objects;
+
+-- The legacy product uploader emits optimized image files. Bound object size
+-- even for privileged uploads so a compromised admin session cannot fill the
+-- public product bucket with unbounded payloads.
+UPDATE storage.buckets
+SET file_size_limit = 5242880
+WHERE id = 'products'
+  AND (file_size_limit IS NULL OR file_size_limit > 5242880);
 
 CREATE POLICY "Active platform administrators may upload marketplace product media"
   ON storage.objects
