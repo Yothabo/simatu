@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
+import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 import { buildAdminInvitationEmail } from './_shared/admin-invitation-email.mjs';
 
 const pool = new Pool({
   connectionString: process.env.SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: marketplaceDbSsl(),
   max: 2,
 });
 

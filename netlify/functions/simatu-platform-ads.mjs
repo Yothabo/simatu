@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
+import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
-const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:{rejectUnauthorized:false},max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl: marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private,no-store'}});
 const placements=['homepage_hero','homepage_featured','category_top','discovery_feed','product_sponsored'];
 const formats=['image','native','banner'];
