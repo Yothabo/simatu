@@ -1,8 +1,5 @@
 import { AdminSectionHeader } from '../../../design-system/components';
-import type {
-  AdminRow,
-  CategoryFilter,
-} from '../types/admin.types';
+import type { AdminRow, CategoryFilter } from '../types/admin.types';
 import {
   ProductListMobile,
   ProductListTable,
@@ -45,10 +42,7 @@ export default function AdminProducts({
   onRefresh,
 }: AdminProductsProps) {
   return (
-    <div
-      className="flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-md)' }}
-    >
+    <div className="flex w-full flex-col" style={{ gap: 'var(--admin-space-md)' }}>
       <AdminSectionHeader
         title="Products"
         as="h1"
@@ -56,7 +50,6 @@ export default function AdminProducts({
           <ProductsToolbar
             searchQuery={searchQuery}
             filteredProducts={filteredProducts}
-            storefrontFilter="all"
             isLoadingProducts={isLoadingProducts}
             onSearchChange={onSearchChange}
             onAddProduct={onAddProduct}
@@ -73,27 +66,13 @@ export default function AdminProducts({
 
       <div className="admin-product-list-region">
         {filteredProducts.length === 0 ? (
-          <p
-            style={{
-              padding: 'var(--admin-space-2xl) 0',
-              textAlign: 'center',
-              fontSize: 'var(--admin-size-supporting)',
-              color: 'var(--admin-text-tertiary)',
-              margin: 0,
-            }}
-          >
+          <p style={{ padding: 'var(--admin-space-2xl) 0', textAlign: 'center', fontSize: 'var(--admin-size-supporting)', color: 'var(--admin-text-tertiary)', margin: 0 }}>
             No products match your filters.
           </p>
         ) : (
           <>
-            <ProductListMobile
-              paginatedProducts={paginatedProducts}
-              onSelectProduct={onSelectProduct}
-            />
-            <ProductListTable
-              paginatedProducts={paginatedProducts}
-              onSelectProduct={onSelectProduct}
-            />
+            <ProductListMobile paginatedProducts={paginatedProducts} onSelectProduct={onSelectProduct} />
+            <ProductListTable paginatedProducts={paginatedProducts} onSelectProduct={onSelectProduct} />
           </>
         )}
       </div>
