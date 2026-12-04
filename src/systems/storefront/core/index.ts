@@ -9,6 +9,5 @@ export type {
   StorefrontKey,
 } from './types/storefront';
 
-export { StorefrontCartProvider, useCart } from './context/CartContext';
 export { default as useStorefront } from './hooks/useStorefront';
 export { default as StorefrontThemeProvider } from './components/StorefrontThemeProvider';
