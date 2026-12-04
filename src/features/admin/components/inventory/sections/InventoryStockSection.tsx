@@ -27,11 +27,9 @@ export default function InventoryStockSection({
 
   const filteredInventory = useMemo(() => {
     const search = stockSearch.trim().toLowerCase();
-
     if (!search) return inventory;
-
     return inventory.filter((item) =>
-      [item.product_name, item.sku || ''].some((value) =>
+      [item.product_name, item.variant_name || '', item.sku || ''].some((value) =>
         value.toLowerCase().includes(search),
       ),
     );
@@ -42,23 +40,14 @@ export default function InventoryStockSection({
 
   return (
     <div className="flex flex-col gap-5">
-      <StockMetrics
-        stockSummary={stockSummary}
-        disabled={metricsDisabled}
-      />
-
+      <StockMetrics stockSummary={stockSummary} disabled={metricsDisabled} />
       <StockSectionHeader
         hasActiveProducts={hasActiveProducts}
         onReceive={onReceive}
         onAdjust={onAdjust}
       />
-
       <AdminCard padding="none">
-        <StockSearch
-          value={stockSearch}
-          onChange={setStockSearch}
-        />
-
+        <StockSearch value={stockSearch} onChange={setStockSearch} />
         <StockBalancesTable
           inventory={filteredInventory}
           isLoading={isLoading}
