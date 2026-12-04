@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-003",
-  "updatedAt": "2026-12-04T00:00:00.000Z",
+  "activeTaskId": "SIM-003",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-04T21:27:57.722Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -236,8 +236,8 @@
       "id": "SIM-003",
       "title": "Normalize package lockfile for deterministic CI installs",
       "objective": "Resolve the package-lock dependency tree mismatch so clean CI environments can use npm ci without mutating the lockfile.",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "scope": [
         ".github/workflows/simatu-build-verification.yml",
         "package-lock.json"
@@ -257,7 +257,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T00:00:00.000Z"
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "activatedAt": "2026-12-04T21:27:57.719Z"
     }
   ]
 }
