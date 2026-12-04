@@ -47,7 +47,7 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
     e.preventDefault();
     setIsInviting(true);
     try {
-      const response = await fetch('/api/admins/invite', {
+      const response = await fetch('/api/admins', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -69,9 +69,13 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const handleDeleteAdmin = async (admin: AdminRecord) => {
     setActionLoadingId(admin.id);
     try {
-      const response = await fetch(`/api/admins?id=${admin.id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${accessToken}` },
+      const response = await fetch('/api/admin-delete', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminId: admin.id }),
       });
       if (!response.ok) throw new Error('Failed to delete admin');
       toast.success('Admin removed');
@@ -86,13 +90,13 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const handleResend = async (admin: AdminRecord) => {
     setActionLoadingId(admin.id);
     try {
-      const response = await fetch('/api/admins/invitations', {
+      const response = await fetch('/api/admin-invitations-resend', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ id: admin.id, action: 'resend' }),
+        body: JSON.stringify({ adminId: admin.id }),
       });
       if (!response.ok) throw new Error('Failed to resend');
       toast.success('Invitation resent');
@@ -107,13 +111,13 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const handleRevoke = async (admin: AdminRecord) => {
     setActionLoadingId(admin.id);
     try {
-      const response = await fetch('/api/admins/invitations', {
+      const response = await fetch('/api/admin-invitations-revoke', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ id: admin.id, action: 'revoke' }),
+        body: JSON.stringify({ adminId: admin.id }),
       });
       if (!response.ok) throw new Error('Failed to revoke');
       toast.success('Invitation revoked');
