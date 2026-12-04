@@ -1,23 +1,34 @@
 name: Simatu Build Verification
-
 on:
   push:
-    branches:
-      - codex/simatu-work
+    branches: [codex/simatu-work]
   pull_request:
-    branches:
-      - codex/simatu-work
-
+    branches: [codex/simatu-work]
+permissions:
+  contents: read
+concurrency:
+  group: simatu-build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
+    name: Task governance, tests and production build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm install
-      - run: npx tsc --noEmit
-      - run: npm run test:unit
-      - run: npm run build
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate task register
+        run: npm run task:validate
+      - name: Test task controller
+        run: npm run task:test
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Production build
+        run: npm run build

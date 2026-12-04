@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "activeTaskId": "SIM-001",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-04T00:00:00.000Z",
+  "tasks": [
+    {
+      "id": "SIM-001",
+      "title": "Configure the automated engineering task lifecycle workflow",
+      "objective": "Establish a lightweight, enforceable lifecycle with persistent state, evidence-based stage transitions, checkpoints, verification gates, npm integration and CI validation.",
+      "status": "active",
+      "currentStage": "inspect",
+      "scope": [
+        "AGENTS.md",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
+        "package.json",
+        "tests/task-controller.test.mjs",
+        ".github/workflows/simatu-build-verification.yml",
+        ".github/workflows/branch-governance.yml",
+        "README.md"
+      ],
+      "acceptanceCriteria": [
+        "One active task maximum and validated task register",
+        "Sequential INSPECT, ASSESS, PLAN, IMPLEMENT and VERIFY transitions",
+        "Non-empty evidence required for every transition",
+        "Explicit owner approval required before IMPLEMENT",
+        "Checkpoints record stage, note, branch, Git status and changed paths",
+        "Completion requires VERIFY evidence, all checks passing and final diff review",
+        "Completion records outstanding work and selects but does not activate the next task",
+        "npm commands expose lifecycle operations and build validates register integrity",
+        "GitHub Actions validates register and runs controller tests",
+        "Branch governance prohibits main and gates beta integration",
+        "Controller never performs branch or remote Git operations"
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": { "checks": [] },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z"
+    }
+  ]
+}
