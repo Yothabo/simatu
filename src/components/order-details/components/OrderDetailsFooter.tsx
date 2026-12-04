@@ -1,4 +1,4 @@
-import { FiTrash2 } from 'react-icons/fi';
+import { FiArchive } from 'react-icons/fi';
 import type { Order } from '../../../features/admin/types/admin.types';
 
 type OrderDetailsFooterProps = {
@@ -25,6 +25,8 @@ export default function OrderDetailsFooter({
       <button
         type="button"
         onClick={() => onDelete(order)}
+        disabled={order.status !== 'delivered' && order.status !== 'cancelled'}
+        title={order.status !== 'delivered' && order.status !== 'cancelled' ? 'Cancel or complete this order before archiving' : 'Archive this order'}
         style={{
           flex: '1 1 0',
           height: '44px',
@@ -40,11 +42,12 @@ export default function OrderDetailsFooter({
           color: 'var(--admin-status-red)',
           fontSize: 'var(--admin-size-supporting)',
           fontWeight: 'var(--admin-weight-medium)',
-          cursor: 'pointer',
+          cursor: order.status === 'delivered' || order.status === 'cancelled' ? 'pointer' : 'not-allowed',
+          opacity: order.status === 'delivered' || order.status === 'cancelled' ? 1 : 0.45,
         }}
       >
-        <FiTrash2 size={14} aria-hidden="true" />
-        Delete
+        <FiArchive size={14} aria-hidden="true" />
+        Archive
       </button>
 
       <button
