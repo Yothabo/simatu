@@ -1,4 +1,3 @@
-import { invalidateProductsCache } from '../../../../../systems/storefront/core/hooks/useProducts';
 import toast from 'react-hot-toast';
 import type { AdminRow } from '../../../types/admin.types';
 
@@ -38,8 +37,6 @@ export function createSetStatusMutation(deps: Deps) {
         id: product.id,
         is_active: isActive,
       });
-
-      invalidateProductsCache();
 
       if (adminRef.current && userIdRef.current === userId) {
         toast.success(successMessage(product.name));
