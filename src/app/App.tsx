@@ -11,7 +11,7 @@ import { GlobalCartProvider } from '../shared/cart/CartContext';
 const DiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
 );
-const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace/cart/pages/MarketplaceCartPage'));
+const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
 const MarketplaceProductDiscoveryPage = React.lazy(
