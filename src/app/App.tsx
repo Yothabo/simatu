@@ -114,7 +114,7 @@ function App() {
           <Route path="/join-network" element={<NetworkApplicationPage />} />
 
           {Object.entries(STOREFRONTS).map(([storefront, configuration]) => (
-            <Route key={storefront} element={<StorefrontLayout storefront={storefront} />}>
+            <Route key={storefront} element={<StorefrontLayout />}>
               <Route path={configuration.basePath} element={<Home />} />
               <Route path={`${configuration.basePath}/services`} element={<ServicesPage />} />
               <Route path={`${configuration.basePath}/about`} element={<About />} />
