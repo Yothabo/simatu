@@ -21,7 +21,6 @@ export interface AdminDashboardContentProps {
   setActiveTab: Dispatch<SetStateAction<Tab>>;
 
   adminRole?: string;
-  adminStoreSlug?: string;
 
   userId: string;
   userName: string;
