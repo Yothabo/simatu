@@ -276,6 +276,37 @@ async function updateOrder(request,body) {
         throw verificationError;
       }
     }
+    if(wasPaid&&nextPayment==='refunded'){
+      const verification=normalizeMarketplacePaymentVerification(
+        body?.refund_verification,
+        previous.rows[0].subtotal,
+      );
+      if(!verification||!admin.id||!admin.email){
+        await client.query('ROLLBACK');
+        return error('Refund completion requires a verified refund amount matching the order, a refund transaction reference, a verification note, and an explicit authoritative-record attestation.',400);
+      }
+      try {
+        const recorded=await client.query(
+          `INSERT INTO public.marketplace_refund_verifications
+            (order_id,refund_method,refund_reference,verified_amount,currency,
+             verification_note,verified_by_admin_id,verified_by_email)
+           VALUES($1,$2,$3,$4,'ZAR',$5,$6,$7)
+           RETURNING id`,
+          [id,verification.paymentMethod,verification.transactionReference,
+            verification.verifiedAmount,verification.verificationNote,admin.id,admin.email],
+        );
+        await client.query(
+          "SELECT set_config('app.refund_verification_id',$1,true)",
+          [recorded.rows[0].id],
+        );
+      } catch (verificationError) {
+        if (verificationError?.code === '23505') {
+          await client.query('ROLLBACK');
+          return error('This refund reference has already been recorded or this order already has a refund verification record.',409);
+        }
+        throw verificationError;
+      }
+    }
     const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
     if(!wasPaid&&nextPayment==='paid'){
       const reservations=await client.query(`
