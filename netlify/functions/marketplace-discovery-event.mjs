@@ -4,7 +4,7 @@ import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
 const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9]{3}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export default async request=>{
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}

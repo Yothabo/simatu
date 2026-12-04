@@ -12,9 +12,11 @@ function collectSourceFiles(directory: string): string[] {
 describe('Netlify endpoint input validation', () => {
   it('uses hexadecimal UUID validation for every UUID-bearing endpoint', () => {
     const root = resolve(process.cwd(), 'netlify/functions');
-    const invalidUuidPattern = '[1-8][0-9]{3}';
+    const invalidUuidPatterns = ['[1-8][0-9]{3}', '[89ab][0-9]{3}'];
     const violations = collectSourceFiles(root).filter((path) => {
-      return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes(invalidUuidPattern);
+      if (!path.endsWith('.mjs')) return false;
+      const source = readFileSync(path, 'utf8');
+      return invalidUuidPatterns.some((pattern) => source.includes(pattern));
     });
 
     expect(violations).toEqual([]);
