@@ -14,7 +14,7 @@ ALTER TABLE public.marketplace_inventory_reservations
 CREATE INDEX IF NOT EXISTS marketplace_orders_reservation_expiry_idx
   ON public.marketplace_orders(reservation_expires_at, id)
   WHERE reservation_expires_at IS NOT NULL
-    AND payment_status <> 'paid'
+    AND payment_status IN ('unpaid','pending')
     AND status NOT IN ('cancelled','delivered','shipped');
 
 CREATE OR REPLACE FUNCTION public.expire_marketplace_inventory_reservations(
@@ -36,7 +36,7 @@ BEGIN
   FOR order_row IN
     SELECT o.id
     FROM public.marketplace_orders o
-    WHERE o.payment_status <> 'paid'
+    WHERE o.payment_status IN ('unpaid','pending')
       AND o.status NOT IN ('cancelled','delivered','shipped')
       AND o.reservation_expires_at IS NOT NULL
       AND o.reservation_expires_at <= now()
@@ -108,7 +108,7 @@ BEGIN
         cancellation_reason = 'reservation_expired',
         updated_at = now()
     WHERE id = order_row.id
-      AND payment_status <> 'paid';
+      AND payment_status IN ('unpaid','pending');
 
     expired_count := expired_count + 1;
   END LOOP;
