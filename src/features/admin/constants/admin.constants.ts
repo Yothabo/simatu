@@ -8,5 +8,6 @@ export const ADMIN_STORAGE_KEYS = {
   inventoryCache: 'yotaabo-admin-inventory-cache',
   productFormOpen: 'yotaabo-admin-product-form-open',
   productEditing: 'yotaabo-admin-product-editing',
+  productFormDraft: 'simatu-marketplace-admin-product-form-draft',
   overviewDateFilter: 'yotaabo-admin-overview-date-filter',
 } as const;
