@@ -103,7 +103,7 @@ describe('provider category participation authorization', () => {
       }),
     );
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(403);
     expect(mocks.connect).not.toHaveBeenCalled();
   });
 
