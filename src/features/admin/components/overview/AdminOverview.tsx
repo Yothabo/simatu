@@ -66,9 +66,9 @@ export default function AdminOverview({
         active: products.filter((product) => product.is_active).length,
         hidden: products.filter((product) => !product.is_active).length,
       },
-      selectedStore: 'all',
+      selectedStore: storefrontFilter,
     }),
-    [orders, products, dateRange, storeStartDate],
+    [orders, products, dateRange, storeStartDate, storefrontFilter],
   );
 
   const hasLoadError = Boolean(ordersLoadError || productsLoadError);
@@ -87,7 +87,7 @@ export default function AdminOverview({
 
   function handleExport() {
     if (hasLoadError) return;
-    downloadOverviewReport(analytics, 'all', dateRange);
+    downloadOverviewReport(analytics, storefrontFilter, dateRange);
   }
 
   function handleRefresh() {
@@ -102,7 +102,7 @@ export default function AdminOverview({
         userName={firstName}
         canSwitchStore={canSwitchStore}
         canAddProduct={canAddProduct}
-        storefrontFilter="all"
+        storefrontFilter={storefrontFilter}
         onStorefrontChange={onStorefrontChange}
         activeQuickAction={activeQuickAction}
         quickActionOptions={QUICK_ACTION_OPTIONS}
