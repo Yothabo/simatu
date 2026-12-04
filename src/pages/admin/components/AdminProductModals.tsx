@@ -8,29 +8,23 @@ import type { AdminRow } from '../../../features/admin/types/admin.types';
 type AdminRole = 'super_admin' | 'store_admin' | null;
 
 type Props = {
-  // Product details modal
   viewingProduct: AdminRow | null;
   onCloseViewingProduct: () => void;
   onEditProduct: (product: AdminProduct) => void;
   onRequestHide: (product: AdminRow) => void;
   onReactivate: (product: AdminRow) => void;
   onRequestPermanentDelete: (product: AdminRow) => void;
-
-  // Product form
   formOpen: boolean;
   editing: AdminProduct | null;
   onCloseForm: () => void;
   onSavedProduct: (product: AdminRow) => void;
   adminRole: AdminRole;
   storeSlug: 'yotaabo' | 'poshies' | null;
-
-  // Hide confirm
+  adminUserId: string | null;
   confirmDelete: AdminRow | null;
   isHiding: boolean;
   onConfirmHide: (product: AdminRow) => void;
   onCancelHide: () => void;
-
-  // Permanent delete confirm
   confirmPermanentDelete: AdminRow | null;
   isDeleting: boolean;
   onConfirmPermanentDelete: (product: AdminRow) => void;
@@ -50,6 +44,7 @@ export default function AdminProductModals({
   onSavedProduct,
   adminRole,
   storeSlug,
+  adminUserId,
   confirmDelete,
   isHiding,
   onConfirmHide,
@@ -77,16 +72,13 @@ export default function AdminProductModals({
         productToEdit={editing}
         adminRole={adminRole}
         storeSlug={storeSlug}
+        adminUserId={adminUserId}
       />
 
       <ConfirmModal
         isOpen={!!confirmDelete}
         title="Hide product?"
-        message={
-          confirmDelete
-            ? `"${confirmDelete.name}" will be hidden from the site. You can reactivate it later.`
-            : ''
-        }
+        message={confirmDelete ? `"${confirmDelete.name}" will be hidden from the site. You can reactivate it later.` : ''}
         confirmText="Hide"
         cancelText="Cancel"
         variant="grey"
@@ -102,19 +94,13 @@ export default function AdminProductModals({
       <ConfirmModal
         isOpen={!!confirmPermanentDelete}
         title="Delete product permanently?"
-        message={
-          confirmPermanentDelete
-            ? `"${confirmPermanentDelete.name}" will be permanently deleted.`
-            : ''
-        }
+        message={confirmPermanentDelete ? `"${confirmPermanentDelete.name}" will be permanently deleted.` : ''}
         confirmText="Delete"
         cancelText="Cancel"
         variant="grey"
         isLoading={isDeleting}
         onConfirm={() => {
-          if (confirmPermanentDelete) {
-            onConfirmPermanentDelete(confirmPermanentDelete);
-          }
+          if (confirmPermanentDelete) onConfirmPermanentDelete(confirmPermanentDelete);
         }}
         onCancel={() => {
           if (!isDeleting) onCancelPermanentDelete();
