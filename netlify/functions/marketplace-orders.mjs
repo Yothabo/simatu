@@ -44,7 +44,7 @@ export function normalizeMarketplacePaymentVerification(input, expectedAmount) {
     : '';
   const amountText = String(input.verified_amount ?? '').trim();
   const expectedText = String(expectedAmount ?? '').trim();
-  const amountPattern = /^(?:0|[1-9]\\d{0,9})(?:\\.\\d{1,2})?$/;
+  const amountPattern = /^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/;
   if (!['bank_transfer', 'cash', 'other'].includes(paymentMethod)) return null;
   if (transactionReference.length < 3 || transactionReference.length > 120) return null;
   if (verificationNote.length < 10 || verificationNote.length > 500) return null;
