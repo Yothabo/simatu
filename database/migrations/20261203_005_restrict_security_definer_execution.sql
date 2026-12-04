@@ -9,6 +9,9 @@ ALTER FUNCTION public.increment_order_count(uuid[])
 REVOKE EXECUTE ON FUNCTION public.increment_order_count(uuid[])
   FROM PUBLIC, anon, authenticated;
 
+-- Preserve the explicitly intended trusted backend maintenance permission.
+GRANT EXECUTE ON FUNCTION public.increment_order_count(uuid[]) TO service_role;
+
 -- Application migrations run as postgres. New public-schema functions
 -- must require explicit EXECUTE grants instead of inheriting browser access.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
