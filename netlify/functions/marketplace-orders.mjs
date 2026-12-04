@@ -7,6 +7,31 @@ const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: mark
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const orderStatuses = ['pending','confirmed','processing','shipped','delivered','cancelled'];
 const paymentStatuses = ['unpaid','pending','paid','failed','refunded'];
+
+const ORDER_TRANSITIONS = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+const PAYMENT_TRANSITIONS = {
+  unpaid: ['pending', 'paid', 'failed'],
+  pending: ['paid', 'failed'],
+  paid: ['refunded'],
+  failed: [],
+  refunded: [],
+};
+
+export function canTransitionMarketplaceOrder(from, to) {
+  return from === to || Boolean(ORDER_TRANSITIONS[from]?.includes(to));
+}
+
+export function canTransitionMarketplacePayment(from, to) {
+  return from === to || Boolean(PAYMENT_TRANSITIONS[from]?.includes(to));
+}
 const json = (data, status=200, headers={}) => Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
 const error = (message,status=400) => json({error:message},status);
 const orderNumber = () => {
@@ -145,16 +170,30 @@ async function updateOrder(request,body) {
     await client.query('BEGIN');
     const previous=await client.query('SELECT payment_status,status,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
-    const wasPaid=previous.rows[0].payment_status==='paid';
-    const nextPayment=payment===null?previous.rows[0].payment_status:payment;
+    const previousStatus=previous.rows[0].status;
+    const previousPayment=previous.rows[0].payment_status;
+    const wasPaid=previousPayment==='paid';
+    const nextPayment=payment===null?previousPayment:payment;
+    if(!canTransitionMarketplaceOrder(previousStatus,status)){
+      await client.query('ROLLBACK');
+      return error('This order status transition is not permitted.',409);
+    }
+    if(payment!==null&&!canTransitionMarketplacePayment(previousPayment,nextPayment)){
+      await client.query('ROLLBACK');
+      return error('This payment status transition is not permitted.',409);
+    }
+    if(nextPayment==='refunded'&&status!=='cancelled'){
+      await client.query('ROLLBACK');
+      return error('A full refund must be paired with order cancellation.',409);
+    }
+    if(status==='cancelled'&&(wasPaid||nextPayment==='paid')&&nextPayment!=='refunded'){
+      await client.query('ROLLBACK');
+      return error('Refund the paid order before cancelling it.',409);
+    }
     if(!wasPaid&&previous.rows[0].reservation_expired){
       await client.query('SELECT public.expire_marketplace_inventory_reservations($1,$2)',[1,id]);
       await client.query('COMMIT');
       return error('This order reservation has expired. Create a new order before confirming payment.',409);
-    }
-    if(!wasPaid&&nextPayment==='paid'&&(previous.rows[0].status==='cancelled'||status==='cancelled')){
-      await client.query('ROLLBACK');
-      return error('A cancelled order cannot be marked as paid.',409);
     }
     const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
     if(!wasPaid&&nextPayment==='paid'){
