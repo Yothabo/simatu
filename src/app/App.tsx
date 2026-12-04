@@ -6,7 +6,7 @@ import './MarketplaceCartOverlay.css';
 import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
-import { STOREFRONTS, StorefrontCartProvider, StorefrontThemeProvider } from '../systems/storefront/core';
+import { STOREFRONTS, StorefrontThemeProvider } from '../systems/storefront/core';
 import { GlobalCartProvider } from '../shared/cart/CartContext';
 
 const DiscoveryPage = React.lazy(
@@ -14,9 +14,7 @@ const DiscoveryPage = React.lazy(
 );
 const Home = React.lazy(() => import('../systems/storefront/experience').then(({ HomePage }) => ({ default: HomePage })));
 const ServicesPage = React.lazy(() => import('../systems/storefront/experience').then(({ ServicesPage }) => ({ default: ServicesPage })));
-const ViewCatalog = React.lazy(() => import('../systems/storefront/experience').then(({ CatalogPage }) => ({ default: CatalogPage })));
 const About = React.lazy(() => import('../systems/storefront/experience').then(({ AboutPage }) => ({ default: AboutPage })));
-const CartPage = React.lazy(() => import('../systems/storefront/experience').then(({ CartPage }) => ({ default: CartPage })));
 const StorefrontDocumentPage = React.lazy(() => import('../systems/storefront/experience').then(({ StorefrontDocumentPage }) => ({ default: StorefrontDocumentPage })));
 const MarketplaceCartPage = React.lazy(() => import('../systems/storefront/experience').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
@@ -93,12 +91,8 @@ function RouteLoadingFallback() {
 
 function MarketplaceCartOverlayRoute() { return (<> <DiscoveryPage /> <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section></>); }
 function MarketplaceLayout() { return <GlobalCartProvider><Outlet /></GlobalCartProvider>; }
-function StorefrontLayout({ storefront }: { storefront: string }) {
-  return (
-    <StorefrontCartProvider storefront={storefront}>
-      <StorefrontThemeProvider><Outlet /></StorefrontThemeProvider>
-    </StorefrontCartProvider>
-  );
+function StorefrontLayout() {
+  return <StorefrontThemeProvider><Outlet /></StorefrontThemeProvider>;
 }
 
 function App() {
@@ -123,9 +117,7 @@ function App() {
             <Route key={storefront} element={<StorefrontLayout storefront={storefront} />}>
               <Route path={configuration.basePath} element={<Home />} />
               <Route path={`${configuration.basePath}/services`} element={<ServicesPage />} />
-              <Route path={`${configuration.basePath}/catalog`} element={<ViewCatalog />} />
               <Route path={`${configuration.basePath}/about`} element={<About />} />
-              <Route path={`${configuration.basePath}/cart`} element={<CartPage />} />
               {Object.keys(configuration.documents).map((documentSlug) => (
                 <Route
                   key={documentSlug}
