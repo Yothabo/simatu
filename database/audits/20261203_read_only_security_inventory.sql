@@ -147,4 +147,111 @@ SELECT to_regclass('supabase_migrations.schema_migrations') AS supabase_migratio
        to_regclass('public.schema_migrations') AS public_migration_ledger,
        to_regclass('supabase_migrations.migrations') AS alternate_supabase_migration_ledger;
 
+
+\\echo '=== SECURITY POSTURE ASSERTIONS ==='
+WITH checks(check_name, passed, detail) AS (
+  SELECT
+    'legacy_products_browser_access_revoked',
+    NOT has_table_privilege('anon', 'public.products', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.products', 'SELECT')
+      AND NOT has_table_privilege('anon', 'public.products', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.products', 'INSERT')
+      AND NOT has_table_privilege('anon', 'public.products', 'UPDATE')
+      AND NOT has_table_privilege('authenticated', 'public.products', 'UPDATE')
+      AND NOT has_table_privilege('anon', 'public.products', 'DELETE')
+      AND NOT has_table_privilege('authenticated', 'public.products', 'DELETE'),
+    'Legacy products must be accessed through the allowlisted server API.'
+  UNION ALL
+  SELECT
+    'legacy_orders_browser_access_revoked',
+    NOT has_table_privilege('anon', 'public.orders', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.orders', 'SELECT')
+      AND NOT has_table_privilege('anon', 'public.orders', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.orders', 'INSERT')
+      AND NOT has_table_privilege('anon', 'public.orders', 'UPDATE')
+      AND NOT has_table_privilege('authenticated', 'public.orders', 'UPDATE')
+      AND NOT has_table_privilege('anon', 'public.orders', 'DELETE')
+      AND NOT has_table_privilege('authenticated', 'public.orders', 'DELETE')
+      AND NOT has_table_privilege('anon', 'public.order_items', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.order_items', 'SELECT'),
+    'Legacy orders and order items must not be directly accessible to browser roles.'
+  UNION ALL
+  SELECT
+    'admins_browser_privileges_minimized',
+    NOT has_table_privilege('anon', 'public.admins', 'SELECT')
+      AND has_table_privilege('authenticated', 'public.admins', 'SELECT')
+      AND NOT has_table_privilege('authenticated', 'public.admins', 'INSERT')
+      AND NOT has_table_privilege('authenticated', 'public.admins', 'UPDATE')
+      AND NOT has_table_privilege('authenticated', 'public.admins', 'DELETE'),
+    'Authenticated users may read only their own admin row through RLS; anonymous and browser writes are denied.'
+  UNION ALL
+  SELECT
+    'legacy_products_public_read_policy_removed',
+    NOT EXISTS (
+      SELECT 1 FROM pg_policies
+      WHERE schemaname = 'public'
+        AND tablename = 'products'
+        AND policyname = 'Public read access'
+    ),
+    'The unrestricted legacy products public-read policy must be absent.'
+  UNION ALL
+  SELECT
+    'security_definer_browser_execution_revoked',
+    NOT has_function_privilege('anon', 'public.increment_order_count(uuid[])', 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', 'public.increment_order_count(uuid[])', 'EXECUTE')
+      AND has_function_privilege('service_role', 'public.increment_order_count(uuid[])', 'EXECUTE')
+      AND NOT has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE'),
+    'Browser roles must not execute privileged helpers; trusted service-role access is explicit.'
+  UNION ALL
+  SELECT
+    'future_public_function_execute_is_not_granted_to_browser_roles',
+    NOT EXISTS (
+      SELECT 1
+      FROM pg_default_acl d
+      CROSS JOIN LATERAL aclexplode(d.defaclacl) acl
+      WHERE d.defaclrole = 'postgres'::regrole
+        AND d.defaclnamespace = 'public'::regnamespace
+        AND d.defaclobjtype = 'f'
+        AND acl.privilege_type = 'EXECUTE'
+        AND acl.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole)
+    ),
+    'New public-schema functions created by postgres require explicit browser-role EXECUTE grants.'
+  UNION ALL
+  SELECT
+    'all_public_tables_have_rls_enabled',
+    NOT EXISTS (
+      SELECT 1
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relkind IN ('r', 'p')
+        AND c.relrowsecurity IS NOT TRUE
+    ),
+    'Every public table and partitioned table must have RLS enabled.'
+  UNION ALL
+  SELECT
+    'marketplace_product_media_is_platform_admin_only',
+    (
+      SELECT COUNT(*) = 3
+         AND bool_and(
+           COALESCE(qual, '') || COALESCE(with_check, '')
+           ILIKE '%super_admin%'
+           AND COALESCE(qual, '') || COALESCE(with_check, '') ILIKE '%is_active%'
+         )
+      FROM pg_policies
+      WHERE schemaname = 'storage'
+        AND tablename = 'objects'
+        AND policyname IN (
+          'Active platform administrators may upload marketplace product media',
+          'Active platform administrators may update marketplace product media',
+          'Active platform administrators may delete marketplace product media'
+        )
+    ),
+    'Product media mutations must require an active platform Super Admin.'
+)
+SELECT check_name, passed, detail
+FROM checks
+ORDER BY check_name;
+
 ROLLBACK;
