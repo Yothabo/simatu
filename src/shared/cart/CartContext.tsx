@@ -18,10 +18,6 @@ export type CartState = {
 
 const CartContext = createContext<CartState | undefined>(undefined);
 export const MARKETPLACE_CART_KEY = 'simatu-marketplace-cart';
-export const STOREFRONT_CART_KEYS: Record<string, string> = {
-  yotaabo: 'yotaabo-cart',
-  poshies: 'poshies-cart',
-};
 
 const parsePrice = (price: string) => {
   const num = parseFloat(price.replace(/[^0-9.]/g, ''));
@@ -107,14 +103,12 @@ export function CartProvider({
   return <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, increaseQuantity, decreaseQuantity, clearCart, cartTotal }}>{children}</CartContext.Provider>;
 }
 
-export function useScopedCart() {
-  const context = useContext(CartContext);
-  if (!context) throw new Error('Cart hooks must be used within a CartProvider scope');
-  return context;
-}
-
 export function GlobalCartProvider({ children }: { children: ReactNode }) {
   return <CartProvider storageKey={MARKETPLACE_CART_KEY} defaultStorefront="marketplace" forceStorefront="marketplace">{children}</CartProvider>;
 }
 
-export const useGlobalCart = useScopedCart;
+export function useGlobalCart() {
+  const context = useContext(CartContext);
+  if (!context) throw new Error('Global cart hooks must be used within a GlobalCartProvider scope');
+  return context;
+}
