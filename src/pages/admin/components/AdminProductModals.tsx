@@ -5,8 +5,6 @@ import AdminProductDetailsModal from '../../../components/AdminProductDetailsMod
 import ConfirmModal from '../../../shared/components/ConfirmModal';
 import type { AdminRow } from '../../../features/admin/types/admin.types';
 
-type AdminRole = 'super_admin' | 'store_admin' | null;
-
 type Props = {
   viewingProduct: AdminRow | null;
   onCloseViewingProduct: () => void;
@@ -18,8 +16,6 @@ type Props = {
   editing: AdminProduct | null;
   onCloseForm: () => void;
   onSavedProduct: (product: AdminRow) => void;
-  adminRole: AdminRole;
-  storeSlug: 'yotaabo' | 'poshies' | null;
   adminUserId: string | null;
   confirmDelete: AdminRow | null;
   isHiding: boolean;
@@ -42,8 +38,6 @@ export default function AdminProductModals({
   editing,
   onCloseForm,
   onSavedProduct,
-  adminRole,
-  storeSlug,
   adminUserId,
   confirmDelete,
   isHiding,
@@ -70,8 +64,6 @@ export default function AdminProductModals({
         onClose={onCloseForm}
         onSaved={onSavedProduct}
         productToEdit={editing}
-        adminRole={adminRole}
-        storeSlug={storeSlug}
         adminUserId={adminUserId}
       />
 
