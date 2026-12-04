@@ -14,7 +14,7 @@ type Ripple = {
   y: number;
 };
 
-export default function RippleButton({ onClick, children, className = '', ariaLabel, rippleColor = 'var(--sf-accent)' }: RippleButtonProps) {
+export default function RippleButton({ onClick, children, className = '', ariaLabel, rippleColor = '#f4f1ec' }: RippleButtonProps) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {

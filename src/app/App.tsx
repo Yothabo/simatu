@@ -6,17 +6,12 @@ import './MarketplaceCartOverlay.css';
 import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
-import { STOREFRONTS, StorefrontThemeProvider } from '../systems/storefront/core';
 import { GlobalCartProvider } from '../shared/cart/CartContext';
 
 const DiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
 );
-const Home = React.lazy(() => import('../systems/storefront/experience').then(({ HomePage }) => ({ default: HomePage })));
-const ServicesPage = React.lazy(() => import('../systems/storefront/experience').then(({ ServicesPage }) => ({ default: ServicesPage })));
-const About = React.lazy(() => import('../systems/storefront/experience').then(({ AboutPage }) => ({ default: AboutPage })));
-const StorefrontDocumentPage = React.lazy(() => import('../systems/storefront/experience').then(({ StorefrontDocumentPage }) => ({ default: StorefrontDocumentPage })));
-const MarketplaceCartPage = React.lazy(() => import('../systems/storefront/experience').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
+const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace/cart/pages/MarketplaceCartPage'));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
 const MarketplaceProductDiscoveryPage = React.lazy(
@@ -91,9 +86,6 @@ function RouteLoadingFallback() {
 
 function MarketplaceCartOverlayRoute() { return (<> <DiscoveryPage /> <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section></>); }
 function MarketplaceLayout() { return <GlobalCartProvider><Outlet /></GlobalCartProvider>; }
-function StorefrontLayout() {
-  return <StorefrontThemeProvider><Outlet /></StorefrontThemeProvider>;
-}
 
 function App() {
   useTouchSelection();
@@ -113,21 +105,6 @@ function App() {
           </Route>
           <Route path="/join-network" element={<NetworkApplicationPage />} />
 
-          {Object.entries(STOREFRONTS).map(([storefront, configuration]) => (
-            <Route key={storefront} element={<StorefrontLayout />}>
-              <Route path={configuration.basePath} element={<Home />} />
-              <Route path={`${configuration.basePath}/services`} element={<ServicesPage />} />
-              <Route path={`${configuration.basePath}/about`} element={<About />} />
-              {Object.keys(configuration.documents).map((documentSlug) => (
-                <Route
-                  key={documentSlug}
-                  path={`${configuration.basePath}/${documentSlug}`}
-                  element={<StorefrontDocumentPage />}
-                />
-              ))}
-              <Route path={`${configuration.basePath}/*`} element={<NotFound />} />
-            </Route>
-          ))}
 
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/admin" element={<AdminErrorBoundary><Suspense fallback={<div style={{ color: 'white', padding: 30 }}>Loading admin module...</div>}><AdminPage /></Suspense></AdminErrorBoundary>} />

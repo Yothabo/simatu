@@ -68,11 +68,6 @@ export default function AdminPage() {
   });
 
   useEffect(() => {
-    // Physical products are centrally owned; never scope them to a provider store.
-    filters.setStorefrontFilter('all');
-  }, [filters.setStorefrontFilter]);
-
-  useEffect(() => {
     window.scrollTo(0, 0);
   }, [activeTab]);
 
@@ -159,7 +154,6 @@ export default function AdminPage() {
         onAddProduct={pageActions.openCreateForm}
         onSelectProduct={pageActions.setViewingProduct}
         onSelectOrder={pageActions.setViewingOrder}
-        onStorefrontChange={pageActions.clearSelectionForStorefrontChange}
       />
 
       {!isMarketplace && (

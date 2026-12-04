@@ -1,9 +1,0 @@
-import './styles/storefront.css';
-import '../shared-design-systems/storefront-foundation/index.css';
-
-export { default as HomePage } from './pages/HomePage';
-export { default as AboutPage } from './pages/AboutPage';
-export { default as ServicesPage } from './pages/ServicesPage';
-export { default as MarketplaceCartPage } from './pages/MarketplaceCartPage';
-
-export { default as StorefrontDocumentPage } from './pages/StorefrontDocumentPage';

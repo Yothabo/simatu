@@ -147,14 +147,14 @@ export default function ProductModal({
     >
       {/* Backdrop */}
       <div
-        className={`absolute inset-0 bg-[var(--sf-inverse-background)]/90 backdrop-blur-sm transition-opacity duration-400 ease-out ${
+        className={`absolute inset-0 bg-[#171717]/90 backdrop-blur-sm transition-opacity duration-400 ease-out ${
           isOpen ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
       {/* Modal Content */}
       <div
-        className={`relative w-full max-w-sm overflow-hidden rounded-none bg-[var(--sf-surface)] shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+        className={`relative w-full max-w-sm overflow-hidden rounded-none bg-[#202020] shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           isOpen
             ? 'translate-y-0 scale-100 opacity-100'
             : 'translate-y-12 scale-90 opacity-0'
@@ -167,7 +167,7 @@ export default function ProductModal({
           type="button"
           onClick={onClose}
           aria-label="Close product details"
-          className="absolute z-20 flex h-9 w-9 items-center justify-center rounded-full border-0 bg-[var(--sf-inverse-background)] p-0 text-[var(--sf-inverse-text-muted)] shadow-[0_2px_12px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md outline-none transition-all duration-200 hover:bg-[var(--sf-accent)] hover:text-[var(--sf-accent-contrast)] active:scale-95"
+          className="absolute z-20 flex h-9 w-9 items-center justify-center rounded-full border-0 bg-[#171717] p-0 text-[rgba(255,255,255,.75)] shadow-[0_2px_12px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md outline-none transition-all duration-200 hover:bg-[#f4f1ec] hover:text-[#171717] active:scale-95"
           style={{
             WebkitAppearance: 'none',
             appearance: 'none',
@@ -181,7 +181,7 @@ export default function ProductModal({
         {/* 1. Full-bleed image with integrated gradient, title and price */}
         <div className={`relative aspect-[4/5] w-full overflow-hidden ${placeholderColor}`}>
           {mode === 'preview' ? (
-            <div className="absolute inset-0 bg-[var(--sf-accent)]" />
+            <div className="absolute inset-0 bg-[#f4f1ec]" />
           ) : product.image_url ? (
             <SharedImage
               src={product.image_url}
@@ -193,10 +193,10 @@ export default function ProductModal({
           ) : null}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-[58%] to-[var(--sf-surface)]"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-[58%] to-[#202020]"
           />
           <div className="absolute inset-x-0 bottom-0 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-5 pb-5 pt-24">
-            <span className={`min-w-0 text-2xl leading-tight text-[var(--sf-text)] ${mode === "preview" ? "" : "font-heading"}`} >
+            <span className={`min-w-0 text-2xl leading-tight text-[#ffffff] ${mode === "preview" ? "" : "font-heading"}`} >
               {product.name}
             </span>
             <span className={`whitespace-nowrap text-base leading-[1.25] ${accentColor} ${mode === "preview" ? "opacity-50" : "font-heading"}`} >
@@ -207,26 +207,26 @@ export default function ProductModal({
 
         {/* 3. Description */}
         <div className="px-5 pt-3">
-          <p className={`text-sm leading-relaxed text-[var(--sf-text-muted)] ${mode === "preview" ? "" : "font-heading"}`} style={mode === "preview" ? { fontFamily: 'var(--sf-font-body)' } : undefined}>
+          <p className={`text-sm leading-relaxed text-[rgba(255,255,255,.72)] ${mode === "preview" ? "" : "font-heading"}`} style={mode === "preview" ? { fontFamily: 'var(--hp-font-family)' } : undefined}>
             {product.description || productDescriptionFallback.replace('{productName}', product.name)}
           </p>
         </div>
 
         {/* 4. Quantity & Actions */}
         <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-3 px-5 py-5 ${mode === 'preview' ? 'opacity-45' : ''}`}>
-          <div className="flex h-12 items-stretch border border-[var(--sf-inverse-border)]">
+          <div className="flex h-12 items-stretch border border-[rgba(255,255,255,.2)]">
             <RippleButton
               onClick={() => handleQuantityChange(quantity - 1)}
-              className="flex h-12 w-10 items-center justify-center bg-[var(--sf-inverse-background)] text-[var(--sf-inverse-text-muted)] transition-colors hover:bg-[var(--sf-accent)] hover:text-[var(--sf-accent-contrast)] active:bg-[var(--sf-accent)]"
+              className="flex h-12 w-10 items-center justify-center bg-[#171717] text-[rgba(255,255,255,.75)] transition-colors hover:bg-[#f4f1ec] hover:text-[#171717] active:bg-[#f4f1ec]"
               ariaLabel="Decrease quantity"
               rippleColor={primaryAccent}
             >
               <FiMinus size={14} />
             </RippleButton>
-            <span className="flex h-12 w-8 items-center justify-center text-center font-heading text-lg text-[var(--sf-text)]">{quantity}</span>
+            <span className="flex h-12 w-8 items-center justify-center text-center font-heading text-lg text-[#ffffff]">{quantity}</span>
             <RippleButton
               onClick={() => handleQuantityChange(quantity + 1)}
-              className="flex h-12 w-10 items-center justify-center bg-[var(--sf-inverse-background)] text-[var(--sf-inverse-text-muted)] transition-colors hover:bg-[var(--sf-accent)] hover:text-[var(--sf-accent-contrast)] active:bg-[var(--sf-accent)]"
+              className="flex h-12 w-10 items-center justify-center bg-[#171717] text-[rgba(255,255,255,.75)] transition-colors hover:bg-[#f4f1ec] hover:text-[#171717] active:bg-[#f4f1ec]"
               ariaLabel="Increase quantity"
               rippleColor={primaryAccent}
             >
@@ -236,7 +236,7 @@ export default function ProductModal({
 
           <button
             onClick={handleAddToCart}
-            className="group flex h-12 flex-1 items-center justify-between border border-solid border-[var(--sf-accent-contrast)] bg-[var(--sf-accent)] px-5 text-xs font-semibold tracking-wide text-[var(--sf-accent-contrast)] transition-colors duration-300 hover:bg-[var(--sf-inverse-background)] hover:text-[var(--sf-accent)]"
+            className="group flex h-12 flex-1 items-center justify-between border border-solid border-[#171717] bg-[#f4f1ec] px-5 text-xs font-semibold tracking-wide text-[#171717] transition-colors duration-300 hover:bg-[#171717] hover:text-[#f4f1ec]"
           >
             <span>
               {mode === 'cart'

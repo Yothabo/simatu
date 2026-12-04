@@ -13,7 +13,6 @@ export default function AdminDashboardContent({
   setActiveTab,
   adminRole,
   adminStoreSlug,
-  storeCreatedAt,
   adminTheme,
   setAdminTheme,
   userId,
@@ -33,7 +32,6 @@ export default function AdminDashboardContent({
   onAddProduct,
   onSelectProduct,
   onSelectOrder,
-  storefrontFilter,
   categoryFilter,
   setCategoryFilter,
   availableCategories,
@@ -66,11 +64,7 @@ export default function AdminDashboardContent({
           onAddProduct={onAddProduct}
           orders={orders}
           products={products}
-          storefrontFilter="all"
-          onStorefrontChange={() => undefined}
-          canSwitchStore={false}
           canAddProduct={isPlatformAdmin}
-          storeCreatedAt={storeCreatedAt}
           onRefresh={async () => {
             await Promise.all([loadOrders(), loadProducts()]);
           }}

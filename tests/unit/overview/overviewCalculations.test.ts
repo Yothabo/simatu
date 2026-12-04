@@ -5,14 +5,12 @@ import {
   calculateOrderOperations,
   calculateProductPerformance,
   calculateSalesPerformance,
-  calculateStoreComparison,
 } from '../../../src/features/admin/analytics/overview/overviewCalculations';
 
 const makeOrder = (
   overrides: Partial<OverviewOrder> = {},
 ): OverviewOrder => ({
   id: 'order-1',
-  storefront: 'yotaabo',
   order_number: 'YOT-001',
   status: 'delivered',
   subtotal: 150,
@@ -105,22 +103,6 @@ describe('Overview calculations with nullable product IDs', () => {
     expect(result.ordersReceived).toBe(1);
     expect(result.deliveredOrders).toBe(1);
     expect(result.totalProducts).toBe(5);
-  });
-
-  it('includes all delivered quantities in store comparison', () => {
-    const result = calculateStoreComparison(
-      [makeOrder()],
-      'all',
-    );
-
-    const yotaabo = result.find(
-      (store) => store.storefront === 'yotaabo',
-    );
-
-    expect(yotaabo).toBeDefined();
-    expect(yotaabo?.deliveredOrders).toBe(1);
-    expect(yotaabo?.recordedSalesValue).toBe(150);
-    expect(yotaabo?.unitsSold).toBe(2);
   });
 
   it('does not count cancelled orders as recorded sales', () => {

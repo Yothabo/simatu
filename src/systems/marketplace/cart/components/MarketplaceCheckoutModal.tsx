@@ -87,7 +87,7 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
 
   return (
     <Modal isOpen={isOpen || Boolean(order)} onClose={closeModal} maxWidth="max-w-lg">
-      <div className="p-6 text-[var(--sf-text)] sm:p-8">
+      <div className="p-6 text-gray-900 sm:p-8">
         {order ? (
           <div className="space-y-4">
             <h2 className="text-2xl font-semibold">Order received</h2>

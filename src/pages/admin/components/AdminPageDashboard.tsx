@@ -27,7 +27,6 @@ type Props = {
   onAddProduct: () => void;
   onSelectProduct: (product: AdminRow) => void;
   onSelectOrder: (order: Order) => void;
-  onStorefrontChange: () => void;
 };
 
 export default function AdminPageDashboard({
@@ -45,7 +44,6 @@ export default function AdminPageDashboard({
   onAddProduct,
   onSelectProduct,
   onSelectOrder,
-  onStorefrontChange,
 }: Props) {
   return (
     <div
@@ -57,7 +55,6 @@ export default function AdminPageDashboard({
         setActiveTab={setActiveTab}
         adminRole={admin?.role}
         adminStoreSlug={admin?.storeSlug ?? undefined}
-        storeCreatedAt={admin?.storeCreatedAt ?? {}}
         adminTheme={adminTheme}
         setAdminTheme={setAdminTheme}
         userId={session.user.id ?? ''}
@@ -77,8 +74,6 @@ export default function AdminPageDashboard({
         onAddProduct={onAddProduct}
         onSelectProduct={onSelectProduct}
         onSelectOrder={onSelectOrder}
-        storefrontFilter={filters.storefrontFilter}
-        setStorefrontFilter={filters.setStorefrontFilter}
         categoryFilter={filters.categoryFilter}
         setCategoryFilter={filters.setCategoryFilter}
         availableCategories={filters.availableCategories}
@@ -98,7 +93,6 @@ export default function AdminPageDashboard({
         filteredOrders={filters.filteredOrders}
         paginatedOrders={filters.paginatedOrders}
         totalOrderPages={filters.totalOrderPages}
-        onStorefrontChange={onStorefrontChange}
       />
     </div>
   );

@@ -3,20 +3,15 @@ import {
   FiFilter,
   FiRefreshCw,
 } from 'react-icons/fi';
-import type { Storefront } from '../../../types/admin.types';
 import AccentButton from '../../AccentButton';
 import OverviewAddMenu from './OverviewAddMenu';
 import AdminDropdown from '../../AdminDropdown';
 import OverviewToolbar from '../shared/OverviewToolbar';
-import OverviewStoreSelector from './OverviewStoreSelector';
 
 type OverviewHeaderProps = {
   greeting: string;
   userName: string;
-  canSwitchStore: boolean;
   canAddProduct: boolean;
-  storefrontFilter: 'all' | Storefront;
-  onStorefrontChange: (value: 'all' | Storefront) => void;
   activeQuickAction: string;
   quickActionOptions: { value: string; label: string }[];
   onQuickActionChange: (value: string) => void;
@@ -29,10 +24,7 @@ type OverviewHeaderProps = {
 export default function OverviewHeader({
   greeting,
   userName,
-  canSwitchStore,
   canAddProduct,
-  storefrontFilter,
-  onStorefrontChange,
   activeQuickAction,
   quickActionOptions,
   onQuickActionChange,
@@ -76,11 +68,6 @@ export default function OverviewHeader({
         {canAddProduct && <OverviewAddMenu onAddProduct={onAdd} />}
       </OverviewToolbar>
 
-      {canSwitchStore && (
-        <div className="overview-store-row">
-          <OverviewStoreSelector value={storefrontFilter} onChange={onStorefrontChange} />
-        </div>
-      )}
     </header>
   );
 }

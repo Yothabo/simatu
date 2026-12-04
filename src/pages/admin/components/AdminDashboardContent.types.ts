@@ -4,7 +4,6 @@ import type {
   AdminRow,
   Tab,
   Order,
-  Storefront,
   CategoryFilter,
   OrderFilter,
 } from '../../../features/admin/types/admin.types';
@@ -23,7 +22,6 @@ export interface AdminDashboardContentProps {
 
   adminRole?: string;
   adminStoreSlug?: string;
-  storeCreatedAt: Record<string, string>;
 
   adminTheme: 'light' | 'dark';
   setAdminTheme: Dispatch<SetStateAction<'light' | 'dark'>>;
@@ -51,8 +49,6 @@ export interface AdminDashboardContentProps {
   onSelectProduct: (product: AdminRow) => void;
   onSelectOrder: (order: Order) => void;
 
-  storefrontFilter: 'all' | Storefront;
-  setStorefrontFilter: Dispatch<SetStateAction<'all' | Storefront>>;
 
   categoryFilter: CategoryFilter;
   setCategoryFilter: Dispatch<SetStateAction<CategoryFilter>>;
@@ -75,6 +71,5 @@ export interface AdminDashboardContentProps {
   paginatedOrders: Orders;
   totalOrderPages: number;
 
-  onStorefrontChange: () => void;
 }
 

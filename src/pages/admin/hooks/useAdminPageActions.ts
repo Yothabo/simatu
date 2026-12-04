@@ -79,14 +79,6 @@ export function useAdminPageActions({
     }
   }
 
-  function clearSelectionForStorefrontChange() {
-    setViewingProduct(null);
-    setViewingOrder(null);
-    productActions.setConfirmDelete(null);
-    productActions.setConfirmPermanentDelete(null);
-    setConfirmDeleteOrder(null);
-  }
-
   const productModalProps: ProductModalProps = {
     viewingProduct,
     onCloseViewingProduct: () => setViewingProduct(null),
@@ -131,6 +123,5 @@ export function useAdminPageActions({
     setViewingOrder,
     productModalProps,
     orderModalProps,
-    clearSelectionForStorefrontChange,
   };
 }
