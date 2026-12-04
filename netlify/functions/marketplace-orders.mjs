@@ -243,6 +243,7 @@ async function updateOrder(request,body) {
   finally{client.release();}
 }
 export const config = {
+  path: '/api/marketplace-orders',
   rateLimit: {
     action: 'rate_limit',
     aggregateBy: 'ip',
