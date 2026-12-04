@@ -9,6 +9,18 @@ function collectSourceFiles(directory: string): string[] {
   });
 }
 
+describe('Netlify endpoint input validation', () => {
+  it('uses hexadecimal UUID validation for every UUID-bearing endpoint', () => {
+    const root = resolve(process.cwd(), 'netlify/functions');
+    const invalidUuidPattern = '[1-8][0-9]{3}';
+    const violations = collectSourceFiles(root).filter((path) => {
+      return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes(invalidUuidPattern);
+    });
+
+    expect(violations).toEqual([]);
+  });
+});
+
 describe('Netlify PostgreSQL transport security', () => {
   it('requires the shared certificate-verifying TLS configuration for every database pool', () => {
     const root = resolve(process.cwd(), 'netlify/functions');
