@@ -16,10 +16,6 @@ export function normalizeAdminRows(value: unknown): unknown {
 
     return {
       ...item,
-      // Compatibility fields retained for the existing admin table types.
-      // Marketplace products are not owned by either storefront.
-      storefront: 'yotaabo',
-      storefront_visible: true,
       category: item.category_name ?? item.category ?? '',
       subcategory: item.subcategory_name ?? item.subcategory ?? '',
       category_id: item.marketplace_category_id ?? null,
@@ -51,7 +47,6 @@ export function isAdminRows(value: unknown): value is AdminRow[] {
       const item = product as Record<string, unknown>;
       return (
         typeof item.id === 'string' &&
-        typeof item.storefront === 'string' &&
         typeof item.name === 'string' &&
         typeof item.price === 'number' &&
         (item.supplier_cost === undefined ||
