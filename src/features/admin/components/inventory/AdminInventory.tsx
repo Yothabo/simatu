@@ -2,22 +2,14 @@ import { useState } from 'react';
 import { AdminSectionHeader } from '../../../../design-system/components';
 import { SECTIONS } from './constants';
 import { useInventoryData, useStockAction } from './hooks';
-import {
-  InventoryOverviewSection,
-  InventoryStockSection,
-} from './sections';
+import { InventoryOverviewSection, InventoryStockSection } from './sections';
 import InventoryPageHeader from './InventoryPageHeader';
 import InventorySectionNavigation from './InventorySectionNavigation';
 import StockActionModal from './shared/StockActionModal';
 import type { InventoryProps, InventorySection } from './types';
 
-export default function AdminInventory({
-  storefrontFilter,
-  accessToken,
-  userId,
-}: InventoryProps) {
+export default function AdminInventory({ accessToken }: InventoryProps) {
   const [section, setSection] = useState<InventorySection>('overview');
-
   const {
     inventory,
     movements,
@@ -27,11 +19,10 @@ export default function AdminInventory({
     refreshInventory,
     applyInventoryResponse,
     setLoadError,
-  } = useInventoryData({ storefrontFilter, accessToken, userId });
+  } = useInventoryData({ accessToken });
 
   const stock = useStockAction({
     inventory,
-    storefrontFilter,
     accessToken,
     applyInventoryResponse,
     setLoadError,
@@ -46,13 +37,8 @@ export default function AdminInventory({
         loadError={loadError}
         onRefresh={refreshInventory}
       />
-
       <InventorySectionNavigation section={section} onSectionChange={setSection} />
-
-      <AdminSectionHeader
-        title={activeSection.label}
-        description={activeSection.description}
-      />
+      <AdminSectionHeader title={activeSection.label} description={activeSection.description} />
 
       {loadError && (
         <p
