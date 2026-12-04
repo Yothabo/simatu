@@ -51,6 +51,56 @@ CREATE TRIGGER marketplace_payment_verification_immutable
 REVOKE ALL ON FUNCTION public.prevent_marketplace_payment_verification_mutation()
   FROM PUBLIC, anon, authenticated;
 
+REVOKE ALL ON FUNCTION public.prevent_marketplace_payment_verification_mutation()
+  FROM PUBLIC, anon, authenticated;
+
+-- A paid transition is only valid when the same authenticated administrator
+-- has created an immutable verification record for the exact order total.
+CREATE OR REPLACE FUNCTION public.require_marketplace_payment_verification()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+  actor_admin_id UUID;
+  verification_exists BOOLEAN;
+BEGIN
+  IF NEW.payment_status = 'paid'
+     AND OLD.payment_status IS DISTINCT FROM NEW.payment_status THEN
+    actor_admin_id := NULLIF(current_setting('app.actor_id', true), '')::UUID;
+
+    SELECT EXISTS (
+      SELECT 1
+      FROM public.marketplace_payment_verifications v
+      WHERE v.order_id = NEW.id
+        AND v.verified_amount = NEW.subtotal
+        AND v.currency = 'ZAR'
+        AND v.verified_by_admin_id = actor_admin_id
+    )
+    INTO verification_exists;
+
+    IF actor_admin_id IS NULL OR NOT verification_exists THEN
+      RAISE EXCEPTION 'A matching administrator payment verification is required before marking an order paid.'
+        USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS marketplace_payment_verification_required
+  ON public.marketplace_orders;
+
+CREATE TRIGGER marketplace_payment_verification_required
+  BEFORE UPDATE OF payment_status
+  ON public.marketplace_orders
+  FOR EACH ROW
+  EXECUTE FUNCTION public.require_marketplace_payment_verification();
+
+REVOKE ALL ON FUNCTION public.require_marketplace_payment_verification()
+  FROM PUBLIC, anon, authenticated;
+
 -- Include the verification record identifier in the existing order-state audit
 -- event so the payment attestation and paid transition can be correlated.
 CREATE OR REPLACE FUNCTION public.capture_marketplace_order_state_activity()
