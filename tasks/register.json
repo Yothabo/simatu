@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-004",
-  "updatedAt": "2026-12-04T21:31:03.038Z",
+  "activeTaskId": "SIM-004",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-04T21:31:08.923Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -368,8 +368,8 @@
       "id": "SIM-004",
       "title": "Validate and remediate the performance, latency and security assessment",
       "objective": "Independently verify the supplied A–F findings against current Simatu source, infrastructure configuration and test behavior; produce a risk-ranked evidence-based remediation plan and implement only approved, safe changes in phased scope.",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "scope": [
         "netlify/functions/_shared/auth.mjs",
         "netlify/functions/admin-context.mjs",
@@ -413,7 +413,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-04T21:31:03.038Z"
+      "updatedAt": "2026-12-04T21:31:03.038Z",
+      "activatedAt": "2026-12-04T21:31:08.923Z"
     }
   ]
 }
