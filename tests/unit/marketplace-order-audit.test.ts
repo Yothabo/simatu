@@ -191,4 +191,110 @@ describe('marketplace order state audit attribution', () => {
     )).toBe(true);
   });
 
+
+  it('refuses to mark a paid order refunded without verified refund evidence', async () => {
+    mocks.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }) // BEGIN
+      .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // audit actor context
+      .mockResolvedValueOnce({
+        rowCount: 1,
+        rows: [{
+          payment_status: 'paid',
+          status: 'confirmed',
+          subtotal: '250.00',
+          reservation_expires_at: null,
+          reservation_expired: false,
+        }],
+      }) // current order state
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }); // ROLLBACK
+
+    const response = await marketplaceOrders(new Request(
+      'https://simatu.example/api/marketplace-orders',
+      {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          id: orderId,
+          status: 'cancelled',
+          payment_status: 'refunded',
+        }),
+      },
+    ));
+
+    expect(response.status).toBe(400);
+    expect(mocks.query.mock.calls.some(([sql]) =>
+      String(sql).includes('INSERT INTO public.marketplace_refund_verifications'),
+    )).toBe(false);
+    expect(mocks.query.mock.calls.some(([sql]) =>
+      String(sql).includes('UPDATE public.marketplace_orders'),
+    )).toBe(false);
+  });
+
+  it('records the verified refund and its administrator before closing the payment', async () => {
+    const refundVerificationId = '423e4567-e89b-42d3-a456-426614174000';
+    mocks.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }) // BEGIN
+      .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // audit actor context
+      .mockResolvedValueOnce({
+        rowCount: 1,
+        rows: [{
+          payment_status: 'paid',
+          status: 'confirmed',
+          subtotal: '250.00',
+          reservation_expires_at: null,
+          reservation_expired: false,
+        }],
+      }) // current order state
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: refundVerificationId }] }) // refund verification record
+      .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // refund verification id for audit trigger
+      .mockResolvedValueOnce({
+        rowCount: 1,
+        rows: [{
+          id: orderId,
+          order_number: 'SM-261204-ABCDEF0123456789',
+          status: 'cancelled',
+          payment_status: 'refunded',
+        }],
+      }) // state update
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }); // COMMIT
+
+    const response = await marketplaceOrders(new Request(
+      'https://simatu.example/api/marketplace-orders',
+      {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          id: orderId,
+          status: 'cancelled',
+          payment_status: 'refunded',
+          refund_verification: {
+            payment_method: 'bank_transfer',
+            transaction_reference: 'REFUND-REF-123',
+            verified_amount: '250.00',
+            verification_note: 'Matched the completed outgoing bank transfer.',
+            confirmed_against_authoritative_record: true,
+          },
+        }),
+      },
+    ));
+
+    expect(response.status).toBe(200);
+    const verificationCall = mocks.query.mock.calls.find(([sql]) =>
+      String(sql).includes('INSERT INTO public.marketplace_refund_verifications'),
+    );
+    expect(verificationCall?.[1]).toEqual([
+      orderId,
+      'bank_transfer',
+      'REFUND-REF-123',
+      '250.00',
+      'Matched the completed outgoing bank transfer.',
+      adminId,
+      'platform-admin@example.test',
+    ]);
+    expect(mocks.query.mock.calls.some(([sql, values]) =>
+      String(sql).includes("set_config('app.refund_verification_id'") &&
+      values?.[0] === refundVerificationId,
+    )).toBe(true);
+  });
+
 });
