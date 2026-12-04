@@ -305,6 +305,20 @@ WITH checks(check_name, passed, detail) AS (
     'Legacy orders must support retained soft-archive metadata and an enabled archive audit trigger.'
   UNION ALL
   SELECT
+    'marketplace_order_state_changes_are_audited',
+    to_regclass('public.marketplace_orders') IS NOT NULL
+      AND to_regprocedure('public.capture_marketplace_order_state_activity()') IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgrelid = to_regclass('public.marketplace_orders')
+          AND tgname = 'marketplace_order_state_activity'
+          AND tgenabled <> 'D'
+      )
+      AND NOT has_function_privilege('anon', to_regprocedure('public.capture_marketplace_order_state_activity()'), 'EXECUTE')
+      AND NOT has_function_privilege('authenticated', to_regprocedure('public.capture_marketplace_order_state_activity()'), 'EXECUTE'),
+    'Marketplace order and payment state transitions must be captured by an enabled private audit trigger.'
+  UNION ALL
+  SELECT
     'marketplace_product_media_is_platform_admin_only',
     (
       SELECT COUNT(*) = 3
@@ -418,5 +432,22 @@ BEGIN
   END IF;
 END;
 $checkout$;
+
+DO $marketplace_order_audit$
+BEGIN
+  IF to_regclass('public.marketplace_orders') IS NULL
+     OR to_regprocedure('public.capture_marketplace_order_state_activity()') IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = to_regclass('public.marketplace_orders')
+         AND tgname = 'marketplace_order_state_activity'
+         AND tgenabled <> 'D'
+     )
+     OR has_function_privilege('anon', to_regprocedure('public.capture_marketplace_order_state_activity()'), 'EXECUTE')
+     OR has_function_privilege('authenticated', to_regprocedure('public.capture_marketplace_order_state_activity()'), 'EXECUTE') THEN
+    RAISE EXCEPTION 'Security assertion failed: marketplace order state audit trigger is missing or browser-executable.';
+  END IF;
+END;
+$marketplace_order_audit$;
 
 ROLLBACK;
