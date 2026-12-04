@@ -1,17 +1,12 @@
 import type { Storefront } from '../../../types/admin.types';
 import type { OverviewDateSelection } from '../../../types/overview.types';
 import type { calculateOverviewAnalytics } from '../../../analytics/overview/overviewCalculations';
+import { csvCell } from '../../../utils/csv';
 import { getOverviewDateKey } from '../../../utils/overview/dateRanges';
 import {
   getSelectionFileKey,
   getSelectionLabel,
 } from './overviewDate.utils';
-
-function csvCell(value: string | number): string {
-  const text = String(value);
-
-  return '"' + text.replace(/"/g, '""') + '"';
-}
 
 export function downloadOverviewReport(
   analytics: ReturnType<typeof calculateOverviewAnalytics>,
