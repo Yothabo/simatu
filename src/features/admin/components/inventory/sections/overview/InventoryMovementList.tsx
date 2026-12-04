@@ -1,10 +1,8 @@
 import {
-  AdminEmptyState,
   AdminRow,
   AdminText,
 } from '../../../../../../design-system/components';
 import type { InventoryMovement } from '../../types';
-import { FiActivity } from 'react-icons/fi';
 
 type Props = {
   movements: InventoryMovement[];
@@ -40,16 +38,13 @@ export default function InventoryMovementList({ movements }: Props) {
               variant="body"
               as="p"
               truncate
-              style={{
-                fontWeight: 'var(--admin-weight-medium)',
-              }}
+              style={{ fontWeight: 'var(--admin-weight-medium)' }}
             >
               {movement.product_name}
+              {movement.variant_name ? ` · ${movement.variant_name}` : ''}
             </AdminText>
             <AdminText variant="micro" as="p">
-              {movement.product_sku
-                ? `SKU: ${movement.product_sku} · `
-                : ''}
+              {movement.product_sku ? `SKU: ${movement.product_sku} · ` : ''}
               {movement.movement_type.replace(/_/g, ' ')}
               {movement.reason ? ` · ${movement.reason}` : ''}
             </AdminText>
@@ -59,9 +54,7 @@ export default function InventoryMovementList({ movements }: Props) {
               variant="body"
               as="p"
               numeric
-              style={{
-                fontWeight: 'var(--admin-weight-semibold)',
-              }}
+              style={{ fontWeight: 'var(--admin-weight-semibold)' }}
             >
               {movement.quantity_delta > 0 ? '+' : ''}
               {movement.quantity_delta}
