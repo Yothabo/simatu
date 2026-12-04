@@ -49,7 +49,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Implemented automatic stage-transition checkpoints with captured Git state, fixed VERIFY completion gating, restricted verification records to VERIFY, expanded lifecycle tests and adjusted CI dependency installation.",
+          "evidence": "Implemented the lifecycle controller, automatic stage-transition checkpoints, explicit completion gate, changed-file task-scope guard in npm build and CI, unit tests, and lockfile-reconciling CI installation.",
           "completedAt": "2026-12-04T00:00:00.000Z"
         }
       },
@@ -64,14 +64,47 @@
         "tests/task-controller.test.mjs"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Dependency installation",
+            "status": "passed",
+            "details": "npm install --no-audit --no-fund completed successfully in GitHub Actions."
+          },
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "npm run task:validate passed."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "npm run task:guard passed against the commit diff; build guard also passed."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "7 tests passed, 0 failed."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "34 test files and 355 tests passed."
+          },
+          {
+            "name": "Production build",
+            "status": "failed",
+            "details": "TypeScript reports seven existing module-resolution/type errors in admin and homepage files. The exact files and imports are tracked in queued task SIM-002."
+          }
+        ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
-        "The full TypeScript check currently fails on unresolved component imports in admin and homepage files; recorded as queued task SIM-002. SIM-001 remains in VERIFY until its own governance checks are confirmed."
+        "Production build remains blocked by seven TypeScript errors in admin and homepage modules; repair is queued as SIM-002.",
+        "SIM-001 remains in VERIFY and cannot be closed while its production-build verification check is failed."
       ],
       "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T00:00:00.000Z"
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "diffReviewedAt": "2026-12-04T00:00:00.000Z"
     },
     {
       "id": "SIM-002",
