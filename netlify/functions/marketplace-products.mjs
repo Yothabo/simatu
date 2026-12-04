@@ -36,6 +36,8 @@ function validate(body) {
   if (!Array.isArray(p.variants) || p.variants.length > 100) return 'Variants must be a list of up to 100 entries.';
   if (!Array.isArray(p.attributes) || p.attributes.length > 100) return 'Attributes must be a list of up to 100 entries.';
   for (const v of p.variants) if (!v || typeof v.sku !== 'string' || !v.sku.trim() || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 || !v.options || typeof v.options !== 'object' || Array.isArray(v.options)) return 'Each variant requires SKU, price, and an options object.';
+  const variantSkus = p.variants.map((v) => typeof v?.sku === 'string' ? v.sku.trim().toUpperCase() : '');
+  if (new Set(variantSkus).size !== variantSkus.length) return 'Variant SKUs must be unique within a product.';
   for (const a of p.attributes) if (!a || typeof a.key !== 'string' || !/^[a-z][a-z0-9_]{0,79}$/.test(a.key) || typeof a.label !== 'string' || !a.label.trim() || !['text','number','boolean','date','measurement','select','multi_select'].includes(a.data_type) || !Object.hasOwn(a,'value')) return 'Invalid product attribute.';
   return p;
 }
@@ -142,7 +144,7 @@ async function save(body, update) {
       );
       for (const [i,v] of p.variants.entries()) {
         const variant = await client.query(
-          `INSERT INTO public.marketplace_product_variants
+          `INSERT INTO public.marketplace_product_variants AS existing
              (marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active)
            VALUES($1,$2,$3,$4,$5,$6,$7,$8)
            ON CONFLICT (sku) DO UPDATE SET
@@ -153,7 +155,7 @@ async function save(body, update) {
              sort_order=EXCLUDED.sort_order,
              is_active=EXCLUDED.is_active,
              updated_at=now()
-           WHERE public.marketplace_product_variants.marketplace_product_id=EXCLUDED.marketplace_product_id
+           WHERE existing.marketplace_product_id=EXCLUDED.marketplace_product_id
            RETURNING id`,
           [productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false],
         );
