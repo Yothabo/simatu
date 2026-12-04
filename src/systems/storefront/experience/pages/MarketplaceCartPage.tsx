@@ -8,7 +8,6 @@ import RippleButton from '../components/RippleButton';
 import toast from 'react-hot-toast';
 import ConfirmModal from '../../../../shared/components/ConfirmModal';
 import ProductModal from '../components/ProductModal';
-import CheckoutModal from '../components/CheckoutModal';
 import MarketplaceCheckoutModal from '../components/MarketplaceCheckoutModal';
 import './MarketplaceCartPage.css';
 
@@ -25,7 +24,6 @@ export default function MarketplaceCartPage() {
     items: cartItems.filter((candidate) => candidate.storefront === item.storefront),
   }] as const)).values());
   const selectedCartItems = cartItems.filter((item) => selectedStorefronts.includes(item.storefront));
-  const selectedStoreItems = selectedCartItems.filter((item) => item.storefront !== 'marketplace');
   const selectedMarketplaceItems = selectedCartItems.filter((item) => item.storefront === 'marketplace');
 
   useEffect(() => {
@@ -40,7 +38,6 @@ export default function MarketplaceCartPage() {
 
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<{ id: string; name: string; storefront: string; variantId?: string | null; size?: string | null } | null>(null);
-  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [showMarketplaceCheckout, setShowMarketplaceCheckout] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<typeof cartItems[number] | null>(null);
 
@@ -184,7 +181,7 @@ export default function MarketplaceCartPage() {
 
               <div className="marketplace-cart__summary">
                 <div className="marketplace-cart__subtotal">
-                  Store subtotal: <span className="font-medium">R {selectedStoreItems.reduce((total, item) => total + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity, 0).toFixed(2)}</span><br />Marketplace subtotal: <span className="font-medium">R {selectedMarketplaceItems.reduce((total, item) => total + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity, 0).toFixed(2)}</span>
+                  Subtotal: <span className="font-medium">R {selectedMarketplaceItems.reduce((total, item) => total + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity, 0).toFixed(2)}</span>
                 </div>
 
                 <div className="flex gap-4">
@@ -194,12 +191,6 @@ export default function MarketplaceCartPage() {
                   >
                     Continue Shopping
                   </Link>
-                  {selectedStoreItems.length > 0 && <button
-                    onClick={() => setShowCheckoutModal(true)}
-                    className="marketplace-cart__button marketplace-cart__button--primary"
-                  >
-                    {isCheckoutView ? 'Continue to store checkout' : 'Checkout selected stores'}
-                  </button>}
                   {selectedMarketplaceItems.length > 0 && <button
                     onClick={() => setShowMarketplaceCheckout(true)}
                     className="marketplace-cart__button marketplace-cart__button--primary"
@@ -257,13 +248,6 @@ export default function MarketplaceCartPage() {
         onCancel={() => setItemToDelete(null)}
       />
 
-      <CheckoutModal
-        isOpen={showCheckoutModal}
-        onClose={() => setShowCheckoutModal(false)}
-        cartItems={selectedStoreItems}
-        cartTotal={selectedStoreItems.reduce((total, item) => total + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity, 0)}
-        onSuccess={() => selectedStoreItems.forEach((item) => removeFromCart(item.id, item.storefront, item.variantId ?? null, item.size ?? null))}
-      />
       <MarketplaceCheckoutModal isOpen={showMarketplaceCheckout} onClose={() => setShowMarketplaceCheckout(false)} items={selectedMarketplaceItems} onSuccess={() => selectedMarketplaceItems.forEach((item) => removeFromCart(item.id, 'marketplace', item.variantId ?? null, item.size ?? null))} />
     </>
   );
