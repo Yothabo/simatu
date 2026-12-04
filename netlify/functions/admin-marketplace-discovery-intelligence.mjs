@@ -18,7 +18,15 @@ const validZones = (zones) => {
   for (const z of zones) for (let r=z.row;r<z.row+z.rows;r++) for (let c=z.column;c<z.column+z.columns;c++) { const cell=r+':'+c; if(cells.has(cell))return false;cells.add(cell); }
   return zones.every(z=>keys.includes(z.key)) && new Set(zones.map(z=>z.key)).size===4;
 };
-const validWeights = (w) => w && Object.keys(defaultWeights).every(k=>Number.isFinite(Number(w[k])) && Number(w[k])>=0 && Number(w[k])<=1) && Math.abs(Object.values(w).reduce((s,v)=>s+Number(v),0)-1)<.001;
+export function isValidDiscoveryWeights(w) {
+  const weightKeys = Object.keys(defaultWeights);
+  if (!w || typeof w !== 'object' || Array.isArray(w) || Object.keys(w).length !== weightKeys.length) {
+    return false;
+  }
+  const values = weightKeys.map((key) => Number(w[key]));
+  return values.every((value) => Number.isFinite(value) && value >= 0 && value <= 1) &&
+    Math.abs(values.reduce((sum, value) => sum + value, 0) - 1) < 0.001;
+}
 export default async request => {
   let admin;
   try { admin=await requireAdmin(request,pool); } catch(e) { console.error('[discovery-intelligence] auth error',e?.message||'unknown'); return json({error:'Unable to verify administrator access.'},503); }
@@ -33,7 +41,7 @@ export default async request => {
   let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
   const s=body?.settings||body;
   if(!validZones(s.zones))return json({error:'Invalid discovery zones. Zones must be unique, non-overlapping and fit the 8×8 board.'},400);
-  if(!validWeights(s.weights))return json({error:'Weights must be numeric, between 0 and 1, and sum to 1.'},400);
+  if(!isValidDiscoveryWeights(s.weights))return json({error:'Weights must be numeric, between 0 and 1, and sum to 1.'},400);
   const refreshMinutes=Number(s.refreshMinutes),newArrivalsDays=Number(s.newArrivalsDays),minimumImpressions=Number(s.minimumImpressions),maxPerCategory=Number(s.maxPerCategory),maxPerStore=Number(s.maxPerStore);
   if(!Number.isInteger(refreshMinutes)||refreshMinutes<15||refreshMinutes>1440||!Number.isInteger(newArrivalsDays)||newArrivalsDays<1||newArrivalsDays>180||!Number.isInteger(minimumImpressions)||minimumImpressions<0||minimumImpressions>100000||!Number.isInteger(maxPerCategory)||maxPerCategory<1||maxPerCategory>16||!Number.isInteger(maxPerStore)||maxPerStore<1||maxPerStore>16||typeof s.enabled!=='boolean')return json({error:'Invalid engine settings. Refresh: 15–1440 minutes, new-arrival window: 1–180 days, exposure: 0–100000, category/store limits: 1–16.'},400);
   try {
