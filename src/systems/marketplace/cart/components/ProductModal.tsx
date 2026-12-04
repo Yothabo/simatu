@@ -14,8 +14,6 @@ type Product = {
   description?: string | null;
   placeholderColor?: string;
   image_url?: string | null;
-  storefront?: string;
-  storeName?: string;
 };
 
 type ProductModalProps = {
@@ -24,7 +22,7 @@ type ProductModalProps = {
   placeholderColor: string;
   accentColor: string;
   isDark: boolean;
-  mode?: 'storefront' | 'cart' | 'preview';
+  mode?: 'product' | 'cart' | 'preview';
   cartQuantity?: number;
   onQuantityChange?: (quantity: number) => void;
   onRemoveFromCart?: () => void;
@@ -35,7 +33,7 @@ export default function ProductModal({
   product,
   placeholderColor,
   accentColor,
-  mode = 'storefront',
+  mode = 'product',
   cartQuantity,
   onQuantityChange,
   onRemoveFromCart,
@@ -48,8 +46,6 @@ export default function ProductModal({
   const [showDuplicateConfirm, setShowDuplicateConfirm] = useState(false);
 
   const { cartItems, addToCart } = useGlobalCart();
-  const storeName = 'Simatu Marketplace';
-  const storeKey = 'marketplace';
   const primaryAccent = '#f4f1ec';
   const productDescriptionFallback = 'Discover {productName} in the Simatu Marketplace.';
 
@@ -110,8 +106,7 @@ export default function ProductModal({
       }
       return;
     }
-    const productStorefront = product.storefront || storeKey;
-    const isAlreadyInCart = cartItems.some((item) => item.id === cartItemId && item.storefront === productStorefront);
+    const isAlreadyInCart = cartItems.some((item) => item.id === cartItemId);
 
     if (isAlreadyInCart) {
       setShowDuplicateConfirm(true);
@@ -129,8 +124,6 @@ export default function ProductModal({
         placeholderColor: placeholderColor,
         image_url: product.image_url ?? null,
         category: 'General',
-        storefront: product.storefront || storeKey,
-        storeName: product.storeName || storeName,
       });
     }
     toast.success(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
