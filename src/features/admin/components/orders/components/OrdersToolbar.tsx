@@ -1,13 +1,12 @@
 import { FiDownload, FiRefreshCw, FiSearch } from 'react-icons/fi';
 import { AdminButton } from '../../../../../design-system/components';
 import { useSearchPopover } from '../../../../admin/hooks/useSearchPopover';
-import type { Order, Storefront } from '../../../types/admin.types';
+import type { Order } from '../../../types/admin.types';
 import { exportOrdersCsv } from '../utils';
 
 type Props = {
   orderSearch: string;
   filteredOrders: Order[];
-  storefrontFilter: 'all' | Storefront;
   isLoadingOrders: boolean;
   onSearchChange: (value: string) => void;
   onRefresh: () => void;
@@ -16,7 +15,6 @@ type Props = {
 export default function OrdersToolbar({
   orderSearch,
   filteredOrders,
-  storefrontFilter,
   isLoadingOrders,
   onSearchChange,
   onRefresh,
@@ -24,17 +22,14 @@ export default function OrdersToolbar({
   const { isSearchOpen, setIsSearchOpen, searchRef } = useSearchPopover();
 
   return (
-    <div
-      className="flex items-center flex-wrap"
-      style={{ gap: 'var(--admin-space-xs)' }}
-    >
+    <div className="flex items-center flex-wrap" style={{ gap: 'var(--admin-space-xs)' }}>
       <AdminButton
         variant="neutral"
         shape="circle"
         ariaLabel="Export orders report"
         onClick={() => {
           if (isLoadingOrders || filteredOrders.length === 0) return;
-          exportOrdersCsv(filteredOrders, storefrontFilter);
+          exportOrdersCsv(filteredOrders);
         }}
         disabled={isLoadingOrders || filteredOrders.length === 0}
       >
@@ -50,11 +45,7 @@ export default function OrdersToolbar({
           onRefresh();
         }}
       >
-        <FiRefreshCw
-          size={18}
-          aria-hidden="true"
-          className={isLoadingOrders ? 'animate-spin' : ''}
-        />
+        <FiRefreshCw size={18} aria-hidden="true" className={isLoadingOrders ? 'animate-spin' : ''} />
       </AdminButton>
 
       <div className="relative" ref={searchRef}>
