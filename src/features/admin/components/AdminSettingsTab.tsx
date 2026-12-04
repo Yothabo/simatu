@@ -1,38 +1,15 @@
-import { useState } from 'react';
-import RequestPanel from './RequestPanel';
-import NewRequestForm from './NewRequestForm';
-import { useStoreRequests } from '../hooks/useStoreRequests';
 import AdminManagement from './AdminManagement';
-import type { Storefront } from '../types/admin.types';
 
 type AdminSettingsTabProps = {
   adminRole: string | undefined;
-  adminStoreSlug: string | undefined;
   accessToken: string | undefined;
 };
 
 export default function AdminSettingsTab({
   adminRole,
-  adminStoreSlug,
   accessToken,
 }: AdminSettingsTabProps) {
   const isSuperAdmin = adminRole === 'super_admin';
-  const isStoreAdmin = adminRole === 'store_admin';
-  const { requests, addRequest } = useStoreRequests();
-  const [newRequestStore, setNewRequestStore] = useState<Storefront | null>(null);
-
-  const assignedStoreSlug: Storefront | null =
-    isStoreAdmin && (adminStoreSlug === 'yotaabo' || adminStoreSlug === 'poshies')
-      ? adminStoreSlug
-      : null;
-
-  const assignedStore = assignedStoreSlug
-    ? {
-        slug: assignedStoreSlug,
-        label: assignedStoreSlug === 'yotaabo' ? 'Yotaabo' : 'Poshies',
-        color: assignedStoreSlug === 'yotaabo' ? '#8aa89b' : '#ff1493',
-      }
-    : null;
 
   return (
     <div className="flex w-full flex-col" style={{ gap: 'var(--admin-space-3xl)' }}>
@@ -45,40 +22,14 @@ export default function AdminSettingsTab({
             <p style={{ fontSize: 'var(--admin-size-supporting)', fontWeight: 'var(--admin-weight-normal)', color: 'var(--admin-text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isSuperAdmin
                 ? 'Manage platform access and governance. Marketplace taxonomy is managed in Discovery.'
-                : 'Manage support requests for your account.'}
+                : 'Administrator account settings.'}
             </p>
           </div>
         </div>
       </header>
 
-      {isStoreAdmin && assignedStore && accessToken && (
-        <section className="flex w-full flex-col" style={{ gap: 'var(--admin-space-md)' }}>
-          <div style={{ width: '100%', backgroundColor: assignedStore.color, borderRadius: 'var(--ds-radius-lg)', paddingInline: 'var(--admin-space-md)', paddingBlock: 'var(--admin-space-sm)', display: 'flex', alignItems: 'center' }}>
-            <h2 style={{ fontSize: 'var(--admin-size-heading-2)', fontWeight: 'var(--admin-weight-semibold)', color: 'var(--admin-on-accent)', margin: 0, lineHeight: 1.2 }}>
-              Support requests
-            </h2>
-          </div>
-
-          <RequestPanel
-            storeLabel={assignedStore.label}
-            requests={requests.filter((request) => request.storefront === assignedStore.slug)}
-            onNewRequest={() => setNewRequestStore(assignedStore.slug)}
-          />
-        </section>
-      )}
-
       {isSuperAdmin && accessToken && (
         <AdminManagement accessToken={accessToken} />
-      )}
-
-      {newRequestStore && (
-        <NewRequestForm
-          isOpen
-          storefront={newRequestStore}
-          storeLabel={newRequestStore === 'yotaabo' ? 'Yotaabo' : 'Poshies'}
-          onClose={() => setNewRequestStore(null)}
-          onSubmit={addRequest}
-        />
       )}
     </div>
   );
