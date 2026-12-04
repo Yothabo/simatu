@@ -252,8 +252,6 @@ export default function MarketplaceProductDiscoveryPage() {
               image_url: product.image_url ?? null,
               description: product.description ?? null,
               category: categoryLabel,
-              storefront: 'marketplace',
-              storeName: 'Simatu Marketplace',
               size: null,
               quantity,
             });
