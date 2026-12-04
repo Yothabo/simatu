@@ -21,7 +21,7 @@ import {
 describe('marketplace order state machine', () => {
   it('binds its IP rate limit to the public checkout API path', () => {
     expect(marketplaceOrderConfig.path).toBe('/api/marketplace-orders');
-    expect(marketplaceOrderConfig.rateLimit).toMatchObject({ aggregateBy: 'ip', windowSize: 60, windowLimit: 20 });
+    expect(marketplaceOrderConfig.rateLimit).toMatchObject({ aggregateBy: 'ip', windowSize: 60, windowLimit: 10 });
   });
 
   it('allows only forward order workflow transitions and cancellation', () => {
