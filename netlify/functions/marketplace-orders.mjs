@@ -43,7 +43,7 @@ async function createOrder(body) {
     }
     const lines=[];
     let totalCents=0;
-    for (const item of merged.values()) {
+    for (const item of [...merged.values()].sort((a,b) => a.productId.localeCompare(b.productId) || String(a.variantId || '').localeCompare(String(b.variantId || '')))) {
       if (item.quantity>20) { await client.query('ROLLBACK'); return error('Maximum quantity per product/variant is 20.'); }
       const pr=await client.query('SELECT id,name,sku,price,image_url FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND marketplace_visible IS TRUE FOR UPDATE',[item.productId]);
       if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available.',409); }
@@ -103,7 +103,7 @@ async function updateOrder(request,body) {
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
-    const previous=await client.query('SELECT payment_status FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
+    const previous=await client.query('SELECT payment_status,status FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const wasPaid=previous.rows[0].payment_status==='paid';
     const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
