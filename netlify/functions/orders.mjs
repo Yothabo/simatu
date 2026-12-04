@@ -1,6 +1,5 @@
 import { Pool } from 'pg';
 import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
-import { randomBytes, randomUUID } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
 
 const pool = new Pool({
@@ -20,159 +19,6 @@ function json(data, status = 200, headers = {}) {
 
 function error(message, status = 400, headers = {}) {
   return json({ error: message }, status, headers);
-}
-
-function orderNumber() {
-  const date = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Johannesburg',
-    year: '2-digit',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date()).replace(/\//g, '');
-
-  return `#YT-${date}-${randomBytes(2).toString('hex').toUpperCase()}`;
-}
-
-async function createOrder(body) {
-  const fallbackStorefront = String(body?.storefront || '').trim().toLowerCase();
-  const customerName = String(body?.customer_name || '').trim();
-  const customerPhone = String(body?.customer_phone || '').replace(/\D/g, '');
-  const submittedItems = body?.items;
-
-  if (customerName.length < 2 || customerName.length > 120) {
-    return error('Please provide a valid full name.');
-  }
-
-  if (customerPhone.length < 7 || customerPhone.length > 15) {
-    return error('Please provide a valid WhatsApp number.');
-  }
-
-  if (!Array.isArray(submittedItems) || submittedItems.length < 1 || submittedItems.length > 50) {
-    return error('Your cart is empty or contains too many items.');
-  }
-
-  const quantitiesByStore = new Map();
-
-  for (const item of submittedItems) {
-    const storefront = String(item?.storefront || fallbackStorefront).trim().toLowerCase();
-    const id = String(item?.product_id || '');
-    const quantity = Number(item?.quantity);
-
-    if (!uuidPattern.test(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-      return error('One or more cart items are invalid.');
-    }
-
-    const storeQuantities = quantitiesByStore.get(storefront) || new Map();
-    storeQuantities.set(id, (storeQuantities.get(id) || 0) + quantity);
-    quantitiesByStore.set(storefront, storeQuantities);
-  }
-
-  const requestedStorefronts = [...quantitiesByStore.keys()];
-  const registeredStores = await pool.query(
-    'SELECT slug FROM public.stores WHERE slug = ANY($1::text[])',
-    [requestedStorefronts]
-  );
-  if (registeredStores.rowCount !== requestedStorefronts.length) {
-    return error('One or more selected stores are no longer available.', 409);
-  }
-
-  const preparedOrders = [];
-
-  for (const [storefront, quantities] of quantitiesByStore.entries()) {
-    for (const quantity of quantities.values()) {
-      if (quantity > 20) return error('Maximum quantity per product is 20.');
-    }
-
-    const productIds = [...quantities.keys()];
-    const productResult = await pool.query(
-      'SELECT id, name, price FROM public.products WHERE id = ANY($1::uuid[]) AND is_active IS TRUE AND COALESCE(is_age_restricted, FALSE) = FALSE AND (marketplace_visible IS TRUE OR storefront_visible IS TRUE) AND storefront = $2',
-      [productIds, storefront]
-    );
-
-    if (productResult.rowCount !== productIds.length) {
-      return error('A product in your cart is no longer available. Please refresh your cart.', 409);
-    }
-
-    const products = productResult.rows.map((product) => {
-      const unitCents = Math.round(Number(product.price) * 100);
-      const quantity = quantities.get(product.id);
-      return {
-        product_id: product.id,
-        product_name: product.name,
-        unit_price: (unitCents / 100).toFixed(2),
-        quantity,
-        line_total: ((unitCents * quantity) / 100).toFixed(2),
-        line_cents: unitCents * quantity,
-      };
-    });
-
-    const subtotalCents = products.reduce((sum, item) => sum + item.line_cents, 0);
-    preparedOrders.push({
-      storefront,
-      products,
-      subtotal: (subtotalCents / 100).toFixed(2),
-      subtotalCents,
-    });
-  }
-
-  const checkoutGroupId = randomUUID();
-  const client = await pool.connect();
-  const createdOrders = [];
-
-  try {
-    await client.query('BEGIN');
-
-    for (const group of preparedOrders) {
-      const insertedOrder = await client.query(
-        "INSERT INTO public.orders (order_number, customer_name, customer_phone, subtotal, status, storefront, checkout_group_id) VALUES ($1, $2, $3, $4, 'pending', $5, $6) RETURNING id, order_number, customer_name, customer_phone, subtotal, status, storefront, checkout_group_id, created_at, updated_at",
-        [orderNumber(), customerName, customerPhone, group.subtotal, group.storefront, checkoutGroupId]
-      );
-
-      const order = insertedOrder.rows[0];
-
-      for (const item of group.products) {
-        await client.query(
-          'INSERT INTO public.order_items (order_id, product_id, product_name, unit_price, quantity) VALUES ($1, $2, $3, $4, $5)',
-          [order.id, item.product_id, item.product_name, item.unit_price, item.quantity]
-        );
-      }
-
-      createdOrders.push({
-        ...order,
-        subtotal: Number(order.subtotal),
-        items: group.products.map(({ line_cents, ...item }) => item),
-      });
-    }
-
-    await client.query('COMMIT');
-
-    const combinedItems = createdOrders.flatMap((order) =>
-      order.items.map((item) => ({ ...item, storefront: order.storefront }))
-    );
-    const combinedSubtotal = createdOrders.reduce((sum, order) => sum + Number(order.subtotal), 0);
-
-    return json({
-      order: {
-        checkout_group_id: checkoutGroupId,
-        order_number: createdOrders.map((order) => order.order_number).join(' / '),
-        subtotal: Number(combinedSubtotal.toFixed(2)), 
-        items: combinedItems,
-        store_orders: createdOrders.map((order) => ({
-          id: order.id,
-          storefront: order.storefront,
-          checkout_group_id: checkoutGroupId,
-          order_number: order.order_number,
-          subtotal: order.subtotal,
-          status: order.status,
-        })),
-      },
-    }, 201);
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
 }
 
 async function listOrders(admin, requestId, flowId) {
@@ -256,14 +102,6 @@ export default async (request) => {
         'Storefront physical-product checkout is retired. Marketplace products must be ordered through Simatu Marketplace.',
         410
       );
-
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return error('Invalid request body.');
-      }
-      return await createOrder(body);
     }
 
     if (!['GET', 'PATCH', 'DELETE'].includes(method)) {
