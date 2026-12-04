@@ -1,9 +1,10 @@
 import {
   FiCheck,
   FiTruck,
-  FiCircle,
+  FiPackage,
+  FiXCircle,
 } from 'react-icons/fi';
-import type { Order } from '../../../features/admin/types/admin.types';
+import type { Order, OrderStatus } from '../../../features/admin/types/admin.types';
 import { LABEL_STYLE } from '../styles/orderDetails.styles';
 
 function WorkflowButton({
@@ -34,7 +35,6 @@ function WorkflowButton({
       color: 'var(--admin-status-red)',
     },
   } as const;
-
   const s = toneStyles[tone];
 
   return (
@@ -62,70 +62,53 @@ function WorkflowButton({
       }}
     >
       {icon}
-      <span
-        style={{
-          minWidth: 0,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {children}
       </span>
     </button>
   );
 }
 
-type OrderWorkflowActionsProps = {
+type Props = {
   order: Order;
-  onStatusChange: (order: Order, newStatus: Order['status']) => void;
+  onStatusChange: (order: Order, newStatus: OrderStatus) => void;
 };
 
-export default function OrderWorkflowActions({
-  order,
-  onStatusChange,
-}: OrderWorkflowActionsProps) {
-  if (order.status !== 'pending' && order.status !== 'confirmed') {
-    return null;
-  }
+const NEXT_ACTION: Partial<Record<OrderStatus, { status: OrderStatus; label: string; icon: React.ReactNode }>> = {
+  pending: { status: 'confirmed', label: 'Confirm order', icon: <FiCheck size={14} aria-hidden="true" /> },
+  confirmed: { status: 'processing', label: 'Start processing', icon: <FiPackage size={14} aria-hidden="true" /> },
+  processing: { status: 'shipped', label: 'Mark shipped', icon: <FiTruck size={14} aria-hidden="true" /> },
+  shipped: { status: 'delivered', label: 'Mark delivered', icon: <FiCheck size={14} aria-hidden="true" /> },
+};
+
+export default function OrderWorkflowActions({ order, onStatusChange }: Props) {
+  const next = NEXT_ACTION[order.status];
+  const canCancel = ['pending', 'confirmed', 'processing'].includes(order.status);
+
+  if (!next && !canCancel) return null;
 
   return (
     <div>
       <span style={LABEL_STYLE}>Actions</span>
-      <div
-        className="flex flex-wrap"
-        style={{
-          gap: 'var(--admin-space-xs)',
-          marginTop: 'var(--admin-space-xs)',
-        }}
-      >
-        {order.status === 'pending' && (
+      <div className="flex flex-wrap" style={{ gap: 'var(--admin-space-xs)', marginTop: 'var(--admin-space-xs)' }}>
+        {next && (
           <WorkflowButton
-            onClick={() => onStatusChange(order, 'confirmed')}
-            tone="primary"
-            icon={<FiCheck size={14} aria-hidden="true" />}
+            onClick={() => onStatusChange(order, next.status)}
+            tone={next.status === 'delivered' ? 'success' : 'primary'}
+            icon={next.icon}
           >
-            Confirm order
+            {next.label}
           </WorkflowButton>
         )}
-
-        {order.status === 'confirmed' && (
+        {canCancel && (
           <WorkflowButton
-            onClick={() => onStatusChange(order, 'delivered')}
-            tone="success"
-            icon={<FiTruck size={14} aria-hidden="true" />}
+            onClick={() => onStatusChange(order, 'cancelled')}
+            tone="danger"
+            icon={<FiXCircle size={14} aria-hidden="true" />}
           >
-            Mark delivered
+            Cancel order
           </WorkflowButton>
         )}
-
-        <WorkflowButton
-          onClick={() => onStatusChange(order, 'cancelled')}
-          tone="danger"
-          icon={<FiCircle size={14} aria-hidden="true" />}
-        >
-          Cancel order
-        </WorkflowButton>
       </div>
     </div>
   );
