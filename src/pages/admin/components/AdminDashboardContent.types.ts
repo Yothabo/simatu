@@ -23,9 +23,6 @@ export interface AdminDashboardContentProps {
   adminRole?: string;
   adminStoreSlug?: string;
 
-  adminTheme: 'light' | 'dark';
-  setAdminTheme: Dispatch<SetStateAction<'light' | 'dark'>>;
-
   userId: string;
   userName: string;
   accessToken: string;
@@ -49,7 +46,6 @@ export interface AdminDashboardContentProps {
   onSelectProduct: (product: AdminRow) => void;
   onSelectOrder: (order: Order) => void;
 
-
   categoryFilter: CategoryFilter;
   setCategoryFilter: Dispatch<SetStateAction<CategoryFilter>>;
   availableCategories: string[];
@@ -70,6 +66,5 @@ export interface AdminDashboardContentProps {
   filteredOrders: Orders;
   paginatedOrders: Orders;
   totalOrderPages: number;
-
 }
 
