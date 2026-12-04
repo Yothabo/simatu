@@ -16,6 +16,7 @@ import {
   config as marketplaceOrderConfig,
   canTransitionMarketplaceOrder,
   canTransitionMarketplacePayment,
+  normalizeMarketplacePaymentVerification,
 } from '../../netlify/functions/marketplace-orders.mjs';
 
 describe('marketplace order state machine', () => {
@@ -53,6 +54,41 @@ describe('marketplace order state machine', () => {
     expect(canTransitionMarketplacePayment('refunded', 'paid')).toBe(false);
     expect(canTransitionMarketplacePayment('paid', 'failed')).toBe(false);
     expect(canTransitionMarketplacePayment('unpaid', 'refunded')).toBe(false);
+  });
+
+
+  it('normalizes an authoritative payment verification for the exact order total', () => {
+    expect(normalizeMarketplacePaymentVerification({
+      payment_method: 'bank_transfer',
+      transaction_reference: 'BANK-REF-123',
+      verified_amount: '1250.50',
+      verification_note: 'Matched the cleared bank statement entry.',
+      confirmed_against_authoritative_record: true,
+    }, '1250.50')).toEqual({
+      paymentMethod: 'bank_transfer',
+      transactionReference: 'BANK-REF-123',
+      verifiedAmount: '1250.50',
+      verificationNote: 'Matched the cleared bank statement entry.',
+    });
+  });
+
+  it('rejects payment attestations with mismatched amounts or missing independent verification', () => {
+    const base = {
+      payment_method: 'bank_transfer',
+      transaction_reference: 'BANK-REF-123',
+      verified_amount: '1250.50',
+      verification_note: 'Matched the cleared bank statement entry.',
+      confirmed_against_authoritative_record: true,
+    };
+    expect(normalizeMarketplacePaymentVerification(base, '1250.51')).toBeNull();
+    expect(normalizeMarketplacePaymentVerification({
+      ...base,
+      confirmed_against_authoritative_record: false,
+    }, '1250.50')).toBeNull();
+    expect(normalizeMarketplacePaymentVerification({
+      ...base,
+      verified_amount: '1e3',
+    }, '1250.50')).toBeNull();
   });
 
   it('treats a repeated status as idempotent', () => {
