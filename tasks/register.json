@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-04T21:34:27.161Z",
+  "updatedAt": "2026-12-04T21:34:37.059Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -412,6 +412,10 @@
         "assess": {
           "evidence": "Assessment: A1 confirmed with qualification—requireAdmin performs one remote Supabase Auth validation, one joined admins/stores query, one admin_sessions lookup and one heartbeat UPDATE; admin-context adds a store metadata query. The same auth module is used across separate function invocations, so a request-scoped cache does not eliminate cross-endpoint calls. A3 disproven in current source: KineticMoodboard calls /api/marketplace-discovery-event, the function config registers that exact path, and netlify.toml routes /api/*; calls are fire-and-forget with no retry. A2 partially confirmed: endpoint-local pg pools commonly max at 2; some define 10s connectionTimeoutMillis while admin-context/activity do not; no statement timeout is configured in inspected pools. Actual Supavisor mode and 30s timeout incidence cannot be independently verified without the redacted DB host/port and raw logs. D1 partially verified: client Supabase initialization uses only VITE_SUPABASE_PUBLISHABLE_KEY; .env and .env.* are ignored except .env.example; service-role use inspected is confined to server functions and is not VITE-prefixed. Full secret-history/Netlify environment scan remains unverified. D2 qualified: dev:local sources .env and exports it to that command's child processes, not globally to unrelated shell processes. D3 partially confirmed: Vite server host:true and dev:local --host 0.0.0.0 expose the frontend dev server on LAN; Netlify functions:serve documentation uses localhost:9999 by default, and admin handlers require authenticated admin sessions, so the report's unauthenticated destructive-endpoint claim is overstated. D4 low risk: server timing is logged server-side, not returned in API payloads; separate browser telemetry logs client request timings to the console. B1 partially confirmed: all Vitest tests use jsdom and the global setup imports Testing Library; CI suite wall time is 9.51s (tests 1.80s, setup 5.72s, environment 10.43s cumulative across workers, prepare 2.19s), so cumulative categories overlap and do not prove the report's 76% wall-time claim. B2 not confirmed as a flaky test: AdminOverview interaction test is 1.155s in CI versus 15.33s in Termux; its source uses fake timers and synchronous role queries rather than long waitFor calls. C1 disproven as a repository-wide build bottleneck: Vite production build is 3.45s in CI versus 61s on Termux; this points to host/runtime differences and requires repeat local warm/cold measurements before config changes. C2 partially confirmed: lockfile contains esbuild 0.18.20 and 0.28.1 under separate dependency trees, but simultaneous persistent daemons and 14MB runtime impact are not established. C3 confirmed by the build warning for 14-month-old caniuse-lite data. F1 confirmed: project uses Vite 4.5.14, outside currently supported Vite release lines. B3 confirmed: Vitest 0.34.6 is substantially behind; current Vitest 5.2 requires Vite >=6.4 and Node >=22.12, so upgrades must be coordinated. F2 qualified: Netlify CLI 27.16.1 is behind current 27.23.0, but this is a modest update gap and no specific security vulnerability was evidenced. E2 has no present scale concern; task validation/guard are small linear scans. Infrastructure sizing, pool mode, actual connection exhaustion, historical secret exposure and startup bundle-loading behavior cannot be established from source alone.",
           "completedAt": "2026-12-04T21:34:27.161Z"
+        },
+        "plan": {
+          "evidence": "Recommended phased remediation plan: Phase 1—reduce admin authorization from multiple sequential database calls to one joined admin/store/session lookup; move last_seen_at writes out of every protected request and into the existing 60-second heartbeat endpoint; preserve per-request Supabase validation and active/revoked application-session checks; add tests for bootstrap, inactive roles, ended/revoked sessions and heartbeat updates. Phase 2—verify the actual Supabase connection host/port; use Supavisor transaction pooling for serverless if not already configured; standardize bounded pool acquisition and endpoint-appropriate statement timeouts; retry only safe idempotent reads, never blind-retry writes. Phase 3—secure local development by defaulting Vite to loopback and providing an explicit LAN-only command if the owner needs it; add secret scanning and sanitize raw exception logging; rotate credentials only if exposure is found. Phase 4—measure isolated and full test timings on Termux, then split pure Node tests from DOM tests; upgrade Vite, plugin-react, Vitest and Netlify CLI as a coordinated dependency change; refresh caniuse-lite. Phase 5—add request and pool telemetry, then consider an admin bootstrap endpoint only if the measured initial dashboard fan-out remains material. Explicitly excluded from immediate changes: the already-correct discovery-event route, speculative JWT response caching, blanket retries, arbitrary heap/cache settings, and broad dependency upgrades before compatibility tests.",
+          "completedAt": "2026-12-04T21:34:37.059Z"
         }
       },
       "checkpoints": [
@@ -427,6 +431,14 @@
           "note": "Evidence-based finding classification completed; no source behavior changed",
           "stage": "assess",
           "createdAt": "2026-12-04T21:34:27.161Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Phased remediation plan prepared; waiting for owner approval before implementation",
+          "stage": "plan",
+          "createdAt": "2026-12-04T21:34:37.059Z",
           "branch": "codex/simatu-work",
           "gitStatus": "remote branch changes recorded",
           "changedFiles": []
@@ -446,7 +458,7 @@
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-04T21:34:27.161Z",
+      "updatedAt": "2026-12-04T21:34:37.059Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     }
   ]
