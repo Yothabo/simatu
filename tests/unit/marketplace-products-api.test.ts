@@ -167,3 +167,47 @@ describe('marketplace products API: administrative mutations', () => {
     expect(mocks.poolQuery).not.toHaveBeenCalled();
   });
 });
+
+
+describe('marketplace products API: historical record preservation', () => {
+  it('archives products instead of deleting records referenced by commerce history', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'admin-id',
+      role: 'super_admin',
+      is_active: true,
+    });
+    mocks.poolQuery.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{
+        id: productId,
+        name: 'Marketplace product',
+        sku: 'SIM-001',
+        is_active: false,
+        marketplace_visible: false,
+      }],
+    });
+
+    const response = await handler(new Request(
+      'https://example.test/.netlify/functions/marketplace-products',
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer test-token',
+        },
+        body: JSON.stringify({ id: productId }),
+      },
+    ));
+    const payload = await response.json();
+    const mutation = mocks.poolQuery.mock.calls[0][0] as string;
+
+    expect(response.status).toBe(200);
+    expect(payload.archived).toMatchObject({
+      id: productId,
+      is_active: false,
+      marketplace_visible: false,
+    });
+    expect(mutation).toContain('UPDATE public.marketplace_products');
+    expect(mutation).not.toContain('DELETE FROM');
+  });
+});

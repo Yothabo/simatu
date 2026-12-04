@@ -134,8 +134,33 @@ async function save(body, update) {
     // An omitted variants field means the caller is editing product-level
     // details only. Preserve existing variant IDs and inventory references.
     if (Array.isArray(body.variants)) {
-      await client.query('DELETE FROM public.marketplace_product_variants WHERE marketplace_product_id=$1',[productId]);
-      for (const [i,v] of p.variants.entries()) await client.query('INSERT INTO public.marketplace_product_variants(marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false]);
+      // Preserve variant identities because order lines and inventory records may
+      // reference them. Omitted variants are retired, never physically deleted.
+      await client.query(
+        'UPDATE public.marketplace_product_variants SET is_active=FALSE, updated_at=now() WHERE marketplace_product_id=$1',
+        [productId],
+      );
+      for (const [i,v] of p.variants.entries()) {
+        const variant = await client.query(
+          `INSERT INTO public.marketplace_product_variants
+             (marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+           ON CONFLICT (sku) DO UPDATE SET
+             name=EXCLUDED.name,
+             price=EXCLUDED.price,
+             supplier_cost=EXCLUDED.supplier_cost,
+             options=EXCLUDED.options,
+             sort_order=EXCLUDED.sort_order,
+             is_active=EXCLUDED.is_active,
+             updated_at=now()
+           WHERE public.marketplace_product_variants.marketplace_product_id=EXCLUDED.marketplace_product_id
+           RETURNING id`,
+          [productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false],
+        );
+        if (!variant.rowCount) {
+          throw Object.assign(new Error('Variant SKU is already assigned to another product.'), { code: '23505' });
+        }
+      }
     }
     for (const [i,a] of p.attributes.entries()) {
       const d=await client.query("INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",[a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false]);
@@ -177,8 +202,13 @@ async function save(body, update) {
 
 async function remove(body) {
   if (!uuidPattern.test(String(body?.id||''))) return json({ error:'Valid product ID required.' },400);
-  const result=await pool.query('DELETE FROM public.marketplace_products WHERE id=$1 RETURNING id,name,sku',[body.id]);
-  return result.rowCount?json({deleted:result.rows[0]}):json({error:'Product not found.'},404);
+  // Products can be referenced by historical order lines, analytics and inventory.
+  // Archive from the active catalogue instead of deleting the underlying record.
+  const result=await pool.query(
+    'UPDATE public.marketplace_products SET is_active=FALSE, marketplace_visible=FALSE, updated_at=now() WHERE id=$1 RETURNING id,name,sku,is_active,marketplace_visible',
+    [body.id],
+  );
+  return result.rowCount?json({archived:result.rows[0]}):json({error:'Product not found.'},404);
 }
 
 export default async (request) => {
