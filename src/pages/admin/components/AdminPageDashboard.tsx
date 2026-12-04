@@ -34,8 +34,6 @@ export default function AdminPageDashboard({
   setActiveTab,
   admin,
   session,
-  adminTheme,
-  setAdminTheme,
   userName,
   productData,
   orderData,
@@ -55,8 +53,6 @@ export default function AdminPageDashboard({
         setActiveTab={setActiveTab}
         adminRole={admin?.role}
         adminStoreSlug={admin?.storeSlug ?? undefined}
-        adminTheme={adminTheme}
-        setAdminTheme={setAdminTheme}
         userId={session.user.id ?? ''}
         userName={userName}
         accessToken={session.access_token ?? ''}
