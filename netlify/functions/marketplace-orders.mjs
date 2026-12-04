@@ -34,6 +34,7 @@ async function createOrder(body) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await client.query('SELECT public.expire_marketplace_inventory_reservations($1, NULL)', [100]);
     const merged = new Map();
     for (const item of normalized) {
       const key = item.productId+'|'+(item.variantId||'base');
@@ -63,7 +64,10 @@ async function createOrder(body) {
       if (!Number.isSafeInteger(totalCents) || totalCents>100000000) { await client.query('ROLLBACK'); return error('Order total is too large.'); }
       lines.push({product_id:product.id,variant_id:item.variantId,product_name:product.name,variant_name:variantName,sku:variantSku,unit_price:(cents/100).toFixed(2),quantity:item.quantity,line_total:(lineCents/100).toFixed(2),options});
     }
-    const order=await client.query('INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status) VALUES($1,$2,$3,$4,$5,\'pending\',\'unpaid\') RETURNING id,order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,created_at',[orderNumber(),name,phone,address,(totalCents/100).toFixed(2)]);
+    const order=await client.query(
+      "INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at) VALUES($1,$2,$3,$4,$5,'pending','unpaid',now()+interval '30 minutes') RETURNING id,order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at,created_at",
+      [orderNumber(),name,phone,address,(totalCents/100).toFixed(2)]
+    );
     for (const line of lines) {
       const orderItem=await client.query(
         'INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id',
@@ -139,11 +143,20 @@ async function updateOrder(request,body) {
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
-    const previous=await client.query('SELECT payment_status,status FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
+    const previous=await client.query('SELECT payment_status,status,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const wasPaid=previous.rows[0].payment_status==='paid';
-    const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
     const nextPayment=payment===null?previous.rows[0].payment_status:payment;
+    if(!wasPaid&&previous.rows[0].reservation_expired){
+      await client.query('SELECT public.expire_marketplace_inventory_reservations($1,$2)',[1,id]);
+      await client.query('COMMIT');
+      return error('This order reservation has expired. Create a new order before confirming payment.',409);
+    }
+    if(!wasPaid&&nextPayment==='paid'&&(previous.rows[0].status==='cancelled'||status==='cancelled')){
+      await client.query('ROLLBACK');
+      return error('A cancelled order cannot be marked as paid.',409);
+    }
+    const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
     if(!wasPaid&&nextPayment==='paid'){
       const reservations=await client.query(`
         SELECT r.id,r.marketplace_product_id,r.marketplace_variant_id,r.quantity,
@@ -229,6 +242,15 @@ async function updateOrder(request,body) {
   }catch(e){await client.query('ROLLBACK').catch(()=>{});console.error('[marketplace-orders] status update failed',{code:e?.code||null});return error('Order status could not be updated.',500);}
   finally{client.release();}
 }
+export const config = {
+  rateLimit: {
+    action: 'rate_limit',
+    aggregateBy: 'ip',
+    windowSize: 60,
+    windowLimit: 20,
+  },
+};
+
 export default async (request) => {
   try {
     if(!process.env.SUPABASE_DB_URL) return error('Marketplace order service is not configured.',500);
