@@ -32,6 +32,38 @@ export function canTransitionMarketplaceOrder(from, to) {
 export function canTransitionMarketplacePayment(from, to) {
   return from === to || Boolean(PAYMENT_TRANSITIONS[from]?.includes(to));
 }
+
+export function normalizeMarketplacePaymentVerification(input, expectedAmount) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const paymentMethod = input.payment_method;
+  const transactionReference = typeof input.transaction_reference === 'string'
+    ? input.transaction_reference.trim()
+    : '';
+  const verificationNote = typeof input.verification_note === 'string'
+    ? input.verification_note.trim()
+    : '';
+  const amountText = String(input.verified_amount ?? '').trim();
+  const expectedText = String(expectedAmount ?? '').trim();
+  const amountPattern = /^(?:0|[1-9]\\d{0,9})(?:\\.\\d{1,2})?$/;
+  if (!['bank_transfer', 'cash', 'other'].includes(paymentMethod)) return null;
+  if (transactionReference.length < 3 || transactionReference.length > 120) return null;
+  if (verificationNote.length < 10 || verificationNote.length > 500) return null;
+  if (input.confirmed_against_authoritative_record !== true) return null;
+  if (!amountPattern.test(amountText) || !amountPattern.test(expectedText)) return null;
+  const toCents = (value) => {
+    const [whole, fraction = ''] = value.split('.');
+    return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  };
+  const verifiedCents = toCents(amountText);
+  const expectedCents = toCents(expectedText);
+  if (!Number.isSafeInteger(verifiedCents) || verifiedCents <= 0 || verifiedCents !== expectedCents) return null;
+  return {
+    paymentMethod,
+    transactionReference,
+    verifiedAmount: (verifiedCents / 100).toFixed(2),
+    verificationNote,
+  };
+}
 const json = (data, status=200, headers={}) => Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
 const error = (message,status=400) => json({error:message},status);
 const orderNumber = () => {
@@ -182,7 +214,7 @@ async function updateOrder(request,body) {
       "SELECT set_config('app.actor_email',$1,true), set_config('app.actor_id',$2,true)",
       [admin.email || '', admin.id],
     );
-    const previous=await client.query('SELECT payment_status,status,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
+    const previous=await client.query('SELECT payment_status,status,subtotal,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const previousStatus=previous.rows[0].status;
     const previousPayment=previous.rows[0].payment_status;
@@ -212,6 +244,37 @@ async function updateOrder(request,body) {
       await client.query('SELECT public.expire_marketplace_inventory_reservations($1,$2)',[1,id]);
       await client.query('COMMIT');
       return error('This order reservation has expired. Create a new order before confirming payment.',409);
+    }
+    if(!wasPaid&&nextPayment==='paid'){
+      const verification=normalizeMarketplacePaymentVerification(
+        body?.payment_verification,
+        previous.rows[0].subtotal,
+      );
+      if(!verification||!admin.id||!admin.email){
+        await client.query('ROLLBACK');
+        return error('Payment confirmation requires a verified amount matching the order, a transaction or receipt reference, a verification note, and an explicit authoritative-record attestation.',400);
+      }
+      try {
+        const recorded=await client.query(
+          `INSERT INTO public.marketplace_payment_verifications
+            (order_id,payment_method,transaction_reference,verified_amount,currency,
+             verification_note,verified_by_admin_id,verified_by_email)
+           VALUES($1,$2,$3,$4,'ZAR',$5,$6,$7)
+           RETURNING id`,
+          [id,verification.paymentMethod,verification.transactionReference,
+            verification.verifiedAmount,verification.verificationNote,admin.id,admin.email],
+        );
+        await client.query(
+          "SELECT set_config('app.payment_verification_id',$1,true)",
+          [recorded.rows[0].id],
+        );
+      } catch (verificationError) {
+        if (verificationError?.code === '23505') {
+          await client.query('ROLLBACK');
+          return error('This payment reference has already been recorded or this order already has a verification record.',409);
+        }
+        throw verificationError;
+      }
     }
     const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
     if(!wasPaid&&nextPayment==='paid'){
