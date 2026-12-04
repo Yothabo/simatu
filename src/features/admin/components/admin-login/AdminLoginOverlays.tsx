@@ -1,4 +1,4 @@
-import ForgotPasswordModal from '../../../../components/ForgotPasswordModal';
+import ForgotPasswordModal from './ForgotPasswordModal';
 import AdminLoginError from './AdminLoginError';
 
 type AdminLoginOverlaysProps = {
@@ -9,27 +9,11 @@ type AdminLoginOverlaysProps = {
   onClearLoginError: () => void;
 };
 
-export default function AdminLoginOverlays({
-  isForgotMode,
-  loginError,
-  email,
-  onCloseForgotPassword,
-  onClearLoginError,
-}: AdminLoginOverlaysProps) {
+export default function AdminLoginOverlays({ isForgotMode, loginError, email, onCloseForgotPassword, onClearLoginError }: AdminLoginOverlaysProps) {
   return (
     <>
-      <ForgotPasswordModal
-        isOpen={isForgotMode}
-        onClose={onCloseForgotPassword}
-        initialEmail={email}
-      />
-
-      {loginError && (
-        <AdminLoginError
-          message={loginError}
-          onClose={onClearLoginError}
-        />
-      )}
+      <ForgotPasswordModal isOpen={isForgotMode} onClose={onCloseForgotPassword} initialEmail={email} />
+      {loginError && <AdminLoginError message={loginError} onClose={onClearLoginError} />}
     </>
   );
 }

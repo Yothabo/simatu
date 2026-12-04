@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-001",
+  "activeTaskId": "SIM-002",
   "nextTaskId": "SIM-002",
   "updatedAt": "2026-12-04T00:00:00.000Z",
   "tasks": [
@@ -8,7 +8,7 @@
       "id": "SIM-001",
       "title": "Configure the automated engineering task lifecycle workflow",
       "objective": "Establish a lightweight, enforceable lifecycle with persistent state, evidence-based stage transitions, checkpoints, verification gates, npm integration and CI validation.",
-      "status": "active",
+      "status": "blocked",
       "currentStage": "verify",
       "scope": [
         "AGENTS.md",
@@ -101,7 +101,8 @@
       "outstanding": [
         "Production build remains blocked by seven TypeScript errors in admin and homepage modules; repair is queued as SIM-002.",
         "The committed package-lock.json still needs normalization so CI can return from npm install to deterministic npm ci; this is included in SIM-002.",
-        "SIM-001 remains in VERIFY and cannot be closed while its production-build verification check is failed."
+        "SIM-001 remains in VERIFY and cannot be closed while its production-build verification check is failed.",
+        "SIM-002 activated to resolve TypeScript errors blocking build verification."
       ],
       "createdAt": "2026-12-04T00:00:00.000Z",
       "updatedAt": "2026-12-04T00:00:00.000Z",
@@ -111,8 +112,8 @@
       "id": "SIM-002",
       "title": "Resolve outstanding TypeScript module-resolution failures in admin and homepage",
       "objective": "Inspect the current component architecture and correct the unresolved imports and dependent TypeScript typing errors reported by the task-lifecycle CI run.",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "verify",
       "scope": [
         ".github/workflows/simatu-build-verification.yml",
         "package-lock.json",
@@ -123,7 +124,10 @@
         "src/components/OrderDetailsModal",
         "src/components/SharedImage",
         "src/features/admin/components/AdminActivities.tsx",
+        "src/features/admin/components/AdminProductDetailsModal.tsx",
+        "src/features/admin/components/OrderDetailsModal.tsx",
         "src/features/admin/components/admin-login/AdminLoginOverlays.tsx",
+        "src/features/admin/components/admin-login/ForgotPasswordModal.tsx",
         "src/features/admin/components/orders/components/OrderListMobile.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "src/pages/admin/components/AdminOrderModals.tsx",
@@ -138,9 +142,39 @@
         "Run targeted tests and the production build",
         "Normalize package-lock.json so npm ci succeeds without a CI-time lockfile rewrite."
       ],
-      "stageRecords": {},
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected all failing files, the recursive repository tree, current canonical AdminDropdown/AdminItemCard/SharedImage, admin action contracts, Order/AdminRow types, Supabase password reset flow and historical component implementations.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "assess": {
+          "evidence": "Confirmed stale root-level imports and missing old modal components. Chose current feature-level components instead of restoring obsolete root-level files; typed the dropdown callback.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "plan": {
+          "evidence": "Correct imports, implement feature-level order/product detail modals and password-reset overlay using current types and Supabase client, then run TypeScript, production build and unit tests in order.",
+          "approvedToImplement": true,
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "implement": {
+          "evidence": "Corrected the dropdown, mobile card, modal and shared-image imports; added type-safe admin detail modals and a functional Supabase password reset overlay; CI now runs TypeScript, production build, then unit tests.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        }
+      },
       "checkpoints": [],
-      "changedFiles": [],
+      "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        "src/features/admin/components/AdminActivities.tsx",
+        "src/features/admin/components/AdminProductDetailsModal.tsx",
+        "src/features/admin/components/OrderDetailsModal.tsx",
+        "src/features/admin/components/admin-login/AdminLoginOverlays.tsx",
+        "src/features/admin/components/admin-login/ForgotPasswordModal.tsx",
+        "src/features/admin/components/orders/components/OrderListMobile.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "src/pages/admin/components/AdminOrderModals.tsx",
+        "src/pages/admin/components/AdminProductModals.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx"
+      ],
       "verification": {
         "checks": []
       },

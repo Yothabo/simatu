@@ -33,7 +33,9 @@ jobs:
         run: npm run task:guard
       - name: Test task controller
         run: npm run task:test
-      - name: Unit tests
-        run: npm run test:unit
+      - name: TypeScript check
+        run: npx tsc --noEmit
       - name: Production build
         run: npm run build
+      - name: Unit tests
+        run: npm run test:unit
