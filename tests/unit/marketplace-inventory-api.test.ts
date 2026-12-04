@@ -1,0 +1,90 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  requireAdmin: vi.fn(),
+  poolQuery: vi.fn(),
+  connect: vi.fn(),
+}));
+
+vi.mock('pg', () => ({
+  Pool: class {
+    constructor() {
+      return { query: mocks.poolQuery, connect: mocks.connect };
+    }
+  },
+}));
+vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+  requireAdmin: mocks.requireAdmin,
+}));
+
+import handler from '../../netlify/functions/marketplace-inventory.mjs';
+
+const productId = '123e4567-e89b-42d3-a456-426614174000';
+const makeRequest = (method = 'GET', body?: unknown) => new Request(
+  'https://example.test/.netlify/functions/marketplace-inventory',
+  {
+    method,
+    headers: {
+      Authorization: 'Bearer test-token',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  },
+);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
+  mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
+});
+
+describe('marketplace inventory API', () => {
+  it('requires authentication', async () => {
+    mocks.requireAdmin.mockResolvedValue(null);
+    const response = await handler(makeRequest());
+    expect(response.status).toBe(401);
+    expect(mocks.poolQuery).not.toHaveBeenCalled();
+  });
+
+  it('rejects store administrators', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'store-admin', role: 'store_admin' });
+    const response = await handler(makeRequest());
+    expect(response.status).toBe(403);
+    expect(mocks.poolQuery).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid product identifiers before opening a transaction', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    const response = await handler(makeRequest('POST', {
+      product_id: 'bad-id',
+      action: 'opening-stock',
+      quantity: 4,
+    }));
+    expect(response.status).toBe(400);
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('requires a reason for non-opening stock movements', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    const response = await handler(makeRequest('POST', {
+      product_id: productId,
+      action: 'adjustment-increase',
+      quantity: 4,
+    }));
+    expect(response.status).toBe(400);
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('lists central balances without a legacy store scope', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    mocks.poolQuery
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ marketplace_product_id: productId, on_hand_quantity: 8, reserved_quantity: 2, available_quantity: 6 }] })
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    const response = await handler(makeRequest());
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.inventory[0]).toMatchObject({ marketplace_product_id: productId, available_quantity: 6 });
+    expect(mocks.poolQuery.mock.calls[0][0]).toContain('marketplace_inventory_balances');
+    expect(mocks.poolQuery.mock.calls[0][0]).not.toContain('store_id');
+  });
+});
