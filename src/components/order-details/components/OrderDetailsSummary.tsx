@@ -34,6 +34,11 @@ export default function OrderDetailsSummary({
         </div>
       </div>
 
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--admin-space-md)' }}>
+        <div><span style={LABEL_STYLE}>Payment</span><div style={SMALL_VALUE}>{order.payment_status.replace('_', ' ')}</div></div>
+        <div style={{ textAlign: 'right' }}><span style={LABEL_STYLE}>Delivery</span><div style={SMALL_VALUE}>{order.delivery_address || 'Not provided'}</div></div>
+      </div>
+
       {/* Customer name + phone */}
       <div
         style={{
