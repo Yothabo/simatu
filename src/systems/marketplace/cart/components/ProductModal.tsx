@@ -4,7 +4,6 @@ import { FiX, FiMinus, FiPlus, FiTrash2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../../shared/cart/CartContext';
 import RippleButton from './RippleButton.tsx';
-import useStorefront from '../../core/hooks/useStorefront.ts';
 import ConfirmModal from '../../../../shared/components/ConfirmModal.tsx';
 import SharedImage from '../../../../components/SharedImage';
 
@@ -49,7 +48,10 @@ export default function ProductModal({
   const [showDuplicateConfirm, setShowDuplicateConfirm] = useState(false);
 
   const { cartItems, addToCart } = useGlobalCart();
-  const { name: storeName, storeKey, primaryAccent, productDescriptionFallback } = useStorefront();
+  const storeName = 'Simatu Marketplace';
+  const storeKey = 'marketplace';
+  const primaryAccent = '#f4f1ec';
+  const productDescriptionFallback = 'Discover {productName} in the Simatu Marketplace.';
 
   useEffect(() => {
     if (product) {

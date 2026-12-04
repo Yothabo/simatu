@@ -77,9 +77,6 @@ export default function OrderOperations({ data }: Props) {
                 'en-ZA',
                 { timeZone: 'Africa/Johannesburg' },
               );
-              const storeLabel =
-                order.storefront === 'yotaabo' ? 'Yotaabo' : 'Poshies';
-
               return (
                 <AdminRow
                   key={order.id}
@@ -114,7 +111,7 @@ export default function OrderOperations({ data }: Props) {
                         margin: 0,
                       }}
                     >
-                      {storeLabel} · {dateLabel}
+                      {dateLabel}
                     </p>
                   </div>
 

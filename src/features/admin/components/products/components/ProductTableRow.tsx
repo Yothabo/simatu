@@ -1,5 +1,5 @@
 import { formatPrice } from '../../../../../shared/utilities/formatPrice';
-import { getCategoryTheme } from '../../../../../systems/storefront/core/configuration/categoryTheme';
+import { getCategoryTheme } from '../../../../../domain/marketplace/categoryTheme';
 import type { AdminRow } from '../../../types/admin.types';
 
 type Props = {

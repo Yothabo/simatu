@@ -1,5 +1,5 @@
 import { FiPlus } from 'react-icons/fi';
-import { getCategoryTheme } from '../../../systems/storefront/core/configuration/categoryTheme';
+import { getCategoryTheme } from '../../../domain/marketplace/categoryTheme';
 import AccentButton from './AccentButton';
 import TimeRangePicker from './TimeRangePicker';
 import type { TimeRange } from '../types/admin.types';
