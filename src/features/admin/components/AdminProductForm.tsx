@@ -24,8 +24,6 @@ export default function AdminProductForm({
   onClose,
   onSaved,
   productToEdit,
-  adminRole,
-  storeSlug,
   adminUserId,
 }: AdminProductFormProps) {
   const [form, setForm] = useState<AdminProduct>(EMPTY_PRODUCT);
@@ -36,8 +34,6 @@ export default function AdminProductForm({
   const { isDraftHydrated, clearDraft } = useProductDraft({
     isOpen,
     productToEdit,
-    adminRole,
-    storeSlug,
     adminUserId,
     form,
     setForm,
@@ -45,7 +41,7 @@ export default function AdminProductForm({
     setStatusValue,
   });
 
-  const { marketplaceCategoryOptions, marketplaceSubcategoryOptions, isLoadingMarketplaceTaxonomy, marketplaceTaxonomyError, selectedSubcategoryCategorySlug } = useMarketplaceTaxonomy(isOpen && isDraftHydrated, form.storefront, form.marketplace_category_slug ?? null, form.marketplace_subcategory_id ?? null);
+  const { marketplaceCategoryOptions, marketplaceSubcategoryOptions, isLoadingMarketplaceTaxonomy, marketplaceTaxonomyError, selectedSubcategoryCategorySlug } = useMarketplaceTaxonomy(isOpen && isDraftHydrated, form.marketplace_category_slug ?? null, form.marketplace_subcategory_id ?? null);
 
   useEffect(() => {
     if (form.marketplace_subcategory_id && !form.marketplace_category_slug && selectedSubcategoryCategorySlug) {
@@ -65,20 +61,6 @@ export default function AdminProductForm({
 
   const handleChange = useCallback(
     (field: keyof AdminProduct, value: unknown) => {
-      if (field === 'storefront') {
-        setForm((prev) => ({
-          ...prev,
-          storefront: value as 'yotaabo' | 'poshies',
-          category: '',
-          category_id: null,
-          subcategory: '',
-          subcategory_id: null,
-          marketplace_category_slug: null,
-          marketplace_subcategory_id: null,
-        }));
-        return;
-      }
-
       if (field === 'marketplace_category_slug') {
         setForm((prev) => ({ ...prev, marketplace_category_slug: value as string | null, marketplace_subcategory_id: null }));
         return;
@@ -143,7 +125,6 @@ export default function AdminProductForm({
     >
       <ProductFormFields
         form={form}
-        adminRole={adminRole}
         statusValue={statusValue}
         setStatusValue={setStatusValue}
         sizeInput={sizeInput}
