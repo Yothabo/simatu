@@ -5,8 +5,6 @@ import type { AdminProduct } from '../types';
 type Args = {
   isOpen: boolean;
   productToEdit: AdminProduct | null | undefined;
-  adminRole: 'super_admin' | 'store_admin' | null | undefined;
-  storeSlug: 'yotaabo' | 'poshies' | null | undefined;
   adminUserId: string | null;
   form: AdminProduct;
   setForm: (updater: (prev: AdminProduct) => AdminProduct) => void;
@@ -14,27 +12,9 @@ type Args = {
   setStatusValue: (value: string) => void;
 };
 
-function applyStorefront(
-  product: AdminProduct,
-  adminRole: 'super_admin' | 'store_admin' | null | undefined,
-  storeSlug: 'yotaabo' | 'poshies' | null | undefined,
-): AdminProduct {
-  return {
-    ...product,
-    storefront:
-      adminRole === 'store_admin' && storeSlug
-        ? storeSlug
-        : product.storefront === 'poshies'
-          ? 'poshies'
-          : 'yotaabo',
-  };
-}
-
 export function useProductDraft({
   isOpen,
   productToEdit,
-  adminRole,
-  storeSlug,
   adminUserId,
   form,
   setForm,
@@ -53,15 +33,9 @@ export function useProductDraft({
     const storageKey = getProductDraftStorageKey(adminUserId);
 
     const initializeForm = () => {
-      setForm(() =>
-        applyStorefront(
-          productToEdit
-            ? { ...EMPTY_PRODUCT, ...productToEdit }
-            : { ...EMPTY_PRODUCT },
-          adminRole,
-          storeSlug,
-        ),
-      );
+      setForm(() => productToEdit
+        ? { ...EMPTY_PRODUCT, ...productToEdit }
+        : { ...EMPTY_PRODUCT });
       setStatusValue(
         productToEdit ? (productToEdit.is_active ? 'active' : 'hidden') : '',
       );
@@ -96,11 +70,7 @@ export function useProductDraft({
         saved.form &&
         typeof saved.form === 'object'
       ) {
-        setForm(() => applyStorefront(
-          { ...EMPTY_PRODUCT, ...saved.form },
-          adminRole,
-          storeSlug,
-        ));
+        setForm(() => ({ ...EMPTY_PRODUCT, ...saved.form }));
         setStatusValue(saved.statusValue ?? '');
       } else {
         initializeForm();
@@ -110,7 +80,7 @@ export function useProductDraft({
     }
 
     setIsDraftHydrated(true);
-  }, [isOpen, productToEdit, adminRole, storeSlug, adminUserId, setForm, setStatusValue]);
+  }, [isOpen, productToEdit, adminUserId, setForm, setStatusValue]);
 
   useEffect(() => {
     const storageKey = getProductDraftStorageKey(adminUserId);
