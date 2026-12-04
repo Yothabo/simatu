@@ -5,6 +5,15 @@ const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:marketplac
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const config = {
+  rateLimit: {
+    action: 'rate_limit',
+    aggregateBy: 'ip',
+    windowSize: 60,
+    windowLimit: 60,
+  },
+};
+
 export default async request=>{
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
