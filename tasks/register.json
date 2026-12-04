@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-04T21:34:37.059Z",
+  "updatedAt": "2026-12-04T21:58:28.644Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -460,6 +460,167 @@
       "createdAt": "2026-12-04T21:31:03.038Z",
       "updatedAt": "2026-12-04T21:34:37.059Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
+    },
+    {
+      "id": "SIM-005",
+      "title": "Establish a frontend request census and runtime performance telemetry",
+      "objective": "Build an evidence-based inventory of frontend API traffic and runtime cost so unnecessary calls, latency sources, invocation frequency and payload overhead can be measured before optimization.",
+      "scope": [
+        "src",
+        "netlify/functions",
+        "netlify.toml",
+        "vite.config.ts",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Map frontend API requests by route, component, user action, method and trigger, including mount, tab changes, interactions, polling and retries.",
+        "Measure request frequency, duration, response size, status, cache behavior and function invocation counts using privacy-safe telemetry.",
+        "Correlate endpoint requests with database query count, pool acquisition wait and query duration where feasible.",
+        "Separate local-development routing behavior from production routing and validate custom Netlify function paths.",
+        "Identify duplicate, premature, low-value and high-cost requests with evidence; do not infer production frequency from a single local session.",
+        "Produce a prioritized baseline report with measurement limitations and before-change benchmarks."
+      ],
+      "status": "queued",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-04T21:58:28.644Z"
+    },
+    {
+      "id": "SIM-006",
+      "title": "Classify database data and identify static frontend configuration candidates",
+      "objective": "Inventory application data and classify it by change frequency, ownership, operational purpose and security sensitivity to determine what belongs in frontend configuration versus the database or protected server.",
+      "scope": [
+        "database",
+        "src",
+        "netlify/functions",
+        "supabase"
+      ],
+      "acceptanceCriteria": [
+        "Inventory relevant tables, views, functions, triggers, foreign keys, indexes and RLS policies with their application consumers.",
+        "Classify each relevant dataset as static, rarely changing, dynamic, transactional, independently admin-managed or sensitive.",
+        "Identify stable definitions suitable for frontend configuration, including discovery taxonomy and fixed reference options where supported by evidence.",
+        "Record data ownership, update frequency, deployment implications and source-of-truth requirements for each candidate.",
+        "Map dependencies and migration risks before proposing database table or endpoint removal.",
+        "Produce a reviewed data-classification matrix and a dependency-safe extraction plan without changing production data."
+      ],
+      "status": "queued",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-04T21:58:28.644Z"
+    },
+    {
+      "id": "SIM-007",
+      "title": "Reduce unnecessary API calls and backend request fan-out",
+      "objective": "Reduce Netlify invocations, database work and user-perceived latency by eliminating redundant requests, loading data only when needed, consolidating related reads and selecting safe public read paths.",
+      "scope": [
+        "src",
+        "netlify/functions",
+        "netlify.toml",
+        "vite.config.ts",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Use the SIM-005 request census and SIM-006 data classification as implementation inputs.",
+        "Remove requests that are not required for the current route or interaction, including premature full-catalogue loads where confirmed unnecessary.",
+        "Lazy-load route- or interaction-specific data and prevent duplicate in-flight requests.",
+        "Consolidate related reads only where it reduces total latency and does not create oversized or over-broad responses.",
+        "Evaluate direct browser reads only for explicitly public datasets protected by verified Supabase RLS and safe database views.",
+        "Keep privileged reads, authorization, orders, customer data, inventory mutations and transactional workflows behind trusted server boundaries.",
+        "Demonstrate reduced request and query counts against the SIM-005 baseline without functional or security regressions."
+      ],
+      "status": "queued",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-04T21:58:28.644Z"
+    },
+    {
+      "id": "SIM-008",
+      "title": "Implement safe client-side caching and API response reuse",
+      "objective": "Reuse eligible API results to reduce repeated network calls and backend load while maintaining freshness, authorization boundaries and reliable invalidation after mutations.",
+      "scope": [
+        "src",
+        "netlify/functions",
+        "package.json",
+        "package-lock.json",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Choose a shared query/cache strategy based on measured request patterns and existing architecture; avoid adding a dependency unless justified.",
+        "Deduplicate concurrent identical requests and define explicit freshness, stale and retry policies for each data class.",
+        "Use browser HTTP/CDN caching for suitable public responses and in-memory caching for session-scoped application data.",
+        "Use localStorage only for appropriate small, non-sensitive persistent preferences or state; never persist privileged admin responses, credentials or sensitive customer/order data there.",
+        "Evaluate IndexedDB only where offline support or larger public-data persistence has a demonstrated use case.",
+        "Define mutation-driven invalidation, logout/session-change clearing and recovery from stale or failed cache entries.",
+        "Verify cache behavior, authorization isolation, invalidation and measurable request reduction with automated tests and baseline comparisons."
+      ],
+      "status": "queued",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-04T21:58:28.644Z"
+    },
+    {
+      "id": "SIM-009",
+      "title": "Extract approved static reference data into frontend configuration",
+      "objective": "Move verified stable application definitions out of runtime database reads and into typed, version-controlled frontend configuration, while retaining database ownership for dynamic, transactional and independently admin-managed content.",
+      "scope": [
+        "src",
+        "database",
+        "netlify/functions",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Use the approved SIM-006 classification and SIM-007 request reduction plan to select extraction candidates.",
+        "Move only stable, non-sensitive definitions whose update cadence and deployment workflow make build-time ownership appropriate.",
+        "Preserve a single source of truth and typed public interfaces for extracted definitions.",
+        "Update all frontend consumers and remove obsolete read paths only after dependency and usage checks.",
+        "Preserve admin-managed discovery tiles, campaign placements, dynamic store configuration and other content requiring independent updates.",
+        "Do not delete or deprecate database structures until foreign keys, RLS, triggers, functions, historical data and all application consumers are accounted for.",
+        "Verify behavior, build output, tests and reductions in database reads/API calls; document how future definition changes are deployed."
+      ],
+      "status": "queued",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-04T21:58:28.644Z"
     }
   ]
 }
