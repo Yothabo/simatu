@@ -237,8 +237,9 @@ WITH checks(check_name, passed, detail) AS (
       WHERE id = 'products'
         AND file_size_limit IS NOT NULL
         AND file_size_limit <= 5242880
+        AND allowed_mime_types = ARRAY['image/webp']::text[]
     ),
-    'The public product-media bucket must cap each new upload at 5 MiB.'
+    'The legacy product bucket must cap uploads at 5 MiB and accept only the WebP format emitted by the admin uploader.'
   UNION ALL
   SELECT
     'marketplace_product_media_is_platform_admin_only',
@@ -263,5 +264,22 @@ WITH checks(check_name, passed, detail) AS (
 SELECT check_name, passed, detail
 FROM checks
 ORDER BY check_name;
+
+-- Keep this assertion executable: a green workflow must not conceal a failed
+-- storage-hardening check. The migration that hardens the legacy bucket must
+-- be applied before this read-only audit can pass.
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM storage.buckets
+    WHERE id = 'products'
+      AND file_size_limit = 5242880
+      AND allowed_mime_types = ARRAY['image/webp']::text[]
+  ) THEN
+    RAISE EXCEPTION 'Security assertion failed: the products bucket must enforce a 5 MiB WebP-only upload limit.';
+  END IF;
+END;
+$;
 
 ROLLBACK;
