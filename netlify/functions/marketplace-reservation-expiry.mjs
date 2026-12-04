@@ -21,7 +21,7 @@ export default async (request) => {
 
   const result = await pool.query(
     'SELECT public.expire_marketplace_inventory_reservations($1, NULL) AS expired_count',
-    [100],
+    [25],
   );
 
   const expiredCount = Number(result.rows[0]?.expired_count || 0);
