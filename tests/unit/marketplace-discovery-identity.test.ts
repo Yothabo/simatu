@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 
 vi.mock('pg', () => ({
   Pool: class {
@@ -11,6 +11,8 @@ vi.mock('pg', () => ({
 import { config as discoveryConfig, createVisitorKey } from '../../netlify/functions/marketplace-discovery-event.mjs';
 
 describe('server-derived discovery visitor identity', () => {
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(() => {
     vi.stubEnv('DISCOVERY_EVENT_HMAC_SECRET', 'test-discovery-secret');
     vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
@@ -41,6 +43,19 @@ describe('server-derived discovery visitor identity', () => {
     const baseline = createVisitorKey(request, { ip: '203.0.113.10' });
     expect(createVisitorKey(request, { ip: '203.0.113.11' })).not.toBe(baseline);
     expect(createVisitorKey(differentAgent, { ip: '203.0.113.10' })).not.toBe(baseline);
+  });
+
+  it('rotates the pseudonymous visitor fingerprint each UTC day', () => {
+    const request = new Request('https://simatu.example/api/marketplace-discovery-event', {
+      headers: { 'user-agent': 'Simatu test browser' },
+    });
+    const context = { ip: '203.0.113.10' };
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'));
+    const firstDay = createVisitorKey(request, context);
+    vi.setSystemTime(new Date('2026-12-05T12:00:00.000Z'));
+    const secondDay = createVisitorKey(request, context);
+    expect(secondDay).not.toBe(firstDay);
   });
 
   it('rejects missing or invalid trusted IP context', () => {
