@@ -64,6 +64,29 @@ describe('legacy order archive endpoint', () => {
     expect(archiveSql).not.toContain('DELETE FROM public.orders');
   });
 
+  it('rejects invalid status transitions through the legacy admin endpoint', async () => {
+    const request = new Request('https://simatu.example/api/orders', {
+      method: 'PATCH',
+      headers: { authorization: 'Bearer verified-token', 'content-type': 'application/json' },
+      body: JSON.stringify({ id: orderId, status: 'delivered' }),
+    });
+    mocks.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }) // BEGIN
+      .mockResolvedValueOnce({ rowCount: 1, rows: [] }) // actor context
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }) // guarded UPDATE
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] }); // ROLLBACK
+
+    const response = await ordersHandler(request);
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      error: expect.stringContaining('status transition is not permitted'),
+    });
+    const updateSql = String(mocks.query.mock.calls[2][0]);
+    expect(updateSql).toContain("status = 'pending' AND $1 IN ('confirmed', 'cancelled')");
+    expect(updateSql).toContain("status = 'confirmed' AND $1 IN ('delivered', 'cancelled')");
+  });
+
   it('refuses to archive orders that are not delivered or cancelled', async () => {
     mocks.query
       .mockResolvedValueOnce({ rowCount: 0, rows: [] }) // BEGIN
