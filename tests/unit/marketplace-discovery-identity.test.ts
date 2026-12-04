@@ -8,12 +8,17 @@ vi.mock('pg', () => ({
   },
 }));
 
-import { createVisitorKey } from '../../netlify/functions/marketplace-discovery-event.mjs';
+import { config as discoveryConfig, createVisitorKey } from '../../netlify/functions/marketplace-discovery-event.mjs';
 
 describe('server-derived discovery visitor identity', () => {
   beforeEach(() => {
     vi.stubEnv('DISCOVERY_EVENT_HMAC_SECRET', 'test-discovery-secret');
     vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
+  });
+
+  it('binds its IP rate limit to the public API path', () => {
+    expect(discoveryConfig.path).toBe('/api/marketplace-discovery-event');
+    expect(discoveryConfig.rateLimit).toMatchObject({ aggregateBy: 'ip', windowSize: 60, windowLimit: 60 });
   });
 
   it('is stable for the same client IP and user agent', () => {
