@@ -1,6 +1,5 @@
 export type InventorySection = 'overview' | 'stock';
 export type StockAction = 'receive' | 'adjust' | null;
-export type StorefrontFilter = 'all' | 'yotaabo' | 'poshies';
 export type InventoryItem = {
   product_id: string;
   product_name: string;
@@ -49,7 +48,5 @@ export type StockSummary = {
   adjusted: number;
 };
 export type InventoryProps = {
-  storefrontFilter: StorefrontFilter;
   accessToken: string;
-  userId: string;
 };
