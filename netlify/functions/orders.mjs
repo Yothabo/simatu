@@ -181,7 +181,8 @@ async function listOrders(admin, requestId, flowId) {
     `SELECT id, order_number, customer_name, customer_phone,
             subtotal, status, storefront, checkout_group_id, created_at, updated_at
      FROM public.orders
-     WHERE ($1::text IS NULL OR storefront = $1)
+     WHERE archived_at IS NULL
+       AND ($1::text IS NULL OR storefront = $1)
      ORDER BY created_at DESC`,
     [admin.role === 'store_admin' ? admin.store_slug : null]
   );
@@ -308,6 +309,7 @@ export default async (request) => {
           `UPDATE public.orders
            SET status = $1, updated_at = now()
            WHERE id = $2
+             AND archived_at IS NULL
              AND ($3::text IS NULL OR storefront = $3)
            RETURNING id, order_number, status`,
           [status, id, admin.role === 'store_admin' ? admin.store_slug : null]
@@ -340,16 +342,23 @@ export default async (request) => {
       );
 
       result = await client.query(
-        `DELETE FROM public.orders
+        `UPDATE public.orders
+         SET archived_at = now(),
+             archived_by_admin_id = $2,
+             archived_by_email = $3,
+             archive_reason = 'admin_archived',
+             updated_at = now()
          WHERE id = $1
-           AND ($2::text IS NULL OR storefront = $2)
-         RETURNING id, order_number`,
-        [id, admin.role === 'store_admin' ? admin.store_slug : null]
+           AND archived_at IS NULL
+           AND status IN ('delivered', 'cancelled')
+           AND ($4::text IS NULL OR storefront = $4)
+         RETURNING id, order_number, archived_at`,
+        [id, admin.id, admin.email || null, admin.role === 'store_admin' ? admin.store_slug : null]
       );
 
       if (!result.rowCount) {
         await client.query('ROLLBACK');
-        return error('Order not found.', 404);
+        return error('Only delivered or cancelled orders can be archived. The order may also be outside your store scope.', 409);
       }
 
       await client.query('COMMIT');
@@ -360,7 +369,7 @@ export default async (request) => {
       client.release();
     }
 
-    return json({ deleted: result.rows[0] });
+    return json({ archived: result.rows[0] });
   } catch (err) {
     console.error('Orders function error:', err);
     return error('The order request could not be completed.', 500);
