@@ -100,6 +100,7 @@
       "finalDiffReviewed": true,
       "outstanding": [
         "Production build remains blocked by seven TypeScript errors in admin and homepage modules; repair is queued as SIM-002.",
+        "The committed package-lock.json still needs normalization so CI can return from npm install to deterministic npm ci; this is included in SIM-002.",
         "SIM-001 remains in VERIFY and cannot be closed while its production-build verification check is failed."
       ],
       "createdAt": "2026-12-04T00:00:00.000Z",
@@ -113,26 +114,29 @@
       "status": "queued",
       "currentStage": null,
       "scope": [
+        ".github/workflows/simatu-build-verification.yml",
+        "package-lock.json",
+        "src/components/AdminItemCard",
+        "src/components/AdminProductDetailsModal",
+        "src/components/CustomDropdown",
+        "src/components/ForgotPasswordModal",
+        "src/components/OrderDetailsModal",
+        "src/components/SharedImage",
         "src/features/admin/components/AdminActivities.tsx",
         "src/features/admin/components/admin-login/AdminLoginOverlays.tsx",
         "src/features/admin/components/orders/components/OrderListMobile.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "src/pages/admin/components/AdminOrderModals.tsx",
         "src/pages/admin/components/AdminProductModals.tsx",
-        "src/systems/homepage/discover/KineticMoodboard.tsx",
-        "src/components/CustomDropdown",
-        "src/components/ForgotPasswordModal",
-        "src/components/AdminItemCard",
-        "src/components/OrderDetailsModal",
-        "src/components/AdminProductDetailsModal",
-        "src/components/SharedImage"
+        "src/systems/homepage/discover/KineticMoodboard.tsx"
       ],
       "acceptanceCriteria": [
         "Inspect each failing import and the current canonical component location before editing",
         "Restore or correct imports without recreating duplicate legacy components",
         "Resolve the dependent implicit-any typing error",
         "npx tsc --noEmit passes",
-        "Run targeted tests and the production build"
+        "Run targeted tests and the production build",
+        "Normalize package-lock.json so npm ci succeeds without a CI-time lockfile rewrite."
       ],
       "stageRecords": {},
       "checkpoints": [],
