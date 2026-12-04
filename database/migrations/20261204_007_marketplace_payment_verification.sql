@@ -22,6 +22,29 @@ CREATE TABLE IF NOT EXISTS public.marketplace_payment_verifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS public.marketplace_refund_verifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id UUID NOT NULL UNIQUE
+    REFERENCES public.marketplace_orders(id) ON DELETE RESTRICT,
+  refund_method TEXT NOT NULL
+    CHECK (refund_method IN ('bank_transfer', 'cash', 'other')),
+  refund_reference TEXT NOT NULL
+    CHECK (length(trim(refund_reference)) BETWEEN 3 AND 120),
+  verified_amount NUMERIC(12,2) NOT NULL CHECK (verified_amount > 0),
+  currency CHAR(3) NOT NULL DEFAULT 'ZAR' CHECK (currency = 'ZAR'),
+  verification_note TEXT NOT NULL
+    CHECK (length(trim(verification_note)) BETWEEN 10 AND 500),
+  verified_by_admin_id UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  verified_by_email TEXT NOT NULL
+    CHECK (length(trim(verified_by_email)) BETWEEN 3 AND 254),
+  verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.marketplace_refund_verifications ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.marketplace_refund_verifications
+  FROM PUBLIC, anon, authenticated;
+
 CREATE UNIQUE INDEX IF NOT EXISTS marketplace_payment_verifications_reference_idx
   ON public.marketplace_payment_verifications(payment_method, lower(trim(transaction_reference)));
 
@@ -53,6 +76,17 @@ REVOKE ALL ON FUNCTION public.prevent_marketplace_payment_verification_mutation(
 
 REVOKE ALL ON FUNCTION public.prevent_marketplace_payment_verification_mutation()
   FROM PUBLIC, anon, authenticated;
+
+CREATE UNIQUE INDEX IF NOT EXISTS marketplace_refund_verifications_reference_idx
+  ON public.marketplace_refund_verifications(refund_method, lower(trim(refund_reference)));
+
+DROP TRIGGER IF EXISTS marketplace_refund_verification_immutable
+  ON public.marketplace_refund_verifications;
+
+CREATE TRIGGER marketplace_refund_verification_immutable
+  BEFORE UPDATE OR DELETE ON public.marketplace_refund_verifications
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_marketplace_payment_verification_mutation();
 
 -- A paid transition is only valid when the same authenticated administrator
 -- has created an immutable verification record for the exact order total.
@@ -99,6 +133,53 @@ CREATE TRIGGER marketplace_payment_verification_required
   EXECUTE FUNCTION public.require_marketplace_payment_verification();
 
 REVOKE ALL ON FUNCTION public.require_marketplace_payment_verification()
+  FROM PUBLIC, anon, authenticated;
+
+-- A refunded transition is only valid when the same authenticated
+-- administrator records a full refund verified against an authoritative record.
+CREATE OR REPLACE FUNCTION public.require_marketplace_refund_verification()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+  actor_admin_id UUID;
+  verification_exists BOOLEAN;
+BEGIN
+  IF NEW.payment_status = 'refunded'
+     AND OLD.payment_status IS DISTINCT FROM NEW.payment_status THEN
+    actor_admin_id := NULLIF(current_setting('app.actor_id', true), '')::UUID;
+
+    SELECT EXISTS (
+      SELECT 1
+      FROM public.marketplace_refund_verifications v
+      WHERE v.order_id = NEW.id
+        AND v.verified_amount = NEW.subtotal
+        AND v.currency = 'ZAR'
+        AND v.verified_by_admin_id = actor_admin_id
+    )
+    INTO verification_exists;
+
+    IF actor_admin_id IS NULL OR NOT verification_exists THEN
+      RAISE EXCEPTION 'A matching administrator refund verification is required before marking an order refunded.'
+        USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS marketplace_refund_verification_required
+  ON public.marketplace_orders;
+
+CREATE TRIGGER marketplace_refund_verification_required
+  BEFORE UPDATE OF payment_status
+  ON public.marketplace_orders
+  FOR EACH ROW
+  EXECUTE FUNCTION public.require_marketplace_refund_verification();
+
+REVOKE ALL ON FUNCTION public.require_marketplace_refund_verification()
   FROM PUBLIC, anon, authenticated;
 
 -- Include the verification record identifier in the existing order-state audit
@@ -151,6 +232,7 @@ BEGIN
         'previous_payment_status', OLD.payment_status,
         'new_payment_status', NEW.payment_status,
         'payment_verification_id', payment_verification_id,
+        'refund_verification_id', NULLIF(current_setting('app.refund_verification_id', true), '')::UUID,
         'cancellation_reason', NEW.cancellation_reason
       )
     );
