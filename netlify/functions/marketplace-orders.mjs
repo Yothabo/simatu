@@ -7,7 +7,7 @@ const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: mark
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const orderStatuses = ['pending','confirmed','processing','shipped','delivered','cancelled'];
 const paymentStatuses = ['unpaid','pending','paid','failed','refunded'];
-const json = (data, status=200, headers={}) => Response.json(data,{status,headers});
+const json = (data, status=200, headers={}) => Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
 const error = (message,status=400) => json({error:message},status);
 const orderNumber = () => {
   const date = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Johannesburg',year:'2-digit',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/\//g,'');
