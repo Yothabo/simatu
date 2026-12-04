@@ -14,6 +14,9 @@ jobs:
     name: Task governance, tests and production build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TASK_DIFF_MODE: ${{ github.event_name }}
+      TASK_DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,9 +30,6 @@ jobs:
       - name: Validate task register
         run: npm run task:validate
       - name: Enforce changed-file task scope
-        env:
-          TASK_DIFF_MODE: ${{ github.event_name }}
-          TASK_DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: npm run task:guard
       - name: Test task controller
         run: npm run task:test

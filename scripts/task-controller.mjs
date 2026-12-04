@@ -169,8 +169,8 @@ function gitState() {
   const status = run(['status', '--short', '--untracked-files=all']);
   const names = [
     run(['diff', '--name-only', 'HEAD']),
-    run(['diff', '--cached', '--name-only']),
-    status.split('\n').map(line => line.slice(3).trim()).join('\n')
+    run(['diff', '--name-only', '--cached']),
+    run(['ls-files', '--others', '--exclude-standard'])
   ].join('\n');
   return {
     branch: run(['branch', '--show-current']),
