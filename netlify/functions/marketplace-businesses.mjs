@@ -58,7 +58,9 @@ export default async (request) => {
        WHERE mc.slug = $1
          AND s.is_active IS TRUE
          AND mc.is_active IS TRUE
+         AND mc.publication_status = 'published'
          AND mc.audience_policy = 'general'
+         AND smc.participation_status = 'approved'
        GROUP BY s.id, s.slug, mc.id, mc.slug
        ORDER BY s.slug ASC`,
       [categorySlug]
