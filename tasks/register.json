@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-003",
   "nextTaskId": null,
-  "updatedAt": "2026-12-04T21:27:57.722Z",
+  "updatedAt": "2026-12-04T21:29:17.084Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -237,10 +237,11 @@
       "title": "Normalize package lockfile for deterministic CI installs",
       "objective": "Resolve the package-lock dependency tree mismatch so clean CI environments can use npm ci without mutating the lockfile.",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "verify",
       "scope": [
         ".github/workflows/simatu-build-verification.yml",
-        "package-lock.json"
+        "package-lock.json",
+        ".github/workflows/simatu-lockfile-repair.yml"
       ],
       "acceptanceCriteria": [
         "Regenerate and review package-lock.json against package.json",
@@ -248,16 +249,77 @@
         "Restore npm ci in the build verification workflow",
         "Run TypeScript, production build and unit tests after the install change"
       ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected package.json, the complete lockfile dependency tree, the build verification workflow, and the prior npm ci failure. Confirmed the lockfile needed regeneration by npm on the supported CI runtime.",
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "assess": {
+          "evidence": "The committed lockfile was stale relative to the npm dependency graph; npm install --package-lock-only regenerated it and a clean npm ci completed successfully on Ubuntu with Node 22.",
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "plan": {
+          "evidence": "Regenerate the lockfile using npm on the CI runner, verify npm ci from a clean checkout, restore npm ci in the build workflow, and remove the temporary repair runner.",
+          "approvedToImplement": true,
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "implement": {
+          "evidence": "Regenerated package-lock.json, verified npm ci successfully, restored npm ci --no-audit --no-fund in the build verification workflow, and removed the temporary one-off workflow.",
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "SIM-003 inspection and assessment completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Lockfile regenerated and clean npm ci passed",
+          "stage": "assess",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "package-lock.json"
+          ]
+        },
+        {
+          "note": "Implementation plan approved by owner",
+          "stage": "plan",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Lockfile normalized and build workflow restored to npm ci",
+          "stage": "implement",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "package-lock.json",
+            ".github/workflows/simatu-build-verification.yml",
+            ".github/workflows/simatu-lockfile-repair.yml"
+          ]
+        }
+      ],
+      "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        "package-lock.json",
+        ".github/workflows/simatu-lockfile-repair.yml"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T21:29:17.084Z",
       "activatedAt": "2026-12-04T21:27:57.719Z"
     }
   ]
