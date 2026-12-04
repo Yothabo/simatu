@@ -130,6 +130,13 @@ export default async function handler(request) {
 
     const existing = existingResult.rows[0];
 
+    // Resend is restricted to the store-admin role created by this invitation flow.
+    // Never issue recovery links for a super-admin or any other privileged role.
+    if (existing.role !== 'store_admin') {
+      await client.query('ROLLBACK');
+      return json({ error: 'Only Store Admin invitations can be resent.' }, 403);
+    }
+
     if (
       !existing.store_name ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(existing.store_slug || '') ||
