@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,6 +26,11 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate task register
         run: npm run task:validate
+      - name: Enforce changed-file task scope
+        env:
+          TASK_DIFF_MODE: ${{ github.event_name }}
+          TASK_DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: npm run task:guard
       - name: Test task controller
         run: npm run task:test
       - name: TypeScript

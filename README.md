@@ -42,6 +42,7 @@ Start Vite with local Netlify Functions using npm run dev:local.
 | npm run task:review-diff -- --confirmed | Record final diff review |
 | npm run task:complete -- --evidence "..." | Close a verified task and select the next queued task |
 | npm run task:validate | Validate register structure and invariants |
+| npm run task:guard | Ensure changed files are scoped to and recorded against the active task |
 | npm run task:test | Run task controller tests |
 
 ## Engineering task lifecycle
@@ -57,7 +58,7 @@ The controller requires evidence to advance each stage. Moving from PLAN to IMPL
 
 Save checkpoints after each stage and meaningful implementation batch, and before pausing. On interruption, resume from the last checkpoint. Checkpoints capture branch, Git status and changed paths when Git is available.
 
-The controller does not create or switch branches, commit, push, merge or deploy. It cannot prove that an AI genuinely read or understood a file; evidence must accurately describe work actually performed. Register changes are local until included in the authorized task change set.
+The build and CI task guard compare changed files against the active task's declared scope and recorded file list; unregistered or out-of-scope changes fail verification. The controller does not create or switch branches, commit, push, merge or deploy. It cannot prove that an AI genuinely read or understood a file; evidence must accurately describe work actually performed. Register changes are local until included in the authorized task change set.
 
 ## Administration and security
 Simatu uses central platform administration. Authorization, ownership, inventory access, order transitions and financial verification are enforced by server-side and database controls. Frontend navigation is not an authorization boundary.

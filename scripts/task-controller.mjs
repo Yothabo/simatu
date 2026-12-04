@@ -46,6 +46,25 @@ export function validateRegister(data) {
   return errors;
 }
 
+
+export function validateTaskChanges(data, paths) {
+  const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json');
+  if (changedPaths.length === 0) return [];
+
+  const task = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active');
+  if (!task) return ['Changed repository files require an active task in tasks/register.json.'];
+
+  const scope = Array.isArray(task.scope) ? task.scope : [];
+  const recorded = new Set(Array.isArray(task.changedFiles) ? task.changedFiles : []);
+  const errors = [];
+  for (const file of changedPaths) {
+    const inScope = scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/'));
+    if (!inScope) errors.push('Changed file is outside active task scope: ' + file);
+    if (!recorded.has(file)) errors.push('Changed file is not recorded in the active task: ' + file);
+  }
+  return errors;
+}
+
 export function advanceTask(task, evidence, approved = false, snapshot = {}) {
   if (typeof evidence !== 'string' || !evidence.trim()) {
     throw new Error('Stage advancement requires non-empty evidence.');
@@ -160,6 +179,25 @@ function gitState() {
   };
 }
 
+
+function changedPaths() {
+  const base = process.env.TASK_DIFF_BASE || '';
+  const mode = process.env.TASK_DIFF_MODE || '';
+  if (base && !/^0+$/.test(base)) {
+    const range = mode === 'pull_request' ? [base + '...HEAD'] : [base, 'HEAD'];
+    try {
+      return execFileSync('git', ['diff', '--name-only', ...range], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim().split('\n').filter(Boolean);
+    } catch (error) {
+      throw new Error('Unable to compare task changes against the CI base commit: ' + error.message);
+    }
+  }
+  return gitState().files;
+}
+
 function assertAuthorizedBranch(snapshot) {
   if (snapshot.branch !== 'codex/simatu-work') {
     throw new Error('Refusing task-state mutation on unauthorized or unknown branch: ' + snapshot.branch);
@@ -183,6 +221,13 @@ function execute(command, args) {
       if (item.status !== 'active') console.log(item.status + ': ' + item.id + ' — ' + item.title);
     }
     console.log('Next queued: ' + (data.tasks.find(item => item.status === 'queued')?.id || 'none'));
+    return;
+  }
+  if (command === 'guard') {
+    const changed = changedPaths();
+    const changeErrors = validateTaskChanges(data, changed);
+    if (changeErrors.length) throw new Error(changeErrors.join('\\n'));
+    console.log('Task scope guard passed for ' + changed.filter(file => file !== 'tasks/register.json').length + ' changed files.');
     return;
   }
 
@@ -312,7 +357,7 @@ function execute(command, args) {
     return;
   }
 
-  throw new Error('Unknown command. Supported: status, validate, create, activate, advance, checkpoint, record-check, review-diff, complete, block.');
+  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, advance, checkpoint, record-check, review-diff, complete, block.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

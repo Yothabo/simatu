@@ -81,6 +81,7 @@ The task register update is part of the task deliverable and must be included in
 - npm run task:complete -- --evidence "..." — close a verified task.
 - npm run task:block -- --reason "..." — preserve and block a task.
 - npm run task:validate — validate register structure and invariants.
+- npm run task:guard — compare actual changed paths with the active task's approved scope and changedFiles record.
 - npm run task:test — run controller tests.
 
 The controller records state locally; it does not create/switch branches, commit, push, merge, deploy or alter GitHub settings. It cannot independently establish whether an AI genuinely understood inspected files: stage evidence is an explicit accountability record. Build and CI validation detect malformed register state and controller regressions, not the truth of an agent's claims.
@@ -133,7 +134,7 @@ Work only within the active task's approved scope. Cross-subsystem changes requi
 Customer name and phone number collected during checkout are used strictly for order processing and fulfilment. Do not introduce customer profiles, segmentation, customer analytics, comparisons, lifetime-value tracking, repeat-customer reporting or marketing analytics unless the owner explicitly changes this policy.
 
 ## 9. Verification and reporting
-Run checks proportionate to the change. Depending on scope, use TypeScript, targeted tests, unit tests, architecture checks, lint, production build, runtime checks and Git diff review.
+Run checks proportionate to the change. The task guard is part of npm run build and CI: every changed file (except the register file itself) must be within the active task scope and listed in its changedFiles record. Stage transitions and manual checkpoints capture the changed paths; do not bypass this guard. Depending on scope, use TypeScript, targeted tests, unit tests, architecture checks, lint, production build, runtime checks and Git diff review.
 
 Distinguish between checks executed, passed, failed, not run and manual behaviour not verified. Never claim success without executing the check.
 

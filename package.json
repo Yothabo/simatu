@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run task:validate && tsc && npm run check-architecture && vite build && npm run check-sizes",
+    "build": "npm run task:validate && npm run task:guard && tsc && npm run check-architecture && vite build && npm run check-sizes",
     "build:analyze": "tsc && vite build && node scripts/check-file-sizes.js",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
@@ -30,7 +30,8 @@
     "task:complete": "node scripts/task-controller.mjs complete",
     "task:block": "node scripts/task-controller.mjs block",
     "task:validate": "node scripts/task-controller.mjs validate",
-    "task:test": "node --test tests/task-controller.test.mjs"
+    "task:test": "node --test tests/task-controller.test.mjs",
+    "task:guard": "node scripts/task-controller.mjs guard"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",

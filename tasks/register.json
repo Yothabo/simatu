@@ -1,7 +1,7 @@
 {
   "version": 1,
   "activeTaskId": "SIM-001",
-  "nextTaskId": null,
+  "nextTaskId": "SIM-002",
   "updatedAt": "2026-12-04T00:00:00.000Z",
   "tasks": [
     {
@@ -31,7 +31,8 @@
         "npm commands expose lifecycle operations and build validates register integrity",
         "GitHub Actions validates register and runs controller tests",
         "Branch governance prohibits main and gates beta integration",
-        "Controller never performs branch or remote Git operations"
+        "Controller never performs branch or remote Git operations",
+        "Build and CI compare changed repository paths against the active task scope and changedFiles record."
       ],
       "stageRecords": {
         "inspect": {
@@ -57,6 +58,7 @@
         ".github/workflows/simatu-build-verification.yml",
         "AGENTS.md",
         "README.md",
+        "package.json",
         "scripts/task-controller.mjs",
         "tasks/register.json",
         "tests/task-controller.test.mjs"
@@ -66,8 +68,47 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Await GitHub Actions verification; record results and close SIM-001 only after all checks pass."
+        "The full TypeScript check currently fails on unresolved component imports in admin and homepage files; recorded as queued task SIM-002. SIM-001 remains in VERIFY until its own governance checks are confirmed."
       ],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z"
+    },
+    {
+      "id": "SIM-002",
+      "title": "Resolve outstanding TypeScript module-resolution failures in admin and homepage",
+      "objective": "Inspect the current component architecture and correct the unresolved imports and dependent TypeScript typing errors reported by the task-lifecycle CI run.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        "src/features/admin/components/AdminActivities.tsx",
+        "src/features/admin/components/admin-login/AdminLoginOverlays.tsx",
+        "src/features/admin/components/orders/components/OrderListMobile.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "src/pages/admin/components/AdminOrderModals.tsx",
+        "src/pages/admin/components/AdminProductModals.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/components/CustomDropdown",
+        "src/components/ForgotPasswordModal",
+        "src/components/AdminItemCard",
+        "src/components/OrderDetailsModal",
+        "src/components/AdminProductDetailsModal",
+        "src/components/SharedImage"
+      ],
+      "acceptanceCriteria": [
+        "Inspect each failing import and the current canonical component location before editing",
+        "Restore or correct imports without recreating duplicate legacy components",
+        "Resolve the dependent implicit-any typing error",
+        "npx tsc --noEmit passes",
+        "Run targeted tests and the production build"
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
       "createdAt": "2026-12-04T00:00:00.000Z",
       "updatedAt": "2026-12-04T00:00:00.000Z"
     }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceTask, canComplete, validateRegister } from '../scripts/task-controller.mjs';
+import { advanceTask, canComplete, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -60,4 +60,21 @@ test('completion accepts verification evidence only when checks pass and diff is
   assert.equal(canComplete(task, 'Verification evidence recorded.'), true);
   task.verification.checks.push({ name: 'build', status: 'failed' });
   assert.equal(canComplete(task, 'Verification evidence recorded.'), false);
+});
+
+test('rejects changed files that are outside the active task scope', () => {
+  const task = { ...makeTask(), scope: ['src/features/admin'], changedFiles: ['src/features/admin/AdminPage.tsx'] };
+  const data = { version: 1, activeTaskId: task.id, tasks: [task] };
+  assert.ok(validateTaskChanges(data, ['src/pages/Home.tsx']).some(error => error.includes('outside active task scope')));
+});
+
+test('requires every changed file to be recorded against the active task', () => {
+  const task = { ...makeTask(), scope: ['src/features/admin'], changedFiles: [] };
+  const data = { version: 1, activeTaskId: task.id, tasks: [task] };
+  assert.ok(validateTaskChanges(data, ['src/features/admin/AdminPage.tsx']).some(error => error.includes('not recorded')));
+});
+
+test('allows task-register-only commits when no task is active', () => {
+  const data = { version: 1, activeTaskId: null, tasks: [] };
+  assert.deepEqual(validateTaskChanges(data, ['tasks/register.json']), []);
 });
