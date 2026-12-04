@@ -62,7 +62,7 @@ export function useAdminOrderMutations({
         await ordersApi('DELETE', { id: order.id });
 
         if (adminRef.current && userIdRef.current === userId) {
-          toast.success(`Order ${order.order_number} deleted`);
+          toast.success(`Order ${order.order_number} archived`);
           await loadOrders();
         }
 
