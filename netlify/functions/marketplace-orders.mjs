@@ -59,6 +59,15 @@ async function createOrder(body) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [phone]);
+    const recentOrders = await client.query(
+      "SELECT COUNT(*)::int AS count FROM public.marketplace_orders WHERE customer_phone = $1 AND created_at >= now() - interval '1 hour'",
+      [phone]
+    );
+    if (recentOrders.rows[0]?.count >= 5) {
+      await client.query('ROLLBACK');
+      return error('Too many checkout attempts for this contact number. Please try again later.', 429);
+    }
     await client.query('SELECT public.expire_marketplace_inventory_reservations($1, NULL)', [25]);
     const merged = new Map();
     for (const item of normalized) {
@@ -291,7 +300,7 @@ export const config = {
     action: 'rate_limit',
     aggregateBy: 'ip',
     windowSize: 60,
-    windowLimit: 20,
+    windowLimit: 10,
   },
 };
 
