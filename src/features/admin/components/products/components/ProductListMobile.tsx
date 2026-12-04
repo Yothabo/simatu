@@ -1,6 +1,6 @@
 import AdminItemCard from '../../AdminItemCard';
 import { formatPrice } from '../../../../../shared/utilities/formatPrice';
-import { getCategoryTheme } from '../../../domain/marketplace/categoryTheme';
+import { getCategoryTheme } from '../../../../../domain/marketplace/categoryTheme';
 import type { AdminRow } from '../../../types/admin.types';
 
 type Props = { paginatedProducts: AdminRow[]; onSelectProduct: (product: AdminRow) => void };
