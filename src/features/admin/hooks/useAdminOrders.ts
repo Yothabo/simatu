@@ -20,7 +20,7 @@ export function useAdminOrders(
       ordersApi,
     });
 
-  const { changeOrderStatus, deleteOrder } = useAdminOrderMutations({
+  const { changeOrderStatus } = useAdminOrderMutations({
     userId,
     scope,
     loadOrders,
