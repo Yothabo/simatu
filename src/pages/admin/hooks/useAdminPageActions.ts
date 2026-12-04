@@ -43,7 +43,6 @@ export function useAdminPageActions({
 
   const [viewingProduct, setViewingProduct] = useState<AdminRow | null>(null);
   const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
-  const [confirmDeleteOrder, setConfirmDeleteOrder] = useState<Order | null>(null);
 
   const productActions = useProductActions({
     hideProduct: productData.hideProduct,
@@ -61,15 +60,6 @@ export function useAdminPageActions({
   async function handleOrderStatusChange(order: Order, newStatus: OrderStatus) {
     const success = await orderData.changeOrderStatus(order, newStatus);
     if (success) {
-      setViewingOrder(null);
-      void loadActivities();
-    }
-  }
-
-  async function handleDeleteOrder(order: Order) {
-    const success = await orderData.deleteOrder(order);
-    if (success) {
-      setConfirmDeleteOrder(null);
       setViewingOrder(null);
       void loadActivities();
     }
@@ -102,13 +92,6 @@ export function useAdminPageActions({
     onCloseViewingOrder: () => setViewingOrder(null),
     products: productsWithId,
     onStatusChange: handleOrderStatusChange,
-    onRequestDelete: (order) => {
-      setViewingOrder(null);
-      setConfirmDeleteOrder(order);
-    },
-    confirmDeleteOrder,
-    onConfirmDelete: handleDeleteOrder,
-    onCancelDelete: () => setConfirmDeleteOrder(null),
   };
 
   return {
