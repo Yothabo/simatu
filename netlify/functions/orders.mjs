@@ -15,7 +15,7 @@ const statuses = ['pending', 'confirmed', 'delivered', 'cancelled'];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function json(data, status = 200, headers = {}) {
-  return Response.json(data, { status, headers });
+  return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', ...headers } });
 }
 
 function error(message, status = 400, headers = {}) {
