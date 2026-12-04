@@ -13,8 +13,6 @@ export default function AdminDashboardContent({
   setActiveTab,
   adminRole,
   adminStoreSlug,
-  adminTheme,
-  setAdminTheme,
   userId,
   userName,
   accessToken,
@@ -115,7 +113,7 @@ export default function AdminDashboardContent({
       )}
 
       {activeTab === 'inventory' && isPlatformAdmin && (
-        <AdminInventory storefrontFilter="all" accessToken={accessToken} userId={userId} />
+        <AdminInventory accessToken={accessToken} />
       )}
 
       {activeTab === 'orders' && isPlatformAdmin && (
@@ -127,7 +125,6 @@ export default function AdminDashboardContent({
           isLoadingOrders={isLoadingOrders}
           orderPage={orderPage}
           totalOrderPages={totalOrderPages}
-          storefrontFilter="all"
           onSearchChange={(value) => {
             setOrderSearch(value);
             setOrderPage(1);
