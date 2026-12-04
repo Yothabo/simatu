@@ -12,7 +12,6 @@ export default function AdminDashboardContent({
   activeTab,
   setActiveTab,
   adminRole,
-  adminStoreSlug,
   userId,
   userName,
   accessToken,
@@ -152,7 +151,6 @@ export default function AdminDashboardContent({
       {activeTab === 'settings' && (
         <AdminSettingsTab
           adminRole={adminRole}
-          adminStoreSlug={adminStoreSlug}
           accessToken={accessToken}
         />
       )}
