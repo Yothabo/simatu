@@ -17,7 +17,9 @@ export const config = {
   },
 };
 
-export function createVisitorKey(request, context) {
+export // Netlify supplies context.ip server-side; browser-provided session IDs are never trusted.
+// The keyed fingerprint is pseudonymous and rotates daily to prevent cross-day tracking.
+function createVisitorKey(request, context) {
  const ip=typeof context?.ip==='string'?context.ip.trim():'';
  const userAgent=(request.headers.get('user-agent')||'').slice(0,512);
  const secret=process.env.DISCOVERY_EVENT_HMAC_SECRET||process.env.SUPABASE_DB_URL;
