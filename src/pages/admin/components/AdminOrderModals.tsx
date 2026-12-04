@@ -40,13 +40,13 @@ export default function AdminOrderModals({
 
       <ConfirmModal
         isOpen={!!confirmDeleteOrder}
-        title="Delete order permanently?"
+        title="Archive order?"
         message={
           confirmDeleteOrder
-            ? `Order ${confirmDeleteOrder.order_number} will be permanently removed. This cannot be undone.`
+            ? `Order ${confirmDeleteOrder.order_number} will be removed from the active list. Its order and item history will be retained. Only delivered or cancelled orders can be archived.`
             : ''
         }
-        confirmText="Delete"
+        confirmText="Archive"
         cancelText="Cancel"
         variant="grey"
         onConfirm={() => {
