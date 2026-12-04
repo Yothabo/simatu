@@ -4,7 +4,6 @@ import NewRequestForm from './NewRequestForm';
 import { useStoreRequests } from '../hooks/useStoreRequests';
 import AdminCategories from './AdminCategories';
 import AdminManagement from './AdminManagement';
-import MarketplaceCategoryManagement from './MarketplaceCategoryManagement';
 import type { Storefront } from '../types/admin.types';
 
 type AdminSettingsTabProps = {
@@ -46,7 +45,7 @@ export default function AdminSettingsTab({
             </h1>
             <p style={{ fontSize: 'var(--admin-size-supporting)', fontWeight: 'var(--admin-weight-normal)', color: 'var(--admin-text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isSuperAdmin
-                ? 'Manage platform access, marketplace taxonomy and governance.'
+                ? 'Manage platform access and governance. Marketplace categories and subcategories are managed in Discovery.'
                 : 'Manage settings and support requests for your assigned storefront.'}
             </p>
           </div>
@@ -73,7 +72,6 @@ export default function AdminSettingsTab({
 
       {isSuperAdmin && accessToken && (
         <>
-          <MarketplaceCategoryManagement accessToken={accessToken} />
           <AdminManagement accessToken={accessToken} />
         </>
       )}
