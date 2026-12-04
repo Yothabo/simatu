@@ -1,9 +1,5 @@
 import type { InventoryItem } from '../types';
-
-function csvCell(value: string | number): string {
-  const text = String(value);
-  return '"' + text.replace(/"/g, '""') + '"';
-}
+import { csvCell } from '../../../utils/csv';
 
 export function exportInventoryCsv(items: InventoryItem[]): void {
   const rows: (string | number)[][] = [
