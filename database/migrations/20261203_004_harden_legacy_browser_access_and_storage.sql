@@ -17,6 +17,9 @@ DROP POLICY IF EXISTS "Admins can read legacy products" ON public.products;
 DROP POLICY IF EXISTS "Admins can insert products" ON public.products;
 DROP POLICY IF EXISTS "Admins can update products" ON public.products;
 DROP POLICY IF EXISTS "Admins can delete products" ON public.products;
+DROP POLICY IF EXISTS "Admins can insert legacy products" ON public.products;
+DROP POLICY IF EXISTS "Admins can update legacy products" ON public.products;
+DROP POLICY IF EXISTS "Admins can delete legacy products" ON public.products;
 
 CREATE POLICY "Admins can read legacy products"
   ON public.products
@@ -102,6 +105,10 @@ DROP POLICY IF EXISTS "Admins can read orders" ON public.orders;
 DROP POLICY IF EXISTS "Admins can insert orders" ON public.orders;
 DROP POLICY IF EXISTS "Admins can update orders" ON public.orders;
 DROP POLICY IF EXISTS "Admins can delete orders" ON public.orders;
+DROP POLICY IF EXISTS "Admins can read own tenant orders" ON public.orders;
+DROP POLICY IF EXISTS "Admins can insert own tenant orders" ON public.orders;
+DROP POLICY IF EXISTS "Admins can update own tenant orders" ON public.orders;
+DROP POLICY IF EXISTS "Admins can delete own tenant orders" ON public.orders;
 
 CREATE POLICY "Admins can read own tenant orders"
   ON public.orders
@@ -188,6 +195,9 @@ CREATE POLICY "Admins can delete own tenant orders"
 DROP POLICY IF EXISTS "Admin upload access" ON storage.objects;
 DROP POLICY IF EXISTS "Admin update access" ON storage.objects;
 DROP POLICY IF EXISTS "Admin delete access" ON storage.objects;
+DROP POLICY IF EXISTS "Active administrators may upload product media" ON storage.objects;
+DROP POLICY IF EXISTS "Active administrators may update product media" ON storage.objects;
+DROP POLICY IF EXISTS "Active administrators may delete product media" ON storage.objects;
 
 CREATE POLICY "Active administrators may upload product media"
   ON storage.objects
