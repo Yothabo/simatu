@@ -21,10 +21,11 @@ vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
 import handler from '../../netlify/functions/products.mjs';
 
 function makeRequest(method: string, body?: unknown) {
+  const hasBody = body !== undefined && !['GET', 'HEAD'].includes(method.toUpperCase());
   return new Request('https://example.test/.netlify/functions/products', {
     method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: hasBody ? { 'content-type': 'application/json' } : undefined,
+    body: hasBody ? JSON.stringify(body) : undefined,
   });
 }
 
