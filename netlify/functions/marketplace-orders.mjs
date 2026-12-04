@@ -34,7 +34,7 @@ async function createOrder(body) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('SELECT public.expire_marketplace_inventory_reservations($1, NULL)', [100]);
+    await client.query('SELECT public.expire_marketplace_inventory_reservations($1, NULL)', [25]);
     const merged = new Map();
     for (const item of normalized) {
       const key = item.productId+'|'+(item.variantId||'base');
