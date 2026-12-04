@@ -11,6 +11,29 @@ ALTER TABLE public.marketplace_inventory_reservations
   ADD CONSTRAINT marketplace_inventory_reservations_status_check
   CHECK (status IN ('reserved','committed','released','expired'));
 
+-- Give existing, fully-reserved unpaid orders the same 30-minute hold
+-- measured from their original checkout time. Orders without a complete
+-- reservation set are deliberately left untouched for manual reconciliation.
+UPDATE public.marketplace_orders o
+SET reservation_expires_at = o.created_at + INTERVAL '30 minutes'
+WHERE o.reservation_expires_at IS NULL
+  AND o.payment_status IN ('unpaid','pending')
+  AND o.status NOT IN ('cancelled','delivered','shipped')
+  AND EXISTS (
+    SELECT 1
+    FROM public.marketplace_inventory_reservations r
+    WHERE r.order_id = o.id AND r.status = 'reserved'
+  )
+  AND (
+    SELECT COUNT(*)
+    FROM public.marketplace_order_items oi
+    WHERE oi.order_id = o.id
+  ) = (
+    SELECT COUNT(*)
+    FROM public.marketplace_inventory_reservations r
+    WHERE r.order_id = o.id AND r.status = 'reserved'
+  );
+
 CREATE INDEX IF NOT EXISTS marketplace_orders_reservation_expiry_idx
   ON public.marketplace_orders(reservation_expires_at, id)
   WHERE reservation_expires_at IS NOT NULL
