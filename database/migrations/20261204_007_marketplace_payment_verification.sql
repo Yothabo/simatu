@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.marketplace_payment_verifications (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS marketplace_payment_verifications_reference_idx
-  ON public.marketplace_payment_verifications(payment_method, transaction_reference);
+  ON public.marketplace_payment_verifications(payment_method, lower(trim(transaction_reference)));
 
 ALTER TABLE public.marketplace_payment_verifications ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.marketplace_payment_verifications
