@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-04T21:33:39.594Z",
+  "updatedAt": "2026-12-04T21:34:27.161Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -369,7 +369,7 @@
       "title": "Validate and remediate the performance, latency and security assessment",
       "objective": "Independently verify the supplied A–F findings against current Simatu source, infrastructure configuration and test behavior; produce a risk-ranked evidence-based remediation plan and implement only approved, safe changes in phased scope.",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "scope": [
         "netlify/functions/_shared/auth.mjs",
         "netlify/functions/admin-context.mjs",
@@ -408,6 +408,10 @@
         "inspect": {
           "evidence": "Inspected the current shared admin authorization implementation, admin-context/session/activity handlers, admin request telemetry and 60-second client heartbeat, representative admin and marketplace endpoints, discovery event frontend caller and function route, Netlify redirects, Vite and local development scripts, environment ignore/example files, Supabase client initialization, Vitest setup and AdminOverview interaction tests, package manifest/lockfile, and GitHub Actions timings. Confirmed the current CI build takes 3.45s, the full unit suite 9.51s, and the AdminOverview interaction test 1.155s; local Termux measurements are materially slower. Verified current official Vite, Vitest, Netlify CLI and Supabase pooling guidance.",
           "completedAt": "2026-12-04T21:33:39.594Z"
+        },
+        "assess": {
+          "evidence": "Assessment: A1 confirmed with qualification—requireAdmin performs one remote Supabase Auth validation, one joined admins/stores query, one admin_sessions lookup and one heartbeat UPDATE; admin-context adds a store metadata query. The same auth module is used across separate function invocations, so a request-scoped cache does not eliminate cross-endpoint calls. A3 disproven in current source: KineticMoodboard calls /api/marketplace-discovery-event, the function config registers that exact path, and netlify.toml routes /api/*; calls are fire-and-forget with no retry. A2 partially confirmed: endpoint-local pg pools commonly max at 2; some define 10s connectionTimeoutMillis while admin-context/activity do not; no statement timeout is configured in inspected pools. Actual Supavisor mode and 30s timeout incidence cannot be independently verified without the redacted DB host/port and raw logs. D1 partially verified: client Supabase initialization uses only VITE_SUPABASE_PUBLISHABLE_KEY; .env and .env.* are ignored except .env.example; service-role use inspected is confined to server functions and is not VITE-prefixed. Full secret-history/Netlify environment scan remains unverified. D2 qualified: dev:local sources .env and exports it to that command's child processes, not globally to unrelated shell processes. D3 partially confirmed: Vite server host:true and dev:local --host 0.0.0.0 expose the frontend dev server on LAN; Netlify functions:serve documentation uses localhost:9999 by default, and admin handlers require authenticated admin sessions, so the report's unauthenticated destructive-endpoint claim is overstated. D4 low risk: server timing is logged server-side, not returned in API payloads; separate browser telemetry logs client request timings to the console. B1 partially confirmed: all Vitest tests use jsdom and the global setup imports Testing Library; CI suite wall time is 9.51s (tests 1.80s, setup 5.72s, environment 10.43s cumulative across workers, prepare 2.19s), so cumulative categories overlap and do not prove the report's 76% wall-time claim. B2 not confirmed as a flaky test: AdminOverview interaction test is 1.155s in CI versus 15.33s in Termux; its source uses fake timers and synchronous role queries rather than long waitFor calls. C1 disproven as a repository-wide build bottleneck: Vite production build is 3.45s in CI versus 61s on Termux; this points to host/runtime differences and requires repeat local warm/cold measurements before config changes. C2 partially confirmed: lockfile contains esbuild 0.18.20 and 0.28.1 under separate dependency trees, but simultaneous persistent daemons and 14MB runtime impact are not established. C3 confirmed by the build warning for 14-month-old caniuse-lite data. F1 confirmed: project uses Vite 4.5.14, outside currently supported Vite release lines. B3 confirmed: Vitest 0.34.6 is substantially behind; current Vitest 5.2 requires Vite >=6.4 and Node >=22.12, so upgrades must be coordinated. F2 qualified: Netlify CLI 27.16.1 is behind current 27.23.0, but this is a modest update gap and no specific security vulnerability was evidenced. E2 has no present scale concern; task validation/guard are small linear scans. Infrastructure sizing, pool mode, actual connection exhaustion, historical secret exposure and startup bundle-loading behavior cannot be established from source alone.",
+          "completedAt": "2026-12-04T21:34:27.161Z"
         }
       },
       "checkpoints": [
@@ -418,6 +422,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote branch changes recorded",
           "changedFiles": []
+        },
+        {
+          "note": "Evidence-based finding classification completed; no source behavior changed",
+          "stage": "assess",
+          "createdAt": "2026-12-04T21:34:27.161Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -425,9 +437,16 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Confirm SUPABASE_DB_URL host and port only (redact username, password, project secrets) to identify direct/session/transaction pooling mode.",
+        "Confirm Supabase JWT signing algorithm from Auth settings before considering local JWKS verification; do not add token caching or skip revocation checks.",
+        "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
+        "Run a warm and cold production build plus isolated AdminOverview test on Termux to establish device-specific baselines.",
+        "Confirm whether LAN access to the Vite development server is an intentional workflow requirement before changing the default bind address.",
+        "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure."
+      ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-04T21:33:39.594Z",
+      "updatedAt": "2026-12-04T21:34:27.161Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     }
   ]
