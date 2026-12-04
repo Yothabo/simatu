@@ -117,20 +117,11 @@ interface KineticMoodboardProps {
 }
 
 
-const getDiscoverySessionKey = () => {
-  try {
-    const existing = localStorage.getItem('simatu-discovery-session-key');
-    if (existing && /^[a-zA-Z0-9_-]{8,120}$/.test(existing)) return existing;
-    const next = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'session-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-    localStorage.setItem('simatu-discovery-session-key', next);
-    return next;
-  } catch { return 'session-' + Date.now(); }
-};
 const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: string, subcategorySlug = '') => {
   if (!categorySlug) return;
-  fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug,session_key:getDiscoverySessionKey()}), keepalive:true }).catch(()=>{});
+  fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug}), keepalive:true }).catch(()=>{});
 };
-const trackDiscoveryImpressions = (events: Array<{ category_slug: string; subcategory_slug: string; session_key: string }>) => {
+const trackDiscoveryImpressions = (events: Array<{ category_slug: string; subcategory_slug: string }>) => {
   if (!events.length) return;
   fetch('/api/marketplace-discovery-event', {
     method:'POST',
@@ -605,7 +596,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (adminMode || decorativeOnly || !interactive || !viewportRef.current) return;
     const root = viewportRef.current;
     const seen = new Set<string>();
-    const pending: Array<{category_slug:string;subcategory_slug:string;session_key:string}> = [];
+    const pending: Array<{category_slug:string;subcategory_slug:string}> = [];
     let flushTimer: ReturnType<typeof setTimeout> | null = null;
     const flush = () => {
       if (flushTimer !== null) clearTimeout(flushTimer);
@@ -621,7 +612,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         const key = el.dataset.discoveryTileKey || '';
         if (!key || !categorySlug || seen.has(key)) continue;
         seen.add(key);
-        pending.push({category_slug:categorySlug,subcategory_slug:subcategorySlug,session_key:getDiscoverySessionKey()});
+        pending.push({category_slug:categorySlug,subcategory_slug:subcategorySlug});
         observer.unobserve(el);
       }
       if (pending.length >= 12) flush();
