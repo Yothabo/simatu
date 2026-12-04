@@ -30,9 +30,14 @@ export default async function handler(request) {
   }
   if (!admin) return json({ error: 'Authentication required.' }, 401);
 
+  const requestedStoreId = new URL(request.url).searchParams.get('storeId');
+  if (admin.role === 'store_admin' && requestedStoreId && requestedStoreId !== admin.store_id) {
+    return json({ error: 'You cannot access another provider storefront.' }, 403);
+  }
+
   const storeId = admin.role === 'store_admin'
     ? admin.store_id
-    : new URL(request.url).searchParams.get('storeId');
+    : requestedStoreId;
   if (!storeId || !uuidPattern.test(storeId)) {
     return json({ error: 'A valid provider store is required.' }, 400);
   }
