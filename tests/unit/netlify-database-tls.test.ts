@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { runtimeDatabaseUrl } from '../../netlify/functions/_shared/marketplace-db-ssl.mjs';
 
 function collectSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -36,6 +37,75 @@ describe('Netlify PostgreSQL transport security', () => {
       const source = readFileSync(path, 'utf8');
       return /rejectUnauthorized\s*:\s*false/.test(source)
         || !source.includes('marketplaceDbSsl()');
+    });
+
+    expect(violations).toEqual([]);
+  });
+});
+
+
+describe('Netlify runtime database connection', () => {
+  const originalRuntimeUrl = process.env.SUPABASE_DB_RUNTIME_URL;
+  const originalMigrationUrl = process.env.SUPABASE_DB_URL;
+
+  afterEach(() => {
+    if (originalRuntimeUrl === undefined) delete process.env.SUPABASE_DB_RUNTIME_URL;
+    else process.env.SUPABASE_DB_RUNTIME_URL = originalRuntimeUrl;
+
+    if (originalMigrationUrl === undefined) delete process.env.SUPABASE_DB_URL;
+    else process.env.SUPABASE_DB_URL = originalMigrationUrl;
+  });
+
+  it('requires the runtime URL and never falls back to the migration URL', () => {
+    delete process.env.SUPABASE_DB_RUNTIME_URL;
+    process.env.SUPABASE_DB_URL = 'postgresql://migration-user:secret@db.example.test:5432/postgres';
+
+    expect(() => runtimeDatabaseUrl()).toThrow(
+      'SUPABASE_DB_RUNTIME_URL is required for Netlify database access.',
+    );
+  });
+
+  it('accepts the hosted Supavisor transaction pooler URL', () => {
+    const url = 'postgresql://runtime-user:secret@aws-0-region.pooler.supabase.com:6543/postgres';
+    process.env.SUPABASE_DB_RUNTIME_URL = url;
+
+    expect(runtimeDatabaseUrl()).toBe(url);
+  });
+
+  it('accepts an intentionally configured local Supabase database URL', () => {
+    const url = 'postgresql://postgres:secret@127.0.0.1:54322/postgres';
+    process.env.SUPABASE_DB_RUNTIME_URL = url;
+
+    expect(runtimeDatabaseUrl()).toBe(url);
+  });
+
+  it.each([
+    'not-a-url',
+    'https://db.example.test:6543/postgres',
+    'postgresql://runtime-user:secret@db.example.test/postgres',
+    'postgresql://runtime-user:secret@db.example.test:6543',
+  ])('rejects an invalid PostgreSQL connection URL: %s', (url) => {
+    process.env.SUPABASE_DB_RUNTIME_URL = url;
+
+    expect(() => runtimeDatabaseUrl()).toThrow(
+      'SUPABASE_DB_RUNTIME_URL must include a PostgreSQL host, port and database.',
+    );
+  });
+});
+
+describe('Netlify runtime database pool configuration', () => {
+  it('uses the dedicated runtime URL for every PostgreSQL pool', () => {
+    const root = resolve(process.cwd(), 'netlify/functions');
+    const poolFiles = collectSourceFiles(root).filter((path) => {
+      return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes('new Pool(');
+    });
+
+    expect(poolFiles.length).toBeGreaterThan(0);
+
+    const violations = poolFiles.filter((path) => {
+      const source = readFileSync(path, 'utf8');
+      return !source.includes('runtimeDatabaseUrl()')
+        || /connectionString\s*:\s*process\.env\.SUPABASE_DB_URL/.test(source);
     });
 
     expect(violations).toEqual([]);
