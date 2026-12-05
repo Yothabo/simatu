@@ -5,10 +5,10 @@ This document is mandatory for all AI-assisted work in this repository. Read it 
 ## 1. Owner authority and authorization
 The repository owner controls task scope, architecture, branch selection, commits, pushes, pull requests, merges and releases. Never infer authorization for one operation from authorization for another.
 
-- Approval to implement is not approval to commit.
-- Approval to commit is not approval to push.
-- Approval to push is not approval to merge.
-- A merge requires explicit authorization for its destination.
+- The repository owner has granted standing authorization to commit implementation and documentation changes directly to `codex/simatu-work`. Do not ask for this authorization again for commits to that branch.
+- This standing authorization does not permit pushes, merges, deployments, promotions or releases to `main` or `beta`.
+- Approval to implement is not approval to merge or release.
+- A merge into a protected branch requires explicit authorization for that exact destination and operation.
 - If authorization or scope is unclear, stop and ask.
 
 ## 2. Branch governance
@@ -171,3 +171,38 @@ After applying a migration, verify intended tables, columns, indexes, constraint
     cd ~/simatu && set -a && source .env && set +a && psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;"
 
 Never fall back to DATABASE_URL, a local socket or a guessed database variable. If SUPABASE_DB_URL is missing, inspect established environment configuration rather than inventing connection setup. Confirm the target is the intended development database before executing migrations. Never run migrations against production without explicit owner authorization.
+
+
+## 12. Deployment architecture and environment ownership
+
+Simatu has two intentionally separate application deployment targets. Preserve this routing in all repository, CI/CD and platform work.
+
+| Platform | Simatu role | Git branch | Expected deployment behavior |
+|---|---|---|---|
+| Vercel | Production application server | `main` | Every push to, or merge into, `main` triggers a Vercel Production deployment and updates production domains. |
+| Netlify | Beta application server | `beta` | Every push to, or merge into, `beta` triggers the Netlify beta deployment. |
+
+### Vercel production
+- The Vercel project connected to `Yothabo/simatu` must use `main` as its Production Branch.
+- Git pushes and merges to `main` are the normal production release mechanism. Do not replace this with a workflow that deploys `codex/simatu-work` or `beta` to production.
+- `codex/simatu-work` and other non-production branches may create Vercel Preview deployments for validation only. A preview deployment is not a production release.
+- Production domains and aliases must remain attached to the Vercel Production environment, whose source branch is `main`.
+
+### Netlify beta
+- The Netlify site is the beta deployment target. Its branch deployment configuration must deploy `beta` automatically on pushes and merges to that branch.
+- If Netlify represents this site-wide target using a setting named “production branch”, configure that setting as `beta`; this is Netlify's internal label for the beta site and does not make it Simatu production.
+- Do not route `main` pushes to the Netlify beta site, or route `beta` pushes to Vercel Production.
+
+### Supabase integration and data boundaries
+- Vercel is connected to Supabase. Preserve the Vercel–Supabase integration and its environment-variable synchronization; do not replace integration-managed credentials with guessed or copied values.
+- Vercel Production deployments from `main` must use the intended production Supabase project and production credentials.
+- Vercel Preview deployments must not silently inherit production database credentials for test writes. Use a matching Supabase preview branch or explicitly isolated preview credentials where preview database access is required. Verify the mapping before relying on it.
+- Netlify beta must use the owner-designated beta Supabase configuration. Do not assume it is the same database as Vercel Production, and do not change its target without explicit owner direction.
+- Keep database URLs, API keys, JWT secrets and service credentials server-side where required. Never print, commit, or copy secret values between environments.
+- A frontend deployment does not authorize a database migration. Production migrations require explicit owner authorization and the repository's approved migration procedure.
+
+### Deployment safety
+- Never manually deploy, promote, alias, or release a work-branch or beta build to Vercel Production.
+- Never change Vercel's Production Branch, Netlify's beta branch configuration, custom domains, or Supabase environment mappings without explicit owner authorization for that configuration change.
+- Before diagnosing a deployment, identify the platform, Git branch, deployment target, commit and associated Supabase environment. Report Preview, Beta and Production distinctly.
+- Automatic deployments are expected only from their designated branch: Vercel Production from `main`; Netlify Beta from `beta`. A successful preview build does not prove either release path is configured correctly.
