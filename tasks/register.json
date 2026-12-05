@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-05T10:51:31.581Z",
+  "updatedAt": "2026-12-05T19:09:08.480Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -549,15 +549,32 @@
             "AGENTS.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Bounded the remaining eight Netlify pools with explicit 10-second idle and connection timeouts; added a 42-pool regression guard. Updated the Vercel task-scope guard to compare the checked-out deployment commit rather than platform-generated workspace mutations, with focused regression coverage.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T19:09:08.480Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "implementation committed on the authorized work branch; latest CI verification pending",
+          "changedFiles": [
+            "netlify/functions/activity.mjs",
+            "netlify/functions/admin-context.mjs",
+            "netlify/functions/admin-delete.mjs",
+            "netlify/functions/admin-invitations-accept.mjs",
+            "netlify/functions/admin-invitations-resend.mjs",
+            "netlify/functions/admin-invitations-revoke.mjs",
+            "netlify/functions/admin-session.mjs",
+            "netlify/functions/admins.mjs",
+            "scripts/task-controller.mjs",
+            "tests/unit/task-controller-vercel-guard.test.ts"
+          ]
         }
       ],
       "changedFiles": [
+        ".env.example",
+        "AGENTS.md",
         "netlify/functions/_shared/auth.mjs",
-        "netlify/functions/admin-session.mjs",
-        "tests/unit/auth.test.ts",
-        "vite.config.ts",
-        "package.json",
-        "tasks/register.json",
+        "netlify/functions/_shared/marketplace-db-ssl.mjs",
         "netlify/functions/activity.mjs",
         "netlify/functions/admin-context.mjs",
         "netlify/functions/admin-delete.mjs",
@@ -573,6 +590,7 @@
         "netlify/functions/admin-provider-network.mjs",
         "netlify/functions/admin-provider-profile-reviews.mjs",
         "netlify/functions/admin-provider-service-reviews.mjs",
+        "netlify/functions/admin-session.mjs",
         "netlify/functions/admin-store-marketplace-taxonomy.mjs",
         "netlify/functions/admins.mjs",
         "netlify/functions/business-center.mjs",
@@ -599,11 +617,14 @@
         "netlify/functions/simatu-platform-ads.mjs",
         "netlify/functions/simatu-platform-campaigns.mjs",
         "netlify/functions/simatu-platform-services.mjs",
-        "netlify/functions/_shared/marketplace-db-ssl.mjs",
-        "tests/unit/netlify-database-tls.test.ts",
-        ".env.example",
+        "package.json",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
         "tests/setup.ts",
-        "AGENTS.md"
+        "tests/unit/auth.test.ts",
+        "tests/unit/netlify-database-tls.test.ts",
+        "tests/unit/task-controller-vercel-guard.test.ts",
+        "vite.config.ts"
       ],
       "verification": {
         "checks": []
@@ -619,7 +640,7 @@
         "Run a local Netlify Functions smoke test against the configured runtime URL before considering the pooler switch operational."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-05T10:51:31.581Z",
+      "updatedAt": "2026-12-05T19:09:08.480Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
