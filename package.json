@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist node_modules",
     "check-sizes": "node scripts/check-file-sizes.js",
-    "dev:local": "set -a && . ./.env && set +a && concurrently -k -n FUNCTIONS,VITE -c cyan,green \"netlify functions:serve --functions netlify/functions --port 9999\" \"vite --host 0.0.0.0\"",
+    "dev:local": "set -a && . ./.env && set +a && concurrently -k -n FUNCTIONS,VITE -c cyan,green \"netlify functions:serve --functions netlify/functions --port 9999\" \"vite --host 127.0.0.1\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run tests/unit",

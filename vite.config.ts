@@ -20,12 +20,17 @@ export default defineConfig({
   publicDir: 'public',
   server: {
     port: 5173,
-    host: true,
+    host: '127.0.0.1',
     proxy: {
       '/api': {
         target: 'http://localhost:9999',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '/.netlify/functions')
+        rewrite: (path) => (
+          path.startsWith('/api/marketplace-orders') ||
+          path.startsWith('/api/marketplace-discovery-event')
+            ? path
+            : path.replace(/^\/api/, '/.netlify/functions')
+        )
       }
     }
   },
