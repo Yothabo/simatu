@@ -6,6 +6,8 @@ const pool = new Pool({
   connectionString: runtimeDatabaseUrl(),
   ssl: marketplaceDbSsl(),
   max: 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
 });
 
 function json(data, status = 200) {
