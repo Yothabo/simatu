@@ -180,7 +180,36 @@ function gitState() {
 }
 
 
-function changedPaths() {
+export function changedPaths() {
+  // Vercel mutates its build workspace while installing dependencies and
+  // writing project metadata. Validate the deployed commit, not those
+  // platform-generated working-tree files.
+  if (process.env.VERCEL === '1') {
+    try {
+      const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim();
+      const deployedSha = process.env.VERCEL_GIT_COMMIT_SHA || '';
+      if (deployedSha && deployedSha.toLowerCase() !== head.toLowerCase()) {
+        throw new Error('Vercel commit metadata does not match the checked-out HEAD.');
+      }
+      const parent = execFileSync('git', ['rev-parse', 'HEAD^'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim();
+      return execFileSync('git', ['diff', '--name-only', parent, head], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim().split('\n').filter(Boolean);
+    } catch (error) {
+      throw new Error('Unable to validate the Vercel deployment commit: ' + error.message);
+    }
+  }
+
   const base = process.env.TASK_DIFF_BASE || '';
   const mode = process.env.TASK_DIFF_MODE || '';
   if (base && !/^0+$/.test(base)) {
