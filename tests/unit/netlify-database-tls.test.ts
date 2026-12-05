@@ -118,3 +118,22 @@ describe('Netlify runtime database pool configuration', () => {
     expect(violations).toEqual([]);
   });
 });
+
+describe('Netlify PostgreSQL pool bounds', () => {
+  it('sets finite connection and idle timeouts for every database pool', () => {
+    const root = resolve(process.cwd(), 'netlify/functions');
+    const poolFiles = collectSourceFiles(root).filter((path) => {
+      return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes('new Pool(');
+    });
+
+    expect(poolFiles.length).toBe(42);
+
+    const violations = poolFiles.filter((path) => {
+      const source = readFileSync(path, 'utf8');
+      return !/connectionTimeoutMillis\\s*:\\s*10000/.test(source)
+        || !/idleTimeoutMillis\\s*:\\s*10000/.test(source);
+    });
+
+    expect(violations).toEqual([]);
+  });
+});
