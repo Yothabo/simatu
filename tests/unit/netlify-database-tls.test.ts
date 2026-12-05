@@ -79,12 +79,19 @@ describe('Netlify runtime database connection', () => {
     expect(runtimeDatabaseUrl()).toBe(url);
   });
 
+  it('rejects a malformed connection URL without echoing its value', () => {
+    process.env.SUPABASE_DB_RUNTIME_URL = 'not-a-url';
+
+    expect(() => runtimeDatabaseUrl()).toThrow(
+      'SUPABASE_DB_RUNTIME_URL must be a valid PostgreSQL connection URL.',
+    );
+  });
+
   it.each([
-    'not-a-url',
     'https://db.example.test:6543/postgres',
     'postgresql://runtime-user:secret@db.example.test/postgres',
     'postgresql://runtime-user:secret@db.example.test:6543',
-  ])('rejects an invalid PostgreSQL connection URL: %s', (url) => {
+  ])('rejects an incomplete PostgreSQL connection URL: %s', (url) => {
     process.env.SUPABASE_DB_RUNTIME_URL = url;
 
     expect(() => runtimeDatabaseUrl()).toThrow(
