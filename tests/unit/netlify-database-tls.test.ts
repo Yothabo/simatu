@@ -130,8 +130,8 @@ describe('Netlify PostgreSQL pool bounds', () => {
 
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
-      return !/connectionTimeoutMillis\\s*:\\s*10000/.test(source)
-        || !/idleTimeoutMillis\\s*:\\s*10000/.test(source);
+      return !/connectionTimeoutMillis\s*:\s*10000/.test(source)
+        || !/idleTimeoutMillis\s*:\s*10000/.test(source);
     });
 
     expect(violations).toEqual([]);
