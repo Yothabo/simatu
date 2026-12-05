@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-05T19:09:08.480Z",
+  "updatedAt": "2026-12-05T19:12:48.115Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -568,6 +568,14 @@
             "scripts/task-controller.mjs",
             "tests/unit/task-controller-vercel-guard.test.ts"
           ]
+        },
+        {
+          "note": "Remote verification passed after the pool-timeout and Vercel task-guard corrections: GitHub Actions build verification run 1001 passed task validation, scope guard, controller tests, TypeScript, production build and all 368 unit tests; Supabase read-only audit run 508 passed; Vercel Preview for commit aa13e6b is READY. Remaining work is runtime/environment verification and performance evidence.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T19:12:48.115Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote verification complete; local Termux and hosted Netlify checks remain outstanding",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -631,16 +639,15 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Confirm Supabase JWT signing algorithm from Auth settings before considering local JWKS verification; do not add token caching or skip revocation checks.",
         "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
         "Run a warm and cold production build plus isolated AdminOverview test on Termux to establish device-specific baselines.",
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
-        "Run TypeScript and production build verification against the remote Phase 1 commit; resolve any failures before marking Phase 1 verified.",
-        "Configure SUPABASE_DB_RUNTIME_URL in Netlify and local .env using the hosted Supavisor transaction pooler URL (port 6543); keep SUPABASE_DB_URL for Termux/psql migrations. Never share the URL or password.",
-        "Run a local Netlify Functions smoke test against the configured runtime URL before considering the pooler switch operational."
+        "Confirm SUPABASE_DB_RUNTIME_URL is configured in the Netlify Beta environment with the hosted Supavisor transaction pooler URL (port 6543); never share the URL or password.",
+        "Run a local Netlify Functions smoke test against the configured runtime URL before considering the pooler switch operational.",
+        "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-05T19:09:08.480Z",
+      "updatedAt": "2026-12-05T19:12:48.115Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
