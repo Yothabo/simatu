@@ -1,8 +1,8 @@
 import { Pool } from 'pg';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 
-const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
+const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const validImage = (value) => { if (!value) return true; try { return ['https:','http:'].includes(new URL(value).protocol); } catch { return false; } };
 const slugify = (value) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
