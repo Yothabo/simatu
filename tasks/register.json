@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-05T07:25:00.000Z",
+  "updatedAt": "2026-12-05T10:51:31.581Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -392,7 +392,8 @@
         "tests/unit",
         "tests/setup.ts",
         "scripts",
-        ".env.example"
+        ".env.example",
+        "AGENTS.md"
       ],
       "acceptanceCriteria": [
         "Verify each reported finding against current code or authoritative runtime evidence; distinguish confirmed, partially confirmed, unverified and incorrect claims.",
@@ -537,6 +538,17 @@
             "tests/unit/netlify-database-tls.test.ts",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Documented deployment ownership: Vercel production tracks main; Netlify beta tracks beta; Supabase environment separation and integration safeguards are explicit in AGENTS.md.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T10:51:31.579Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "deployment governance documentation committed on authorized work branch",
+          "changedFiles": [
+            "AGENTS.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -590,7 +602,8 @@
         "netlify/functions/_shared/marketplace-db-ssl.mjs",
         "tests/unit/netlify-database-tls.test.ts",
         ".env.example",
-        "tests/setup.ts"
+        "tests/setup.ts",
+        "AGENTS.md"
       ],
       "verification": {
         "checks": []
@@ -606,7 +619,7 @@
         "Run a local Netlify Functions smoke test against the configured runtime URL before considering the pooler switch operational."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-05T10:10:00.000Z",
+      "updatedAt": "2026-12-05T10:51:31.581Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
