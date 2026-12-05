@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceTask, canComplete, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { execFileSync } from 'node:child_process';
+import { advanceTask, canComplete, changedPaths, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -77,4 +78,25 @@ test('requires every changed file to be recorded against the active task', () =>
 test('allows task-register-only commits when no task is active', () => {
   const data = { version: 1, activeTaskId: null, tasks: [] };
   assert.deepEqual(validateTaskChanges(data, ['tasks/register.json']), []);
+});
+
+
+test('uses the deployed commit diff instead of Vercel-generated workspace changes', () => {
+  const previousVercel = process.env.VERCEL;
+  const previousCommitSha = process.env.VERCEL_GIT_COMMIT_SHA;
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const expected = execFileSync('git', ['diff', '--name-only', 'HEAD^', 'HEAD'], {
+    encoding: 'utf8'
+  }).trim().split('\\n').filter(Boolean);
+
+  try {
+    process.env.VERCEL = '1';
+    process.env.VERCEL_GIT_COMMIT_SHA = head;
+    assert.deepEqual(changedPaths(), expected);
+  } finally {
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+    if (previousCommitSha === undefined) delete process.env.VERCEL_GIT_COMMIT_SHA;
+    else process.env.VERCEL_GIT_COMMIT_SHA = previousCommitSha;
+  }
 });
