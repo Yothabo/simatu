@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import { requireAdmin } from './_shared/auth.mjs';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
-const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
+const pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 const fail=(message,status=400)=>json({error:message},status);
@@ -38,4 +38,4 @@ async function record(body,admin){
  await c.query('COMMIT');return json({success:true,movement:m.rows[0]});
  }catch(e){await c.query('ROLLBACK').catch(()=>{});console.error('[marketplace-inventory] movement failed',{code:e?.code||null});return fail(e?.code==='23505'?'A stock balance already exists for this product or variant.':'Unable to record stock movement.',e?.code==='23505'?409:500);}finally{c.release();}
 }
-export default async req=>{try{if(!process.env.SUPABASE_DB_URL)return fail('Marketplace inventory service is not configured.',500);if(!['GET','POST'].includes(req.method))return fail('Method not allowed.',405);const a=await auth(req);if(a.response)return a.response;if(req.method==='GET')return await list();let body;try{body=await req.json();}catch{return fail('Malformed JSON.');}return await record(body,a.admin);}catch(e){console.error('[marketplace-inventory] handler failed',{code:e?.code||null});return fail('Marketplace inventory service unavailable.',500);}};
+export default async req=>{try{if(!process.env.SUPABASE_DB_RUNTIME_URL)return fail('Marketplace inventory service is not configured.',500);if(!['GET','POST'].includes(req.method))return fail('Method not allowed.',405);const a=await auth(req);if(a.response)return a.response;if(req.method==='GET')return await list();let body;try{body=await req.json();}catch{return fail('Malformed JSON.');}return await record(body,a.admin);}catch(e){console.error('[marketplace-inventory] handler failed',{code:e?.code||null});return fail('Marketplace inventory service unavailable.',500);}};

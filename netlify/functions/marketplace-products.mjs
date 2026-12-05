@@ -1,8 +1,8 @@
 import { Pool } from 'pg';
 import { requireAdmin } from './_shared/auth.mjs';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
-const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
+const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
 const imageUrlValid = (value) => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };

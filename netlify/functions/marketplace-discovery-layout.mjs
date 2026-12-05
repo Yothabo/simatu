@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
-const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
+const pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers});
 const defaults=[{key:'recommended',label:'Recommended',row:0,column:0,rows:4,columns:4,enabled:true},{key:'popular',label:'Popular',row:0,column:4,rows:4,columns:4,enabled:true},{key:'new_arrivals',label:'New Arrivals',row:4,column:0,rows:4,columns:4,enabled:true},{key:'explore',label:'Explore',row:4,column:4,rows:4,columns:4,enabled:true}];
 const clamp=(n)=>Math.max(0,Math.min(1,n||0));

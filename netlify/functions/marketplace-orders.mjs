@@ -1,9 +1,9 @@
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
-const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
+const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const orderStatuses = ['pending','confirmed','processing','shipped','delivered','cancelled'];
 const paymentStatuses = ['unpaid','pending','paid','failed','refunded'];
@@ -405,7 +405,7 @@ export const config = {
 
 export default async (request) => {
   try {
-    if(!process.env.SUPABASE_DB_URL) return error('Marketplace order service is not configured.',500);
+    if(!process.env.SUPABASE_DB_RUNTIME_URL) return error('Marketplace order service is not configured.',500);
     if(request.method==='POST'){let body;try{body=await request.json();}catch{return error('Malformed JSON.');}return createOrder(body);}
     if(request.method==='GET') return adminList(request);
     if(request.method==='PATCH'){let body;try{body=await request.json();}catch{return error('Malformed JSON.');}return updateOrder(request,body);}
