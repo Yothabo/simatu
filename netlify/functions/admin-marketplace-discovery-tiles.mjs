@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
-import { marketplaceDbSsl } from './_shared/marketplace-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
-const pool=new Pool({connectionString:process.env.SUPABASE_DB_URL,ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+const pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const validPath=(s)=>typeof s==='string'&&/^\/discover\/[a-z0-9-]+$/.test(s);
