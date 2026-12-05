@@ -87,7 +87,7 @@ test('uses the deployed commit diff instead of Vercel-generated workspace change
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const expected = execFileSync('git', ['diff', '--name-only', 'HEAD^', 'HEAD'], {
     encoding: 'utf8'
-  }).trim().split('\\n').filter(Boolean);
+  }).trim().split(String.fromCharCode(10)).filter(Boolean);
 
   try {
     process.env.VERCEL = '1';
