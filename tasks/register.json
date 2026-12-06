@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T19:45:50.960Z",
+  "updatedAt": "2026-12-06T20:15:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -600,6 +600,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote verification evidence recorded; no application source changes",
           "changedFiles": []
+        },
+        {
+          "note": "Owner confirmed the connected Supabase Simatu project is the Netlify Beta database; latest push CI verification also completed successfully (run 47693433028, build/TypeScript/all unit tests; Supabase read-only audit run 47693432990).",
+          "stage": "implement",
+          "createdAt": "2026-12-06T20:15:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote verification evidence updated; no application source or deployment changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -679,6 +687,11 @@
             "name": "Supabase read-only schema audit workflow",
             "status": "passed",
             "details": "Supabase Read-Only Audit workflow run 47692478558 completed successfully (job 146217875712). The connected Supabase project named Simatu is ACTIVE_HEALTHY, but its intended Beta-versus-Production mapping is not established by project metadata; do not treat this schema inventory as Beta evidence until owner confirms mapping."
+          },
+          {
+            "name": "Netlify Beta Supabase project mapping",
+            "status": "passed",
+            "details": "Owner confirmed on 2026-12-06 that Supabase project Simatu (project ID tudcfupmilawoakmsrum, eu-west-1) is the database assigned to Netlify Beta. This resolves the prior environment-mapping ambiguity; the connected project inventory and read-only audit can now be treated as Beta evidence."
           }
         ]
       },
@@ -687,12 +700,13 @@
         "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
         "Run the isolated AdminOverview test on Termux; cold and warm production builds are now verified.",
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
-        "Verify the intended Beta Supabase database mapping and confirm SUPABASE_DB_RUNTIME_URL there uses the Supavisor transaction pooler on port 6543; never share the URL or password.",
         "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
-        "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout."
+        "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout.",
+        "Confirm SUPABASE_DB_RUNTIME_URL in the Netlify Beta environment uses the Supavisor transaction pooler on port 6543; do not expose or copy its credentials into chat.",
+        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T19:45:50.960Z",
+      "updatedAt": "2026-12-06T20:15:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
