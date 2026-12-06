@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T21:20:00.000Z",
+  "updatedAt": "2026-12-06T21:30:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -632,6 +632,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote investigation evidence checkpoint; no application source or infrastructure changes",
           "changedFiles": []
+        },
+        {
+          "note": "Historical credential review: repository metadata confirms the GitHub repository is public. Commit f818191be561d9eb28ab76b22720c768b3db6e80 (2025-10-30) added .env.local containing a non-placeholder 32-character hexadecimal VITE_GNEWS_API_KEY; historical src/components/NewsSection.tsx read import.meta.env.VITE_GNEWS_API_KEY and called gnews.io directly from the client, confirming a public-history and client-bundle exposure path. Commit 43fd7c0599ab298d8f5ff7408bf67e14f17292fe (2025-12-02) removed .env.local, but does not erase the secret from Git history. Current codex tree contains only .env.example among env files; .gitignore excludes .env* except .env.example. GitHub secret-scanning alerts endpoint is unavailable through the connected GitHub tool, so comprehensive historical scanning is not complete. Credential validity/revocation is unknown; owner must rotate/revoke the GNews key and inspect provider usage. No key value copied into this record; no history rewrite attempted.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T21:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote security evidence checkpoint; no application source or provider credential changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -736,10 +744,12 @@
         "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
         "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout.",
         "Confirm SUPABASE_DB_RUNTIME_URL in the Netlify Beta environment uses the Supavisor transaction pooler on port 6543; do not expose or copy its credentials into chat.",
-        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404."
+        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404.",
+        "Confirm the historical GNews API key committed in public Git history was revoked/rotated and review provider usage/billing; .env.local removal did not remove the credential from Git history. Do not rewrite Git history without explicit authorization.",
+        "Review and remove the obsolete VITE_GNEWS_API_KEY placeholder from .env.example only after confirming there are no current consumers or Netlify environment dependencies."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T21:20:00.000Z",
+      "updatedAt": "2026-12-06T21:30:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
