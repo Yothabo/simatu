@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T15:21:33.038Z",
+  "updatedAt": "2026-12-06T16:30:28.267Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -843,6 +843,43 @@
       "outstanding": [],
       "createdAt": "2026-12-06T15:21:33.038Z",
       "updatedAt": "2026-12-06T15:21:33.038Z"
+    },
+    {
+      "id": "SIM-011",
+      "title": "Retire deferred store-product listing migration and enforce central-only product ownership",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        "database/migrations/20261127_006_store_product_listings_foundation.sql",
+        "database/migrations",
+        "scripts/check-architecture.js",
+        "tests",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [
+        "Trace every repository reference and migration execution path for store_product_listings before changing migration files.",
+        "Confirm the migration has not been applied to any intended deployment database and identify whether any table data, dependencies, grants, policies, indexes or constraints exist.",
+        "Retire the dormant store-product listing migration from the active migration path without rewriting or deleting migration history that has been applied.",
+        "If any deployment has the table, use a separately reviewed forward migration with explicit dependency and non-empty-data safeguards; do not drop data silently or use CASCADE.",
+        "Extend architecture validation so store-owned marketplace product listings cannot be introduced in the current phase.",
+        "Preserve stores and provider administration as service-provider identity, including admins.store_id boundaries, provider services, availability and booking workflows.",
+        "Update architecture documentation to distinguish retired product-selling storefront functionality from retained bookable service providers.",
+        "Run task validation, architecture checks, relevant migration/schema tests, TypeScript, production build and unit tests."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "SIM-004 remains the active task and must complete before SIM-011 can be activated.",
+        "Confirm the Netlify Beta database mapping before treating the connected Supabase project's schema inventory as definitive for Beta."
+      ],
+      "createdAt": "2026-12-06T16:30:28.266Z",
+      "updatedAt": "2026-12-06T16:30:28.267Z"
     }
   ]
 }
