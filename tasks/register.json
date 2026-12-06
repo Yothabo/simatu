@@ -674,22 +674,37 @@
     },
     {
       "id": "SIM-005",
-      "title": "Establish a frontend request census and runtime performance telemetry",
-      "objective": "Build an evidence-based inventory of frontend API traffic and runtime cost so unnecessary calls, latency sources, invocation frequency and payload overhead can be measured before optimization.",
+      "title": "Consolidate marketplace discovery data architecture and request efficiency",
+      "objective": "Establish a measured, secure and low-latency frontend data architecture for the Moodboard and marketplace by classifying data ownership, moving stable discovery taxonomy and presentation into typed frontend configuration, eliminating unnecessary request fan-out, and reusing eligible API responses safely.",
       "scope": [
         "src",
         "netlify/functions",
+        "database",
+        "supabase",
         "netlify.toml",
         "vite.config.ts",
-        "tests"
+        "package.json",
+        "package-lock.json",
+        "tests",
+        "docs/architecture"
       ],
       "acceptanceCriteria": [
-        "Map frontend API requests by route, component, user action, method and trigger, including mount, tab changes, interactions, polling and retries.",
-        "Measure request frequency, duration, response size, status, cache behavior and function invocation counts using privacy-safe telemetry.",
-        "Correlate endpoint requests with database query count, pool acquisition wait and query duration where feasible.",
-        "Separate local-development routing behavior from production routing and validate custom Netlify function paths.",
-        "Identify duplicate, premature, low-value and high-cost requests with evidence; do not infer production frequency from a single local session.",
-        "Produce a prioritized baseline report with measurement limitations and before-change benchmarks."
+        "Create a frontend request census for Moodboard and marketplace journeys, mapping endpoint, component, user action, method, trigger, frequency, duration, response size, status and cache behavior; distinguish local observations from production evidence.",
+        "Inventory relevant database tables, views, functions, triggers, foreign keys, indexes and RLS policies with their application consumers; classify data by change frequency, ownership, operational purpose and security sensitivity.",
+        "Define typed frontend configuration as the source of truth for stable category and subcategory definitions, slugs, labels, artwork assignments and fixed Moodboard presentation; all current marketplace categories must be represented without runtime taxonomy or tile-layout fetches.",
+        "Create and validate a deterministic 64-position Moodboard manifest, including the agreed category and subcategory tile distribution, fixed positions/shapes/destinations and unique artwork assignments; remove runtime image-URL deduplication and layout recomputation where the manifest makes them unnecessary.",
+        "Keep actual products, variants, attributes, prices, inventory, publication state, service availability, orders and other dynamic or transactional data on trusted backend/database paths; product media binaries remain in storage with database references/metadata.",
+        "Preserve stable category/subcategory identifiers or an explicit, tested slug-to-database-ID mapping so existing product relationships and foreign keys remain valid; do not drop taxonomy tables or migration history without a separately reviewed dependency-safe plan.",
+        "Remove redundant, premature and duplicate API requests identified by the census; lazy-load interaction-specific data, deduplicate in-flight requests and consolidate reads only where this demonstrably improves total latency without oversized or over-broad responses.",
+        "Remove any live product-catalogue request that is demonstrably unused by the current Moodboard rendering path, but only after confirming the actual production data source and intended mock-data lifecycle.",
+        "Correct discovery impression tracking so observer lifecycle, seen-tile state, batching and retries do not generate duplicate or excessive event submissions; retain required analytics semantics.",
+        "Implement a shared caching/reuse strategy based on measured request patterns, with explicit freshness, stale and retry policies, safe public HTTP caching, session-scoped in-memory reuse, mutation invalidation and logout/session-change clearing.",
+        "Never persist privileged admin responses, credentials or sensitive customer/order data in browser storage; keep privileged reads, authorization, customer data, inventory mutations and transactional workflows behind trusted server boundaries.",
+        "Evaluate direct browser reads only for explicitly public datasets protected by verified Supabase RLS and safe database views; document the security rationale for every selected path.",
+        "Preserve independently admin-managed and operationally dynamic content unless an explicit ownership decision approves moving it into version-controlled frontend configuration.",
+        "Demonstrate reduced Moodboard/marketplace request counts and duplicate event submissions against the captured baseline, with automated tests for configuration integrity, deterministic tile layout, request deduplication, cache isolation, invalidation and analytics behavior.",
+        "Document the static-data update/deployment workflow, dynamic-data boundaries, taxonomy ID mapping and any remaining measurement limitations.",
+        "Run task validation, architecture checks, targeted tests, TypeScript, production build and the full unit suite; review the final diff before completion."
       ],
       "status": "queued",
       "currentStage": null,
@@ -703,6 +718,42 @@
       "outstanding": [],
       "createdAt": "2026-12-04T21:58:28.644Z",
       "updatedAt": "2026-12-04T21:58:28.644Z"
+    },
+    {
+      "id": "SIM-012",
+      "title": "Audit Moodboard and marketplace performance after data-architecture optimization",
+      "objective": "Independently measure the production-representative performance of Moodboard and marketplace journeys after SIM-005, verify that request, rendering and backend costs have materially improved, and identify any remaining latency or scalability risks with evidence.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        "src/systems/homepage/discover",
+        "src",
+        "netlify/functions",
+        "netlify.toml",
+        "tests",
+        "docs"
+      ],
+      "acceptanceCriteria": [
+        "Establish reproducible cold and warm measurements for Moodboard first meaningful render, full tile readiness, category/subcategory navigation and product discovery on representative mobile and desktop conditions.",
+        "Measure frontend request counts, duplicate/in-flight request suppression, payload sizes, cache hit/revalidation behavior and discovery impression event volume against the pre-optimization SIM-005 baseline.",
+        "Measure Netlify function invocation counts and durations, database pool acquisition wait, query counts/durations and external Auth latency where instrumentation and runtime access permit.",
+        "Separate local, preview and deployed Beta observations; do not present local development timings as production performance evidence.",
+        "Assess rendering and interaction costs, including image loading, layout stability, scrolling responsiveness and memory use on representative mobile hardware.",
+        "Verify that static Moodboard configuration avoids runtime taxonomy/layout fetches and that dynamic products and media remain correct, fresh and securely sourced.",
+        "Identify remaining bottlenecks, regressions and capacity risks; rank findings by user impact, severity and confidence, with supporting evidence and measurement limitations.",
+        "Produce a before/after performance report and a separately prioritized remediation backlog; do not implement unrelated optimizations without a scoped follow-up task.",
+        "Run relevant regression tests and production build; preserve all authentication, authorization, RLS and transactional security boundaries."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-06T19:10:00.000Z",
+      "updatedAt": "2026-12-06T19:10:00.000Z"
     },
     {
       "id": "SIM-006",
@@ -722,7 +773,7 @@
         "Map dependencies and migration risks before proposing database table or endpoint removal.",
         "Produce a reviewed data-classification matrix and a dependency-safe extraction plan without changing production data."
       ],
-      "status": "queued",
+      "status": "blocked",
       "currentStage": null,
       "stageRecords": {},
       "checkpoints": [],
@@ -731,9 +782,11 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-04T21:58:28.644Z"
+      "updatedAt": "2026-12-06T19:10:00.000Z"
     },
     {
       "id": "SIM-007",
@@ -755,7 +808,7 @@
         "Keep privileged reads, authorization, orders, customer data, inventory mutations and transactional workflows behind trusted server boundaries.",
         "Demonstrate reduced request and query counts against the SIM-005 baseline without functional or security regressions."
       ],
-      "status": "queued",
+      "status": "blocked",
       "currentStage": null,
       "stageRecords": {},
       "checkpoints": [],
@@ -764,9 +817,11 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-04T21:58:28.644Z"
+      "updatedAt": "2026-12-06T19:10:00.000Z"
     },
     {
       "id": "SIM-008",
@@ -788,7 +843,7 @@
         "Define mutation-driven invalidation, logout/session-change clearing and recovery from stale or failed cache entries.",
         "Verify cache behavior, authorization isolation, invalidation and measurable request reduction with automated tests and baseline comparisons."
       ],
-      "status": "queued",
+      "status": "blocked",
       "currentStage": null,
       "stageRecords": {},
       "checkpoints": [],
@@ -797,9 +852,11 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-04T21:58:28.644Z"
+      "updatedAt": "2026-12-06T19:10:00.000Z"
     },
     {
       "id": "SIM-009",
@@ -820,7 +877,7 @@
         "Do not delete or deprecate database structures until foreign keys, RLS, triggers, functions, historical data and all application consumers are accounted for.",
         "Verify behavior, build output, tests and reductions in database reads/API calls; document how future definition changes are deployed."
       ],
-      "status": "queued",
+      "status": "blocked",
       "currentStage": null,
       "stageRecords": {},
       "checkpoints": [],
@@ -829,9 +886,11 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-04T21:58:28.644Z"
+      "updatedAt": "2026-12-06T19:10:00.000Z"
     },
     {
       "id": "SIM-010",
