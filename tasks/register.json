@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T16:30:28.267Z",
+  "updatedAt": "2026-12-06T16:45:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -576,6 +576,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote verification complete; local Termux and hosted Netlify checks remain outstanding",
           "changedFiles": []
+        },
+        {
+          "note": "Follow-up verification: latest push commit cb724d2 has successful GitHub Actions Build Verification run 47673450116 (task governance, tests and production build) and Supabase Read-Only Audit run 47673450097. Previously owner-confirmed SUPABASE_DB_RUNTIME_URL points to Supavisor transaction pooler on port 6543 and local Netlify Functions smoke test against that runtime URL succeeded. Hosted Netlify API route still returned Edge 404 because the visible Beta production deploy at beta@78ce898 failed TypeScript before functions could be deployed; no hosted function invocation has been verified.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T16:45:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "verification evidence reconciled; no application source changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -642,12 +650,12 @@
         "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
         "Run a warm and cold production build plus isolated AdminOverview test on Termux to establish device-specific baselines.",
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
-        "Confirm SUPABASE_DB_RUNTIME_URL is configured in the Netlify Beta environment with the hosted Supavisor transaction pooler URL (port 6543); never share the URL or password.",
-        "Run a local Netlify Functions smoke test against the configured runtime URL before considering the pooler switch operational.",
+        "Verify the intended Beta Supabase database mapping and confirm SUPABASE_DB_RUNTIME_URL there uses the Supavisor transaction pooler on port 6543; never share the URL or password.",
+        "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
         "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-05T19:12:48.115Z",
+      "updatedAt": "2026-12-06T16:45:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
