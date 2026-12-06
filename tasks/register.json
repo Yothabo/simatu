@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-05T19:12:48.115Z",
+  "updatedAt": "2026-12-06T15:21:33.038Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -810,6 +810,39 @@
       "outstanding": [],
       "createdAt": "2026-12-04T21:58:28.644Z",
       "updatedAt": "2026-12-04T21:58:28.644Z"
+    },
+    {
+      "id": "SIM-010",
+      "title": "Replace obsolete Moregenz PWA logo with the approved Simatu logo",
+      "objective": "Ensure every PWA and browser installation surface uses the approved Simatu brand asset by replacing the obsolete public/logo.png image with public/simatu.png, retaining a canonical /logo.png path where appropriate, and verifying all icon and metadata references.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        "public/logo.png",
+        "public/simatu.png",
+        "public/manifest.json",
+        "index.html",
+        "public/favicon.ico",
+        "public/sw.js"
+      ],
+      "acceptanceCriteria": [
+        "Inspect the actual public/logo.png and public/simatu.png binary assets and confirm that simatu.png is the approved Simatu logo before replacement.",
+        "Replace the obsolete Moregenz public/logo.png asset with the approved Simatu image while preserving the canonical /logo.png URL used by existing consumers.",
+        "Inspect all repository references to logo.png and simatu.png and update any PWA, favicon, Apple touch icon, Windows tile, manifest, service-worker or metadata references that require correction.",
+        "Ensure manifest icon and screenshot declarations reference valid, correctly sized assets with appropriate MIME types and purposes.",
+        "Replace the empty or obsolete favicon asset with a valid Simatu-branded favicon where supported by the approved source asset.",
+        "Verify the production build and inspect generated public assets and metadata; document any platform-specific installed-PWA cache or splash-screen limitations."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-06T15:21:33.038Z",
+      "updatedAt": "2026-12-06T15:21:33.038Z"
     }
   ]
 }
