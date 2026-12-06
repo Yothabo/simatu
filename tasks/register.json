@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T19:10:00.000Z",
+  "updatedAt": "2026-12-06T19:45:50.960Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -592,6 +592,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "owner-confirmed local verification evidence; no application source changes",
           "changedFiles": []
+        },
+        {
+          "note": "Reconciled latest GitHub Actions evidence: full build pipeline and 368 tests passed; AdminOverview interaction test passed 7/7 in CI; Supabase read-only audit workflow passed. Connected Supabase project identity is known, but deployment-environment mapping remains unverified.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T19:45:50.956Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote verification evidence recorded; no application source changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -656,6 +664,21 @@
             "name": "Termux cold/warm production build",
             "status": "passed",
             "details": "Owner-provided Termux run on 2026-12-06: both npm run build executions passed task register validation, changed-file scope guard, TypeScript, architecture checks, Vite production build and file-size analysis. First run: 53.214s total, Vite 27.96s; second run: 41.148s total, Vite 18.59s. File-size analysis emitted maintainability warnings only; no build failure. Isolated AdminOverview test remains outstanding."
+          },
+          {
+            "name": "Latest GitHub Actions build and unit verification",
+            "status": "passed",
+            "details": "Push verification for task-register consolidation commit 614024f8b330685cb9bb36a22239d8a3b5f8cc3e: clean npm ci, task register validation, task scope guard, task-controller tests, TypeScript, production build and all 368 unit tests across 35 files passed. Workflow run 47692478585; job 146217875860."
+          },
+          {
+            "name": "AdminOverview interaction test in CI",
+            "status": "passed",
+            "details": "tests/unit/overview/AdminOverview.interaction.test.tsx passed all 7 tests in 2.053s within the full GitHub Actions unit run. This confirms CI isolation/execution; the specifically requested Termux isolated run remains outstanding."
+          },
+          {
+            "name": "Supabase read-only schema audit workflow",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit workflow run 47692478558 completed successfully (job 146217875712). The connected Supabase project named Simatu is ACTIVE_HEALTHY, but its intended Beta-versus-Production mapping is not established by project metadata; do not treat this schema inventory as Beta evidence until owner confirms mapping."
           }
         ]
       },
@@ -669,7 +692,7 @@
         "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T16:45:00.000Z",
+      "updatedAt": "2026-12-06T19:45:50.960Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
