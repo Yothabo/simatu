@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T20:25:00.000Z",
+  "updatedAt": "2026-12-06T20:52:41.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -616,6 +616,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "verification evidence recorded; no application source changes",
           "changedFiles": []
+        },
+        {
+          "note": "Owner-provided isolated Termux AdminOverview interaction test passed 7/7. Direct npx vitest invocation completed in 33.69s total; test execution 13.95s (transform 2.97s, setup 3.08s, collect 4.33s, environment 5.89s, prepare 3.41s). The earlier 59.412s figure was from the full-suite invocation and is not representative of isolated execution.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T20:52:41.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "owner-provided isolated test evidence recorded; no application source changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -705,6 +713,11 @@
             "name": "Termux full unit suite",
             "status": "passed",
             "details": "Owner ran `npm run test:unit -- tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. Because the npm script already appends `tests/unit`, Vitest executed the full suite rather than an isolated file: 35 test files and 368 tests passed in 172.29s. AdminOverview interaction test passed 7/7 but took 59.412s in this full run. Cumulative Vitest timings: transform 21.96s, setup 247.94s, collect 45.56s, tests 95.13s, environment 445.30s, prepare 78.31s. These are worker-cumulative timings and overlap; they are not wall-clock components. Isolated Termux timing remains outstanding; rerun with `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx`."
+          },
+          {
+            "name": "AdminOverview isolated Termux interaction test",
+            "status": "passed",
+            "details": "Owner ran `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. One test file and all 7 tests passed. Total Vitest duration 33.69s; test execution 13.95s. This is the valid isolated measurement; the prior npm-script invocation expanded to the full 35-file suite."
           }
         ]
       },
@@ -715,11 +728,10 @@
         "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
         "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout.",
         "Confirm SUPABASE_DB_RUNTIME_URL in the Netlify Beta environment uses the Supavisor transaction pooler on port 6543; do not expose or copy its credentials into chat.",
-        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404.",
-        "Run AdminOverview interaction test in isolation on Termux using `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx`; the previous npm-script invocation expanded to the full suite."
+        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T20:25:00.000Z",
+      "updatedAt": "2026-12-06T20:52:41.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
