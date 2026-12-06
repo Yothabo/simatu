@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T20:15:00.000Z",
+  "updatedAt": "2026-12-06T20:11:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -604,7 +604,7 @@
         {
           "note": "Owner confirmed the connected Supabase Simatu project is the Netlify Beta database; latest push CI verification also completed successfully (run 47693433028, build/TypeScript/all unit tests; Supabase read-only audit run 47693432990).",
           "stage": "implement",
-          "createdAt": "2026-12-06T20:15:00.000Z",
+          "createdAt": "2026-12-06T20:11:00.000Z",
           "branch": "codex/simatu-work",
           "gitStatus": "remote verification evidence updated; no application source or deployment changes",
           "changedFiles": []
@@ -706,7 +706,7 @@
         "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T20:15:00.000Z",
+      "updatedAt": "2026-12-06T20:11:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
