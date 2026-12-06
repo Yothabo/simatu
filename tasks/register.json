@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T16:45:00.000Z",
+  "updatedAt": "2026-12-06T19:10:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -584,6 +584,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "verification evidence reconciled; no application source changes",
           "changedFiles": []
+        },
+        {
+          "note": "Owner supplied two successful Termux production builds. Cold run completed in 53.214s (Vite 27.96s); warm run completed in 41.148s (Vite 18.59s). Task validation, scope guard, TypeScript, architecture checks and size analysis passed; size analysis reported maintainability warnings only. Isolated AdminOverview test remains outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T19:10:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "owner-confirmed local verification evidence; no application source changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -643,12 +651,18 @@
         "vite.config.ts"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Termux cold/warm production build",
+            "status": "passed",
+            "details": "Owner-provided Termux run on 2026-12-06: both npm run build executions passed task register validation, changed-file scope guard, TypeScript, architecture checks, Vite production build and file-size analysis. First run: 53.214s total, Vite 27.96s; second run: 41.148s total, Vite 18.59s. File-size analysis emitted maintainability warnings only; no build failure. Isolated AdminOverview test remains outstanding."
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [
         "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
-        "Run a warm and cold production build plus isolated AdminOverview test on Termux to establish device-specific baselines.",
+        "Run the isolated AdminOverview test on Termux; cold and warm production builds are now verified.",
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
         "Verify the intended Beta Supabase database mapping and confirm SUPABASE_DB_RUNTIME_URL there uses the Supavisor transaction pooler on port 6543; never share the URL or password.",
         "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
