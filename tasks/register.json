@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T20:52:41.000Z",
+  "updatedAt": "2026-12-06T21:20:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -624,6 +624,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "owner-provided isolated test evidence recorded; no application source changes",
           "changedFiles": []
+        },
+        {
+          "note": "Beta Supabase runtime-log review (24h window ending 2026-12-06 21:17 UTC): project ACTIVE_HEALTHY; observed Supavisor transaction-mode traffic and session-mode psql connections. Transaction-mode client events include peer IPs 10.106.83.82, 10.106.88.171 and 41.116.75.90, but available logs do not identify the originating Netlify site/runtime, so the Netlify SUPABASE_DB_RUNTIME_URL mode remains unconfirmed. No matching statement-timeout, connection-refusal, too-many-connections or connection-slot errors were found in the queried Supabase logs; two PgBouncer server-idle-timeout closures after 600s were routine cleanup. PostgreSQL error query returned no rows. Direct hosted Beta API route verification remains blocked: web fetch could not access it and this runtime cannot resolve the site hostname. No database or deployment settings were changed.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T21:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote investigation evidence checkpoint; no application source or infrastructure changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -731,7 +739,7 @@
         "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T20:52:41.000Z",
+      "updatedAt": "2026-12-06T21:20:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
