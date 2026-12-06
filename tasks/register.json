@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T20:11:00.000Z",
+  "updatedAt": "2026-12-06T20:25:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -608,6 +608,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote verification evidence updated; no application source or deployment changes",
           "changedFiles": []
+        },
+        {
+          "note": "Owner-provided Termux test run passed all 368 tests across 35 files in 172.29s. AdminOverview passed 7/7 but took 59.412s within the full run; invocation included all tests because the npm script appends tests/unit. Isolated Termux timing remains outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T20:25:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "verification evidence recorded; no application source changes",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -692,21 +700,26 @@
             "name": "Netlify Beta Supabase project mapping",
             "status": "passed",
             "details": "Owner confirmed on 2026-12-06 that Supabase project Simatu (project ID tudcfupmilawoakmsrum, eu-west-1) is the database assigned to Netlify Beta. This resolves the prior environment-mapping ambiguity; the connected project inventory and read-only audit can now be treated as Beta evidence."
+          },
+          {
+            "name": "Termux full unit suite",
+            "status": "passed",
+            "details": "Owner ran `npm run test:unit -- tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. Because the npm script already appends `tests/unit`, Vitest executed the full suite rather than an isolated file: 35 test files and 368 tests passed in 172.29s. AdminOverview interaction test passed 7/7 but took 59.412s in this full run. Cumulative Vitest timings: transform 21.96s, setup 247.94s, collect 45.56s, tests 95.13s, environment 445.30s, prepare 78.31s. These are worker-cumulative timings and overlap; they are not wall-clock components. Isolated Termux timing remains outstanding; rerun with `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx`."
           }
         ]
       },
       "finalDiffReviewed": false,
       "outstanding": [
         "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
-        "Run the isolated AdminOverview test on Termux; cold and warm production builds are now verified.",
         "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
         "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
         "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout.",
         "Confirm SUPABASE_DB_RUNTIME_URL in the Netlify Beta environment uses the Supavisor transaction pooler on port 6543; do not expose or copy its credentials into chat.",
-        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404."
+        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404.",
+        "Run AdminOverview interaction test in isolation on Termux using `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx`; the previous npm-script invocation expanded to the full suite."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-06T20:11:00.000Z",
+      "updatedAt": "2026-12-06T20:25:00.000Z",
       "activatedAt": "2026-12-04T21:31:08.923Z"
     },
     {
