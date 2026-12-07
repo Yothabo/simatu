@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
-import { advanceMoodboardMomentum, clampMoodboardPosition } from './kinetic-moodboard-physics';
+import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
@@ -131,6 +131,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
+const MOODBOARD_RETURN_POSITION_KEY = 'simatu-discover-return';
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
@@ -257,6 +258,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
   const categoryHistoryState = 'simatuDiscoveryCategory';
   const selectCategory = (category: string) => {
+    if (!selectedCategory && category) {
+      const position = { ...positionRef.current };
+      categoryReturnPositionRef.current = position;
+      try {
+        sessionStorage.setItem(MOODBOARD_RETURN_POSITION_KEY, serializeMoodboardPosition(position));
+      } catch {
+        // In-memory restoration remains available when session storage is blocked.
+      }
+    }
     setSelectedCategory((current) => {
       if (!current && category) {
         window.history.pushState(
@@ -278,9 +288,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     }
     setSelectedCategory(null);
     setSearchQuery("");
+    try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
   };
   const openDiscovery = (item: MoodboardItem) => {
-    categoryReturnPositionRef.current = { ...positionRef.current };
     recordVisitedCategory(item.category);
     selectCategory(item.category);
     setSelectedSubcategory(item.destination?.subcategorySlug || null);
@@ -296,6 +306,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       setSelectedCategory(null);
       setSelectedSubcategory(null);
       setSearchQuery("");
+      try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
     };
     const handleKeyboard = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -422,13 +433,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   useEffect(() => {
     if (decorativeOnly) return;
     try {
-      const saved = sessionStorage.getItem('simatu-discover-return');
-      if (!saved) return;
-      sessionStorage.removeItem('simatu-discover-return');
-      const context = JSON.parse(saved) as { position?: { x: number; y: number } };
-      if (context.position) restorePositionRef.current = context.position;
+      const saved = sessionStorage.getItem(MOODBOARD_RETURN_POSITION_KEY);
+      const position = parseMoodboardPosition(saved);
+      if (position) restorePositionRef.current = position;
+      else if (saved) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
+      if (position) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
     } catch {
-      sessionStorage.removeItem('simatu-discover-return');
+      // Session storage can be unavailable in restricted browsing contexts.
     }
   }, []);
 
