@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-07T12:03:54.539Z",
+  "updatedAt": "2026-12-07T15:21:06.530Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -697,6 +697,18 @@
             "tasks/register.json",
             "tests/unit/pg-pool-telemetry.test.ts"
           ]
+        },
+        {
+          "note": "Record pause/resume lifecycle implementation and passing controller tests",
+          "stage": "implement",
+          "createdAt": "2026-12-07T15:21:06.530Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M package.json\n M scripts/task-controller.mjs\n?? tests/unit/task-controller-lifecycle.test.mjs",
+          "changedFiles": [
+            "package.json",
+            "scripts/task-controller.mjs",
+            "tests/unit/task-controller-lifecycle.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -753,6 +765,7 @@
         "tests/unit/auth.test.ts",
         "tests/unit/netlify-database-tls.test.ts",
         "tests/unit/pg-pool-telemetry.test.ts",
+        "tests/unit/task-controller-lifecycle.test.mjs",
         "tests/unit/task-controller-vercel-guard.test.ts",
         "vite.config.ts"
       ],
