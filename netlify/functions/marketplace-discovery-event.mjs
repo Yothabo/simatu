@@ -95,6 +95,7 @@ export default async (request, context)=>{
  if(!['impression','click','save'].includes(type))return json({error:'Unsupported event. Purchase events are only recorded by trusted checkout.'},400);
  if(!slug.test(category)||sub&&!slug.test(sub)||product&&!uuid.test(product))return json({error:'Invalid discovery event.'},400);
  try{
+  const queryStartedAt=performance.now();
   const categoryResult=await pool.query("SELECT id FROM public.marketplace_categories WHERE slug=$1 AND is_active IS TRUE AND publication_status='published' AND audience_policy='general'",[category]);
   if(!categoryResult.rowCount)return json({accepted:false},202);
   if(sub){const subResult=await pool.query("SELECT id FROM public.marketplace_subcategories WHERE marketplace_category_id=$1 AND slug=$2 AND is_active IS TRUE AND publication_status='published'",[categoryResult.rows[0].id,sub]);if(!subResult.rowCount)return json({accepted:false},202);}
@@ -102,6 +103,6 @@ export default async (request, context)=>{
   const tileKey=sub?category+'-'+sub:category;
   const recorded=await pool.query('INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_day) VALUES($1,$2,$3,$4,$5,$6,CURRENT_DATE) ON CONFLICT DO NOTHING RETURNING id',[type,tileKey,category,sub,product,visitorKey]);
   if(recorded.rowCount) await pool.query(`INSERT INTO public.marketplace_discovery_metrics_daily(metric_date,tile_key,category_slug,subcategory_slug,product_id,impressions,clicks,saves) VALUES(CURRENT_DATE,$1,$2,$3,$4,$5,$6,$7) ON CONFLICT(metric_date,tile_key) DO UPDATE SET impressions=marketplace_discovery_metrics_daily.impressions+EXCLUDED.impressions,clicks=marketplace_discovery_metrics_daily.clicks+EXCLUDED.clicks,saves=marketplace_discovery_metrics_daily.saves+EXCLUDED.saves`,[tileKey,category,sub,product,type==='impression'?1:0,type==='click'?1:0,type==='save'?1:0]);
-  return json({accepted:true},202,`handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
+  return json({accepted:true},202,`db;dur=${Math.round(performance.now()-queryStartedAt)}, handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
  }catch(e){console.error('[discovery-event] write',e?.code||e?.message);return json({error:'Event could not be recorded.'},500);}
 };
