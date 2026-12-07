@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-07T08:29:22.454Z",
+  "updatedAt": "2026-12-07T12:03:54.539Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -648,6 +648,55 @@
           "branch": "codex/simatu-work",
           "gitStatus": "",
           "changedFiles": []
+        },
+        {
+          "note": "Added Supabase Auth failure-stage timing and timeout/network regression tests; retained existing authentication behaviour and 8-second timeout.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T10:55:12.419Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
+        },
+        {
+          "note": "Separated admin database pool acquisition and SQL execution timing; added regression coverage and preserved authorization behavior.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T11:01:14.173Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Separated admin database pool acquisition and SQL execution timing; added regression coverage and preserved authorization behavior.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T11:06:17.101Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added PostgreSQL pool lifecycle telemetry and separated activity/admin-context connection acquisition from SQL execution.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T11:57:04.165Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Recorded the PostgreSQL pool telemetry regression test in SIM-004 scope; test implementation was already committed and locally verified.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T12:03:54.537Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n M tests/unit/pg-pool-telemetry.test.ts",
+          "changedFiles": [
+            "tasks/register.json",
+            "tests/unit/pg-pool-telemetry.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -703,6 +752,7 @@
         "tests/setup.ts",
         "tests/unit/auth.test.ts",
         "tests/unit/netlify-database-tls.test.ts",
+        "tests/unit/pg-pool-telemetry.test.ts",
         "tests/unit/task-controller-vercel-guard.test.ts",
         "vite.config.ts"
       ],
