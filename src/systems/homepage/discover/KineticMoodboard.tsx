@@ -632,30 +632,74 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       settlePosition();
       return;
     }
+
     let velocityX = clamp(vx, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
     let velocityY = clamp(vy, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
     let previousTime = 0;
+
     const step = (timestamp: number) => {
       const elapsed = previousTime ? clamp(timestamp - previousTime, 1, 32) : 16.67;
       previousTime = timestamp;
+
       const decay = Math.exp(-elapsed / MOMENTUM_TIME_CONSTANT_MS);
       const integratedTime = (MOMENTUM_TIME_CONSTANT_MS * (1 - decay)) / 1000;
+      const springProgress = 1 - Math.exp(-elapsed / SETTLE_TIME_CONSTANT_MS);
       const current = positionRef.current;
-      const nextX = current.x + velocityX * integratedTime;
-      const nextY = current.y + velocityY * integratedTime;
-      velocityX *= decay;
-      velocityY *= decay;
+      const bounds = boundsRef.current;
+
+      const horizontalOutOfBounds = current.x > 0 || current.x < bounds.x;
+      const verticalOutOfBounds = current.y > 0 || current.y < bounds.y;
+
+      let nextX: number;
+      let nextY: number;
+
+      // Each axis owns its own edge spring. An overscrolled or exhausted X
+      // axis must never cancel valid Y momentum (or the reverse).
+      if (horizontalOutOfBounds) {
+        const targetX = clamp(current.x, bounds.x, 0);
+        nextX = current.x + (targetX - current.x) * springProgress;
+        velocityX = 0;
+      } else {
+        const candidateX = current.x + velocityX * integratedTime;
+        if (candidateX > 0 || candidateX < bounds.x) {
+          nextX = clamp(candidateX, bounds.x, 0);
+          velocityX = 0;
+        } else {
+          nextX = candidateX;
+          velocityX *= decay;
+        }
+      }
+
+      if (verticalOutOfBounds) {
+        const targetY = clamp(current.y, bounds.y, 0);
+        nextY = current.y + (targetY - current.y) * springProgress;
+        velocityY = 0;
+      } else {
+        const candidateY = current.y + velocityY * integratedTime;
+        if (candidateY > 0 || candidateY < bounds.y) {
+          nextY = clamp(candidateY, bounds.y, 0);
+          velocityY = 0;
+        } else {
+          nextY = candidateY;
+          velocityY *= decay;
+        }
+      }
+
       applyPosition(nextX, nextY);
-      const hitHorizontalEdge = nextX > 0 || nextX < boundsRef.current.x;
-      const hitVerticalEdge = nextY > 0 || nextY < boundsRef.current.y;
-      if (hitHorizontalEdge || hitVerticalEdge) {
-        settlePosition();
-      } else if (Math.abs(velocityX) > 12 || Math.abs(velocityY) > 12) {
+
+      const remainingX = Math.abs(clamp(nextX, bounds.x, 0) - nextX);
+      const remainingY = Math.abs(clamp(nextY, bounds.y, 0) - nextY);
+      const hasMomentum = Math.abs(velocityX) > 12 || Math.abs(velocityY) > 12;
+      const hasEdgeSpring = remainingX > 0.35 || remainingY > 0.35;
+
+      if (hasMomentum || hasEdgeSpring) {
         frameRef.current = requestAnimationFrame(step);
       } else {
+        applyPosition(clamp(nextX, bounds.x, 0), clamp(nextY, bounds.y, 0));
         frameRef.current = null;
       }
     };
+
     stopMotion();
     frameRef.current = requestAnimationFrame(step);
   };
@@ -697,7 +741,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     drag.lastTime = now;
     const nextX = drag.originX + dx;
     const nextY = drag.originY + dy;
-    drag.overscrolled = drag.overscrolled || nextX > 0 || nextX < boundsRef.current.x || nextY > 0 || nextY < boundsRef.current.y;
     pendingDragPositionRef.current = { x: nextX, y: nextY };
     if (dragFrameRef.current === null) {
       dragFrameRef.current = requestAnimationFrame(() => {
@@ -720,11 +763,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (pending) applyPosition(pending.x, pending.y);
     setDragging(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    const isOverscrolled = drag.overscrolled || positionRef.current.x > 0 || positionRef.current.x < boundsRef.current.x || positionRef.current.y > 0 || positionRef.current.y < boundsRef.current.y;
-    // Once this gesture has stretched an edge, release only restores the resting position.
-    // Do not hand the release velocity to momentum after the spring.
-    if (isOverscrolled) settlePosition();
-    else if (drag.moved) startMomentum(drag.velocityX, drag.velocityY);
+    if (drag.moved) startMomentum(drag.velocityX, drag.velocityY);
+    else settlePosition();
   };
 
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
