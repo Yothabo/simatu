@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
+import { advanceMoodboardMomentum } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
@@ -158,7 +159,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const wheelFrameRef = useRef<number | null>(null);
   const pendingDragPositionRef = useRef<{ x: number; y: number } | null>(null);
   const wheelTargetRef = useRef<{ x: number; y: number } | null>(null);
-  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 });
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, headerDirection: 0 });
   const positionRef = useRef({ x: 0, y: 0 });
   const categoryReturnPositionRef = useRef<{ x: number; y: number } | null>(null);
   const transformOriginRef = useRef('');
@@ -641,61 +642,26 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       const elapsed = previousTime ? clamp(timestamp - previousTime, 1, 32) : 16.67;
       previousTime = timestamp;
 
-      const decay = Math.exp(-elapsed / MOMENTUM_TIME_CONSTANT_MS);
-      const integratedTime = (MOMENTUM_TIME_CONSTANT_MS * (1 - decay)) / 1000;
-      const springProgress = 1 - Math.exp(-elapsed / SETTLE_TIME_CONSTANT_MS);
       const current = positionRef.current;
-      const bounds = boundsRef.current;
+      const next = advanceMoodboardMomentum({
+        position: current,
+        velocity: { x: velocityX, y: velocityY },
+        bounds: boundsRef.current,
+        elapsedMs: elapsed,
+        momentumTimeConstantMs: MOMENTUM_TIME_CONSTANT_MS,
+        springTimeConstantMs: SETTLE_TIME_CONSTANT_MS,
+      });
+      velocityX = next.velocity.x;
+      velocityY = next.velocity.y;
+      applyPosition(next.position.x, next.position.y);
 
-      const horizontalOutOfBounds = current.x > 0 || current.x < bounds.x;
-      const verticalOutOfBounds = current.y > 0 || current.y < bounds.y;
-
-      let nextX: number;
-      let nextY: number;
-
-      // Each axis owns its own edge spring. An overscrolled or exhausted X
-      // axis must never cancel valid Y momentum (or the reverse).
-      if (horizontalOutOfBounds) {
-        const targetX = clamp(current.x, bounds.x, 0);
-        nextX = current.x + (targetX - current.x) * springProgress;
-        velocityX = 0;
-      } else {
-        const candidateX = current.x + velocityX * integratedTime;
-        if (candidateX > 0 || candidateX < bounds.x) {
-          nextX = clamp(candidateX, bounds.x, 0);
-          velocityX = 0;
-        } else {
-          nextX = candidateX;
-          velocityX *= decay;
-        }
-      }
-
-      if (verticalOutOfBounds) {
-        const targetY = clamp(current.y, bounds.y, 0);
-        nextY = current.y + (targetY - current.y) * springProgress;
-        velocityY = 0;
-      } else {
-        const candidateY = current.y + velocityY * integratedTime;
-        if (candidateY > 0 || candidateY < bounds.y) {
-          nextY = clamp(candidateY, bounds.y, 0);
-          velocityY = 0;
-        } else {
-          nextY = candidateY;
-          velocityY *= decay;
-        }
-      }
-
-      applyPosition(nextX, nextY);
-
-      const remainingX = Math.abs(clamp(nextX, bounds.x, 0) - nextX);
-      const remainingY = Math.abs(clamp(nextY, bounds.y, 0) - nextY);
-      const hasMomentum = Math.abs(velocityX) > 12 || Math.abs(velocityY) > 12;
-      const hasEdgeSpring = remainingX > 0.35 || remainingY > 0.35;
-
-      if (hasMomentum || hasEdgeSpring) {
+      if (next.active) {
         frameRef.current = requestAnimationFrame(step);
       } else {
-        applyPosition(clamp(nextX, bounds.x, 0), clamp(nextY, bounds.y, 0));
+        applyPosition(
+          clamp(next.position.x, boundsRef.current.x, 0),
+          clamp(next.position.y, boundsRef.current.y, 0)
+        );
         frameRef.current = null;
       }
     };
