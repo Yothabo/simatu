@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-012",
   "nextTaskId": null,
-  "updatedAt": "2026-12-07T18:07:19.717Z",
+  "updatedAt": "2026-12-07T18:31:02.095Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1236,7 +1236,7 @@
       "title": "Audit Moodboard and marketplace performance after data-architecture optimization",
       "objective": "Independently measure the production-representative performance of Moodboard and marketplace journeys after SIM-005, verify that request, rendering and backend costs have materially improved, and identify any remaining latency or scalability risks with evidence.",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "verify",
       "scope": [
         "src/systems/homepage/discover",
         "src",
@@ -1256,16 +1256,163 @@
         "Produce a before/after performance report and a separately prioritized remediation backlog; do not implement unrelated optimizations without a scoped follow-up task.",
         "Run relevant regression tests and production build; preserve all authentication, authorization, RLS and transactional security boundaries."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected SIM-005 diff and current discovery journeys on codex/simatu-work. Confirmed the fixed 64-tile Moodboard now makes one managed-artwork GET, but SIM-005 also removed its live /api/marketplace-products fetch while KineticMoodboard still renders category product sections and predictive search from MOCK_NETWORK_PRODUCTS; this is a user-visible data correctness regression. MarketplaceProductDiscoveryPage retains the live API path but is not the local tile-click path. Production telemetry is insufficient for post-change attribution: Supabase pg_stat_statements reset 2026-10-29, discovery events total 597 with latest 2026-12-07 09:42 UTC (before push at 17:58 UTC), no post-push events, no Netlify function logs/credentials or browser binary in the sandbox. Existing 5-to-1 request claim is therefore not an apples-to-apples performance result.",
+          "completedAt": "2026-12-07T18:19:59.328Z"
+        },
+        "assess": {
+          "evidence": "Assessment: SIM-005 achieved a one-request Moodboard mount by removing nonessential category/subcategory/layout calls, but also removed the required live product catalogue fetch from KineticMoodboard. The same component still renders trending/recommended/popular/all-product sections and predictive search from MOCK_NETWORK_PRODUCTS; Kids services are hard-coded. This makes the 5-to-1 request reduction non-equivalent and is a high-priority functional/data-integrity regression. The separate MarketplaceProductDiscoveryPage still calls the live server-owned /api/marketplace-products endpoint. DB query statistics since 2026-10-29 reset show marketplace category/subcategory queries averaging 0.248–1.010 ms, product-scoring query 1.370 ms, discovery metric aggregation 2.437 ms, and batched event insert 1.513 ms; these are cumulative DB executor timings, not post-deploy or HTTP timings. Event table has 597 events (480 impressions, 117 clicks) across four session keys, latest at 09:42 UTC before the 17:58 UTC push. Current Vercel preview is READY but its /api paths fall through to SPA HTML, and no Netlify deployment/log integration or browser binary is available. Plan: publish a measured-evidence report and prioritized remediation backlog, preserve code/security boundaries, run relevant unit/build checks, and explicitly leave Beta/mobile runtime measurements outstanding pending an accessible Netlify Beta URL/runtime.",
+          "completedAt": "2026-12-07T18:21:28.344Z"
+        },
+        "plan": {
+          "evidence": "Approved plan for SIM-012 deliverables: add a reproducible audit report documenting source-level request census, production database observations, telemetry limits, preview deployment behavior, the live-product-to-mock regression, and a prioritized remediation backlog. Keep application code and production systems unchanged; do not deploy or mutate databases. Verification will include targeted discovery/cache unit tests, production build, task register/guard validation, and diff review. Mark live Netlify Beta, browser performance, and real-device measurements as outstanding rather than infer results.",
+          "completedAt": "2026-12-07T18:21:34.660Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Completed the source, database, deployment, and build-artifact assessment; added the audit report and prioritized remediation backlog. Runtime browser/Beta verification remains outstanding because Netlify Beta is on an older branch with 404 API routes and the Vercel preview serves SPA HTML for API paths. No app code, DB, or deployment changed.",
+          "completedAt": "2026-12-07T18:28:35.156Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T18:19:59.328Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-07T18:21:28.344Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-07T18:21:34.660Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added SIM-012 performance audit report and prioritized remediation backlog; records source-level regression and measurement limitations.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:22:50.859Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Extended SIM-012 report with measured Netlify-hosted Beta HTTP observations: static homepage/assets respond, but marketplace API routes return 404 HTML and direct function paths return SPA HTML; deployment SHA is unverified.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:24:50.001Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Finalized SIM-012 report with Netlify Beta HTTP probe details, uncompressed asset byte counts, API 404/function SPA fallback, and deployment-identity caveat.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:25:16.640Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added and updated the SIM-012 performance audit report with verified Netlify Beta branch identity, 404 API probes, Vercel preview static-route behavior, current Beta database row counts/event totals, eager image loading, and catalogue scalability findings. No application code, database, or deployment changes.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:27:35.594Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:28:35.156Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Finalized SIM-012 report: corrected Beta database classification, section numbering, and headings; added prioritized lazy-image, paginated-product, and managed-content findings. Runtime benchmark remains blocked by stale Beta and static-only preview API routing.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T18:31:01.632Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "AM docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md\nM  tasks/register.json",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+        "tasks/register.json"
+      ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "targeted discovery and taxonomy-cache tests",
+            "status": "passed",
+            "details": "Vitest: 4 files, 20 tests passed.",
+            "recordedAt": "2026-12-07T18:28:43.550Z"
+          },
+          {
+            "name": "production build",
+            "status": "passed",
+            "details": "npm run build passed task validation, task guard, TypeScript, architecture checks, Vite production build, and file-size analysis.",
+            "recordedAt": "2026-12-07T18:28:43.622Z"
+          },
+          {
+            "name": "Netlify Beta browser performance benchmark",
+            "status": "not-run",
+            "details": "The deployed Beta branch is older than SIM-005 and all five marketplace API paths return 404 HTML. Vercel preview API paths return SPA HTML. No working optimized Netlify deployment/browser runtime was available.",
+            "recordedAt": "2026-12-07T18:28:43.764Z"
+          },
+          {
+            "name": "Netlify function duration and pool-wait attribution",
+            "status": "not-run",
+            "details": "No Netlify function log integration or deployment-correlated request/pool metrics were available; Supabase pg_stat_statements is cumulative since 2026-10-29.",
+            "recordedAt": "2026-12-07T18:28:43.844Z"
+          },
+          {
+            "name": "audit report integrity",
+            "status": "passed",
+            "details": "Final 230-line report, Beta deployment addendum, and prioritized backlog validated; task validation/guard and whitespace checks passed.",
+            "recordedAt": "2026-12-07T18:31:02.095Z"
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-06T19:10:00.000Z",
-      "updatedAt": "2026-12-06T19:10:00.000Z",
+      "updatedAt": "2026-12-07T18:28:35.156Z",
       "activatedAt": "2026-12-07T18:07:19.717Z"
     },
     {
