@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceMoodboardMomentum, clampMoodboardPosition } from '../../src/systems/homepage/discover/kinetic-moodboard-physics';
+import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from '../../src/systems/homepage/discover/kinetic-moodboard-physics';
 
 const frame = {
   bounds: { x: -1000, y: -1000 },
@@ -82,5 +82,21 @@ describe('Moodboard position restoration', () => {
       { width: 390, height: 844 },
       { width: 1920, height: 2400 },
     )).toEqual({ x: -1530, y: 0 });
+  });
+});
+
+
+describe('Moodboard session position persistence', () => {
+  it('round-trips a saved position', () => {
+    const position = { x: -824.5, y: -1096 };
+    expect(parseMoodboardPosition(serializeMoodboardPosition(position))).toEqual(position);
+  });
+
+  it('rejects missing, malformed and non-finite saved positions', () => {
+    expect(parseMoodboardPosition(null)).toBeNull();
+    expect(parseMoodboardPosition('{broken')).toBeNull();
+    expect(parseMoodboardPosition('{"x":"-20","y":-30}')).toBeNull();
+    expect(parseMoodboardPosition('{"x":null,"y":-30}')).toBeNull();
+    expect(parseMoodboardPosition('{"x":1e400,"y":-30}')).toBeNull();
   });
 });
