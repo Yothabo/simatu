@@ -96,7 +96,7 @@ Read-only aggregate query results:
 
 - 619 stored events in total: 499 impressions and 120 clicks.
 - Four distinct pseudonymous session keys across the observed event history.
-- Observed event window: 29 November through 7 December 2026; latest event at 18:20:41 UTC on 7 December.
+- Observed event window: 29 November through 7 December 2026; latest event at 18:20:41.402 UTC on 7 December.
 - The latest events are not attributable to the optimized branch: GitHub `beta` still points to `78ce898b9e2b6b4c2c2d506204df834c5c1e7707` (26 November 2026), and the candidate Netlify site returns 404 for all five marketplace API paths.
 
 The event history is not a valid post-deployment performance sample for SIM-005. The counts are a small sample across four pseudonymous keys, not a representative traffic or capacity benchmark.
@@ -156,15 +156,16 @@ The two WASM files are emitted assets; this build output does not establish whet
 | SIM012-F05 | P3 | Impression events are batched, but click events still issue one POST per click | High — current source inspected | A request per click remains; observed click sample is small, so impact is currently unquantified and likely lower than F01 |
 | SIM012-F06 | P3 | Database timings are cumulative since 29 October and cannot be tied to a specific deployment or journey | High — `pg_stat_statements_info.stats_reset` inspected | Avoids misleading before/after database claims; requires bounded future measurement |
 | SIM012-F07 | P2 | The GitHub `beta` branch is behind the optimized work branch, and the candidate Netlify site returns 404 HTML for all five marketplace API routes | High for branch divergence; medium for mapping the public site to that branch | The candidate Beta environment cannot exercise the optimized marketplace API journeys; verify deployment identity and function routing before using it as a benchmark target |
-| SIM012-F08 | P2 | All 64 Moodboard tile images are marked eager, including off-screen tiles | High — explicit `loading="eager"` on every tile; first 12 high priority, remainder low priority | Potentially avoidable mobile image transfer/decode and memory pressure; runtime impact not measured |
+| SIM012-F08 | P1 | All 64 Moodboard tile images are marked eager, including off-screen tiles | High — explicit `loading="eager"` on every tile; first 12 high priority, remainder low priority | Potentially avoidable mobile image transfer/decode and memory pressure; runtime impact not measured |
 | SIM012-F09 | P2 | Product discovery fetches the full active catalogue and hydrates variants/attributes for all returned products | High — page omits supported category/subcategory query params; endpoint has no pagination | Unnecessary transfer/query fan-out as catalogue grows; current Beta has zero products, so scale impact is not yet measurable |
+| SIM012-F10 | P2 | Beta has no managed discovery tile or marketplace content-media rows | High — exact read-only row counts | Managed artwork cannot be evaluated with the current empty data set; seed approved records through the authorized admin workflow before measuring this path |
 
 ## 5. Prioritized remediation backlog
 
 1. **P1 — Restore live product data in the in-place Moodboard category journey.** Load server-owned `/api/marketplace-products` data when a category/product panel is first opened (rather than eagerly on initial Moodboard mount), preserve loading/error/empty states, and reuse only a bounded cache appropriate for catalogue freshness. Ensure predictive search and all category product sections use the same live response. Remove or explicitly test-gate the Fashion mock fallback in `MarketplaceProductDiscoveryPage`. Do not expose direct browser reads of protected tables or cache price/inventory/transactional state as static configuration.
 2. **P1 — Remove public hard-coded service offers.** Replace `KIDS_SERVICE_OFFERINGS` with the approved provider-service/booking source. Service cards must reflect actual provider publication, pricing, and booking availability; do not represent mock offers as live services.
 3. **P1 — Add regression coverage for data provenance.** Test that a Moodboard category open requests or reuses the live product API, renders returned server products, handles API failure/empty inventory, and does not render mock catalogue entries in production mode. Add equivalent coverage for service availability and predictive search.
-4. **P2 — Defer off-screen Moodboard tile images.** Keep eager/high priority limited to the initial visible tile set; use lazy loading for off-screen tiles and verify stable dimensions/CLS on mobile.
+4. **P1 — Defer off-screen Moodboard tile images.** Keep eager/high priority limited to the initial visible tile set; use lazy loading for off-screen tiles and verify stable dimensions/CLS on mobile.
 5. **P2 — Filter and bound product discovery.** Pass the selected `category` and `subcategory_id` to the existing API filters, add bounded pagination where the product journey requires it, and avoid hydrating variants/attributes that the current view does not need.
 6. **P2 — Verify the Netlify Beta deployment target.** Confirm the site URL, deployed branch/commit, function bundle, and `/api/*` redirects before using Beta as the benchmark target. The candidate URL probed during this audit currently returns HTML 404s for the required API routes.
 7. **P2 — Add deployment-correlated performance instrumentation.** Capture request method/path, status, duration, response bytes, request/build identifier, and pool acquisition/query timings in Netlify functions without logging credentials, tokens, or personal data. Add browser Web Vitals and route-level request measurements.
@@ -200,7 +201,7 @@ No application source, Beta database, Netlify configuration, or deployment was c
 - **Production-representative browser/Beta performance benchmark:** partially attempted. The candidate Netlify site is reachable, but its API/function routes are not; confirm the correct deployment and restore valid function routing before benchmarking. A browser runtime is also required.
 - **Production code remediation:** outstanding as separately prioritized P1 follow-up; no remediation was deployed or merged.
 
-## 8. Follow-up evidence addendum — 7 December 2026, 18:25 UTC
+## 8. Follow-up evidence addendum — 7 December 2026, 18:35 UTC
 
 Additional read-only checks after the initial report materially refine the deployment and data observations. The earlier sections remain a historical snapshot; this addendum supersedes their deployment-identity and discovery-event-count statements where they differ.
 
@@ -208,39 +209,33 @@ Additional read-only checks after the initial report materially refine the deplo
 
 The owner-confirmed Netlify site is configured to deploy the `beta` branch. GitHub currently reports the head of that branch as `78ce898b9e2b6b4c2c2d506204df834c5c1e7707`, dated 26 November 2026. This predates SIM-005. The exact Netlify deployment metadata was not accessible, so the branch head is evidence of the configured source branch, not a verified Netlify deploy SHA.
 
-A follow-up pair of GET requests per API route confirmed the same 404 HTML behavior for all five routes: `/api/marketplace-discovery-tiles`, `/api/marketplace-discovery-layout`, `/api/marketplace-categories`, `/api/marketplace-subcategories`, and `/api/marketplace-products`. Each response was 3,775 bytes with `Content-Type: text/html`. TTFB ranged from 1.009 to 1.393 seconds across these probes. These are stale-deployment 404 timings, not function execution timings.
+A follow-up pair of GET requests per API route confirmed the same 404 HTML behavior for all five routes: `/api/marketplace-discovery-tiles`, `/api/marketplace-discovery-layout`, `/api/marketplace-categories`, `/api/marketplace-subcategories`, and `/api/marketplace-products`. Each response was 3,775 bytes with `Content-Type: text/html`. TTFB ranged from 1.005 to 1.499 seconds across these probes. These are stale-deployment 404 timings, not function execution timings.
 
 ### 8.2 Vercel preview routing
 
-The READY preview deployment for commit `0a685e3ef88a09707a90994bfee3853db925534e` is `dpl_E3gp9tAS6VJDr3NekBKHGJM3JMwx`. Authenticated fetch of its root document returned HTTP 200 and a Vercel cache HIT. Authenticated requests to the five `/api/*` paths returned the same SPA `index.html` document with HTTP 200, not JSON. The checked-in `vercel.json` uses `@vercel/static-build` and routes every non-asset path to `/index.html`; it does not deploy `netlify/functions`. This establishes that this Vercel preview is not a working API test environment. It does not, by itself, establish the configuration of the untouched production `main` deployment.
+The latest READY preview deployment for `codex/simatu-work` commit `8a409a909fae7f2212218a577cf1a93ed3feb0cf` is `dpl_4UezViHtbp6UPPSzJtCesepYWZKa` (`https://simatu-av2yte502-yothabos-projects.vercel.app`). Authenticated fetch of its root document returned HTTP 200. Its `/api/marketplace-products` path returned the SPA `index.html` document with HTTP 200 and `Content-Type: text/html`, not API JSON. The previous preview probe returned the same SPA fallback for all five `/api/*` paths. The checked-in `vercel.json` uses `@vercel/static-build` and routes every non-asset path to `/index.html`; it does not deploy `netlify/functions`. This establishes that the Vercel preview is not a working API test environment. It does not, by itself, establish the configuration of the untouched production `main` deployment.
 
 ### 8.3 Beta database row counts and refreshed event totals
 
 Read-only exact counts in the owner-confirmed Beta database were: 18 marketplace categories, 87 subcategories, zero discovery-tile rows, zero active marketplace-content-media rows, zero marketplace products, and zero product variants. The empty discovery-tile/media tables mean the managed-artwork endpoint currently has no records to return; the frontend falls back to its static manifest imagery. The empty product tables prevent any representative live-catalogue or catalogue-scale benchmark.
 
-The discovery-event aggregate was refreshed: 497 impressions and 117 clicks (614 rows total) across four pseudonymous visitor keys; the latest event was 7 December 2026 at 18:20:02 UTC. The earlier 597-row/09:42 snapshot was accurate at its earlier query time but is no longer current. Because the current Netlify Beta routes return 404 and the events have no deployment/source attribution, the refreshed count still cannot be treated as traffic generated by the currently deployed Beta website or as post-SIM-005 performance evidence.
+The discovery-event aggregate was refreshed again: 499 impressions and 120 clicks (619 rows total) across four pseudonymous visitor keys; the latest event was 7 December 2026 at 18:20:41.402 UTC. The earlier 614-row/18:20:02 snapshot was accurate at its query time but is superseded by this later query. Because the current Netlify Beta routes return 404 and the events have no deployment/source attribution, the refreshed count still cannot be treated as traffic generated by the currently deployed Beta website or as post-SIM-005 performance evidence.
 
 ### 8.4 Additional frontend and product-path findings
 
 - Every one of the 64 Moodboard tile images is rendered with `loading="eager"`. The first 12 are assigned high fetch priority and the rest low priority, but low priority does not defer eager loading. This is a high-confidence mobile bandwidth/decode/memory optimization candidate.
 - The built Moodboard chunk is 129,647 bytes raw / 33,254 bytes gzip. This is a build artifact size, not a browser transfer or rendering measurement.
 - The live product page requests `/api/marketplace-products` without category/subcategory query parameters, then filters the full response in the browser. The API returns all active public products and separately hydrates variants and attributes. There is no pagination in this path. This is a catalogue-growth risk; current Beta product tables are empty, so its scale impact is not measurable yet.
-- The current database connection snapshot showed 16 connections against a configured maximum of 60, with one active and eight idle client connections. This is only a point-in-time observation and does not establish pool wait or concurrency headroom under load.
+- The current database connection snapshot showed 13 connections against a configured maximum of 60, with one active and five idle client connections. This is only a point-in-time observation and does not establish pool wait or concurrency headroom under load.
 
 ### 8.5 Revised conclusion
 
-The source-level static Moodboard and impression-batching changes are verified, but the request-count reduction is not a valid end-to-end win while the embedded product journey has been switched to mocks. The stale Netlify Beta deployment and static-only Vercel preview prevent post-change API/browser comparison. SIM-012 remains open for an owner-authorized deployment of the optimized branch to a working Netlify preview/Beta environment and subsequent desktop/mobile browser measurements. No merge to `beta` or deployment to production was performed.
+The source-level static Moodboard and impression-batching changes are verified, but the request-count reduction is not a valid end-to-end win while the embedded product journey has been switched to mocks. The stale Netlify Beta deployment and static-only Vercel preview prevent post-change API/browser comparison. The audit report and remediation backlog are complete; a full desktop/mobile performance benchmark remains outstanding until an owner-authorized deploy preview provides working Netlify function routes. No merge to `beta` or deployment to production was performed.
 
 ### 8.6 Additional ranked findings and backlog entries
 
 | ID | Priority | Finding | Confidence | Follow-up |
 |---|---|---|---|---|
-| SIM012-F08 | P1 | All 64 Moodboard tile images use eager loading, including off-screen tiles | High — current render call site inspected | Defer off-screen images; keep only the initially visible set eager/high priority and verify on representative Android hardware |
-| SIM012-F09 | P2 | Public product discovery fetches the entire active catalogue and hydrates variants/attributes without pagination | High — page and Netlify function query inspected | Add server-side category/subcategory filters and bounded pagination; measure with representative seeded inventory |
 | SIM012-F10 | P2 | Beta has no managed discovery tile or active content-media rows | High — exact read-only row counts | Seed and publish approved tile/media records through the authorized admin workflow before evaluating managed-artwork behavior |
 
-Add these items to the existing remediation backlog:
-
-8. **P1 — Defer off-screen Moodboard imagery.** Avoid eager loading all 64 tile images; measure transferred bytes, decode cost, image readiness, and memory on mobile.
-9. **P2 — Bound product catalogue responses.** Pass category/subcategory scope to the API, add cursor/limit pagination, and hydrate variants/attributes only for the requested page.
-10. **P2 — Populate managed discovery content.** Confirm the approved 18 category tile/media records are published in Beta before testing the managed-artwork endpoint; keep static fallback behavior for resilience.
+Findings F08 and F09 are already incorporated into the primary findings table and remediation backlog above.
