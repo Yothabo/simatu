@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
-const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const json=(data,status=200,serverTiming='')=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...(serverTiming?{'Server-Timing':serverTiming}:{})}});
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const config = {
@@ -29,9 +29,10 @@ function createVisitorKey(request, context) {
 }
 
 export default async (request, context)=>{
+ const handlerStartedAt=performance.now();
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
  const visitorKey=createVisitorKey(request,context);
- if(!visitorKey)return json({accepted:false},202);
+ if(!visitorKey)return json({accepted:false},202,`handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
  const batch=Array.isArray(body?.events)?body.events:null;
  if(batch){
@@ -43,6 +44,7 @@ export default async (request, context)=>{
    events.push({event_type:'impression',category_slug:category,subcategory_slug:sub,session_key:visitorKey});
   }
   try{
+   const queryStartedAt=performance.now();
    const result=await pool.query(`
     WITH input AS (
       SELECT * FROM jsonb_to_recordset($1::jsonb)
@@ -85,7 +87,8 @@ export default async (request, context)=>{
     )
     SELECT COUNT(*)::int AS accepted FROM inserted
    `,[JSON.stringify(events)]);
-   return json({accepted:result.rows[0]?.accepted||0},202);
+   const queryDurationMs=Math.round(performance.now()-queryStartedAt);
+   return json({accepted:result.rows[0]?.accepted||0},202,`db;dur=${queryDurationMs}, handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
   }catch(e){console.error('[discovery-event] batch write',e?.code||e?.message);return json({error:'Discovery impressions could not be recorded.'},500);}
  }
  const type=String(body?.event_type||''),category=String(body?.category_slug||''),sub=String(body?.subcategory_slug||''),product=body?.product_id?String(body.product_id):null;
@@ -99,6 +102,6 @@ export default async (request, context)=>{
   const tileKey=sub?category+'-'+sub:category;
   const recorded=await pool.query('INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_day) VALUES($1,$2,$3,$4,$5,$6,CURRENT_DATE) ON CONFLICT DO NOTHING RETURNING id',[type,tileKey,category,sub,product,visitorKey]);
   if(recorded.rowCount) await pool.query(`INSERT INTO public.marketplace_discovery_metrics_daily(metric_date,tile_key,category_slug,subcategory_slug,product_id,impressions,clicks,saves) VALUES(CURRENT_DATE,$1,$2,$3,$4,$5,$6,$7) ON CONFLICT(metric_date,tile_key) DO UPDATE SET impressions=marketplace_discovery_metrics_daily.impressions+EXCLUDED.impressions,clicks=marketplace_discovery_metrics_daily.clicks+EXCLUDED.clicks,saves=marketplace_discovery_metrics_daily.saves+EXCLUDED.saves`,[tileKey,category,sub,product,type==='impression'?1:0,type==='click'?1:0,type==='save'?1:0]);
-  return json({accepted:true},202);
+  return json({accepted:true},202,`handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
  }catch(e){console.error('[discovery-event] write',e?.code||e?.message);return json({error:'Event could not be recorded.'},500);}
 };
