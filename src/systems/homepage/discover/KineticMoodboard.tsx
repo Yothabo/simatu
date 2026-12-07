@@ -127,6 +127,9 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const MOMENTUM_TIME_CONSTANT_MS = 360;
+const MAX_FLING_VELOCITY = 2600;
+const SETTLE_TIME_CONSTANT_MS = 70;
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
@@ -157,6 +160,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const wheelTargetRef = useRef<{ x: number; y: number } | null>(null);
   const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 });
   const positionRef = useRef({ x: 0, y: 0 });
+  const categoryReturnPositionRef = useRef<{ x: number; y: number } | null>(null);
   const transformOriginRef = useRef('');
   const boundsRef = useRef({ x: 0, y: 0 });
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
@@ -275,6 +279,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     setSearchQuery("");
   };
   const openDiscovery = (item: MoodboardItem) => {
+    categoryReturnPositionRef.current = { ...positionRef.current };
     recordVisitedCategory(item.category);
     selectCategory(item.category);
     setSelectedSubcategory(item.destination?.subcategorySlug || null);
@@ -538,7 +543,16 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   useEffect(() => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
-    applyPosition(0, 0);
+
+    if (selectedCategory) {
+      applyPosition(0, 0);
+      return;
+    }
+
+    const returnPosition = categoryReturnPositionRef.current;
+    categoryReturnPositionRef.current = null;
+    if (returnPosition) applyPosition(returnPosition.x, returnPosition.y);
+    else applyPosition(0, 0);
   }, [selectedCategory, applyPosition]);
 
   useEffect(() => {
@@ -583,17 +597,21 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
   const settlePosition = () => {
     stopMotion();
-    const step = () => {
+    let previousTime = 0;
+    const step = (timestamp: number) => {
+      const elapsed = previousTime ? clamp(timestamp - previousTime, 1, 32) : 16.67;
+      previousTime = timestamp;
       const current = positionRef.current;
       const targetX = clamp(current.x, boundsRef.current.x, 0);
       const targetY = clamp(current.y, boundsRef.current.y, 0);
       const displacementX = targetX - current.x;
       const displacementY = targetY - current.y;
 
-      // Ease the overscrolled board back toward its exact boundary.
-      // Snap only when both axes are within a sub-pixel tolerance.
-      const nextX = current.x + displacementX * 0.24;
-      const nextY = current.y + displacementY * 0.24;
+      // Exponential spring convergence keeps the return-to-edge timing stable
+      // across 60 Hz, 90 Hz and 120 Hz displays.
+      const progress = 1 - Math.exp(-elapsed / SETTLE_TIME_CONSTANT_MS);
+      const nextX = current.x + displacementX * progress;
+      const nextY = current.y + displacementY * progress;
       if (Math.abs(displacementX) <= 0.35 && Math.abs(displacementY) <= 0.35) {
         applyPosition(targetX, targetY);
         frameRef.current = null;
@@ -610,20 +628,24 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       settlePosition();
       return;
     }
-    let velocityX = vx;
-    let velocityY = vy;
-    const step = () => {
-      velocityX *= 0.94;
-      velocityY *= 0.94;
+    let velocityX = clamp(vx, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
+    let velocityY = clamp(vy, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
+    let previousTime = 0;
+    const step = (timestamp: number) => {
+      const elapsed = previousTime ? clamp(timestamp - previousTime, 1, 32) : 16.67;
+      previousTime = timestamp;
+      const decay = Math.exp(-elapsed / MOMENTUM_TIME_CONSTANT_MS);
+      velocityX *= decay;
+      velocityY *= decay;
       const current = positionRef.current;
-      const nextX = current.x + velocityX;
-      const nextY = current.y + velocityY;
+      const nextX = current.x + velocityX * elapsed / 1000;
+      const nextY = current.y + velocityY * elapsed / 1000;
       applyPosition(nextX, nextY);
       const hitHorizontalEdge = nextX > 0 || nextX < boundsRef.current.x;
       const hitVerticalEdge = nextY > 0 || nextY < boundsRef.current.y;
       if (hitHorizontalEdge || hitVerticalEdge) {
         settlePosition();
-      } else if (Math.abs(velocityX) > 0.25 || Math.abs(velocityY) > 0.25) {
+      } else if (Math.abs(velocityX) > 12 || Math.abs(velocityY) > 12) {
         frameRef.current = requestAnimationFrame(step);
       } else {
         frameRef.current = null;
@@ -660,8 +682,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     }
     const now = performance.now();
     const elapsed = Math.max(1, now - drag.lastTime);
-    drag.velocityX = (event.clientX - drag.lastX) / elapsed * 16;
-    drag.velocityY = (event.clientY - drag.lastY) / elapsed * 16;
+    const sampleVelocityX = ((event.clientX - drag.lastX) / elapsed) * 1000;
+    const sampleVelocityY = ((event.clientY - drag.lastY) / elapsed) * 1000;
+    // Smooth noisy touch samples without erasing the difference between a drag and a flick.
+    drag.velocityX = clamp(drag.velocityX * 0.65 + sampleVelocityX * 0.35, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
+    drag.velocityY = clamp(drag.velocityY * 0.65 + sampleVelocityY * 0.35, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
     drag.lastTime = now;
