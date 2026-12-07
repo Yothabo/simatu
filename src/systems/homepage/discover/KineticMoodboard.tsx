@@ -678,7 +678,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     dragFrameRef.current = null;
     pendingDragPositionRef.current = null;
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { active: true, startX: event.clientX, startY: event.clientY, originX: positionRef.current.x, originY: positionRef.current.y, lastX: event.clientX, lastY: event.clientY, lastTime: performance.now(), velocityX: 0, velocityY: 0, moved: false, overscrolled: false, headerDirection: 0 };
+    dragRef.current = { active: true, startX: event.clientX, startY: event.clientY, originX: positionRef.current.x, originY: positionRef.current.y, lastX: event.clientX, lastY: event.clientY, lastTime: performance.now(), velocityX: 0, velocityY: 0, moved: false, headerDirection: 0 };
     setDragging(true);
   };
 
