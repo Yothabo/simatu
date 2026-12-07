@@ -206,7 +206,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [savedDiscoveries, setSavedDiscoveries] = useState<MoodboardItem[]>(() => {
     try {
       const stored = localStorage.getItem('simatu-saved-discoveries');
-      const parsed = stored ? JSON.parse(stored) : [];      return Array.isArray(parsed) ? parsed as MoodboardItem[] : [];
+      const parsed = stored ? JSON.parse(stored) : [];
+      return Array.isArray(parsed) ? parsed as MoodboardItem[] : [];
     } catch { return []; }
   });
   const [recentCategoryNames, setRecentCategoryNames] = useState<string[]>(() => {
@@ -568,7 +569,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       applyPosition(restoredPosition.x, restoredPosition.y);
       try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
     }
-    // Keep the current position when viewport bounds change; only restore on an explicit return.
+    // Preserve the current position when bounds change; restore only on an explicit return.
   }, [selectedCategory, applyPosition]);
 
   useEffect(() => {
@@ -617,7 +618,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
 
   const settlePosition = () => {
-    stopMotion();    let previousTime = 0;
+    stopMotion();
+    let previousTime = 0;
     const step = (timestamp: number) => {
       const elapsed = previousTime ? clamp(timestamp - previousTime, 1, 32) : 16.67;
       previousTime = timestamp;
@@ -846,7 +848,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__title{font:var(--hp-font-weight-medium) var(--hp-font-size-base)/var(--hp-line-height-normal) var(--hp-font-family);letter-spacing:.01em}
         
         
-                
+        
+        
         
         
         
@@ -1095,7 +1098,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             ) : <p className="kinetic-moodboard__subcategory-empty">Products will appear here as they become available.</p>;
             const renderServices = () => serviceOfferings.length ? (
               <div className="kinetic-moodboard__view-all-grid">
-                {serviceOfferings.map((offering) => (                  <article className="kinetic-moodboard__product-card" key={offering.id}>
+                {serviceOfferings.map((offering) => (
+                  <article className="kinetic-moodboard__product-card" key={offering.id}>
                     <div className="kinetic-moodboard__product-image"><SharedImage src={offering.image_url} alt={offering.name} loading="lazy" decoding="async" /></div>
                     <h3>{offering.name}</h3><p>{offering.priceLabel}</p>
                   </article>
