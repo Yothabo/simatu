@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-012",
   "nextTaskId": null,
-  "updatedAt": "2026-12-07T19:22:10.007Z",
+  "updatedAt": "2026-12-07T19:36:16.095Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1404,12 +1404,23 @@
             "src/systems/homepage/discover/kinetic-moodboard-physics.ts",
             "tests/unit/kinetic-moodboard-physics.test.ts"
           ]
+        },
+        {
+          "note": "Addressed confirmed cart/checkout route remount: MarketplaceLayout now owns one persistent DiscoveryPage and cart/checkout routes render only overlays. Verification pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T19:36:16.095Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote work-branch commit recorded; local verification pending.",
+          "changedFiles": [
+            "src/app/App.tsx"
+          ]
         }
       ],
       "changedFiles": [
         "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
         "netlify/functions/marketplace-discovery-event.mjs",
         "netlify/functions/marketplace-discovery-tiles.mjs",
+        "src/app/App.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
         "src/systems/homepage/discover/kinetic-moodboard-physics.ts",
         "tasks/register.json",
@@ -1475,12 +1486,13 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Run the new Moodboard axis physics tests and the TypeScript/production build on codex/simatu-work.",
-        "Use Server-Timing response headers to attribute tile and event endpoint latency to database work versus function/runtime overhead.",
+        "Run Moodboard axis physics regression tests and TypeScript/production build on codex/simatu-work.",
+        "Verify that DiscoveryPage/KineticMoodboard remains mounted when navigating between /, /cart, and /checkout; confirm board position and loaded tile state are retained.",
+        "Measure discovery tile and event Server-Timing headers and determine why local function requests take multiple seconds.",
         "Complete representative mobile and desktop browser measurements; keep Beta deployment and real-device results separate from local Netlify timings."
       ],
       "createdAt": "2026-12-06T19:10:00.000Z",
-      "updatedAt": "2026-12-07T19:22:10.007Z",
+      "updatedAt": "2026-12-07T19:36:16.095Z",
       "activatedAt": "2026-12-07T18:07:19.717Z",
       "diffReviewedAt": "2026-12-07T18:35:07.953Z",
       "pauseHistory": [
