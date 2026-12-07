@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
-import { advanceMoodboardMomentum } from './kinetic-moodboard-physics';
+import { advanceMoodboardMomentum, clampMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
@@ -553,10 +553,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const returnPosition = categoryReturnPositionRef.current;
     categoryReturnPositionRef.current = null;
     if (returnPosition) {
-      applyPosition(
-        clamp(returnPosition.x, boundsRef.current.x, 0),
-        clamp(returnPosition.y, boundsRef.current.y, 0)
-      );
+      const restoredPosition = clampMoodboardPosition(returnPosition, viewport, {
+        width: boardWidth,
+        height: boardHeight,
+      });
+      applyPosition(restoredPosition.x, restoredPosition.y);
     } else applyPosition(0, 0);
   }, [selectedCategory, applyPosition]);
 
