@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
-import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
+import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
 
 type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
@@ -94,6 +95,9 @@ export interface MoodboardItem {
   title: string;
   objectPosition?: string;
   destinationPath?: string;
+  position?: { row: number; column: number };
+  shape?: { rows: number; columns: number };
+  destination?: { kind: 'category' | 'subcategory'; categorySlug: string; subcategorySlug?: string };
 }
 
 interface KineticMoodboardProps {
@@ -121,23 +125,8 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
   if (!categorySlug) return;
   fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug}), keepalive:true }).catch(()=>{});
 };
-const trackDiscoveryImpressions = (events: Array<{ category_slug: string; subcategory_slug: string }>) => {
-  if (!events.length) return;
-  fetch('/api/marketplace-discovery-event', {
-    method:'POST',
-    headers:{'Content-Type':'application/json',Accept:'application/json'},
-    body:JSON.stringify({events:events.map(event=>({event_type:'impression',...event}))}),
-    keepalive:true,
-  }).catch(()=>{});
-};
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-function seededRandom(seed: number) {
-  let value = seed;
-  return () => {
-    value = (value * 16807) % 2147483647;
-    return (value - 1) / 2147483646;
-  };
-}
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
@@ -288,6 +277,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const openDiscovery = (item: MoodboardItem) => {
     recordVisitedCategory(item.category);
     selectCategory(item.category);
+    setSelectedSubcategory(item.destination?.subcategorySlug || null);
   };
 
   useEffect(() => {
@@ -320,10 +310,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   }, [selectedCategory, adminMode, viewAllSection]);
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
-  const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>({});
+  const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>(DISCOVERY_SUBCATEGORIES);
   const [marketDataError, setMarketDataError] = useState('');
-  const [discoveryLayoutKeys, setDiscoveryLayoutKeys] = useState<Array<string | null> | null>(null);
   useEffect(() => {
+    if (!adminMode) return;
     let cancelled = false;
     fetch('/api/marketplace-categories', { headers: { Accept: 'application/json' } })
       .then(async (response) => {
@@ -345,8 +335,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       .catch((error) => { if (!cancelled) setMarketDataError(error instanceof Error ? error.message : 'Marketplace categories unavailable'); })
 
     return () => { cancelled = true; };
-  }, []);
+  }, [adminMode]);
   useEffect(() => {
+    if (!adminMode) return;
     let cancelled = false;
     fetch('/api/marketplace-subcategories', { headers: { Accept: 'application/json' } })
       .then(async (response) => {
@@ -388,8 +379,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Marketplace subcategories unavailable')); })
 
     return () => { cancelled = true; };
-  }, []);
+  }, [adminMode]);
   useEffect(() => {
+    if (decorativeOnly || items) return;
     let cancelled = false;
     fetch('/api/marketplace-discovery-tiles', { headers: { Accept: 'application/json' } })
       .then(async (response) => {        const data = await response.json();
@@ -414,72 +406,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Discovery tiles unavailable')); })
 
     return () => { cancelled = true; };
-  }, []);
-  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(() => (adminMode || decorativeOnly || items ? MOCK_NETWORK_PRODUCTS : []));
+  }, [decorativeOnly, items]);
+  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(MOCK_NETWORK_PRODUCTS);
   const [networkLoading, setNetworkLoading] = useState(false);
   const [networkError, setNetworkError] = useState('');
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    if (adminMode || decorativeOnly || items) return;
-    let cancelled = false;
-    setNetworkLoading(true);
-    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.products)) throw new Error('Marketplace products unavailable');
-        const liveProducts: NetworkProduct[] = data.products.map((product: {
-          id: string;
-          name: string;
-          price: number | string;
-          image_url?: string | null;
-          brand?: string | null;
-          category_slug: string;
-          subcategory_slug: string;
-          created_at?: string | null;
-          is_featured?: boolean;
-          is_recommended?: boolean;
-          sort_order?: number;
-          sales_count?: number;
-          recent_sales_count?: number;
-          recent_engagement_count?: number;
-          previous_engagement_count?: number;
-          trend_score?: number;
-          previous_trend_score?: number;
-          new_arrivals_window_days?: number;
-        }) => ({
-          id: String(product.id),
-          name: String(product.name || ''),
-          price: Number(product.price) || 0,
-          category: product.category_slug === 'home-living' ? 'spaces' : String(product.category_slug || ''),
-          subcategory: String(product.subcategory_slug || ''),
-          brand: product.brand || undefined,
-          image_url: product.image_url || null,
-          createdAt: product.created_at || undefined,
-          isFeatured: Boolean(product.is_featured),
-          isRecommended: Boolean(product.is_recommended),
-          sortOrder: Number(product.sort_order) || 0,
-          salesCount: Number(product.sales_count) || 0,
-          recentSalesCount: Number(product.recent_sales_count) || 0,
-          recentEngagementCount: Number(product.recent_engagement_count) || 0,
-          previousEngagementCount: Number(product.previous_engagement_count) || 0,
-          trendScore: Number(product.trend_score) || 0,
-          previousTrendScore: Number(product.previous_trend_score) || 0,
-          newArrivalsWindowDays: Number(product.new_arrivals_window_days) || 30,
-        })).filter((product: NetworkProduct) => Boolean(product.id && product.name && product.category && product.subcategory));
-        if (!cancelled) {
-          setNetworkProducts(liveProducts);
-          setNetworkError('');
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Marketplace products unavailable');
-      })
-      .finally(() => {
-        if (!cancelled) setNetworkLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, [adminMode, decorativeOnly, items]);
 
   useEffect(() => {
     if (decorativeOnly) return;
@@ -509,42 +441,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     return [...sourceItems, ...subcategoryTiles];
   }, [sourceItems, marketItems, marketSubcategories]);
   const allTiles = useMemo(() => {
-    const byId = new Map<string, MoodboardItem>();
-    const seenImages = new Set<string>();
-    for (const item of boardTilePool) {
-      const imageKey = item.image.trim();
-      if (!item.image || byId.has(item.id) || !imageKey || seenImages.has(imageKey)) continue;
-      byId.set(item.id, item);
-      seenImages.add(imageKey);
-    }
-    const unique = Array.from(byId.values());
-    const dayKey = new Date().toISOString().slice(0, 10);
-    const score = (id: string) => { let hash = 2166136261; const input = dayKey + ':' + id; for (let index = 0; index < input.length; index++) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619); return hash >>> 0; };
-    const shuffled = unique.sort((a, b) => score(a.id) - score(b.id));
-    if (!discoveryLayoutKeys?.length) return shuffled;
-    const keyed = new Map<string, MoodboardItem>();
-    const tileById = new Map(boardTilePool.map(tile => [tile.id, tile]));
-    for (const market of marketItems) keyed.set(market.id === 'spaces' ? 'home-living' : market.id, market);
-    for (const market of marketItems) for (const sub of marketSubcategories[market.id] || []) {
-      const tileId = market.id + '-' + sub.id;
-      keyed.set((market.id === 'spaces' ? 'home-living' : market.id) + '-' + sub.id, tileById.get(tileId) || ({ id: tileId, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem));
-    }
-    const validIds = new Set(unique.map(tile => tile.id));
-    const mapped = discoveryLayoutKeys.map(key => key ? keyed.get(key) : undefined);
-    const used = new Set(mapped.filter((tile): tile is MoodboardItem => Boolean(tile && validIds.has(tile.id))).map(tile => tile.id));
-    const fallback = shuffled.filter(tile => !used.has(tile.id));
-    const arranged = mapped.map(tile => tile && validIds.has(tile.id) ? tile : fallback.shift()).filter((tile): tile is MoodboardItem => Boolean(tile));
-    return [...arranged, ...fallback];
-  }, [boardTilePool, discoveryLayoutKeys, marketItems, marketSubcategories]);
-  useEffect(() => {
-    if (adminMode || decorativeOnly || items) return;
-    let cancelled = false;
-    fetch('/api/marketplace-discovery-layout', { headers: { Accept: 'application/json' } })
-      .then(async response => { const data = await response.json(); if (!response.ok || !Array.isArray(data.layout)) throw new Error('Discovery layout unavailable'); if (!cancelled) setDiscoveryLayoutKeys(data.layout.map((key: unknown) => typeof key === 'string' ? key : null)); })
-      .catch(() => { if (!cancelled) setDiscoveryLayoutKeys(null); });
-    return () => { cancelled = true; };
-  }, [adminMode, decorativeOnly, items]);
-  const homepageTiles = useMemo(() => allTiles.slice(0, 64), [allTiles]);
+    if (items) return items;
+    if (adminMode) return boardTilePool;
+    const managedCategories = new Map(marketItems.map((market) => [market.id, market]));
+    return MOODBOARD_TILE_MANIFEST.map((entry) =>
+      entry.subcategorySlug ? entry.item : managedCategories.get(entry.item.id) || entry.item
+    );
+  }, [adminMode, boardTilePool, items, marketItems]);
+  const homepageTiles = useMemo(() => allTiles.slice(0, MOODBOARD_TILE_COUNT), [allTiles]);
   const tiles = useMemo(
     () => adminMode
       ? selectedCategory
@@ -569,13 +473,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     [recentCategoryNames, marketItems]
   );
 
-  // Discovery currently runs on a deterministic mock catalogue until real inventory is seeded.
-  useEffect(() => {
-    setNetworkProducts(MOCK_NETWORK_PRODUCTS);
-    setNetworkLoading(false);
-    setNetworkError('');
-  }, []);
-
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
@@ -587,7 +484,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return score(a) - score(b) || a.name.localeCompare(b.name);
     }).slice(0, 8) : [];
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
-  const boardColumns = Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
+  const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
+  const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
   const boardRows = Math.ceil(homepageBoardTilesFallback.length / boardColumns);
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
   const boardHeight = boardRows * tileHeight + (boardRows - 1) * gap;
@@ -596,13 +494,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (adminMode || decorativeOnly || !interactive || !viewportRef.current) return;
     const root = viewportRef.current;
     const seen = new Set<string>();
-    const pending: Array<{category_slug:string;subcategory_slug:string}> = [];
-    let flushTimer: ReturnType<typeof setTimeout> | null = null;
-    const flush = () => {
-      if (flushTimer !== null) clearTimeout(flushTimer);
-      flushTimer = null;
-      if (pending.length) trackDiscoveryImpressions(pending.splice(0,50));
-    };
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
@@ -612,16 +503,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         const key = el.dataset.discoveryTileKey || '';
         if (!key || !categorySlug || seen.has(key)) continue;
         seen.add(key);
-        pending.push({category_slug:categorySlug,subcategory_slug:subcategorySlug});
+        trackDiscoveryImpressions([{category_slug:categorySlug,subcategory_slug:subcategorySlug}]);
         observer.unobserve(el);
       }
-      if (pending.length >= 12) flush();
-      else if (pending.length && flushTimer === null) flushTimer = setTimeout(flush,650);
     }, { root, threshold: [0.5] });
     root.querySelectorAll<HTMLElement>('.kinetic-moodboard__tile[data-discovery-category]').forEach(el => observer.observe(el));
     return () => {
       observer.disconnect();
-      flush();
+      flushPendingDiscoveryImpressions();
     };
   }, [adminMode, decorativeOnly, interactive, homepageBoardTilesFallback, viewport.width, viewport.height]);
   const applyPosition = useCallback((x: number, y: number) => {
@@ -996,12 +885,16 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         <div ref={boardRef} className="kinetic-moodboard__board" style={{ transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
           {homepageBoardTilesFallback.map((item, index) => {
             const parent = marketItems.find(m => m.id === item.id || item.id.startsWith(m.id + '-'));
-            const categorySlug = parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '';
-            const subcategorySlug = parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '';
+            const categorySlug = item.destination?.categorySlug || (parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '');
+            const subcategorySlug = item.destination?.subcategorySlug || (parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '');
+            const tileRow = item.position?.row ?? Math.floor(index / boardColumns);
+            const tileColumn = item.position?.column ?? index % boardColumns;
+            const tileRows = item.shape?.rows ?? 1;
+            const tileColumns = item.shape?.columns ?? 1;
             return (
-            <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } trackDiscoveryEvent('click', categorySlug, subcategorySlug); openDiscovery(item); }} aria-label={item.category + ': ' + item.title} disabled={!interactive} style={{ '--discover-row': Math.floor(index / boardColumns), gridColumn: (index % boardColumns) + 1, gridRow: Math.floor(index / boardColumns) + 1 } as React.CSSProperties} draggable={false}>
+            <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (adminMode) { onItemClick?.(item); return; } trackDiscoveryEvent('click', categorySlug, subcategorySlug); openDiscovery(item); }} aria-label={item.category + ': ' + item.title} disabled={!interactive} style={{ '--discover-row': tileRow, gridColumn: `${tileColumn + 1} / span ${tileColumns}`, gridRow: `${tileRow + 1} / span ${tileRows}` } as React.CSSProperties} draggable={false}>
               <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading="eager" fetchPriority={index < 12 ? 'high' : 'low'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
-              {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.category}</span></span>}
+              {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.destination?.kind === 'subcategory' ? item.title : item.category}</span></span>}
             </button>
             );
           })}

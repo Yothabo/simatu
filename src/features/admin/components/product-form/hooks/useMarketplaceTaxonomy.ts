@@ -1,13 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CategoryOption } from '../types';
+import { getMarketplaceTaxonomy, subscribeMarketplaceTaxonomyAuthChanges } from '../../../../../shared/api/marketplace-taxonomy-cache';
+import { supabase } from '../../../../../utils/supabase';
 
-type MarketplaceSubcategory = {
-  id: string;
-  slug: string;
-  name: string;
-  category_slug: string;
-  category_name: string;
-};
+type MarketplaceSubcategory = Awaited<ReturnType<typeof getMarketplaceTaxonomy>>['subcategories'][number];
 
 type MarketplaceCategory = { slug: string; name: string };
 
@@ -21,6 +17,8 @@ export function useMarketplaceTaxonomy(
   const [isLoadingMarketplaceTaxonomy, setIsLoadingMarketplaceTaxonomy] = useState(true);
   const [marketplaceTaxonomyError, setMarketplaceTaxonomyError] = useState<string | null>(null);
 
+  useEffect(() => subscribeMarketplaceTaxonomyAuthChanges(supabase.auth), []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -28,16 +26,8 @@ export function useMarketplaceTaxonomy(
       setIsLoadingMarketplaceTaxonomy(true);
       setMarketplaceTaxonomyError(null);
       try {
-        const response = await fetch('/api/marketplace-subcategories', {
-          headers: { Accept: 'application/json' },
-          cache: 'no-store',
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Marketplace taxonomy unavailable.');
-
-        const subcategories = Array.isArray(data.subcategories)
-          ? data.subcategories as MarketplaceSubcategory[]
-          : [];
+        const taxonomy = await getMarketplaceTaxonomy();
+        const subcategories: MarketplaceSubcategory[] = taxonomy.subcategories;
         const categoryMap = new Map<string, MarketplaceCategory>();
         for (const item of subcategories) {
           if (item.category_slug && item.category_name) {

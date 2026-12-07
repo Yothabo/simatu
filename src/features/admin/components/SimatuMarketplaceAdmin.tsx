@@ -17,6 +17,7 @@ import 'swiper/css/pagination';
 import '../../../systems/homepage/design-system/index.css';
 import './SimatuMarketplaceAdminModal.css';
 import { optimizeMarketplaceImage } from '../../../systems/media/marketplaceImageOptimizer';
+import { invalidateMarketplaceTaxonomyCache } from '../../../shared/api/marketplace-taxonomy-cache';
 
 type Props = { accessToken: string; onReturn: () => void; };
 
@@ -138,6 +139,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Marketplace content could not be saved.');
+    invalidateMarketplaceTaxonomyCache();
     return data;
   };
 

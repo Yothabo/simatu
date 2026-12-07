@@ -12,7 +12,7 @@ vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
   requireAdmin: vi.fn(),
 }));
 
-import { isValidDiscoveryWeights } from '../../netlify/functions/admin-marketplace-discovery-intelligence.mjs';
+import { DEFAULT_DISCOVERY_ZONES, isValidDiscoveryWeights } from '../../netlify/functions/admin-marketplace-discovery-intelligence.mjs';
 
 describe('marketplace discovery weight validation', () => {
   const validWeights = {
@@ -42,4 +42,13 @@ describe('marketplace discovery weight validation', () => {
     expect(isValidDiscoveryWeights(null)).toBe(false);
     expect(isValidDiscoveryWeights([])).toBe(false);
   });
+  it('keeps discovery zone geometry fixed to four equal 4×4 quadrants', () => {
+    expect(DEFAULT_DISCOVERY_ZONES).toEqual([
+      { key: 'recommended', label: 'Recommended', row: 0, column: 0, rows: 4, columns: 4, enabled: true },
+      { key: 'popular', label: 'Popular', row: 0, column: 4, rows: 4, columns: 4, enabled: true },
+      { key: 'new_arrivals', label: 'New Arrivals', row: 4, column: 0, rows: 4, columns: 4, enabled: true },
+      { key: 'explore', label: 'Explore', row: 4, column: 4, rows: 4, columns: 4, enabled: true },
+    ]);
+  });
+
 });

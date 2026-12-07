@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-005",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-07T15:25:43.823Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-012",
+  "updatedAt": "2026-12-07T17:30:21.792Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1009,19 +1009,227 @@
         "Document the static-data update/deployment workflow, dynamic-data boundaries, taxonomy ID mapping and any remaining measurement limitations.",
         "Run task validation, architecture checks, targeted tests, TypeScript, production build and the full unit suite; review the final diff before completion."
       ],
-      "status": "active",
-      "currentStage": "inspect",
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
-      "verification": {
-        "checks": []
+      "status": "complete",
+      "currentStage": "verify",
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Baseline targeted Vitest: 24 tests passed across five files. Database schema/RLS/index/trigger and pg_stat_statements inventory completed read-only. Proceeding with approved implementation on codex/simatu-work only; no migrations, production writes, or deployment.",
+          "completedAt": "2026-12-07T16:34:13.406Z"
+        },
+        "assess": {
+          "evidence": "Assessment complete: production schema/RLS/indexes/triggers, discovery request paths, cache behavior and pg_stat_statements inspected read-only. Findings and measurement limits documented in MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md and MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md. No production writes or migrations.",
+          "completedAt": "2026-12-07T17:29:34.723Z"
+        },
+        "plan": {
+          "evidence": "Plan approved by user instruction to proceed. Implement fixed deterministic Moodboard manifest and subcategory destinations; remove unused Moodboard requests; share taxonomy cache across consumers with auth/mutation invalidation; centralize reliable impression batching; document request census and database architecture. Preserve platform catalogue and provider-service data in trusted APIs.",
+          "completedAt": "2026-12-07T17:29:34.788Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Implementation completed on codex/simatu-work. Build passed (task validation, guard, TypeScript, architecture, Vite and size checks); 385 unit tests passed across 38 files; diff whitespace check clean. No production deployment or database mutation.",
+          "completedAt": "2026-12-07T17:29:34.852Z"
+        },
+        "verify": {
+          "evidence": "SIM-005 implemented and verified on codex/simatu-work. Deterministic 64-position 8×8 Moodboard manifest with fixed 1×1 tiles, explicit category/subcategory destinations and stable slug mapping; normal Moodboard mount reduced from five GETs to one; shared taxonomy cache and auth/mutation invalidation; centralized impression batching with pagehide flush; admin discovery settings hardened and tested; request census and production database architecture documented. Production build, TypeScript, architecture checks, size checks, task guard, diff review and all 385 unit tests passed. No production DB changes, deployments, or main/beta branch operations.",
+          "completedAt": "2026-12-07T17:30:21.791Z"
+        }
       },
-      "finalDiffReviewed": false,
+      "checkpoints": [
+        {
+          "note": "INSPECT and ASSESS completed: 18 categories, 87 subcategories, no media/tile/product/service rows, 5-query layout endpoint, overwritten Moodboard product fetch, daily shuffle and observer-local dedupe reset. Fixed manifest will provide 18 category plus 46 balanced subcategory entries across a deterministic 8x8 board. Dynamic catalogue/commerce data remains API-owned; public taxonomy metadata may use bounded memory cache; analytics impressions batched and deduped; zone geometry code-owned while ranking weights remain operational DB settings.",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T16:34:13.192Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T16:34:13.406Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "IMPLEMENT: introduced a deterministic 64-tile manifest (18 categories + 46 balanced subcategories, unique imagery, fixed order); normal Moodboard now makes one public discovery-tile image request instead of separate category/subcategory/product/layout requests, with taxonomy and tile-management reads retained in admin mode; added 60s fresh/5m stale memory taxonomy cache with in-flight dedupe, one transient retry and mutation invalidation; added per-day tab-persisted impression dedupe, 12-event/500ms batching, max 50 and one retry; fixed four 4x4 zone geometry across admin UI and APIs while retaining dynamic weights; added architecture documentation and focused tests.",
+          "stage": "assess",
+          "createdAt": "2026-12-07T16:52:50.858Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "IMPLEMENT/VERIFY refinement: manifest now includes all 64 fixed 8×8 row/column positions, 1×1 shapes and typed category/subcategory destinations; tested spaces→home-living slug mapping; subcategory tile clicks open the corresponding category with that subcategory selected. Taxonomy cache is shared by product discovery and admin product forms, with in-flight dedupe, bounded stale/retry behavior, mutation invalidation and sign-in/sign-out/user-change clearing. Impression batching is centralized, persisted per tab/day, and flushes on threshold, timer, unmount and pagehide. Added request census plus production RLS/constraints/indexes/triggers/data inventory and measurement limits.",
+          "stage": "assess",
+          "createdAt": "2026-12-07T17:08:47.965Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-07T17:29:34.723Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-07T17:29:34.788Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-07T17:29:34.852Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+        "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+        "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+        "netlify/functions/marketplace-discovery-layout.mjs",
+        "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+        "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+        "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+        "src/shared/api/marketplace-taxonomy-cache.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/discovery-event-client.ts",
+        "src/systems/homepage/discover/discovery-taxonomy.ts",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "tasks/register.json",
+        "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+        "tests/unit/discovery-event-client.test.ts",
+        "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/marketplace-taxonomy-cache.test.ts"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Production build and architecture",
+            "status": "passed",
+            "details": "npm run build passed: task validation, scope guard, TypeScript, architecture boundaries, Vite production build and size checks.",
+            "recordedAt": "2026-12-07T17:30:15.103Z"
+          },
+          {
+            "name": "Full unit suite",
+            "status": "passed",
+            "details": "npm run test:unit passed: 38 files, 385 tests.",
+            "recordedAt": "2026-12-07T17:30:15.169Z"
+          },
+          {
+            "name": "Diff integrity",
+            "status": "passed",
+            "details": "git diff --check passed; final review limited to SIM-005 scoped files on codex/simatu-work.",
+            "recordedAt": "2026-12-07T17:30:15.233Z"
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-04T21:58:28.644Z",
-      "activatedAt": "2026-12-07T15:25:43.823Z"
+      "updatedAt": "2026-12-07T17:29:34.852Z",
+      "activatedAt": "2026-12-07T15:25:43.823Z",
+      "diffReviewedAt": "2026-12-07T17:30:15.302Z",
+      "completedAt": "2026-12-07T17:30:21.791Z"
     },
     {
       "id": "SIM-012",

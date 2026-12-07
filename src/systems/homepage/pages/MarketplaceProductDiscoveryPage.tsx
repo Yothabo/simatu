@@ -4,6 +4,8 @@ import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
+import { getMarketplaceTaxonomy, subscribeMarketplaceTaxonomyAuthChanges } from '../../../shared/api/marketplace-taxonomy-cache';
+import { supabase } from '../../../utils/supabase';
 import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
 
 type Product = {
@@ -58,21 +60,14 @@ export default function MarketplaceProductDiscoveryPage() {
     Array<{ id: string; slug: string; category_slug: string }>
   >([]);
 
+  useEffect(() => subscribeMarketplaceTaxonomyAuthChanges(supabase.auth), []);
+
   useEffect(() => {
     let cancelled = false;
 
-    fetch('/api/marketplace-subcategories', {
-      headers: { Accept: 'application/json' },
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Taxonomy unavailable');
-        }
-        return Array.isArray(data.subcategories) ? data.subcategories : [];
-      })
-      .then((items) => {
-        if (!cancelled) setTaxonomy(items);
+    getMarketplaceTaxonomy()
+      .then(({ subcategories }) => {
+        if (!cancelled) setTaxonomy(subcategories);
       })
       .catch(() => {});
 
