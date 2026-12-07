@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceMoodboardMomentum } from '../../src/systems/homepage/discover/kinetic-moodboard-physics';
+import { advanceMoodboardMomentum, clampMoodboardPosition } from '../../src/systems/homepage/discover/kinetic-moodboard-physics';
 
 const frame = {
   bounds: { x: -1000, y: -1000 },
@@ -63,5 +63,24 @@ describe('Moodboard two-axis momentum', () => {
     expect(result.position.y).toBe(-1000);
     expect(result.velocity.y).toBe(0);
     expect(result.active).toBe(true);
+  });
+});
+
+
+describe('Moodboard position restoration', () => {
+  it('preserves a saved position inside the restored board bounds', () => {
+    expect(clampMoodboardPosition(
+      { x: -820, y: -960 },
+      { width: 390, height: 844 },
+      { width: 1920, height: 2400 },
+    )).toEqual({ x: -820, y: -960 });
+  });
+
+  it('clamps a saved position only when it exceeds the restored board bounds', () => {
+    expect(clampMoodboardPosition(
+      { x: -2400, y: 120 },
+      { width: 390, height: 844 },
+      { width: 1920, height: 2400 },
+    )).toEqual({ x: -1530, y: 0 });
   });
 });
