@@ -18,6 +18,7 @@ export default async (request) => {
   }
 
   try {
+    const queryStartedAt = performance.now();
     const result = await pool.query(`
       SELECT t.id,t.title,t.image_url,t.alt_text,t.subtitle,t.destination_path,t.sort_order,
              c.name AS category_name,c.slug AS category_slug
@@ -29,11 +30,12 @@ export default async (request) => {
         AND c.audience_policy='general'
       ORDER BY t.sort_order,t.title
     `);
+    const queryDurationMs = Math.round(performance.now() - queryStartedAt);
     // Discovery tiles own their imagery and alt text. Category imagery belongs
     // to category cards and must not override tile-specific content.
     const tiles = result.rows;
     return Response.json({ tiles }, {
-      headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' },
+      headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600', 'Server-Timing': `db;dur=${queryDurationMs}` },
     });
   } catch (error) {
     console.error('[marketplace-discovery-tiles] read failed', error?.code || error?.message);
