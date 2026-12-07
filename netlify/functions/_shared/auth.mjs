@@ -33,6 +33,7 @@ export async function requireAdmin(
   const flowId = uuidPattern.test(flowIdHeader) ? flowIdHeader : null;
   const stages = {};
   let outcome = 'denied';
+  let databaseClient;
 
   const recordStage = (name, stageStartedAt, details = {}) => {
     const durationMs = Date.now() - stageStartedAt;
@@ -113,31 +114,53 @@ export async function requireAdmin(
       return null;
     }
 
-    // Resolve administrator, store scope and application-session state in one round trip.
+    // Separate pool wait time from SQL execution without changing the authorization query.
+    const poolAcquireStartedAt = Date.now();
+    try {
+      databaseClient = await pool.connect();
+      recordStage('admin_database_pool_acquire', poolAcquireStartedAt, {
+        outcome: 'acquired',
+      });
+    } catch (error) {
+      recordStage('admin_database_pool_acquire', poolAcquireStartedAt, {
+        outcome: 'error',
+      });
+      throw error;
+    }
+
     const adminLookupStartedAt = Date.now();
-    const result = await pool.query(
-      `SELECT
-         a.id,
-         a.email,
-         a.role,
-         a.store_id,
-         a.is_active,
-         s.slug AS store_slug,
-         s.is_active AS store_is_active,
-         app_session.id AS app_session_id,
-         app_session.ended_at AS app_session_ended_at,
-         app_session.revoked_at AS app_session_revoked_at
-       FROM public.admins a
-       LEFT JOIN public.stores s ON s.id = a.store_id
-       LEFT JOIN public.admin_sessions app_session
-         ON app_session.supabase_session_id = $2
-        AND app_session.admin_id = a.id
-       WHERE a.id = $1
-         AND a.is_active IS TRUE
-       LIMIT 1`,
-      [user.id, supabaseSessionId]
-    );
+    let result;
+    try {
+      result = await databaseClient.query(
+        `SELECT
+           a.id,
+           a.email,
+           a.role,
+           a.store_id,
+           a.is_active,
+           s.slug AS store_slug,
+           s.is_active AS store_is_active,
+           app_session.id AS app_session_id,
+           app_session.ended_at AS app_session_ended_at,
+           app_session.revoked_at AS app_session_revoked_at
+         FROM public.admins a
+         LEFT JOIN public.stores s ON s.id = a.store_id
+         LEFT JOIN public.admin_sessions app_session
+           ON app_session.supabase_session_id = $2
+          AND app_session.admin_id = a.id
+         WHERE a.id = $1
+           AND a.is_active IS TRUE
+         LIMIT 1`,
+        [user.id, supabaseSessionId]
+      );
+    } catch (error) {
+      recordStage('admin_database_lookup', adminLookupStartedAt, {
+        outcome: 'error',
+      });
+      throw error;
+    }
     recordStage('admin_database_lookup', adminLookupStartedAt, {
+      outcome: 'success',
       rowCount: result.rowCount,
       sessionFound: Boolean(result.rows[0]?.app_session_id),
     });
@@ -191,6 +214,7 @@ export async function requireAdmin(
     if (outcome === 'denied') outcome = 'error';
     throw error;
   } finally {
+    databaseClient?.release();
     console.info('[admin-auth-timing]', JSON.stringify({
       requestId,
       flowId,
