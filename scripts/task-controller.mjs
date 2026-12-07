@@ -7,6 +7,75 @@ const ROOT = process.cwd();
 const REGISTER = path.join(ROOT, 'tasks', 'register.json');
 export const STAGES = ['inspect', 'assess', 'plan', 'implement', 'verify'];
 
+export function pauseTask(task, reason, snapshot = {}) {
+  if (task.status !== 'active' || !STAGES.includes(task.currentStage)) {
+    throw new Error('Only an active task at a valid stage can be paused.');
+  }
+  if (typeof reason !== 'string' || !reason.trim()) {
+    throw new Error('Pausing a task requires a non-empty reason.');
+  }
+  const timestamp = new Date().toISOString();
+  const changedFiles = Array.isArray(snapshot.files) ? snapshot.files : [];
+  task.checkpoints.push({
+    note: 'Pause checkpoint: ' + reason.trim(),
+    stage: task.currentStage,
+    createdAt: timestamp,
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable',
+    changedFiles
+  });
+  task.changedFiles = [...new Set([...(task.changedFiles || []), ...changedFiles])].sort();
+  task.pausedState = {
+    currentStage: task.currentStage,
+    stageRecords: structuredClone(task.stageRecords || {}),
+    verification: structuredClone(task.verification || { checks: [] }),
+    changedFiles: [...task.changedFiles],
+    outstanding: [...(task.outstanding || [])],
+    checkpointCount: task.checkpoints.length,
+    pausedAt: timestamp,
+    reason: reason.trim(),
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable'
+  };
+  task.pauseHistory = [...(task.pauseHistory || []), {
+    pausedAt: timestamp,
+    stage: task.currentStage,
+    reason: reason.trim(),
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable',
+    changedFiles
+  }];
+  task.status = 'paused';
+  task.pausedAt = timestamp;
+  task.updatedAt = timestamp;
+  return task;
+}
+
+export function resumeTask(data, taskId) {
+  if (data.activeTaskId) throw new Error('Task ' + data.activeTaskId + ' is already active.');
+  const task = data.tasks.find(item => item.id === taskId && item.status === 'paused');
+  if (!task) throw new Error('Paused task not found: ' + taskId);
+  const saved = task.pausedState;
+  if (!saved || !STAGES.includes(saved.currentStage)) {
+    throw new Error('Paused task has no valid saved lifecycle state: ' + taskId);
+  }
+  task.currentStage = saved.currentStage;
+  task.stageRecords = structuredClone(saved.stageRecords);
+  task.verification = structuredClone(saved.verification);
+  task.changedFiles = [...saved.changedFiles];
+  task.outstanding = [...saved.outstanding];
+  task.status = 'active';
+  task.resumedAt = new Date().toISOString();
+  task.pauseHistory = [...(task.pauseHistory || [])];
+  const latestPause = task.pauseHistory[task.pauseHistory.length - 1];
+  if (latestPause) latestPause.resumedAt = task.resumedAt;
+  delete task.pausedState;
+  task.updatedAt = task.resumedAt;
+  data.activeTaskId = task.id;
+  data.nextTaskId = null;
+  return task;
+}
+
 export function validateRegister(data) {
   const errors = [];
   if (!data || data.version !== 1 || !Array.isArray(data.tasks)) {
@@ -21,12 +90,26 @@ export function validateRegister(data) {
     }
     if (ids.has(task.id)) errors.push('Duplicate task ID: ' + task.id);
     ids.add(task.id);
-    if (!['queued', 'active', 'complete', 'blocked'].includes(task.status)) {
+    if (!['queued', 'active', 'paused', 'complete', 'blocked'].includes(task.status)) {
       errors.push('Invalid status for ' + task.id + '.');
     }
     if (task.status === 'active') activeCount += 1;
-    if (task.status === 'active' && !STAGES.includes(task.currentStage)) {
+    if (['active', 'paused'].includes(task.status) && !STAGES.includes(task.currentStage)) {
       errors.push('Invalid current stage for ' + task.id + '.');
+    }
+    if (task.status === 'paused') {
+      const saved = task.pausedState;
+      if (!saved || !STAGES.includes(saved.currentStage)
+        || saved.currentStage !== task.currentStage
+        || !saved.stageRecords || typeof saved.stageRecords !== 'object'
+        || !Array.isArray(saved.changedFiles)
+        || !Array.isArray(saved.outstanding)
+        || !saved.verification || !Array.isArray(saved.verification.checks)
+        || !Number.isInteger(saved.checkpointCount)) {
+        errors.push('Malformed paused state for ' + task.id + '.');
+      }
+    } else if (task.pausedState) {
+      errors.push('Only paused tasks may retain pausedState for ' + task.id + '.');
     }
     if (!task.stageRecords || typeof task.stageRecords !== 'object' || Array.isArray(task.stageRecords)) {
       errors.push('Missing stage records for ' + task.id + '.');
@@ -247,7 +330,10 @@ function execute(command, args) {
     const task = data.tasks.find(item => item.id === data.activeTaskId);
     console.log('Active: ' + (task ? task.id + ' — ' + task.title + ' [' + task.currentStage.toUpperCase() + ']' : 'none'));
     for (const item of data.tasks) {
-      if (item.status !== 'active') console.log(item.status + ': ' + item.id + ' — ' + item.title);
+      if (item.status !== 'active') {
+        const stage = item.status === 'paused' ? ' [' + item.currentStage.toUpperCase() + ']' : '';
+        console.log(item.status + ': ' + item.id + ' — ' + item.title + stage);
+      }
     }
     console.log('Next queued: ' + (data.tasks.find(item => item.status === 'queued')?.id || 'none'));
     return;
@@ -291,6 +377,13 @@ function execute(command, args) {
     return;
   }
 
+  if (command === 'resume') {
+    const task = resumeTask(data, args[0]);
+    write(data);
+    console.log('Resumed ' + task.id + ' at ' + task.currentStage.toUpperCase() + '.');
+    return;
+  }
+
   if (command === 'activate') {
     if (data.activeTaskId) throw new Error('Task ' + data.activeTaskId + ' is already active.');
     const task = data.tasks.find(item => item.id === args[0] && item.status === 'queued');
@@ -302,6 +395,16 @@ function execute(command, args) {
     data.nextTaskId = null;
     write(data);
     console.log('Activated ' + task.id + ' at INSPECT.');
+    return;
+  }
+
+  if (command === 'pause') {
+    const task = active(data);
+    pauseTask(task, required(values, 'reason'), snapshot);
+    data.activeTaskId = null;
+    data.nextTaskId = data.tasks.find(item => item.status === 'queued')?.id ?? null;
+    write(data);
+    console.log('Paused ' + task.id + ' at ' + task.currentStage.toUpperCase() + '; progress and checkpoint preserved.');
     return;
   }
 
@@ -386,7 +489,7 @@ function execute(command, args) {
     return;
   }
 
-  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, advance, checkpoint, record-check, review-diff, complete, block.');
+  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, pause, resume, advance, checkpoint, record-check, review-diff, complete, block.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
