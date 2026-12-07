@@ -127,8 +127,8 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const MOMENTUM_TIME_CONSTANT_MS = 360;
-const MAX_FLING_VELOCITY = 2600;
+const MOMENTUM_TIME_CONSTANT_MS = 440;
+const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
@@ -685,8 +685,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const sampleVelocityX = ((event.clientX - drag.lastX) / elapsed) * 1000;
     const sampleVelocityY = ((event.clientY - drag.lastY) / elapsed) * 1000;
     // Smooth noisy touch samples without erasing the difference between a drag and a flick.
-    drag.velocityX = clamp(drag.velocityX * 0.65 + sampleVelocityX * 0.35, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
-    drag.velocityY = clamp(drag.velocityY * 0.65 + sampleVelocityY * 0.35, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
+    drag.velocityX = clamp(drag.velocityX * 0.55 + sampleVelocityX * 0.45, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
+    drag.velocityY = clamp(drag.velocityY * 0.55 + sampleVelocityY * 0.45, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
     drag.lastTime = now;
