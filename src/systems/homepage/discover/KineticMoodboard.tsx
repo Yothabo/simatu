@@ -437,7 +437,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       const position = parseMoodboardPosition(saved);
       if (position) restorePositionRef.current = position;
       else if (saved) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
-      if (position) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
     } catch {
       // Session storage can be unavailable in restricted browsing contexts.
     }
@@ -575,9 +574,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   useEffect(() => {
     const savedPosition = restorePositionRef.current;
     if (!savedPosition || !viewport.width || !viewport.height) return;
+    const restoredPosition = clampMoodboardPosition(savedPosition, viewport, {
+      width: boardWidth,
+      height: boardHeight,
+    });
+    applyPosition(restoredPosition.x, restoredPosition.y);
     restorePositionRef.current = null;
-    applyPosition(savedPosition.x, savedPosition.y);
-  }, [viewport.width, viewport.height, applyPosition]);
+    try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
+  }, [viewport.width, viewport.height, applyPosition, boardWidth, boardHeight]);
 
   useEffect(() => {
     const element = viewportRef.current;
