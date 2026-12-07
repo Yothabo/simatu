@@ -84,8 +84,15 @@ function RouteLoadingFallback() {
   );
 }
 
-function MarketplaceCartOverlayRoute() { return (<> <DiscoveryPage /> <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section></>); }
-function MarketplaceLayout() { return <GlobalCartProvider><Outlet /></GlobalCartProvider>; }
+function MarketplaceCartOverlayRoute() { return <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section>; }
+function MarketplaceLayout() {
+  return (
+    <GlobalCartProvider>
+      <DiscoveryPage />
+      <Outlet />
+    </GlobalCartProvider>
+  );
+}
 
 function App() {
   useTouchSelection();
@@ -98,7 +105,7 @@ function App() {
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           <Route element={<MarketplaceLayout />}>
-            <Route path="/" element={<DiscoveryPage />} />
+            <Route path="/" element={null} />
             <Route path="/discover/:categoryId/products/:subcategoryId" element={<MarketplaceProductDiscoveryPage />} />
             <Route path="/cart" element={<MarketplaceCartOverlayRoute />} />
             <Route path="/checkout" element={<MarketplaceCartOverlayRoute />} />
