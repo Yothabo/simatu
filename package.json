@@ -30,8 +30,10 @@
     "task:complete": "node scripts/task-controller.mjs complete",
     "task:block": "node scripts/task-controller.mjs block",
     "task:validate": "node scripts/task-controller.mjs validate",
-    "task:test": "node --test tests/task-controller.test.mjs",
-    "task:guard": "node scripts/task-controller.mjs guard"
+    "task:test": "node --test tests/task-controller.test.mjs tests/unit/task-controller-lifecycle.test.mjs",
+    "task:guard": "node scripts/task-controller.mjs guard",
+    "task:pause": "node scripts/task-controller.mjs pause",
+    "task:resume": "node scripts/task-controller.mjs resume"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",
