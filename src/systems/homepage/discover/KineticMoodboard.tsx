@@ -306,7 +306,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       setSelectedCategory(null);
       setSelectedSubcategory(null);
       setSearchQuery("");
-      try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
     };
     const handleKeyboard = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -568,6 +567,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         height: boardHeight,
       });
       applyPosition(restoredPosition.x, restoredPosition.y);
+      try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
     } else applyPosition(0, 0);
   }, [selectedCategory, applyPosition]);
 
