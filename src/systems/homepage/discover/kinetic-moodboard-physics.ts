@@ -73,3 +73,14 @@ export const advanceMoodboardMomentum = ({
       || remainingY > 0.35,
   };
 };
+
+
+/** Clamp a saved board position using the dimensions of the board being restored. */
+export const clampMoodboardPosition = (
+  position: { x: number; y: number },
+  viewport: { width: number; height: number },
+  board: { width: number; height: number },
+) => ({
+  x: clamp(position.x, Math.min(0, viewport.width - board.width), 0),
+  y: clamp(position.y, Math.min(0, viewport.height - board.height), 0),
+});
