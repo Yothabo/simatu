@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { advanceMoodboardMomentum } from '../../src/systems/homepage/discover/kinetic-moodboard-physics';
+
+const frame = {
+  bounds: { x: -1000, y: -1000 },
+  elapsedMs: 16.67,
+  momentumTimeConstantMs: 440,
+  springTimeConstantMs: 70,
+};
+
+describe('Moodboard two-axis momentum', () => {
+  it('keeps vertical momentum when horizontal momentum reaches its edge', () => {
+    const result = advanceMoodboardMomentum({
+      ...frame,
+      position: { x: -990, y: -300 },
+      velocity: { x: -1800, y: -900 },
+    });
+
+    expect(result.position.x).toBe(-1000);
+    expect(result.velocity.x).toBe(0);
+    expect(result.position.y).toBeLessThan(-300);
+    expect(result.velocity.y).toBeLessThan(0);
+    expect(result.active).toBe(true);
+  });
+
+  it('springs an overscrolled horizontal axis while vertical momentum continues', () => {
+    const result = advanceMoodboardMomentum({
+      ...frame,
+      position: { x: 42, y: -300 },
+      velocity: { x: 1200, y: -900 },
+    });
+
+    expect(result.position.x).toBeLessThan(42);
+    expect(result.velocity.x).toBe(0);
+    expect(result.position.y).toBeLessThan(-300);
+    expect(result.velocity.y).toBeLessThan(0);
+    expect(result.active).toBe(true);
+  });
+
+  it('keeps horizontal momentum when vertical momentum reaches its edge', () => {
+    const result = advanceMoodboardMomentum({
+      ...frame,
+      position: { x: -300, y: -990 },
+      velocity: { x: -900, y: -1800 },
+    });
+
+    expect(result.position.x).toBeLessThan(-300);
+    expect(result.velocity.x).toBeLessThan(0);
+    expect(result.position.y).toBe(-1000);
+    expect(result.velocity.y).toBe(0);
+    expect(result.active).toBe(true);
+  });
+});
