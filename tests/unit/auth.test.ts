@@ -156,6 +156,42 @@ describe('requireAdmin: bearer token handling', () => {
     expect(result).toBeNull();
   });
 
+  it.each([
+    { errorName: 'TimeoutError', stageOutcome: 'timeout', authOutcome: 'auth_timeout' },
+    { errorName: 'TypeError', stageOutcome: 'network_error', authOutcome: 'auth_network_error' },
+  ])('records Supabase validation $stageOutcome timing without changing rejection behavior', async ({
+    errorName,
+    stageOutcome,
+    authOutcome,
+  }) => {
+    const fetchError = new Error('upstream request failed');
+    fetchError.name = errorName;
+    const fetchMock = vi.fn().mockRejectedValue(fetchError);
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('SUPABASE_URL', 'https://project.supabase.co');
+    vi.stubEnv('SUPABASE_ANON_KEY', 'test-key');
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+
+    await expect(requireAdmin(makeRequest(), makePool())).rejects.toBe(fetchError);
+
+    const timingRecords = infoSpy.mock.calls
+      .filter(([, payload]) => typeof payload === 'string')
+      .map(([, payload]) => JSON.parse(payload));
+    const validationStage = timingRecords.find(
+      record => record.stage === 'supabase_user_validation',
+    );
+    const totalStage = timingRecords.find(
+      record => record.stage === 'require_admin_total',
+    );
+
+    expect(validationStage).toMatchObject({ outcome: stageOutcome });
+    expect(validationStage.durationMs).toBeGreaterThanOrEqual(0);
+    expect(totalStage).toMatchObject({ outcome: authOutcome });
+    expect(totalStage.stages).toHaveProperty('supabase_user_validation');
+    expect(infoSpy).toHaveBeenCalledTimes(2);
+    infoSpy.mockRestore();
+  });
+
   it('rejects a validated Supabase response without a user ID', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       supabaseUserResponse(true, {}),
