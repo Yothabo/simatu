@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-012",
   "nextTaskId": null,
-  "updatedAt": "2026-12-07T18:31:15.023Z",
+  "updatedAt": "2026-12-07T18:32:17.995Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1414,7 +1414,7 @@
       "createdAt": "2026-12-06T19:10:00.000Z",
       "updatedAt": "2026-12-07T18:28:35.156Z",
       "activatedAt": "2026-12-07T18:07:19.717Z",
-      "diffReviewedAt": "2026-12-07T18:31:15.023Z"
+      "diffReviewedAt": "2026-12-07T18:32:17.995Z"
     },
     {
       "id": "SIM-006",
