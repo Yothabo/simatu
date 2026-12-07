@@ -9,6 +9,20 @@ const frame = {
 };
 
 describe('Moodboard two-axis momentum', () => {
+  it('advances both axes together during a diagonal flick', () => {
+    const result = advanceMoodboardMomentum({
+      ...frame,
+      position: { x: -300, y: -400 },
+      velocity: { x: -900, y: -1200 },
+    });
+
+    expect(result.position.x).toBeLessThan(-300);
+    expect(result.position.y).toBeLessThan(-400);
+    expect(result.velocity.x).toBeLessThan(0);
+    expect(result.velocity.y).toBeLessThan(0);
+    expect(result.active).toBe(true);
+  });
+
   it('keeps vertical momentum when horizontal momentum reaches its edge', () => {
     const result = advanceMoodboardMomentum({
       ...frame,
