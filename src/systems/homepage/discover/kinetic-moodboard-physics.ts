@@ -84,3 +84,19 @@ export const clampMoodboardPosition = (
   x: clamp(position.x, Math.min(0, viewport.width - board.width), 0),
   y: clamp(position.y, Math.min(0, viewport.height - board.height), 0),
 });
+
+
+export const serializeMoodboardPosition = (position: { x: number; y: number }) =>
+  JSON.stringify({ x: position.x, y: position.y });
+
+export const parseMoodboardPosition = (value: string | null): { x: number; y: number } | null => {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as { x?: unknown; y?: unknown };
+    if (typeof parsed.x !== 'number' || !Number.isFinite(parsed.x)
+      || typeof parsed.y !== 'number' || !Number.isFinite(parsed.y)) return null;
+    return { x: parsed.x, y: parsed.y };
+  } catch {
+    return null;
+  }
+};
