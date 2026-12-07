@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-004",
   "nextTaskId": null,
-  "updatedAt": "2026-12-06T21:30:00.000Z",
+  "updatedAt": "2026-12-07T08:29:22.454Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -639,6 +639,14 @@
           "createdAt": "2026-12-06T21:30:00.000Z",
           "branch": "codex/simatu-work",
           "gitStatus": "remote security evidence checkpoint; no application source or provider credential changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Removed obsolete Simatu GNews API key placeholder; historical credential remains documented as an accepted risk.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T08:29:22.453Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
           "changedFiles": []
         }
       ],
