@@ -551,8 +551,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
     const returnPosition = categoryReturnPositionRef.current;
     categoryReturnPositionRef.current = null;
-    if (returnPosition) applyPosition(returnPosition.x, returnPosition.y);
-    else applyPosition(0, 0);
+    if (returnPosition) {
+      applyPosition(
+        clamp(returnPosition.x, boundsRef.current.x, 0),
+        clamp(returnPosition.y, boundsRef.current.y, 0)
+      );
+    } else applyPosition(0, 0);
   }, [selectedCategory, applyPosition]);
 
   useEffect(() => {
@@ -635,11 +639,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       const elapsed = previousTime ? clamp(timestamp - previousTime, 1, 32) : 16.67;
       previousTime = timestamp;
       const decay = Math.exp(-elapsed / MOMENTUM_TIME_CONSTANT_MS);
+      const integratedTime = (MOMENTUM_TIME_CONSTANT_MS * (1 - decay)) / 1000;
+      const current = positionRef.current;
+      const nextX = current.x + velocityX * integratedTime;
+      const nextY = current.y + velocityY * integratedTime;
       velocityX *= decay;
       velocityY *= decay;
-      const current = positionRef.current;
-      const nextX = current.x + velocityX * elapsed / 1000;
-      const nextY = current.y + velocityY * elapsed / 1000;
       applyPosition(nextX, nextY);
       const hitHorizontalEdge = nextX > 0 || nextX < boundsRef.current.x;
       const hitVerticalEdge = nextY > 0 || nextY < boundsRef.current.y;
