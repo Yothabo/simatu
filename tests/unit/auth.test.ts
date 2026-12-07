@@ -23,7 +23,12 @@ function makePool(...responses: unknown[]) {
     query.mockResolvedValueOnce(response);
   }
 
-  return { query };
+  const client = { query, release: vi.fn() };
+  return {
+    query,
+    connect: vi.fn().mockResolvedValue(client),
+    client,
+  };
 }
 
 function supabaseUserResponse(ok = true, user: unknown = { id: adminId }) {
@@ -417,6 +422,34 @@ describe('requireAdmin: application sessions', () => {
       supabase_session_id: sessionId,
     });
     expect(pool.query).toHaveBeenCalledOnce();
+  });
+
+  it('records pool acquisition separately from query execution and releases the client', async () => {
+    setup();
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeSuperAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: null,
+      app_session_revoked_at: null,
+    }] });
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+
+    await expect(requireAdmin(makeRequest(), pool)).resolves.toMatchObject({
+      id: adminId,
+      app_session_id: appSessionId,
+    });
+
+    const timingRecords = infoSpy.mock.calls
+      .filter(([, payload]) => typeof payload === 'string')
+      .map(([, payload]) => JSON.parse(payload));
+    expect(timingRecords.find(record => record.stage === 'admin_database_pool_acquire'))
+      .toMatchObject({ outcome: 'acquired' });
+    expect(timingRecords.find(record => record.stage === 'admin_database_lookup'))
+      .toMatchObject({ outcome: 'success', rowCount: 1 });
+    expect(pool.connect).toHaveBeenCalledOnce();
+    expect(pool.client.query).toHaveBeenCalledOnce();
+    expect(pool.client.release).toHaveBeenCalledOnce();
+    infoSpy.mockRestore();
   });
 
   it('binds the Supabase user ID and session ID as parameters', async () => {
