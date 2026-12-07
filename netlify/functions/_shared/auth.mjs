@@ -66,13 +66,31 @@ export async function requireAdmin(
 
     // Keep remote token validation until the project's signing configuration is verified.
     const authStartedAt = Date.now();
-    const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${token}`,
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
+    let response;
+    try {
+      response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${token}`,
+        },
+        signal: AbortSignal.timeout(8_000),
+      });
+    } catch (error) {
+      const stageOutcome = error?.name === 'TimeoutError'
+        ? 'timeout'
+        : error?.name === 'AbortError'
+          ? 'aborted'
+          : 'network_error';
+      recordStage('supabase_user_validation', authStartedAt, {
+        outcome: stageOutcome,
+      });
+      outcome = stageOutcome === 'timeout'
+        ? 'auth_timeout'
+        : stageOutcome === 'aborted'
+          ? 'auth_aborted'
+          : 'auth_network_error';
+      throw error;
+    }
     if (!response.ok) {
       recordStage('supabase_user_validation', authStartedAt, { httpStatus: response.status });
       outcome = 'invalid_token';
@@ -170,7 +188,7 @@ export async function requireAdmin(
       app_session_id: admin.app_session_id,
     };
   } catch (error) {
-    if (outcome !== 'configuration_error') outcome = 'error';
+    if (outcome === 'denied') outcome = 'error';
     throw error;
   } finally {
     console.info('[admin-auth-timing]', JSON.stringify({
