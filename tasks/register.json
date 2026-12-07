@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-012",
-  "updatedAt": "2026-12-07T17:30:21.792Z",
+  "activeTaskId": "SIM-012",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-07T18:07:19.717Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1235,8 +1235,8 @@
       "id": "SIM-012",
       "title": "Audit Moodboard and marketplace performance after data-architecture optimization",
       "objective": "Independently measure the production-representative performance of Moodboard and marketplace journeys after SIM-005, verify that request, rendering and backend costs have materially improved, and identify any remaining latency or scalability risks with evidence.",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "scope": [
         "src/systems/homepage/discover",
         "src",
@@ -1265,7 +1265,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-06T19:10:00.000Z",
-      "updatedAt": "2026-12-06T19:10:00.000Z"
+      "updatedAt": "2026-12-06T19:10:00.000Z",
+      "activatedAt": "2026-12-07T18:07:19.717Z"
     },
     {
       "id": "SIM-006",
