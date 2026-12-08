@@ -1,0 +1,265 @@
+name: Supabase Read-Only Audit
+
+on:
+  push:
+    branches:
+      - codex/simatu-work
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-readonly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Inspect Supabase schema safely
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PGOPTIONS: "-c default_transaction_read_only=on"
+    steps:
+      - name: Validate database secret
+        shell: bash
+        run: |
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Repository Actions secret SUPABASE_DB_URL is not configured."
+            exit 1
+          fi
+
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Check out audit scripts
+        uses: actions/checkout@v4
+
+      - name: Run metadata-only audit
+        shell: bash
+        run: |
+          DB_URL="$(printf '%s' "$SUPABASE_DB_URL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          DB_URL="${DB_URL#export SUPABASE_DB_URL=}"
+          DB_URL="${DB_URL#SUPABASE_DB_URL=}"
+          DB_URL="${DB_URL#\"}"
+          DB_URL="${DB_URL%\"}"
+          DB_URL="${DB_URL#\'}"
+          DB_URL="${DB_URL%\'}"
+          if [[ "$DB_URL" != postgres://* && "$DB_URL" != postgresql://* ]]; then
+            echo "::error::SUPABASE_DB_URL must contain a PostgreSQL connection URI. Store only the URI, or include a standard SUPABASE_DB_URL= assignment."
+            exit 1
+          fi
+          printf 'Database connection string format validated (value hidden).\n'
+          mkdir -p audit-output
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 --no-align --tuples-only > audit-output/supabase-schema-audit.json <<'SQL'
+          BEGIN READ ONLY;
+
+          SELECT jsonb_pretty(jsonb_build_object(
+            'generated_at_utc', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+            'database', jsonb_build_object(
+              'name', current_database(),
+              'current_user', current_user,
+              'session_user', session_user,
+              'server_version', current_setting('server_version'),
+              'server_version_num', current_setting('server_version_num')
+            ),
+            'schemas', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', nspname,
+                'owner', pg_get_userbyid(nspowner)
+              ) ORDER BY nspname), '[]'::jsonb)
+              FROM pg_namespace
+              WHERE nspname NOT LIKE 'pg_%'
+                AND nspname <> 'information_schema'
+            ),
+            'tables_and_columns', (
+              SELECT coalesce(jsonb_agg(table_data ORDER BY schema_name, table_name), '[]'::jsonb)
+              FROM (
+                SELECT c.table_schema AS schema_name,
+                       c.table_name,
+                       jsonb_build_object(
+                         'schema', c.table_schema,
+                         'table', c.table_name,
+                         'kind', CASE WHEN t.relkind = 'p' THEN 'partitioned_table' ELSE 'table' END,
+                         'owner', pg_get_userbyid(t.relowner),
+                         'row_level_security_enabled', t.relrowsecurity,
+                         'row_level_security_forced', t.relforcerowsecurity,
+                         'columns', (
+                           SELECT coalesce(jsonb_agg(jsonb_build_object(
+                             'name', a.attname,
+                             'type', format_type(a.atttypid, a.atttypmod),
+                             'nullable', NOT a.attnotnull,
+                             'default', pg_get_expr(ad.adbin, ad.adrelid),
+                             'generated', a.attgenerated,
+                             'identity', a.attidentity
+                           ) ORDER BY a.attnum), '[]'::jsonb)
+                           FROM pg_attribute a
+                           LEFT JOIN pg_attrdef ad
+                             ON ad.adrelid = a.attrelid AND ad.adnum = a.attnum
+                           WHERE a.attrelid = t.oid
+                             AND a.attnum > 0
+                             AND NOT a.attisdropped
+                         )
+                       ) AS table_data
+                FROM information_schema.tables c
+                JOIN pg_class t
+                  ON t.relname = c.table_name
+                JOIN pg_namespace ns
+                  ON ns.oid = t.relnamespace AND ns.nspname = c.table_schema
+                WHERE c.table_type = 'BASE TABLE'
+                  AND c.table_schema NOT IN ('pg_catalog', 'information_schema')
+              ) q
+            ),
+            'constraints', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', n.nspname,
+                'table', c.relname,
+                'name', con.conname,
+                'type', CASE con.contype
+                  WHEN 'p' THEN 'primary_key'
+                  WHEN 'f' THEN 'foreign_key'
+                  WHEN 'u' THEN 'unique'
+                  WHEN 'c' THEN 'check'
+                  WHEN 'x' THEN 'exclusion'
+                  ELSE con.contype::text
+                END,
+                'definition', pg_get_constraintdef(con.oid, true),
+                'validated', con.convalidated,
+                'deferrable', con.condeferrable,
+                'initially_deferred', con.condeferred
+              ) ORDER BY n.nspname, c.relname, con.conname), '[]'::jsonb)
+              FROM pg_constraint con
+              JOIN pg_class c ON c.oid = con.conrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+            ),
+            'indexes', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', schemaname,
+                'table', tablename,
+                'name', indexname,
+                'definition', indexdef
+              ) ORDER BY schemaname, tablename, indexname), '[]'::jsonb)
+              FROM pg_indexes
+              WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
+            ),
+            'rls_policies', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', schemaname,
+                'table', tablename,
+                'policy', policyname,
+                'permissive', permissive,
+                'roles', roles,
+                'command', cmd,
+                'using', qual,
+                'with_check', with_check
+              ) ORDER BY schemaname, tablename, policyname), '[]'::jsonb)
+              FROM pg_policies
+              WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
+            ),
+            'table_grants', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', table_schema,
+                'table', table_name,
+                'grantee', grantee,
+                'privilege', privilege_type,
+                'grantable', is_grantable
+              ) ORDER BY table_schema, table_name, grantee, privilege_type), '[]'::jsonb)
+              FROM information_schema.table_privileges
+              WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+            ),
+            'relevant_roles', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'role', rolname,
+                'superuser', rolsuper,
+                'create_role', rolcreaterole,
+                'create_database', rolcreatedb,
+                'can_login', rolcanlogin,
+                'replication', rolreplication,
+                'bypass_rls', rolbypassrls
+              ) ORDER BY rolname), '[]'::jsonb)
+              FROM pg_roles
+              WHERE rolname IN (
+                'postgres', 'service_role', 'supabase_admin',
+                'authenticated', 'anon', 'authenticator',
+                'dashboard_user', current_user
+              )
+            ),
+            'triggers', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', n.nspname,
+                'table', c.relname,
+                'name', t.tgname,
+                'enabled_state', t.tgenabled,
+                'definition', pg_get_triggerdef(t.oid, true)
+              ) ORDER BY n.nspname, c.relname, t.tgname), '[]'::jsonb)
+              FROM pg_trigger t
+              JOIN pg_class c ON c.oid = t.tgrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE NOT t.tgisinternal
+                AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+            ),
+            'migration_metadata', (
+              SELECT coalesce(jsonb_agg(jsonb_build_object(
+                'schema', table_schema,
+                'table', table_name,
+                'columns', (
+                  SELECT coalesce(jsonb_agg(column_name ORDER BY ordinal_position), '[]'::jsonb)
+                  FROM information_schema.columns cols
+                  WHERE cols.table_schema = t.table_schema
+                    AND cols.table_name = t.table_name
+                )
+              ) ORDER BY table_schema, table_name), '[]'::jsonb)
+              FROM information_schema.tables t
+              WHERE table_type = 'BASE TABLE'
+                AND table_name IN ('schema_migrations', 'migrations')
+                AND table_schema IN ('public', 'supabase_migrations')
+            )
+          ));
+
+          COMMIT;
+          SQL
+
+      - name: Run extended read-only security inventory
+        shell: bash
+        run: |
+          DB_URL="$(printf '%s' "$SUPABASE_DB_URL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          DB_URL="${DB_URL#export SUPABASE_DB_URL=}"
+          DB_URL="${DB_URL#SUPABASE_DB_URL=}"
+          DB_URL="${DB_URL#\"}"
+          DB_URL="${DB_URL%\"}"
+          DB_URL="${DB_URL#\'}"
+          DB_URL="${DB_URL%\'}"
+          audit_status=0
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f database/audits/20261203_read_only_security_inventory.sql > audit-output/security-inventory.txt 2>&1 || audit_status=$?
+          cat audit-output/security-inventory.txt
+          {
+            echo
+            echo "## Extended read-only security inventory"
+            echo
+            echo "Generated from database metadata only; no application rows were queried or modified."
+            echo
+            cat audit-output/security-inventory.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
+      - name: Publish report in GitHub Actions summary
+        if: always()
+        shell: bash
+        run: |
+          echo "===== SUPABASE READ-ONLY AUDIT JSON BEGIN ====="
+          cat audit-output/supabase-schema-audit.json
+          echo "===== SUPABASE READ-ONLY AUDIT JSON END ====="
+          {
+            echo "## Supabase read-only audit"
+            echo
+            echo "Generated from database metadata only. No application rows were queried or modified."
+            echo
+            echo '### Full schema report'
+            echo
+            printf '%s\n' '```json'
+            cat audit-output/supabase-schema-audit.json
+            printf '%s\n' '```'
+          } >> "$GITHUB_STEP_SUMMARY"

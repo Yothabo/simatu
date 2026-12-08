@@ -1,58 +1,35 @@
+import type { CSSProperties } from 'react';
 import type { ProductFormFieldsProps } from './ProductFormFields.types';
-import ProductCategoryFields from './fields/ProductCategoryFields';
 import ProductDescriptionField from './fields/ProductDescriptionField';
 import ProductIdentityFields from './fields/ProductIdentityFields';
 import ProductImageField from './fields/ProductImageField';
 import ProductPricingFields from './fields/ProductPricingFields';
 import ProductSizesField from './fields/ProductSizesField';
 
+const SELECT_STYLE: CSSProperties = { width: '100%', minHeight: 42, border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-md)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', padding: '8px 12px', font: 'inherit' };
+const SECTION_STYLE: CSSProperties = { display: 'grid', gap: 'var(--admin-space-sm)', padding: 'var(--admin-space-md)', border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-lg)' };
+
 export default function ProductFormFields(props: ProductFormFieldsProps) {
   return (
     <>
-      <ProductIdentityFields
-        form={props.form}
-        adminRole={props.adminRole}
-        statusValue={props.statusValue}
-        setStatusValue={props.setStatusValue}
-        onChange={props.onChange}
-      />
+      <ProductIdentityFields form={props.form} statusValue={props.statusValue} setStatusValue={props.setStatusValue} onChange={props.onChange} />
       <ProductPricingFields form={props.form} onChange={props.onChange} />
-      <section style={{ display: 'grid', gap: 'var(--admin-space-sm)', padding: 'var(--admin-space-md)', border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-lg)' }}>
-        <div>
-          <strong style={{ display: 'block', color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>Product visibility</strong>
-          <span style={{ color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>Choose where customers can discover this product.</span>
-        </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>
-          <input type="checkbox" checked={props.form.storefront_visible} onChange={(event) => props.onChange('storefront_visible', event.target.checked)} />
-          Available on my storefront
+
+      <section style={SECTION_STYLE}>
+        <label style={{ display: 'grid', gap: 6, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>Marketplace category
+          <select value={props.form.marketplace_category_slug ?? ''} onChange={(e) => props.onChange('marketplace_category_slug', e.target.value || null)} disabled={props.isLoadingMarketplaceTaxonomy} style={SELECT_STYLE}><option value="" disabled>{props.isLoadingMarketplaceTaxonomy ? 'Loading assigned categories…' : props.marketplaceCategoryOptions.length ? 'Select marketplace category' : 'No published categories available'}</option>{props.marketplaceCategoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>
-          <input type="checkbox" checked={props.form.marketplace_visible} onChange={(event) => props.onChange('marketplace_visible', event.target.checked)} />
-          Available on Simatu Marketplace
+        <label style={{ display: 'grid', gap: 6, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>Marketplace subcategory
+          <select value={props.form.marketplace_subcategory_id ?? ''} onChange={(e) => props.onChange('marketplace_subcategory_id', e.target.value || null)} disabled={!props.form.marketplace_category_slug || props.isLoadingMarketplaceTaxonomy} style={SELECT_STYLE}><option value="" disabled>{!props.form.marketplace_category_slug ? 'Select category first' : props.marketplaceSubcategoryOptions.length ? 'Select marketplace subcategory' : 'No published subcategories available'}</option>{props.marketplaceSubcategoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
         </label>
+        {props.marketplaceTaxonomyError && <span role="status" style={{ color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>{props.marketplaceTaxonomyError}</span>}
       </section>
-      <ProductCategoryFields
-        form={props.form}
-        categoryOptions={props.categoryOptions}
-        subcategoryOptions={props.subcategoryOptions}
-        isLoadingCategories={props.isLoadingCategories}
-        categoryLoadError={props.categoryLoadError}
-        onChange={props.onChange}
-      />
-      <ProductDescriptionField form={props.form} onChange={props.onChange} />
-      <ProductSizesField
-        form={props.form}
-        sizeInput={props.sizeInput}
-        setSizeInput={props.setSizeInput}
-        onAddSize={props.onAddSize}
-        onRemoveSize={props.onRemoveSize}
-      />
-      <ProductImageField
-        form={props.form}
-        isUploading={props.isUploading}
-        onChange={props.onChange}
-        onImageUpload={props.onImageUpload}
-      />
+
+      <section style={{ display: 'grid', gap: 'var(--admin-space-md)' }}>
+        <ProductDescriptionField form={props.form} onChange={props.onChange} />
+        <ProductSizesField form={props.form} sizeInput={props.sizeInput} setSizeInput={props.setSizeInput} onAddSize={props.onAddSize} onRemoveSize={props.onRemoveSize} />
+        <ProductImageField form={props.form} isUploading={props.isUploading} onChange={props.onChange} onImageUpload={props.onImageUpload} />
+      </section>
     </>
   );
 }

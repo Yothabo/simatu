@@ -357,6 +357,16 @@ Sensitive banking information and customer evidence must be protected through ac
 
 Payment evidence must not be placed in public storage or exposed through public storefront APIs.
 
+### 20.1 Current marketplace API controls
+
+For Simatu-owned marketplace orders, the server API now requires a Super Admin to submit a payment verification record before an unpaid order can become paid. The record captures the payment method, transaction or receipt reference, exact verified amount, verification note, administrator identity and timestamp.
+
+The API accepts a full payment only when the verified amount exactly matches the order subtotal in ZAR. A transaction reference cannot be reused for another payment record. Refund completion follows the same rule: a full-refund verification record must match the order subtotal and identify the administrator who confirmed the completed outgoing transaction.
+
+Payment and refund verification records are append-only. Database triggers prevent an order from moving to paid or refunded unless a matching verification record exists for the same order, amount and administrator. Browser roles cannot read or mutate these records directly.
+
+These controls record an administrator's attestation; they do not connect to a bank, independently inspect bank records, or establish that the attestation is truthful. The administrator remains responsible for checking the authoritative financial record before submitting it. The current implementation supports full payments and full refunds only; partial payments and partial refunds are not supported by this state model.
+
 ## 21. Access Control
 
 Payment-related permissions must be limited to staff with a legitimate operational need.

@@ -1,10 +1,5 @@
 import { AdminSectionHeader } from '../../../design-system/components';
-import OverviewStoreSelector from './overview/header/OverviewStoreSelector';
-import type {
-  AdminRow,
-  CategoryFilter,
-  Storefront,
-} from '../types/admin.types';
+import type { AdminRow, CategoryFilter } from '../types/admin.types';
 import {
   ProductListMobile,
   ProductListTable,
@@ -16,13 +11,12 @@ import {
 type AdminProductsProps = {
   searchQuery: string;
   categoryFilter: CategoryFilter;
+  availableCategories: string[];
   filteredProducts: AdminRow[];
   paginatedProducts: AdminRow[];
   currentPage: number;
   totalPages: number;
-  storefrontFilter: 'all' | Storefront;
   isLoadingProducts: boolean;
-  onStorefrontChange: (value: 'all' | Storefront) => void;
   onSearchChange: (value: string) => void;
   onCategoryChange: (value: CategoryFilter) => void;
   onPageChange: (page: number) => void;
@@ -34,13 +28,12 @@ type AdminProductsProps = {
 export default function AdminProducts({
   searchQuery,
   categoryFilter,
+  availableCategories,
   filteredProducts,
   paginatedProducts,
   currentPage,
   totalPages,
-  storefrontFilter,
   isLoadingProducts,
-  onStorefrontChange,
   onSearchChange,
   onCategoryChange,
   onPageChange,
@@ -49,10 +42,7 @@ export default function AdminProducts({
   onRefresh,
 }: AdminProductsProps) {
   return (
-    <div
-      className="flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-md)' }}
-    >
+    <div className="flex w-full flex-col" style={{ gap: 'var(--admin-space-md)' }}>
       <AdminSectionHeader
         title="Products"
         as="h1"
@@ -60,7 +50,6 @@ export default function AdminProducts({
           <ProductsToolbar
             searchQuery={searchQuery}
             filteredProducts={filteredProducts}
-            storefrontFilter={storefrontFilter}
             isLoadingProducts={isLoadingProducts}
             onSearchChange={onSearchChange}
             onAddProduct={onAddProduct}
@@ -69,42 +58,21 @@ export default function AdminProducts({
         }
       />
 
-      <div className="overview-store-row">
-        <OverviewStoreSelector
-          value={storefrontFilter}
-          onChange={onStorefrontChange}
-        />
-      </div>
-
       <ProductsCategoryFilter
-        storefrontFilter={storefrontFilter}
+        availableCategories={availableCategories}
         categoryFilter={categoryFilter}
         onCategoryChange={onCategoryChange}
       />
 
       <div className="admin-product-list-region">
         {filteredProducts.length === 0 ? (
-          <p
-            style={{
-              padding: 'var(--admin-space-2xl) 0',
-              textAlign: 'center',
-              fontSize: 'var(--admin-size-supporting)',
-              color: 'var(--admin-text-tertiary)',
-              margin: 0,
-            }}
-          >
+          <p style={{ padding: 'var(--admin-space-2xl) 0', textAlign: 'center', fontSize: 'var(--admin-size-supporting)', color: 'var(--admin-text-tertiary)', margin: 0 }}>
             No products match your filters.
           </p>
         ) : (
           <>
-            <ProductListMobile
-              paginatedProducts={paginatedProducts}
-              onSelectProduct={onSelectProduct}
-            />
-            <ProductListTable
-              paginatedProducts={paginatedProducts}
-              onSelectProduct={onSelectProduct}
-            />
+            <ProductListMobile paginatedProducts={paginatedProducts} onSelectProduct={onSelectProduct} />
+            <ProductListTable paginatedProducts={paginatedProducts} onSelectProduct={onSelectProduct} />
           </>
         )}
       </div>

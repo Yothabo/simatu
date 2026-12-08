@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canAccessStore, requireAdmin } from '../../netlify/functions/_shared/auth.mjs';
+import { canAccessStore, recordAdminSessionHeartbeat, requireAdmin } from '../../netlify/functions/_shared/auth.mjs';
 
 const adminId = '123e4567-e89b-42d3-a456-426614174000';
 const sessionId = '223e4567-e89b-42d3-a456-426614174000';
@@ -23,7 +23,12 @@ function makePool(...responses: unknown[]) {
     query.mockResolvedValueOnce(response);
   }
 
-  return { query };
+  const client = { query, release: vi.fn() };
+  return {
+    query,
+    connect: vi.fn().mockResolvedValue(client),
+    client,
+  };
 }
 
 function supabaseUserResponse(ok = true, user: unknown = { id: adminId }) {
@@ -154,6 +159,42 @@ describe('requireAdmin: bearer token handling', () => {
     const result = await requireAdmin(makeRequest(), makePool());
 
     expect(result).toBeNull();
+  });
+
+  it.each([
+    { errorName: 'TimeoutError', stageOutcome: 'timeout', authOutcome: 'auth_timeout' },
+    { errorName: 'TypeError', stageOutcome: 'network_error', authOutcome: 'auth_network_error' },
+  ])('records Supabase validation $stageOutcome timing without changing rejection behavior', async ({
+    errorName,
+    stageOutcome,
+    authOutcome,
+  }) => {
+    const fetchError = new Error('upstream request failed');
+    fetchError.name = errorName;
+    const fetchMock = vi.fn().mockRejectedValue(fetchError);
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('SUPABASE_URL', 'https://project.supabase.co');
+    vi.stubEnv('SUPABASE_ANON_KEY', 'test-key');
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+
+    await expect(requireAdmin(makeRequest(), makePool())).rejects.toBe(fetchError);
+
+    const timingRecords = infoSpy.mock.calls
+      .filter(([, payload]) => typeof payload === 'string')
+      .map(([, payload]) => JSON.parse(payload));
+    const validationStage = timingRecords.find(
+      record => record.stage === 'supabase_user_validation',
+    );
+    const totalStage = timingRecords.find(
+      record => record.stage === 'require_admin_total',
+    );
+
+    expect(validationStage).toMatchObject({ outcome: stageOutcome });
+    expect(validationStage.durationMs).toBeGreaterThanOrEqual(0);
+    expect(totalStage).toMatchObject({ outcome: authOutcome });
+    expect(totalStage.stages).toHaveProperty('supabase_user_validation');
+    expect(infoSpy).toHaveBeenCalledTimes(2);
+    infoSpy.mockRestore();
   });
 
   it('rejects a validated Supabase response without a user ID', async () => {
@@ -299,159 +340,156 @@ describe('requireAdmin: admin account validation', () => {
 
 describe('requireAdmin: application sessions', () => {
   function setup() {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(supabaseUserResponse()),
-    );
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(supabaseUserResponse()));
     vi.stubEnv('SUPABASE_URL', 'https://project.supabase.co');
     vi.stubEnv('SUPABASE_ANON_KEY', 'test-key');
   }
 
   it('rejects an unknown application session by default', async () => {
     setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      { rowCount: 0, rows: [] },
-    );
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledTimes(2);
+    const pool = makePool({ rowCount: 1, rows: [{ ...activeSuperAdmin, app_session_id: null }] });
+    expect(await requireAdmin(makeRequest(), pool)).toBeNull();
+    expect(pool.query).toHaveBeenCalledOnce();
+    expect(pool.query.mock.calls[0][1]).toEqual([adminId, sessionId]);
   });
 
   it('allows session bootstrap only when explicitly enabled', async () => {
     setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      { rowCount: 0, rows: [] },
-    );
-
-    const result = await requireAdmin(
-      makeRequest(),
-      pool,
-      { allowSessionBootstrap: true },
-    );
-
+    const pool = makePool({ rowCount: 1, rows: [{ ...activeSuperAdmin, app_session_id: null }] });
+    const result = await requireAdmin(makeRequest(), pool, { allowSessionBootstrap: true });
     expect(result).toMatchObject({
       ...activeSuperAdmin,
+      app_session_id: null,
       supabase_session_id: sessionId,
       needs_session_bootstrap: true,
     });
+    expect(pool.query).toHaveBeenCalledOnce();
   });
 
   it('rejects an ended application session', async () => {
     setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      {
-        rowCount: 1,
-        rows: [{ id: appSessionId, ended_at: new Date(), revoked_at: null }],
-      },
-    );
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledTimes(2);
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeSuperAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: new Date(),
+      app_session_revoked_at: null,
+    }] });
+    expect(await requireAdmin(makeRequest(), pool)).toBeNull();
+    expect(pool.query).toHaveBeenCalledOnce();
   });
 
   it('rejects a revoked application session', async () => {
     setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      {
-        rowCount: 1,
-        rows: [{ id: appSessionId, ended_at: null, revoked_at: new Date() }],
-      },
-    );
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledTimes(2);
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeSuperAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: null,
+      app_session_revoked_at: new Date(),
+    }] });
+    expect(await requireAdmin(makeRequest(), pool)).toBeNull();
+    expect(pool.query).toHaveBeenCalledOnce();
   });
 
-  it('rejects a session when its heartbeat update affects no rows', async () => {
+  it('returns a valid super admin without writing a heartbeat', async () => {
     setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      {
-        rowCount: 1,
-        rows: [{ id: appSessionId, ended_at: null, revoked_at: null }],
-      },
-      { rowCount: 0, rows: [] },
-    );
-
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeSuperAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: null,
+      app_session_revoked_at: null,
+    }] });
     const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledTimes(3);
-  });
-
-  it('returns a valid super admin with the application session ID', async () => {
-    setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      {
-        rowCount: 1,
-        rows: [{ id: appSessionId, ended_at: null, revoked_at: null }],
-      },
-      { rowCount: 1, rows: [] },
-    );
-
-    const result = await requireAdmin(makeRequest(), pool);
-
     expect(result).toMatchObject({
       ...activeSuperAdmin,
       supabase_session_id: sessionId,
       app_session_id: appSessionId,
     });
+    expect(pool.query).toHaveBeenCalledOnce();
   });
 
-  it('returns a valid store admin', async () => {
+  it('returns a valid store admin with its store scope and session', async () => {
     setup();
-
-    const pool = makePool(
-      { rowCount: 1, rows: [activeStoreAdmin] },
-      {
-        rowCount: 1,
-        rows: [{ id: appSessionId, ended_at: null, revoked_at: null }],
-      },
-      { rowCount: 1, rows: [] },
-    );
-
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeStoreAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: null,
+      app_session_revoked_at: null,
+    }] });
     const result = await requireAdmin(makeRequest(), pool);
-
     expect(result).toMatchObject({
       ...activeStoreAdmin,
       app_session_id: appSessionId,
+      supabase_session_id: sessionId,
     });
+    expect(pool.query).toHaveBeenCalledOnce();
   });
 
-  it('binds the Supabase user ID and session ID as SQL parameters', async () => {
+  it('records pool acquisition separately from query execution and releases the client', async () => {
     setup();
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeSuperAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: null,
+      app_session_revoked_at: null,
+    }] });
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
 
-    const pool = makePool(
-      { rowCount: 1, rows: [activeSuperAdmin] },
-      {
-        rowCount: 1,
-        rows: [{ id: appSessionId, ended_at: null, revoked_at: null }],
-      },
-      { rowCount: 1, rows: [] },
-    );
+    await expect(requireAdmin(makeRequest(), pool)).resolves.toMatchObject({
+      id: adminId,
+      app_session_id: appSessionId,
+    });
 
+    const timingRecords = infoSpy.mock.calls
+      .filter(([, payload]) => typeof payload === 'string')
+      .map(([, payload]) => JSON.parse(payload));
+    expect(timingRecords.find(record => record.stage === 'admin_database_pool_acquire'))
+      .toMatchObject({ outcome: 'acquired' });
+    expect(timingRecords.find(record => record.stage === 'admin_database_lookup'))
+      .toMatchObject({ outcome: 'success', rowCount: 1 });
+    expect(pool.connect).toHaveBeenCalledOnce();
+    expect(pool.client.query).toHaveBeenCalledOnce();
+    expect(pool.client.release).toHaveBeenCalledOnce();
+    infoSpy.mockRestore();
+  });
+
+  it('binds the Supabase user ID and session ID as parameters', async () => {
+    setup();
+    const pool = makePool({ rowCount: 1, rows: [{
+      ...activeSuperAdmin,
+      app_session_id: appSessionId,
+      app_session_ended_at: null,
+      app_session_revoked_at: null,
+    }] });
     await requireAdmin(makeRequest(), pool);
+    expect(pool.query.mock.calls[0][1]).toEqual([adminId, sessionId]);
+  });
+});
 
-    expect(pool.query.mock.calls[0][1]).toEqual([adminId]);
-    expect(pool.query.mock.calls[1][1]).toEqual([sessionId, adminId]);
-    expect(pool.query.mock.calls[2][1]).toEqual([appSessionId, adminId]);
+describe('recordAdminSessionHeartbeat', () => {
+  it('updates only the authenticated active application session', async () => {
+    const pool = makePool({ rowCount: 1, rows: [] });
+    await expect(recordAdminSessionHeartbeat(pool, {
+      id: adminId,
+      app_session_id: appSessionId,
+    })).resolves.toBe(true);
+    expect(pool.query).toHaveBeenCalledOnce();
+    expect(pool.query.mock.calls[0][1]).toEqual([appSessionId, adminId]);
+    expect(pool.query.mock.calls[0][0]).toContain('ended_at IS NULL');
+    expect(pool.query.mock.calls[0][0]).toContain('revoked_at IS NULL');
+  });
+
+  it('rejects a session revoked before the heartbeat update', async () => {
+    const pool = makePool({ rowCount: 0, rows: [] });
+    await expect(recordAdminSessionHeartbeat(pool, {
+      id: adminId,
+      app_session_id: appSessionId,
+    })).resolves.toBe(false);
+  });
+
+  it('does not issue an update without an application session ID', async () => {
+    const pool = makePool();
+    await expect(recordAdminSessionHeartbeat(pool, { id: adminId })).resolves.toBe(false);
+    expect(pool.query).not.toHaveBeenCalled();
   });
 });
 

@@ -6,23 +6,16 @@ import './MarketplaceCartOverlay.css';
 import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
-import { STOREFRONTS, StorefrontCartProvider, StorefrontThemeProvider } from '../systems/storefront/core';
 import { GlobalCartProvider } from '../shared/cart/CartContext';
 
 const DiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
 );
-const Home = React.lazy(() => import('../systems/storefront/experience').then(({ HomePage }) => ({ default: HomePage })));
-const ServicesPage = React.lazy(() => import('../systems/storefront/experience').then(({ ServicesPage }) => ({ default: ServicesPage })));
-const ViewCatalog = React.lazy(() => import('../systems/storefront/experience').then(({ CatalogPage }) => ({ default: CatalogPage })));
-const About = React.lazy(() => import('../systems/storefront/experience').then(({ AboutPage }) => ({ default: AboutPage })));
-const CartPage = React.lazy(() => import('../systems/storefront/experience').then(({ CartPage }) => ({ default: CartPage })));
-const StorefrontDocumentPage = React.lazy(() => import('../systems/storefront/experience').then(({ StorefrontDocumentPage }) => ({ default: StorefrontDocumentPage })));
-const MarketplaceCartPage = React.lazy(() => import('../systems/storefront/experience').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
+const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
-const DiscoveryCategoryPage = React.lazy(
-  () => import('../systems/homepage').then(({ DiscoveryCategoryPage }) => ({ default: DiscoveryCategoryPage }))
+const MarketplaceProductDiscoveryPage = React.lazy(
+  () => import('../systems/homepage').then(({ MarketplaceProductDiscoveryPage }) => ({ default: MarketplaceProductDiscoveryPage }))
 );
 const NetworkApplicationPage = React.lazy(
   () => import('../systems/homepage').then(({ NetworkApplicationPage }) => ({ default: NetworkApplicationPage }))
@@ -91,13 +84,13 @@ function RouteLoadingFallback() {
   );
 }
 
-function MarketplaceCartOverlayRoute() { return (<> <DiscoveryPage /> <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section></>); }
-function MarketplaceLayout() { return <GlobalCartProvider><Outlet /></GlobalCartProvider>; }
-function StorefrontLayout({ storefront }: { storefront: string }) {
+function MarketplaceCartOverlayRoute() { return <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section>; }
+function MarketplaceLayout() {
   return (
-    <StorefrontCartProvider storefront={storefront}>
-      <StorefrontThemeProvider><Outlet /></StorefrontThemeProvider>
-    </StorefrontCartProvider>
+    <GlobalCartProvider>
+      <DiscoveryPage />
+      <Outlet />
+    </GlobalCartProvider>
   );
 }
 
@@ -112,30 +105,13 @@ function App() {
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           <Route element={<MarketplaceLayout />}>
-            <Route path="/" element={<DiscoveryPage />} />
-            <Route path="/discover/:categoryId" element={<DiscoveryCategoryPage />} />
+            <Route path="/" element={null} />
+            <Route path="/discover/:categoryId/products/:subcategoryId" element={<MarketplaceProductDiscoveryPage />} />
             <Route path="/cart" element={<MarketplaceCartOverlayRoute />} />
             <Route path="/checkout" element={<MarketplaceCartOverlayRoute />} />
           </Route>
           <Route path="/join-network" element={<NetworkApplicationPage />} />
 
-          {Object.entries(STOREFRONTS).map(([storefront, configuration]) => (
-            <Route key={storefront} element={<StorefrontLayout storefront={storefront} />}>
-              <Route path={configuration.basePath} element={<Home />} />
-              <Route path={`${configuration.basePath}/services`} element={<ServicesPage />} />
-              <Route path={`${configuration.basePath}/catalog`} element={<ViewCatalog />} />
-              <Route path={`${configuration.basePath}/about`} element={<About />} />
-              <Route path={`${configuration.basePath}/cart`} element={<CartPage />} />
-              {Object.keys(configuration.documents).map((documentSlug) => (
-                <Route
-                  key={documentSlug}
-                  path={`${configuration.basePath}/${documentSlug}`}
-                  element={<StorefrontDocumentPage />}
-                />
-              ))}
-              <Route path={`${configuration.basePath}/*`} element={<NotFound />} />
-            </Route>
-          ))}
 
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/admin" element={<AdminErrorBoundary><Suspense fallback={<div style={{ color: 'white', padding: 30 }}>Loading admin module...</div>}><AdminPage /></Suspense></AdminErrorBoundary>} />

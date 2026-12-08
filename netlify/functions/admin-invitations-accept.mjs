@@ -1,9 +1,12 @@
 import { Pool } from 'pg';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
-  connectionString: process.env.SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
+  connectionString: runtimeDatabaseUrl(),
+  ssl: marketplaceDbSsl(),
   max: 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
 });
 
 function json(data, status = 200) {
@@ -81,9 +84,13 @@ export default async function handler(request) {
          i.status,
          i.expires_at,
          a.is_active,
-         a.email AS admin_email
+         a.email AS admin_email,
+         a.role AS admin_role,
+         a.store_id,
+         s.is_active AS store_is_active
        FROM public.admin_invitations i
        JOIN public.admins a ON a.id = i.admin_id
+       LEFT JOIN public.stores s ON s.id = a.store_id
        WHERE i.id = $1
          AND i.admin_id = $2
          AND lower(i.email) = lower($3)
@@ -100,6 +107,21 @@ export default async function handler(request) {
     }
 
     const invitation = invitationResult.rows[0];
+
+    // Invitation acceptance is exclusively for store administrators.
+    // Enforce the role and active store scope here as well as at invitation
+    // creation/resend, so legacy or manually-created privileged invitations
+    // cannot activate a Super Admin account.
+    if (
+      invitation.admin_role !== 'store_admin' ||
+      !invitation.store_id ||
+      invitation.store_is_active !== true
+    ) {
+      await client.query('ROLLBACK');
+      return json({
+        error: 'This invitation is not eligible for Store Admin activation.',
+      }, 403);
+    }
 
     if (invitation.status === 'accepted' && invitation.is_active) {
       await client.query('COMMIT');

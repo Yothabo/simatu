@@ -1,12 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 import { buildAdminInvitationEmail } from './_shared/admin-invitation-email.mjs';
 
 const pool = new Pool({
-  connectionString: process.env.SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
+  connectionString: runtimeDatabaseUrl(),
+  ssl: marketplaceDbSsl(),
   max: 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
 });
 
 const responseHeaders = {
@@ -103,7 +106,14 @@ export default async function handler(request) {
           a.created_at ASC
       `);
 
-      return json({ admins: result.rows });
+      const storesResult = await pool.query(
+        `SELECT id, name, slug
+         FROM public.stores
+         WHERE is_active IS TRUE
+         ORDER BY name ASC`
+      );
+
+      return json({ admins: result.rows, stores: storesResult.rows });
     }
 
     const body = await request.json().catch(() => null);
@@ -117,8 +127,10 @@ export default async function handler(request) {
         ? body.email.trim().toLowerCase()
         : '';
 
-    const role = body.role;
-    const storeSlug = body.storeSlug;
+    const role = body.role || 'store_admin';
+    const storeSlug = typeof (body.storeSlug || body.store_slug) === 'string'
+      ? (body.storeSlug || body.store_slug).trim().toLowerCase()
+      : '';
 
     if (
       !email ||
@@ -134,8 +146,8 @@ export default async function handler(request) {
       }, 403);
     }
 
-    if (!['yotaabo', 'poshies'].includes(storeSlug)) {
-      return json({ error: 'Select a valid storefront.' }, 400);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storeSlug)) {
+      return json({ error: 'Select a valid provider storefront.' }, 400);
     }
 
     const storeResult = await pool.query(

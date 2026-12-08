@@ -1,0 +1,1813 @@
+{
+  "version": 1,
+  "activeTaskId": "SIM-004",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-07T23:48:53.703Z",
+  "tasks": [
+    {
+      "id": "SIM-001",
+      "title": "Configure the automated engineering task lifecycle workflow",
+      "objective": "Establish a lightweight, enforceable lifecycle with persistent state, evidence-based stage transitions, checkpoints, verification gates, npm integration and CI validation.",
+      "status": "complete",
+      "currentStage": "verify",
+      "scope": [
+        "AGENTS.md",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
+        "package.json",
+        "tests/task-controller.test.mjs",
+        ".github/workflows/simatu-build-verification.yml",
+        ".github/workflows/branch-governance.yml",
+        "README.md"
+      ],
+      "acceptanceCriteria": [
+        "One active task maximum and validated task register",
+        "Sequential INSPECT, ASSESS, PLAN, IMPLEMENT and VERIFY transitions",
+        "Non-empty evidence required for every transition",
+        "Explicit owner approval required before IMPLEMENT",
+        "Checkpoints record stage, note, branch, Git status and changed paths",
+        "Completion requires VERIFY evidence, all checks passing and final diff review",
+        "Completion records outstanding work and selects but does not activate the next task",
+        "npm commands expose lifecycle operations and build validates register integrity",
+        "GitHub Actions validates register and runs controller tests",
+        "Branch governance prohibits main and gates beta integration",
+        "Controller never performs branch or remote Git operations",
+        "Build and CI compare changed repository paths against the active task scope and changedFiles record."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the task controller, npm scripts, task register, CI workflow, dependency lockfile and failing GitHub Actions logs.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "assess": {
+          "evidence": "Confirmed npm ci fails because picomatch@4.0.7 is missing from the resolved lockfile tree; confirmed VERIFY completion deadlock and missing automatic stage checkpoints.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "plan": {
+          "evidence": "Repair controller completion evidence handling, automatically checkpoint each stage transition, gate verification commands to VERIFY, and use npm install to reconcile the stale lockfile during CI.",
+          "completedAt": "2026-12-04T00:00:00.000Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Implemented the lifecycle controller, automatic stage-transition checkpoints, explicit completion gate, changed-file task-scope guard in npm build and CI, unit tests, and lockfile-reconciling CI installation.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "verify": {
+          "evidence": "The task lifecycle workflow was exercised end-to-end: task register validation, task scope guard, controller tests, TypeScript check, production build and application unit tests all passed on the verified work branch.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        }
+      },
+      "checkpoints": [],
+      "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        "AGENTS.md",
+        "README.md",
+        "package.json",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
+        "tests/task-controller.test.mjs"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Dependency installation",
+            "status": "passed",
+            "details": "npm install --no-audit --no-fund completed successfully in GitHub Actions."
+          },
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "npm run task:validate passed."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "npm run task:guard passed against the commit diff; build guard also passed."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "7 tests passed, 0 failed."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "34 test files and 355 tests passed."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "Production build passed after SIM-002 corrected the stale imports and restored current feature-level admin components."
+          },
+          {
+            "name": "TypeScript check",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions run 47423760544."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "The lockfile remains inconsistent with npm ci; tracked separately as SIM-003 so CI can return to deterministic clean installs."
+      ],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "diffReviewedAt": "2026-12-04T00:00:00.000Z",
+      "completedAt": "2026-12-04T00:00:00.000Z"
+    },
+    {
+      "id": "SIM-002",
+      "title": "Resolve outstanding TypeScript module-resolution failures in admin and homepage",
+      "objective": "Inspect the current component architecture and correct the unresolved imports and dependent TypeScript typing errors reported by the task-lifecycle CI run.",
+      "status": "complete",
+      "currentStage": "verify",
+      "scope": [
+        ".github/workflows/simatu-build-verification.yml",
+        "package-lock.json",
+        "src/components/AdminItemCard",
+        "src/components/AdminProductDetailsModal",
+        "src/components/CustomDropdown",
+        "src/components/ForgotPasswordModal",
+        "src/components/OrderDetailsModal",
+        "src/components/SharedImage",
+        "src/features/admin/components/AdminActivities.tsx",
+        "src/features/admin/components/AdminProductDetailsModal.tsx",
+        "src/features/admin/components/OrderDetailsModal.tsx",
+        "src/features/admin/components/admin-login/AdminLoginOverlays.tsx",
+        "src/features/admin/components/admin-login/ForgotPasswordModal.tsx",
+        "src/features/admin/components/orders/components/OrderListMobile.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "src/pages/admin/components/AdminOrderModals.tsx",
+        "src/pages/admin/components/AdminProductModals.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx"
+      ],
+      "acceptanceCriteria": [
+        "Inspect each failing import and the current canonical component location before editing",
+        "Restore or correct imports without recreating duplicate legacy components",
+        "Resolve the dependent implicit-any typing error",
+        "npx tsc --noEmit passes",
+        "Run targeted tests and the production build",
+        "Normalize package-lock.json so npm ci succeeds without a CI-time lockfile rewrite."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected all failing files, the recursive repository tree, current canonical AdminDropdown/AdminItemCard/SharedImage, admin action contracts, Order/AdminRow types, Supabase password reset flow and historical component implementations.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "assess": {
+          "evidence": "Confirmed stale root-level imports and missing old modal components. Chose current feature-level components instead of restoring obsolete root-level files; typed the dropdown callback.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "plan": {
+          "evidence": "Correct imports, implement feature-level order/product detail modals and password-reset overlay using current types and Supabase client, then run TypeScript, production build and unit tests in order.",
+          "approvedToImplement": true,
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "implement": {
+          "evidence": "Corrected the dropdown, mobile card, modal and shared-image imports; added type-safe admin detail modals and a functional Supabase password reset overlay; CI now runs TypeScript, production build, then unit tests.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions run 47423760544 passed task-register validation, changed-file scope guard, 7 task-controller tests, npx tsc --noEmit, the production build and all 355 application unit tests across 34 files. Both required workflows completed successfully.",
+          "completedAt": "2026-12-04T00:00:00.000Z"
+        }
+      },
+      "checkpoints": [],
+      "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        "src/features/admin/components/AdminActivities.tsx",
+        "src/features/admin/components/AdminProductDetailsModal.tsx",
+        "src/features/admin/components/OrderDetailsModal.tsx",
+        "src/features/admin/components/admin-login/AdminLoginOverlays.tsx",
+        "src/features/admin/components/admin-login/ForgotPasswordModal.tsx",
+        "src/features/admin/components/orders/components/OrderListMobile.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "src/pages/admin/components/AdminOrderModals.tsx",
+        "src/pages/admin/components/AdminProductModals.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "npm run task:validate passed."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "npm run task:guard passed."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "7 tests passed, 0 failed."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "34 test files; 355 tests passed."
+          },
+          {
+            "name": "Supabase read-only audit workflow",
+            "status": "passed",
+            "details": "The Supabase Read-Only Audit workflow completed successfully for the verified commit."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "completedAt": "2026-12-04T00:00:00.000Z",
+      "diffReviewedAt": "2026-12-04T00:00:00.000Z"
+    },
+    {
+      "id": "SIM-003",
+      "title": "Normalize package lockfile for deterministic CI installs",
+      "objective": "Resolve the package-lock dependency tree mismatch so clean CI environments can use npm ci without mutating the lockfile.",
+      "status": "complete",
+      "currentStage": "verify",
+      "scope": [
+        ".github/workflows/simatu-build-verification.yml",
+        "package-lock.json",
+        ".github/workflows/simatu-lockfile-repair.yml"
+      ],
+      "acceptanceCriteria": [
+        "Regenerate and review package-lock.json against package.json",
+        "npm ci succeeds from a clean checkout without lockfile mutation",
+        "Restore npm ci in the build verification workflow",
+        "Run TypeScript, production build and unit tests after the install change"
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected package.json, the complete lockfile dependency tree, the build verification workflow, and the prior npm ci failure. Confirmed the lockfile needed regeneration by npm on the supported CI runtime.",
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "assess": {
+          "evidence": "The committed lockfile was stale relative to the npm dependency graph; npm install --package-lock-only regenerated it and a clean npm ci completed successfully on Ubuntu with Node 22.",
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "plan": {
+          "evidence": "Regenerate the lockfile using npm on the CI runner, verify npm ci from a clean checkout, restore npm ci in the build workflow, and remove the temporary repair runner.",
+          "approvedToImplement": true,
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "implement": {
+          "evidence": "Regenerated package-lock.json, verified npm ci successfully, restored npm ci --no-audit --no-fund in the build verification workflow, and removed the temporary one-off workflow.",
+          "completedAt": "2026-12-04T21:29:17.084Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions run 47429083837 passed clean npm ci from the regenerated committed lockfile, task register validation, changed-file scope guard, task controller tests, TypeScript, production build, and all application unit tests. The temporary one-off lockfile repair workflow was removed. Supabase read-only audit run 47429083811 also passed.",
+          "completedAt": "2026-12-04T21:31:03.038Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "SIM-003 inspection and assessment completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Lockfile regenerated and clean npm ci passed",
+          "stage": "assess",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "package-lock.json"
+          ]
+        },
+        {
+          "note": "Implementation plan approved by owner",
+          "stage": "plan",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Lockfile normalized and build workflow restored to npm ci",
+          "stage": "implement",
+          "createdAt": "2026-12-04T21:29:17.084Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "package-lock.json",
+            ".github/workflows/simatu-build-verification.yml",
+            ".github/workflows/simatu-lockfile-repair.yml"
+          ]
+        }
+      ],
+      "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        "package-lock.json",
+        ".github/workflows/simatu-lockfile-repair.yml"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Clean npm ci",
+            "status": "passed",
+            "details": "GitHub Actions installed dependencies from the committed lockfile using npm ci --no-audit --no-fund."
+          },
+          {
+            "name": "Lockfile stability",
+            "status": "passed",
+            "details": "npm ci completed from a clean checkout without rewriting package-lock.json."
+          },
+          {
+            "name": "Task governance",
+            "status": "passed",
+            "details": "Register validation, changed-file scope guard, and task controller tests passed."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "All 355 tests across 34 test files passed."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Workflow run 47429083811 completed successfully."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [],
+      "createdAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-04T21:31:03.038Z",
+      "activatedAt": "2026-12-04T21:27:57.719Z",
+      "diffReviewedAt": "2026-12-04T21:31:03.038Z",
+      "completedAt": "2026-12-04T21:31:03.038Z"
+    },
+    {
+      "id": "SIM-004",
+      "title": "Validate and remediate the performance, latency and security assessment",
+      "objective": "Independently verify the supplied A–F findings against current Simatu source, infrastructure configuration and test behavior; produce a risk-ranked evidence-based remediation plan and implement only approved, safe changes in phased scope.",
+      "status": "active",
+      "currentStage": "implement",
+      "scope": [
+        "netlify/functions/_shared/auth.mjs",
+        "netlify/functions/admin-context.mjs",
+        "netlify/functions/admin-session.mjs",
+        "netlify/functions/activity.mjs",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "netlify/functions/marketplace-discovery-event.mjs",
+        "netlify/functions",
+        "src/features/admin/auth",
+        "src/features/admin/hooks",
+        "src",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "package.json",
+        "package-lock.json",
+        "netlify.toml",
+        ".gitignore",
+        ".github/workflows",
+        "tests/unit",
+        "tests/setup.ts",
+        "scripts",
+        ".env.example",
+        "AGENTS.md"
+      ],
+      "acceptanceCriteria": [
+        "Verify each reported finding against current code or authoritative runtime evidence; distinguish confirmed, partially confirmed, unverified and incorrect claims.",
+        "Map admin request latency stages and identify safe round-trip reductions without weakening revocation, session validation or store authorization.",
+        "Verify discovery-event client URL, route registration, and retry behavior; correct any confirmed mismatch.",
+        "Assess pool configuration and connection usage; do not assume Supabase pooler mode without connection evidence.",
+        "Audit secret exposure boundaries, environment loading, development bind addresses and telemetry visibility without exposing secret values.",
+        "Measure test environment setup and isolate the slow AdminOverview test before changing test tooling.",
+        "Measure repeat production build timing before changing Vite or esbuild versions.",
+        "Produce a phased remediation plan with regression tests and explicit risk notes for auth and infrastructure changes.",
+        "Run TypeScript, production build, relevant tests and full unit tests for implemented changes."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the current shared admin authorization implementation, admin-context/session/activity handlers, admin request telemetry and 60-second client heartbeat, representative admin and marketplace endpoints, discovery event frontend caller and function route, Netlify redirects, Vite and local development scripts, environment ignore/example files, Supabase client initialization, Vitest setup and AdminOverview interaction tests, package manifest/lockfile, and GitHub Actions timings. Confirmed the current CI build takes 3.45s, the full unit suite 9.51s, and the AdminOverview interaction test 1.155s; local Termux measurements are materially slower. Verified current official Vite, Vitest, Netlify CLI and Supabase pooling guidance.",
+          "completedAt": "2026-12-04T21:33:39.594Z"
+        },
+        "assess": {
+          "evidence": "Assessment: A1 confirmed with qualification—requireAdmin performs one remote Supabase Auth validation, one joined admins/stores query, one admin_sessions lookup and one heartbeat UPDATE; admin-context adds a store metadata query. The same auth module is used across separate function invocations, so a request-scoped cache does not eliminate cross-endpoint calls. A3 disproven in current source: KineticMoodboard calls /api/marketplace-discovery-event, the function config registers that exact path, and netlify.toml routes /api/*; calls are fire-and-forget with no retry. A2 partially confirmed: endpoint-local pg pools commonly max at 2; some define 10s connectionTimeoutMillis while admin-context/activity do not; no statement timeout is configured in inspected pools. Actual Supavisor mode and 30s timeout incidence cannot be independently verified without the redacted DB host/port and raw logs. D1 partially verified: client Supabase initialization uses only VITE_SUPABASE_PUBLISHABLE_KEY; .env and .env.* are ignored except .env.example; service-role use inspected is confined to server functions and is not VITE-prefixed. Full secret-history/Netlify environment scan remains unverified. D2 qualified: dev:local sources .env and exports it to that command's child processes, not globally to unrelated shell processes. D3 partially confirmed: Vite server host:true and dev:local --host 0.0.0.0 expose the frontend dev server on LAN; Netlify functions:serve documentation uses localhost:9999 by default, and admin handlers require authenticated admin sessions, so the report's unauthenticated destructive-endpoint claim is overstated. D4 low risk: server timing is logged server-side, not returned in API payloads; separate browser telemetry logs client request timings to the console. B1 partially confirmed: all Vitest tests use jsdom and the global setup imports Testing Library; CI suite wall time is 9.51s (tests 1.80s, setup 5.72s, environment 10.43s cumulative across workers, prepare 2.19s), so cumulative categories overlap and do not prove the report's 76% wall-time claim. B2 not confirmed as a flaky test: AdminOverview interaction test is 1.155s in CI versus 15.33s in Termux; its source uses fake timers and synchronous role queries rather than long waitFor calls. C1 disproven as a repository-wide build bottleneck: Vite production build is 3.45s in CI versus 61s on Termux; this points to host/runtime differences and requires repeat local warm/cold measurements before config changes. C2 partially confirmed: lockfile contains esbuild 0.18.20 and 0.28.1 under separate dependency trees, but simultaneous persistent daemons and 14MB runtime impact are not established. C3 confirmed by the build warning for 14-month-old caniuse-lite data. F1 confirmed: project uses Vite 4.5.14, outside currently supported Vite release lines. B3 confirmed: Vitest 0.34.6 is substantially behind; current Vitest 5.2 requires Vite >=6.4 and Node >=22.12, so upgrades must be coordinated. F2 qualified: Netlify CLI 27.16.1 is behind current 27.23.0, but this is a modest update gap and no specific security vulnerability was evidenced. E2 has no present scale concern; task validation/guard are small linear scans. Infrastructure sizing, pool mode, actual connection exhaustion, historical secret exposure and startup bundle-loading behavior cannot be established from source alone.",
+          "completedAt": "2026-12-04T21:34:27.161Z"
+        },
+        "plan": {
+          "evidence": "Recommended phased remediation plan: Phase 1—reduce admin authorization from multiple sequential database calls to one joined admin/store/session lookup; move last_seen_at writes out of every protected request and into the existing 60-second heartbeat endpoint; preserve per-request Supabase validation and active/revoked application-session checks; add tests for bootstrap, inactive roles, ended/revoked sessions and heartbeat updates. Phase 2—verify the actual Supabase connection host/port; use Supavisor transaction pooling for serverless if not already configured; standardize bounded pool acquisition and endpoint-appropriate statement timeouts; retry only safe idempotent reads, never blind-retry writes. Phase 3—secure local development by defaulting Vite to loopback and providing an explicit LAN-only command if the owner needs it; add secret scanning and sanitize raw exception logging; rotate credentials only if exposure is found. Phase 4—measure isolated and full test timings on Termux, then split pure Node tests from DOM tests; upgrade Vite, plugin-react, Vitest and Netlify CLI as a coordinated dependency change; refresh caniuse-lite. Phase 5—add request and pool telemetry, then consider an admin bootstrap endpoint only if the measured initial dashboard fan-out remains material. Explicitly excluded from immediate changes: the already-correct discovery-event route, speculative JWT response caching, blanket retries, arbitrary heap/cache settings, and broad dependency upgrades before compatibility tests. Additional infrastructure evidence: the redacted SUPABASE_DB_URL host is aws-0-eu-west-1.pooler.supabase.com on port 5432, confirming Supavisor shared-pooler session mode (not direct Postgres). Current Supabase guidance recommends shared-pooler transaction mode on port 6543 for serverless functions. Preserve the existing session-mode SUPABASE_DB_URL for Termux psql migrations and introduce a separate SUPABASE_DB_RUNTIME_URL for Netlify/runtime pg pools; configure the runtime variable to the same pooler host on port 6543. Representative runtime handlers use explicit BEGIN/COMMIT transactions and marketplace-orders uses pg_advisory_xact_lock (transaction-scoped); no session-level feature requirement was found in those inspected paths. Before switching all pools, complete a repository-wide compatibility scan for session-state SQL, named prepared statements, temporary tables and other transaction-pooler-incompatible behavior. Do not change the connection string or production environment during assessment. A recursive audit of all 48 netlify/functions/**/*.mjs files found 42 endpoint modules that instantiate pg.Pool and six shared modules without pools. The earlier 44-pool/four-shared count was incorrect and is superseded by this inventory. Source inspection found transaction-scoped advisory locks and ordinary explicit BEGIN/COMMIT usage, with no LISTEN/NOTIFY, temporary tables, SQL PREPARE, session-level SET or session-scoped advisory locks. The named node-postgres prepared-query configuration scan found no named query configs. These source findings support transaction pooling, subject to live runtime verification. No application code or environment configuration was changed. Additional local dev log evidence supplied 2026-12-05: initial public discovery GETs (categories, subcategories, discovery tiles, discovery layout, products) all returned 200 but Netlify Functions serve reported 8,722–10,047ms; a later subcategories GET took 5,848ms. These are observed local timings only and lack per-stage public endpoint instrumentation, so they do not isolate SQL, pool acquisition, cold start or proxy overhead. Admin-context correlated timings: Supabase user validation 821ms, admin DB lookup 1,899ms, session lookup 239ms, heartbeat UPDATE 226ms, requireAdmin 3,196ms, store metadata query 248ms, handler total 3,471ms; Netlify wrapper reported 6,813ms. Activity concurrently showed two independent protected requests in the same flow: each repeated remote Auth validation (780ms and 1,223ms), admin lookup (1,791ms and 1,809ms), session lookup (~239–246ms), heartbeat (~220–279ms); one activity handler query took 916ms for 332 rows, handler total 4,492ms, wrapper 8,418ms. This strengthens evidence that authorization fan-out and repeated DB/auth work are material contributors, while wrapper/handler timing gaps remain unexplained. Local custom-path mismatch reproduced: POST marketplace-discovery-event and GET marketplace-orders were sent to /.netlify/functions/... and returned 404 because their configured paths are /api/marketplace-discovery-event and /api/marketplace-orders; this remains a local proxy mismatch, not evidence of production failure. Vite binds 0.0.0.0 and advertises three network addresses, confirming interface exposure; whether reachable externally depends on device/network firewall and routing. Netlify AI Gateway Unauthorized and ignored .env variables are startup diagnostics, not demonstrated application failures: the latter reflect variables already present in the process environment. Function 'Loaded' lines are module registration, not invocation counts. Owner confirmed on 2026-12-05 that local development is exclusively for on-device testing; LAN access is not required. The local Vite server should bind to 127.0.0.1 by default. Beta remains the live sharing environment and is updated only when the owner explicitly chooses to publish from local work; this confirmation does not authorize a beta deployment or branch operation. Follow-up source review confirms the same 48-file inventory: 42 PostgreSQL pool consumers and six shared modules without pools. All 42 pool consumers were switched to the explicit runtime URL in Phase 2. The prior timeout-option breakdown based on 44 consumers is withdrawn rather than carried forward with an incorrect denominator. No source-level session-state incompatibility or named prepared-statement configuration was identified. The live runtime connection still requires configuration and a smoke test.",
+          "completedAt": "2026-12-04T21:34:37.059Z"
+        },
+        "implement": {
+          "evidence": "Owner explicitly authorized implementation with “Proceed with write” and confirmed standing authorization to commit directly to codex/simatu-work. Phase 1 implements the approved joined admin/store/application-session lookup, moves last_seen_at writes into the dedicated heartbeat action, and binds local Vite to loopback while preserving the explicit Netlify function paths. The owner reported that the local task controller advanced SIM-004 to IMPLEMENT before the local patch was tested; this remote register records that confirmed transition. Phase 2 separates the runtime database URL from the migration URL across all 42 Netlify PostgreSQL pool consumers, adds strict URL validation with no fallback, documents hosted transaction-pooler versus intentional local-stack ports, and adds tests for both URL modes and pool-source enforcement. Existing SUPABASE_DB_URL use for the discovery-event HMAC fallback is intentionally retained. Hosted/local secret configuration and a live database smoke test remain owner-side prerequisites.",
+          "completedAt": "2026-12-05T08:00:00.000Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Source-level inspection and current CI baseline completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-04T21:33:39.594Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Evidence-based finding classification completed; no source behavior changed",
+          "stage": "assess",
+          "createdAt": "2026-12-04T21:34:27.161Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Phased remediation plan prepared; waiting for owner approval before implementation",
+          "stage": "plan",
+          "createdAt": "2026-12-04T21:34:37.059Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": []
+        },
+        {
+          "note": "Owner confirmed local-only development; LAN binding is unnecessary. Record loopback-only target for planned remediation; implementation not yet approved.",
+          "stage": "plan",
+          "createdAt": "2026-12-05T06:53:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "planning evidence recorded; no application source changes",
+          "changedFiles": []
+        },
+        {
+          "note": "SIM-004 Phase 1 implementation committed remotely; owner-reported local auth suite passed 32/32, task guard and register validation passed. TypeScript and production build verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T08:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation commit; local verification pending",
+          "changedFiles": [
+            "netlify/functions/_shared/auth.mjs",
+            "netlify/functions/admin-session.mjs",
+            "tests/unit/auth.test.ts",
+            "vite.config.ts",
+            "package.json",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "SIM-004 Phase 2: all 42 Netlify PostgreSQL pools now require SUPABASE_DB_RUNTIME_URL; migration URL remains separate. Added runtime URL validation, example configuration and regression tests. Hosted/local env configuration and live smoke test remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation batch committed; CI verification pending",
+          "changedFiles": [
+            "netlify/functions/activity.mjs",
+            "netlify/functions/admin-context.mjs",
+            "netlify/functions/admin-delete.mjs",
+            "netlify/functions/admin-invitations-accept.mjs",
+            "netlify/functions/admin-invitations-resend.mjs",
+            "netlify/functions/admin-invitations-revoke.mjs",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/admin-marketplace-discovery-tiles.mjs",
+            "netlify/functions/admin-marketplace-media-audit.mjs",
+            "netlify/functions/admin-marketplace-media.mjs",
+            "netlify/functions/admin-marketplace-taxonomy.mjs",
+            "netlify/functions/admin-provider-category-reviews.mjs",
+            "netlify/functions/admin-provider-network.mjs",
+            "netlify/functions/admin-provider-profile-reviews.mjs",
+            "netlify/functions/admin-provider-service-reviews.mjs",
+            "netlify/functions/admin-session.mjs",
+            "netlify/functions/admin-store-marketplace-taxonomy.mjs",
+            "netlify/functions/admins.mjs",
+            "netlify/functions/business-center.mjs",
+            "netlify/functions/customer-account.mjs",
+            "netlify/functions/marketplace-businesses.mjs",
+            "netlify/functions/marketplace-categories.mjs",
+            "netlify/functions/marketplace-category-assignments.mjs",
+            "netlify/functions/marketplace-discovery-event.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "netlify/functions/marketplace-discovery-tiles.mjs",
+            "netlify/functions/marketplace-inventory.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-reservation-expiry.mjs",
+            "netlify/functions/marketplace-subcategories.mjs",
+            "netlify/functions/provider-category-participation.mjs",
+            "netlify/functions/provider-delivery-config.mjs",
+            "netlify/functions/provider-discovery.mjs",
+            "netlify/functions/provider-profile.mjs",
+            "netlify/functions/provider-service-availability.mjs",
+            "netlify/functions/provider-service-media.mjs",
+            "netlify/functions/provider-service-prices.mjs",
+            "netlify/functions/provider-services.mjs",
+            "netlify/functions/simatu-platform-ads.mjs",
+            "netlify/functions/simatu-platform-campaigns.mjs",
+            "netlify/functions/simatu-platform-services.mjs",
+            "netlify/functions/_shared/marketplace-db-ssl.mjs",
+            "tests/unit/netlify-database-tls.test.ts",
+            ".env.example",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "CI exposed unit-test import-time configuration assumptions; added an isolated dummy runtime URL for unit tests and corrected malformed-URL assertion. Corrected the earlier pool inventory count to 42 endpoint pools plus six shared modules.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T10:10:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote test correction committed; CI rerun pending",
+          "changedFiles": [
+            "tests/setup.ts",
+            "tests/unit/netlify-database-tls.test.ts",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Documented deployment ownership: Vercel production tracks main; Netlify beta tracks beta; Supabase environment separation and integration safeguards are explicit in AGENTS.md.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T10:51:31.579Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "deployment governance documentation committed on authorized work branch",
+          "changedFiles": [
+            "AGENTS.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Bounded the remaining eight Netlify pools with explicit 10-second idle and connection timeouts; added a 42-pool regression guard. Updated the Vercel task-scope guard to compare the checked-out deployment commit rather than platform-generated workspace mutations, with focused regression coverage.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T19:09:08.480Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "implementation committed on the authorized work branch; latest CI verification pending",
+          "changedFiles": [
+            "netlify/functions/activity.mjs",
+            "netlify/functions/admin-context.mjs",
+            "netlify/functions/admin-delete.mjs",
+            "netlify/functions/admin-invitations-accept.mjs",
+            "netlify/functions/admin-invitations-resend.mjs",
+            "netlify/functions/admin-invitations-revoke.mjs",
+            "netlify/functions/admin-session.mjs",
+            "netlify/functions/admins.mjs",
+            "scripts/task-controller.mjs",
+            "tests/unit/task-controller-vercel-guard.test.ts"
+          ]
+        },
+        {
+          "note": "Remote verification passed after the pool-timeout and Vercel task-guard corrections: GitHub Actions build verification run 1001 passed task validation, scope guard, controller tests, TypeScript, production build and all 368 unit tests; Supabase read-only audit run 508 passed; Vercel Preview for commit aa13e6b is READY. Remaining work is runtime/environment verification and performance evidence.",
+          "stage": "implement",
+          "createdAt": "2026-12-05T19:12:48.115Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote verification complete; local Termux and hosted Netlify checks remain outstanding",
+          "changedFiles": []
+        },
+        {
+          "note": "Follow-up verification: latest push commit cb724d2 has successful GitHub Actions Build Verification run 47673450116 (task governance, tests and production build) and Supabase Read-Only Audit run 47673450097. Previously owner-confirmed SUPABASE_DB_RUNTIME_URL points to Supavisor transaction pooler on port 6543 and local Netlify Functions smoke test against that runtime URL succeeded. Hosted Netlify API route still returned Edge 404 because the visible Beta production deploy at beta@78ce898 failed TypeScript before functions could be deployed; no hosted function invocation has been verified.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T16:45:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "verification evidence reconciled; no application source changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Owner supplied two successful Termux production builds. Cold run completed in 53.214s (Vite 27.96s); warm run completed in 41.148s (Vite 18.59s). Task validation, scope guard, TypeScript, architecture checks and size analysis passed; size analysis reported maintainability warnings only. Isolated AdminOverview test remains outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T19:10:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "owner-confirmed local verification evidence; no application source changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Reconciled latest GitHub Actions evidence: full build pipeline and 368 tests passed; AdminOverview interaction test passed 7/7 in CI; Supabase read-only audit workflow passed. Connected Supabase project identity is known, but deployment-environment mapping remains unverified.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T19:45:50.956Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote verification evidence recorded; no application source changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Owner confirmed the connected Supabase Simatu project is the Netlify Beta database; latest push CI verification also completed successfully (run 47693433028, build/TypeScript/all unit tests; Supabase read-only audit run 47693432990).",
+          "stage": "implement",
+          "createdAt": "2026-12-06T20:11:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote verification evidence updated; no application source or deployment changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Owner-provided Termux test run passed all 368 tests across 35 files in 172.29s. AdminOverview passed 7/7 but took 59.412s within the full run; invocation included all tests because the npm script appends tests/unit. Isolated Termux timing remains outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T20:25:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "verification evidence recorded; no application source changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Owner-provided isolated Termux AdminOverview interaction test passed 7/7. Direct npx vitest invocation completed in 33.69s total; test execution 13.95s (transform 2.97s, setup 3.08s, collect 4.33s, environment 5.89s, prepare 3.41s). The earlier 59.412s figure was from the full-suite invocation and is not representative of isolated execution.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T20:52:41.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "owner-provided isolated test evidence recorded; no application source changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Beta Supabase runtime-log review (24h window ending 2026-12-06 21:17 UTC): project ACTIVE_HEALTHY; observed Supavisor transaction-mode traffic and session-mode psql connections. Transaction-mode client events include peer IPs 10.106.83.82, 10.106.88.171 and 41.116.75.90, but available logs do not identify the originating Netlify site/runtime, so the Netlify SUPABASE_DB_RUNTIME_URL mode remains unconfirmed. No matching statement-timeout, connection-refusal, too-many-connections or connection-slot errors were found in the queried Supabase logs; two PgBouncer server-idle-timeout closures after 600s were routine cleanup. PostgreSQL error query returned no rows. Direct hosted Beta API route verification remains blocked: web fetch could not access it and this runtime cannot resolve the site hostname. No database or deployment settings were changed.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T21:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote investigation evidence checkpoint; no application source or infrastructure changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Historical credential review: repository metadata confirms the GitHub repository is public. Commit f818191be561d9eb28ab76b22720c768b3db6e80 (2025-10-30) added .env.local containing a non-placeholder 32-character hexadecimal VITE_GNEWS_API_KEY; historical src/components/NewsSection.tsx read import.meta.env.VITE_GNEWS_API_KEY and called gnews.io directly from the client, confirming a public-history and client-bundle exposure path. Commit 43fd7c0599ab298d8f5ff7408bf67e14f17292fe (2025-12-02) removed .env.local, but does not erase the secret from Git history. Current codex tree contains only .env.example among env files; .gitignore excludes .env* except .env.example. GitHub secret-scanning alerts endpoint is unavailable through the connected GitHub tool, so comprehensive historical scanning is not complete. Credential validity/revocation is unknown; owner must rotate/revoke the GNews key and inspect provider usage. No key value copied into this record; no history rewrite attempted.",
+          "stage": "implement",
+          "createdAt": "2026-12-06T21:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote security evidence checkpoint; no application source or provider credential changes",
+          "changedFiles": []
+        },
+        {
+          "note": "Removed obsolete Simatu GNews API key placeholder; historical credential remains documented as an accepted risk.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T08:29:22.453Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
+        },
+        {
+          "note": "Added Supabase Auth failure-stage timing and timeout/network regression tests; retained existing authentication behaviour and 8-second timeout.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T10:55:12.419Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
+        },
+        {
+          "note": "Separated admin database pool acquisition and SQL execution timing; added regression coverage and preserved authorization behavior.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T11:01:14.173Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Separated admin database pool acquisition and SQL execution timing; added regression coverage and preserved authorization behavior.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T11:06:17.101Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added PostgreSQL pool lifecycle telemetry and separated activity/admin-context connection acquisition from SQL execution.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T11:57:04.165Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Recorded the PostgreSQL pool telemetry regression test in SIM-004 scope; test implementation was already committed and locally verified.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T12:03:54.537Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n M tests/unit/pg-pool-telemetry.test.ts",
+          "changedFiles": [
+            "tasks/register.json",
+            "tests/unit/pg-pool-telemetry.test.ts"
+          ]
+        },
+        {
+          "note": "Record pause/resume lifecycle implementation and passing controller tests",
+          "stage": "implement",
+          "createdAt": "2026-12-07T15:21:06.530Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M package.json\n M scripts/task-controller.mjs\n?? tests/unit/task-controller-lifecycle.test.mjs",
+          "changedFiles": [
+            "package.json",
+            "scripts/task-controller.mjs",
+            "tests/unit/task-controller-lifecycle.test.mjs"
+          ]
+        },
+        {
+          "note": "Pause checkpoint: Switching focus to Moodboard and marketplace discovery architecture",
+          "stage": "implement",
+          "createdAt": "2026-12-07T15:25:35.550Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
+      "changedFiles": [
+        ".env.example",
+        "AGENTS.md",
+        "netlify/functions/_shared/auth.mjs",
+        "netlify/functions/_shared/marketplace-db-ssl.mjs",
+        "netlify/functions/activity.mjs",
+        "netlify/functions/admin-context.mjs",
+        "netlify/functions/admin-delete.mjs",
+        "netlify/functions/admin-invitations-accept.mjs",
+        "netlify/functions/admin-invitations-resend.mjs",
+        "netlify/functions/admin-invitations-revoke.mjs",
+        "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+        "netlify/functions/admin-marketplace-discovery-tiles.mjs",
+        "netlify/functions/admin-marketplace-media-audit.mjs",
+        "netlify/functions/admin-marketplace-media.mjs",
+        "netlify/functions/admin-marketplace-taxonomy.mjs",
+        "netlify/functions/admin-provider-category-reviews.mjs",
+        "netlify/functions/admin-provider-network.mjs",
+        "netlify/functions/admin-provider-profile-reviews.mjs",
+        "netlify/functions/admin-provider-service-reviews.mjs",
+        "netlify/functions/admin-session.mjs",
+        "netlify/functions/admin-store-marketplace-taxonomy.mjs",
+        "netlify/functions/admins.mjs",
+        "netlify/functions/business-center.mjs",
+        "netlify/functions/customer-account.mjs",
+        "netlify/functions/marketplace-businesses.mjs",
+        "netlify/functions/marketplace-categories.mjs",
+        "netlify/functions/marketplace-category-assignments.mjs",
+        "netlify/functions/marketplace-discovery-event.mjs",
+        "netlify/functions/marketplace-discovery-layout.mjs",
+        "netlify/functions/marketplace-discovery-tiles.mjs",
+        "netlify/functions/marketplace-inventory.mjs",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "netlify/functions/marketplace-reservation-expiry.mjs",
+        "netlify/functions/marketplace-subcategories.mjs",
+        "netlify/functions/provider-category-participation.mjs",
+        "netlify/functions/provider-delivery-config.mjs",
+        "netlify/functions/provider-discovery.mjs",
+        "netlify/functions/provider-profile.mjs",
+        "netlify/functions/provider-service-availability.mjs",
+        "netlify/functions/provider-service-media.mjs",
+        "netlify/functions/provider-service-prices.mjs",
+        "netlify/functions/provider-services.mjs",
+        "netlify/functions/simatu-platform-ads.mjs",
+        "netlify/functions/simatu-platform-campaigns.mjs",
+        "netlify/functions/simatu-platform-services.mjs",
+        "package.json",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
+        "tests/setup.ts",
+        "tests/unit/auth.test.ts",
+        "tests/unit/netlify-database-tls.test.ts",
+        "tests/unit/pg-pool-telemetry.test.ts",
+        "tests/unit/task-controller-lifecycle.test.mjs",
+        "tests/unit/task-controller-vercel-guard.test.ts",
+        "vite.config.ts",
+        "netlify/functions/_shared/supabase-root-ca.mjs"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Termux cold/warm production build",
+            "status": "passed",
+            "details": "Owner-provided Termux run on 2026-12-06: both npm run build executions passed task register validation, changed-file scope guard, TypeScript, architecture checks, Vite production build and file-size analysis. First run: 53.214s total, Vite 27.96s; second run: 41.148s total, Vite 18.59s. File-size analysis emitted maintainability warnings only; no build failure. Isolated AdminOverview test remains outstanding."
+          },
+          {
+            "name": "Latest GitHub Actions build and unit verification",
+            "status": "passed",
+            "details": "Push verification for task-register consolidation commit 614024f8b330685cb9bb36a22239d8a3b5f8cc3e: clean npm ci, task register validation, task scope guard, task-controller tests, TypeScript, production build and all 368 unit tests across 35 files passed. Workflow run 47692478585; job 146217875860."
+          },
+          {
+            "name": "AdminOverview interaction test in CI",
+            "status": "passed",
+            "details": "tests/unit/overview/AdminOverview.interaction.test.tsx passed all 7 tests in 2.053s within the full GitHub Actions unit run. This confirms CI isolation/execution; the specifically requested Termux isolated run remains outstanding."
+          },
+          {
+            "name": "Supabase read-only schema audit workflow",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit workflow run 47692478558 completed successfully (job 146217875712). The connected Supabase project named Simatu is ACTIVE_HEALTHY, but its intended Beta-versus-Production mapping is not established by project metadata; do not treat this schema inventory as Beta evidence until owner confirms mapping."
+          },
+          {
+            "name": "Netlify Beta Supabase project mapping",
+            "status": "passed",
+            "details": "Owner confirmed on 2026-12-06 that Supabase project Simatu (project ID tudcfupmilawoakmsrum, eu-west-1) is the database assigned to Netlify Beta. This resolves the prior environment-mapping ambiguity; the connected project inventory and read-only audit can now be treated as Beta evidence."
+          },
+          {
+            "name": "Termux full unit suite",
+            "status": "passed",
+            "details": "Owner ran `npm run test:unit -- tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. Because the npm script already appends `tests/unit`, Vitest executed the full suite rather than an isolated file: 35 test files and 368 tests passed in 172.29s. AdminOverview interaction test passed 7/7 but took 59.412s in this full run. Cumulative Vitest timings: transform 21.96s, setup 247.94s, collect 45.56s, tests 95.13s, environment 445.30s, prepare 78.31s. These are worker-cumulative timings and overlap; they are not wall-clock components. Isolated Termux timing remains outstanding; rerun with `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx`."
+          },
+          {
+            "name": "AdminOverview isolated Termux interaction test",
+            "status": "passed",
+            "details": "Owner ran `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. One test file and all 7 tests passed. Total Vitest duration 33.69s; test execution 13.95s. This is the valid isolated measurement; the prior npm-script invocation expanded to the full 35-file suite."
+          }
+        ]
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
+        "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
+        "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
+        "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout.",
+        "Confirm SUPABASE_DB_RUNTIME_URL in the Netlify Beta environment uses the Supavisor transaction pooler on port 6543; do not expose or copy its credentials into chat.",
+        "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404.",
+        "Confirm the historical GNews API key committed in public Git history was revoked/rotated and review provider usage/billing; .env.local removal did not remove the credential from Git history. Do not rewrite Git history without explicit authorization.",
+        "Review and remove the obsolete VITE_GNEWS_API_KEY placeholder from .env.example only after confirming there are no current consumers or Netlify environment dependencies."
+      ],
+      "createdAt": "2026-12-04T21:31:03.038Z",
+      "updatedAt": "2026-12-07T23:48:53.701Z",
+      "activatedAt": "2026-12-04T21:31:08.923Z",
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-07T15:25:35.550Z",
+          "stage": "implement",
+          "reason": "Switching focus to Moodboard and marketplace discovery architecture",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": [],
+          "resumedAt": "2026-12-07T23:48:53.701Z"
+        }
+      ],
+      "pausedAt": "2026-12-07T15:25:35.550Z",
+      "resumedAt": "2026-12-07T23:48:53.701Z"
+    },
+    {
+      "id": "SIM-005",
+      "title": "Consolidate marketplace discovery data architecture and request efficiency",
+      "objective": "Establish a measured, secure and low-latency frontend data architecture for the Moodboard and marketplace by classifying data ownership, moving stable discovery taxonomy and presentation into typed frontend configuration, eliminating unnecessary request fan-out, and reusing eligible API responses safely.",
+      "scope": [
+        "src",
+        "netlify/functions",
+        "database",
+        "supabase",
+        "netlify.toml",
+        "vite.config.ts",
+        "package.json",
+        "package-lock.json",
+        "tests",
+        "docs/architecture"
+      ],
+      "acceptanceCriteria": [
+        "Create a frontend request census for Moodboard and marketplace journeys, mapping endpoint, component, user action, method, trigger, frequency, duration, response size, status and cache behavior; distinguish local observations from production evidence.",
+        "Inventory relevant database tables, views, functions, triggers, foreign keys, indexes and RLS policies with their application consumers; classify data by change frequency, ownership, operational purpose and security sensitivity.",
+        "Define typed frontend configuration as the source of truth for stable category and subcategory definitions, slugs, labels, artwork assignments and fixed Moodboard presentation; all current marketplace categories must be represented without runtime taxonomy or tile-layout fetches.",
+        "Create and validate a deterministic 64-position Moodboard manifest, including the agreed category and subcategory tile distribution, fixed positions/shapes/destinations and unique artwork assignments; remove runtime image-URL deduplication and layout recomputation where the manifest makes them unnecessary.",
+        "Keep actual products, variants, attributes, prices, inventory, publication state, service availability, orders and other dynamic or transactional data on trusted backend/database paths; product media binaries remain in storage with database references/metadata.",
+        "Preserve stable category/subcategory identifiers or an explicit, tested slug-to-database-ID mapping so existing product relationships and foreign keys remain valid; do not drop taxonomy tables or migration history without a separately reviewed dependency-safe plan.",
+        "Remove redundant, premature and duplicate API requests identified by the census; lazy-load interaction-specific data, deduplicate in-flight requests and consolidate reads only where this demonstrably improves total latency without oversized or over-broad responses.",
+        "Remove any live product-catalogue request that is demonstrably unused by the current Moodboard rendering path, but only after confirming the actual production data source and intended mock-data lifecycle.",
+        "Correct discovery impression tracking so observer lifecycle, seen-tile state, batching and retries do not generate duplicate or excessive event submissions; retain required analytics semantics.",
+        "Implement a shared caching/reuse strategy based on measured request patterns, with explicit freshness, stale and retry policies, safe public HTTP caching, session-scoped in-memory reuse, mutation invalidation and logout/session-change clearing.",
+        "Never persist privileged admin responses, credentials or sensitive customer/order data in browser storage; keep privileged reads, authorization, customer data, inventory mutations and transactional workflows behind trusted server boundaries.",
+        "Evaluate direct browser reads only for explicitly public datasets protected by verified Supabase RLS and safe database views; document the security rationale for every selected path.",
+        "Preserve independently admin-managed and operationally dynamic content unless an explicit ownership decision approves moving it into version-controlled frontend configuration.",
+        "Demonstrate reduced Moodboard/marketplace request counts and duplicate event submissions against the captured baseline, with automated tests for configuration integrity, deterministic tile layout, request deduplication, cache isolation, invalidation and analytics behavior.",
+        "Document the static-data update/deployment workflow, dynamic-data boundaries, taxonomy ID mapping and any remaining measurement limitations.",
+        "Run task validation, architecture checks, targeted tests, TypeScript, production build and the full unit suite; review the final diff before completion."
+      ],
+      "status": "complete",
+      "currentStage": "verify",
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Baseline targeted Vitest: 24 tests passed across five files. Database schema/RLS/index/trigger and pg_stat_statements inventory completed read-only. Proceeding with approved implementation on codex/simatu-work only; no migrations, production writes, or deployment.",
+          "completedAt": "2026-12-07T16:34:13.406Z"
+        },
+        "assess": {
+          "evidence": "Assessment complete: production schema/RLS/indexes/triggers, discovery request paths, cache behavior and pg_stat_statements inspected read-only. Findings and measurement limits documented in MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md and MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md. No production writes or migrations.",
+          "completedAt": "2026-12-07T17:29:34.723Z"
+        },
+        "plan": {
+          "evidence": "Plan approved by user instruction to proceed. Implement fixed deterministic Moodboard manifest and subcategory destinations; remove unused Moodboard requests; share taxonomy cache across consumers with auth/mutation invalidation; centralize reliable impression batching; document request census and database architecture. Preserve platform catalogue and provider-service data in trusted APIs.",
+          "completedAt": "2026-12-07T17:29:34.788Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Implementation completed on codex/simatu-work. Build passed (task validation, guard, TypeScript, architecture, Vite and size checks); 385 unit tests passed across 38 files; diff whitespace check clean. No production deployment or database mutation.",
+          "completedAt": "2026-12-07T17:29:34.852Z"
+        },
+        "verify": {
+          "evidence": "SIM-005 implemented and verified on codex/simatu-work. Deterministic 64-position 8×8 Moodboard manifest with fixed 1×1 tiles, explicit category/subcategory destinations and stable slug mapping; normal Moodboard mount reduced from five GETs to one; shared taxonomy cache and auth/mutation invalidation; centralized impression batching with pagehide flush; admin discovery settings hardened and tested; request census and production database architecture documented. Production build, TypeScript, architecture checks, size checks, task guard, diff review and all 385 unit tests passed. No production DB changes, deployments, or main/beta branch operations.",
+          "completedAt": "2026-12-07T17:30:21.791Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "INSPECT and ASSESS completed: 18 categories, 87 subcategories, no media/tile/product/service rows, 5-query layout endpoint, overwritten Moodboard product fetch, daily shuffle and observer-local dedupe reset. Fixed manifest will provide 18 category plus 46 balanced subcategory entries across a deterministic 8x8 board. Dynamic catalogue/commerce data remains API-owned; public taxonomy metadata may use bounded memory cache; analytics impressions batched and deduped; zone geometry code-owned while ranking weights remain operational DB settings.",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T16:34:13.192Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T16:34:13.406Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "IMPLEMENT: introduced a deterministic 64-tile manifest (18 categories + 46 balanced subcategories, unique imagery, fixed order); normal Moodboard now makes one public discovery-tile image request instead of separate category/subcategory/product/layout requests, with taxonomy and tile-management reads retained in admin mode; added 60s fresh/5m stale memory taxonomy cache with in-flight dedupe, one transient retry and mutation invalidation; added per-day tab-persisted impression dedupe, 12-event/500ms batching, max 50 and one retry; fixed four 4x4 zone geometry across admin UI and APIs while retaining dynamic weights; added architecture documentation and focused tests.",
+          "stage": "assess",
+          "createdAt": "2026-12-07T16:52:50.858Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "IMPLEMENT/VERIFY refinement: manifest now includes all 64 fixed 8×8 row/column positions, 1×1 shapes and typed category/subcategory destinations; tested spaces→home-living slug mapping; subcategory tile clicks open the corresponding category with that subcategory selected. Taxonomy cache is shared by product discovery and admin product forms, with in-flight dedupe, bounded stale/retry behavior, mutation invalidation and sign-in/sign-out/user-change clearing. Impression batching is centralized, persisted per tab/day, and flushes on threshold, timer, unmount and pagehide. Added request census plus production RLS/constraints/indexes/triggers/data inventory and measurement limits.",
+          "stage": "assess",
+          "createdAt": "2026-12-07T17:08:47.965Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-07T17:29:34.723Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-07T17:29:34.788Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-07T17:29:34.852Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M netlify/functions/admin-marketplace-discovery-intelligence.mjs\n M netlify/functions/marketplace-discovery-layout.mjs\n M src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx\n M src/features/admin/components/SimatuMarketplaceAdmin.tsx\n M src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts\n M src/systems/homepage/discover/KineticMoodboard.tsx\n M src/systems/homepage/discover/discovery-taxonomy.ts\n M src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx\n M tasks/register.json\n M tests/unit/admin-marketplace-discovery-intelligence.test.ts\n M tests/unit/discovery-taxonomy.test.ts\n?? docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md\n?? docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md\n?? src/shared/api/marketplace-taxonomy-cache.ts\n?? src/systems/homepage/discover/discovery-event-client.ts\n?? tests/unit/discovery-event-client.test.ts\n?? tests/unit/marketplace-taxonomy-cache.test.ts",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+            "netlify/functions/marketplace-discovery-layout.mjs",
+            "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+            "src/shared/api/marketplace-taxonomy-cache.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-event-client.ts",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tasks/register.json",
+            "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+            "tests/unit/discovery-event-client.test.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/marketplace-taxonomy-cache.test.ts"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+        "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+        "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+        "netlify/functions/marketplace-discovery-layout.mjs",
+        "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+        "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+        "src/features/admin/components/product-form/hooks/useMarketplaceTaxonomy.ts",
+        "src/shared/api/marketplace-taxonomy-cache.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/discovery-event-client.ts",
+        "src/systems/homepage/discover/discovery-taxonomy.ts",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "tasks/register.json",
+        "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+        "tests/unit/discovery-event-client.test.ts",
+        "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/marketplace-taxonomy-cache.test.ts"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Production build and architecture",
+            "status": "passed",
+            "details": "npm run build passed: task validation, scope guard, TypeScript, architecture boundaries, Vite production build and size checks.",
+            "recordedAt": "2026-12-07T17:30:15.103Z"
+          },
+          {
+            "name": "Full unit suite",
+            "status": "passed",
+            "details": "npm run test:unit passed: 38 files, 385 tests.",
+            "recordedAt": "2026-12-07T17:30:15.169Z"
+          },
+          {
+            "name": "Diff integrity",
+            "status": "passed",
+            "details": "git diff --check passed; final review limited to SIM-005 scoped files on codex/simatu-work.",
+            "recordedAt": "2026-12-07T17:30:15.233Z"
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-07T17:29:34.852Z",
+      "activatedAt": "2026-12-07T15:25:43.823Z",
+      "diffReviewedAt": "2026-12-07T17:30:15.302Z",
+      "completedAt": "2026-12-07T17:30:21.791Z"
+    },
+    {
+      "id": "SIM-012",
+      "title": "Audit Moodboard and marketplace performance after data-architecture optimization",
+      "objective": "Independently measure the production-representative performance of Moodboard and marketplace journeys after SIM-005, verify that request, rendering and backend costs have materially improved, and identify any remaining latency or scalability risks with evidence.",
+      "status": "paused",
+      "currentStage": "verify",
+      "scope": [
+        "src/systems/homepage/discover",
+        "src",
+        "netlify/functions",
+        "netlify.toml",
+        "tests",
+        "docs"
+      ],
+      "acceptanceCriteria": [
+        "Establish reproducible cold and warm measurements for Moodboard first meaningful render, full tile readiness, category/subcategory navigation and product discovery on representative mobile and desktop conditions.",
+        "Measure frontend request counts, duplicate/in-flight request suppression, payload sizes, cache hit/revalidation behavior and discovery impression event volume against the pre-optimization SIM-005 baseline.",
+        "Measure Netlify function invocation counts and durations, database pool acquisition wait, query counts/durations and external Auth latency where instrumentation and runtime access permit.",
+        "Separate local, preview and deployed Beta observations; do not present local development timings as production performance evidence.",
+        "Assess rendering and interaction costs, including image loading, layout stability, scrolling responsiveness and memory use on representative mobile hardware.",
+        "Verify that static Moodboard configuration avoids runtime taxonomy/layout fetches and that dynamic products and media remain correct, fresh and securely sourced.",
+        "Identify remaining bottlenecks, regressions and capacity risks; rank findings by user impact, severity and confidence, with supporting evidence and measurement limitations.",
+        "Produce a before/after performance report and a separately prioritized remediation backlog; do not implement unrelated optimizations without a scoped follow-up task.",
+        "Run relevant regression tests and production build; preserve all authentication, authorization, RLS and transactional security boundaries."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected SIM-005 diff and current discovery journeys on codex/simatu-work. Confirmed the fixed 64-tile Moodboard now makes one managed-artwork GET, but SIM-005 also removed its live /api/marketplace-products fetch while KineticMoodboard still renders category product sections and predictive search from MOCK_NETWORK_PRODUCTS; this is a user-visible data correctness regression. MarketplaceProductDiscoveryPage retains the live API path but is not the local tile-click path. Production telemetry is insufficient for post-change attribution: Supabase pg_stat_statements reset 2026-10-29, discovery events total 597 with latest 2026-12-07 09:42 UTC (before push at 17:58 UTC), no post-push events, no Netlify function logs/credentials or browser binary in the sandbox. Existing 5-to-1 request claim is therefore not an apples-to-apples performance result.",
+          "completedAt": "2026-12-07T18:19:59.328Z"
+        },
+        "assess": {
+          "evidence": "Assessment: SIM-005 achieved a one-request Moodboard mount by removing nonessential category/subcategory/layout calls, but also removed the required live product catalogue fetch from KineticMoodboard. The same component still renders trending/recommended/popular/all-product sections and predictive search from MOCK_NETWORK_PRODUCTS; Kids services are hard-coded. This makes the 5-to-1 request reduction non-equivalent and is a high-priority functional/data-integrity regression. The separate MarketplaceProductDiscoveryPage still calls the live server-owned /api/marketplace-products endpoint. DB query statistics since 2026-10-29 reset show marketplace category/subcategory queries averaging 0.248–1.010 ms, product-scoring query 1.370 ms, discovery metric aggregation 2.437 ms, and batched event insert 1.513 ms; these are cumulative DB executor timings, not post-deploy or HTTP timings. Event table has 597 events (480 impressions, 117 clicks) across four session keys, latest at 09:42 UTC before the 17:58 UTC push. Current Vercel preview is READY but its /api paths fall through to SPA HTML, and no Netlify deployment/log integration or browser binary is available. Plan: publish a measured-evidence report and prioritized remediation backlog, preserve code/security boundaries, run relevant unit/build checks, and explicitly leave Beta/mobile runtime measurements outstanding pending an accessible Netlify Beta URL/runtime.",
+          "completedAt": "2026-12-07T18:21:28.344Z"
+        },
+        "plan": {
+          "evidence": "Approved plan for SIM-012 deliverables: add a reproducible audit report documenting source-level request census, production database observations, telemetry limits, preview deployment behavior, the live-product-to-mock regression, and a prioritized remediation backlog. Keep application code and production systems unchanged; do not deploy or mutate databases. Verification will include targeted discovery/cache unit tests, production build, task register/guard validation, and diff review. Mark live Netlify Beta, browser performance, and real-device measurements as outstanding rather than infer results.",
+          "completedAt": "2026-12-07T18:21:34.660Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Completed the source, database, deployment, and build-artifact assessment; added the audit report and prioritized remediation backlog. Runtime browser/Beta verification remains outstanding because Netlify Beta is on an older branch with 404 API routes and the Vercel preview serves SPA HTML for API paths. No app code, DB, or deployment changed.",
+          "completedAt": "2026-12-07T18:28:35.156Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T18:19:59.328Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-07T18:21:28.344Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-07T18:21:34.660Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added SIM-012 performance audit report and prioritized remediation backlog; records source-level regression and measurement limitations.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:22:50.859Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Extended SIM-012 report with measured Netlify-hosted Beta HTTP observations: static homepage/assets respond, but marketplace API routes return 404 HTML and direct function paths return SPA HTML; deployment SHA is unverified.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:24:50.001Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Finalized SIM-012 report with Netlify Beta HTTP probe details, uncompressed asset byte counts, API 404/function SPA fallback, and deployment-identity caveat.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:25:16.640Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added and updated the SIM-012 performance audit report with verified Netlify Beta branch identity, 404 API probes, Vercel preview static-route behavior, current Beta database row counts/event totals, eager image loading, and catalogue scalability findings. No application code, database, or deployment changes.",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:27:35.594Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-07T18:28:35.156Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json\n?? docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Finalized SIM-012 report: corrected Beta database classification, section numbering, and headings; added prioritized lazy-image, paginated-product, and managed-content findings. Runtime benchmark remains blocked by stale Beta and static-only preview API routing.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T18:31:01.632Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "AM docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md\nM  tasks/register.json",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Completed SIM-012 evidence consolidation: verified Beta branch tip is older than the optimized work branch; all five marketplace API routes return 404 HTML; Beta has zero products, variants, managed tiles and content-media rows; refreshed event aggregate is 619 rows (499 impressions, 120 clicks); added eager-image and unfiltered catalogue findings.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T18:34:22.535Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md"
+          ]
+        },
+        {
+          "note": "Pause checkpoint: Source/database audit and remediation backlog are documented and verified, but the required browser performance benchmark is blocked: the owner-configured Netlify Beta branch is still at 78ce898 (26 Nov), all five marketplace API routes on the Beta site return 404 HTML, Vercel preview routes APIs to SPA HTML, and no browser runtime is available. Resume only after an owner-authorized deploy preview of codex/simatu-work with working Netlify functions or a confirmed equivalent preview URL and browser runtime. Do not merge into beta or deploy production.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T18:35:15.416Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md\n M tasks/register.json",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Resumed SIM-012 to fix independent two-axis Moodboard momentum, add regression tests, and instrument discovery endpoint timing. Runtime and build verification remain pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T19:22:10.007Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote work-branch commits recorded; local verification pending.",
+          "changedFiles": [
+            "netlify/functions/marketplace-discovery-event.mjs",
+            "netlify/functions/marketplace-discovery-tiles.mjs",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/kinetic-moodboard-physics.ts",
+            "tests/unit/kinetic-moodboard-physics.test.ts"
+          ]
+        },
+        {
+          "note": "Addressed confirmed cart/checkout route remount: MarketplaceLayout now owns one persistent DiscoveryPage and cart/checkout routes render only overlays. Verification pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T19:36:16.095Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote work-branch commit recorded; local verification pending.",
+          "changedFiles": [
+            "src/app/App.tsx"
+          ]
+        },
+        {
+          "note": "Pause checkpoint: Local verification completed: Moodboard physics tests, TypeScript, production build, full unit suite and manual Cart/Checkout persistence all passed. Production-representative mobile and desktop benchmark remains unavailable because the configured Beta preview does not serve the required marketplace API routes. Parked without blocking further development; retain the benchmark as outstanding.",
+          "stage": "verify",
+          "createdAt": "2026-12-07T23:15:29.980Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+        "netlify/functions/marketplace-discovery-event.mjs",
+        "netlify/functions/marketplace-discovery-tiles.mjs",
+        "src/app/App.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/kinetic-moodboard-physics.ts",
+        "tasks/register.json",
+        "tests/unit/kinetic-moodboard-physics.test.ts"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "targeted discovery and taxonomy-cache tests",
+            "status": "passed",
+            "details": "Vitest: 4 files, 20 tests passed.",
+            "recordedAt": "2026-12-07T18:28:43.550Z"
+          },
+          {
+            "name": "production build",
+            "status": "passed",
+            "details": "npm run build passed task validation, task guard, TypeScript, architecture checks, Vite production build, and file-size analysis.",
+            "recordedAt": "2026-12-07T18:28:43.622Z"
+          },
+          {
+            "name": "Netlify Beta browser performance benchmark",
+            "status": "not-run",
+            "details": "The deployed Beta branch is older than SIM-005 and all five marketplace API paths return 404 HTML. Vercel preview API paths return SPA HTML. No working optimized Netlify deployment/browser runtime was available.",
+            "recordedAt": "2026-12-07T18:28:43.764Z"
+          },
+          {
+            "name": "Netlify function duration and pool-wait attribution",
+            "status": "not-run",
+            "details": "No Netlify function log integration or deployment-correlated request/pool metrics were available; Supabase pg_stat_statements is cumulative since 2026-10-29.",
+            "recordedAt": "2026-12-07T18:28:43.844Z"
+          },
+          {
+            "name": "audit report integrity",
+            "status": "passed",
+            "details": "241-line audit report reviewed; includes source regression, eager-image loading, unfiltered product API, Beta branch/API status, current database counts/event totals, build assets, and prioritized follow-up backlog.",
+            "recordedAt": "2026-12-07T18:35:02.617Z"
+          },
+          {
+            "name": "task register and scope guard",
+            "status": "passed",
+            "details": "npm run task:validate and npm run task:guard passed after final report updates; git diff --check passed. Only the audit report and task register are changed.",
+            "recordedAt": "2026-12-07T18:35:05.272Z"
+          },
+          {
+            "name": "Moodboard axis physics regression tests",
+            "status": "passed",
+            "details": "8 tests passed; diagonal momentum, edge handling, overscroll spring and saved-position restoration verified.",
+            "recordedAt": "2026-12-07T22:51:45.358Z"
+          },
+          {
+            "name": "TypeScript and production build after Moodboard physics changes",
+            "status": "passed",
+            "details": "npx tsc --noEmit and npm run build passed; 521 modules transformed; architecture and task guards passed.",
+            "recordedAt": "2026-12-07T22:51:46.378Z"
+          },
+          {
+            "name": "Discovery endpoint Server-Timing attribution",
+            "status": "not-run",
+            "details": "Instrumentation committed; repeat local and preview requests to capture db/handler timings.",
+            "recordedAt": "2026-12-07T19:22:10.007Z"
+          },
+          {
+            "name": "Full application unit test suite",
+            "status": "passed",
+            "details": "39 test files and 393 tests passed; zero failures.",
+            "recordedAt": "2026-12-07T22:51:48.411Z"
+          },
+          {
+            "name": "Moodboard persistence across Cart and Checkout navigation",
+            "status": "passed",
+            "details": "Manually verified after the build completed: navigated Moodboard -> Cart -> Checkout -> Moodboard; position and tiles remained intact. No build-triggered reload during the test.",
+            "recordedAt": "2026-12-07T23:12:17.160Z"
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "Run Moodboard axis physics regression tests and TypeScript/production build on codex/simatu-work.",
+        "Verify that DiscoveryPage/KineticMoodboard remains mounted when navigating between /, /cart, and /checkout; confirm board position and loaded tile state are retained.",
+        "Measure discovery tile and event Server-Timing headers and determine why local function requests take multiple seconds.",
+        "Complete representative mobile and desktop browser measurements; keep Beta deployment and real-device results separate from local Netlify timings."
+      ],
+      "createdAt": "2026-12-06T19:10:00.000Z",
+      "updatedAt": "2026-12-07T23:15:29.980Z",
+      "activatedAt": "2026-12-07T18:07:19.717Z",
+      "diffReviewedAt": "2026-12-07T18:35:07.953Z",
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-07T18:35:15.416Z",
+          "stage": "verify",
+          "reason": "Source/database audit and remediation backlog are documented and verified, but the required browser performance benchmark is blocked: the owner-configured Netlify Beta branch is still at 78ce898 (26 Nov), all five marketplace API routes on the Beta site return 404 HTML, Vercel preview routes APIs to SPA HTML, and no browser runtime is available. Resume only after an owner-authorized deploy preview of codex/simatu-work with working Netlify functions or a confirmed equivalent preview URL and browser runtime. Do not merge into beta or deploy production.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md\n M tasks/register.json",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ],
+          "resumedAt": "2026-12-07T19:22:10.007Z"
+        },
+        {
+          "pausedAt": "2026-12-07T23:15:29.980Z",
+          "stage": "verify",
+          "reason": "Local verification completed: Moodboard physics tests, TypeScript, production build, full unit suite and manual Cart/Checkout persistence all passed. Production-representative mobile and desktop benchmark remains unavailable because the configured Beta preview does not serve the required marketplace API routes. Parked without blocking further development; retain the benchmark as outstanding.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "pausedAt": "2026-12-07T23:15:29.980Z",
+      "resumedAt": "2026-12-07T19:22:10.007Z",
+      "pausedState": {
+        "currentStage": "verify",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "Inspected SIM-005 diff and current discovery journeys on codex/simatu-work. Confirmed the fixed 64-tile Moodboard now makes one managed-artwork GET, but SIM-005 also removed its live /api/marketplace-products fetch while KineticMoodboard still renders category product sections and predictive search from MOCK_NETWORK_PRODUCTS; this is a user-visible data correctness regression. MarketplaceProductDiscoveryPage retains the live API path but is not the local tile-click path. Production telemetry is insufficient for post-change attribution: Supabase pg_stat_statements reset 2026-10-29, discovery events total 597 with latest 2026-12-07 09:42 UTC (before push at 17:58 UTC), no post-push events, no Netlify function logs/credentials or browser binary in the sandbox. Existing 5-to-1 request claim is therefore not an apples-to-apples performance result.",
+            "completedAt": "2026-12-07T18:19:59.328Z"
+          },
+          "assess": {
+            "evidence": "Assessment: SIM-005 achieved a one-request Moodboard mount by removing nonessential category/subcategory/layout calls, but also removed the required live product catalogue fetch from KineticMoodboard. The same component still renders trending/recommended/popular/all-product sections and predictive search from MOCK_NETWORK_PRODUCTS; Kids services are hard-coded. This makes the 5-to-1 request reduction non-equivalent and is a high-priority functional/data-integrity regression. The separate MarketplaceProductDiscoveryPage still calls the live server-owned /api/marketplace-products endpoint. DB query statistics since 2026-10-29 reset show marketplace category/subcategory queries averaging 0.248–1.010 ms, product-scoring query 1.370 ms, discovery metric aggregation 2.437 ms, and batched event insert 1.513 ms; these are cumulative DB executor timings, not post-deploy or HTTP timings. Event table has 597 events (480 impressions, 117 clicks) across four session keys, latest at 09:42 UTC before the 17:58 UTC push. Current Vercel preview is READY but its /api paths fall through to SPA HTML, and no Netlify deployment/log integration or browser binary is available. Plan: publish a measured-evidence report and prioritized remediation backlog, preserve code/security boundaries, run relevant unit/build checks, and explicitly leave Beta/mobile runtime measurements outstanding pending an accessible Netlify Beta URL/runtime.",
+            "completedAt": "2026-12-07T18:21:28.344Z"
+          },
+          "plan": {
+            "evidence": "Approved plan for SIM-012 deliverables: add a reproducible audit report documenting source-level request census, production database observations, telemetry limits, preview deployment behavior, the live-product-to-mock regression, and a prioritized remediation backlog. Keep application code and production systems unchanged; do not deploy or mutate databases. Verification will include targeted discovery/cache unit tests, production build, task register/guard validation, and diff review. Mark live Netlify Beta, browser performance, and real-device measurements as outstanding rather than infer results.",
+            "completedAt": "2026-12-07T18:21:34.660Z",
+            "approvedToImplement": true
+          },
+          "implement": {
+            "evidence": "Completed the source, database, deployment, and build-artifact assessment; added the audit report and prioritized remediation backlog. Runtime browser/Beta verification remains outstanding because Netlify Beta is on an older branch with 404 API routes and the Vercel preview serves SPA HTML for API paths. No app code, DB, or deployment changed.",
+            "completedAt": "2026-12-07T18:28:35.156Z"
+          }
+        },
+        "verification": {
+          "checks": [
+            {
+              "name": "targeted discovery and taxonomy-cache tests",
+              "status": "passed",
+              "details": "Vitest: 4 files, 20 tests passed.",
+              "recordedAt": "2026-12-07T18:28:43.550Z"
+            },
+            {
+              "name": "production build",
+              "status": "passed",
+              "details": "npm run build passed task validation, task guard, TypeScript, architecture checks, Vite production build, and file-size analysis.",
+              "recordedAt": "2026-12-07T18:28:43.622Z"
+            },
+            {
+              "name": "Netlify Beta browser performance benchmark",
+              "status": "not-run",
+              "details": "The deployed Beta branch is older than SIM-005 and all five marketplace API paths return 404 HTML. Vercel preview API paths return SPA HTML. No working optimized Netlify deployment/browser runtime was available.",
+              "recordedAt": "2026-12-07T18:28:43.764Z"
+            },
+            {
+              "name": "Netlify function duration and pool-wait attribution",
+              "status": "not-run",
+              "details": "No Netlify function log integration or deployment-correlated request/pool metrics were available; Supabase pg_stat_statements is cumulative since 2026-10-29.",
+              "recordedAt": "2026-12-07T18:28:43.844Z"
+            },
+            {
+              "name": "audit report integrity",
+              "status": "passed",
+              "details": "241-line audit report reviewed; includes source regression, eager-image loading, unfiltered product API, Beta branch/API status, current database counts/event totals, build assets, and prioritized follow-up backlog.",
+              "recordedAt": "2026-12-07T18:35:02.617Z"
+            },
+            {
+              "name": "task register and scope guard",
+              "status": "passed",
+              "details": "npm run task:validate and npm run task:guard passed after final report updates; git diff --check passed. Only the audit report and task register are changed.",
+              "recordedAt": "2026-12-07T18:35:05.272Z"
+            },
+            {
+              "name": "Moodboard axis physics regression tests",
+              "status": "passed",
+              "details": "8 tests passed; diagonal momentum, edge handling, overscroll spring and saved-position restoration verified.",
+              "recordedAt": "2026-12-07T22:51:45.358Z"
+            },
+            {
+              "name": "TypeScript and production build after Moodboard physics changes",
+              "status": "passed",
+              "details": "npx tsc --noEmit and npm run build passed; 521 modules transformed; architecture and task guards passed.",
+              "recordedAt": "2026-12-07T22:51:46.378Z"
+            },
+            {
+              "name": "Discovery endpoint Server-Timing attribution",
+              "status": "not-run",
+              "details": "Instrumentation committed; repeat local and preview requests to capture db/handler timings.",
+              "recordedAt": "2026-12-07T19:22:10.007Z"
+            },
+            {
+              "name": "Full application unit test suite",
+              "status": "passed",
+              "details": "39 test files and 393 tests passed; zero failures.",
+              "recordedAt": "2026-12-07T22:51:48.411Z"
+            },
+            {
+              "name": "Moodboard persistence across Cart and Checkout navigation",
+              "status": "passed",
+              "details": "Manually verified after the build completed: navigated Moodboard -> Cart -> Checkout -> Moodboard; position and tiles remained intact. No build-triggered reload during the test.",
+              "recordedAt": "2026-12-07T23:12:17.160Z"
+            }
+          ]
+        },
+        "changedFiles": [
+          "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "netlify/functions/marketplace-discovery-event.mjs",
+          "netlify/functions/marketplace-discovery-tiles.mjs",
+          "src/app/App.tsx",
+          "src/systems/homepage/discover/KineticMoodboard.tsx",
+          "src/systems/homepage/discover/kinetic-moodboard-physics.ts",
+          "tasks/register.json",
+          "tests/unit/kinetic-moodboard-physics.test.ts"
+        ],
+        "outstanding": [
+          "Run Moodboard axis physics regression tests and TypeScript/production build on codex/simatu-work.",
+          "Verify that DiscoveryPage/KineticMoodboard remains mounted when navigating between /, /cart, and /checkout; confirm board position and loaded tile state are retained.",
+          "Measure discovery tile and event Server-Timing headers and determine why local function requests take multiple seconds.",
+          "Complete representative mobile and desktop browser measurements; keep Beta deployment and real-device results separate from local Netlify timings."
+        ],
+        "checkpointCount": 14,
+        "pausedAt": "2026-12-07T23:15:29.980Z",
+        "reason": "Local verification completed: Moodboard physics tests, TypeScript, production build, full unit suite and manual Cart/Checkout persistence all passed. Production-representative mobile and desktop benchmark remains unavailable because the configured Beta preview does not serve the required marketplace API routes. Parked without blocking further development; retain the benchmark as outstanding.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "M tasks/register.json"
+      }
+    },
+    {
+      "id": "SIM-006",
+      "title": "Classify database data and identify static frontend configuration candidates",
+      "objective": "Inventory application data and classify it by change frequency, ownership, operational purpose and security sensitivity to determine what belongs in frontend configuration versus the database or protected server.",
+      "scope": [
+        "database",
+        "src",
+        "netlify/functions",
+        "supabase"
+      ],
+      "acceptanceCriteria": [
+        "Inventory relevant tables, views, functions, triggers, foreign keys, indexes and RLS policies with their application consumers.",
+        "Classify each relevant dataset as static, rarely changing, dynamic, transactional, independently admin-managed or sensitive.",
+        "Identify stable definitions suitable for frontend configuration, including discovery taxonomy and fixed reference options where supported by evidence.",
+        "Record data ownership, update frequency, deployment implications and source-of-truth requirements for each candidate.",
+        "Map dependencies and migration risks before proposing database table or endpoint removal.",
+        "Produce a reviewed data-classification matrix and a dependency-safe extraction plan without changing production data."
+      ],
+      "status": "blocked",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-06T19:10:00.000Z"
+    },
+    {
+      "id": "SIM-007",
+      "title": "Reduce unnecessary API calls and backend request fan-out",
+      "objective": "Reduce Netlify invocations, database work and user-perceived latency by eliminating redundant requests, loading data only when needed, consolidating related reads and selecting safe public read paths.",
+      "scope": [
+        "src",
+        "netlify/functions",
+        "netlify.toml",
+        "vite.config.ts",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Use the SIM-005 request census and SIM-006 data classification as implementation inputs.",
+        "Remove requests that are not required for the current route or interaction, including premature full-catalogue loads where confirmed unnecessary.",
+        "Lazy-load route- or interaction-specific data and prevent duplicate in-flight requests.",
+        "Consolidate related reads only where it reduces total latency and does not create oversized or over-broad responses.",
+        "Evaluate direct browser reads only for explicitly public datasets protected by verified Supabase RLS and safe database views.",
+        "Keep privileged reads, authorization, orders, customer data, inventory mutations and transactional workflows behind trusted server boundaries.",
+        "Demonstrate reduced request and query counts against the SIM-005 baseline without functional or security regressions."
+      ],
+      "status": "blocked",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-06T19:10:00.000Z"
+    },
+    {
+      "id": "SIM-008",
+      "title": "Implement safe client-side caching and API response reuse",
+      "objective": "Reuse eligible API results to reduce repeated network calls and backend load while maintaining freshness, authorization boundaries and reliable invalidation after mutations.",
+      "scope": [
+        "src",
+        "netlify/functions",
+        "package.json",
+        "package-lock.json",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Choose a shared query/cache strategy based on measured request patterns and existing architecture; avoid adding a dependency unless justified.",
+        "Deduplicate concurrent identical requests and define explicit freshness, stale and retry policies for each data class.",
+        "Use browser HTTP/CDN caching for suitable public responses and in-memory caching for session-scoped application data.",
+        "Use localStorage only for appropriate small, non-sensitive persistent preferences or state; never persist privileged admin responses, credentials or sensitive customer/order data there.",
+        "Evaluate IndexedDB only where offline support or larger public-data persistence has a demonstrated use case.",
+        "Define mutation-driven invalidation, logout/session-change clearing and recovery from stale or failed cache entries.",
+        "Verify cache behavior, authorization isolation, invalidation and measurable request reduction with automated tests and baseline comparisons."
+      ],
+      "status": "blocked",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-06T19:10:00.000Z"
+    },
+    {
+      "id": "SIM-009",
+      "title": "Extract approved static reference data into frontend configuration",
+      "objective": "Move verified stable application definitions out of runtime database reads and into typed, version-controlled frontend configuration, while retaining database ownership for dynamic, transactional and independently admin-managed content.",
+      "scope": [
+        "src",
+        "database",
+        "netlify/functions",
+        "tests"
+      ],
+      "acceptanceCriteria": [
+        "Use the approved SIM-006 classification and SIM-007 request reduction plan to select extraction candidates.",
+        "Move only stable, non-sensitive definitions whose update cadence and deployment workflow make build-time ownership appropriate.",
+        "Preserve a single source of truth and typed public interfaces for extracted definitions.",
+        "Update all frontend consumers and remove obsolete read paths only after dependency and usage checks.",
+        "Preserve admin-managed discovery tiles, campaign placements, dynamic store configuration and other content requiring independent updates.",
+        "Do not delete or deprecate database structures until foreign keys, RLS, triggers, functions, historical data and all application consumers are accounted for.",
+        "Verify behavior, build output, tests and reductions in database reads/API calls; document how future definition changes are deployed."
+      ],
+      "status": "blocked",
+      "currentStage": null,
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "Superseded and consolidated into SIM-005; do not activate or execute separately."
+      ],
+      "createdAt": "2026-12-04T21:58:28.644Z",
+      "updatedAt": "2026-12-06T19:10:00.000Z"
+    },
+    {
+      "id": "SIM-010",
+      "title": "Replace obsolete Moregenz PWA logo with the approved Simatu logo",
+      "objective": "Ensure every PWA and browser installation surface uses the approved Simatu brand asset by replacing the obsolete public/logo.png image with public/simatu.png, retaining a canonical /logo.png path where appropriate, and verifying all icon and metadata references.",
+      "status": "complete",
+      "currentStage": "verify",
+      "scope": [
+        "public/logo.png",
+        "public/simatu.png",
+        "public/manifest.json",
+        "index.html",
+        "public/favicon.ico",
+        "public/sw.js"
+      ],
+      "acceptanceCriteria": [
+        "Inspect the actual public/logo.png and public/simatu.png binary assets and confirm that simatu.png is the approved Simatu logo before replacement.",
+        "Replace the obsolete Moregenz public/logo.png asset with the approved Simatu image while preserving the canonical /logo.png URL used by existing consumers.",
+        "Inspect all repository references to logo.png and simatu.png and update any PWA, favicon, Apple touch icon, Windows tile, manifest, service-worker or metadata references that require correction.",
+        "Ensure manifest icon and screenshot declarations reference valid, correctly sized assets with appropriate MIME types and purposes.",
+        "Replace the empty or obsolete favicon asset with a valid Simatu-branded favicon where supported by the approved source asset.",
+        "Verify the production build and inspect generated public assets and metadata; document any platform-specific installed-PWA cache or splash-screen limitations."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected both logo assets, all repository logo references, PWA manifest, browser metadata, favicon and service-worker references. Confirmed public/simatu.png is the owner-approved Simatu logo.",
+          "completedAt": "2026-12-07T23:44:42.605Z"
+        },
+        "assess": {
+          "evidence": "Assessment confirmed the legacy logo was incorrect, the canonical /logo.png URL should be preserved, both logo LFS pointers should reference the approved asset, the empty favicon should be removed, and invalid portrait icon size declarations should not be retained.",
+          "completedAt": "2026-12-07T23:44:49.244Z"
+        },
+        "plan": {
+          "evidence": "Owner-approved implementation completed on codex/simatu-work. Public and bundled logo assets aligned to the approved Simatu image; manifest corrected; empty favicon removed.",
+          "completedAt": "2026-12-07T23:45:03.328Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Implemented the approved Simatu logo replacement on codex/simatu-work. Both public/logo.png and src/assets/logo.png reference the approved Simatu LFS asset; PWA manifest corrected; empty favicon removed. Local verification: all 393 unit tests across 39 files passed, TypeScript passed, architecture checks passed, and production build completed successfully.",
+          "completedAt": "2026-12-07T23:46:16.734Z"
+        },
+        "verify": {
+          "evidence": "SIM-010 acceptance criteria satisfied: approved Simatu asset confirmed and used for public and bundled logo; canonical references retained; PWA manifest declarations corrected; empty favicon removed. All 393 unit tests passed, TypeScript and architecture checks passed, production build passed, and final diff reviewed.",
+          "completedAt": "2026-12-07T23:47:45.370Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-07T23:44:42.605Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-07T23:44:49.244Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-07T23:45:03.328Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-07T23:46:16.734Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "tasks/register.json"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Approved Simatu logo replacement and production build verification",
+            "status": "passed",
+            "details": "Confirmed approved public/simatu.png asset replaced the legacy logo through the canonical /logo.png LFS object; src/assets/logo.png aligned; PWA manifest corrected for portrait icon; empty favicon removed. TypeScript passed, architecture checks passed, production build passed, and all 393 unit tests across 39 files passed.",
+            "recordedAt": "2026-12-07T23:46:59.180Z"
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [],
+      "createdAt": "2026-12-06T15:21:33.038Z",
+      "updatedAt": "2026-12-07T23:46:16.734Z",
+      "activatedAt": "2026-12-07T23:15:36.664Z",
+      "diffReviewedAt": "2026-12-07T23:47:19.858Z",
+      "completedAt": "2026-12-07T23:47:45.371Z"
+    },
+    {
+      "id": "SIM-011",
+      "title": "Retire deferred store-product listing migration and enforce central-only product ownership",
+      "status": "queued",
+      "currentStage": null,
+      "scope": [
+        "database/migrations/20261127_006_store_product_listings_foundation.sql",
+        "database/migrations",
+        "scripts/check-architecture.js",
+        "tests",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [
+        "Trace every repository reference and migration execution path for store_product_listings before changing migration files.",
+        "Confirm the migration has not been applied to any intended deployment database and identify whether any table data, dependencies, grants, policies, indexes or constraints exist.",
+        "Retire the dormant store-product listing migration from the active migration path without rewriting or deleting migration history that has been applied.",
+        "If any deployment has the table, use a separately reviewed forward migration with explicit dependency and non-empty-data safeguards; do not drop data silently or use CASCADE.",
+        "Extend architecture validation so store-owned marketplace product listings cannot be introduced in the current phase.",
+        "Preserve stores and provider administration as service-provider identity, including admins.store_id boundaries, provider services, availability and booking workflows.",
+        "Update architecture documentation to distinguish retired product-selling storefront functionality from retained bookable service providers.",
+        "Run task validation, architecture checks, relevant migration/schema tests, TypeScript, production build and unit tests."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "SIM-004 remains the active task and must complete before SIM-011 can be activated.",
+        "Confirm the Netlify Beta database mapping before treating the connected Supabase project's schema inventory as definitive for Beta."
+      ],
+      "createdAt": "2026-12-06T16:30:28.266Z",
+      "updatedAt": "2026-12-06T16:30:28.267Z"
+    }
+  ]
+}

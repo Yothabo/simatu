@@ -1,10 +1,13 @@
 import { Pool } from 'pg';
-import { requireAdmin } from './_shared/auth.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
+import { recordAdminSessionHeartbeat, requireAdmin } from './_shared/auth.mjs';
 
 const pool = new Pool({
-  connectionString: process.env.SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
+  connectionString: runtimeDatabaseUrl(),
+  ssl: marketplaceDbSsl(),
   max: 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
 });
 
 function json(data, status = 200) {
@@ -32,6 +35,10 @@ export default async (request) => {
     const body = await request.json().catch(() => ({}));
 
     if (body.action === 'heartbeat') {
+      const recorded = await recordAdminSessionHeartbeat(pool, admin);
+      if (!recorded) {
+        return json({ error: 'Session is not active.' }, 401);
+      }
       return json({ success: true });
     }
 

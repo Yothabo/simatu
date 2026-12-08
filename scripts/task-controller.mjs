@@ -1,0 +1,502 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = process.cwd();
+const REGISTER = path.join(ROOT, 'tasks', 'register.json');
+export const STAGES = ['inspect', 'assess', 'plan', 'implement', 'verify'];
+
+export function pauseTask(task, reason, snapshot = {}) {
+  if (task.status !== 'active' || !STAGES.includes(task.currentStage)) {
+    throw new Error('Only an active task at a valid stage can be paused.');
+  }
+  if (typeof reason !== 'string' || !reason.trim()) {
+    throw new Error('Pausing a task requires a non-empty reason.');
+  }
+  const timestamp = new Date().toISOString();
+  const changedFiles = Array.isArray(snapshot.files) ? snapshot.files : [];
+  task.checkpoints.push({
+    note: 'Pause checkpoint: ' + reason.trim(),
+    stage: task.currentStage,
+    createdAt: timestamp,
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable',
+    changedFiles
+  });
+  task.changedFiles = [...new Set([...(task.changedFiles || []), ...changedFiles])].sort();
+  task.pausedState = {
+    currentStage: task.currentStage,
+    stageRecords: structuredClone(task.stageRecords || {}),
+    verification: structuredClone(task.verification || { checks: [] }),
+    changedFiles: [...task.changedFiles],
+    outstanding: [...(task.outstanding || [])],
+    checkpointCount: task.checkpoints.length,
+    pausedAt: timestamp,
+    reason: reason.trim(),
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable'
+  };
+  task.pauseHistory = [...(task.pauseHistory || []), {
+    pausedAt: timestamp,
+    stage: task.currentStage,
+    reason: reason.trim(),
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable',
+    changedFiles
+  }];
+  task.status = 'paused';
+  task.pausedAt = timestamp;
+  task.updatedAt = timestamp;
+  return task;
+}
+
+export function resumeTask(data, taskId) {
+  if (data.activeTaskId) throw new Error('Task ' + data.activeTaskId + ' is already active.');
+  const task = data.tasks.find(item => item.id === taskId && item.status === 'paused');
+  if (!task) throw new Error('Paused task not found: ' + taskId);
+  const saved = task.pausedState;
+  if (!saved || !STAGES.includes(saved.currentStage)) {
+    throw new Error('Paused task has no valid saved lifecycle state: ' + taskId);
+  }
+  task.currentStage = saved.currentStage;
+  task.stageRecords = structuredClone(saved.stageRecords);
+  task.verification = structuredClone(saved.verification);
+  task.changedFiles = [...saved.changedFiles];
+  task.outstanding = [...saved.outstanding];
+  task.status = 'active';
+  task.resumedAt = new Date().toISOString();
+  task.pauseHistory = [...(task.pauseHistory || [])];
+  const latestPause = task.pauseHistory[task.pauseHistory.length - 1];
+  if (latestPause) latestPause.resumedAt = task.resumedAt;
+  delete task.pausedState;
+  task.updatedAt = task.resumedAt;
+  data.activeTaskId = task.id;
+  data.nextTaskId = null;
+  return task;
+}
+
+export function validateRegister(data) {
+  const errors = [];
+  if (!data || data.version !== 1 || !Array.isArray(data.tasks)) {
+    return ['Register must have version 1 and a tasks array.'];
+  }
+  const ids = new Set();
+  let activeCount = 0;
+  for (const task of data.tasks) {
+    if (!task || typeof task.id !== 'string' || !task.id.trim()) {
+      errors.push('Every task requires an ID.');
+      continue;
+    }
+    if (ids.has(task.id)) errors.push('Duplicate task ID: ' + task.id);
+    ids.add(task.id);
+    if (!['queued', 'active', 'paused', 'complete', 'blocked'].includes(task.status)) {
+      errors.push('Invalid status for ' + task.id + '.');
+    }
+    if (task.status === 'active') activeCount += 1;
+    if (['active', 'paused'].includes(task.status) && !STAGES.includes(task.currentStage)) {
+      errors.push('Invalid current stage for ' + task.id + '.');
+    }
+    if (task.status === 'paused') {
+      const saved = task.pausedState;
+      if (!saved || !STAGES.includes(saved.currentStage)
+        || saved.currentStage !== task.currentStage
+        || !saved.stageRecords || typeof saved.stageRecords !== 'object'
+        || !Array.isArray(saved.changedFiles)
+        || !Array.isArray(saved.outstanding)
+        || !saved.verification || !Array.isArray(saved.verification.checks)
+        || !Number.isInteger(saved.checkpointCount)) {
+        errors.push('Malformed paused state for ' + task.id + '.');
+      }
+    } else if (task.pausedState) {
+      errors.push('Only paused tasks may retain pausedState for ' + task.id + '.');
+    }
+    if (!task.stageRecords || typeof task.stageRecords !== 'object' || Array.isArray(task.stageRecords)) {
+      errors.push('Missing stage records for ' + task.id + '.');
+    }
+    for (const field of ['checkpoints', 'changedFiles', 'outstanding']) {
+      if (!Array.isArray(task[field])) errors.push('Malformed ' + field + ' for ' + task.id + '.');
+    }
+    if (!task.verification || !Array.isArray(task.verification.checks)) {
+      errors.push('Malformed verification checks for ' + task.id + '.');
+    }
+  }
+  if (activeCount > 1) errors.push('Only one task may be active at a time.');
+  if (data.activeTaskId && !data.tasks.some(task => task.id === data.activeTaskId && task.status === 'active')) {
+    errors.push('activeTaskId must reference the active task.');
+  }
+  if (!data.activeTaskId && activeCount !== 0) errors.push('An active task must be referenced by activeTaskId.');
+  return errors;
+}
+
+
+export function validateTaskChanges(data, paths) {
+  const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json');
+  if (changedPaths.length === 0) return [];
+
+  const task = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active');
+  if (!task) return ['Changed repository files require an active task in tasks/register.json.'];
+
+  const scope = Array.isArray(task.scope) ? task.scope : [];
+  const recorded = new Set(Array.isArray(task.changedFiles) ? task.changedFiles : []);
+  const errors = [];
+  for (const file of changedPaths) {
+    const inScope = scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/'));
+    if (!inScope) errors.push('Changed file is outside active task scope: ' + file);
+    if (!recorded.has(file)) errors.push('Changed file is not recorded in the active task: ' + file);
+  }
+  return errors;
+}
+
+export function advanceTask(task, evidence, approved = false, snapshot = {}) {
+  if (typeof evidence !== 'string' || !evidence.trim()) {
+    throw new Error('Stage advancement requires non-empty evidence.');
+  }
+  const index = STAGES.indexOf(task.currentStage);
+  if (index < 0 || index === STAGES.length - 1) {
+    throw new Error('Task is at the final stage; use complete after verification.');
+  }
+  if (task.currentStage === 'plan' && !approved) {
+    throw new Error('Implementation requires explicit owner approval; pass --approved only after authorization.');
+  }
+
+  const completedStage = task.currentStage;
+  const timestamp = new Date().toISOString();
+  const changedFiles = Array.isArray(snapshot.files) ? snapshot.files : [];
+  task.stageRecords[completedStage] = {
+    evidence: evidence.trim(),
+    completedAt: timestamp,
+    ...(completedStage === 'plan' ? { approvedToImplement: true } : {})
+  };
+
+  // Every stage transition creates its own durable checkpoint automatically.
+  task.checkpoints.push({
+    note: 'Automatic checkpoint: ' + completedStage.toUpperCase() + ' completed',
+    stage: completedStage,
+    createdAt: timestamp,
+    branch: snapshot.branch || 'unavailable',
+    gitStatus: snapshot.status || 'unavailable',
+    changedFiles
+  });
+  task.changedFiles = [...new Set([...(task.changedFiles || []), ...changedFiles])].sort();
+  task.currentStage = STAGES[index + 1];
+  task.updatedAt = timestamp;
+  return task;
+}
+
+export function canComplete(task, verifyEvidence = '') {
+  const checks = task.verification?.checks ?? [];
+  return task.status === 'active'
+    && task.currentStage === 'verify'
+    && Boolean((verifyEvidence || task.stageRecords?.verify?.evidence || '').trim())
+    && checks.length > 0
+    && checks.every(check => check.status === 'passed')
+    && task.finalDiffReviewed === true;
+}
+
+function read() {
+  return JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
+}
+
+function write(data) {
+  const errors = validateRegister(data);
+  if (errors.length) throw new Error(errors.join('\n'));
+  data.updatedAt = new Date().toISOString();
+  fs.mkdirSync(path.dirname(REGISTER), { recursive: true });
+  const temporaryPath = REGISTER + '.tmp';
+  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2) + '\n');
+  fs.renameSync(temporaryPath, REGISTER);
+}
+
+function options(args) {
+  const result = {};
+  for (let index = 0; index < args.length; index += 1) {
+    if (!args[index].startsWith('--')) continue;
+    const key = args[index].slice(2);
+    const value = args[index + 1];
+    if (value && !value.startsWith('--')) {
+      result[key] = value;
+      index += 1;
+    } else {
+      result[key] = true;
+    }
+  }
+  return result;
+}
+
+function required(values, key) {
+  if (typeof values[key] !== 'string' || !values[key].trim()) {
+    throw new Error('Missing required --' + key + ' value.');
+  }
+  return values[key].trim();
+}
+
+function active(data) {
+  const task = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active');
+  if (!task) throw new Error('There is no active task.');
+  return task;
+}
+
+function gitState() {
+  const run = args => {
+    try {
+      return execFileSync('git', args, {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      }).trim();
+    } catch {
+      return 'unavailable';
+    }
+  };
+  const status = run(['status', '--short', '--untracked-files=all']);
+  const names = [
+    run(['diff', '--name-only', 'HEAD']),
+    run(['diff', '--name-only', '--cached']),
+    run(['ls-files', '--others', '--exclude-standard'])
+  ].join('\n');
+  return {
+    branch: run(['branch', '--show-current']),
+    status,
+    files: [...new Set(names.split('\n').filter(Boolean))].sort()
+  };
+}
+
+
+export function changedPaths() {
+  // Vercel mutates its build workspace while installing dependencies and
+  // writing project metadata. Validate the deployed commit, not those
+  // platform-generated working-tree files.
+  if (process.env.VERCEL === '1') {
+    try {
+      const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim();
+      const deployedSha = process.env.VERCEL_GIT_COMMIT_SHA || '';
+      if (deployedSha && deployedSha.toLowerCase() !== head.toLowerCase()) {
+        throw new Error('Vercel commit metadata does not match the checked-out HEAD.');
+      }
+      const parent = execFileSync('git', ['rev-parse', 'HEAD^'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim();
+      return execFileSync('git', ['diff', '--name-only', parent, head], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim().split('\n').filter(Boolean);
+    } catch (error) {
+      throw new Error('Unable to validate the Vercel deployment commit: ' + error.message);
+    }
+  }
+
+  const base = process.env.TASK_DIFF_BASE || '';
+  const mode = process.env.TASK_DIFF_MODE || '';
+  if (base && !/^0+$/.test(base)) {
+    const range = mode === 'pull_request' ? [base + '...HEAD'] : [base, 'HEAD'];
+    try {
+      return execFileSync('git', ['diff', '--name-only', ...range], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      }).trim().split('\n').filter(Boolean);
+    } catch (error) {
+      throw new Error('Unable to compare task changes against the CI base commit: ' + error.message);
+    }
+  }
+  return gitState().files;
+}
+
+function assertAuthorizedBranch(snapshot) {
+  if (snapshot.branch !== 'codex/simatu-work') {
+    throw new Error('Refusing task-state mutation on unauthorized or unknown branch: ' + snapshot.branch);
+  }
+}
+
+function execute(command, args) {
+  const data = read();
+  const errors = validateRegister(data);
+  if (errors.length) throw new Error(errors.join('\n'));
+  const values = options(args);
+
+  if (command === 'validate') {
+    console.log('Task register structure and lifecycle invariants are valid.');
+    return;
+  }
+  if (command === 'status') {
+    const task = data.tasks.find(item => item.id === data.activeTaskId);
+    console.log('Active: ' + (task ? task.id + ' — ' + task.title + ' [' + task.currentStage.toUpperCase() + ']' : 'none'));
+    for (const item of data.tasks) {
+      if (item.status !== 'active') {
+        const stage = item.status === 'paused' ? ' [' + item.currentStage.toUpperCase() + ']' : '';
+        console.log(item.status + ': ' + item.id + ' — ' + item.title + stage);
+      }
+    }
+    console.log('Next queued: ' + (data.tasks.find(item => item.status === 'queued')?.id || 'none'));
+    return;
+  }
+  if (command === 'guard') {
+    const changed = changedPaths();
+    const changeErrors = validateTaskChanges(data, changed);
+    if (changeErrors.length) throw new Error(changeErrors.join('\\n'));
+    console.log('Task scope guard passed for ' + changed.filter(file => file !== 'tasks/register.json').length + ' changed files.');
+    return;
+  }
+
+  const snapshot = gitState();
+  assertAuthorizedBranch(snapshot);
+
+  if (command === 'create') {
+    const id = args[0];
+    const title = args[1];
+    if (!id || !title || title.startsWith('--')) {
+      throw new Error('Usage: npm run task:create -- ID "task title" [--scope "item;item"]');
+    }
+    if (data.tasks.some(item => item.id === id)) throw new Error('Task already exists: ' + id);
+    data.tasks.push({
+      id,
+      title,
+      status: 'queued',
+      currentStage: null,
+      scope: (values.scope || '').split(';').map(item => item.trim()).filter(Boolean),
+      acceptanceCriteria: [],
+      stageRecords: {},
+      checkpoints: [],
+      changedFiles: [],
+      verification: { checks: [] },
+      finalDiffReviewed: false,
+      outstanding: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    write(data);
+    console.log('Created queued task ' + id + '.');
+    return;
+  }
+
+  if (command === 'resume') {
+    const task = resumeTask(data, args[0]);
+    write(data);
+    console.log('Resumed ' + task.id + ' at ' + task.currentStage.toUpperCase() + '.');
+    return;
+  }
+
+  if (command === 'activate') {
+    if (data.activeTaskId) throw new Error('Task ' + data.activeTaskId + ' is already active.');
+    const task = data.tasks.find(item => item.id === args[0] && item.status === 'queued');
+    if (!task) throw new Error('Queued task not found: ' + args[0]);
+    task.status = 'active';
+    task.currentStage = 'inspect';
+    task.activatedAt = new Date().toISOString();
+    data.activeTaskId = task.id;
+    data.nextTaskId = null;
+    write(data);
+    console.log('Activated ' + task.id + ' at INSPECT.');
+    return;
+  }
+
+  if (command === 'pause') {
+    const task = active(data);
+    pauseTask(task, required(values, 'reason'), snapshot);
+    data.activeTaskId = null;
+    data.nextTaskId = data.tasks.find(item => item.status === 'queued')?.id ?? null;
+    write(data);
+    console.log('Paused ' + task.id + ' at ' + task.currentStage.toUpperCase() + '; progress and checkpoint preserved.');
+    return;
+  }
+
+  const task = active(data);
+
+  if (command === 'advance') {
+    advanceTask(task, required(values, 'evidence'), Boolean(values.approved), snapshot);
+    write(data);
+    console.log('Advanced ' + task.id + ' to ' + task.currentStage.toUpperCase() + '; automatic checkpoint saved.');
+    return;
+  }
+
+  if (command === 'checkpoint') {
+    task.checkpoints.push({
+      note: required(values, 'note'),
+      stage: task.currentStage,
+      createdAt: new Date().toISOString(),
+      branch: snapshot.branch,
+      gitStatus: snapshot.status,
+      changedFiles: snapshot.files
+    });
+    task.changedFiles = [...new Set([...task.changedFiles, ...snapshot.files])].sort();
+    write(data);
+    console.log('Checkpoint saved; captured ' + snapshot.files.length + ' changed paths.');
+    return;
+  }
+
+  if (command === 'record-check') {
+    if (task.currentStage !== 'verify') throw new Error('Verification checks can only be recorded during VERIFY.');
+    const name = required(values, 'name');
+    const status = required(values, 'status');
+    if (!['passed', 'failed', 'not-run'].includes(status)) {
+      throw new Error('Status must be passed, failed, or not-run.');
+    }
+    task.verification.checks = task.verification.checks.filter(check => check.name !== name);
+    task.verification.checks.push({
+      name,
+      status,
+      details: values.details || '',
+      recordedAt: new Date().toISOString()
+    });
+    write(data);
+    console.log('Recorded ' + name + ': ' + status + '.');
+    return;
+  }
+
+  if (command === 'review-diff') {
+    if (task.currentStage !== 'verify') throw new Error('Final diff review can only be recorded during VERIFY.');
+    if (values.confirmed !== true) throw new Error('Confirm diff review with --confirmed.');
+    task.finalDiffReviewed = true;
+    task.diffReviewedAt = new Date().toISOString();
+    write(data);
+    console.log('Final diff review recorded.');
+    return;
+  }
+
+  if (command === 'complete') {
+    if (task.currentStage !== 'verify') throw new Error('Only a task in VERIFY can be completed.');
+    const evidence = required(values, 'evidence');
+    if (!canComplete(task, evidence)) {
+      throw new Error('Cannot complete: VERIFY evidence, at least one passing check, all checks passing and final diff review are required.');
+    }
+    task.stageRecords.verify = { evidence, completedAt: new Date().toISOString() };
+    task.status = 'complete';
+    task.completedAt = new Date().toISOString();
+    task.outstanding = (values.outstanding || '').split(';').map(item => item.trim()).filter(Boolean);
+    data.activeTaskId = null;
+    data.nextTaskId = data.tasks.find(item => item.status === 'queued')?.id ?? null;
+    write(data);
+    console.log('Completed ' + task.id + '. Next queued task: ' + (data.nextTaskId || 'none') + '.');
+    return;
+  }
+
+  if (command === 'block') {
+    task.status = 'blocked';
+    task.blockReason = required(values, 'reason');
+    task.blockedAt = new Date().toISOString();
+    data.activeTaskId = null;
+    data.nextTaskId = task.id;
+    write(data);
+    console.log('Blocked ' + task.id + '; progress preserved.');
+    return;
+  }
+
+  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, pause, resume, advance, checkpoint, record-check, review-diff, complete, block.');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    execute(process.argv[2] || 'status', process.argv.slice(3));
+  } catch (error) {
+    console.error('Task controller: ' + error.message);
+    process.exitCode = 1;
+  }
+}

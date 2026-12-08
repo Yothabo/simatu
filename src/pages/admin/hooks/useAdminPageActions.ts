@@ -22,8 +22,6 @@ type OrderModalProps = ComponentProps<typeof AdminOrderModals>;
 
 type UseAdminPageActionsArgs = {
   formUserId: string | null;
-  adminRole: ProductModalProps['adminRole'];
-  storeSlug: ProductModalProps['storeSlug'];
   productData: ProductData;
   orderData: OrderData;
   loadActivities: ActivityData['loadActivities'];
@@ -31,8 +29,6 @@ type UseAdminPageActionsArgs = {
 
 export function useAdminPageActions({
   formUserId,
-  adminRole,
-  storeSlug,
   productData,
   orderData,
   loadActivities,
@@ -47,7 +43,6 @@ export function useAdminPageActions({
 
   const [viewingProduct, setViewingProduct] = useState<AdminRow | null>(null);
   const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
-  const [confirmDeleteOrder, setConfirmDeleteOrder] = useState<Order | null>(null);
 
   const productActions = useProductActions({
     hideProduct: productData.hideProduct,
@@ -62,32 +57,12 @@ export function useAdminPageActions({
       typeof product.id === 'string',
   );
 
-  async function handleOrderStatusChange(
-    order: Order,
-    newStatus: OrderStatus,
-  ) {
+  async function handleOrderStatusChange(order: Order, newStatus: OrderStatus) {
     const success = await orderData.changeOrderStatus(order, newStatus);
     if (success) {
       setViewingOrder(null);
       void loadActivities();
     }
-  }
-
-  async function handleDeleteOrder(order: Order) {
-    const success = await orderData.deleteOrder(order);
-    if (success) {
-      setConfirmDeleteOrder(null);
-      setViewingOrder(null);
-      void loadActivities();
-    }
-  }
-
-  function clearSelectionForStorefrontChange() {
-    setViewingProduct(null);
-    setViewingOrder(null);
-    productActions.setConfirmDelete(null);
-    productActions.setConfirmPermanentDelete(null);
-    setConfirmDeleteOrder(null);
   }
 
   const productModalProps: ProductModalProps = {
@@ -101,8 +76,7 @@ export function useAdminPageActions({
     editing,
     onCloseForm: closeForm,
     onSavedProduct: productData.upsertProduct,
-    adminRole,
-    storeSlug,
+    adminUserId: formUserId,
     confirmDelete: productActions.confirmDelete,
     isHiding: productActions.isHidingProduct,
     onConfirmHide: productActions.handleHideProduct,
@@ -118,13 +92,6 @@ export function useAdminPageActions({
     onCloseViewingOrder: () => setViewingOrder(null),
     products: productsWithId,
     onStatusChange: handleOrderStatusChange,
-    onRequestDelete: (order) => {
-      setViewingOrder(null);
-      setConfirmDeleteOrder(order);
-    },
-    confirmDeleteOrder,
-    onConfirmDelete: handleDeleteOrder,
-    onCancelDelete: () => setConfirmDeleteOrder(null),
   };
 
   return {
@@ -133,6 +100,5 @@ export function useAdminPageActions({
     setViewingOrder,
     productModalProps,
     orderModalProps,
-    clearSelectionForStorefrontChange,
   };
 }

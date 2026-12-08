@@ -1,69 +1,9 @@
-import type { InventoryResponse } from '../types';
-import { isNullableString, isNumericValue } from './validation';
-
-export function isInventoryResponse(
-  value: unknown,
-): value is InventoryResponse {
-  if (!value || typeof value !== 'object') return false;
-
-  const data = value as Record<string, unknown>;
-
-  if (
-    !Array.isArray(data.inventory) ||
-    !Array.isArray(data.movements) ||
-    !data.aggregates ||
-    typeof data.aggregates !== 'object'
-  ) {
-    return false;
-  }
-
-  const inventoryValid = data.inventory.every((entry: unknown) => {
-    if (!entry || typeof entry !== 'object') return false;
-
-    const item = entry as Record<string, unknown>;
-
-    return (
-      typeof item.product_id === 'string' &&
-      typeof item.product_name === 'string' &&
-      isNullableString(item.sku) &&
-      (item.price === null || isNumericValue(item.price)) &&
-      (item.supplier_cost === null || isNumericValue(item.supplier_cost)) &&
-      isNullableString(item.image_url) &&
-      typeof item.is_active === 'boolean' &&
-      isNumericValue(item.on_hand_quantity) &&
-      isNumericValue(item.reserved_quantity) &&
-      isNumericValue(item.available_quantity) &&
-      typeof item.is_initialized === 'boolean' &&
-      isNullableString(item.updated_at)
-    );
-  });
-
-  const movementsValid = data.movements.every((entry: unknown) => {
-    if (!entry || typeof entry !== 'object') return false;
-
-    const item = entry as Record<string, unknown>;
-
-    return (
-      typeof item.id === 'string' &&
-      typeof item.product_id === 'string' &&
-      typeof item.product_name === 'string' &&
-      isNullableString(item.product_sku) &&
-      typeof item.movement_type === 'string' &&
-      isNumericValue(item.quantity_delta) &&
-      isNumericValue(item.reserved_delta) &&
-      typeof item.source_type === 'string' &&
-      isNullableString(item.reason) &&
-      isNullableString(item.actor_email) &&
-      typeof item.created_at === 'string'
-    );
-  });
-
-  const aggregates = data.aggregates as Record<string, unknown>;
-
-  return (
-    inventoryValid &&
-    movementsValid &&
-    isNumericValue(aggregates.received) &&
-    isNumericValue(aggregates.adjusted)
-  );
+import type {InventoryResponse} from '../types';
+import {isNullableString,isNumericValue} from './validation';
+export function isInventoryResponse(value:unknown):value is InventoryResponse{
+ if(!value||typeof value!=='object')return false;const d=value as Record<string,any>;
+ if(!Array.isArray(d.inventory)||!Array.isArray(d.movements)||!d.aggregates||typeof d.aggregates!=='object')return false;
+ const items=d.inventory.every((x:any)=>x&&typeof x.product_id==='string'&&typeof x.product_name==='string'&&isNullableString(x.sku)&&isNullableString(x.variant_id)&&isNullableString(x.variant_name)&&(x.price===null||isNumericValue(x.price))&&(x.supplier_cost===null||isNumericValue(x.supplier_cost))&&typeof x.is_active==='boolean'&&isNumericValue(x.on_hand_quantity)&&isNumericValue(x.reserved_quantity)&&isNumericValue(x.available_quantity)&&typeof x.is_initialized==='boolean'&&isNullableString(x.updated_at));
+ const moves=d.movements.every((x:any)=>x&&typeof x.id==='string'&&typeof x.product_id==='string'&&isNullableString(x.variant_id)&&typeof x.product_name==='string'&&isNullableString(x.product_sku)&&isNullableString(x.variant_name)&&typeof x.movement_type==='string'&&isNumericValue(x.quantity_delta)&&isNumericValue(x.reserved_delta)&&typeof x.source_type==='string'&&isNullableString(x.reason)&&isNullableString(x.actor_email)&&typeof x.created_at==='string');
+ return items&&moves&&isNumericValue(d.aggregates.received)&&isNumericValue(d.aggregates.adjusted);
 }

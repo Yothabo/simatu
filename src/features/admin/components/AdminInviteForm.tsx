@@ -10,8 +10,9 @@ import {
 type AdminInviteFormProps = {
   email: string;
   setEmail: (value: string) => void;
-  storeSlug: 'yotaabo' | 'poshies';
-  setStoreSlug: (value: 'yotaabo' | 'poshies') => void;
+  storeSlug: string;
+  setStoreSlug: (value: string) => void;
+  stores: Array<{ id: string; name: string; slug: string }>;
   isInviting: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
@@ -21,6 +22,7 @@ export default function AdminInviteForm({
   setEmail,
   storeSlug,
   setStoreSlug,
+  stores,
   isInviting,
   onSubmit,
 }: AdminInviteFormProps) {
@@ -33,7 +35,7 @@ export default function AdminInviteForm({
       }}
     >
       <AdminSectionHeader
-        title="Invite Store Administrator"
+        title="Invite Provider Administrator"
         as="h3"
         compact
       />
@@ -55,7 +57,7 @@ export default function AdminInviteForm({
             autoComplete="email"
             required
             maxLength={254}
-            disabled={isInviting}
+            disabled={isInviting || stores.length === 0}
             id="new-admin-email"
           />
         </AdminField>
@@ -65,13 +67,10 @@ export default function AdminInviteForm({
             id="new-admin-store"
             value={storeSlug}
             onChange={(e) =>
-              setStoreSlug(e.target.value as 'yotaabo' | 'poshies')
+              setStoreSlug(e.target.value)
             }
-            options={[
-              { value: 'yotaabo', label: 'Yotaabo' },
-              { value: 'poshies', label: 'Poshies' },
-            ]}
-            disabled={isInviting}
+            options={stores.map((store) => ({ value: store.slug, label: store.name }))}
+            disabled={isInviting || stores.length === 0}
           />
         </AdminField>
 
@@ -81,7 +80,7 @@ export default function AdminInviteForm({
             shape="pill"
             type="submit"
             ariaLabel={isInviting ? 'Sending invitation' : 'Send invitation'}
-            disabled={isInviting || !email.trim()}
+            disabled={isInviting || !email.trim() || !storeSlug || stores.length === 0}
             loading={isInviting}
           >
             Send invitation

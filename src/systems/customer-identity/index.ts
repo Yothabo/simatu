@@ -1,0 +1,1 @@
+export { customerSupabase } from './customerAuth';

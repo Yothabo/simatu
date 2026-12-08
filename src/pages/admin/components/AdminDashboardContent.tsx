@@ -3,17 +3,15 @@ import AdminProducts from '../../../features/admin/components/AdminProducts';
 import AdminInventory from '../../../features/admin/components/inventory/AdminInventory';
 import AdminOrders from '../../../features/admin/components/AdminOrders';
 import AdminActivities from '../../../features/admin/components/AdminActivities';
+import AdminBusinessCenter from '../../../features/admin/components/business-center/AdminBusinessCenter';
 import AdminSettingsTab from '../../../features/admin/components/AdminSettingsTab';
+import SimatuMarketplaceAdmin from '../../../features/admin/components/SimatuMarketplaceAdmin';
 import type { AdminDashboardContentProps } from './AdminDashboardContent.types';
 
 export default function AdminDashboardContent({
   activeTab,
   setActiveTab,
   adminRole,
-  adminStoreSlug,
-  storeCreatedAt,
-  adminTheme,
-  setAdminTheme,
   userId,
   userName,
   accessToken,
@@ -31,10 +29,9 @@ export default function AdminDashboardContent({
   onAddProduct,
   onSelectProduct,
   onSelectOrder,
-  storefrontFilter,
-  setStorefrontFilter,
   categoryFilter,
   setCategoryFilter,
+  availableCategories,
   searchQuery,
   setSearchQuery,
   currentPage,
@@ -51,8 +48,9 @@ export default function AdminDashboardContent({
   filteredOrders,
   paginatedOrders,
   totalOrderPages,
-  onStorefrontChange,
 }: AdminDashboardContentProps) {
+  const isPlatformAdmin = adminRole === 'super_admin';
+
   return (
     <>
       {activeTab === 'overview' && (
@@ -63,12 +61,7 @@ export default function AdminDashboardContent({
           onAddProduct={onAddProduct}
           orders={orders}
           products={products}
-          storefrontFilter={storefrontFilter}
-          onStorefrontChange={(value) => {
-            if (adminRole === 'super_admin') setStorefrontFilter(value);
-          }}
-          canSwitchStore={adminRole === 'super_admin'}
-          storeCreatedAt={storeCreatedAt}
+          canAddProduct={isPlatformAdmin}
           onRefresh={async () => {
             await Promise.all([loadOrders(), loadProducts()]);
           }}
@@ -85,19 +78,16 @@ export default function AdminDashboardContent({
         />
       )}
 
-      {activeTab === 'products' && (
+      {activeTab === 'products' && isPlatformAdmin && (
         <AdminProducts
           searchQuery={searchQuery}
           categoryFilter={categoryFilter}
+          availableCategories={availableCategories}
           filteredProducts={filteredProducts}
           paginatedProducts={paginatedProducts}
           currentPage={currentPage}
           totalPages={totalPages}
-          storefrontFilter={storefrontFilter}
           isLoadingProducts={isLoadingProducts}
-          onStorefrontChange={(value) => {
-            if (adminRole === 'super_admin') setStorefrontFilter(value);
-          }}
           onSearchChange={(value) => {
             setSearchQuery(value);
             setCurrentPage(1);
@@ -106,22 +96,26 @@ export default function AdminDashboardContent({
           onPageChange={setCurrentPage}
           onAddProduct={onAddProduct}
           onSelectProduct={onSelectProduct}
-          onRefresh={() => {
-            void loadProducts();
-          }}
+          onRefresh={() => void loadProducts()}
         />
       )}
 
-      {activeTab === 'inventory' && (
-        <AdminInventory
-          storefrontFilter={storefrontFilter}
-          onStorefrontChange={setStorefrontFilter}
-          accessToken={accessToken}
-          userId={userId}
-        />
+      {activeTab === 'products' && !isPlatformAdmin && (
+        <section className="admin-card-bg" style={{ padding: 'var(--admin-space-xl)', borderRadius: 'var(--ds-radius-lg)' }}>
+          <h2 style={{ margin: 0, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-heading-2)' }}>
+            Product catalogue
+          </h2>
+          <p style={{ margin: 'var(--admin-space-xs) 0 0', color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-supporting)', lineHeight: 1.5 }}>
+            Product catalogue management is handled centrally by platform administration.
+          </p>
+        </section>
       )}
 
-      {activeTab === 'orders' && (
+      {activeTab === 'inventory' && isPlatformAdmin && (
+        <AdminInventory accessToken={accessToken} />
+      )}
+
+      {activeTab === 'orders' && isPlatformAdmin && (
         <AdminOrders
           orderSearch={orderSearch}
           orderFilter={orderFilter}
@@ -130,10 +124,6 @@ export default function AdminDashboardContent({
           isLoadingOrders={isLoadingOrders}
           orderPage={orderPage}
           totalOrderPages={totalOrderPages}
-          storefrontFilter={storefrontFilter}
-          onStorefrontChange={(value) => {
-            if (adminRole === 'super_admin') setStorefrontFilter(value);
-          }}
           onSearchChange={(value) => {
             setOrderSearch(value);
             setOrderPage(1);
@@ -144,33 +134,24 @@ export default function AdminDashboardContent({
           }}
           onPageChange={setOrderPage}
           onSelectOrder={onSelectOrder}
-          onRefresh={() => {
-            void loadOrders();
-          }}
+          onRefresh={() => void loadOrders()}
         />
       )}
 
+      {activeTab === 'business' && <AdminBusinessCenter />}
+
+      {activeTab === 'marketplace' && isPlatformAdmin && (
+        <SimatuMarketplaceAdmin accessToken={accessToken} onReturn={() => setActiveTab('overview')} />
+      )}
+
       {activeTab === 'activities' && (
-        <AdminActivities
-          activities={activities}
-          isLoadingActivities={isLoadingActivities}
-        />
+        <AdminActivities activities={activities} isLoadingActivities={isLoadingActivities} />
       )}
 
       {activeTab === 'settings' && (
         <AdminSettingsTab
-          adminTheme={adminTheme}
-          toggleTheme={() =>
-            setAdminTheme((current) =>
-              current === 'light' ? 'dark' : 'light',
-            )
-          }
-          storefrontFilter={storefrontFilter}
-          setStorefrontFilter={setStorefrontFilter}
           adminRole={adminRole}
-          adminStoreSlug={adminStoreSlug}
           accessToken={accessToken}
-          onStorefrontChange={onStorefrontChange}
         />
       )}
     </>

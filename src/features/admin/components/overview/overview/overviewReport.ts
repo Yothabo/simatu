@@ -1,33 +1,18 @@
-import type { Storefront } from '../../../types/admin.types';
 import type { OverviewDateSelection } from '../../../types/overview.types';
 import type { calculateOverviewAnalytics } from '../../../analytics/overview/overviewCalculations';
+import { csvCell } from '../../../utils/csv';
 import { getOverviewDateKey } from '../../../utils/overview/dateRanges';
 import {
   getSelectionFileKey,
   getSelectionLabel,
 } from './overviewDate.utils';
 
-function csvCell(value: string | number): string {
-  const text = String(value);
-
-  return '"' + text.replace(/"/g, '""') + '"';
-}
-
 export function downloadOverviewReport(
   analytics: ReturnType<typeof calculateOverviewAnalytics>,
-  storefront: 'all' | Storefront,
   dateRange: OverviewDateSelection,
 ) {
   const rows: (string | number)[][] = [
     ['SIMATU OVERVIEW REPORT'],
-    [
-      'Store',
-      storefront === 'all'
-        ? 'All stores'
-        : storefront === 'yotaabo'
-          ? 'Yotaabo'
-          : 'Poshies',
-    ],
     ['Date range', getSelectionLabel(dateRange)],
     [
       'Generated at',
@@ -70,22 +55,6 @@ export function downloadOverviewReport(
       item.unitsSold,
       item.recordedValue,
     ]),
-    [],
-    ['STORE COMPARISON'],
-    [
-      'Store',
-      'Orders',
-      'Delivered orders',
-      'Recorded sales value',
-      'Units sold',
-    ],
-    ...analytics.storeComparison.map((item) => [
-      item.storefront,
-      item.orders,
-      item.deliveredOrders,
-      item.recordedSalesValue,
-      item.unitsSold,
-    ]),
   ];
 
   const csv = rows
@@ -98,7 +67,7 @@ export function downloadOverviewReport(
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  const storeName = storefront === 'all' ? 'all-stores' : storefront;
+  const storeName = 'marketplace';
   const date = getOverviewDateKey(new Date());
 
   link.href = url;

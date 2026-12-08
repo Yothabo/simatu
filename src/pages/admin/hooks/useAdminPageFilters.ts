@@ -4,7 +4,6 @@ import type {
   CategoryFilter,
   Order,
   OrderFilter,
-  Storefront,
 } from '../../../features/admin/types/admin.types';
 
 import type { useAdminProducts } from '../../../features/admin/hooks/useAdminProducts';
@@ -25,12 +24,9 @@ export function useAdminPageFilters({
   products,
   orders,
 }: UseAdminPageFiltersProps) {
-  const [storefrontFilter, setStorefrontFilter] = useState<'all' | Storefront>(
-    'all',
-  );
-
   const [categoryFilter, setCategoryFilter] =
     useState<CategoryFilter>('All');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -38,26 +34,29 @@ export function useAdminPageFilters({
   const [orderSearch, setOrderSearch] = useState('');
   const [orderPage, setOrderPage] = useState(1);
 
-  const storefrontProducts = useMemo(
-    () =>
-      storefrontFilter === 'all'
-        ? products
-        : products.filter(
-            (product) => product.storefront === storefrontFilter,
-          ),
-    [products, storefrontFilter],
+  const availableCategories = useMemo(
+    () => Array.from(new Set(
+      products
+        .map((product) => product.category?.trim())
+        .filter((category): category is string =>
+          Boolean(category) && !/^(his|hers|spaces|lounge)$/i.test(category),
+        ),
+    )).sort((a, b) => a.localeCompare(b)),
+    [products],
   );
 
-  const storefrontOrders = useMemo(
-    () =>
-      storefrontFilter === 'all'
-        ? orders
-        : orders.filter((order) => order.storefront === storefrontFilter),
-    [orders, storefrontFilter],
-  );
+  useEffect(() => {
+    if (
+      categoryFilter !== 'All' &&
+      categoryFilter !== 'Hidden' &&
+      !availableCategories.includes(categoryFilter)
+    ) {
+      setCategoryFilter('All');
+    }
+  }, [availableCategories, categoryFilter]);
 
   const filteredProducts = useMemo(() => {
-    return storefrontProducts
+    return products
       .filter((product) => {
         if (categoryFilter === 'Hidden') {
           if (product.is_active) return false;
@@ -78,21 +77,11 @@ export function useAdminPageFilters({
         return true;
       })
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [storefrontProducts, categoryFilter, searchQuery]);
+  }, [products, categoryFilter, searchQuery]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [storefrontFilter, categoryFilter, searchQuery]);
-
-  useEffect(() => {
-    if (storefrontFilter === 'yotaabo' && categoryFilter === 'Lounge') {
-      setCategoryFilter('All');
-    }
-
-    if (storefrontFilter === 'poshies' && categoryFilter === 'Spaces') {
-      setCategoryFilter('All');
-    }
-  }, [storefrontFilter, categoryFilter]);
+  }, [categoryFilter, searchQuery]);
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
@@ -102,7 +91,7 @@ export function useAdminPageFilters({
   }, [filteredProducts, currentPage]);
 
   const filteredOrders = useMemo(() => {
-    return storefrontOrders.filter((order) => {
+    return orders.filter((order) => {
       if (orderFilter !== 'All' && order.status !== orderFilter.toLowerCase()) {
         return false;
       }
@@ -120,11 +109,11 @@ export function useAdminPageFilters({
 
       return true;
     });
-  }, [storefrontOrders, orderFilter, orderSearch]);
+  }, [orders, orderFilter, orderSearch]);
 
   useEffect(() => {
     setOrderPage(1);
-  }, [storefrontFilter, orderFilter, orderSearch]);
+  }, [orderFilter, orderSearch]);
 
   const totalOrderPages = Math.ceil(
     filteredOrders.length / ORDERS_PER_PAGE,
@@ -136,11 +125,9 @@ export function useAdminPageFilters({
   }, [filteredOrders, orderPage]);
 
   return {
-    storefrontFilter,
-    setStorefrontFilter,
-
     categoryFilter,
     setCategoryFilter,
+    availableCategories,
     searchQuery,
     setSearchQuery,
     currentPage,

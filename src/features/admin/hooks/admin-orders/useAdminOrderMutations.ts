@@ -8,7 +8,7 @@ type Scope = {
 };
 
 type OrdersApi = (
-  method: 'GET' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'PATCH',
   body?: Record<string, string>,
 ) => Promise<Record<string, unknown>>;
 
@@ -56,34 +56,7 @@ export function useAdminOrderMutations({
     [adminRef, loadOrders, ordersApi, userId, userIdRef],
   );
 
-  const deleteOrder = useCallback(
-    async (order: Order): Promise<boolean> => {
-      try {
-        await ordersApi('DELETE', { id: order.id });
-
-        if (adminRef.current && userIdRef.current === userId) {
-          toast.success(`Order ${order.order_number} deleted`);
-          await loadOrders();
-        }
-
-        return true;
-      } catch (error) {
-        if (adminRef.current && userIdRef.current === userId) {
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : 'Unable to delete order.',
-          );
-        }
-
-        return false;
-      }
-    },
-    [adminRef, loadOrders, ordersApi, userId, userIdRef],
-  );
-
   return {
     changeOrderStatus,
-    deleteOrder,
   };
 }

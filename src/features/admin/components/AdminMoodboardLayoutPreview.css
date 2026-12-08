@@ -1,0 +1,130 @@
+/* Admin Moodboard preview is measured against the homepage KineticMoodboard defaults. */
+.admin-moodboard-layout-preview {
+  --admin-moodboard-tile-width: 230px;
+  --admin-moodboard-tile-height: 290px;
+  --admin-moodboard-gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100vw;
+  max-width: 100vw;
+  min-width: 0;
+  margin-inline: calc(50% - 50vw);
+  padding: 0;
+  color: #f5f5f5;
+  box-sizing: border-box;
+}
+.admin-moodboard-floating-actions {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 125;
+  display: flex;
+  gap: 10px;
+}
+.admin-moodboard-home-button,
+.admin-moodboard-settings-button {
+  position: relative;
+  top: auto;
+  right: auto;
+  left: auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #242424;
+  box-shadow: 0 4px 16px rgba(0,0,0,.22);
+  cursor: pointer;
+}
+.admin-moodboard-home-button svg,
+.admin-moodboard-settings-button svg { width: 19px; height: 19px; }
+.admin-moodboard-settings-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #242424;
+  box-shadow: 0 4px 16px rgba(0,0,0,.22);
+  cursor: pointer;
+}
+.admin-moodboard-settings-button:hover { background: #eaeaea; }
+.admin-moodboard-settings-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.admin-moodboard-home-button:hover { background: #eaeaea; }
+.admin-moodboard-home-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.admin-moodboard-layout-preview__composer { width: 100%; max-width: 1120px; }
+.admin-moodboard-layout-preview__toolbar { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:0; margin:0; box-sizing:border-box; }
+.admin-moodboard-layout-preview__toolbar button { display:flex; flex:0 0 42px; align-items:center; justify-content:center; width:42px; height:42px; padding:0; border:1px solid rgba(255,255,255,.22); background:transparent; color:#f5f5f5; border-radius:4px; font-size:16px; cursor:pointer; box-sizing:border-box; }
+.admin-moodboard-layout-preview__toolbar button:hover { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.55); }
+.admin-moodboard-layout-preview__toolbar button.is-selected { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.7); }
+.admin-moodboard-layout-preview__toolbar button.is-active { background:rgba(255,255,255,.2); border-color:#fff; }
+.admin-moodboard-layout-preview__composer-heading,.admin-moodboard-layout-preview__board-header,.admin-moodboard-layout-preview__board-footer { display:flex; align-items:baseline; justify-content:space-between; gap:14px; }
+.admin-moodboard-layout-preview__composer-heading { margin-bottom:12px; }
+.admin-moodboard-layout-preview__composer-heading span,.admin-moodboard-layout-preview__board-header span,.admin-moodboard-layout-preview__board-footer span { font-size:11px; letter-spacing:.18em; }
+.admin-moodboard-layout-preview__composer-heading small,.admin-moodboard-layout-preview__board-header small,.admin-moodboard-layout-preview__board-footer small { color:rgba(255,255,255,.5); font-size:11px; }
+.admin-moodboard-layout-preview__board-section { width:100%; max-width:100%; min-width:0; }
+.admin-moodboard-layout-preview__board-header { margin-bottom:12px; }
+.admin-moodboard-layout-preview__scroll { display:block; width:100%; max-width:100%; max-height:none; overflow:auto; overscroll-behavior:auto; -webkit-overflow-scrolling:touch; padding:0 0 14px; box-sizing:border-box; touch-action:auto; }
+.admin-moodboard-layout-preview__add-category { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; width:230px; height:290px; border:1px dashed rgba(255,255,255,.4); border-radius:3px; background:rgba(255,255,255,.04); color:#fff; cursor:pointer; box-sizing:border-box; }
+.admin-moodboard-layout-preview__add-category span { display:grid; place-items:center; width:46px; height:46px; border:1px solid rgba(255,255,255,.55); border-radius:50%; font-size:28px; font-weight:300; }
+.admin-moodboard-layout-preview__add-category small { font-size:12px; }
+.admin-moodboard-layout-preview__board { position:relative; display:grid; width:max-content; gap:16px; padding:16px; box-sizing:border-box; }
+.admin-moodboard-layout-preview__tile { position:relative; display:block; width:230px; height:290px; padding:0; overflow:hidden; border:0; border-radius:3px; background:#262626; color:#fff; text-align:left; cursor:pointer; box-sizing:border-box; }
+.admin-moodboard-layout-preview__tile img { display:block; width:100%; height:100%; object-fit:cover; filter:none; transition:filter .2s ease, opacity .2s ease; }
+.admin-moodboard-layout-preview__tile.is-hidden img { filter:grayscale(1); opacity:.58; }
+.admin-moodboard-layout-preview__tile.is-hidden span { color:rgba(255,255,255,.68); }
+.admin-moodboard-layout-preview__tile.is-hidden::after { background:linear-gradient(transparent,rgba(0,0,0,.78)); }
+.admin-moodboard-layout-preview__tile span { position:absolute; inset:auto 12px 14px; z-index:3; display:block; color:#fff; font-size:13px; font-weight:600; line-height:1.35; letter-spacing:.04em; text-shadow:0 1px 5px rgba(0,0,0,.8); }
+.admin-moodboard-layout-preview__tile::after { content:""; position:absolute; inset:45% 0 0; z-index:1; background:linear-gradient(transparent,rgba(0,0,0,.62)); pointer-events:none; }
+.admin-moodboard-layout-preview__board-footer { margin-top:2px; }
+.admin-moodboard-layout-preview__board-footer small { text-align:right; }
+@media(max-width:640px) {
+  .admin-moodboard-layout-preview { padding:0; gap:18px; }
+  .admin-moodboard-layout-preview__composer-heading,.admin-moodboard-layout-preview__board-header,.admin-moodboard-layout-preview__board-footer { align-items:flex-start; flex-direction:column; gap:6px; }
+  .admin-moodboard-layout-preview__board-header small,.admin-moodboard-layout-preview__board-footer small { text-align:left; }
+  .admin-moodboard-layout-preview__toolbar { justify-content:flex-start; gap:6px; }
+  .admin-moodboard-layout-preview__toolbar button { flex-basis:38px; width:38px; height:38px; padding:7px; }
+}
+
+/* Release the fullscreen Marketplace shell only while the Moodboard/library view is active. */
+html:has(.admin-marketplace-admin-viewport .admin-marketplace-moodboard),
+body:has(.admin-marketplace-admin-viewport .admin-marketplace-moodboard),
+#root:has(.admin-marketplace-admin-viewport .admin-marketplace-moodboard) {
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+}
+.admin-scope.admin-marketplace-admin-viewport:has(.admin-marketplace-moodboard) {
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.admin-page-shell--marketplace:has(.admin-marketplace-moodboard) {
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.admin-marketplace-moodboard:has(.admin-moodboard-layout-preview) {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Category-management Moodboard page scroll; category detail remains fullscreen. */
+.admin-scope.admin-marketplace-admin-viewport:has(.admin-marketplace-moodboard > .admin-moodboard-layout-preview), .admin-page-shell--marketplace:has(.admin-marketplace-moodboard > .admin-moodboard-layout-preview) { height:auto !important; min-height:100dvh !important; max-height:none !important; overflow:visible !important; }
+html:has(.admin-marketplace-moodboard > .admin-moodboard-layout-preview), body:has(.admin-marketplace-moodboard > .admin-moodboard-layout-preview), #root:has(.admin-marketplace-moodboard > .admin-moodboard-layout-preview) { height:auto; min-height:100dvh; max-height:none; overflow-x:hidden; overflow-y:auto; }
+.admin-marketplace-moodboard:has(.admin-moodboard-layout-preview) { height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; }

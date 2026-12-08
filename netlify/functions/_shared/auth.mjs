@@ -33,16 +33,13 @@ export async function requireAdmin(
   const flowId = uuidPattern.test(flowIdHeader) ? flowIdHeader : null;
   const stages = {};
   let outcome = 'denied';
+  let databaseClient;
 
   const recordStage = (name, stageStartedAt, details = {}) => {
     const durationMs = Date.now() - stageStartedAt;
     stages[name] = durationMs;
     console.info('[admin-auth-timing]', JSON.stringify({
-      requestId,
-      flowId,
-      stage: name,
-      durationMs,
-      ...details,
+      requestId, flowId, stage: name, durationMs, ...details,
     }));
   };
 
@@ -51,7 +48,6 @@ export async function requireAdmin(
     const token = authorization.startsWith('Bearer ')
       ? authorization.slice(7).trim()
       : '';
-
     if (!token) {
       outcome = 'missing_token';
       return null;
@@ -60,7 +56,6 @@ export async function requireAdmin(
     const supabaseUrl = (
       process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
     ).replace(/\/+$/, '');
-
     const supabaseKey =
       process.env.SUPABASE_ANON_KEY ||
       process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -72,18 +67,33 @@ export async function requireAdmin(
 
     // Keep remote token validation until the project's signing configuration is verified.
     const authStartedAt = Date.now();
-    const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${token}`,
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
-
-    if (!response.ok) {
-      recordStage('supabase_user_validation', authStartedAt, {
-        httpStatus: response.status,
+    let response;
+    try {
+      response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${token}`,
+        },
+        signal: AbortSignal.timeout(8_000),
       });
+    } catch (error) {
+      const stageOutcome = error?.name === 'TimeoutError'
+        ? 'timeout'
+        : error?.name === 'AbortError'
+          ? 'aborted'
+          : 'network_error';
+      recordStage('supabase_user_validation', authStartedAt, {
+        outcome: stageOutcome,
+      });
+      outcome = stageOutcome === 'timeout'
+        ? 'auth_timeout'
+        : stageOutcome === 'aborted'
+          ? 'auth_aborted'
+          : 'auth_network_error';
+      throw error;
+    }
+    if (!response.ok) {
+      recordStage('supabase_user_validation', authStartedAt, { httpStatus: response.status });
       outcome = 'invalid_token';
       return null;
     }
@@ -104,25 +114,55 @@ export async function requireAdmin(
       return null;
     }
 
+    // Separate pool wait time from SQL execution without changing the authorization query.
+    const poolAcquireStartedAt = Date.now();
+    try {
+      databaseClient = await pool.connect();
+      recordStage('admin_database_pool_acquire', poolAcquireStartedAt, {
+        outcome: 'acquired',
+      });
+    } catch (error) {
+      recordStage('admin_database_pool_acquire', poolAcquireStartedAt, {
+        outcome: 'error',
+      });
+      throw error;
+    }
+
     const adminLookupStartedAt = Date.now();
-    const result = await pool.query(
-      `SELECT
-         a.id,
-         a.email,
-         a.role,
-         a.store_id,
-         a.is_active,
-         s.slug AS store_slug,
-         s.is_active AS store_is_active
-       FROM public.admins a
-       LEFT JOIN public.stores s ON s.id = a.store_id
-       WHERE a.id = $1
-         AND a.is_active IS TRUE
-       LIMIT 1`,
-      [user.id]
-    );
+    let result;
+    try {
+      result = await databaseClient.query(
+        `SELECT
+           a.id,
+           a.email,
+           a.role,
+           a.store_id,
+           a.is_active,
+           s.slug AS store_slug,
+           s.is_active AS store_is_active,
+           app_session.id AS app_session_id,
+           app_session.ended_at AS app_session_ended_at,
+           app_session.revoked_at AS app_session_revoked_at
+         FROM public.admins a
+         LEFT JOIN public.stores s ON s.id = a.store_id
+         LEFT JOIN public.admin_sessions app_session
+           ON app_session.supabase_session_id = $2
+          AND app_session.admin_id = a.id
+         WHERE a.id = $1
+           AND a.is_active IS TRUE
+         LIMIT 1`,
+        [user.id, supabaseSessionId]
+      );
+    } catch (error) {
+      recordStage('admin_database_lookup', adminLookupStartedAt, {
+        outcome: 'error',
+      });
+      throw error;
+    }
     recordStage('admin_database_lookup', adminLookupStartedAt, {
+      outcome: 'success',
       rowCount: result.rowCount,
+      sessionFound: Boolean(result.rows[0]?.app_session_id),
     });
 
     if (!result.rowCount) {
@@ -131,18 +171,13 @@ export async function requireAdmin(
     }
 
     const admin = result.rows[0];
-
     if (admin.role === 'super_admin') {
       if (admin.store_id !== null) {
         outcome = 'invalid_super_admin_store';
         return null;
       }
     } else if (admin.role === 'store_admin') {
-      if (
-        !admin.store_id ||
-        !admin.store_slug ||
-        admin.store_is_active !== true
-      ) {
+      if (!admin.store_id || !admin.store_slug || admin.store_is_active !== true) {
         outcome = 'invalid_store_admin_scope';
         return null;
       }
@@ -151,25 +186,11 @@ export async function requireAdmin(
       return null;
     }
 
-    const sessionLookupStartedAt = Date.now();
-    const sessionResult = await pool.query(
-      `SELECT id, ended_at, revoked_at
-       FROM public.admin_sessions
-       WHERE supabase_session_id = $1
-         AND admin_id = $2
-       LIMIT 1`,
-      [supabaseSessionId, admin.id]
-    );
-    recordStage('admin_session_lookup', sessionLookupStartedAt, {
-      rowCount: sessionResult.rowCount,
-    });
-
-    if (!sessionResult.rowCount) {
+    if (!admin.app_session_id) {
       if (!allowSessionBootstrap) {
         outcome = 'application_session_missing';
         return null;
       }
-
       outcome = 'session_bootstrap_required';
       return {
         ...admin,
@@ -178,29 +199,8 @@ export async function requireAdmin(
       };
     }
 
-    const appSession = sessionResult.rows[0];
-
-    if (appSession.ended_at || appSession.revoked_at) {
-      outcome = appSession.revoked_at ? 'session_revoked' : 'session_ended';
-      return null;
-    }
-
-    const heartbeatStartedAt = Date.now();
-    const heartbeat = await pool.query(
-      `UPDATE public.admin_sessions
-       SET last_seen_at = now()
-       WHERE id = $1
-         AND admin_id = $2
-         AND ended_at IS NULL
-         AND revoked_at IS NULL`,
-      [appSession.id, admin.id]
-    );
-    recordStage('admin_session_heartbeat', heartbeatStartedAt, {
-      rowCount: heartbeat.rowCount,
-    });
-
-    if (!heartbeat.rowCount) {
-      outcome = 'session_not_active';
+    if (admin.app_session_ended_at || admin.app_session_revoked_at) {
+      outcome = admin.app_session_revoked_at ? 'session_revoked' : 'session_ended';
       return null;
     }
 
@@ -208,12 +208,13 @@ export async function requireAdmin(
     return {
       ...admin,
       supabase_session_id: supabaseSessionId,
-      app_session_id: appSession.id,
+      app_session_id: admin.app_session_id,
     };
   } catch (error) {
-    if (outcome !== 'configuration_error') outcome = 'error';
+    if (outcome === 'denied') outcome = 'error';
     throw error;
   } finally {
+    databaseClient?.release();
     console.info('[admin-auth-timing]', JSON.stringify({
       requestId,
       flowId,
@@ -224,6 +225,20 @@ export async function requireAdmin(
       allowSessionBootstrap,
     }));
   }
+}
+
+export async function recordAdminSessionHeartbeat(pool, admin) {
+  if (!admin?.app_session_id || !admin?.id) return false;
+  const result = await pool.query(
+    `UPDATE public.admin_sessions
+     SET last_seen_at = now()
+     WHERE id = $1
+       AND admin_id = $2
+       AND ended_at IS NULL
+       AND revoked_at IS NULL`,
+    [admin.app_session_id, admin.id]
+  );
+  return result.rowCount > 0;
 }
 export function canAccessStore(admin, storefront) {
   if (!admin || !storefront) return false;

@@ -1,4 +1,3 @@
-import type { Storefront } from './admin.types';
 
 export type OverviewDatePreset =
   | 'today'
@@ -24,6 +23,8 @@ export type OverviewLoadState =
 export type OverviewOrderStatus =
   | 'pending'
   | 'confirmed'
+  | 'processing'
+  | 'shipped'
   | 'delivered'
   | 'cancelled';
 
@@ -36,7 +37,6 @@ export interface OverviewOrderItem {
 
 export interface OverviewOrder {
   id: string;
-  storefront: Storefront;
   order_number: string;
   items: OverviewOrderItem[];
   subtotal: number;
@@ -89,14 +89,6 @@ export interface OverviewProductPerformanceItem {
   recordedValue: number;
 }
 
-export interface OverviewStorePerformance {
-  storefront: Storefront;
-  orders: number;
-  deliveredOrders: number;
-  recordedSalesValue: number;
-  unitsSold: number;
-}
-
 export interface OverviewOrderOperations {
   total: number;
   pending: number;
@@ -111,5 +103,4 @@ export interface OverviewAnalytics {
   salesPerformance: OverviewSalesPerformance;
   orderOperations: OverviewOrderOperations;
   productPerformance: OverviewProductPerformanceItem[];
-  storeComparison: OverviewStorePerformance[];
 }

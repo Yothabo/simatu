@@ -1,5 +1,4 @@
 import { supabase } from '../../../../../utils/supabase';
-import { invalidateProductsCache } from '../../../../../systems/storefront/core/hooks/useProducts';
 import toast from 'react-hot-toast';
 import { getProductStoragePath } from '../../../components/product-form/utils';
 import type { AdminRow } from '../../../types/admin.types';
@@ -24,8 +23,6 @@ export function createDeleteProductMutation(deps: Deps) {
   return async (product: AdminRow): Promise<boolean> => {
     try {
       const data = await productsApi('DELETE', { id: product.id });
-
-      invalidateProductsCache();
 
       if (adminRef.current && userIdRef.current === userId) {
         toast.success(`${product.name} deleted`);

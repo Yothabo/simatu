@@ -8,7 +8,7 @@ import '../../design-system/styles/admin-theme.css';
 import '../../design-system/components/AdminButton/AdminButton.css';
 import '../../design-system/components/AdminRow/AdminRow.css';
 
-import type { Tab, Storefront } from '../../features/admin/types/admin.types';
+import type { Tab } from '../../features/admin/types/admin.types';
 import AdminBottomNavigation from '../../features/admin/components/AdminBottomNavigation';
 import { useAdminAuth } from '../../features/admin/hooks/useAdminAuth';
 import { useAdminProducts } from '../../features/admin/hooks/useAdminProducts';
@@ -36,8 +36,8 @@ export default function AdminPage() {
     logout,
   } = useAdminAuth();
 
-  const productData = useAdminProducts(isAdmin, session?.user.id ?? null);
-  const orderData = useAdminOrders(isAdmin, session?.user.id ?? null);
+  const productData = useAdminProducts(isAdmin === true && admin?.role === 'super_admin', session?.user.id ?? null);
+  const orderData = useAdminOrders(isAdmin === true && admin?.role === 'super_admin', session?.user.id ?? null);
   const activityData = useAdminActivity(isAdmin, session?.user.id ?? null);
 
   const [email, setEmail] = useState('');
@@ -68,14 +68,6 @@ export default function AdminPage() {
   });
 
   useEffect(() => {
-    if (admin?.role === 'store_admin' && admin.storeSlug) {
-      filters.setStorefrontFilter(admin.storeSlug as Storefront);
-    } else if (admin?.role === 'super_admin') {
-      filters.setStorefrontFilter('all');
-    }
-  }, [admin?.role, admin?.storeSlug]);
-
-  useEffect(() => {
     window.scrollTo(0, 0);
   }, [activeTab]);
 
@@ -85,15 +77,8 @@ export default function AdminPage() {
   }
 
   const formUserId = isAdmin === true ? session?.user.id ?? null : null;
-  const storeSlug =
-    admin?.storeSlug === 'yotaabo' || admin?.storeSlug === 'poshies'
-      ? admin.storeSlug
-      : null;
-
   const pageActions = useAdminPageActions({
     formUserId,
-    adminRole: admin?.role ?? null,
-    storeSlug,
     productData,
     orderData,
     loadActivities: activityData.loadActivities,
@@ -126,20 +111,26 @@ export default function AdminPage() {
     session.user.email?.split('@')[0] ??
     'Admin';
 
+  const isMarketplace = activeTab === 'marketplace';
+
   return (
     <main
-      className="admin-scope min-h-screen bg-white"
+      className={isMarketplace ? "admin-scope admin-marketplace-admin-viewport" : "admin-scope min-h-screen bg-white"}
       data-theme={adminTheme}
-      style={buildAdminThemeStyle(adminTheme)}
+      style={isMarketplace
+        ? { ...buildAdminThemeStyle(adminTheme), height: '100dvh', maxHeight: '100dvh', minHeight: 0, overflow: 'hidden', padding: 0, margin: 0, background: '#111' }
+        : buildAdminThemeStyle(adminTheme)}
     >
-      <AdminPageHeader
-        email={session.user.email?.split('@')[0] || 'Admin'}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        adminTheme={adminTheme}
-        setAdminTheme={setAdminTheme}
-        onLogout={logout}
-      />
+      {!isMarketplace && (
+        <AdminPageHeader
+          email={session.user.email?.split('@')[0] || 'Admin'}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          adminTheme={adminTheme}
+          setAdminTheme={setAdminTheme}
+          onLogout={logout}
+        />
+      )}
 
       <AdminPageDashboard
         activeTab={activeTab}
@@ -156,13 +147,15 @@ export default function AdminPage() {
         onAddProduct={pageActions.openCreateForm}
         onSelectProduct={pageActions.setViewingProduct}
         onSelectOrder={pageActions.setViewingOrder}
-        onStorefrontChange={pageActions.clearSelectionForStorefrontChange}
       />
 
-      <AdminBottomNavigation
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
+      {!isMarketplace && (
+        <AdminBottomNavigation
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          adminRole={admin?.role}
+        />
+      )}
 
       <AdminPageModals
         productProps={pageActions.productModalProps}

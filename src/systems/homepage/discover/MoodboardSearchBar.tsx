@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useGlobalCart } from '../../../shared/cart/CartContext';
-import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge, FaOpencart, FaCreditCard } from 'react-icons/fa';
+import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge, FaCreditCard, FaOpencart } from 'react-icons/fa';
 import { TiArrowBack } from 'react-icons/ti';
 import './moodboard-search.css';
 import './search-bar-expansion.css';
@@ -18,7 +17,7 @@ type MoodboardSearchBarProps = {
   ariaLabel?: string;
   className?: string;
   visible?: boolean;
-  backIcon?: 'home' | 'arrow';
+  backIcon?: 'home' | 'arrow' | 'moodboard';
   fixed?: boolean;
   showMenu?: boolean;
   onMenuClick?: () => void;
@@ -32,6 +31,7 @@ type MoodboardSearchBarProps = {
   onClearCategory?: () => void;
   onRandomDiscovery?: () => void;
   storefrontMenuLinks?: StorefrontMenuLink[];
+  adminMenuContent?: ReactNode;
 };
 
 export default function MoodboardSearchBar({
@@ -56,20 +56,20 @@ export default function MoodboardSearchBar({
   onClearCategory,
   onRandomDiscovery,
   storefrontMenuLinks,
+  adminMenuContent,
 }: MoodboardSearchBarProps) {
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
-  const { cartItems } = useGlobalCart();
-  const cartQuantity = cartItems.reduce((total, item) => total + item.quantity, 0);
   const menuExpanded = className.includes("menu-expanded");
   return (
-    <div className={`kinetic-moodboard__search-header ${fixed ? 'moodboard-search-fixed' : ''} ${className}`} aria-hidden={!visible} style={!visible ? { transform: 'translate3d(0,-125%,0)', opacity: 0, pointerEvents: 'none' } : undefined}>
+    <div className={`kinetic-moodboard__search-header ${fixed ? 'moodboard-search-fixed' : ''} ${className}`} aria-hidden={!visible} style={!visible ? { transform: 'translate3d(0,-125%,0)', pointerEvents: 'none' } : undefined}>
       <div className={`kinetic-moodboard__search-row ${showMenu ? "has-menu" : ""}`}>
-        {onBack && <button type="button" className="kinetic-moodboard__search-back" aria-label="Back" onClick={onBack} tabIndex={visible ? 0 : -1}>{backIcon === 'arrow' ? <TiArrowBack size={21} aria-hidden="true" /> : <FaHome size={18} aria-hidden="true" />}</button>}
+        {onBack && <button type="button" className="kinetic-moodboard__search-back" aria-label="Back" onClick={onBack} tabIndex={visible ? 0 : -1}>{backIcon === 'arrow' ? <TiArrowBack size={21} aria-hidden="true" /> : backIcon === 'moodboard' ? <FaThLarge size={18} aria-hidden="true" /> : <FaHome size={18} aria-hidden="true" />}</button>}
         <div className={`kinetic-moodboard__search-shell ${showMenu ? "has-menu" : ""}`}>
           {menuExpanded ? (
-            <nav className="kinetic-moodboard__discover-tools" aria-label={storefrontMenuLinks ? 'Storefront navigation' : 'Discover tools'}>
+            <nav className="kinetic-moodboard__discover-tools" aria-label={adminMenuContent ? 'Marketplace admin menu' : storefrontMenuLinks ? 'Storefront navigation' : 'Discover tools'}>
+              {adminMenuContent != null ? adminMenuContent : null}
+              {adminMenuContent == null && (<>
               {storefrontMenuLinks && storefrontMenuLinks.map((link) => <Link key={link.label} to={link.to} className="kinetic-moodboard__discover-tool" onClick={() => onMenuClick?.()}><span>{link.label}</span></Link>)}
               {!storefrontMenuLinks && (
               <>
@@ -81,12 +81,10 @@ export default function MoodboardSearchBar({
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Discovery</strong><small>Find something different</small></div>
                 <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { onRandomDiscovery?.(); onMenuClick?.(); }}><FaRandom aria-hidden="true" /><span>Explore Randomly</span></button>
-                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => setCategoriesOpen((open) => !open)} aria-expanded={categoriesOpen}><FaThLarge aria-hidden="true" /><span>Browse Categories</span></button>
-                {categoriesOpen && <div className="kinetic-moodboard__discover-category-list" aria-label="Browse discovery categories">{categories.map((category) => <button type="button" key={category.id} className="kinetic-moodboard__discover-category" onClick={() => { onCategorySelect?.(category.category); setCategoriesOpen(false); onMenuClick?.(); }}>{category.category}</button>)}</div>}
-              </div>
+                </div>
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Shopping</strong><small>Your shared Simatu basket</small></div>
-                <Link to="/cart" className="kinetic-moodboard__discover-tool"><FaOpencart aria-hidden="true" /><span>Cart</span><small>{cartQuantity}</small></Link>
+                <Link to="/cart" className="kinetic-moodboard__discover-tool"><FaOpencart aria-hidden="true" /><span>Cart</span></Link>
                 <Link to="/checkout" className="kinetic-moodboard__discover-tool"><FaCreditCard aria-hidden="true" /><span>Checkout</span></Link>
               </div>
               <div className="kinetic-moodboard__discover-group">
@@ -98,12 +96,14 @@ export default function MoodboardSearchBar({
               </div>
               </>
               )}
+              </>)}
             </nav>
           ) : (
             <input className="kinetic-moodboard__search-input" type="search" placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} tabIndex={visible ? 0 : -1} aria-label={ariaLabel} />
           )}
         </div>
         {showMenu && <button type="button" className="kinetic-moodboard__menu-button" aria-label={className.includes("menu-expanded") ? "Close menu" : "Open menu"} onClick={onMenuClick} tabIndex={visible ? 0 : -1}>{className.includes("menu-expanded") ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}</button>}
+
       </div>
     </div>
   );

@@ -19,7 +19,7 @@ export function buildAdminInvitationEmail({
   const safeStore = escapeHtml(storeName);
   const safeEmail = escapeHtml(email);
   const safeLink = escapeHtml(invitationLink);
-  const accent = storeSlug === 'poshies' ? '#ff1493' : '#8aa89b';
+  const accent = storeSlug === 'poshies' ? '#ff1493' : storeSlug === 'yotaabo' ? '#8aa89b' : '#343434';
 
   const heading = isResend
     ? 'Your invitation has been renewed'

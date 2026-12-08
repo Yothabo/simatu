@@ -1,18 +1,12 @@
-import {
-  FiDownload,
-  FiPlus,
-  FiRefreshCw,
-  FiSearch,
-} from 'react-icons/fi';
+import { FiDownload, FiPlus, FiRefreshCw, FiSearch } from 'react-icons/fi';
 import { AdminButton } from '../../../../../design-system/components';
-import type { AdminRow, Storefront } from '../../../types/admin.types';
+import type { AdminRow } from '../../../types/admin.types';
 import { exportProductsCsv } from '../utils';
 import { useSearchPopover } from '../../../hooks/useSearchPopover';
 
 type Props = {
   searchQuery: string;
   filteredProducts: AdminRow[];
-  storefrontFilter: 'all' | Storefront;
   isLoadingProducts: boolean;
   onSearchChange: (value: string) => void;
   onAddProduct: () => void;
@@ -22,7 +16,6 @@ type Props = {
 export default function ProductsToolbar({
   searchQuery,
   filteredProducts,
-  storefrontFilter,
   isLoadingProducts,
   onSearchChange,
   onAddProduct,
@@ -31,17 +24,14 @@ export default function ProductsToolbar({
   const { isSearchOpen, setIsSearchOpen, searchRef } = useSearchPopover();
 
   return (
-    <div
-      className="flex items-center flex-wrap"
-      style={{ gap: 'var(--admin-space-xs)' }}
-    >
+    <div className="flex items-center flex-wrap" style={{ gap: 'var(--admin-space-xs)' }}>
       <AdminButton
         variant="neutral"
         shape="circle"
         ariaLabel="Export products report"
         onClick={() => {
           if (isLoadingProducts || filteredProducts.length === 0) return;
-          exportProductsCsv(filteredProducts, storefrontFilter);
+          exportProductsCsv(filteredProducts);
         }}
         disabled={isLoadingProducts || filteredProducts.length === 0}
       >
@@ -57,11 +47,7 @@ export default function ProductsToolbar({
           onRefresh();
         }}
       >
-        <FiRefreshCw
-          size={18}
-          aria-hidden="true"
-          className={isLoadingProducts ? 'animate-spin' : ''}
-        />
+        <FiRefreshCw size={18} aria-hidden="true" className={isLoadingProducts ? 'animate-spin' : ''} />
       </AdminButton>
 
       <div className="relative" ref={searchRef}>
@@ -116,12 +102,7 @@ export default function ProductsToolbar({
         )}
       </div>
 
-      <AdminButton
-        variant="neutral"
-        shape="circle"
-        ariaLabel="Add product"
-        onClick={onAddProduct}
-      >
+      <AdminButton variant="neutral" shape="circle" ariaLabel="Add product" onClick={onAddProduct}>
         <FiPlus size={18} aria-hidden="true" />
       </AdminButton>
     </div>

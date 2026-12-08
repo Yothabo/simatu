@@ -11,8 +11,10 @@ const validProduct = () => ({
   name: 'Test Fragrance',
   price: 199.99,
   storefront: 'yotaabo',
-  category: 'His',
-  subcategory: 'Eau de Parfum',
+  category: '',
+  subcategory: '',
+  marketplace_category_slug: 'fashion',
+  marketplace_subcategory_id: validSubcategoryId,
   is_active: true,
   sort_order: 0,
 });
@@ -59,13 +61,17 @@ describe('validateProduct: valid input', () => {
         supplier_cost: null,
         sku: null,
         sizes: [],
-        category: 'His',
+        category: '',
         category_id: null,
-        subcategory: 'Eau de Parfum',
+        subcategory: '',
         subcategory_id: null,
+        marketplace_category_slug: 'fashion',
+        marketplace_subcategory_id: validSubcategoryId,
         description: null,
         image_url: null,
         is_active: true,
+        marketplace_visible: true,
+        storefront_visible: true,
         sort_order: 0,
       },
     });
@@ -424,25 +430,26 @@ describe('validateProduct: storefront validation', () => {
 });
 
 describe('validateProduct: category validation', () => {
-  it('rejects a missing category name and ID', () => {
+  it('does not require a legacy store-owned category name', () => {
     expect(validateProduct({
       ...validProduct(),
       category: '',
-    }).error).toBe('Please select a valid category.');
+      category_id: null,
+    }).product?.category_id).toBeNull();
   });
 
-  it('rejects a whitespace-only category', () => {
+  it('requires a shared marketplace category', () => {
     expect(validateProduct({
       ...validProduct(),
-      category: '   ',
-    }).error).toBe('Please select a valid category.');
+      marketplace_category_slug: null,
+    }).error).toBe('Select a marketplace category assigned to this store.');
   });
 
   it('rejects malformed category UUIDs', () => {
     expect(validateProduct({
       ...validProduct(),
       category_id: 'not-a-uuid',
-    }).error).toBe('Please provide a valid category.');
+    }).error).toBe('Please provide a valid legacy category reference.');
   });
 
   it('rejects category names longer than 120 characters', () => {
@@ -460,26 +467,62 @@ describe('validateProduct: category validation', () => {
   });
 });
 
+describe('validateProduct: platform subcategory validation', () => {
+  it('requires a valid marketplace subcategory UUID', () => {
+    const result = validateProduct({
+      ...validProduct(),
+      marketplace_subcategory_id: validSubcategoryId,
+    });
+    expect(result.product?.marketplace_subcategory_id).toBe(validSubcategoryId);
+  });
+
+  it('accepts marketplace category slug alongside classification ID', () => {
+    const result = validateProduct({ ...validProduct(), marketplace_category_slug: 'fashion', marketplace_subcategory_id: validSubcategoryId });
+    expect(result.product?.marketplace_category_slug).toBe('fashion');
+  });
+
+  it('requires a marketplace subcategory', () => {
+    expect(validateProduct({
+      ...validProduct(),
+      marketplace_subcategory_id: null,
+    }).error).toBe('Select a valid marketplace subcategory.');
+  });
+
+  it('rejects invalid marketplace category slug', () => {
+    expect(validateProduct({ ...validProduct(), marketplace_category_slug: 'Fashion Category' }).error).toBe('Please provide a valid marketplace category.');
+  });
+
+
+  it('does not allow an unclassified store product', () => {
+    expect(validateProduct({
+      ...validProduct(),
+      marketplace_category_slug: null,
+      marketplace_subcategory_id: null,
+    }).error).toBe('Select a marketplace category assigned to this store.');
+  });
+
+  it('rejects malformed marketplace subcategory IDs', () => {
+    expect(validateProduct({
+      ...validProduct(),
+      marketplace_subcategory_id: 'not-a-uuid',
+    }).error).toBe('Select a valid marketplace subcategory.');
+  });
+});
+
 describe('validateProduct: subcategory validation', () => {
-  it('rejects a missing subcategory name and ID', () => {
+  it('does not require a legacy store-owned subcategory name', () => {
     expect(validateProduct({
       ...validProduct(),
       subcategory: '',
-    }).error).toBe('Please provide a valid subcategory.');
-  });
-
-  it('rejects a whitespace-only subcategory', () => {
-    expect(validateProduct({
-      ...validProduct(),
-      subcategory: '   ',
-    }).error).toBe('Please provide a valid subcategory.');
+      subcategory_id: null,
+    }).product?.subcategory_id).toBeNull();
   });
 
   it('rejects malformed subcategory UUIDs', () => {
     expect(validateProduct({
       ...validProduct(),
       subcategory_id: 'not-a-uuid',
-    }).error).toBe('Please provide a valid subcategory.');
+    }).error).toBe('Please provide a valid legacy subcategory reference.');
   });
 
   it('rejects subcategory names longer than 120 characters', () => {
@@ -626,6 +669,41 @@ describe('validateProduct: sizes', () => {
     expect(result.product?.sizes).toEqual(['S', 'M', 'L']);
   });
 
+  it('splits comma-separated sizes into individual options', () => {
+    const result = validateProduct({
+      ...validProduct(),
+      sizes: ['Medium, Small, Large'],
+    });
+
+    expect(result.product?.sizes).toEqual(['Medium', 'Small', 'Large']);
+  });
+
+  it('splits semicolon and newline separated sizes', () => {
+    const result = validateProduct({
+      ...validProduct(),
+      sizes: ['Small; Medium\nLarge'],
+    });
+
+    expect(result.product?.sizes).toEqual(['Small', 'Medium', 'Large']);
+  });
+
+  it('rejects duplicates after splitting, regardless of case', () => {
+    const result = validateProduct({
+      ...validProduct(),
+      sizes: ['Small, Medium', 'small', 'Large'],
+    });
+
+    expect(result.error).toBe('Product sizes cannot contain duplicates.');
+  });
+
+  it('rejects more than 50 sizes after splitting', () => {
+    const tooManySizes = Array.from({ length: 51 }, (_, index) => 'Size ' + index).join(', ');
+    expect(validateProduct({
+      ...validProduct(),
+      sizes: [tooManySizes],
+    }).error).toBe('Product sizes must be a list of up to 50 labels.');
+  });
+
   it('defaults omitted sizes to an empty list', () => {
     expect(validateProduct(validProduct()).product?.sizes).toEqual([]);
   });
@@ -689,14 +767,14 @@ describe('validateProduct: malformed JSON-like input', () => {
     expect(validateProduct({
       ...validProduct(),
       category_id: { value: 'category-id' },
-    }).error).toBe('Please provide a valid category.');
+    }).error).toBe('Please provide a valid legacy category reference.');
   });
 
   it('rejects a non-string subcategory ID', () => {
     expect(validateProduct({
       ...validProduct(),
       subcategory_id: { value: 'subcategory-id' },
-    }).error).toBe('Please provide a valid subcategory.');
+    }).error).toBe('Please provide a valid legacy subcategory reference.');
   });
 
   it('rejects non-string product names', () => {
@@ -706,18 +784,18 @@ describe('validateProduct: malformed JSON-like input', () => {
     }).error).toBe('Product name must be between 1 and 160 characters.');
   });
 
-  it('rejects non-string category names', () => {
+  it('ignores non-string legacy category labels because shared taxonomy is authoritative', () => {
     expect(validateProduct({
       ...validProduct(),
       category: { value: 'His' },
-    }).error).toBe('Please select a valid category.');
+    }).product?.category).toBe('');
   });
 
-  it('rejects non-string subcategory names', () => {
+  it('ignores non-string legacy subcategory labels because shared taxonomy is authoritative', () => {
     expect(validateProduct({
       ...validProduct(),
       subcategory: { value: 'Eau de Parfum' },
-    }).error).toBe('Please provide a valid subcategory.');
+    }).product?.subcategory).toBe('');
   });
 
   it('rejects non-string descriptions', () => {

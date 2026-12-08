@@ -9,7 +9,6 @@ type Props = Pick<
   ProductFormFieldsProps,
   'form' | 'sizeInput' | 'setSizeInput' | 'onAddSize' | 'onRemoveSize'
 >;
-
 export default function ProductSizesField({
   form,
   sizeInput,
@@ -18,7 +17,7 @@ export default function ProductSizesField({
   onRemoveSize,
 }: Props) {
   return (
-    <AdminField label="Sizes" hint="Press Enter to add each size">
+    <AdminField label="Sizes">
       <div style={{ display: 'flex', gap: 'var(--admin-space-xs)' }}>
         <AdminInput
           value={sizeInput}
@@ -29,7 +28,7 @@ export default function ProductSizesField({
               onAddSize();
             }
           }}
-          placeholder="e.g. S, M, L"
+          placeholder="Size"
         />
         <button
           type="button"
@@ -53,7 +52,6 @@ export default function ProductSizesField({
           Add
         </button>
       </div>
-
       {form.sizes.length > 0 && (
         <div
           style={{

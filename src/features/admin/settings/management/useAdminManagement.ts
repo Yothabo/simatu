@@ -12,7 +12,8 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const [isInviting, setIsInviting] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [email, setEmail] = useState('');
-  const [storeSlug, setStoreSlug] = useState<'yotaabo' | 'poshies'>('yotaabo');
+  const [storeSlug, setStoreSlug] = useState('');
+  const [stores, setStores] = useState<Array<{ id: string; name: string; slug: string }>>([]);
   const [loadError, setLoadError] = useState('');
 
   const loadAdmins = useCallback(async () => {
@@ -26,6 +27,11 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
       if (!response.ok) throw new Error('Failed to load admins');
       const data = await response.json();
       setAdmins(Array.isArray(data.admins) ? data.admins : []);
+      const availableStores = Array.isArray(data.stores) ? data.stores : [];
+      setStores(availableStores);
+      setStoreSlug((current) => availableStores.some((store: { slug: string }) => store.slug === current)
+        ? current
+        : availableStores[0]?.slug || '');
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load admins');
     } finally {
@@ -41,7 +47,7 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
     e.preventDefault();
     setIsInviting(true);
     try {
-      const response = await fetch('/api/admins/invite', {
+      const response = await fetch('/api/admins', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -63,9 +69,13 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const handleDeleteAdmin = async (admin: AdminRecord) => {
     setActionLoadingId(admin.id);
     try {
-      const response = await fetch(`/api/admins?id=${admin.id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${accessToken}` },
+      const response = await fetch('/api/admin-delete', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminId: admin.id }),
       });
       if (!response.ok) throw new Error('Failed to delete admin');
       toast.success('Admin removed');
@@ -80,13 +90,13 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const handleResend = async (admin: AdminRecord) => {
     setActionLoadingId(admin.id);
     try {
-      const response = await fetch('/api/admins/invitations', {
+      const response = await fetch('/api/admin-invitations-resend', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ id: admin.id, action: 'resend' }),
+        body: JSON.stringify({ adminId: admin.id }),
       });
       if (!response.ok) throw new Error('Failed to resend');
       toast.success('Invitation resent');
@@ -101,13 +111,13 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   const handleRevoke = async (admin: AdminRecord) => {
     setActionLoadingId(admin.id);
     try {
-      const response = await fetch('/api/admins/invitations', {
+      const response = await fetch('/api/admin-invitations-revoke', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ id: admin.id, action: 'revoke' }),
+        body: JSON.stringify({ adminId: admin.id }),
       });
       if (!response.ok) throw new Error('Failed to revoke');
       toast.success('Invitation revoked');
@@ -122,7 +132,7 @@ export function useAdminManagement({ accessToken }: UseAdminManagementArgs) {
   return {
     admins, isLoading, isInviting, actionLoadingId,
     email, setEmail,
-    storeSlug, setStoreSlug,
+    storeSlug, setStoreSlug, stores,
     loadError,
     loadAdmins,
     handleInvite,

@@ -1,7 +1,6 @@
 import type {
   AdminRow,
   Order,
-  Storefront,
 } from '../../../types/admin.types';
 import type { AdminActivity } from '../../../hooks/adminActivity.types';
 
@@ -11,10 +10,7 @@ export type AdminOverviewProps = {
   onAddProduct: () => void;
   orders: Order[];
   products: AdminRow[];
-  storefrontFilter: 'all' | Storefront;
-  onStorefrontChange: (value: 'all' | Storefront) => void;
-  canSwitchStore: boolean;
-  storeCreatedAt: Partial<Record<Storefront, string>>;
+  canAddProduct: boolean;
   onRefresh: () => Promise<void>;
   ordersLoadError: string | null;
   productsLoadError: string | null;

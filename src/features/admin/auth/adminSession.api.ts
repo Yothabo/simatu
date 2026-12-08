@@ -1,5 +1,12 @@
 import type { Session } from '@supabase/supabase-js';
 
+export class AdminSessionRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = 'AdminSessionRequestError';
+  }
+}
+
 export async function updateAppSession(
   currentSession: Session,
   action: 'heartbeat' | 'logout',
@@ -19,8 +26,9 @@ export async function updateAppSession(
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
 
-    throw new Error(
+    throw new AdminSessionRequestError(
       payload?.error || 'Unable to update administrator session.',
+      response.status,
     );
   }
 }

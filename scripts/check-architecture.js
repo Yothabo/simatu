@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const sourceRoot = path.resolve('src');
 const systemsRoot = path.join(sourceRoot, 'systems');
-const systemNames = new Set(['homepage', 'storefront', 'admin']);
+const systemNames = new Set(['homepage', 'marketplace']);
 const sourceExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css']);
 const errors = [];
 
@@ -32,8 +32,8 @@ function systemTarget(fromFile, specifier) {
   return relative[0] ?? null;
 }
 
-// Systems may depend on their own internals and neutral shared code, never
-// another system's implementation details.
+// Marketplace and homepage may depend on neutral shared code, never on each
+// other's private implementation details.
 for (const systemName of systemNames) {
   for (const file of collectFiles(path.join(systemsRoot, systemName))) {
     const source = fs.readFileSync(file, 'utf8');
@@ -68,12 +68,17 @@ for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
   }
 }
 
-// App composition can import only public entry points for each system.
+// App composition imports only public entry points for active systems.
 const publicSystemEntrypoints = new Map([
   ['homepage', new Set([''])],
-  ['storefront', new Set(['core', 'experience'])],
-  ['admin', new Set([''])],
+  ['marketplace', new Set([''])],
 ]);
+
+for (const [systemName] of publicSystemEntrypoints) {
+  if (!fs.existsSync(path.join(systemsRoot, systemName, 'index.ts'))) {
+    errors.push('systems/' + systemName + ' must expose a public index.ts entry point');
+  }
+}
 
 for (const file of collectFiles(path.join(sourceRoot, 'app'))) {
   const source = fs.readFileSync(file, 'utf8');
@@ -87,7 +92,7 @@ for (const file of collectFiles(path.join(sourceRoot, 'app'))) {
       if (relative[0] !== '..' && relative[0] !== '') parts = relative;
     }
 
-    if (!parts || !systemNames.has(parts[0])) continue;
+    if (!parts || !publicSystemEntrypoints.has(parts[0])) continue;
     const subpath = parts.slice(1).join('/');
     if (!publicSystemEntrypoints.get(parts[0]).has(subpath)) {
       errors.push(
@@ -99,78 +104,59 @@ for (const file of collectFiles(path.join(sourceRoot, 'app'))) {
   }
 }
 
-
-// The entire storefront experience (pages, components, checkout and styles)
-// must be store-agnostic. Store-specific copy and presentation live in core
-// configuration or store-owned theme modules.
-const storefrontExperienceRoot = path.join(systemsRoot, 'storefront', 'experience');
-for (const file of collectFiles(storefrontExperienceRoot)) {
-  const source = fs.readFileSync(file, 'utf8');
-  const relativeFile = path.relative(process.cwd(), file);
-  if (/\b(?:isPoshies|isYotaabo)\b|\b(?:storeName|name|storeKey)\s*!?==?\s*['"](?:Poshies|Yotaabo|poshies|yotaabo)['"]/.test(source)) {
-    errors.push(relativeFile + ' contains store-identity branching; move the decision into storefront configuration');
-  }
-  if (/['"](?:Poshies|Yotaabo)['"]/.test(source)) {
-    errors.push(relativeFile + ' contains a hard-coded store identity; read the active store name or copy from configuration');
-  }
-  const importsStoreOwnedModule = /(?:from\s*|import\s*)['"][^'"]*\/stores\/[a-z0-9_-]+\//i.test(source);
-  if (importsStoreOwnedModule) {
-    errors.push(relativeFile + ' imports a store-owned implementation; store themes must be discovered by key, not registered in shared experience files');
-  }
-  if (/\b(?:poshies|yotaabo)-[a-z0-9_-]+/i.test(source)) {
-    errors.push(relativeFile + ' contains a brand-prefixed presentation selector; use a neutral storefront class');
-  }
-  if (/#(?:ff1493|8aa89b|c8ad8d)\b/i.test(source)) {
-    errors.push(relativeFile + ' contains a store-owned palette literal; consume a semantic storefront token');
-  }
-  if (/\b(?:primaryAccent|accentColor)\s*===/.test(source)) {
-    errors.push(relativeFile + ' branches on a concrete accent value; use configured presentation roles or semantic tokens');
+// Retired storefront architecture must not return as an active dependency.
+const retiredPaths = [
+  path.join(systemsRoot, 'storefront'),
+  path.resolve('netlify/functions/orders.mjs'),
+  path.resolve('netlify/functions/inventory.mjs'),
+  path.resolve('netlify/functions/products.mjs'),
+];
+for (const retiredPath of retiredPaths) {
+  if (fs.existsSync(retiredPath)) {
+    errors.push(path.relative(process.cwd(), retiredPath) + ' is retired and must not be restored');
   }
 }
 
-// Storefront routes and cart storage must be configuration-driven so a new
-// store does not require edits to shared route or cart implementations.
-const storefrontRoutesPath = path.join(sourceRoot, 'app', 'App.tsx');
-const storefrontRoutesSource = fs.existsSync(storefrontRoutesPath)
-  ? fs.readFileSync(storefrontRoutesPath, 'utf8')
-  : '';
-if (!/Object\.entries\(STOREFRONTS\)/.test(storefrontRoutesSource)) {
-  errors.push('src/app/App.tsx must generate storefront routes from STOREFRONTS configuration');
+const appPath = path.join(sourceRoot, 'app', 'App.tsx');
+const appSource = fs.existsSync(appPath) ? fs.readFileSync(appPath, 'utf8') : '';
+if (!/GlobalCartProvider/.test(appSource) || !/MarketplaceLayout/.test(appSource)) {
+  errors.push('src/app/App.tsx must scope the global cart provider to marketplace routes');
+}
+if (/STOREFRONTS|['"]\/(?:poshies|yotaabo)(?:\/|['"])/i.test(appSource)) {
+  errors.push('src/app/App.tsx must not register retired brand storefront routes');
 }
 
-const storefrontCartPath = path.join(systemsRoot, 'storefront', 'core', 'context', 'CartContext.tsx');
-const storefrontCartSource = fs.existsSync(storefrontCartPath)
-  ? fs.readFileSync(storefrontCartPath, 'utf8')
-  : '';
-if (!/storefront:\s*string/.test(storefrontCartSource)) {
-  errors.push('StorefrontCartProvider must accept any configured storefront key');
+const cartPath = path.join(sourceRoot, 'shared', 'cart', 'CartContext.tsx');
+const cartSource = fs.existsSync(cartPath) ? fs.readFileSync(cartPath, 'utf8') : '';
+if (/storefront|storeName|defaultStorefront|forceStorefront/i.test(cartSource)) {
+  errors.push('Global marketplace cart must not partition items by legacy storefront identity');
 }
 
-const storefrontConfigurationPath = path.join(systemsRoot, 'storefront', 'core', 'configuration', 'storefronts.ts');
-const storefrontConfigurationSource = fs.existsSync(storefrontConfigurationPath)
-  ? fs.readFileSync(storefrontConfigurationPath, 'utf8')
+const categoryApiPath = path.resolve('netlify/functions/marketplace-categories.mjs');
+const categoryApiSource = fs.existsSync(categoryApiPath)
+  ? fs.readFileSync(categoryApiPath, 'utf8')
   : '';
-if (!/STOREFRONTS:\s*Record<string,\s*StorefrontConfiguration>/.test(storefrontConfigurationSource)) {
-  errors.push('Storefront configuration must accept arbitrary storefront keys');
+if (!/FROM public\.marketplace_categories/.test(categoryApiSource) ||
+    /FROM public\.stores|FROM public\.categories/.test(categoryApiSource)) {
+  errors.push('Marketplace taxonomy API must read the central marketplace_categories table');
 }
 
-const storefrontThemeProviderPath = path.join(systemsRoot, 'storefront', 'core', 'components', 'StorefrontThemeProvider.tsx');
-const storefrontThemeProviderSource = fs.existsSync(storefrontThemeProviderPath)
-  ? fs.readFileSync(storefrontThemeProviderPath, 'utf8')
+const ordersApiPath = path.resolve('netlify/functions/marketplace-orders.mjs');
+const ordersApiSource = fs.existsSync(ordersApiPath)
+  ? fs.readFileSync(ordersApiPath, 'utf8')
   : '';
-if (!/designSystem\.overrides/.test(storefrontThemeProviderSource) ||
-    !/import\.meta\.glob/.test(storefrontThemeProviderSource) ||
-    !/query:\s*['"]\?url['"]/.test(storefrontThemeProviderSource)) {
-  errors.push('StorefrontThemeProvider must apply semantic overrides and auto-discover store theme stylesheets');
+if (!/public\.marketplace_orders/.test(ordersApiSource) ||
+    /public\.orders\b/.test(ordersApiSource)) {
+  errors.push('Marketplace order API must use central marketplace order tables only');
 }
 
-const storefrontCategoriesApiPath = path.resolve('netlify/functions/categories.mjs');
-const storefrontCategoriesApiSource = fs.existsSync(storefrontCategoriesApiPath)
-  ? fs.readFileSync(storefrontCategoriesApiPath, 'utf8')
+const productsApiPath = path.resolve('netlify/functions/marketplace-products.mjs');
+const productsApiSource = fs.existsSync(productsApiPath)
+  ? fs.readFileSync(productsApiPath, 'utf8')
   : '';
-if (/new Set\(\[['"]yotaabo['"],\s*['"]poshies['"]\]\)/.test(storefrontCategoriesApiSource) ||
-    !/FROM public\.stores\s+WHERE slug = \$1 AND is_active IS TRUE/.test(storefrontCategoriesApiSource)) {
-  errors.push('Storefront category API must resolve any active storefront from the stores table, not a fixed brand allowlist');
+if (!/public\.marketplace_products/.test(productsApiSource) ||
+    /public\.products\b/.test(productsApiSource)) {
+  errors.push('Marketplace product API must use central marketplace product tables only');
 }
 
 if (errors.length > 0) {

@@ -7,12 +7,11 @@ import type { ProductFormFieldsProps } from '../ProductFormFields.types';
 
 type Props = Pick<
   ProductFormFieldsProps,
-  'form' | 'adminRole' | 'statusValue' | 'setStatusValue' | 'onChange'
+  'form' | 'statusValue' | 'setStatusValue' | 'onChange'
 >;
 
 export default function ProductIdentityFields({
   form,
-  adminRole,
   statusValue,
   setStatusValue,
   onChange,
@@ -26,40 +25,6 @@ export default function ProductIdentityFields({
           placeholder="e.g. Noir Oud"
         />
       </AdminField>
-
-      {adminRole === 'super_admin' ? (
-        <AdminField label="Storefront">
-          <CustomDropdown
-            value={form.storefront}
-            onChange={(value) => onChange('storefront', value)}
-            options={[
-              { value: 'yotaabo', label: 'Yotaabo' },
-              { value: 'poshies', label: 'Poshies' },
-            ]}
-            placeholder="Select storefront"
-          />
-        </AdminField>
-      ) : (
-        <AdminField label="Storefront">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              height: '40px',
-              borderWidth: '1px',
-              borderStyle: 'solid',
-              borderColor: 'var(--admin-border-strong)',
-              borderRadius: 'var(--ds-radius-lg)',
-              paddingInline: 'var(--admin-space-sm)',
-              fontSize: 'var(--admin-size-body)',
-              color: 'var(--admin-text-primary)',
-              backgroundColor: 'var(--admin-surface-subtle)',
-            }}
-          >
-            {form.storefront === 'poshies' ? 'Poshies' : 'Yotaabo'}
-          </div>
-        </AdminField>
-      )}
 
       <div style={GRID_STYLE}>
         <AdminField label="Status" required>
@@ -77,12 +42,12 @@ export default function ProductIdentityFields({
           />
         </AdminField>
 
-        <AdminField label="SKU">
+        <AdminField label="SKU" required>
           <AdminInput
             value={form.sku ?? ''}
             onChange={(e) => onChange('sku', e.target.value.toUpperCase())}
-            placeholder="e.g. YOT-001"
-            maxLength={80}
+            placeholder="e.g. SIM-001"
+            maxLength={100}
           />
         </AdminField>
       </div>

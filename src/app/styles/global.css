@@ -148,3 +148,209 @@ input:-webkit-autofill:active {
 .loading-dot:nth-child(1) { animation-delay: -0.32s; }
 .loading-dot:nth-child(2) { animation-delay: -0.16s; }
 .loading-dot:nth-child(3) { animation-delay: 0s; }
+
+/* Marketplace discovery: compact app-store-style product rows and swipeable lists. */
+.marketplace-product-discovery-page .marketplace-product-moodboard { display:flex !important; flex-direction:column !important; height:100% !important; min-height:0 !important; margin:0 !important; }
+.marketplace-product-discovery-page .marketplace-product-moodboard__heading { display:none !important; }
+.marketplace-product-sections { display:flex; flex:0 0 auto; gap:8px; padding:12px 16px 14px; overflow-x:auto; scrollbar-width:none; }
+.marketplace-product-sections::-webkit-scrollbar { display:none; }
+.marketplace-product-sections button { border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:8px 14px; color:rgba(255,255,255,.68); white-space:nowrap; font-size:12px; background:#1c1c1c; }
+.marketplace-product-sections button.is-active { color:#111; background:#f4f1ec; border-color:#f4f1ec; font-weight:700; }
+.marketplace-product-list-carousel { display:flex; flex:1 1 auto; min-height:0; width:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.marketplace-product-list-carousel::-webkit-scrollbar { display:none; }
+.marketplace-product-list-slide { flex:0 0 100%; min-width:100%; max-width:100%; min-height:0; scroll-snap-align:start; display:flex; flex-direction:column; overflow:hidden; }
+.marketplace-product-list-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:0 12px 18px; }
+.marketplace-product-list-row { display:flex; align-items:center; width:100%; min-height:116px; gap:14px; padding:12px 2px; text-align:left; color:#f4f1ec; border-bottom:1px solid rgba(255,255,255,.09); background:transparent; }
+.marketplace-product-list-row__image { width:92px; height:92px; flex:0 0 92px; overflow:hidden; border-radius:8px; background:#242424; }
+.marketplace-product-list-row__image img { width:100%; height:100%; object-fit:cover; }
+.marketplace-product-list-row__details { min-width:0; flex:1; display:flex; flex-direction:column; gap:6px; }
+.marketplace-product-list-row__details strong { font-size:14px; line-height:1.3; font-weight:600; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.marketplace-product-list-row__details > span { font-size:11px; color:rgba(244,241,236,.55); }
+.marketplace-product-list-row__meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
+.marketplace-product-list-row__meta b { font-size:13px; font-weight:650; }
+.marketplace-product-list-row__meta small { font-size:10px; color:rgba(244,241,236,.52); }
+.marketplace-product-list-empty { padding:24px 12px; color:rgba(244,241,236,.65); font-size:13px; }
+.marketplace-product-section-dots { display:flex; justify-content:center; gap:6px; flex:0 0 auto; padding:8px 0 max(10px,env(safe-area-inset-bottom)); }
+.marketplace-product-section-dots span { width:6px; height:6px; border-radius:999px; background:rgba(255,255,255,.3); }
+.marketplace-product-section-dots span.is-active { width:18px; background:#f4f1ec; }
+@media (max-width:480px) { .marketplace-product-list-row { min-height:104px; gap:12px; } .marketplace-product-list-row__image { width:84px; height:84px; flex-basis:84px; } }
+
+/* Discovery sections: stacked lists with a seven-item swipe-paginated Recommended carousel. */
+.marketplace-product-moodboard { display:flex; flex-direction:column; gap:22px; }
+.marketplace-product-list-section { display:flex; flex-direction:column; min-width:0; }
+.marketplace-product-list-section__header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 14px 8px; }
+.marketplace-product-list-section__header h2 { margin:0; font-size:16px; font-weight:650; }
+.marketplace-product-list-section__header span { color:rgba(244,241,236,.5); font-size:11px; }
+.marketplace-product-recommended-carousel { display:flex; width:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.marketplace-product-recommended-carousel::-webkit-scrollbar { display:none; }
+.marketplace-product-recommended-page { flex:0 0 100%; min-width:100%; max-width:100%; display:flex; flex-direction:column; scroll-snap-align:start; }
+.marketplace-product-list-section .marketplace-product-list-scroll { padding:0 12px; }
+.marketplace-product-recommended-page .marketplace-product-list-row { padding:10px 2px; min-height:102px; }
+.marketplace-product-recommended-page .marketplace-product-list-row__image { width:78px; height:78px; flex-basis:78px; }
+.marketplace-product-recommended-pagination { display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 14px 2px; }
+.marketplace-product-recommended-pagination > button { border:0; background:transparent; color:#f4f1ec; font-size:24px; line-height:1; padding:4px 8px; }
+.marketplace-product-recommended-pagination > button:disabled { opacity:.3; }
+.marketplace-product-recommended-pagination > div { display:flex; align-items:center; gap:5px; }
+.marketplace-product-recommended-pagination > div button { border:0; width:7px; height:7px; border-radius:50%; padding:0; background:rgba(255,255,255,.3); }
+.marketplace-product-recommended-pagination > div button.is-active { width:18px; border-radius:6px; background:#f4f1ec; }
+.marketplace-product-recommended-pagination > span { font-size:11px; color:rgba(244,241,236,.55); }
+
+.marketplace-product-discovery-page .marketplace-product-moodboard { height:auto !important; min-height:unset !important; }
+.marketplace-product-moodboard__heading { display:none !important; }
+
+
+/* marketplace product-row peek + spacing refinement */
+.marketplace-product-list-section { gap: 2px; margin: 0 0 16px; }
+.marketplace-product-list-section__header { padding: 0 16px 10px; }
+.marketplace-product-recommended-carousel {
+  display:flex;
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.marketplace-product-recommended-carousel::-webkit-scrollbar { display:none; }
+.marketplace-product-recommended-page {
+  flex:0 0 100%;
+  min-width:100%;
+  max-width:100%;
+  height:calc(5 * 102px + 34px);
+  max-height:calc(5 * 102px + 34px);
+  display:flex;
+  flex-direction:column;
+  scroll-snap-align:start;
+  overflow:hidden;
+}
+.marketplace-product-recommended-page .marketplace-product-list-row {
+  min-height:102px;
+  padding:8px 12px;
+  gap:12px;
+}
+.marketplace-product-recommended-page .marketplace-product-list-row__image {
+  width:78px;
+  height:78px;
+  flex-basis:78px;
+}
+.marketplace-product-list-row__details { gap:5px; }
+@media (max-width:480px) {
+  .marketplace-product-recommended-page {
+    height:calc(5 * 104px + 34px);
+    max-height:calc(5 * 104px + 34px);
+  }
+  .marketplace-product-recommended-page .marketplace-product-list-row {
+    min-height:104px;
+    padding:8px 10px;
+  }
+  .marketplace-product-recommended-page .marketplace-product-list-row__image {
+    width:84px;
+    height:84px;
+    flex-basis:84px;
+  }
+}
+
+
+/* marketplace preview row width */
+.marketplace-product-recommended-page .marketplace-product-list-row--peek {
+  width: 82%;
+  max-width: 82%;
+  align-self: flex-start;
+  margin-left: 12px;
+}
+@media (max-width: 480px) {
+  .marketplace-product-recommended-page .marketplace-product-list-row--peek {
+    width: 76%;
+    max-width: 76%;
+    margin-left: 10px;
+  }
+}
+
+
+/* mobile next-page carousel peek */
+@media (max-width: 480px) {
+  .marketplace-product-recommended-carousel { gap: 8px; padding-right: 12px; }
+  .marketplace-product-recommended-page { flex: 0 0 92%; min-width: 92%; max-width: 92%; }
+}
+
+/* Marketplace carousel refinement: four rows, tight pagination and native tactile swipe. */
+.marketplace-product-recommended-page {
+  height: calc(4 * 102px);
+  max-height: calc(4 * 102px);
+  scroll-snap-stop: always;
+}
+.marketplace-product-recommended-carousel {
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: x mandatory;
+}
+.marketplace-product-recommended-pagination { padding-top: 4px; }
+@media (max-width: 480px) {
+  .marketplace-product-recommended-page {
+    height: calc(4 * 104px);
+    max-height: calc(4 * 104px);
+  }
+  .marketplace-product-recommended-carousel { scroll-snap-type: x mandatory; }
+}
+
+/* Discovery two-axis navigation: vertical section snap, horizontal product paging. */
+.marketplace-product-discovery-snap-container {
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.marketplace-product-discovery-snap-container::-webkit-scrollbar { display: none; }
+.marketplace-product-discovery-snap-container > .marketplace-product-discovery-snap-section {
+  flex: 0 0 100%;
+  min-height: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+}
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-carousel {
+  flex: 0 0 auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+
+/* Discovery viewport panels: vertical snapping and fade are scoped to content, not page chrome. */
+.marketplace-product-discovery-snap-container { height:100%; min-height:0; overflow-y:auto; scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+.marketplace-product-discovery-snap-container > .marketplace-product-discovery-snap-section { flex:0 0 100%; height:100%; min-height:100%; max-height:100%; margin:0; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden; opacity:.56; transform:scale(.992); transition:opacity 220ms ease, transform 220ms ease; }
+.marketplace-product-discovery-snap-container > .marketplace-product-discovery-snap-section.is-active { opacity:1; transform:scale(1); }
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-carousel { flex:1 1 auto; min-height:0; height:0; }
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-page { height:100%; max-height:100%; min-height:0; }
+.marketplace-product-discovery-snap-section .marketplace-product-list-row { flex:1 1 0; min-height:0; }
+@media (prefers-reduced-motion:reduce) { .marketplace-product-discovery-snap-container > .marketplace-product-discovery-snap-section { transition:none; transform:none; } }
+
+
+/* Restore visible product rows inside snapped discovery panels (avoid zero-height carousel tracks). */
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-carousel { flex:0 0 auto !important; min-height:calc(4 * 102px) !important; height:calc(4 * 102px) !important; }
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-page { flex:0 0 100% !important; min-height:calc(4 * 102px) !important; height:calc(4 * 102px) !important; max-height:none !important; }
+.marketplace-product-discovery-snap-section .marketplace-product-list-row { flex:0 0 102px !important; min-height:102px !important; }
+@media (max-width:480px) {
+ .marketplace-product-discovery-snap-section .marketplace-product-recommended-carousel { min-height:calc(4 * 104px) !important; height:calc(4 * 104px) !important; }
+ .marketplace-product-discovery-snap-section .marketplace-product-recommended-page { min-height:calc(4 * 104px) !important; height:calc(4 * 104px) !important; }
+ .marketplace-product-discovery-snap-section .marketplace-product-list-row { flex-basis:104px !important; min-height:104px !important; }
+}
+
+
+/* Marketplace discovery returns to natural document scrolling with section-header stickiness. */
+.marketplace-product-discovery-snap-container { height:auto !important; min-height:0 !important; overflow:visible !important; overflow-y:visible !important; scroll-snap-type:none !important; scroll-behavior:auto; }
+.marketplace-product-discovery-snap-container > .marketplace-product-discovery-snap-section { flex:0 0 auto !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; scroll-snap-align:none !important; scroll-snap-stop:normal !important; opacity:1 !important; transform:none !important; transition:none !important; margin:0 0 22px !important; }
+.marketplace-product-discovery-snap-section .marketplace-product-list-section__header { position:sticky; top:0; z-index:20; background:#181715; padding-top:10px; padding-bottom:10px; }
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-carousel { flex:0 0 auto !important; height:auto !important; min-height:0 !important; }
+.marketplace-product-discovery-snap-section .marketplace-product-recommended-page { height:auto !important; max-height:none !important; min-height:0 !important; }
+.marketplace-product-discovery-snap-section .marketplace-product-list-row { flex:0 0 auto !important; min-height:102px !important; }
+@media (max-width:480px) { .marketplace-product-discovery-snap-section .marketplace-product-list-row { min-height:104px !important; } }

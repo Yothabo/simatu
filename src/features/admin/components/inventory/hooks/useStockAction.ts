@@ -1,26 +1,19 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import type {
-  InventoryItem,
-  StockAction,
-  StorefrontFilter,
-  InventoryResponse,
-} from '../types';
+import type { InventoryItem, StockAction, InventoryResponse } from '../types';
 import { fetchInventorySnapshot, submitStockMovement } from './stockAction.api';
 
 type Args = {
   inventory: InventoryItem[];
-  storefrontFilter: StorefrontFilter;
   accessToken: string;
-  applyInventoryResponse: (
-    data: InventoryResponse,
-    persistSnapshot?: boolean,
-  ) => void;
+  applyInventoryResponse: (data: InventoryResponse) => void;
   setLoadError: (message: string) => void;
 };
 
+const inventoryKey = (item: InventoryItem) =>
+  `${item.product_id}::${item.variant_id || ''}`;
+
 export function useStockAction({
   inventory,
-  storefrontFilter,
   accessToken,
   applyInventoryResponse,
   setLoadError,
@@ -31,13 +24,9 @@ export function useStockAction({
   const [selectedProductId, setSelectedProductId] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [reason, setReason] = useState('');
-  const [adjustmentDirection, setAdjustmentDirection] = useState<
-    'increase' | 'decrease'
-  >('increase');
+  const [adjustmentDirection, setAdjustmentDirection] = useState<'increase' | 'decrease'>('increase');
 
-  const selectedProduct = inventory.find(
-    (item) => item.product_id === selectedProductId,
-  );
+  const selectedProduct = inventory.find((item) => inventoryKey(item) === selectedProductId);
 
   const openReceive = useCallback(() => {
     setSubmitError('');
@@ -56,111 +45,60 @@ export function useStockAction({
     setStockAction('adjust');
   }, []);
 
-  const close = useCallback(() => {
-    setStockAction(null);
-  }, []);
+  const close = useCallback(() => setStockAction(null), []);
 
-  const handleSubmit = useCallback(
-    async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
+  const handleSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!stockAction || !accessToken || !selectedProduct) {
+      setSubmitError('Select a valid marketplace product or variant.');
+      return;
+    }
 
-      if (
-        !stockAction ||
-        storefrontFilter === 'all' ||
-        !accessToken ||
-        !selectedProduct
-      ) {
-        setSubmitError('Select a storefront and a valid product.');
-        return;
-      }
+    const parsedQuantity = Number(quantity);
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 1 || parsedQuantity > 1_000_000) {
+      setSubmitError('Quantity must be a whole number between 1 and 1,000,000.');
+      return;
+    }
 
-      const parsedQuantity = Number(quantity);
+    const action = stockAction === 'receive'
+      ? selectedProduct.is_initialized ? 'replenishment' : 'opening-stock'
+      : adjustmentDirection === 'increase' ? 'adjustment-increase' : 'adjustment-decrease';
 
-      if (
-        !Number.isInteger(parsedQuantity) ||
-        parsedQuantity < 1 ||
-        parsedQuantity > 1000000
-      ) {
-        setSubmitError(
-          'Quantity must be a whole number between 1 and 1,000,000.',
-        );
-        return;
-      }
+    if (action !== 'opening-stock' && !reason.trim()) {
+      setSubmitError('A reason is required for this stock movement.');
+      return;
+    }
 
-      const action =
-        stockAction === 'receive'
-          ? selectedProduct.is_initialized
-            ? 'replenishment'
-            : 'opening-stock'
-          : adjustmentDirection === 'increase'
-            ? 'adjustment-increase'
-            : 'adjustment-decrease';
+    setIsSubmitting(true);
+    setSubmitError('');
 
-      const requiresReason = action !== 'opening-stock';
-
-      if (requiresReason && !reason.trim()) {
-        setSubmitError('A reason is required for this stock movement.');
-        return;
-      }
-
-      setIsSubmitting(true);
-      setSubmitError('');
+    try {
+      await submitStockMovement({
+        accessToken,
+        productId: selectedProduct.product_id,
+        variantId: selectedProduct.variant_id,
+        action,
+        quantity: parsedQuantity,
+        reason: reason.trim(),
+      });
+      setStockAction(null);
+      setSelectedProductId('');
+      setQuantity('1');
+      setReason('');
+      setAdjustmentDirection('increase');
 
       try {
-        await submitStockMovement({
-          accessToken,
-          storefront: storefrontFilter,
-          productId: selectedProduct.product_id,
-          action,
-          quantity: parsedQuantity,
-          reason: reason.trim(),
-        });
-
-        // The stock movement is committed. Close the form before refreshing
-        // so a refresh failure cannot lead to the same movement being submitted again.
-        setStockAction(null);
-        setSelectedProductId('');
-        setQuantity('1');
-        setReason('');
-        setAdjustmentDirection('increase');
-
-        try {
-          const refreshData = await fetchInventorySnapshot({
-            accessToken,
-            storefront: storefrontFilter,
-          });
-
-          applyInventoryResponse(refreshData);
-          setLoadError('');
-        } catch (refreshError) {
-          setLoadError(
-            `Stock was saved, but inventory could not be refreshed. Reload the page. ${
-              refreshError instanceof Error ? refreshError.message : ''
-            }`.trim(),
-          );
-        }
+        applyInventoryResponse(await fetchInventorySnapshot(accessToken));
+        setLoadError('');
       } catch (error) {
-        setSubmitError(
-          error instanceof Error
-            ? error.message
-            : 'Unable to save the stock movement.',
-        );
-      } finally {
-        setIsSubmitting(false);
+        setLoadError(`Stock was saved, but inventory could not be refreshed. Reload the page. ${error instanceof Error ? error.message : ''}`.trim());
       }
-    },
-    [
-      accessToken,
-      adjustmentDirection,
-      applyInventoryResponse,
-      quantity,
-      reason,
-      selectedProduct,
-      setLoadError,
-      stockAction,
-      storefrontFilter,
-    ],
-  );
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to save the stock movement.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [accessToken, adjustmentDirection, applyInventoryResponse, quantity, reason, selectedProduct, setLoadError, stockAction]);
 
   return {
     stockAction,

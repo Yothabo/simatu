@@ -1,7 +1,0 @@
-/* Poshies typography roles; font files are loaded by its design-system entry. */
-:root[data-storefront="poshies"] {
-  --poshies-font-body: 'Montserrat', sans-serif;
-  --poshies-font-heading: 'Anton', sans-serif;
-  --sf-font-body: var(--poshies-font-body);
-  --sf-font-heading: var(--poshies-font-heading);
-}

@@ -7,13 +7,15 @@ export type AdminRow = AdminProduct & {
   created_at: string;
 };
 
-export type Tab = 'overview' | 'products' | 'orders' | 'inventory' | 'activities' | 'settings';
+export type Tab = 'overview' | 'products' | 'orders' | 'inventory' | 'activities' | 'business' | 'marketplace' | 'settings';
 
-export type CategoryFilter = 'All' | 'His' | 'Hers' | 'Spaces' | 'Lounge' | 'Hidden';
+export type CategoryFilter = string;
 
 export type OrderStatus =
   | 'pending'
   | 'confirmed'
+  | 'processing'
+  | 'shipped'
   | 'delivered'
   | 'cancelled';
 
@@ -21,6 +23,8 @@ export type OrderFilter =
   | 'All'
   | 'Pending'
   | 'Confirmed'
+  | 'Processing'
+  | 'Shipped'
   | 'Delivered'
   | 'Cancelled';
 
@@ -29,17 +33,18 @@ export type OrderItem = {
   name: string;
   price: number;
   qty: number;
+  variant_name?: string | null;
+  sku?: string | null;
 };
-
-export type Storefront = 'yotaabo' | 'poshies';
 
 export type Order = {
   id: string;
-  storefront: Storefront;
-  checkout_group_id?: string | null;
   order_number: string;
   customer_name: string;
   customer_phone: string;
+  delivery_address: string;
+  payment_status: 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded';
+  reservation_expires_at?: string | null;
   items: OrderItem[];
   subtotal: number;
   status: OrderStatus;
@@ -59,7 +64,6 @@ export type AdminPageHeaderProps = {
   filters?: ReactNode;
 };
 
-// Props for the refactored Admin Overview component
 export type AdminOverviewProps = {
   activities: AdminActivity[];
   isLoadingActivities: boolean;
@@ -73,7 +77,7 @@ export type AdminOverviewProps = {
   stats: {
     total: number;
     active: number;
-    hidden: number; // Note: You may need to remove 'hidden' if your hook doesn't provide it
+    hidden: number;
   };
   orderStats: {
     total: number;
@@ -83,6 +87,5 @@ export type AdminOverviewProps = {
     cancelled: number;
   };
 };
-
 
 export type TimeRange = 'this-month' | 'last-month' | 'last-quarter' | 'ytd' | 'this-year' | 'last-year' | 'all';

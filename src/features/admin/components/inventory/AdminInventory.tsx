@@ -1,31 +1,15 @@
 import { useState } from 'react';
-import { FiPlus } from 'react-icons/fi';
-import {
-  AdminButton,
-  AdminSectionHeader,
-} from '../../../../design-system/components';
-import OverviewStoreSelector from '../overview/header/OverviewStoreSelector';
+import { AdminSectionHeader } from '../../../../design-system/components';
 import { SECTIONS } from './constants';
 import { useInventoryData, useStockAction } from './hooks';
-import {
-  InventoryOverviewSection,
-  InventoryReceiptsSection,
-  InventorySalesSection,
-  InventoryStockSection,
-} from './sections';
+import { InventoryOverviewSection, InventoryStockSection } from './sections';
 import InventoryPageHeader from './InventoryPageHeader';
 import InventorySectionNavigation from './InventorySectionNavigation';
 import StockActionModal from './shared/StockActionModal';
 import type { InventoryProps, InventorySection } from './types';
 
-export default function AdminInventory({
-  storefrontFilter,
-  onStorefrontChange,
-  accessToken,
-  userId,
-}: InventoryProps) {
+export default function AdminInventory({ accessToken }: InventoryProps) {
   const [section, setSection] = useState<InventorySection>('overview');
-
   const {
     inventory,
     movements,
@@ -35,15 +19,10 @@ export default function AdminInventory({
     refreshInventory,
     applyInventoryResponse,
     setLoadError,
-  } = useInventoryData({
-    storefrontFilter,
-    accessToken,
-    userId,
-  });
+  } = useInventoryData({ accessToken });
 
   const stock = useStockAction({
     inventory,
-    storefrontFilter,
     accessToken,
     applyInventoryResponse,
     setLoadError,
@@ -51,61 +30,15 @@ export default function AdminInventory({
   const activeSection = SECTIONS.find((item) => item.id === section)!;
 
   return (
-    <section
-      className="flex w-full flex-col"
-      style={{ gap: 'var(--admin-space-xl)' }}
-    >
+    <section className="flex w-full flex-col" style={{ gap: 'var(--admin-space-xl)' }}>
       <InventoryPageHeader
         inventory={inventory}
-        storefrontFilter={storefrontFilter}
         isLoading={isLoading}
         loadError={loadError}
         onRefresh={refreshInventory}
       />
-
-      <div className="overview-store-row">
-        <OverviewStoreSelector
-          value={storefrontFilter}
-          onChange={onStorefrontChange}
-        />
-      </div>
-
-      <InventorySectionNavigation
-        section={section}
-        onSectionChange={setSection}
-      />
-
-      <AdminSectionHeader
-        title={activeSection.label}
-        description={activeSection.description}
-        action={
-          section === 'sales' ? (
-            <AdminButton
-              variant="neutral"
-              shape="pill"
-              ariaLabel="New direct sale"
-              onClick={() => {
-                // Not wired yet.
-              }}
-            >
-              <FiPlus size={16} aria-hidden="true" />
-              <span>New direct sale</span>
-            </AdminButton>
-          ) : section === 'receipts' ? (
-            <AdminButton
-              variant="neutral"
-              shape="pill"
-              ariaLabel="New receipt"
-              onClick={() => {
-                // Not wired yet.
-              }}
-            >
-              <FiPlus size={16} aria-hidden="true" />
-              <span>New receipt</span>
-            </AdminButton>
-          ) : undefined
-        }
-      />
+      <InventorySectionNavigation section={section} onSectionChange={setSection} />
+      <AdminSectionHeader title={activeSection.label} description={activeSection.description} />
 
       {loadError && (
         <p
@@ -130,7 +63,6 @@ export default function AdminInventory({
           loadError={loadError}
         />
       )}
-
       {section === 'stock' && (
         <InventoryStockSection
           inventory={inventory}
@@ -141,9 +73,6 @@ export default function AdminInventory({
           onAdjust={stock.openAdjust}
         />
       )}
-
-      {section === 'sales' && <InventorySalesSection />}
-      {section === 'receipts' && <InventoryReceiptsSection />}
 
       <StockActionModal
         stockAction={stock.stockAction}

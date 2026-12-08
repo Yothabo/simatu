@@ -2,7 +2,6 @@ import type { AdminRow } from '../../types/admin.types';
 
 export type AdminProduct = {
   id?: string;
-  storefront: 'yotaabo' | 'poshies';
   name: string;
   price: number;
   supplier_cost?: number | null;
@@ -15,10 +14,11 @@ export type AdminProduct = {
   image_url: string | null;
   is_active: boolean;
   marketplace_visible: boolean;
-  storefront_visible: boolean;
   sort_order: number;
   sizes: string[];
   order_count: number;
+  marketplace_category_slug?: string | null;
+  marketplace_subcategory_id?: string | null;
 };
 
 export type AdminProductFormProps = {
@@ -26,8 +26,7 @@ export type AdminProductFormProps = {
   onClose: () => void;
   onSaved: (product: AdminRow) => void;
   productToEdit?: AdminProduct | null;
-  adminRole?: 'super_admin' | 'store_admin' | null;
-  storeSlug?: 'yotaabo' | 'poshies' | null;
+  adminUserId: string | null;
 };
 
 export type CategoryOption = {

@@ -1,0 +1,212 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  requireAdmin: vi.fn(),
+  query: vi.fn(),
+  connect: vi.fn(),
+}));
+
+vi.mock('pg', () => ({
+  Pool: class {
+    constructor() {
+      return { query: mocks.query, connect: mocks.connect };
+    }
+  },
+}));
+
+vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+  requireAdmin: mocks.requireAdmin,
+}));
+
+import providerServices from '../../netlify/functions/provider-services.mjs';
+import providerDiscovery from '../../netlify/functions/provider-discovery.mjs';
+import providerServicePrices from '../../netlify/functions/provider-service-prices.mjs';
+import providerServiceMedia from '../../netlify/functions/provider-service-media.mjs';
+import adminProviderServiceReviews from '../../netlify/functions/admin-provider-service-reviews.mjs';
+
+const storeId = '123e4567-e89b-42d3-a456-426614174000';
+const serviceId = '223e4567-e89b-42d3-a456-426614174000';
+const categoryId = '323e4567-e89b-42d3-a456-426614174000';
+
+function makeRequest(path: string, method = 'GET', body?: unknown) {
+  return new Request('https://example.test/.netlify/functions/' + path, {
+    method,
+    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.requireAdmin.mockResolvedValue({
+    id: '423e4567-e89b-42d3-a456-426614174000',
+    role: 'store_admin',
+    store_id: storeId,
+    store_slug: 'yotaabo',
+    is_active: true,
+  });
+});
+
+describe('provider service catalogue API', () => {
+  it('scopes service catalogue reads to the authenticated provider', async () => {
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    const request = new Request(
+      'https://example.test/.netlify/functions/provider-services?storeId=' + categoryId,
+      { method: 'GET' },
+    );
+
+    const response = await providerServices(request);
+
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][1]).toEqual([storeId]);
+  });
+
+  it('rejects platform admins attempting provider service writes', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: '423e4567-e89b-42d3-a456-426614174000',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+
+    const response = await providerServices(makeRequest('provider-services', 'POST', {
+      name: 'Hair styling',
+      slug: 'hair-styling',
+      marketplaceCategoryId: categoryId,
+      deliveryModel: 'appointment',
+      deliveryMode: 'at_provider',
+    }));
+
+    expect(response.status).toBe(403);
+    expect(mocks.query).not.toHaveBeenCalled();
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid service taxonomy before opening a database transaction', async () => {
+    const response = await providerServices(makeRequest('provider-services', 'POST', {
+      name: 'Hair styling',
+      slug: 'hair-styling',
+      marketplaceCategoryId: 'not-a-uuid',
+      deliveryModel: 'appointment',
+      deliveryMode: 'at_provider',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('rejects a submission without a service price', async () => {
+    const client = { query: vi.fn(), release: vi.fn() };
+    client.query
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: serviceId, status: 'draft' }] })
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    mocks.connect.mockResolvedValue(client);
+
+    const response = await providerServices(makeRequest('provider-services', 'POST', {
+      action: 'submit',
+      serviceId,
+    }));
+
+    expect(response.status).toBe(422);
+    expect(client.query).toHaveBeenCalledWith('ROLLBACK');
+    expect(client.release).toHaveBeenCalledOnce();
+  });
+});
+
+describe('public provider service discovery', () => {
+  it('rejects subcategory-only filters', async () => {
+    const request = new Request(
+      'https://example.test/.netlify/functions/provider-discovery?subcategoryId=' + categoryId,
+    );
+
+    const response = await providerDiscovery(request);
+
+    expect(response.status).toBe(400);
+    expect(mocks.query).not.toHaveBeenCalled();
+  });
+
+  it('queries only published services from approved, published providers', async () => {
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+
+    const response = await providerDiscovery(
+      new Request('https://example.test/.netlify/functions/provider-discovery'),
+    );
+
+    expect(response.status).toBe(200);
+    const sql = mocks.query.mock.calls[0][0] as string;
+    expect(sql).toContain("p.profile_status = 'published'");
+    expect(sql).toContain("s.status = 'published'");
+    expect(sql).toContain("participation.participation_status = 'approved'");
+    expect(sql).toContain("mc.audience_policy = 'general'");
+    expect(sql).toContain('CASE WHEN p.public_contact_enabled');
+    expect(sql).not.toContain('marketplace_products');
+    expect(sql).not.toContain('public.products');
+  });
+});
+
+describe('service price and media tenant boundaries', () => {
+  it('does not let platform admins mutate provider prices', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: '423e4567-e89b-42d3-a456-426614174000',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+
+    const response = await providerServicePrices(makeRequest('provider-service-prices', 'POST', {
+      serviceId,
+      priceType: 'fixed',
+      amountMinor: 10000,
+      currencyCode: 'ZAR',
+    }));
+
+    expect(response.status).toBe(403);
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('does not let platform admins mutate provider service media', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: '423e4567-e89b-42d3-a456-426614174000',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+
+    const response = await providerServiceMedia(makeRequest('provider-service-media', 'POST', {
+      serviceId,
+      mediaUrl: 'https://example.test/service.jpg',
+      altText: 'Service example',
+    }));
+
+    expect(response.status).toBe(403);
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+});
+
+describe('platform service moderation', () => {
+  it('allows only super admins to publish submitted services', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: '423e4567-e89b-42d3-a456-426614174000',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+    mocks.query.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{ id: serviceId, store_id: storeId, name: 'Hair styling', status: 'published' }],
+    });
+
+    const response = await adminProviderServiceReviews(
+      makeRequest('admin-provider-service-reviews', 'PATCH', {
+        serviceId,
+        decision: 'published',
+      }),
+    );
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.service.status).toBe('published');
+    expect(mocks.query.mock.calls[0][1]).toEqual([serviceId, 'published']);
+  });
+});

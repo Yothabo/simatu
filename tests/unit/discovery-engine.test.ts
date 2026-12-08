@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_DISCOVERY_SETTINGS,
+  selectDiscoveryZones,
+  validateDiscoveryZones,
+  rotateByDay,
+  type DiscoveryCandidate,
+} from '../../src/systems/homepage/discover/discovery-engine';
+
+const candidates: DiscoveryCandidate[] = Array.from({ length: 100 }, (_, index) => ({
+  key: 'tile-' + index,
+  categorySlug: 'category-' + Math.floor(index / 5),
+  subcategorySlug: 'subcategory-' + index,
+  impressions: index % 8,
+  clicks: index % 3,
+  saves: index % 2,
+  purchases: index % 6,
+  unitsSold: index % 6,
+  daysSincePublished: index % 30,
+  exposureScore: index % 8,
+}));
+
+describe('discovery selection engine', () => {
+  it('fills four fixed 16-tile zones without duplicates', () => {
+    const zones = selectDiscoveryZones(candidates, DEFAULT_DISCOVERY_SETTINGS);
+    expect(zones.recommended).toHaveLength(16);
+    expect(zones.popular).toHaveLength(16);
+    expect(zones.new_arrivals).toHaveLength(16);
+    expect(zones.explore).toHaveLength(16);
+    const keys = Object.values(zones).flat().map(candidate => candidate.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toHaveLength(64);
+  });
+
+  it('enforces category diversity within each zone', () => {
+    const zones = selectDiscoveryZones(candidates, DEFAULT_DISCOVERY_SETTINGS);
+    for (const zone of Object.values(zones)) {
+      const counts = new Map<string, number>();
+      zone.forEach(candidate => counts.set(candidate.categorySlug, (counts.get(candidate.categorySlug) || 0) + 1));
+      expect([...counts.values()].every(count => count <= DEFAULT_DISCOVERY_SETTINGS.maxPerCategory)).toBe(true);
+    }
+  });
+
+  it('respects zone geometry and detects overlaps', () => {
+    expect(validateDiscoveryZones(DEFAULT_DISCOVERY_SETTINGS.zones)).toBeNull();
+    const overlap = DEFAULT_DISCOVERY_SETTINGS.zones.map(zone => ({ ...zone }));
+    overlap[1] = { ...overlap[1], column: 2 };
+    expect(validateDiscoveryZones(overlap)).toBe('Discovery zones cannot overlap.');
+  });
+
+  it('daily rotation moves carousel items one position per day', () => {
+    const items = ['a', 'b', 'c', 'd', 'e'];
+    const first = rotateByDay(items, 'fashion', new Date('2026-11-28T12:00:00Z'));
+    const next = rotateByDay(items, 'fashion', new Date('2026-11-29T12:00:00Z'));
+    expect(next).toEqual([...first.slice(1), first[0]]);
+  });
+
+  it('disabled discovery engine returns empty zone selections', () => {
+    const disabled = { ...DEFAULT_DISCOVERY_SETTINGS, enabled: false };
+    const result = selectDiscoveryZones(candidates, disabled);
+    expect(Object.values(result).every(zone => zone.length === 0)).toBe(true);
+  });
+});

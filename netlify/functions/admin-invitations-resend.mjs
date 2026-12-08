@@ -1,12 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 import { buildAdminInvitationEmail } from './_shared/admin-invitation-email.mjs';
 
 const pool = new Pool({
-  connectionString: process.env.SUPABASE_DB_URL,
-  ssl: { rejectUnauthorized: false },
+  connectionString: runtimeDatabaseUrl(),
+  ssl: marketplaceDbSsl(),
   max: 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
 });
 
 const INVITATION_HOURS = 24;
@@ -129,9 +132,16 @@ export default async function handler(request) {
 
     const existing = existingResult.rows[0];
 
+    // Resend is restricted to the store-admin role created by this invitation flow.
+    // Never issue recovery links for a super-admin or any other privileged role.
+    if (existing.role !== 'store_admin') {
+      await client.query('ROLLBACK');
+      return json({ error: 'Only Store Admin invitations can be resent.' }, 403);
+    }
+
     if (
       !existing.store_name ||
-      !['yotaabo', 'poshies'].includes(existing.store_slug) ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(existing.store_slug || '') ||
       existing.store_is_active !== true
     ) {
       await client.query('ROLLBACK');

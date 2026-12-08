@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { updateAppSession } from '../auth/adminSession.api';
+import { AdminSessionRequestError, updateAppSession } from '../auth/adminSession.api';
 import type { AdminContext } from '../auth/adminAuth.types';
 
 const HEARTBEAT_INTERVAL_MS = 60_000;
@@ -10,7 +10,11 @@ export function useAdminSessionHeartbeat(
   session: Session | null,
   admin: AdminContext | null,
   isAdmin: boolean | null,
+  onUnauthorized?: () => void,
 ) {
+  const onUnauthorizedRef = useRef(onUnauthorized);
+  onUnauthorizedRef.current = onUnauthorized;
+
   useEffect(() => {
     if (!session || !admin || !isAdmin) return;
 
@@ -38,9 +42,17 @@ export function useAdminSessionHeartbeat(
       try {
         await updateAppSession(session, 'heartbeat', requestController.signal);
       } catch (error) {
-        if (active && !requestController.signal.aborted) {
-          console.error('Admin session heartbeat failed:', error);
+        if (!active || requestController.signal.aborted) return;
+
+        if (
+          error instanceof AdminSessionRequestError &&
+          (error.status === 401 || error.status === 403)
+        ) {
+          onUnauthorizedRef.current?.();
+          return;
         }
+
+        console.error('Admin session heartbeat failed:', error);
       } finally {
         window.clearTimeout(timeout);
         if (controller === requestController) controller = null;

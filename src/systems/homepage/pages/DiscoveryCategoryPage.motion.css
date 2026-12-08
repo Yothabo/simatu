@@ -27,7 +27,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .discovery-category-page .discovery-subcategory-card:hover {
-  transform: translateY(-5px);
   box-shadow: 0 16px 34px rgba(0,0,0,.28);
 }
 .discovery-category-page .discovery-subcategory-card:active {
@@ -220,4 +219,865 @@
   .discovery-category-page .discovery-store-card {
     padding: 14px 12px !important;
   }
+}
+
+
+/* Responsive marketplace product cards: compact two-column mobile grid,
+   expanding progressively on wider screens. */
+.discovery-category-page .discovery-product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.discovery-category-page .discovery-product-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+.discovery-category-page .discovery-product-card > div:last-child {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+}
+.discovery-category-page .discovery-product-card > div:last-child > div {
+  align-self: end;
+}
+@media (min-width: 640px) {
+  .discovery-category-page .discovery-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .discovery-category-page .discovery-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 1280px) {
+  .discovery-category-page .discovery-product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .discovery-category-page .discovery-product-grid {
+    gap: 9px;
+  }
+  .discovery-category-page .discovery-product-card > div:last-child {
+    min-height: 170px !important;
+    padding: 9px 9px 10px !important;
+  }
+}
+
+
+/* Marketplace purchase modal layout */
+@media (max-width: 640px) {
+  .discovery-category-page .marketplace-product-modal-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .discovery-category-page .marketplace-product-modal-layout > div:first-child {
+    max-height: 240px;
+    min-height: 180px !important;
+  }
+  .discovery-category-page .marketplace-product-modal-layout > div:first-child img {
+    min-height: 180px !important;
+    max-height: 240px !important;
+  }
+}
+@media (max-width: 420px) {
+  .discovery-category-page [role="dialog"] article > div:nth-of-type(2) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  .discovery-category-page [role="dialog"] article > div:last-child {
+    align-items: stretch !important;
+    flex-direction: column;
+  }
+  .discovery-category-page [role="dialog"] article > div:last-child button {
+    width: 100%;
+  }
+}
+
+/* Editorial store collection link in the marketplace product modal. */
+.discovery-category-page .marketplace-store-collection-link {
+  width: fit-content;
+  transition: color 200ms ease, opacity 200ms ease;
+}
+.discovery-category-page .marketplace-store-collection-link svg {
+  flex: 0 0 auto;
+  transition: transform 200ms ease;
+}
+.discovery-category-page .marketplace-store-collection-link:hover {
+  color: #f4f1ec !important;
+}
+.discovery-category-page .marketplace-store-collection-link:hover svg {
+  transform: translate(2px,-2px);
+}
+.discovery-category-page .marketplace-store-collection-link:focus-visible {
+  outline: 2px solid #f4f1ec;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Marketplace prototype: square moodboard tiles and a focused product detail view. */
+.discovery-category-page .discovery-product-grid { display: none !important; }
+.marketplace-product-moodboard { margin-top: 22px; }
+.marketplace-product-moodboard__heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:14px; }
+.marketplace-product-moodboard__heading p { margin:0 0 5px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; opacity:.58; }
+.marketplace-product-moodboard__heading h2 { margin:0; font-size:clamp(22px,4vw,36px); font-weight:500; }
+.marketplace-product-moodboard__heading > span { font-size:12px; opacity:.6; white-space:nowrap; }
+.marketplace-product-moodboard__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.marketplace-product-tile { min-width:0; padding:0; border:0; border-radius:3px; overflow:hidden; background:transparent; color:inherit; text-align:left; cursor:pointer; display:block; }
+.marketplace-product-tile__image { position:relative; width:100%; aspect-ratio:1/1; overflow:hidden; background:#252525; }
+.marketplace-product-tile__image img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease; }
+.marketplace-product-tile:hover .marketplace-product-tile__image img { transform:scale(1.035); }
+.marketplace-product-tile__placeholder { display:grid; place-items:center; width:100%; height:100%; background:#292929; color:rgba(255,255,255,.45); font-size:12px; }
+.marketplace-product-tile__shade { position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.78),transparent 62%); pointer-events:none; }
+.marketplace-product-tile__availability { position:absolute; top:9px; left:9px; padding:5px 7px; border-radius:2px; background:rgba(16,16,16,.65); backdrop-filter:blur(8px); font-size:9px; letter-spacing:.04em; }
+.marketplace-product-tile__image strong { position:absolute; left:10px; bottom:32px; right:58px; font-size:12px; line-height:1.25; font-weight:500; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.marketplace-product-tile__price { position:absolute; right:10px; bottom:10px; font-size:12px; font-weight:650; white-space:nowrap; text-align:right; }
+.marketplace-product-tile__description { position:absolute; left:10px; bottom:10px; right:76px; font-size:10px; line-height:1.3; opacity:.68; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden; }
+.marketplace-product-detail__backdrop { position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; padding:14px; background:rgba(0,0,0,.78); backdrop-filter:blur(10px); }
+.marketplace-product-detail { position:relative; width:min(100%,980px); max-height:94dvh; overflow:auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); background:#111; color:#f4f1ec; border:1px solid rgba(255,255,255,.14); border-radius:6px; }
+.marketplace-product-detail__close { position:absolute; top:12px; right:12px; z-index:4; width:40px; height:40px; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:rgba(17,17,17,.85); color:#fff; font-size:24px; cursor:pointer; }
+.marketplace-product-detail__gallery { position:relative; min-height:320px; background:#252525; }
+.marketplace-product-detail__gallery > img { width:100%; height:100%; min-height:320px; object-fit:cover; display:block; }
+.marketplace-product-detail__gallery-controls { position:absolute; bottom:12px; left:12px; display:flex; gap:6px; }
+.marketplace-product-detail__gallery-controls button { border:1px solid rgba(255,255,255,.5); border-radius:50%; width:28px; height:28px; color:#fff; background:rgba(0,0,0,.45); }
+.marketplace-product-detail__body { padding:clamp(18px,4vw,36px); overflow:auto; }
+.marketplace-product-detail__eyebrow { margin:0 0 12px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; opacity:.55; }
+.marketplace-product-detail__body h1 { margin:0; font-size:clamp(25px,4vw,40px); line-height:1.08; font-weight:500; }
+.marketplace-product-detail__brand { font-size:12px; opacity:.58; }
+.marketplace-product-detail__price { font-size:22px; font-weight:600; margin:20px 0 10px; }
+.marketplace-product-detail__description { font-size:13px; line-height:1.6; opacity:.72; }
+.marketplace-product-detail__field { display:grid; gap:8px; font-size:12px; margin:18px 0; }
+.marketplace-product-detail__field select { width:100%; min-height:42px; background:#202020; border:1px solid rgba(255,255,255,.2); border-radius:4px; padding:0 10px; color:#fff; }
+.marketplace-product-detail__quantity { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-block:1px solid rgba(255,255,255,.12); font-size:13px; }
+.marketplace-product-detail__quantity > div { display:flex; align-items:center; border:1px solid rgba(255,255,255,.22); border-radius:4px; }
+.marketplace-product-detail__quantity button { width:38px; height:38px; background:transparent; color:#fff; border:0; font-size:20px; }
+.marketplace-product-detail__quantity output { min-width:32px; text-align:center; }
+.marketplace-product-detail__cart { width:100%; min-height:46px; margin-top:16px; border:0; border-radius:3px; background:#f4f1ec; color:#111; font-size:12px; font-weight:700; cursor:pointer; }
+.marketplace-product-detail__specs { margin-top:24px; }
+.marketplace-product-detail__specs h3 { font-size:12px; text-transform:uppercase; letter-spacing:.1em; opacity:.65; margin:0 0 10px; }
+.marketplace-product-detail__specs > div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.1); font-size:11px; }
+.marketplace-product-detail__specs > div span { opacity:.65; }
+.marketplace-product-detail__specs > div strong { text-align:right; font-weight:500; }
+@media(min-width:600px) { .marketplace-product-moodboard__grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; } }
+@media(min-width:900px) { .marketplace-product-moodboard__grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; } }
+@media(min-width:1280px) { .marketplace-product-moodboard__grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; } }
+@media(max-width:640px) { .marketplace-product-detail { grid-template-columns:minmax(0,1fr); } .marketplace-product-detail__gallery { max-height:42vh; min-height:220px; } .marketplace-product-detail__gallery > img { min-height:220px; max-height:42vh; } }
+
+/* Product moodboard: sticky vertical stage with sideways product discovery. */
+.marketplace-product-moodboard { position:relative; margin-top:22px; }
+.marketplace-product-moodboard__sticky { position:sticky; top:0; height:100dvh; display:flex; flex-direction:column; justify-content:center; overflow:hidden; background:#111; z-index:4; }
+.marketplace-product-moodboard__heading { flex:0 0 auto; display:flex; justify-content:space-between; align-items:end; gap:12px; padding:clamp(12px,3vw,28px); }
+.marketplace-product-moodboard__grid { display:grid; grid-auto-flow:column; grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-columns:min(44vh,260px); gap:10px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; padding:0 12px 12px; touch-action:pan-x; }
+.marketplace-product-moodboard__grid::-webkit-scrollbar { display:none; }
+.marketplace-product-tile { scroll-snap-align:start; min-height:0; aspect-ratio:1/1; }
+.marketplace-product-tile__image { height:100%; }
+@media(max-width:640px) { .marketplace-product-moodboard__grid { grid-auto-columns:min(44vh,260px); } }
+
+
+/* Product moodboard canvas with a persistent subcategory selector. */
+.discovery-category-page .discovery-category-content > .swiper { position: sticky; top: 0; z-index: 30; margin-inline: calc(-1 * clamp(24px,5vw,72px)); padding-inline: clamp(12px,3vw,32px); background: #111; border-bottom: 1px solid rgba(255,255,255,.1); }
+.discovery-category-page .marketplace-product-moodboard { margin-top: 0; }
+.discovery-category-page .marketplace-product-moodboard__sticky { top: 30vh; height: 70dvh; justify-content: flex-start; }
+.discovery-category-page .marketplace-product-moodboard__heading { padding: 12px clamp(12px,3vw,28px); margin-bottom: 0; }
+.discovery-category-page .marketplace-product-moodboard__canvas { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, minmax(0,1fr)); grid-auto-columns: min(38vw, 320px); gap: 8px; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: 0 12px 12px; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; }
+.discovery-category-page .marketplace-product-moodboard__canvas::-webkit-scrollbar { display: none; }
+.discovery-category-page .marketplace-product-tile { min-height: 0; aspect-ratio: auto; border-radius: 3px; overflow: hidden; }
+.discovery-category-page .marketplace-product-tile__image { height: 100%; aspect-ratio: auto; }
+@media(max-width:640px) { .discovery-category-page .discovery-category-content > .swiper { margin-inline: -24px; padding-inline: 12px; } .discovery-category-page .marketplace-product-moodboard__sticky { top: 30vh; height: 70dvh; } .discovery-category-page .marketplace-product-moodboard__canvas { grid-auto-columns: min(42vw, 220px); grid-template-rows: repeat(4,minmax(0,1fr)); gap: 6px; } }
+
+.discovery-category-page .discovery-category-content > .swiper .discovery-subcategory-card { height: 28vh; aspect-ratio: auto !important; }
+.discovery-category-page .discovery-category-content > .swiper .swiper-slide { height: 28vh; }
+
+/* Category discovery: editorial content above, subcategory selector anchored to the viewport. */
+.discovery-category-page .discovery-hero {
+  min-height: calc(100dvh - 250px) !important;
+  height: calc(100dvh - 250px);
+  box-sizing: border-box;
+  padding-bottom: 28px !important;
+}
+.discovery-category-page .discovery-category-content {
+  position: fixed !important;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 !important;
+  padding: 16px 20px max(16px, env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(180deg, rgba(17,17,17,0) 0%, #111 18%, #111 100%) !important;
+}
+.discovery-category-page .discovery-category-content > .swiper {
+  margin: 0;
+  padding: 0 0 8px !important;
+}
+.discovery-category-page .discovery-category-content .swiper-slide {
+  height: auto;
+}
+.discovery-category-page .discovery-category-content .discovery-subcategory-card {
+  aspect-ratio: 4 / 5;
+  max-height: min(26dvh, 230px);
+}
+.discovery-category-page .discovery-category-content .discovery-results {
+  display: none !important;
+}
+.discovery-category-page .discovery-category-content .swiper-pagination {
+  position: relative;
+  bottom: auto;
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .discovery-category-page .discovery-hero {
+    min-height: calc(100dvh - 205px) !important;
+    height: calc(100dvh - 205px);
+    padding: 24px 20px !important;
+  }
+  .discovery-category-page .discovery-category-content {
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .discovery-category-page .discovery-category-content .discovery-subcategory-card {
+    max-height: 190px;
+  }
+}
+
+/* Standalone product discovery canvas layout. */
+.marketplace-product-discovery-page .marketplace-product-moodboard {
+  height: 100% !important;
+  margin: 0 !important;
+}
+.marketplace-product-discovery-page .marketplace-product-moodboard__sticky {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  background: #111 !important;
+}
+.marketplace-product-discovery-page .marketplace-product-moodboard__heading {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 14px 18px 12px;
+  opacity: 0;
+  pointer-events: none;
+}
+.marketplace-product-discovery-page .marketplace-product-moodboard__canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: min(38vw, 320px);
+  padding: 0 12px 12px;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+}
+.marketplace-product-discovery-page .marketplace-product-tile {
+  min-height: 0;
+  border-radius: 4px;
+}
+.marketplace-product-discovery-page .marketplace-product-tile__image {
+  height: 100%;
+  aspect-ratio: auto;
+}
+@media (max-width: 640px) {
+  .marketplace-product-discovery-page .marketplace-product-moodboard__canvas {
+    grid-auto-columns: min(42vw, 220px);
+    gap: 6px;
+  }
+  .marketplace-product-discovery-page .marketplace-product-detail {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Selected category transition: the carousel rises and becomes a compact sticky rail. */
+.discovery-category-page .discovery-category-content--selected {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 8px 12px 10px !important;
+  background: #111 !important;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  transition: padding .45s ease, background .45s ease;
+}
+.discovery-category-page .discovery-category-content--selected > .swiper {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.discovery-category-page .discovery-category-content--selected .swiper-slide {
+  height: 88px !important;
+}
+.discovery-category-page .discovery-category-content--selected .discovery-subcategory-card {
+  height: 82px !important;
+  max-height: 82px !important;
+  aspect-ratio: auto !important;
+  border-radius: 6px !important;
+}
+.discovery-category-page .discovery-category-content--selected .swiper-pagination {
+  display: none !important;
+}
+.discovery-products-modal {
+  position: fixed;
+  z-index: 50;
+  top: 106px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #111;
+  color: #f4f1ec;
+  overflow: hidden;
+  animation: discovery-products-reveal .42s cubic-bezier(.2,.7,.2,1) both;
+}
+.discovery-products-modal .marketplace-product-moodboard {
+  height: 100% !important;
+  margin: 0 !important;
+}
+.discovery-products-modal .marketplace-product-moodboard__sticky {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  top: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #111 !important;
+}
+.discovery-products-modal .marketplace-product-moodboard__heading {
+  flex: 0 0 auto;
+  padding: 12px 16px 8px;
+  margin: 0;
+}
+.discovery-products-modal .marketplace-product-moodboard__canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0,1fr));
+  grid-auto-columns: min(38vw,320px);
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 12px 12px;
+  touch-action: pan-x;
+}
+.discovery-products-modal .marketplace-product-tile,
+.discovery-products-modal .marketplace-product-tile__image {
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.discovery-products-status {
+  position: absolute;
+  z-index: 5;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  text-align: center;
+  color: rgba(244,241,236,.68);
+  font-size: 12px;
+}
+@keyframes discovery-products-reveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:640px) {
+  .discovery-category-page .discovery-category-content--selected {
+    padding: 6px 8px 8px !important;
+  }
+  .discovery-category-page .discovery-category-content--selected .swiper-slide {
+    height: 76px !important;
+  }
+  .discovery-category-page .discovery-category-content--selected .discovery-subcategory-card {
+    height: 70px !important;
+    max-height: 70px !important;
+  }
+  .discovery-products-modal {
+    top: 92px;
+  }
+  .discovery-products-modal .marketplace-product-moodboard__canvas {
+    grid-auto-columns: min(44vw,220px);
+    gap: 6px;
+  }
+}
+
+.discovery-category-page .discovery-category-content--selected {
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+
+.discovery-products-close {
+  position: absolute;
+  z-index: 8;
+  top: 8px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  background: rgba(0,0,0,.6);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Initial selector position is bottom-of-viewport; selected mode animates it to the top. */
+.discovery-category-page .discovery-category-content {
+  top: calc(100dvh - 280px) !important;
+  bottom: auto !important;
+  transition: top .56s cubic-bezier(.2,.72,.2,1), padding .42s ease;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: 100%;
+}
+.discovery-category-page.discovery-category-page--products .discovery-hero {
+  min-height: 0 !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0;
+  overflow: hidden !important;
+  transition: height .48s ease, min-height .48s ease, opacity .24s ease, padding .48s ease;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content {
+  padding: 6px 10px 8px !important;
+  background: #111 !important;
+}
+
+@media(max-width:640px) { .discovery-category-page .discovery-category-content { top: calc(100dvh - 230px) !important; } }
+
+/* Selected discovery: actions + original-size selector form the top rail; category
+   editorial exits, and product browsing fills the rest of the viewport. */
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  z-index: 100 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #111 !important;
+  border: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+}
+.discovery-category-actions--rail {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 48px !important;
+  box-sizing: border-box !important;
+  padding: 4px 12px !important;
+  margin: 0 !important;
+  background: #111 !important;
+}
+.discovery-category-actions--rail button {
+  flex: 1 1 0;
+  min-height: 40px !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected > .swiper {
+  position: relative !important;
+  top: auto !important;
+  margin: 0 !important;
+  padding: 0 12px 28px !important;
+  background: #111 !important;
+  height: auto !important;
+  overflow: visible !important;
+  border: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .swiper-slide {
+  height: auto !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
+  height: auto !important;
+  max-height: min(26dvh, 230px) !important;
+  aspect-ratio: 4 / 5 !important;
+  border-radius: 8px !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .swiper-pagination {
+  display: none !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results {
+  position: fixed !important;
+  z-index: 90 !important;
+  top: calc(48px + min(26dvh, 230px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #111 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results > p {
+  position: absolute !important;
+  z-index: 5 !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: 8px !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-actions--rail { padding: 4px 8px !important; min-height: 46px !important; }
+  .discovery-category-page.discovery-category-page--products .discovery-category-content--selected > .swiper { padding-inline: 8px !important; }
+  .discovery-category-page.discovery-category-page--products .discovery-results { top: calc(46px + min(26dvh, 190px)) !important; }
+}
+
+/* Selected category browse mode: leave room for the fixed search bar, keep
+   original carousel sizing, and start the product canvas immediately below. */
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected {
+  position: fixed !important;
+  top: 98px !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 110 !important;
+  background: #111 !important;
+  overflow: visible !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected > .swiper {
+  height: auto !important;
+  padding: 0 12px 8px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .swiper-slide {
+  height: auto !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
+  max-height: none !important;
+  height: auto !important;
+  aspect-ratio: 4 / 5 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .swiper-pagination {
+  display: none !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results {
+  position: fixed !important;
+  z-index: 90 !important;
+  top: calc(98px + min(94vw, 460px)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #111 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__heading {
+  display: none !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-category-content--selected {
+    top: 79px !important;
+  }
+  .discovery-category-page.discovery-category-page--products .discovery-category-content--selected > .swiper {
+    padding: 0 8px 8px !important;
+  }
+  .discovery-category-page.discovery-category-page--products .discovery-results {
+    top: calc(79px + min(94vw, 460px)) !important;
+  }
+}
+
+/* Selected discovery: reposition the selector without enlarging its original cards. */
+.discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
+  height: auto !important;
+  max-height: min(26dvh, 230px) !important;
+  aspect-ratio: 4 / 5 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results {
+  top: calc(98px + min(26dvh, 230px) + 8px) !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-category-content--selected .discovery-subcategory-card {
+    max-height: 190px !important;
+  }
+  .discovery-category-page.discovery-category-page--products .discovery-results {
+    top: calc(79px + 190px + 8px) !important;
+  }
+}
+
+/* Marketplace products use a conventional catalogue flow, not a moodboard canvas. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: auto !important;
+  grid-auto-columns: auto !important;
+  gap: 12px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 12px !important;
+  touch-action: auto !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  aspect-ratio: auto !important;
+  min-height: 0 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image {
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+
+ 
+/* Catalogue-only adjustment: shorten product cards without changing the
+   search bar, selector carousel, its position, colors, or sticky behaviour. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image {
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+
+/* Catalogue scrolling: products scroll vertically inside the space below the
+   already-positioned search/carousel rail. Keep rail styles untouched. */
+.discovery-category-page.discovery-category-page--products .discovery-results {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard,
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__sticky {
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  grid-auto-flow: row !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-rows: auto !important;
+  grid-auto-columns: auto !important;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile {
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+
+/* Keep clickable carousel pagination beneath the cards, without navigation arrows. */
+.discovery-category-page .discovery-subcategory-swiper .swiper-pagination {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 16px;
+  transform: none !important;
+}
+.discovery-category-page .discovery-subcategory-swiper .swiper-pagination-bullet {
+  width: 7px;
+  height: 7px;
+  margin: 0 !important;
+  background: rgba(244,241,236,.42);
+  opacity: 1;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+.discovery-category-page .discovery-subcategory-swiper .swiper-pagination-bullet-active {
+  width: 20px;
+  border-radius: 999px;
+  background: #f4f1ec;
+}
+
+
+/* Fix the real marketplace product canvas: two product cards per row at every viewport. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  grid-auto-columns: auto !important;
+}
+@media (max-width: 640px) {
+  .discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+
+/* Give marketplace product tiles more vertical presence while retaining two columns. */
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-moodboard__canvas {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+}
+.discovery-category-page.discovery-category-page--products .discovery-results .marketplace-product-tile__image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Category catalogue redesign: compact text-only subcategory rail and continuous product grid. */
+.discovery-category-page--catalogue .discovery-category-content { padding: 0 12px 100px !important; background: #111 !important; }
+.discovery-category-page--catalogue .discovery-subcategory-swiper { margin: 0 !important; overflow: visible !important; padding: 2px 0 8px !important; }
+.discovery-category-page--catalogue .discovery-subcategory-swiper .swiper-slide { width: auto !important; height: auto !important; display: flex !important; align-items: center !important; }
+.discovery-category-page--catalogue .discovery-subcategory-chip { width: auto !important; min-height: 36px; max-width: none; }
+.discovery-category-page--catalogue .discovery-subcategory-swiper .swiper-pagination { display: none !important; }
+.discovery-category-page--catalogue .discovery-product-card { background: #191919; }
+.discovery-category-page--catalogue .discovery-product-card > div:first-child { aspect-ratio: 4 / 5 !important; }
+.discovery-category-page--catalogue .discovery-product-card > div:last-child { min-height: 82px !important; padding: 8px 9px 9px !important; }
+.discovery-category-page--catalogue .discovery-bottom-nav button { min-height: 42px; }
+@media (min-width: 640px) { .discovery-category-page--catalogue .discovery-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (min-width: 900px) { .discovery-category-page--catalogue .discovery-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .discovery-category-page--catalogue .discovery-category-content { max-width: 1440px; margin: 0 auto !important; } }
+
+/* Catalogue layout fix: subcategories must follow the search header in normal flow,
+   not inherit the legacy viewport-bottom anchoring used by the moodboard selector. */
+.discovery-category-page--catalogue .discovery-category-content {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 12px 100px !important;
+  box-sizing: border-box !important;
+  background: #111 !important;
+  background-image: none !important;
+}
+.discovery-category-page--catalogue .discovery-category-content > .discovery-subcategory-swiper {
+  position: static !important;
+  top: auto !important;
+  margin: 0 !important;
+  padding: 2px 0 8px !important;
+}
+
+/* Catalogue carousel: remove the inherited divider below subcategory chips. */
+.discovery-category-page--catalogue .discovery-category-content > .discovery-subcategory-swiper {
+  border-bottom: 0 !important;
+}
+
+/* Catalogue mode must opt back into results: legacy discovery rules hide this block. */
+.discovery-category-page--catalogue .discovery-results {
+  display: block !important;
+  position: static !important;
+  inset: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  padding: 0 12px 100px !important;
+  background: #111 !important;
+}
+.discovery-category-page--catalogue .discovery-results > div {
+  display: grid !important;
+  gap: 24px !important;
+}
+.discovery-category-page--catalogue .discovery-results section {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+
+/* Product discovery carousels: consistent touch gesture handling. */
+.discovery-category-page .discovery-product-carousel {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+.discovery-category-page .discovery-product-carousel .swiper-wrapper {
+  align-items: stretch;
+  touch-action: pan-y;
+}
+.discovery-category-page .discovery-product-carousel .swiper-slide {
+  flex-shrink: 0;
+  height: auto;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+.discovery-category-page .discovery-product-carousel img {
+  pointer-events: none;
 }

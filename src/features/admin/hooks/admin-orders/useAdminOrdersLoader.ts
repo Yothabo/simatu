@@ -7,7 +7,7 @@ import {
   writeAdminSnapshot,
 } from '../../utils/adminSnapshot';
 import type { Order } from '../../types/admin.types';
-import { isOrders } from './orderGuards';
+import { isOrders, normalizeMarketplaceOrders } from './orderGuards';
 
 type Scope = {
   adminRef: React.MutableRefObject<boolean | null>;
@@ -17,7 +17,7 @@ type Scope = {
 };
 
 type OrdersApi = (
-  method: 'GET' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'PATCH',
   body?: Record<string, string>,
 ) => Promise<Record<string, unknown>>;
 
@@ -55,7 +55,7 @@ export function useAdminOrdersLoader({
 
     try {
       const data = await ordersApi('GET');
-      const latestOrders = data.orders ?? [];
+      const latestOrders = normalizeMarketplaceOrders(data.orders ?? []);
 
       if (!isOrders(latestOrders)) {
         throw new Error('The orders response has an invalid format.');

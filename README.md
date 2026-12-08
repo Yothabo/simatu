@@ -1,139 +1,76 @@
 # Simatu Cooperative
 
-Simatu is a multi-store commerce and administration platform developed for Simatu Cooperative.
+Simatu is a marketplace and business network platform built for discovery, commerce and opportunity.
 
-The platform provides shared infrastructure for operating multiple independent storefronts through one application. Each storefront maintains its own identity, catalogue, customer-facing experience and store-scoped administration while using shared backend services.
+## Platform capabilities
+- Marketplace product discovery across participating businesses.
+- Shared product catalogue and global cart.
+- Centralised checkout and marketplace order processing.
+- Business and provider discovery.
+- Provider service and booking workflows.
+- Central platform administration.
+- Customer identity and order ownership.
+- Administrative activity and security controls.
 
-## Storefronts
-
-The platform currently supports:
-
-- **Yotaabo**: An independent storefront.
-- **Poshies**: An independent storefront.
-
-Both storefronts operate within the same platform and share the underlying product and commerce infrastructure. Store-specific data and administrative access are scoped to the appropriate storefront.
-
-Simatu Cooperative is the organisation behind the platform. It is not a storefront.
-
-## Platform Capabilities
-
-The platform provides:
-
-- Multiple storefronts within one application.
-- Shared product and commerce infrastructure.
-- Store-scoped product and order management.
-- Separate storefront experiences.
-- Centralised platform administration.
-- Store-specific administrator access.
-- Shared authentication and backend services.
-- Administrative activity tracking.
-
-## Technology Stack
-
-- React 18
-- TypeScript
-- Vite
-- Tailwind CSS
-- Material UI
-- Supabase
-- PostgreSQL
+## Technology stack
+- React 18 and TypeScript
+- Vite and Tailwind CSS
+- Supabase and PostgreSQL
 - Netlify Functions
 
-## Getting Started
-
-### Requirements
-
-- Node.js
-- npm
-
-### Installation
-
-Install dependencies:
+## Getting started
+Requirements: Node.js and npm.
 
     npm ci
-
-Create your local environment file:
-
     cp .env.example .env
-
-Configure the required environment variables in `.env`.
-
-### Development
-
-Start the development server:
-
     npm run dev
 
-Start Vite and local Netlify Functions:
+Start Vite with local Netlify Functions using npm run dev:local.
 
-    npm run dev:local
-
-## Available Commands
-
+## Available commands
 | Command | Description |
 |---|---|
-| `npm run dev` | Start the Vite development server |
-| `npm run dev:local` | Start Vite and local Netlify Functions |
-| `npm run build` | TypeScript checks, production build and file-size checks |
-| `npm run build:analyze` | Build and analyse file sizes |
-| `npm run lint` | Run ESLint |
-| `npm run preview` | Preview the production build |
+| npm run build | Task validation, TypeScript, architecture, production build and size checks |
+| npm run lint | Run ESLint |
+| npm run test:unit | Run unit tests |
+| npm run task:status | Show active, queued, blocked and completed tasks |
+| npm run task:create -- ID "title" | Register a queued task |
+| npm run task:activate -- ID | Activate a queued task |
+| npm run task:advance -- --evidence "..." | Record evidence and advance one stage |
+| npm run task:checkpoint -- --note "..." | Save a checkpoint and capture Git state |
+| npm run task:record-check -- --name "..." --status passed | Record verification outcome |
+| npm run task:review-diff -- --confirmed | Record final diff review |
+| npm run task:complete -- --evidence "..." | Close a verified task and select the next queued task |
+| npm run task:validate | Validate register structure and invariants |
+| npm run task:guard | Ensure changed files are scoped to and recorded against the active task |
+| npm run task:test | Run task controller tests |
 
-## Administration and Access Control
+## Engineering task lifecycle
+Every engineering task is tracked in tasks/register.json and follows five stages:
 
-The platform uses a centralised administrative model:
+1. INSPECT — relevant files, dependencies and architecture; no changes.
+2. ASSESS — findings, defects, risks and constraints; no changes.
+3. PLAN — exact scope, files, implementation batches and acceptance criteria; no changes.
+4. IMPLEMENT — execute only the approved plan in bounded batches.
+5. VERIFY — run relevant checks, inspect the final diff and record outcomes.
 
-- **Platform Super Admin:** Oversees the platform and manages Store Administrator assignments.
-- **Yotaabo Store Admin:** Manages the Yotaabo storefront only.
-- **Poshies Store Admin:** Manages the Poshies storefront only.
+The controller requires evidence to advance each stage. Moving from PLAN to IMPLEMENT requires explicit owner approval; use the --approved flag only after receiving it. Completion requires VERIFY evidence, all recorded checks passing and explicit final diff review. The register is updated and the next queued task is identified but not automatically activated.
 
-Store Administrators cannot manage other storefronts or appoint additional administrators.
+Save checkpoints after each stage and meaningful implementation batch, and before pausing. On interruption, resume from the last checkpoint. Checkpoints capture branch, Git status and changed paths when Git is available.
 
-Platform-level administration controls access assignments.
+The build and CI task guard compare changed files against the active task's declared scope and recorded file list; unregistered or out-of-scope changes fail verification. The controller does not create or switch branches, commit, push, merge or deploy. It cannot prove that an AI genuinely read or understood a file; evidence must accurately describe work actually performed. Register changes are local until included in the authorized task change set.
 
-Employee accounts, delegated administrators and expanded workforce permissions are future capabilities and are not part of the current administrative baseline.
+## Administration and security
+Simatu uses central platform administration. Authorization, ownership, inventory access, order transitions and financial verification are enforced by server-side and database controls. Frontend navigation is not an authorization boundary.
 
-## Platform Architecture
-
-The application uses shared backend infrastructure with storefront-specific access and presentation.
-
-Storefronts share the underlying product and commerce services while maintaining their own storefront identity and administrative boundaries.
-
-Access restrictions are enforced by the backend and are not dependent solely on frontend navigation or visibility.
-
-## Branch and Deployment Workflow
-
-The project follows a beta-to-production release workflow.
-
-| Branch | Purpose | Deployment |
-|---|---|---|
-| `beta` | Development, feature work and beta testing | Netlify |
-| `main` | Approved production releases | Vercel |
-
-### Release Process
-
-1. Develop changes on `beta`.
-2. Push changes to the beta branch.
-3. Deploy and test the beta version through Netlify.
-4. Resolve defects and verify functionality.
-5. Merge into `main` only after the release is fully tested and approved.
-6. Deploy the production release through Vercel.
-
-Unfinished or unapproved beta work must never be merged into `main`.
-
-The beta and production deployment pipelines remain separate.
+## Development workflow
+Follow AGENTS.md. The authorized implementation branch is codex/simatu-work. main is strictly prohibited. beta remains protected and requires explicit owner authorization for integration.
 
 ## Documentation
+Architecture, implementation, security and operational documentation is maintained under docs/.
 
-The documentation status and development handover checkpoint is maintained at:
-
-[Documentation Status and Development Handover](docs/DOCUMENTATION_STATUS.md)
-
-Additional architecture, implementation, identity, operations and storefront documentation is maintained under `docs/`.
-
-## Environment and Security
-
+## Environment and security
 - Keep credentials and private environment values in local environment files.
-- Never commit `.env` or files containing secrets.
-- Use `.env.example` as the reference for required environment variables.
-- Keep beta and production deployment configurations separate.
+- Never commit .env or files containing secrets.
+- Use .env.example as the reference for required environment variables.
+- Keep production and non-production deployment configurations separate.

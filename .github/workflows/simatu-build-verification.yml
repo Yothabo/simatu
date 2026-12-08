@@ -1,0 +1,41 @@
+name: Simatu Build Verification
+on:
+  push:
+    branches: [codex/simatu-work]
+  pull_request:
+    branches: [codex/simatu-work]
+permissions:
+  contents: read
+concurrency:
+  group: simatu-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Task governance, tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TASK_DIFF_MODE: ${{ github.event_name }}
+      TASK_DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies from the verified lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Validate task register
+        run: npm run task:validate
+      - name: Enforce changed-file task scope
+        run: npm run task:guard
+      - name: Test task controller
+        run: npm run task:test
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+      - name: Unit tests
+        run: npm run test:unit

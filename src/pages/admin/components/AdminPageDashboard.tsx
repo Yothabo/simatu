@@ -27,7 +27,6 @@ type Props = {
   onAddProduct: () => void;
   onSelectProduct: (product: AdminRow) => void;
   onSelectOrder: (order: Order) => void;
-  onStorefrontChange: () => void;
 };
 
 export default function AdminPageDashboard({
@@ -35,8 +34,6 @@ export default function AdminPageDashboard({
   setActiveTab,
   admin,
   session,
-  adminTheme,
-  setAdminTheme,
   userName,
   productData,
   orderData,
@@ -45,18 +42,16 @@ export default function AdminPageDashboard({
   onAddProduct,
   onSelectProduct,
   onSelectOrder,
-  onStorefrontChange,
 }: Props) {
   return (
-    <div className="admin-page-shell mx-auto">
+    <div
+      className={activeTab === 'marketplace' ? "admin-page-shell admin-page-shell--marketplace mx-auto" : "admin-page-shell mx-auto"}
+      style={activeTab === 'marketplace' ? { width: '100%', maxWidth: 'none', height: '100dvh', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', padding: 0, margin: 0 } : undefined}
+    >
       <AdminDashboardContent
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         adminRole={admin?.role}
-        adminStoreSlug={admin?.storeSlug ?? undefined}
-        storeCreatedAt={admin?.storeCreatedAt ?? {}}
-        adminTheme={adminTheme}
-        setAdminTheme={setAdminTheme}
         userId={session.user.id ?? ''}
         userName={userName}
         accessToken={session.access_token ?? ''}
@@ -74,10 +69,9 @@ export default function AdminPageDashboard({
         onAddProduct={onAddProduct}
         onSelectProduct={onSelectProduct}
         onSelectOrder={onSelectOrder}
-        storefrontFilter={filters.storefrontFilter}
-        setStorefrontFilter={filters.setStorefrontFilter}
         categoryFilter={filters.categoryFilter}
         setCategoryFilter={filters.setCategoryFilter}
+        availableCategories={filters.availableCategories}
         searchQuery={filters.searchQuery}
         setSearchQuery={filters.setSearchQuery}
         currentPage={filters.currentPage}
@@ -94,7 +88,6 @@ export default function AdminPageDashboard({
         filteredOrders={filters.filteredOrders}
         paginatedOrders={filters.paginatedOrders}
         totalOrderPages={filters.totalOrderPages}
-        onStorefrontChange={onStorefrontChange}
       />
     </div>
   );

@@ -9,8 +9,8 @@ import type { AdminRow } from '../../../types/admin.types';
 type UseProductFormSubmitArgs = {
   form: AdminProduct;
   statusValue: string;
-  isLoadingCategories: boolean;
-  categoryLoadError: string | null;
+  isLoadingMarketplaceTaxonomy: boolean;
+  marketplaceTaxonomyError: string | null;
   productToEdit?: AdminProduct | null;
   onSaved: (product: AdminRow) => void;
   handleClose: () => void;
@@ -20,8 +20,8 @@ type UseProductFormSubmitArgs = {
 export function useProductFormSubmit({
   form,
   statusValue,
-  isLoadingCategories,
-  categoryLoadError,
+  isLoadingMarketplaceTaxonomy,
+  marketplaceTaxonomyError,
   productToEdit,
   onSaved,
   handleClose,
@@ -29,6 +29,8 @@ export function useProductFormSubmit({
 }: UseProductFormSubmitArgs) {
   const handleSubmit = useCallback(async () => {
     if (!form.name.trim()) return toast.error('Name is required');
+    if (!form.sku?.trim()) return toast.error('A unique SKU is required');
+    if (!form.image_url?.trim()) return toast.error('A product image is required');
     if (form.price <= 0) return toast.error('Price must be greater than 0');
     if (
       form.supplier_cost != null &&
@@ -36,31 +38,33 @@ export function useProductFormSubmit({
     )
       return toast.error('Supplier cost must be zero or greater');
     if (!statusValue) return toast.error('Status is required');
-    if (isLoadingCategories) return toast.error('Categories are still loading');
-    if (categoryLoadError) return toast.error('Categories could not be loaded');
-    if (!form.category_id) return toast.error('Select a valid category');
-    if (!form.subcategory_id) return toast.error('Select a valid subcategory');
-
+    if (isLoadingMarketplaceTaxonomy) return toast.error('Marketplace categories are still loading');
+    if (marketplaceTaxonomyError) return toast.error('Marketplace categories could not be loaded');
+    if (!form.marketplace_category_slug || !form.marketplace_subcategory_id) {
+      return toast.error('Select a marketplace category and subcategory');
+    }
     setIsSaving(true);
 
     const payload = {
-      storefront: form.storefront,
       name: form.name.trim(),
       price: form.price,
       supplier_cost: form.supplier_cost ?? null,
       sku: form.sku?.trim().toUpperCase() || null,
-      category: form.category,
-      category_id: form.category_id,
-      subcategory: form.subcategory,
-      subcategory_id: form.subcategory_id,
       description: form.description?.trim() || null,
       image_url: form.image_url?.trim() || null,
       is_active: form.is_active,
       marketplace_visible: form.marketplace_visible,
-      storefront_visible: form.storefront_visible,
       sort_order: form.sort_order,
-      sizes: form.sizes,
-      order_count: form.order_count,
+      attributes: form.sizes.length
+        ? [{
+            key: 'sizes',
+            label: 'Available sizes',
+            data_type: 'multi_select',
+            value: form.sizes,
+          }]
+        : [],
+      category_slug: form.marketplace_category_slug,
+      subcategory_id: form.marketplace_subcategory_id,
     };
 
     try {
@@ -72,7 +76,7 @@ export function useProductFormSubmit({
         throw new Error('Your session has expired. Please sign in again.');
       }
 
-      const response = await fetch('/api/products', {
+      const response = await fetch('/api/marketplace-products', {
         method: productToEdit?.id ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -142,10 +146,10 @@ export function useProductFormSubmit({
       setIsSaving(false);
     }
   }, [
-    categoryLoadError,
     form,
+    isLoadingMarketplaceTaxonomy,
+    marketplaceTaxonomyError,
     handleClose,
-    isLoadingCategories,
     onSaved,
     productToEdit,
     setIsSaving,

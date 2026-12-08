@@ -1,7 +1,5 @@
 import type { OverviewOrder } from '../../types/overview.types';
 
-export const STOREFRONTS = ['yotaabo', 'poshies'] as const;
-
 export function isDelivered(order: OverviewOrder): boolean {
   return order.status === 'delivered';
 }
