@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T19:25:00.000Z",
+  "updatedAt": "2026-12-08T19:30:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1984,7 +1984,8 @@
         "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/products/components/ProductTableRow.tsx",
-        "src/features/admin/components/products/components/ProductListMobile.tsx"
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2083,7 +2084,8 @@
         "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/products/components/ProductTableRow.tsx",
-        "src/features/admin/components/products/components/ProductListMobile.tsx"
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql"
       ],
       "verification": {
         "checks": []
@@ -2091,7 +2093,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T19:15:00.000Z",
+      "updatedAt": "2026-12-08T19:30:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
