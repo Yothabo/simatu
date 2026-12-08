@@ -90,8 +90,8 @@ WHERE public.marketplace_orders.is_test_data IS TRUE
 INSERT INTO public.marketplace_order_items
   (order_id,marketplace_product_id,product_name,sku,unit_price,quantity,line_total,options,created_at)
 SELECT o.id,p.id,p.name,p.sku,p.price,
-       (substring(o.order_number from 15 for 3)::int % 3)+1,
-       p.price*((substring(o.order_number from 15 for 3)::int % 3)+1),
+       (split_part(o.order_number,'-',3)::int % 3)+1,
+       p.price*((split_part(o.order_number,'-',3)::int % 3)+1),
        jsonb_build_object('fixture_batch','pharmaceuticals-history-2026','synthetic',true),
        o.created_at
 FROM public.marketplace_orders o
@@ -100,7 +100,7 @@ JOIN public.marketplace_products p
     ARRAY['OXY-DAILY-MOIST','OXY-5-LOTION','BIO-OIL-60','BIO-OIL-25',
           'WAXSOL-NF','NICORETTE-FRUIT','ANUSOL-OINT','ANUSOL-SUPP',
           'TEEJEL-10G','OXY-NIACINAMIDE','OXY-VITAMIN-C','SELSUN-25']
-  )[ ((substring(o.order_number from 15 for 3)::int-1)%12)+1 ]
+  )[ ((split_part(o.order_number,'-',3)::int-1)%12)+1 ]
 WHERE o.test_batch_id='pharmaceuticals-history-2026'
   AND NOT EXISTS (SELECT 1 FROM public.marketplace_order_items oi WHERE oi.order_id=o.id);
 
