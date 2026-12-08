@@ -2080,6 +2080,17 @@
           "changedFiles": [
             "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
           ]
+        },
+        {
+          "note": "Applied the historical fixture migration to the confirmed Netlify Beta Supabase project. Verification returned 12 test products, 36 orders and order items, 12 stock balances and movements; 18 delivered/paid, 3 each pending, confirmed, processing, shipped, failed and refunded/cancelled outcomes. Added an explicit checkout guard for test products.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T20:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "changes committed to codex/simatu-work; Beta DB migration applied",
+          "changedFiles": [
+            "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
+            "netlify/functions/marketplace-orders.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -2105,7 +2116,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T19:50:00.000Z",
+      "updatedAt": "2026-12-08T20:30:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
