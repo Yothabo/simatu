@@ -110,7 +110,7 @@ INSERT INTO public.marketplace_inventory_balances
 SELECT id,NULL,120,0,TRUE
 FROM public.marketplace_products
 WHERE test_batch_id='pharmaceuticals-history-2026'
-ON CONFLICT (marketplace_product_id,marketplace_variant_id) DO UPDATE
+ON CONFLICT (marketplace_product_id) WHERE marketplace_variant_id IS NULL DO UPDATE
 SET on_hand_quantity=120,reserved_quantity=0,is_initialized=TRUE,updated_at=now();
 
 INSERT INTO public.marketplace_inventory_movements
