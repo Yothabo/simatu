@@ -49,12 +49,18 @@ WITH numbered AS (
               THEN make_date(2026,1,1)+(n/3)*interval '1 month'+((n%3)*10+4)*interval '1 day'
               ELSE make_date(2026,12,1)+(n-33)*interval '2 days'
          END AS order_date,
-         CASE n%6 WHEN 0 THEN 'delivered' WHEN 1 THEN 'delivered'
+         CASE n%12 WHEN 0 THEN 'delivered' WHEN 1 THEN 'delivered'
                   WHEN 2 THEN 'delivered' WHEN 3 THEN 'delivered'
-                  WHEN 4 THEN 'pending' ELSE 'cancelled' END AS order_status,
-         CASE n%6 WHEN 0 THEN 'paid' WHEN 1 THEN 'paid'
+                  WHEN 4 THEN 'delivered' WHEN 5 THEN 'delivered'
+                  WHEN 6 THEN 'pending' WHEN 7 THEN 'confirmed'
+                  WHEN 8 THEN 'processing' WHEN 9 THEN 'shipped'
+                  ELSE 'cancelled' END AS order_status,
+         CASE n%12 WHEN 0 THEN 'paid' WHEN 1 THEN 'paid'
                   WHEN 2 THEN 'paid' WHEN 3 THEN 'paid'
-                  WHEN 4 THEN 'unpaid' ELSE 'refunded' END AS payment_state
+                  WHEN 4 THEN 'paid' WHEN 5 THEN 'paid'
+                  WHEN 6 THEN 'unpaid' WHEN 7 THEN 'pending'
+                  WHEN 8 THEN 'pending' WHEN 9 THEN 'paid'
+                  WHEN 10 THEN 'failed' ELSE 'refunded' END AS payment_state
   FROM generate_series(0,35) AS g(n)
 )
 INSERT INTO public.marketplace_orders
