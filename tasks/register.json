@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T14:51:31.766Z",
+  "updatedAt": "2026-12-08T15:36:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1989,15 +1989,30 @@
         "Run task validation, architecture checks, relevant tests, TypeScript, production build and unit tests; review the final diff."
       ],
       "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
+      "checkpoints": [
+        {
+          "note": "Added first Pharmaceuticals taxonomy and reusable attribute migration to the implementation change set; no database execution performed",
+          "stage": "implement",
+          "createdAt": "2026-12-08T15:36:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation commit pending; local working tree unavailable",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+        "tasks/register.json"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T14:51:31.766Z",
+      "updatedAt": "2026-12-08T15:36:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
