@@ -129,6 +129,9 @@ INSERT INTO public.marketplace_inventory_balances
   (marketplace_product_id,marketplace_variant_id,on_hand_quantity,reserved_quantity,is_initialized)
 SELECT p.id,NULL,50,0,TRUE
 FROM _pharma_test_products p
-ON CONFLICT DO NOTHING;
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.marketplace_inventory_balances b
+  WHERE b.marketplace_product_id=p.id AND b.marketplace_variant_id IS NULL
+);
 
 COMMIT;
