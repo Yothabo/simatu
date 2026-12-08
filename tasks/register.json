@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T19:05:00.000Z",
+  "updatedAt": "2026-12-08T19:15:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1964,7 +1964,7 @@
       "title": "Create Pharmaceuticals marketplace category, taxonomy, attributes and seed catalogue",
       "objective": "Introduce Pharmaceuticals as the 19th marketplace category without changing the 64-tile Moodboard capacity; define scalable pharmacy subcategories and typed category/subcategory product attributes; seed invoice-supported products with verified facts only and enforce applicable product eligibility controls.",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "scope": [
         "tasks/register.json",
         "database/migrations",
@@ -1980,7 +1980,11 @@
         "src/features/admin/types/admin.types.ts",
         "src/features/admin/components/OrderDetailsModal.tsx",
         "src/features/admin/components/orders/components/OrderListMobile.tsx",
-        "src/features/admin/components/orders/components/OrderListTable.tsx"
+        "src/features/admin/components/orders/components/OrderListTable.tsx",
+        "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+        "src/features/admin/components/product-form/types.ts",
+        "src/features/admin/components/products/components/ProductTableRow.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2042,6 +2046,28 @@
             "src/features/admin/components/orders/components/OrderListMobile.tsx",
             "src/features/admin/components/orders/components/OrderListTable.tsx"
           ]
+        },
+        {
+          "note": "Added test-data labels to Pharmaceuticals admin product rows and corrected active task stage/scope",
+          "stage": "implement",
+          "createdAt": "2026-12-08T19:15:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation change set; frontend build still required",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json",
+            "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/types/admin.types.ts",
+            "src/features/admin/components/OrderDetailsModal.tsx",
+            "src/features/admin/components/orders/components/OrderListMobile.tsx",
+            "src/features/admin/components/orders/components/OrderListTable.tsx",
+            "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/products/components/ProductTableRow.tsx",
+            "src/features/admin/components/products/components/ProductListMobile.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2053,7 +2079,11 @@
         "src/features/admin/types/admin.types.ts",
         "src/features/admin/components/OrderDetailsModal.tsx",
         "src/features/admin/components/orders/components/OrderListMobile.tsx",
-        "src/features/admin/components/orders/components/OrderListTable.tsx"
+        "src/features/admin/components/orders/components/OrderListTable.tsx",
+        "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+        "src/features/admin/components/product-form/types.ts",
+        "src/features/admin/components/products/components/ProductTableRow.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx"
       ],
       "verification": {
         "checks": []
@@ -2061,7 +2091,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T19:05:00.000Z",
+      "updatedAt": "2026-12-08T19:15:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
