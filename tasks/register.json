@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T21:05:00.000Z",
+  "updatedAt": "2026-12-08T21:12:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2103,6 +2103,16 @@
             "tests/unit/marketplace-admin-test-refunds.test.ts",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Inserted and verified one append-only opening_stock movement for each retained Pharmaceuticals v1 fixture product. Each of the 12 balances has 50 units and exactly one matching synthetic opening movement; no archived product or production database was changed. Confirmed admin order loader retains API fields through normalization and overview analytics consume the full loaded order set before applying the selected date range.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T21:12:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Beta disposable development data verified; code commits on codex/simatu-work; local build/unit verification pending",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2129,7 +2139,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T21:05:00.000Z",
+      "updatedAt": "2026-12-08T21:12:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
