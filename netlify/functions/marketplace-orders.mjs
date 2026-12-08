@@ -196,9 +196,32 @@ async function adminList(request) {
   if(!orders.rowCount) return json({orders:[]},200,{'Cache-Control':'private,no-store'});
   const ids=orders.rows.map(o=>o.id);
   const items=await pool.query('SELECT * FROM public.marketplace_order_items WHERE order_id=ANY($1::uuid[]) ORDER BY created_at',[ids]);
-  const map=new Map();
-  for(const item of items.rows){const list=map.get(item.order_id)||[];list.push(item);map.set(item.order_id,list);}
-  return json({orders:orders.rows.map(o=>({...o,subtotal:Number(o.subtotal),items:map.get(o.id)||[]}))},200,{'Cache-Control':'private,no-store'});
+  const refunds=await pool.query(`
+    SELECT r.id,r.order_id,r.refund_reference,r.refund_amount,r.currency,
+           r.refund_status,r.reason,r.simulated_at,r.is_test_data
+    FROM public.marketplace_test_refunds r
+    JOIN public.marketplace_orders o
+      ON o.id=r.order_id
+     AND o.test_batch_id=r.test_batch_id
+    WHERE r.order_id=ANY($1::uuid[])
+      AND r.is_test_data IS TRUE
+      AND o.is_test_data IS TRUE
+    ORDER BY r.simulated_at DESC,r.created_at DESC
+  `,[ids]);
+  const itemMap=new Map();
+  for(const item of items.rows){const list=itemMap.get(item.order_id)||[];list.push(item);itemMap.set(item.order_id,list);}
+  const refundMap=new Map();
+  for(const refund of refunds.rows){
+    const list=refundMap.get(refund.order_id)||[];
+    list.push({...refund,refund_amount:Number(refund.refund_amount),is_test_data:true});
+    refundMap.set(refund.order_id,list);
+  }
+  return json({orders:orders.rows.map(o=>({
+    ...o,
+    subtotal:Number(o.subtotal),
+    items:itemMap.get(o.id)||[],
+    test_refunds:o.is_test_data===true?refundMap.get(o.id)||[]:[],
+  }))},200,{'Cache-Control':'private,no-store'});
 }
 async function updateOrder(request,body) {
   const auth=await authorizeSuperAdmin(request); if(auth.response) return auth.response;
