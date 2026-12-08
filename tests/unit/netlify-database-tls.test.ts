@@ -36,7 +36,7 @@ describe('Netlify PostgreSQL transport security', () => {
 
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
-      return /rejectUnauthorized\\s*:\\s*false/.test(source)
+      return /rejectUnauthorized\s*:\s*false/.test(source)
         || !source.includes('marketplaceDbSsl()');
     });
 
@@ -66,7 +66,7 @@ describe('Netlify PostgreSQL TLS configuration', () => {
   it('allows an explicit local CA file override without disabling verification', () => {
     const directory = mkdtempSync(join(tmpdir(), 'simatu-db-ca-'));
     const caFile = join(directory, 'override.crt');
-    const customCa = '-----BEGIN CERTIFICATE-----\\ncustom-test-certificate\\n-----END CERTIFICATE-----';
+    const customCa = '-----BEGIN CERTIFICATE-----\ncustom-test-certificate\n-----END CERTIFICATE-----';
 
     try {
       writeFileSync(caFile, customCa);
@@ -171,7 +171,7 @@ describe('Netlify runtime database pool configuration', () => {
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
       return !source.includes('runtimeDatabaseUrl()')
-        || /connectionString\\s*:\\s*process\\.env\\.SUPABASE_DB_URL/.test(source);
+        || /connectionString\s*:\s*process\.env\.SUPABASE_DB_URL/.test(source);
     });
 
     expect(violations).toEqual([]);
@@ -189,8 +189,8 @@ describe('Netlify PostgreSQL pool bounds', () => {
 
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
-      return !/connectionTimeoutMillis\\s*:\\s*10000/.test(source)
-        || !/idleTimeoutMillis\\s*:\\s*10000/.test(source);
+      return !/connectionTimeoutMillis\s*:\s*10000/.test(source)
+        || !/idleTimeoutMillis\s*:\s*10000/.test(source);
     });
 
     expect(violations).toEqual([]);
