@@ -90,8 +90,8 @@ WHERE public.marketplace_orders.is_test_data IS TRUE
 INSERT INTO public.marketplace_order_items
   (order_id,marketplace_product_id,product_name,sku,unit_price,quantity,line_total,options,created_at)
 SELECT o.id,p.id,p.name,p.sku,p.price,
-       (split_part(o.order_number,'-',3)::int % 3)+1,
-       p.price*((split_part(o.order_number,'-',3)::int % 3)+1),
+       ((split_part(o.order_number,'-',3)::int-1) % 3)+1,
+       p.price*(((split_part(o.order_number,'-',3)::int-1) % 3)+1),
        jsonb_build_object('fixture_batch','pharmaceuticals-history-2026','synthetic',true),
        o.created_at
 FROM public.marketplace_orders o
