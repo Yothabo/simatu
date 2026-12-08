@@ -1985,7 +1985,8 @@
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/products/components/ProductTableRow.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
-        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql"
+        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
+        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2069,6 +2070,16 @@
             "src/features/admin/components/products/components/ProductTableRow.tsx",
             "src/features/admin/components/products/components/ProductListMobile.tsx"
           ]
+        },
+        {
+          "note": "Added an idempotent Pharmaceuticals-only historical fixture migration: 12 admin-only test products, 36 dated test orders and order items, and initial stock history. No live payment/refund verification rows are fabricated; refund outcomes are represented only as clearly marked synthetic order history.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T19:50:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed to codex/simatu-work; no Beta DB execution",
+          "changedFiles": [
+            "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
+          ]
         }
       ],
       "changedFiles": [
@@ -2085,7 +2096,8 @@
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/products/components/ProductTableRow.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
-        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql"
+        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
+        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
       ],
       "verification": {
         "checks": []
@@ -2093,7 +2105,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T19:30:00.000Z",
+      "updatedAt": "2026-12-08T19:50:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
