@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { runtimeDatabaseUrl } from '../../netlify/functions/_shared/marketplace-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from '../../netlify/functions/_shared/marketplace-db-ssl.mjs';
 
 function collectSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -35,7 +36,7 @@ describe('Netlify PostgreSQL transport security', () => {
 
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
-      return /rejectUnauthorized\s*:\s*false/.test(source)
+      return /rejectUnauthorized\\s*:\\s*false/.test(source)
         || !source.includes('marketplaceDbSsl()');
     });
 
@@ -43,6 +44,64 @@ describe('Netlify PostgreSQL transport security', () => {
   });
 });
 
+describe('Netlify PostgreSQL TLS configuration', () => {
+  const originalCaFile = process.env.SUPABASE_DB_SSL_CA_FILE;
+
+  afterEach(() => {
+    if (originalCaFile === undefined) delete process.env.SUPABASE_DB_SSL_CA_FILE;
+    else process.env.SUPABASE_DB_SSL_CA_FILE = originalCaFile;
+  });
+
+  it('uses the bundled Supabase Root 2021 CA and keeps certificate verification enabled', () => {
+    delete process.env.SUPABASE_DB_SSL_CA_FILE;
+
+    const ssl = marketplaceDbSsl();
+
+    expect(ssl.rejectUnauthorized).toBe(true);
+    expect(ssl.ca).toMatch(/^-----BEGIN CERTIFICATE-----/);
+    expect(ssl.ca).toContain('MIIDxDCCAqyg');
+    expect(ssl.ca).toContain('-----END CERTIFICATE-----');
+  });
+
+  it('allows an explicit local CA file override without disabling verification', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'simatu-db-ca-'));
+    const caFile = join(directory, 'override.crt');
+    const customCa = '-----BEGIN CERTIFICATE-----\\ncustom-test-certificate\\n-----END CERTIFICATE-----';
+
+    try {
+      writeFileSync(caFile, customCa);
+      process.env.SUPABASE_DB_SSL_CA_FILE = caFile;
+
+      expect(marketplaceDbSsl()).toEqual({ rejectUnauthorized: true, ca: customCa });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('fails closed when an explicitly configured CA file cannot be read', () => {
+    process.env.SUPABASE_DB_SSL_CA_FILE = join(tmpdir(), 'simatu-missing-ca-file.crt');
+
+    expect(() => marketplaceDbSsl()).toThrow(
+      'SUPABASE_DB_SSL_CA_FILE is set but the CA file cannot be read.',
+    );
+  });
+
+  it('rejects a CA override that is not a complete PEM certificate', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'simatu-db-ca-invalid-'));
+    const caFile = join(directory, 'invalid.crt');
+
+    try {
+      writeFileSync(caFile, 'not-a-certificate');
+      process.env.SUPABASE_DB_SSL_CA_FILE = caFile;
+
+      expect(() => marketplaceDbSsl()).toThrow(
+        'SUPABASE_DB_SSL_CA_FILE must contain a PEM certificate.',
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+});
 
 describe('Netlify runtime database connection', () => {
   const originalRuntimeUrl = process.env.SUPABASE_DB_RUNTIME_URL;
@@ -112,7 +171,7 @@ describe('Netlify runtime database pool configuration', () => {
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
       return !source.includes('runtimeDatabaseUrl()')
-        || /connectionString\s*:\s*process\.env\.SUPABASE_DB_URL/.test(source);
+        || /connectionString\\s*:\\s*process\\.env\\.SUPABASE_DB_URL/.test(source);
     });
 
     expect(violations).toEqual([]);
@@ -130,8 +189,8 @@ describe('Netlify PostgreSQL pool bounds', () => {
 
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
-      return !/connectionTimeoutMillis\s*:\s*10000/.test(source)
-        || !/idleTimeoutMillis\s*:\s*10000/.test(source);
+      return !/connectionTimeoutMillis\\s*:\\s*10000/.test(source)
+        || !/idleTimeoutMillis\\s*:\\s*10000/.test(source);
     });
 
     expect(violations).toEqual([]);
