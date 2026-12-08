@@ -44,7 +44,7 @@ export default function OrderListTable({
                 role="button"
                 aria-label={`View order ${order.order_number} from ${order.customer_name}`}
               >
-                <td className="admin-orders-table-order">{order.order_number}</td>
+                <td className="admin-orders-table-order">{order.order_number}{order.is_test_data && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Test</span>}</td>
                 <td className="admin-orders-table-customer">{order.customer_name}</td>
                 <td>
                   {new Date(order.created_at).toLocaleDateString('en-ZA', {

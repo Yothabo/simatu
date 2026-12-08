@@ -17,12 +17,14 @@ export default function OrderDetailsModal({ order, products, onClose, onStatusCh
           <button type="button" onClick={onClose} aria-label="Close order details" className="h-10 w-10 shrink-0 text-xl text-[#4d4d4d]">×</button>
         </header>
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
+          {order.is_test_data && <div className="border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"><p className="font-semibold">Development test order</p><p className="mt-1">Synthetic history only. No real payment, delivery or refund transfer occurred.</p></div>}
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div><dt className="text-xs uppercase text-[#4d4d4d]/50">Date</dt><dd className="mt-1 text-[#4d4d4d]">{formattedDate}</dd></div>
             <div><dt className="text-xs uppercase text-[#4d4d4d]/50">Status</dt><dd className="mt-1 capitalize text-[#4d4d4d]">{order.status}</dd></div>
             <div><dt className="text-xs uppercase text-[#4d4d4d]/50">Phone</dt><dd className="mt-1 text-[#4d4d4d]">{order.customer_phone || 'Not provided'}</dd></div>
             <div><dt className="text-xs uppercase text-[#4d4d4d]/50">Payment</dt><dd className="mt-1 capitalize text-[#4d4d4d]">{order.payment_status}</dd></div>
           </dl>
+          {order.test_refunds && order.test_refunds.length > 0 && <section><h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#4d4d4d]/50">Simulated refund history</h3><div className="space-y-3">{order.test_refunds.map((refund) => <div key={refund.id} className="flex items-start justify-between gap-3 border border-amber-200 bg-amber-50/70 p-3 text-sm"><div className="min-w-0"><p className="font-medium text-[#4d4d4d]">{refund.refund_reference}</p><p className="mt-1 text-xs text-[#4d4d4d]/65">{refund.refund_status.replace('simulated_', '').replace('_', ' ')} · {new Date(refund.simulated_at).toLocaleDateString('en-ZA')}</p><p className="mt-1 text-xs text-[#4d4d4d]/55">{refund.reason}</p></div><p className="shrink-0 font-semibold text-[#4d4d4d]">{formatPrice(refund.refund_amount)}</p></div>)}</div></section>}
           <div><h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#4d4d4d]/50">Delivery address</h3><p className="whitespace-pre-wrap text-sm text-[#4d4d4d]">{order.delivery_address || 'No delivery address provided'}</p></div>
           <div>
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#4d4d4d]/50">Order items</h3>

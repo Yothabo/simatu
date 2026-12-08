@@ -37,6 +37,17 @@ export type OrderItem = {
   sku?: string | null;
 };
 
+export type TestRefund = {
+  id: string;
+  refund_reference: string;
+  refund_amount: number;
+  currency: string;
+  refund_status: 'simulated_pending' | 'simulated_processed' | 'simulated_failed';
+  reason: string;
+  simulated_at: string;
+  is_test_data: true;
+};
+
 export type Order = {
   id: string;
   order_number: string;
@@ -50,6 +61,8 @@ export type Order = {
   status: OrderStatus;
   created_at: string;
   updated_at: string;
+  is_test_data?: boolean;
+  test_refunds?: TestRefund[];
 };
 
 export type AdminPageHeaderProps = {
