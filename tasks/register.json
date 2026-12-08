@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T19:30:00.000Z",
+  "updatedAt": "2026-12-08T21:05:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2091,6 +2091,18 @@
             "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
             "netlify/functions/marketplace-orders.mjs"
           ]
+        },
+        {
+          "note": "Admin order API now loads simulated refund rows only for test orders with an exact matching test_batch_id; added focused regression coverage for refund attachment, ordinary orders, missing refunds and empty results. Opening-stock movement history and analytics source-range verification remain in progress.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T21:05:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed to codex/simatu-work; local build and unit verification pending",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-admin-test-refunds.test.ts",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2108,7 +2120,8 @@
         "src/features/admin/components/products/components/ProductTableRow.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
-        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
+        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
+        "tests/unit/marketplace-admin-test-refunds.test.ts"
       ],
       "verification": {
         "checks": []
@@ -2116,7 +2129,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T20:30:00.000Z",
+      "updatedAt": "2026-12-08T21:05:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
