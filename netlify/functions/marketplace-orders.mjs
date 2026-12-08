@@ -112,7 +112,7 @@ async function createOrder(body) {
     let totalCents=0;
     for (const item of [...merged.values()].sort((a,b) => a.productId.localeCompare(b.productId) || String(a.variantId || '').localeCompare(String(b.variantId || '')))) {
       if (item.quantity>20) { await client.query('ROLLBACK'); return error('Maximum quantity per product/variant is 20.'); }
-      const pr=await client.query('SELECT id,name,sku,price,image_url FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND marketplace_visible IS TRUE FOR UPDATE',[item.productId]);
+      const pr=await client.query('SELECT id,name,sku,price,image_url FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND marketplace_visible IS TRUE AND is_test_data IS NOT TRUE FOR UPDATE',[item.productId]);
       if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available.',409); }
       const product=pr.rows[0];
       let unitPrice=Number(product.price), variantName='', variantSku=product.sku, options={};

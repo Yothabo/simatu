@@ -55,7 +55,7 @@ async function list(request) {
   if (adminScope) { const auth = await superAdmin(request); if (auth.response) return auth.response; }
   const filters = adminScope ? ['TRUE'] : ['mp.is_active IS TRUE'];
   const vals = [];
-  if (!adminScope) filters.push("mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
+  if (!adminScope) filters.push("mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
   const cat = url.searchParams.get('category');
   const sub = url.searchParams.get('subcategory_id');
   if (cat) { vals.push(cat); filters.push('mc.slug = $' + vals.length); }

@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T15:36:00.000Z",
+  "updatedAt": "2026-12-08T18:50:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1974,7 +1974,9 @@
         "netlify/functions/marketplace-products.mjs",
         "src/systems/homepage/discover",
         "src",
-        "tests"
+        "tests",
+        "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+        "netlify/functions/marketplace-orders.mjs"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -1986,7 +1988,11 @@
         "Ensure scheduled medicines, prescription-only products, nicotine replacement and regulated medical devices cannot become publicly purchasable merely because they are seeded; enforce applicable South African eligibility and dispensing controls.",
         "Use idempotent migrations/seeds, preserve existing category and product data, and avoid destructive changes or changes to main/beta.",
         "Add migration/schema/seed regression tests and update architecture documentation.",
-        "Run task validation, architecture checks, relevant tests, TypeScript, production build and unit tests; review the final diff."
+        "Run task validation, architecture checks, relevant tests, TypeScript, production build and unit tests; review the final diff.",
+        "Create repeatable Pharmaceuticals-only development fixtures for invoice-supported product identities, dated 2026 orders/purchases, simulated refunds, and inventory; never fabricate authoritative payment/refund verification.",
+        "Mark all fixture products/orders explicitly and exclude fixture products from public discovery and checkout while keeping them available in authenticated admin catalogue/order history.",
+        "Expose clearly labelled simulated refund history in the authenticated admin order response; keep it separate from immutable authoritative refund verification.",
+        "Keep all fixture timestamps within the 2026 calendar year through the current seed date and make reruns idempotent."
       ],
       "stageRecords": {},
       "checkpoints": [
@@ -2000,11 +2006,28 @@
             "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Added isolated Pharmaceuticals test history migration and admin/public API isolation; implementation and verification pending",
+          "stage": "implement",
+          "createdAt": "2026-12-08T18:50:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote change set being prepared",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json",
+            "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs"
+          ]
         }
       ],
       "changedFiles": [
         "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
-        "tasks/register.json"
+        "tasks/register.json",
+        "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs"
       ],
       "verification": {
         "checks": []
@@ -2012,7 +2035,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T15:36:00.000Z",
+      "updatedAt": "2026-12-08T18:50:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
