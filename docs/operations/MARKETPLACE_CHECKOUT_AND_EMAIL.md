@@ -40,6 +40,14 @@ The email send is attempted after the order transaction commits. A Resend failur
 
 A simulated-payment email is a test receipt, not evidence of a bank transfer or card settlement. A real Stripe receipt must only be sent after a verified Stripe webhook confirms the exact amount and currency.
 
+## Simulated refunds for test orders
+
+The admin order detail view exposes **Record simulated full refund** only when the order is explicitly marked as test data and its payment status is paid. The server independently checks the same conditions and requires all simulated-payment environment gates to remain enabled. A client flag alone cannot authorize a refund.
+
+The operation creates an immutable row in `marketplace_refund_attempts`, uses a `SIM-REFUND-` reference, marks the attempt as test data, and transitions the payment status to refunded. It supports a delivered order without rewriting its delivery status. Real orders continue to require the immutable administrator refund verification record and a matching full refund amount.
+
+A simulated refund does not transfer funds and does not automatically restock inventory. A physical return must be inspected and accepted through a separate return/restock workflow before stock is increased. Apply `database/migrations/20261209_002_marketplace_simulated_refunds.sql` to the intended Beta database before deploying this code; do not apply it to an unconfirmed production database.
+
 ## Operational prerequisites and limits
 
 - `SUPABASE_DB_RUNTIME_URL` must point to the intended non-production Supabase database for the Netlify Beta deployment.
