@@ -4,8 +4,6 @@ import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
-import { getMarketplaceTaxonomy, subscribeMarketplaceTaxonomyAuthChanges } from '../../../shared/api/marketplace-taxonomy-cache';
-import { supabase } from '../../../utils/supabase';
 
 type Product = {
   id: string;
@@ -28,9 +26,8 @@ type Product = {
     unit?: string | null;
     value: unknown;
   }>;
-  marketplace_subcategory_id?: string | null;
-  category?: string;
-  subcategory?: string;
+  category_slug?: string;
+  subcategory_slug?: string;
 };
 
 export default function MarketplaceProductDiscoveryPage() {
@@ -55,26 +52,6 @@ export default function MarketplaceProductDiscoveryPage() {
   const [error, setError] = useState('');
   const marketplaceCategorySlug =
     categoryId === 'spaces' ? 'home-living' : categoryId;
-  const [taxonomy, setTaxonomy] = useState<
-    Array<{ id: string; slug: string; category_slug: string }>
-  >([]);
-
-  useEffect(() => subscribeMarketplaceTaxonomyAuthChanges(supabase.auth), []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    getMarketplaceTaxonomy()
-      .then(({ subcategories }) => {
-        if (!cancelled) setTaxonomy(subcategories);
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -128,25 +105,14 @@ export default function MarketplaceProductDiscoveryPage() {
     };
   }, []);
 
-  const taxonomyId = useMemo(
-    () =>
-      taxonomy.find(
-        (item) =>
-          item.category_slug === marketplaceCategorySlug &&
-          item.slug === subcategoryId,
-      )?.id || null,
-    [taxonomy, marketplaceCategorySlug, subcategoryId],
+  const scoped = useMemo(
+    () => products.filter(
+      (product) =>
+        product.category_slug === marketplaceCategorySlug &&
+        product.subcategory_slug === subcategoryId,
+    ),
+    [products, marketplaceCategorySlug, subcategoryId],
   );
-
-  const scoped = useMemo(() => {
-    const apiProducts = taxonomyId
-      ? products.filter(
-          (product) => product.marketplace_subcategory_id === taxonomyId,
-        )
-      : [];
-
-    return apiProducts;
-  }, [products, taxonomyId, categoryId, subcategoryId]);
 
   return (
     <main
