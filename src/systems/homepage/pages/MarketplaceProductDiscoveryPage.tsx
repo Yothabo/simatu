@@ -115,13 +115,26 @@ export default function MarketplaceProductDiscoveryPage() {
     };
   }, []);
 
+  const normalizeCatalogueKey = (value?: string | null) =>
+    String(value || '')
+      .normalize('NFKD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
   const scoped = useMemo(
-    () => products.filter(
-      (product) =>
-        product.category_slug === marketplaceCategorySlug &&
-        product.subcategory_slug === subcategoryId,
-    ),
-    [products, marketplaceCategorySlug, subcategoryId],
+    () => products.filter((product) => {
+      const categoryMatches =
+        normalizeCatalogueKey(product.category_slug) === normalizeCatalogueKey(marketplaceCategorySlug)
+        || normalizeCatalogueKey((product as any).category_name) === normalizeCatalogueKey(categoryLabel);
+      const subcategoryMatches =
+        normalizeCatalogueKey(product.subcategory_slug) === normalizeCatalogueKey(subcategoryId)
+        || normalizeCatalogueKey((product as any).subcategory_name) === normalizeCatalogueKey(subcategoryLabel);
+      return categoryMatches && subcategoryMatches;
+    }),
+    [products, marketplaceCategorySlug, subcategoryId, categoryLabel, subcategoryLabel],
   );
 
   return (
