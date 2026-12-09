@@ -96,6 +96,7 @@ describe('marketplace products API: public field projection', () => {
 
     const productQuery = mocks.poolQuery.mock.calls[0][0] as string;
     const variantQuery = mocks.poolQuery.mock.calls[1][0] as string;
+    const attributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
 
     expect(productQuery).toContain('mp.id, mp.name, mp.sku, mp.description, mp.price, mp.image_url');
     expect(productQuery).not.toContain('mp.*');
@@ -109,6 +110,7 @@ describe('marketplace products API: public field projection', () => {
     expect(variantQuery).toContain('SELECT id, marketplace_product_id, sku, name, price, options');
     expect(variantQuery).not.toContain('SELECT *');
     expect(variantQuery).not.toContain('supplier_cost');
+    expect(attributeQuery).toContain("d.scope IN ('marketplace','system')");
   });
 
   it('keeps the administrative product projection behind super-admin authorization', async () => {
