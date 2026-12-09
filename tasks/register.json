@@ -2023,19 +2023,12 @@
         "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear.",
         "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded."
       ],
-      "stageRecords": [
-        {
-          "note": "Restricted the simulated full-refund action to paid, delivered test orders and added UI regression coverage for the permitted and denied cases. The refund attempt remains append-only, test-order-only, and does not restock inventory; real refunds still require administrator verification. Database migration application and live Beta verification remain pending until the Beta database/environment is confirmed.",
-          "stage": "implement",
-          "createdAt": "2026-12-09T20:30:00.000Z",
-          "branch": "codex/simatu-work",
-          "gitStatus": "remote implementation on codex/simatu-work; no database migration execution; main/beta untouched",
-          "changedFiles": [
-            "src/features/admin/components/OrderDetailsModal.tsx",
-            "tests/unit/OrderDetailsModal.test.tsx"
-          ]
+      "stageRecords": {
+        "implement": {
+          "evidence": "Restricted the simulated full-refund action to paid, delivered test orders and added UI regression coverage for permitted and denied cases. Added a backend regression assertion that simulated refunds never write inventory balances or movements. Refund attempts remain append-only and test-order-only; real refunds still require administrator verification. Database migration application and live Beta verification remain pending until the Beta database/environment is confirmed.",
+          "completedAt": "2026-12-09T20:30:00.000Z"
         }
-      ],
+      },
       "checkpoints": [
         {
           "note": "Added first Pharmaceuticals taxonomy and reusable attribute migration to the implementation change set; no database execution performed",
