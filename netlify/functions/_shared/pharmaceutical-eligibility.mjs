@@ -14,7 +14,7 @@ export function pharmaceuticalEligibilitySql(productAlias = 'mp') {
   const attribute = (key, condition) => `EXISTS (
     SELECT 1
     FROM public.marketplace_product_attribute_values pav
-    JOIN public.product_attribute_definitions pad ON pad.id = pav.definition_id
+    JOIN public.product_attribute_definitions pad ON pad.id = pav.definition_id AND pad.scope = 'system'
     WHERE pav.marketplace_product_id = ${productAlias}.id
       AND pad.attribute_key = '${key}'
       AND ${condition}
