@@ -237,7 +237,7 @@ async function save(body, update) {
          WHERE r.marketplace_category_id=$2
            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
            AND r.is_active IS TRUE AND r.is_required IS TRUE
-           AND (v.id IS NULL OR v.value IS NULL OR v.value='null'::jsonb OR v.value='""'::jsonb)
+           AND (v.id IS NULL OR v.value IS NULL OR v.value='null'::jsonb OR v.value='""'::jsonb OR (jsonb_typeof(v.value)='string' AND btrim(v.value #>> '{}')=''))
          ORDER BY r.sort_order
         `,
         [productId,t.category_id,t.subcategory_id],
