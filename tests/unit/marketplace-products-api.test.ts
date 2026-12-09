@@ -243,4 +243,3 @@ describe('marketplace system attribute validation', () => {
     }, 'schedule_8')).toBe(false);
   });
 });
-);
