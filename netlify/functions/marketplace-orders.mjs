@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
 import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
+import { sendMarketplaceOrderEmail } from './_shared/marketplace-order-email.mjs';
 
 const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -74,15 +75,111 @@ const orderNumber = () => {
   return 'SM-'+date+'-'+randomBytes(8).toString('hex').toUpperCase();
 };
 
+function simulatedPaymentEnabled() {
+  return process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
+    && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true'
+    && process.env.CONTEXT !== 'production';
+}
+
+async function commitOrderInventory(client, orderId) {
+  const reservations = await client.query(`
+    SELECT r.id,r.marketplace_product_id,r.marketplace_variant_id,r.quantity,
+           b.id AS balance_id,b.on_hand_quantity,b.reserved_quantity
+    FROM public.marketplace_inventory_reservations r
+    JOIN public.marketplace_inventory_balances b
+      ON b.marketplace_product_id=r.marketplace_product_id
+     AND b.marketplace_variant_id IS NOT DISTINCT FROM r.marketplace_variant_id
+    WHERE r.order_id=$1 AND r.status='reserved'
+    ORDER BY r.marketplace_product_id,r.marketplace_variant_id NULLS FIRST
+    FOR UPDATE OF r,b
+  `, [orderId]);
+  const itemCount = await client.query(
+    'SELECT COUNT(*)::int AS count FROM public.marketplace_order_items WHERE order_id=$1',
+    [orderId],
+  );
+  if (reservations.rowCount !== itemCount.rows[0].count) {
+    throw Object.assign(new Error('Order inventory reservation is incomplete.'), { code: '23514' });
+  }
+  for (const reservation of reservations.rows) {
+    if (reservation.on_hand_quantity < reservation.quantity
+      || reservation.reserved_quantity < reservation.quantity) {
+      throw Object.assign(new Error('Reserved stock is inconsistent.'), { code: '23514' });
+    }
+    await client.query(`
+      UPDATE public.marketplace_inventory_balances
+      SET on_hand_quantity=on_hand_quantity-$1,
+          reserved_quantity=reserved_quantity-$1,updated_at=now()
+      WHERE id=$2
+    `, [reservation.quantity, reservation.balance_id]);
+    await client.query(
+      "UPDATE public.marketplace_inventory_reservations SET status='committed',updated_at=now() WHERE id=$1",
+      [reservation.id],
+    );
+    await client.query(`
+      INSERT INTO public.marketplace_inventory_movements
+        (marketplace_product_id,marketplace_variant_id,movement_type,
+         quantity_delta,reserved_delta,source_type,source_id,reason)
+      VALUES($1,$2,'fulfilment',$3,$4,'order',$5,'Payment completed; checkout reservation committed')
+    `, [
+      reservation.marketplace_product_id,
+      reservation.marketplace_variant_id,
+      -reservation.quantity,
+      -reservation.quantity,
+      orderId,
+    ]);
+  }
+}
+
+async function recordPurchaseMetrics(client, orderId) {
+  const lines = await client.query(`
+    SELECT oi.marketplace_product_id,oi.quantity,oi.line_total,
+           mc.slug AS category_slug,msc.slug AS subcategory_slug
+    FROM public.marketplace_order_items oi
+    JOIN public.marketplace_products mp ON mp.id=oi.marketplace_product_id
+    JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+    JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id
+    WHERE oi.order_id=$1
+  `, [orderId]);
+  for (const line of lines.rows) {
+    const key = line.category_slug + '-' + line.subcategory_slug;
+    await client.query(`
+      INSERT INTO public.marketplace_discovery_metrics_daily
+        (metric_date,tile_key,category_slug,subcategory_slug,product_id,purchases,units_sold,revenue)
+      VALUES(CURRENT_DATE,$1,$2,$3,$4,1,$5,$6)
+      ON CONFLICT(metric_date,tile_key) DO UPDATE SET
+        purchases=public.marketplace_discovery_metrics_daily.purchases+1,
+        units_sold=public.marketplace_discovery_metrics_daily.units_sold+EXCLUDED.units_sold,
+        revenue=public.marketplace_discovery_metrics_daily.revenue+EXCLUDED.revenue
+    `, [key,line.category_slug,line.subcategory_slug,line.marketplace_product_id,line.quantity,Number(line.line_total)]);
+    await client.query(`
+      INSERT INTO public.marketplace_discovery_events
+        (event_type,tile_key,category_slug,subcategory_slug,product_id,event_value)
+      VALUES('purchase',$1,$2,$3,$4,$5)
+    `, [key,line.category_slug,line.subcategory_slug,line.marketplace_product_id,Number(line.line_total)]);
+  }
+}
+
 async function createOrder(body) {
   const name = typeof body?.customer_name === 'string' ? body.customer_name.trim() : '';
-  const phone = typeof body?.customer_phone === 'string' ? body.customer_phone.replace(/\D/g,'') : '';
+  const phone = typeof body?.customer_phone === 'string' ? body.customer_phone.replace(/\\D/g,'') : '';
+  const email = typeof body?.customer_email === 'string' ? body.customer_email.trim().toLowerCase() : '';
   const address = typeof body?.delivery_address === 'string' ? body.delivery_address.trim() : '';
   const items = body?.items;
   if (name.length < 2 || name.length > 120) return error('Enter a valid full name.');
   if (phone.length < 7 || phone.length > 15) return error('Enter a valid contact number.');
+  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return error('Enter a valid email address for your order confirmation.');
   if (address.length < 8 || address.length > 2000) return error('Enter a delivery address.');
   if (!Array.isArray(items) || items.length < 1 || items.length > 50) return error('Cart is empty or has too many lines.');
+  const provider = process.env.MARKETPLACE_PAYMENT_PROVIDER || 'manual';
+  if (!['manual', 'simulated', 'stripe'].includes(provider)) return error('Marketplace payment provider configuration is invalid.', 503);
+  if (provider === 'stripe') return error('Stripe payment processing is not enabled yet.', 503);
+  if (provider === 'simulated' && !simulatedPaymentEnabled()) return error('Simulated payments are disabled outside an explicitly enabled non-production environment.', 503);
+
+  const simulatePayment = simulatedPaymentEnabled();
+  const orderIsTestData = testModeEnabled || simulatePayment;
+  const orderTestBatchId = orderIsTestData
+    ? (testModeEnabled ? testBatchId : (process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation'))
+    : null;
   const normalized = [];
   for (const item of items) {
     const productId = String(item?.product_id || '');
@@ -92,6 +189,9 @@ async function createOrder(body) {
     normalized.push({productId,variantId,quantity});
   }
   const client = await pool.connect();
+  let committedOrder = null;
+  let payment = null;
+  let lines = [];
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [phone]);
@@ -111,7 +211,7 @@ async function createOrder(body) {
       if (existing) existing.quantity += item.quantity;
       else merged.set(key,{...item});
     }
-    const lines=[];
+    lines = [];
     let totalCents=0;
     for (const item of [...merged.values()].sort((a,b) => a.productId.localeCompare(b.productId) || String(a.variantId || '').localeCompare(String(b.variantId || '')))) {
       if (item.quantity>20) { await client.query('ROLLBACK'); return error('Maximum quantity per product/variant is 20.'); }
@@ -126,7 +226,7 @@ async function createOrder(body) {
          FOR UPDATE OF mp`,
         [item.productId,testModeEnabled,testBatchId],
       );
-      if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available.',409); }
+      if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available or is not approved for sale.',409); }
       const product=pr.rows[0];
       let unitPrice=Number(product.price), variantName='', variantSku=product.sku, options={};
       if (item.variantId) {
@@ -143,14 +243,16 @@ async function createOrder(body) {
       if (!Number.isSafeInteger(totalCents) || totalCents>100000000) { await client.query('ROLLBACK'); return error('Order total is too large.'); }
       lines.push({product_id:product.id,variant_id:item.variantId,product_name:product.name,variant_name:variantName,sku:variantSku,unit_price:(cents/100).toFixed(2),quantity:item.quantity,line_total:(lineCents/100).toFixed(2),options});
     }
-    const order=await client.query(
-      "INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at,is_test_data,test_batch_id) VALUES($1,$2,$3,$4,$5,'pending','unpaid',now()+interval '30 minutes',$6,$7) RETURNING id,order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at,is_test_data,test_batch_id,created_at",
-      [orderNumber(),name,phone,address,(totalCents/100).toFixed(2),testModeEnabled,testModeEnabled?testBatchId:null]
+    const number = orderNumber();
+    const orderResult=await client.query(
+      "INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,customer_email,delivery_address,subtotal,status,payment_status,reservation_expires_at,is_test_data,test_batch_id) VALUES($1,$2,$3,$4,$5,$6,'pending','unpaid',now()+interval '30 minutes',$7,$8) RETURNING id,order_number,customer_name,customer_phone,customer_email,delivery_address,subtotal,status,payment_status,reservation_expires_at,is_test_data,test_batch_id,created_at",
+      [number,name,phone,email,address,(totalCents/100).toFixed(2),orderIsTestData,orderTestBatchId]
     );
+    committedOrder = orderResult.rows[0];
     for (const line of lines) {
       const orderItem=await client.query(
         'INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id',
-        [order.rows[0].id,line.product_id,line.variant_id,line.product_name,line.variant_name,line.sku,line.unit_price,line.quantity,line.line_total,JSON.stringify(line.options)]
+        [committedOrder.id,line.product_id,line.variant_id,line.product_name,line.variant_name,line.sku,line.unit_price,line.quantity,line.line_total,JSON.stringify(line.options)]
       );
       const balance=await client.query(`
         SELECT id,on_hand_quantity,reserved_quantity,is_initialized
@@ -176,21 +278,73 @@ async function createOrder(body) {
         INSERT INTO public.marketplace_inventory_reservations
           (order_id,order_item_id,marketplace_product_id,marketplace_variant_id,quantity,status)
         VALUES($1,$2,$3,$4,$5,'reserved')
-      `,[order.rows[0].id,orderItem.rows[0].id,line.product_id,line.variant_id,line.quantity]);
+      `,[committedOrder.id,orderItem.rows[0].id,line.product_id,line.variant_id,line.quantity]);
       await client.query(`
         INSERT INTO public.marketplace_inventory_movements
           (marketplace_product_id,marketplace_variant_id,movement_type,
            quantity_delta,reserved_delta,source_type,source_id,reason)
         VALUES($1,$2,'reservation',0,$3,'order',$4,'Checkout stock reservation')
-      `,[line.product_id,line.variant_id,line.quantity,order.rows[0].id]);
+      `,[line.product_id,line.variant_id,line.quantity,committedOrder.id]);
     }
+
+    if (simulatePayment) {
+      const reference = `SIM-${committedOrder.order_number}`;
+      const attempt = await client.query(`
+        INSERT INTO public.marketplace_payment_attempts
+          (order_id,provider,provider_reference,amount,currency,status,is_test_data,metadata)
+        VALUES($1,'simulated',$2,$3,'ZAR','succeeded',TRUE,$4::jsonb)
+        RETURNING id
+      `, [committedOrder.id,reference,committedOrder.subtotal,JSON.stringify({mode:'non_production_test',no_funds_collected:true})]);
+      await client.query("SELECT set_config('app.payment_attempt_id',$1,true)", [attempt.rows[0].id]);
+      const paid = await client.query(
+        "UPDATE public.marketplace_orders SET status='confirmed',payment_status='paid',updated_at=now() WHERE id=$1 RETURNING status,payment_status",
+        [committedOrder.id],
+      );
+      committedOrder.status = paid.rows[0].status;
+      committedOrder.payment_status = paid.rows[0].payment_status;
+      payment = { provider: 'simulated', reference, status: 'succeeded', is_test_data: true };
+      await commitOrderInventory(client, committedOrder.id);
+      await recordPurchaseMetrics(client, committedOrder.id);
+    }
+
     await client.query('COMMIT');
-    return json({order:{...order.rows[0],subtotal:Number(order.rows[0].subtotal),items:lines}},201);
   } catch(e) {
     await client.query('ROLLBACK').catch(()=>{});
     console.error('[marketplace-orders] create failed',{code:e?.code||null});
     return error('Unable to create marketplace order right now.',500);
   } finally { client.release(); }
+
+  let emailDelivery = { status: 'not_configured' };
+  try {
+    emailDelivery = await sendMarketplaceOrderEmail({
+      order: committedOrder,
+      items: lines,
+      payment,
+    });
+    await pool.query(
+      `UPDATE public.marketplace_orders
+       SET confirmation_email_status=$1,
+           confirmation_email_id=$2,
+           confirmation_email_sent_at=CASE WHEN $1='sent' THEN now() ELSE confirmation_email_sent_at END,
+           confirmation_email_error=$3,
+           updated_at=now()
+       WHERE id=$4`,
+      [emailDelivery.status,emailDelivery.id || null,emailDelivery.error || null,committedOrder.id],
+    );
+  } catch (emailError) {
+    console.error('[marketplace-orders] confirmation email tracking failed', { code: emailError?.code || null });
+    emailDelivery = { status: 'failed', error: 'Email delivery status could not be recorded.' };
+  }
+  return json({
+    order: {
+      ...committedOrder,
+      subtotal: Number(committedOrder.subtotal),
+      items: lines,
+      payment_provider: payment?.provider || null,
+      payment_reference: payment?.reference || null,
+      confirmation_email_status: emailDelivery.status,
+    },
+  },201);
 }
 
 async function authorizeSuperAdmin(request) {
