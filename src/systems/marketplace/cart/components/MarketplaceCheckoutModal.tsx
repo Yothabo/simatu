@@ -101,10 +101,16 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
               {order.payment_reference && <p><strong>Payment reference:</strong> {order.payment_reference}</p>}
               <p><strong>Confirmation email:</strong> {order.confirmation_email_status || 'pending'}</p>
             </div>
-            <p className="text-sm opacity-70">Your order confirmation and payment receipt are sent to {email}. Keep the order reference for your records.</p>
+            <p className="text-sm opacity-70" role={order.confirmation_email_status === 'failed' ? 'alert' : 'status'}>
+              {order.confirmation_email_status === 'sent'
+                ? `Your ${order.payment_status === 'paid' ? 'order confirmation and payment receipt' : 'order confirmation'} was sent to ${email}.`
+                : order.confirmation_email_status === 'failed'
+                  ? `Your order is saved, but we could not send the confirmation email to ${email}. Please keep your order reference.`
+                  : order.confirmation_email_status === 'not_configured'
+                    ? 'Your order is saved, but email delivery is not configured yet. Please keep your order reference.'
+                    : 'Your order is saved. Email delivery is being checked; keep your order reference.'}
+            </p>
             {order.payment_provider === 'simulated' && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Test payment only: no money was collected. This receipt is not proof of a bank or card transaction.</p>}
-            {order.confirmation_email_status === 'failed' && <p role="alert" className="text-sm text-red-600">The order was created, but the confirmation email could not be sent. Please keep your order reference.</p>}
-            {order.confirmation_email_status === 'not_configured' && <p role="status" className="text-sm opacity-70">Email delivery is not configured yet. Your order is saved, but no email was sent.</p>}
             {activationStatus === 'done' ? (
               <div className="rounded-lg border p-4" role="status">
                 <p className="font-semibold">Your profile is ready</p>
