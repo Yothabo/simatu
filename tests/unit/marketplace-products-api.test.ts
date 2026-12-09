@@ -21,7 +21,7 @@ vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import handler from '../../netlify/functions/marketplace-products.mjs';
+import handler, { isValidSystemAttributeValue } from '../../netlify/functions/marketplace-products.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
 
@@ -216,5 +216,26 @@ describe('marketplace products API: historical record preservation', () => {
     });
     expect(mutation).toContain('UPDATE public.marketplace_products');
     expect(mutation).not.toContain('DELETE FROM');
+  });
+});
+
+
+describe('marketplace system attribute validation', () => {
+  it('rejects values marked verified-only until a verification workflow exists', () => {
+    expect(isValidSystemAttributeValue({
+      data_type: 'text',
+      validation: { verifiedOnly: true, maxLength: 120 },
+    }, 'unverified supplier text')).toBe(false);
+  });
+
+  it('validates select values against the reusable definition options', () => {
+    expect(isValidSystemAttributeValue({
+      data_type: 'select',
+      validation: { values: ['general_sale', 'cosmetic'] },
+    }, 'cosmetic')).toBe(true);
+    expect(isValidSystemAttributeValue({
+      data_type: 'select',
+      validation: { values: ['general_sale', 'cosmetic'] },
+    }, 'schedule_8')).toBe(false);
   });
 });
