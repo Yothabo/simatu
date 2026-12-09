@@ -421,7 +421,7 @@ async function updateOrder(request,body) {
       "SELECT set_config('app.actor_email',$1,true), set_config('app.actor_id',$2,true)",
       [admin.email || '', admin.id],
     );
-    const previous=await client.query('SELECT payment_status,status,subtotal,is_test_data,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
+    const previous=await client.query('SELECT order_number,payment_status,status,subtotal,is_test_data,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const previousStatus=previous.rows[0].status;
     const previousPayment=previous.rows[0].payment_status;
@@ -435,9 +435,9 @@ async function updateOrder(request,body) {
       await client.query('ROLLBACK');
       return error('This payment status transition is not permitted.',409);
     }
-    if(nextPayment==='refunded'&&status!=='cancelled'){
+    if(nextPayment==='refunded'&&!['cancelled','delivered'].includes(status)){
       await client.query('ROLLBACK');
-      return error('A full refund must be paired with order cancellation.',409);
+      return error('A full refund must be paired with a cancelled or delivered order.',409);
     }
     if(nextPayment==='failed'&&status!=='cancelled'){
       await client.query('ROLLBACK');
@@ -483,35 +483,61 @@ async function updateOrder(request,body) {
         throw verificationError;
       }
     }
+    let simulatedRefundRecord = null;
     if(wasPaid&&nextPayment==='refunded'){
-      const verification=normalizeMarketplacePaymentVerification(
-        body?.refund_verification,
-        previous.rows[0].subtotal,
-      );
-      if(!verification||!admin.id||!admin.email){
-        await client.query('ROLLBACK');
-        return error('Refund completion requires a verified refund amount matching the order, a refund transaction reference, a verification note, and an explicit authoritative-record attestation.',400);
-      }
-      try {
-        const recorded=await client.query(
-          `INSERT INTO public.marketplace_refund_verifications
-            (order_id,refund_method,refund_reference,verified_amount,currency,
-             verification_note,verified_by_admin_id,verified_by_email)
-           VALUES($1,$2,$3,$4,'ZAR',$5,$6,$7)
-           RETURNING id`,
-          [id,verification.paymentMethod,verification.transactionReference,
-            verification.verifiedAmount,verification.verificationNote,admin.id,admin.email],
-        );
-        await client.query(
-          "SELECT set_config('app.refund_verification_id',$1,true)",
-          [recorded.rows[0].id],
-        );
-      } catch (verificationError) {
-        if (verificationError?.code === '23505') {
+      const useSimulatedRefund = body?.simulated_refund === true || body?.simulated_refund === 'true';
+      if(useSimulatedRefund){
+        if(previous.rows[0].is_test_data!==true || !simulatedPaymentEnabled()){
           await client.query('ROLLBACK');
-          return error('This refund reference has already been recorded or this order already has a refund verification record.',409);
+          return error('Simulated refunds are restricted to test orders in the explicitly enabled non-production environment.',403);
         }
-        throw verificationError;
+        const reference = `SIM-REFUND-${previous.rows[0].order_number}`;
+        const recorded = await client.query(
+          `INSERT INTO public.marketplace_refund_attempts
+            (order_id,provider,provider_reference,amount,currency,status,is_test_data,metadata)
+           VALUES($1,'simulated',$2,$3,'ZAR','succeeded',TRUE,$4::jsonb)
+           RETURNING id,provider_reference,amount,currency,status,is_test_data,created_at`,
+          [id,reference,previous.rows[0].subtotal,JSON.stringify({
+            mode:'non_production_test',
+            no_funds_transferred:true,
+            inventory_restocked:false,
+          })],
+        );
+        simulatedRefundRecord = recorded.rows[0];
+        await client.query(
+          "SELECT set_config('app.refund_attempt_id',$1,true)",
+          [simulatedRefundRecord.id],
+        );
+      } else {
+        const verification=normalizeMarketplacePaymentVerification(
+          body?.refund_verification,
+          previous.rows[0].subtotal,
+        );
+        if(!verification||!admin.id||!admin.email){
+          await client.query('ROLLBACK');
+          return error('Refund completion requires a verified refund amount matching the order, a refund transaction reference, a verification note, and an explicit authoritative-record attestation.',400);
+        }
+        try {
+          const recorded=await client.query(
+            `INSERT INTO public.marketplace_refund_verifications
+              (order_id,refund_method,refund_reference,verified_amount,currency,
+               verification_note,verified_by_admin_id,verified_by_email)
+             VALUES($1,$2,$3,$4,'ZAR',$5,$6,$7)
+             RETURNING id`,
+            [id,verification.paymentMethod,verification.transactionReference,
+              verification.verifiedAmount,verification.verificationNote,admin.id,admin.email],
+          );
+          await client.query(
+            "SELECT set_config('app.refund_verification_id',$1,true)",
+            [recorded.rows[0].id],
+          );
+        } catch (verificationError) {
+          if (verificationError?.code === '23505') {
+            await client.query('ROLLBACK');
+            return error('This refund reference has already been recorded or this order already has a refund verification record.',409);
+          }
+          throw verificationError;
+        }
       }
     }
     const result=await client.query('UPDATE public.marketplace_orders SET status=$1,payment_status=COALESCE($2,payment_status),updated_at=now() WHERE id=$3 RETURNING id,order_number,status,payment_status',[status,payment,id]);
@@ -596,7 +622,7 @@ async function updateOrder(request,body) {
       }
     }
     await client.query('COMMIT');
-    return result.rowCount?json({order:result.rows[0]}):error('Order not found.',404);
+    return result.rowCount?json({order:{...result.rows[0],simulated_refund:simulatedRefundRecord?{...simulatedRefundRecord,amount:Number(simulatedRefundRecord.amount)}:null}}):error('Order not found.',404);
   }catch(e){await client.query('ROLLBACK').catch(()=>{});console.error('[marketplace-orders] status update failed',{code:e?.code||null});return error('Order status could not be updated.',500);}
   finally{client.release();}
 }
