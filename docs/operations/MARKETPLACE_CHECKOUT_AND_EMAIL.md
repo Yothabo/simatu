@@ -1,0 +1,50 @@
+# Marketplace Checkout, Payment and Order Email
+
+## Purchase lifecycle
+
+The marketplace checkout endpoint is responsible for the real order lifecycle:
+
+1. Validate the customer's name, email, phone number and delivery address.
+2. Re-read each product and price from the database; never trust client-supplied prices.
+3. Enforce product publication, pharmaceutical sale eligibility and variant selection.
+4. Lock stock balances and create an order plus item snapshots.
+5. Reserve stock inside the same database transaction.
+6. In explicitly enabled non-production test mode, record an immutable simulated payment attempt, mark the order paid/confirmed, commit the reserved stock and update purchase discovery metrics.
+7. Commit the order transaction.
+8. Send an order confirmation / receipt through Resend and persist the delivery outcome.
+
+Order and stock changes are database-backed. A simulated payment is the only simulated part of the purchase flow.
+
+## Non-production simulated payment
+
+Set these Netlify environment variables only on the intended non-production deployment:
+
+- `MARKETPLACE_PAYMENT_PROVIDER=simulated`
+- `MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true`
+
+The server additionally requires `CONTEXT` not to equal `production`. The simulated payment is recorded in `marketplace_payment_attempts`, uses a `SIM-` reference and is marked as test data. The database payment guard only accepts this path for an order explicitly marked as test data. The receipt email clearly states that no money was collected.
+
+Do not set these variables on Vercel Production or any production deployment. The `stripe` provider selection currently fails closed until the Stripe intent, webhook signature verification, idempotency and reconciliation implementation is complete.
+
+## Resend order confirmations
+
+The order confirmation function uses the existing server-side Resend integration:
+
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+
+The sender domain must be verified in Resend. The customer's email is captured at checkout and stored with the order. The email includes the order reference, line items, quantities, SKU values, order total, payment status, payment reference where applicable and delivery address.
+
+The email send is attempted after the order transaction commits. A Resend failure does not roll back a valid order; it is recorded as `failed` or `not_configured` on the order and surfaced in the checkout confirmation UI. A successful delivery records the Resend message ID and sent timestamp.
+
+A simulated-payment email is a test receipt, not evidence of a bank transfer or card settlement. A real Stripe receipt must only be sent after a verified Stripe webhook confirms the exact amount and currency.
+
+## Operational prerequisites and limits
+
+- `SUPABASE_DB_RUNTIME_URL` must point to the intended non-production Supabase database for the Netlify Beta deployment.
+- Keep Resend and database credentials in server-side environment variables only.
+- Product prices and catalogue details are sourced from the database at checkout.
+- Pharmaceutical products continue to pass the shared sale-eligibility predicate. Unreviewed or restricted products must not be made purchasable by bypassing that predicate.
+- Inventory is only genuinely available when opening quantities have been reconciled against supplier-confirmed stock. Test opening balances must not be represented as physical stock.
+- The current checkout endpoint supports guest orders. Optional customer profile activation remains a separate phone-verified claim flow.
+- Stripe is a future provider adapter; do not mark an order paid based on a browser callback or client-supplied payment reference.
