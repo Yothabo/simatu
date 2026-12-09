@@ -481,12 +481,23 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   );
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
-  const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
   const searchCategories = normalizedSearch.length ? Array.from(new Set([...marketItems.flatMap((market) => [market.category, ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)]), ...networkProducts.flatMap((product) => [product.category, product.subcategory || ''])].filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 8) : [];
   const matchingProducts = normalizedSearch.length
     ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
     : [];
+  const selectSearchProduct = (product: NetworkProduct) => {
+    const market = marketItems.find((item) =>
+      (item.id === 'spaces' ? 'home-living' : item.id) === product.categorySlug
+      || item.category === product.category
+    );
+    if (!market) return;
+    recordVisitedCategory(market.category);
+    selectCategory(market.category);
+    setSelectedSubcategory(product.subcategorySlug || null);
+    setSearchQuery('');
+    setSearchDismissed(true);
+  };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
   const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
@@ -1144,7 +1155,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         </div>
       )}
 
-      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} />}
+      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} onProductSelect={selectSearchProduct} />}
 
     </section>
   );
