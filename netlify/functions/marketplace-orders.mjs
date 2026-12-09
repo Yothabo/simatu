@@ -305,7 +305,9 @@ async function createOrder(body) {
       committedOrder.payment_status = paid.rows[0].payment_status;
       payment = { provider: 'simulated', reference, status: 'succeeded', is_test_data: true };
       await commitOrderInventory(client, committedOrder.id);
-      await recordPurchaseMetrics(client, committedOrder.id);
+      if (committedOrder.is_test_data !== true) {
+        await recordPurchaseMetrics(client, committedOrder.id);
+      }
     }
 
     await client.query('COMMIT');
@@ -405,7 +407,7 @@ async function updateOrder(request,body) {
       "SELECT set_config('app.actor_email',$1,true), set_config('app.actor_id',$2,true)",
       [admin.email || '', admin.id],
     );
-    const previous=await client.query('SELECT payment_status,status,subtotal,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
+    const previous=await client.query('SELECT payment_status,status,subtotal,is_test_data,reservation_expires_at,(reservation_expires_at IS NOT NULL AND reservation_expires_at <= now()) AS reservation_expired FROM public.marketplace_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!previous.rowCount){await client.query('ROLLBACK');return error('Order not found.',404);}
     const previousStatus=previous.rows[0].status;
     const previousPayment=previous.rows[0].payment_status;
@@ -562,7 +564,7 @@ async function updateOrder(request,body) {
         `,[reservation.marketplace_product_id,reservation.marketplace_variant_id,-reservation.quantity,id,nextPayment==='failed'?'Payment failed; reservation released':nextPayment==='refunded'?'Unpaid order marked refunded; reservation released':'Unpaid order cancelled; reservation released']);
       }
     }
-    if(!wasPaid&&nextPayment==='paid'){
+    if(!wasPaid&&nextPayment==='paid'&&previous.rows[0].is_test_data!==true){
       const lines=await client.query(`SELECT oi.marketplace_product_id,oi.quantity,oi.line_total,mp.marketplace_category_id,mc.slug category_slug,msc.slug subcategory_slug
         FROM public.marketplace_order_items oi
         JOIN public.marketplace_products mp ON mp.id=oi.marketplace_product_id
