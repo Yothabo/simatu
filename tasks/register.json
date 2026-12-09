@@ -1986,8 +1986,12 @@
         "src/features/admin/components/products/components/ProductTableRow.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
-        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
-        "tests/unit/OrderDetailsModal.test.tsx"
+        "tests/unit/OrderDetailsModal.test.tsx",
+        "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+        "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+        "tests/unit/pharmaceutical-eligibility.test.ts",
+        "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+        "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2137,6 +2141,30 @@
             "tests/unit/OrderDetailsModal.test.tsx",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Added fail-closed pharmaceutical sale eligibility shared by public discovery, admin publication and checkout; integrated shared system attribute definitions and required category/subcategory rules into product save/read paths; added pharmacy classification controls to the admin product form; added focused policy and checkout tests; moved the second fixture SQL file to a unique 005 filename without changing its contents. Remote implementation only; local verification and database migration-state confirmation remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote commits on codex/simatu-work; no local verification or database migration execution in this step",
+          "changedFiles": [
+            "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/pharmaceutical-eligibility.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+            "tests/unit/marketplace-products-api.test.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+            "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2154,17 +2182,33 @@
         "src/features/admin/components/products/components/ProductTableRow.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
-        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
         "tests/unit/marketplace-admin-test-refunds.test.ts",
-        "tests/unit/OrderDetailsModal.test.tsx"
+        "tests/unit/OrderDetailsModal.test.tsx",
+        "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+        "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+        "tests/unit/pharmaceutical-eligibility.test.ts",
+        "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+        "tests/unit/marketplace-products-api.test.ts",
+        "src/features/admin/components/product-form/constants.ts",
+        "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+        "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+        "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+        "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md"
       ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Run focused pharmaceutical eligibility, product API and checkout tests locally after pulling the latest codex/simatu-work commits.",
+        "Run the full unit suite, task validation, task guard, architecture check, TypeScript and production build after focused tests pass.",
+        "Verify the Pharmaceuticals admin form hydrates existing attribute values from the admin product response and that category/subcategory required rules cover all configured product families.",
+        "Confirm the renamed historical fixture migration's already-applied status on the Beta development database; do not replay migrations until the applied state is confirmed.",
+        "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
+      ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T07:58:00.000Z",
+      "updatedAt": "2026-12-09T12:00:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
