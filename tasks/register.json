@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T19:04:33.848Z",
+  "updatedAt": "2026-12-09T19:11:34.720Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2358,7 +2358,8 @@
         "tests/unit/marketplace-order-state.test.ts",
         "tests/unit/marketplace-order-email.test.ts",
         "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
-        "tests/unit/marketplace-checkout-throttle.test.ts"
+        "tests/unit/marketplace-checkout-throttle.test.ts",
+        "tests/unit/marketplace-checkout-payment.test.ts"
       ],
       "verification": {
         "checks": [
