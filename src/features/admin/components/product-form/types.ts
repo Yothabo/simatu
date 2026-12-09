@@ -27,6 +27,7 @@ export type AdminProduct = {
   pharmaceutical_prescription_required?: boolean;
   pharmaceutical_sale_eligibility?: string;
   pharmaceutical_device_classification?: string;
+  attributes?: Array<{ attribute_key: string; value: unknown }>;
 };
 
 export type AdminProductFormProps = {
