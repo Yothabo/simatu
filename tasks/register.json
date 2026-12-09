@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T07:58:00.000Z",
+  "updatedAt": "2026-12-09T12:30:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2008,7 +2008,8 @@
         "Create repeatable Pharmaceuticals-only development fixtures for invoice-supported product identities, dated 2026 orders/purchases, simulated refunds, and inventory; never fabricate authoritative payment/refund verification.",
         "Mark all fixture products/orders explicitly and exclude fixture products from public discovery and checkout while keeping them available in authenticated admin catalogue/order history.",
         "Expose clearly labelled simulated refund history in the authenticated admin order response; keep it separate from immutable authoritative refund verification.",
-        "Keep all fixture timestamps within the 2026 calendar year through the current seed date and make reruns idempotent."
+        "Keep all fixture timestamps within the 2026 calendar year through the current seed date and make reruns idempotent.",
+        "Expose Pharmaceuticals as a visible category tile on the public 64-tile Moodboard, with stable category navigation and no change to the 8×8 capacity."
       ],
       "stageRecords": {},
       "checkpoints": [
@@ -2191,6 +2192,18 @@
             "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Added Pharmaceuticals to the public static discovery taxonomy and 64-tile manifest, including its 13 database-aligned subcategories. Reduced the allocated subcategory tile count dynamically so all 19 category tiles remain present within the fixed 64 positions; added taxonomy regression coverage. Local verification and public browser confirmation pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2221,13 +2234,16 @@
         "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
         "src/features/admin/components/product-form/hooks/useProductDraft.ts",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
-        "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql"
+        "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
+        "src/systems/homepage/discover/discovery-taxonomy.ts",
+        "tests/unit/discovery-taxonomy.test.ts"
       ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [
+        "Pull the public moodboard taxonomy fix and run tests/unit/discovery-taxonomy.test.ts; confirm the Pharmaceuticals tile appears and opens the Pharmaceuticals category on the public moodboard.",
         "Run focused pharmaceutical eligibility, product API and checkout tests locally after pulling the latest codex/simatu-work commits.",
         "Run task validation, task guard, architecture check, TypeScript, the full unit suite and production build after focused tests pass.",
         "Verify the admin product response and form preserve all canonical system attribute values through load, edit and save; confirm the required category/subcategory rule behavior for each pharmacy family.",
