@@ -366,6 +366,13 @@ async function adminList(request) {
   if(!orders.rowCount) return json({orders:[]},200,{'Cache-Control':'private,no-store'});
   const ids=orders.rows.map(o=>o.id);
   const items=await pool.query('SELECT * FROM public.marketplace_order_items WHERE order_id=ANY($1::uuid[]) ORDER BY created_at',[ids]);
+  const paymentAttempts=await pool.query(
+    `SELECT id,order_id,provider,provider_reference,amount,currency,status,is_test_data,created_at
+     FROM public.marketplace_payment_attempts
+     WHERE order_id=ANY($1::uuid[])
+     ORDER BY created_at DESC`,
+    [ids],
+  );
   const refunds=await pool.query(`
     SELECT r.id,r.order_id,r.refund_reference,r.refund_amount,r.currency,
            r.refund_status,r.reason,r.simulated_at,r.is_test_data
@@ -380,6 +387,12 @@ async function adminList(request) {
   `,[ids]);
   const itemMap=new Map();
   for(const item of items.rows){const list=itemMap.get(item.order_id)||[];list.push(item);itemMap.set(item.order_id,list);}
+  const paymentAttemptMap=new Map();
+  for(const attempt of paymentAttempts.rows){
+    const list=paymentAttemptMap.get(attempt.order_id)||[];
+    list.push({...attempt,amount:Number(attempt.amount)});
+    paymentAttemptMap.set(attempt.order_id,list);
+  }
   const refundMap=new Map();
   for(const refund of refunds.rows){
     const list=refundMap.get(refund.order_id)||[];
@@ -390,6 +403,7 @@ async function adminList(request) {
     ...o,
     subtotal:Number(o.subtotal),
     items:itemMap.get(o.id)||[],
+    payment_attempts:paymentAttemptMap.get(o.id)||[],
     test_refunds:o.is_test_data===true?refundMap.get(o.id)||[]:[],
   }))},200,{'Cache-Control':'private,no-store'});
 }
