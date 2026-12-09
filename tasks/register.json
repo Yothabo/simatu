@@ -2328,6 +2328,19 @@
             "tests/unit/marketplace-order-email.test.ts",
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
           ]
+        },
+        {
+          "note": "Hardened simulated refunds at both API and admin mutation layers: the server now independently requires the persisted order status and requested status to be delivered, in addition to test-order and non-production provider gates. Added a backend regression test that rejects an attempt to claim delivery before the order is actually delivered. CI is running for this change. Read-only Supabase inspection confirmed project tudcfupmilawoakmsrum is the only active project visible to the connected account, but its deployment role (Beta versus Vercel Production) is not identified; therefore the simulated-refund migration was not applied and no live transaction/email test was attempted.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T21:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; main and beta branches untouched; database migration not applied due unresolved environment identity",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "src/features/admin/hooks/admin-orders/useAdminOrderMutations.ts",
+            "tests/unit/marketplace-simulated-refund.test.ts",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2449,7 +2462,7 @@
         "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T20:30:00.000Z",
+      "updatedAt": "2026-12-09T21:00:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
