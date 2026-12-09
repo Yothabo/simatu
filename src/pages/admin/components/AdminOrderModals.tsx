@@ -6,8 +6,9 @@ type Props = {
   onCloseViewingOrder: () => void;
   products: (AdminRow & { id: string })[];
   onStatusChange: (order: Order, newStatus: OrderStatus) => void;
+  onSimulatedRefund: (order: Order) => void;
 };
 
-export default function AdminOrderModals({ viewingOrder, onCloseViewingOrder, products, onStatusChange }: Props) {
-  return <OrderDetailsModal order={viewingOrder} products={products} onClose={onCloseViewingOrder} onStatusChange={onStatusChange} />;
+export default function AdminOrderModals({ viewingOrder, onCloseViewingOrder, products, onStatusChange, onSimulatedRefund }: Props) {
+  return <OrderDetailsModal order={viewingOrder} products={products} onClose={onCloseViewingOrder} onStatusChange={onStatusChange} onSimulatedRefund={onSimulatedRefund} />;
 }
