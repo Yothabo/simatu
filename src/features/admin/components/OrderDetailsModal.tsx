@@ -46,7 +46,7 @@ export default function OrderDetailsModal({ order, products, onClose, onStatusCh
         </div>
         <footer className="flex flex-wrap justify-end gap-2 border-t border-[#4d4d4d]/10 p-4">
           {order.status !== 'delivered' && order.status !== 'cancelled' && <button type="button" onClick={() => onStatusChange(order, 'cancelled')} className="h-10 border border-red-200 px-4 text-sm text-red-600">Cancel order</button>}
-          {order.is_test_data === true && order.payment_status === 'paid' && <button type="button" onClick={() => onSimulatedRefund(order)} className="h-10 border border-amber-300 px-4 text-sm text-amber-800">Record simulated full refund</button>}
+          {order.is_test_data === true && order.payment_status === 'paid' && order.status === 'delivered' && <button type="button" onClick={() => onSimulatedRefund(order)} className="h-10 border border-amber-300 px-4 text-sm text-amber-800">Record simulated full refund</button>}
           {nextStatus && <button type="button" onClick={() => onStatusChange(order, nextStatus)} className="h-10 bg-[#4d4d4d] px-4 text-sm font-semibold text-white">{nextStatus === 'delivered' ? 'Mark delivered' : 'Mark ' + nextStatus}</button>}
         </footer>
       </div>
