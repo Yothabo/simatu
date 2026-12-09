@@ -977,7 +977,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const products = productsForDiscoveryScope(
               networkProducts,
               selectedCategoryItem?.id || '',
@@ -987,9 +986,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             );
             const mixedKidsSubcategory = selectedCategoryItem?.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
             const serviceOfferings = selectedCategoryItem?.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
-            const trendingProducts = products
-              .filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0))
-              .sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
+            const trendingProducts = rankMarketplaceProductSection(products, 'trending', 12);
             const visible = trendingProducts.slice(0, 12);
             const title = serviceFocused ? 'Trending services' : 'Trending products';
             return (
@@ -1034,7 +1031,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const products = productsForDiscoveryScope(
               networkProducts,
               selectedCategoryItem?.id || '',
@@ -1086,13 +1082,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory) || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-            const products = networkProducts.filter((product) =>
-              normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem.id)
-              || normalize(product.category) === normalize(selectedCategoryItem.category)
-            ).filter((product) => !activeSubcategory
-              || normalize(product.subcategorySlug || product.subcategory) === normalize(activeSubcategory.id)
-              || normalize(product.subcategory) === normalize(activeSubcategory.title));
+            const products = productsForDiscoveryScope(
+              networkProducts,
+              selectedCategoryItem.id,
+              selectedCategoryItem.category,
+              activeSubcategory?.id,
+              activeSubcategory?.title,
+            );
             const mixedKidsSubcategory = selectedCategoryItem.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
             const serviceOfferings = selectedCategoryItem.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
             const money = (price: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(price) || 0);
