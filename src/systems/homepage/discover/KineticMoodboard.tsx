@@ -486,7 +486,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const matchingProducts = normalizedSearch.length
     ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
     : [];
-  const selectSearchProduct = (product: NetworkProduct) => {
+  const selectSearchProduct = (product: Pick<NetworkProduct, 'category' | 'categorySlug' | 'subcategorySlug'>) => {
     const market = marketItems.find((item) =>
       (item.id === 'spaces' ? 'home-living' : item.id) === product.categorySlug
       || item.category === product.category
@@ -496,7 +496,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     selectCategory(market.category);
     setSelectedSubcategory(product.subcategorySlug || null);
     setSearchQuery('');
-    setSearchDismissed(true);
   };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
