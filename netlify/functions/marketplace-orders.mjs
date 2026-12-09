@@ -6,6 +6,8 @@ import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-s
 
 const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const testModeEnabled = process.env.MARKETPLACE_TEST_MODE === 'true' && process.env.CONTEXT !== 'production';
+const testBatchId = process.env.MARKETPLACE_TEST_BATCH_ID || 'simatu-app-test-2026-12';
 const orderStatuses = ['pending','confirmed','processing','shipped','delivered','cancelled'];
 const paymentStatuses = ['unpaid','pending','paid','failed','refunded'];
 
@@ -118,10 +120,11 @@ async function createOrder(body) {
          FROM public.marketplace_products mp
          JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
          WHERE mp.id=$1 AND mp.is_active IS TRUE
-           AND mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE
+           AND (mp.is_test_data IS NOT TRUE OR ($2::boolean IS TRUE AND mp.is_test_data IS TRUE AND mp.test_batch_id=$3))
+           AND mp.marketplace_visible IS TRUE
            AND (mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})
          FOR UPDATE OF mp`,
-        [item.productId],
+        [item.productId,testModeEnabled,testBatchId],
       );
       if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available.',409); }
       const product=pr.rows[0];
@@ -141,8 +144,8 @@ async function createOrder(body) {
       lines.push({product_id:product.id,variant_id:item.variantId,product_name:product.name,variant_name:variantName,sku:variantSku,unit_price:(cents/100).toFixed(2),quantity:item.quantity,line_total:(lineCents/100).toFixed(2),options});
     }
     const order=await client.query(
-      "INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at) VALUES($1,$2,$3,$4,$5,'pending','unpaid',now()+interval '30 minutes') RETURNING id,order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at,created_at",
-      [orderNumber(),name,phone,address,(totalCents/100).toFixed(2)]
+      "INSERT INTO public.marketplace_orders(order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at,is_test_data,test_batch_id) VALUES($1,$2,$3,$4,$5,'pending','unpaid',now()+interval '30 minutes',$6,$7) RETURNING id,order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,reservation_expires_at,is_test_data,test_batch_id,created_at",
+      [orderNumber(),name,phone,address,(totalCents/100).toFixed(2),testModeEnabled,testModeEnabled?testBatchId:null]
     );
     for (const line of lines) {
       const orderItem=await client.query(
