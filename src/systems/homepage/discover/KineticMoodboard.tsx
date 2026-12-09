@@ -486,7 +486,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const matchingProducts = normalizedSearch.length
     ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
     : [];
-  const selectSearchProduct = (product: Pick<NetworkProduct, 'category' | 'categorySlug' | 'subcategorySlug'>) => {
+  const selectSearchProduct = (product: { category?: string; categorySlug?: string; subcategorySlug?: string }) => {
     const market = marketItems.find((item) =>
       (item.id === 'spaces' ? 'home-living' : item.id) === product.categorySlug
       || item.category === product.category
