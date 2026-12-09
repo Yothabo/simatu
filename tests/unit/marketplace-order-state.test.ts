@@ -95,15 +95,21 @@ describe('marketplace order state machine', () => {
   it('enables simulated payment only with explicit non-production opt-in', () => {
     vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
-    vi.stubEnv('CONTEXT', 'deploy-preview');
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('VERCEL_ENV', 'preview');
     expect(simulatedPaymentEnabled()).toBe(true);
 
-    vi.stubEnv('CONTEXT', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
     expect(simulatedPaymentEnabled()).toBe(false);
 
-    vi.stubEnv('CONTEXT', 'deploy-preview');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'production');
+    expect(simulatedPaymentEnabled()).toBe(false);
+
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'false');
     expect(simulatedPaymentEnabled()).toBe(false);
+    vi.unstubAllEnvs();
   });
 
   it('treats a repeated status as idempotent', () => {
