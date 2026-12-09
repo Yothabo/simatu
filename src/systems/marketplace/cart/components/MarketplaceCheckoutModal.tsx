@@ -91,8 +91,8 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
       <div className="p-6 text-gray-900 sm:p-8">
         {order ? (
           <div className="space-y-4">
-            <h2 className="text-2xl font-semibold">Order received</h2>
-            <p>Your marketplace order has been created.</p>
+            <h2 className="text-2xl font-semibold">{order.payment_status === 'paid' ? 'Order confirmed' : 'Order received'}</h2>
+            <p>{order.payment_status === 'paid' ? 'Your payment was recorded and the order is confirmed.' : 'Your marketplace order has been created.'}</p>
             <div className="space-y-2 border p-4">
               <p><strong>Order:</strong> {order.order_number}</p>
               <p><strong>Subtotal:</strong> R{Number(order.subtotal).toFixed(2)}</p>
