@@ -68,7 +68,7 @@ export function useProductFormSubmit({
           ? [
               { key: 'brand', label: 'Brand', data_type: 'text', value: form.pharmaceutical_brand?.trim() ?? '' },
               { key: 'product_identity', label: 'Product identity', data_type: 'text', value: form.name.trim() },
-              { key: 'dosage_form', label: 'Dosage form', data_type: 'select', value: form.pharmaceutical_dosage_form || 'other' },
+              { key: 'dosage_form', label: 'Dosage form', data_type: 'select', value: form.pharmaceutical_dosage_form ?? '' },
               { key: 'regulatory_classification', label: 'Regulatory classification', data_type: 'select', value: form.pharmaceutical_regulatory_classification ?? 'not_assessed' },
               { key: 'medicine_schedule', label: 'Medicine schedule', data_type: 'select', value: form.pharmaceutical_medicine_schedule ?? 'not_assessed' },
               { key: 'prescription_required', label: 'Prescription required', data_type: 'boolean', value: form.pharmaceutical_prescription_required !== false },
