@@ -53,7 +53,12 @@ export function useProductFormSubmit({
       description: form.description?.trim() || null,
       image_url: form.image_url?.trim() || null,
       is_active: form.is_active,
-      marketplace_visible: form.marketplace_visible,
+      marketplace_visible: form.marketplace_category_slug === 'pharmaceuticals'
+        ? form.pharmaceutical_sale_eligibility === 'eligible'
+          && form.pharmaceutical_prescription_required === false
+          && ['unscheduled', 'schedule_0'].includes(form.pharmaceutical_medicine_schedule ?? '')
+          && ['general_sale', 'cosmetic'].includes(form.pharmaceutical_regulatory_classification ?? '')
+        : form.marketplace_visible,
       sort_order: form.sort_order,
       attributes: [
         ...(form.sizes.length
