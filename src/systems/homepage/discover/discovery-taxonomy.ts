@@ -182,6 +182,8 @@ type MoodboardManifestSourceEntry = Omit<MoodboardManifestEntry, 'position' | 's
 export const DISCOVERY_CATEGORY_SLUG_BY_ID: Readonly<Record<string, string>> = { spaces: 'home-living' };
 export const getDiscoveryCategorySlug = (marketId: string) => DISCOVERY_CATEGORY_SLUG_BY_ID[marketId] || marketId;
 
+export const MOODBOARD_TILE_COUNT = 64;
+
 const moodboardCategoryEntries: MoodboardManifestSourceEntry[] = DISCOVERY_MARKETS.map((market) => ({
   key: getDiscoveryCategorySlug(market.id),
   categorySlug: getDiscoveryCategorySlug(market.id),
@@ -250,4 +252,3 @@ export const MOODBOARD_TILE_MANIFEST: ReadonlyArray<MoodboardManifestEntry> = mo
     item: { ...entry.item, position, shape, destination },
   };
 });
-export const MOODBOARD_TILE_COUNT = 64;
