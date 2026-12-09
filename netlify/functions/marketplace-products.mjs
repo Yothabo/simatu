@@ -5,8 +5,6 @@ import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-s
 
 const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const testModeEnabled = process.env.MARKETPLACE_TEST_MODE === 'true' && process.env.CONTEXT !== 'production';
-const testBatchId = process.env.MARKETPLACE_TEST_BATCH_ID || 'simatu-app-test-2026-12';
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
 const imageUrlValid = (value) => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
 
@@ -94,8 +92,8 @@ async function list(request) {
   const filters = adminScope ? ['TRUE'] : ['mp.is_active IS TRUE'];
   const vals = [];
   if (!adminScope) {
-    vals.push(testModeEnabled, testBatchId);
-    filters.push("(mp.is_test_data IS NOT TRUE OR ($" + (vals.length-1) + "::boolean IS TRUE AND mp.is_test_data IS TRUE AND mp.test_batch_id = $" + vals.length + ")) AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
+    // Public discovery must never expose synthetic/test products, regardless of deployment environment.
+    filters.push("mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
     filters.push(`(mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})`);
   }
   const cat = url.searchParams.get('category');
