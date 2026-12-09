@@ -32,7 +32,7 @@ export function useProductDraft({
     setIsDraftHydrated(false);
     const storageKey = getProductDraftStorageKey(adminUserId);
 
-    const initializeForm = () => {
+    const buildInitialForm = () => {
       const storedAttributes = new Map(
         (productToEdit?.attributes ?? []).map((attribute) => [attribute.attribute_key, attribute.value]),
       );
@@ -44,7 +44,7 @@ export function useProductDraft({
         const value = storedAttributes.get(key);
         return typeof value === 'boolean' ? value : fallback;
       };
-      setForm(() => productToEdit
+      return productToEdit
         ? {
             ...EMPTY_PRODUCT,
             ...productToEdit,
@@ -56,7 +56,10 @@ export function useProductDraft({
             pharmaceutical_sale_eligibility: attributeText('sale_eligibility') || 'not_reviewed',
             pharmaceutical_device_classification: attributeText('device_classification'),
           }
-        : { ...EMPTY_PRODUCT });
+        : { ...EMPTY_PRODUCT };
+    };
+    const initializeForm = () => {
+      setForm(() => buildInitialForm());
       setStatusValue(
         productToEdit ? (productToEdit.is_active ? 'active' : 'hidden') : '',
       );
@@ -91,7 +94,7 @@ export function useProductDraft({
         saved.form &&
         typeof saved.form === 'object'
       ) {
-        setForm(() => ({ ...EMPTY_PRODUCT, ...saved.form }));
+        setForm(() => ({ ...buildInitialForm(), ...saved.form }));
         setStatusValue(saved.statusValue ?? '');
       } else {
         initializeForm();
