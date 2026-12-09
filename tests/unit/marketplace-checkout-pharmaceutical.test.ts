@@ -47,6 +47,7 @@ describe('marketplace checkout pharmaceutical eligibility', () => {
         body: JSON.stringify({
           customer_name: 'Test Customer',
           customer_phone: '0712345678',
+          customer_email: 'test@example.com',
           delivery_address: '123 Test Street, Johannesburg',
           items: [{ product_id: productId, quantity: 1 }],
         }),
