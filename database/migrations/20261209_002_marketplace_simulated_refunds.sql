@@ -89,6 +89,6 @@ REVOKE ALL ON FUNCTION public.require_marketplace_refund_verification()
   FROM PUBLIC, anon, authenticated;
 
 COMMENT ON TABLE public.marketplace_refund_attempts IS
-  'Append-only refund provider attempts. Simulated refunds are allowed only for explicitly marked test orders in the gated non-production environment; Stripe refunds require verified provider events.';
+  'Append-only refund provider attempts. Simulated refunds are allowed only for explicitly marked test orders with a successful simulated attempt; the application enforces the Beta-only provider gate and rejects simulated payments in Vercel Production. Stripe refunds require verified provider events.';
 
 COMMIT;
