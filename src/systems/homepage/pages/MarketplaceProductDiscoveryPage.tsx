@@ -27,7 +27,9 @@ type Product = {
     value: unknown;
   }>;
   category_slug?: string;
+  category_name?: string;
   subcategory_slug?: string;
+  subcategory_name?: string;
   created_at?: string | null;
   is_recommended?: boolean;
   is_featured?: boolean;
@@ -128,10 +130,10 @@ export default function MarketplaceProductDiscoveryPage() {
     () => products.filter((product) => {
       const categoryMatches =
         normalizeCatalogueKey(product.category_slug) === normalizeCatalogueKey(marketplaceCategorySlug)
-        || normalizeCatalogueKey((product as any).category_name) === normalizeCatalogueKey(categoryLabel);
+        || normalizeCatalogueKey(product.category_name) === normalizeCatalogueKey(categoryLabel);
       const subcategoryMatches =
         normalizeCatalogueKey(product.subcategory_slug) === normalizeCatalogueKey(subcategoryId)
-        || normalizeCatalogueKey((product as any).subcategory_name) === normalizeCatalogueKey(subcategoryLabel);
+        || normalizeCatalogueKey(product.subcategory_name) === normalizeCatalogueKey(subcategoryLabel);
       return categoryMatches && subcategoryMatches;
     }),
     [products, marketplaceCategorySlug, subcategoryId, categoryLabel, subcategoryLabel],
