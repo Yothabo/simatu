@@ -6,6 +6,7 @@ import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPositio
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
+import { rankMarketplaceSearchProducts } from './discovery-engine';
 
 type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
@@ -363,7 +364,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     return () => { cancelled = true; };
   }, [decorativeOnly, items]);
   const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>([]);
-  const [networkLoading, setNetworkLoading] = useState(false);
+  const [networkLoading, setNetworkLoading] = useState(!adminMode && !decorativeOnly);
   const [networkError, setNetworkError] = useState('');
   useEffect(() => {
     if (adminMode || decorativeOnly) return;
@@ -483,12 +484,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
   const searchCategories = normalizedSearch.length ? Array.from(new Set([...marketItems.flatMap((market) => [market.category, ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)]), ...networkProducts.flatMap((product) => [product.category, product.subcategory || ''])].filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 8) : [];
-  const matchingProducts = normalizedSearch.length ? networkProducts
-    .filter((product) => searchMatches(product.name + ' ' + product.category + ' ' + (product.categorySlug || '') + ' ' + (product.subcategory || '') + ' ' + (product.subcategorySlug || '') + ' ' + (product.brand || '')))
-    .sort((a, b) => {
-      const score = (product: NetworkProduct) => startsWithSearch(product.name) ? 0 : startsWithSearch(product.category) || startsWithSearch(product.subcategory || '') ? 1 : 2;
-      return score(a) - score(b) || a.name.localeCompare(b.name);
-    }).slice(0, 8) : [];
+  const matchingProducts = normalizedSearch.length
+    ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
+    : [];
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
   const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
@@ -981,7 +979,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                   <h2>{title}</h2>
                   {trendingProducts.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll('trending')} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
                 </div>
-                {products.length ? (
+                {trendingProducts.length ? (
                   <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
                     {(showAllSubcategoryProducts ? trendingProducts : visible).map((entry) => (
                       <article className="kinetic-moodboard__product-card" key={entry.id}>
@@ -994,7 +992,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here as they are added to the marketplace.' : 'Products will appear here as they become available.'}</p>
+                  <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products are trending in this subcategory yet.' : serviceFocused ? 'Services will appear here as they are added to the marketplace.' : 'No published products are available in this subcategory yet.')}</p>
                 )}
                 {mixedKidsSubcategory && serviceOfferings.length > 0 && (
                   <div className="kinetic-moodboard__subcategory-service-list">
@@ -1039,16 +1037,20 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                       </article>
                     ))}
                   </div>
-                ) : <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here as products become available.'}</p>}
+                ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here when published products are available.')}</p>}
               </section>
             );
-            const recommendedProducts = products.filter((product) => product.isRecommended).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
+            const recommendedProducts = rankMarketplaceSearchProducts(
+              products.filter((product) => product.isRecommended || (product.recentSalesCount || 0) > 0 || (product.recentEngagementCount || 0) > 0 || (product.trendScore || 0) > 0),
+              '',
+              8,
+            );
             const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 8);
             const newArrivals = products.filter((product) => {
               const createdAt = Date.parse(product.createdAt || '');
               return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
             }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
-            const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
+            const featuredProducts = products.filter((product) => product.isFeatured).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
             const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)).slice(0, 8);
             return <>{renderSection('Recommended', recommendedProducts, 'recommended')}{renderSection('Popular', popularProducts, 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
           })()}
@@ -1092,7 +1094,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                   </article>
                 ))}
               </div>
-            ) : <p className="kinetic-moodboard__subcategory-empty">Products will appear here as they become available.</p>;
+            ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : 'No published products are available in this subcategory yet.')}</p>;
             const renderServices = () => serviceOfferings.length ? (
               <div className="kinetic-moodboard__view-all-grid">
                 {serviceOfferings.map((offering) => (
@@ -1103,15 +1105,19 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ))}
               </div>
             ) : <p className="kinetic-moodboard__subcategory-empty">Services will appear here as they are added to the marketplace.</p>;
-            const recommendedProducts = products.filter((product) => product.isRecommended).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
+            const recommendedProducts = rankMarketplaceSearchProducts(
+              products.filter((product) => product.isRecommended || (product.recentSalesCount || 0) > 0 || (product.recentEngagementCount || 0) > 0 || (product.trendScore || 0) > 0),
+              '',
+              products.length,
+            );
             const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
             const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
             const newArrivals = products.filter((product) => {
               const createdAt = Date.parse(product.createdAt || '');
               return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
             }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
-            const featuredProducts = products.filter((product) => product.isFeatured);
-            const allSectionProducts = products;
+            const featuredProducts = products.filter((product) => product.isFeatured).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
+            const allSectionProducts = [...products].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
             const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
               : viewAllSection === 'trending' ? (serviceFocused ? 'Trending services' : 'Trending products')
               : viewAllSection === 'popular' ? (serviceFocused ? 'Popular services' : 'Popular products')
