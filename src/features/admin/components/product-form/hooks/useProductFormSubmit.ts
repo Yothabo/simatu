@@ -80,9 +80,6 @@ export function useProductFormSubmit({
               { key: 'medicine_schedule', label: 'Medicine schedule', data_type: 'select', value: form.pharmaceutical_medicine_schedule ?? 'not_assessed' },
               { key: 'prescription_required', label: 'Prescription required', data_type: 'boolean', value: form.pharmaceutical_prescription_required !== false },
               { key: 'sale_eligibility', label: 'Sale eligibility', data_type: 'select', value: form.pharmaceutical_sale_eligibility ?? 'not_reviewed' },
-              ...(form.pharmaceutical_device_classification?.trim()
-                ? [{ key: 'device_classification', label: 'Medical device classification', data_type: 'text', value: form.pharmaceutical_device_classification.trim() }]
-                : []),
             ]
           : []),
       ],
