@@ -7,7 +7,7 @@ import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
+type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
@@ -426,6 +426,61 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(MOCK_NETWORK_PRODUCTS);
   const [networkLoading, setNetworkLoading] = useState(false);
   const [networkError, setNetworkError] = useState('');
+  useEffect(() => {
+    if (adminMode || decorativeOnly) return;
+    let cancelled = false;
+    setNetworkLoading(true);
+    setNetworkError('');
+    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.products)) {
+          throw new Error('Marketplace products are temporarily unavailable.');
+        }
+        const liveProducts: NetworkProduct[] = data.products.map((product: {
+          id: string; name: string; price: number | string; image_url?: string | null;
+          category_slug?: string; category_name?: string; subcategory_slug?: string;
+          subcategory_name?: string; created_at?: string; is_featured?: boolean;
+          is_recommended?: boolean; sort_order?: number; sales_count?: number;
+          recent_sales_count?: number; recent_engagement_count?: number;
+          previous_engagement_count?: number; trend_score?: number;
+          previous_trend_score?: number; new_arrivals_window_days?: number;
+          attributes?: Array<{ attribute_key?: string; value?: unknown }>;
+        }) => ({
+          id: product.id,
+          name: product.name,
+          price: Number(product.price) || 0,
+          image_url: product.image_url || null,
+          category: product.category_name || product.category_slug || '',
+          categorySlug: product.category_slug || '',
+          subcategory: product.subcategory_name || product.subcategory_slug || '',
+          subcategorySlug: product.subcategory_slug || '',
+          brand: String(product.attributes?.find((attribute) => attribute.attribute_key === 'brand')?.value || ''),
+          createdAt: product.created_at,
+          isFeatured: product.is_featured === true,
+          isRecommended: product.is_recommended === true,
+          sortOrder: Number(product.sort_order) || 0,
+          salesCount: Number(product.sales_count) || 0,
+          recentSalesCount: Number(product.recent_sales_count) || 0,
+          recentEngagementCount: Number(product.recent_engagement_count) || 0,
+          previousEngagementCount: Number(product.previous_engagement_count) || 0,
+          trendScore: Number(product.trend_score) || 0,
+          previousTrendScore: Number(product.previous_trend_score) || 0,
+          newArrivalsWindowDays: Number(product.new_arrivals_window_days) || 30,
+        }));
+        if (!cancelled) {
+          setNetworkProducts((current) => [
+            ...current.filter((product) => product.categorySlug !== 'pharmaceuticals' && product.category !== 'pharmaceuticals'),
+            ...liveProducts,
+          ]);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Marketplace products are temporarily unavailable.');
+      })
+      .finally(() => { if (!cancelled) setNetworkLoading(false); });
+    return () => { cancelled = true; };
+  }, [adminMode, decorativeOnly]);
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
 
 
@@ -491,9 +546,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
-  const searchCategories = normalizedSearch.length ? Array.from(new Set(networkProducts.flatMap((product) => [product.category, product.subcategory || '']).filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 6) : [];
+  const searchCategories = normalizedSearch.length ? Array.from(new Set([...marketItems.flatMap((market) => [market.category, ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)]), ...networkProducts.flatMap((product) => [product.category, product.subcategory || ''])].filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 8) : [];
   const matchingProducts = normalizedSearch.length ? networkProducts
-    .filter((product) => searchMatches(product.name + ' ' + product.category + ' ' + (product.subcategory || '') + ' ' + (product.brand || '')))
+    .filter((product) => searchMatches(product.name + ' ' + product.category + ' ' + (product.categorySlug || '') + ' ' + (product.subcategory || '') + ' ' + (product.subcategorySlug || '') + ' ' + (product.brand || '')))
     .sort((a, b) => {
       const score = (product: NetworkProduct) => startsWithSearch(product.name) ? 0 : startsWithSearch(product.category) || startsWithSearch(product.subcategory || '') ? 1 : 2;
       return score(a) - score(b) || a.name.localeCompare(b.name);
@@ -972,9 +1027,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
             const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
             const products = networkProducts.filter((product) =>
-              normalize(product.category) === normalize(selectedCategoryItem?.id)
+              normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem?.id)
               || normalize(product.category) === normalize(selectedCategoryItem?.category)
-            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
+            ).filter((product) => !activeSubcategory
+              || normalize(product.subcategorySlug || product.subcategory) === normalize(activeSubcategory.id)
+              || normalize(product.subcategory) === normalize(activeSubcategory.title));
             const mixedKidsSubcategory = selectedCategoryItem?.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
             const serviceOfferings = selectedCategoryItem?.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
             const trendingProducts = products
@@ -1026,9 +1083,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
             const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
             const products = networkProducts.filter((product) =>
-              normalize(product.category) === normalize(selectedCategoryItem?.id)
+              normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem?.id)
               || normalize(product.category) === normalize(selectedCategoryItem?.category)
-            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
+            ).filter((product) => !activeSubcategory
+              || normalize(product.subcategorySlug || product.subcategory) === normalize(activeSubcategory.id)
+              || normalize(product.subcategory) === normalize(activeSubcategory.title));
             const renderSection = (title: string, entries: NetworkProduct[], sectionKey: string) => (
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
                 <div className="kinetic-moodboard__section-heading is-sticky"><h2>{title}</h2>{entries.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll(sectionKey)} aria-expanded={Boolean(expandedSubcategorySections[sectionKey])}>{expandedSubcategorySections[sectionKey] ? 'Show less' : 'View all'}</button>}</div>
@@ -1078,9 +1137,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
             const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
             const products = networkProducts.filter((product) =>
-              normalize(product.category) === normalize(selectedCategoryItem.id)
+              normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem.id)
               || normalize(product.category) === normalize(selectedCategoryItem.category)
-            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
+            ).filter((product) => !activeSubcategory
+              || normalize(product.subcategorySlug || product.subcategory) === normalize(activeSubcategory.id)
+              || normalize(product.subcategory) === normalize(activeSubcategory.title));
             const mixedKidsSubcategory = selectedCategoryItem.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
             const serviceOfferings = selectedCategoryItem.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
             const money = (price: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(price) || 0);
