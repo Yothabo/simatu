@@ -104,6 +104,7 @@ describe('marketplace simulated test refunds', () => {
     expect(sql.some((statement) => statement.includes('INSERT INTO public.marketplace_refund_attempts'))).toBe(true);
     expect(sql.some((statement) => statement.includes("set_config('app.refund_attempt_id'"))).toBe(true);
     expect(sql.some((statement) => statement.includes('INSERT INTO public.marketplace_refund_verifications'))).toBe(false);
+    expect(sql.some((statement) => /marketplace_inventory_(balances|movements)/.test(statement))).toBe(false);
     expect(sql).toContain('COMMIT');
     expect(mocks.release).toHaveBeenCalledOnce();
   });
