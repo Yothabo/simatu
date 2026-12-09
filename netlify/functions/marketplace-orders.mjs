@@ -373,6 +373,13 @@ async function adminList(request) {
      ORDER BY created_at DESC`,
     [ids],
   );
+  const refundAttempts=await pool.query(
+    `SELECT id,order_id,provider,provider_reference,amount,currency,status,is_test_data,created_at
+     FROM public.marketplace_refund_attempts
+     WHERE order_id=ANY($1::uuid[])
+     ORDER BY created_at DESC`,
+    [ids],
+  );
   const refunds=await pool.query(`
     SELECT r.id,r.order_id,r.refund_reference,r.refund_amount,r.currency,
            r.refund_status,r.reason,r.simulated_at,r.is_test_data
@@ -399,11 +406,18 @@ async function adminList(request) {
     list.push({...refund,refund_amount:Number(refund.refund_amount),is_test_data:true});
     refundMap.set(refund.order_id,list);
   }
+  const refundAttemptMap=new Map();
+  for(const attempt of refundAttempts.rows){
+    const list=refundAttemptMap.get(attempt.order_id)||[];
+    list.push({...attempt,amount:Number(attempt.amount)});
+    refundAttemptMap.set(attempt.order_id,list);
+  }
   return json({orders:orders.rows.map(o=>({
     ...o,
     subtotal:Number(o.subtotal),
     items:itemMap.get(o.id)||[],
     payment_attempts:paymentAttemptMap.get(o.id)||[],
+    refund_attempts:o.is_test_data===true?refundAttemptMap.get(o.id)||[]:[],
     test_refunds:o.is_test_data===true?refundMap.get(o.id)||[]:[],
   }))},200,{'Cache-Control':'private,no-store'});
 }
