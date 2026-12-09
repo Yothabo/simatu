@@ -27,4 +27,11 @@ export const EMPTY_PRODUCT: AdminProduct = {
   order_count: 0,
   marketplace_category_slug: null,
   marketplace_subcategory_id: null,
+  pharmaceutical_brand: '',
+  pharmaceutical_dosage_form: '',
+  pharmaceutical_regulatory_classification: 'not_assessed',
+  pharmaceutical_medicine_schedule: 'not_assessed',
+  pharmaceutical_prescription_required: true,
+  pharmaceutical_sale_eligibility: 'not_reviewed',
+  pharmaceutical_device_classification: '',
 };
