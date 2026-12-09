@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-08T21:12:00.000Z",
+  "updatedAt": "2026-12-09T07:10:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1986,7 +1986,8 @@
         "src/features/admin/components/products/components/ProductTableRow.tsx",
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
-        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
+        "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
+        "tests/unit/OrderDetailsModal.test.tsx"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2113,6 +2114,18 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Added focused OrderDetailsModal regression coverage for six simulated refunds, refund fields and ZAR formatting; hardened the UI so simulated refund history is rendered only for explicitly marked test orders. Local test/build verification remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T07:10:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote commits recorded on codex/simatu-work; local verification pending",
+          "changedFiles": [
+            "src/features/admin/components/OrderDetailsModal.tsx",
+            "tests/unit/OrderDetailsModal.test.tsx",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2131,7 +2144,8 @@
         "src/features/admin/components/products/components/ProductListMobile.tsx",
         "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
         "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
-        "tests/unit/marketplace-admin-test-refunds.test.ts"
+        "tests/unit/marketplace-admin-test-refunds.test.ts",
+        "tests/unit/OrderDetailsModal.test.tsx"
       ],
       "verification": {
         "checks": []
@@ -2139,7 +2153,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-08T21:12:00.000Z",
+      "updatedAt": "2026-12-09T07:10:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
