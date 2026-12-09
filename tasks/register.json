@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T13:00:00.000Z",
+  "updatedAt": "2026-12-09T13:30:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2010,7 +2010,8 @@
         "Expose clearly labelled simulated refund history in the authenticated admin order response; keep it separate from immutable authoritative refund verification.",
         "Keep all fixture timestamps within the 2026 calendar year through the current seed date and make reruns idempotent.",
         "Expose Pharmaceuticals as a visible category tile on the public 64-tile Moodboard, with stable category navigation and no change to the 8×8 capacity.",
-        "Load public products from the marketplace products API into the same dataset used by category sections and predictive search; rely on server-side publication and pharmaceutical eligibility filters, and never synthesize pharmaceutical products."
+        "Load public products from the marketplace products API into the same dataset used by category sections and predictive search; rely on server-side publication and pharmaceutical eligibility filters, and never synthesize pharmaceutical products.",
+        "Remove all synthetic product catalogues and fallback product data from public moodboard/category discovery; use only rows returned by the public marketplace products API, scoped by database category/subcategory slugs."
       ],
       "stageRecords": {},
       "checkpoints": [
@@ -2217,6 +2218,20 @@
             "src/systems/homepage/discover/KineticMoodboard.tsx",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Removed the generated public moodboard catalogue and hard-coded Kids product catalogue; the moodboard now starts empty and is populated only by the public marketplace products API. Removed the Fashion mock fallback from category View all and deleted its mock catalogue module. Category product filtering now uses category_slug/subcategory_slug returned by the API rather than a separate taxonomy-cache ID lookup. Added a regression assertion that public API SQL excludes is_test_data rows. Historical test fixtures remain admin-only and excluded from public discovery.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no main/beta operations and no database migration execution; local verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "src/systems/homepage/discover/marketplace-fashion-mock.ts",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2250,13 +2265,16 @@
         "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
         "src/systems/homepage/discover/discovery-taxonomy.ts",
         "tests/unit/discovery-taxonomy.test.ts",
-        "src/systems/homepage/discover/KineticMoodboard.tsx"
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "src/systems/homepage/discover/marketplace-fashion-mock.ts"
       ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [
+        "Pull and verify that all moodboard/category product sections and predictive product search use database products only, and that historical test fixtures remain excluded from public responses.",
         "Pull the live-product discovery/search integration and verify Pharmaceuticals products appear only when eligible published catalogue rows exist; confirm category and subcategory search suggestions work.",
         "Pull the public moodboard taxonomy fix and run tests/unit/discovery-taxonomy.test.ts; confirm the Pharmaceuticals tile appears, opens the Pharmaceuticals category, and does not expose generated mock pharmaceutical products.",
         "Run focused pharmaceutical eligibility, product API and checkout tests locally after pulling the latest codex/simatu-work commits.",
@@ -2266,7 +2284,7 @@
         "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T13:00:00.000Z",
+      "updatedAt": "2026-12-09T13:30:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
