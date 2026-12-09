@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_DISCOVERY_SETTINGS,
+  rankMarketplaceProductSection,
   selectDiscoveryZones,
   validateDiscoveryZones,
   rotateByDay,
@@ -67,6 +68,28 @@ describe('discovery selection engine', () => {
       { id: 'partial', name: 'Vitamin tablets', category: 'Health' },
     ];
     expect(rankMarketplaceSearchProducts(products, 'vitamin pharmaceuticals').map((product) => product.id)).toEqual(['match']);
+  });
+
+  it('ranks product sections from database-backed recommendation, sales, trend and publication signals', () => {
+    const now = Date.parse('2026-12-09T12:00:00.000Z');
+    const products = [
+      { id: 'recommended', name: 'Recommended item', isRecommended: true, createdAt: '2026-12-08T00:00:00.000Z', salesCount: 0, trendScore: 0 },
+      { id: 'popular', name: 'Popular item', salesCount: 12, recentSalesCount: 4, createdAt: '2026-11-01T00:00:00.000Z' },
+      { id: 'trending', name: 'Trending item', salesCount: 2, trendScore: 9, previousTrendScore: 3, createdAt: '2026-11-20T00:00:00.000Z' },
+      { id: 'stale-trend', name: 'Stale trend', trendScore: 8, previousTrendScore: 8, createdAt: '2026-11-20T00:00:00.000Z' },
+      { id: 'new', name: 'New item', createdAt: '2026-12-07T00:00:00.000Z', newArrivalsWindowDays: 7 },
+      { id: 'old', name: 'Old item', createdAt: '2026-10-01T00:00:00.000Z', newArrivalsWindowDays: 7 },
+      { id: 'featured', name: 'Featured item', isFeatured: true, sortOrder: 1 },
+      { id: 'unfeatured', name: 'Unfeatured item', isFeatured: false, sortOrder: 0 },
+    ];
+
+    expect(rankMarketplaceProductSection(products, 'recommended', products.length)[0].id).toBe('recommended');
+    expect(rankMarketplaceProductSection(products, 'popular', products.length).map((item) => item.id)).toEqual(['popular']);
+    expect(rankMarketplaceProductSection(products, 'trending', products.length).map((item) => item.id)).toEqual(['trending']);
+    expect(rankMarketplaceProductSection(products, 'new-arrivals', products.length, now).map((item) => item.id)).toContain('new');
+    expect(rankMarketplaceProductSection(products, 'new-arrivals', products.length, now).map((item) => item.id)).not.toContain('old');
+    expect(rankMarketplaceProductSection(products, 'featured', products.length).map((item) => item.id)).toEqual(['featured']);
+    expect(rankMarketplaceProductSection(products, 'all', products.length)).toHaveLength(products.length);
   });
 
   it('daily rotation moves carousel items one position per day', () => {
