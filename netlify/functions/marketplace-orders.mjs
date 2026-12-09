@@ -161,13 +161,13 @@ async function recordPurchaseMetrics(client, orderId) {
 
 async function createOrder(body) {
   const name = typeof body?.customer_name === 'string' ? body.customer_name.trim() : '';
-  const phone = typeof body?.customer_phone === 'string' ? body.customer_phone.replace(/\\D/g,'') : '';
+  const phone = typeof body?.customer_phone === 'string' ? body.customer_phone.replace(/\D/g,'') : '';
   const email = typeof body?.customer_email === 'string' ? body.customer_email.trim().toLowerCase() : '';
   const address = typeof body?.delivery_address === 'string' ? body.delivery_address.trim() : '';
   const items = body?.items;
   if (name.length < 2 || name.length > 120) return error('Enter a valid full name.');
   if (phone.length < 7 || phone.length > 15) return error('Enter a valid contact number.');
-  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return error('Enter a valid email address for your order confirmation.');
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error('Enter a valid email address for your order confirmation.');
   if (address.length < 8 || address.length > 2000) return error('Enter a delivery address.');
   if (!Array.isArray(items) || items.length < 1 || items.length > 50) return error('Cart is empty or has too many lines.');
   const provider = process.env.MARKETPLACE_PAYMENT_PROVIDER || 'manual';
