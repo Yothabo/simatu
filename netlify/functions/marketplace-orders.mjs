@@ -75,7 +75,7 @@ const orderNumber = () => {
   return 'SM-'+date+'-'+randomBytes(8).toString('hex').toUpperCase();
 };
 
-function simulatedPaymentEnabled() {
+export function simulatedPaymentEnabled() {
   return process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
     && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true'
     && process.env.CONTEXT !== 'production';
