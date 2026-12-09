@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { requireAdmin } from './_shared/auth.mjs';
+import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
@@ -55,7 +56,10 @@ async function list(request) {
   if (adminScope) { const auth = await superAdmin(request); if (auth.response) return auth.response; }
   const filters = adminScope ? ['TRUE'] : ['mp.is_active IS TRUE'];
   const vals = [];
-  if (!adminScope) filters.push("mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
+  if (!adminScope) {
+    filters.push("mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
+    filters.push(`(mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})`);
+  }
   const cat = url.searchParams.get('category');
   const sub = url.searchParams.get('subcategory_id');
   if (cat) { vals.push(cat); filters.push('mc.slug = $' + vals.length); }
@@ -168,6 +172,20 @@ async function save(body, update) {
       const d=await client.query("INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",[a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false]);
       await client.query('INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) VALUES($1,$2,$3) ON CONFLICT(marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[productId,d.rows[0].id,JSON.stringify(a.value)]);
     }
+    const eligibility = await client.query(
+      `SELECT mc.slug AS category_slug, ${pharmaceuticalEligibilitySql('mp')} AS pharmaceutical_eligible
+       FROM public.marketplace_products mp
+       JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+       WHERE mp.id=$1`,
+      [productId],
+    );
+    if (eligibility.rows[0]?.category_slug === 'pharmaceuticals'
+      && p.marketplace_visible
+      && eligibility.rows[0]?.pharmaceutical_eligible !== true) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Pharmaceutical products require verified sale eligibility, non-prescription status, an allowed schedule and an approved classification before publication.' }, 400);
+    }
+
     const hydrated = await client.query(
       `SELECT mp.*, mc.slug AS category_slug, mc.name AS category_name,
               msc.slug AS subcategory_slug, msc.name AS subcategory_name
