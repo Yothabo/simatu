@@ -17,6 +17,7 @@ import {
   canTransitionMarketplaceOrder,
   canTransitionMarketplacePayment,
   normalizeMarketplacePaymentVerification,
+  simulatedPaymentEnabled,
 } from '../../netlify/functions/marketplace-orders.mjs';
 
 describe('marketplace order state machine', () => {
@@ -89,6 +90,20 @@ describe('marketplace order state machine', () => {
       ...base,
       verified_amount: '1e3',
     }, '1250.50')).toBeNull();
+  });
+
+  it('enables simulated payment only with explicit non-production opt-in', () => {
+    vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
+    vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
+    vi.stubEnv('CONTEXT', 'deploy-preview');
+    expect(simulatedPaymentEnabled()).toBe(true);
+
+    vi.stubEnv('CONTEXT', 'production');
+    expect(simulatedPaymentEnabled()).toBe(false);
+
+    vi.stubEnv('CONTEXT', 'deploy-preview');
+    vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'false');
+    expect(simulatedPaymentEnabled()).toBe(false);
   });
 
   it('treats a repeated status as idempotent', () => {
