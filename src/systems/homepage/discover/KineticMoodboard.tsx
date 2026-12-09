@@ -969,7 +969,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const products = networkProducts.filter((product) =>
               normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem?.id)
               || normalize(product.category) === normalize(selectedCategoryItem?.category)
@@ -1025,7 +1025,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const products = networkProducts.filter((product) =>
               normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem?.id)
               || normalize(product.category) === normalize(selectedCategoryItem?.category)
@@ -1083,7 +1083,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory) || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             const products = networkProducts.filter((product) =>
               normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem.id)
               || normalize(product.category) === normalize(selectedCategoryItem.category)
