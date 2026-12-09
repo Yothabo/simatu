@@ -28,6 +28,16 @@ type Product = {
   }>;
   category_slug?: string;
   subcategory_slug?: string;
+  created_at?: string | null;
+  is_recommended?: boolean;
+  is_featured?: boolean;
+  sort_order?: number;
+  sales_count?: number;
+  recent_sales_count?: number;
+  recent_engagement_count?: number;
+  trend_score?: number;
+  previous_trend_score?: number;
+  new_arrivals_window_days?: number;
 };
 
 export default function MarketplaceProductDiscoveryPage() {
@@ -190,6 +200,8 @@ export default function MarketplaceProductDiscoveryPage() {
       <div style={{ position: 'absolute', inset: '0', paddingTop: 70 }}>
         <MarketplaceProductMoodboard
           products={scoped}
+          loading={loading}
+          error={error}
           categoryLabel={categoryLabel}
           subcategoryLabel={subcategoryLabel}
           onAddToCart={(product, variant, quantity) => {
