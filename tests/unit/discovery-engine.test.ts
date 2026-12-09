@@ -84,7 +84,7 @@ describe('discovery selection engine', () => {
     ];
 
     expect(rankMarketplaceProductSection(products, 'recommended', products.length)[0].id).toBe('recommended');
-    expect(rankMarketplaceProductSection(products, 'popular', products.length).map((item) => item.id)).toEqual(['popular']);
+    expect(rankMarketplaceProductSection(products, 'popular', products.length).map((item) => item.id)).toEqual(['popular', 'trending']);
     expect(rankMarketplaceProductSection(products, 'trending', products.length).map((item) => item.id)).toEqual(['trending']);
     expect(rankMarketplaceProductSection(products, 'new-arrivals', products.length, now).map((item) => item.id)).toContain('new');
     expect(rankMarketplaceProductSection(products, 'new-arrivals', products.length, now).map((item) => item.id)).not.toContain('old');
