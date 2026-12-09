@@ -4,6 +4,7 @@ import ProductDescriptionField from './fields/ProductDescriptionField';
 import ProductIdentityFields from './fields/ProductIdentityFields';
 import ProductImageField from './fields/ProductImageField';
 import ProductPricingFields from './fields/ProductPricingFields';
+import PharmaceuticalAttributesFields from './fields/PharmaceuticalAttributesFields';
 import ProductSizesField from './fields/ProductSizesField';
 
 const SELECT_STYLE: CSSProperties = { width: '100%', minHeight: 42, border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-md)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', padding: '8px 12px', font: 'inherit' };
@@ -14,6 +15,7 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
     <>
       <ProductIdentityFields form={props.form} statusValue={props.statusValue} setStatusValue={props.setStatusValue} onChange={props.onChange} />
       <ProductPricingFields form={props.form} onChange={props.onChange} />
+      <PharmaceuticalAttributesFields form={props.form} onChange={props.onChange} />
 
       <section style={SECTION_STYLE}>
         <label style={{ display: 'grid', gap: 6, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>Marketplace category
