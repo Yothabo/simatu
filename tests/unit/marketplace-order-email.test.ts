@@ -36,10 +36,18 @@ describe('marketplace order confirmation email', () => {
     });
 
     expect(message.subject).toContain(order.order_number);
+    expect(message.subject).toContain('payment receipt');
+    expect(message.text).toContain('PAYMENT RECEIPT');
+    expect(message.text).toContain('Payment provider: Simulated test payment');
+    expect(message.text).toContain('Payment amount:');
+    expect(message.text).toContain('Currency: ZAR');
+    expect(message.text).toContain('Payment reference: SIM-TEST-123');
     expect(message.text).toContain('Sample Pharmacy Product');
     expect(message.text).toContain('R');
     expect(message.text).toContain('TEST PAYMENT NOTICE');
     expect(message.text).toContain('No funds were collected');
+    expect(message.html).toContain('Payment receipt');
+    expect(message.html).toContain('Simulated test payment');
     expect(message.html).toContain('SIM-TEST-123');
     expect(message.html).toContain('NOT A REAL TRANSACTION');
   });
