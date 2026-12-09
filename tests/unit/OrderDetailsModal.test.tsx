@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import OrderDetailsModal from '../../src/features/admin/components/OrderDetailsModal';
 import type { Order, TestRefund } from '../../src/features/admin/types/admin.types';
 
@@ -43,6 +43,7 @@ describe('OrderDetailsModal simulated refund history', () => {
         products={[]}
         onClose={vi.fn()}
         onStatusChange={vi.fn()}
+        onSimulatedRefund={vi.fn()}
       />,
     );
 
@@ -70,6 +71,7 @@ describe('OrderDetailsModal simulated refund history', () => {
         products={[]}
         onClose={vi.fn()}
         onStatusChange={vi.fn()}
+        onSimulatedRefund={vi.fn()}
       />,
     );
 
@@ -85,10 +87,51 @@ describe('OrderDetailsModal simulated refund history', () => {
         products={[]}
         onClose={vi.fn()}
         onStatusChange={vi.fn()}
+        onSimulatedRefund={vi.fn()}
       />,
     );
 
     expect(screen.getByText('Development test order')).toBeInTheDocument();
     expect(screen.queryByText('Simulated refund history')).not.toBeInTheDocument();
+  });
+
+  it('offers a simulated full refund only for paid, delivered test orders', () => {
+    const onSimulatedRefund = vi.fn();
+    const deliveredTestOrder = makeOrder();
+    const { rerender } = render(
+      <OrderDetailsModal
+        order={deliveredTestOrder}
+        products={[]}
+        onClose={vi.fn()}
+        onStatusChange={vi.fn()}
+        onSimulatedRefund={onSimulatedRefund}
+      />,
+    );
+
+    const refundButton = screen.getByRole('button', { name: 'Record simulated full refund' });
+    fireEvent.click(refundButton);
+    expect(onSimulatedRefund).toHaveBeenCalledWith(deliveredTestOrder);
+
+    rerender(
+      <OrderDetailsModal
+        order={makeOrder({ is_test_data: false })}
+        products={[]}
+        onClose={vi.fn()}
+        onStatusChange={vi.fn()}
+        onSimulatedRefund={onSimulatedRefund}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Record simulated full refund' })).not.toBeInTheDocument();
+
+    rerender(
+      <OrderDetailsModal
+        order={makeOrder({ status: 'processing' })}
+        products={[]}
+        onClose={vi.fn()}
+        onStatusChange={vi.fn()}
+        onSimulatedRefund={onSimulatedRefund}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Record simulated full refund' })).not.toBeInTheDocument();
   });
 });
