@@ -48,12 +48,27 @@ export type TestRefund = {
   is_test_data: true;
 };
 
+export type MarketplacePaymentAttempt = {
+  id: string;
+  provider: 'simulated' | 'stripe';
+  provider_reference: string;
+  amount: number;
+  currency: string;
+  status: 'pending' | 'succeeded' | 'failed';
+  is_test_data: boolean;
+  created_at: string;
+};
+
 export type Order = {
   id: string;
   order_number: string;
   customer_name: string;
   customer_phone: string;
+  customer_email?: string | null;
   delivery_address: string;
+  confirmation_email_status?: 'pending' | 'sent' | 'failed' | 'not_configured';
+  confirmation_email_id?: string | null;
+  payment_attempts?: MarketplacePaymentAttempt[];
   payment_status: 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded';
   reservation_expires_at?: string | null;
   items: OrderItem[];
