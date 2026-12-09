@@ -7,12 +7,8 @@ ALTER TABLE public.marketplace_orders
   ADD COLUMN IF NOT EXISTS confirmation_email_sent_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS confirmation_email_error TEXT;
 
-UPDATE public.marketplace_orders
-SET customer_email = 'legacy-order-no-email@invalid.example'
-WHERE customer_email IS NULL;
-
 ALTER TABLE public.marketplace_orders
-  ALTER COLUMN customer_email SET NOT NULL;
+  ALTER COLUMN customer_email DROP NOT NULL;
 
 ALTER TABLE public.marketplace_orders
   DROP CONSTRAINT IF EXISTS marketplace_orders_confirmation_email_status_check;
