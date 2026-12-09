@@ -67,7 +67,7 @@ const KIDS_SERVICE_OFFERINGS: MockServiceOffering[] = [
 ];
 const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = [...Object.entries(DISCOVERY_SUBCATEGORIES).flatMap(([category, subcategories]) =>
   subcategories
-    .filter((subcategory) => !SERVICE_SUBCATEGORY_IDS.has(subcategory.id) && !(category === 'kids' && ['baby', 'kids-clothing', 'toys', 'learning', 'nursery'].includes(subcategory.id)))
+    .filter((subcategory) => category !== 'pharmaceuticals' && !SERVICE_SUBCATEGORY_IDS.has(subcategory.id) && !(category === 'kids' && ['baby', 'kids-clothing', 'toys', 'learning', 'nursery'].includes(subcategory.id)))
     .flatMap((subcategory, subcategoryIndex) =>
       Array.from({ length: 3 }, (_, productIndex) => ({
         id: `mock-${category}-${subcategory.id}-${productIndex + 1}`,
