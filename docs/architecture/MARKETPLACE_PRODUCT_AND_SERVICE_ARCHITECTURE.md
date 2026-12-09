@@ -728,3 +728,13 @@ The architecture is ready for implementation only when:
 - `supabase/migrations/20261126150000_create_marketplace_subcategories.sql`
 - `supabase/migrations/20261126160000_seed_marketplace_subcategories.sql`
 - `supabase/migrations/20261128120000_align_store_products_to_shared_marketplace_taxonomy.sql`
+
+## 16. Pharmaceuticals category and sale controls
+
+Pharmaceuticals is a published marketplace taxonomy category, not a blanket authorization to sell medicines. Its subcategories and reusable attribute definitions are governed by `marketplace_attribute_rules`; product values should reference the shared `system` definitions where available. The product API resolves category-level rules together with matching subcategory overrides, rejects missing required values, and validates values against the shared definition's data type and allowed values.
+
+Public discovery, administrative publication and checkout share a conservative sale-eligibility predicate. A Pharmaceuticals listing is eligible only when an administrator explicitly records `sale_eligibility=eligible`, `prescription_required=false`, an `unscheduled` or `schedule_0` medicine schedule, and a `general_sale` or `cosmetic` regulatory classification. Missing or unreviewed values fail closed. The Smoking Cessation subcategory remains blocked pending a dedicated legal, age and dispensing workflow. This is a platform safeguard, not a substitute for legal review or SAHPRA authorization.
+
+The admin product form exposes the pharmacy classification fields and sends them as typed attribute values. Products remain hidden unless the server accepts the required category/subcategory attributes and the sale-eligibility predicate. Test fixtures remain explicitly marked and excluded from public discovery and checkout.
+
+Pharmaceutical fixture migrations use unique sequence prefixes. The historical fixture SQL was moved unchanged to `20261208_005_pharmaceuticals_historical_test_fixtures.sql`; this is a repository filename correction only. It does not execute or modify any database migration state. Previously applied database history must be confirmed against the target environment before any replay.
