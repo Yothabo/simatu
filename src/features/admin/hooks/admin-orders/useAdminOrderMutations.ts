@@ -58,8 +58,8 @@ export function useAdminOrderMutations({
 
   const simulateTestRefund = useCallback(
     async (order: Order): Promise<boolean> => {
-      if (order.is_test_data !== true || order.payment_status !== 'paid') {
-        toast.error('Only paid test orders can use a simulated refund.');
+      if (order.is_test_data !== true || order.payment_status !== 'paid' || order.status !== 'delivered') {
+        toast.error('Only paid, delivered test orders can use a simulated refund.');
         return false;
       }
       try {
