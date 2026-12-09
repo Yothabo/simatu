@@ -17,12 +17,13 @@ Order and stock changes are database-backed. A simulated payment is the only sim
 
 ## Non-production simulated payment
 
-Set these Netlify environment variables only on the intended non-production deployment:
+Set these Netlify environment variables only on the Simatu Beta site:
 
+- `MARKETPLACE_ENVIRONMENT=beta`
 - `MARKETPLACE_PAYMENT_PROVIDER=simulated`
 - `MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true`
 
-The server additionally requires `CONTEXT` not to equal `production`. The simulated payment is recorded in `marketplace_payment_attempts`, uses a `SIM-` reference and is marked as test data. The database payment guard only accepts this path for an order explicitly marked as test data. The receipt email clearly states that no money was collected.
+Netlify labels the Beta site's configured deployment branch as its own `production` context, so the application uses the explicit `MARKETPLACE_ENVIRONMENT=beta` value instead of relying on Netlify's `CONTEXT`. The server also refuses simulated payments when `VERCEL_ENV=production`. The simulated payment is recorded in `marketplace_payment_attempts`, uses a `SIM-` reference and is marked as test data. The database payment guard only accepts this path for an order explicitly marked as test data. The receipt email clearly states that no money was collected.
 
 Do not set these variables on Vercel Production or any production deployment. The `stripe` provider selection currently fails closed until the Stripe intent, webhook signature verification, idempotency and reconciliation implementation is complete.
 
