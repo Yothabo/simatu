@@ -95,7 +95,7 @@ async function list(request) {
   const vals = [];
   if (!adminScope) {
     vals.push(testModeEnabled, testBatchId);
-    filters.push('(mp.is_test_data IS NOT TRUE OR (
+    filters.push("(mp.is_test_data IS NOT TRUE OR ($" + (vals.length-1) + "::boolean IS TRUE AND mp.is_test_data IS TRUE AND mp.test_batch_id = $" + vals.length + ")) AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
     filters.push(`(mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})`);
   }
   const cat = url.searchParams.get('category');
