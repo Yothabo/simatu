@@ -42,7 +42,7 @@ A simulated-payment email is a test receipt, not evidence of a bank transfer or 
 
 ## Simulated refunds for test orders
 
-The admin order detail view exposes **Record simulated full refund** only when the order is explicitly marked as test data and its payment status is paid. The server independently checks the same conditions and requires all simulated-payment environment gates to remain enabled. A client flag alone cannot authorize a refund.
+The admin order detail view exposes **Record simulated full refund** only when the order is explicitly marked as test data, its payment status is paid, and its fulfilment status is delivered. The server independently checks the test-order flag and all simulated-payment environment gates; a client flag alone cannot authorize a refund. Real paid orders never use this path.
 
 The operation creates an immutable row in `marketplace_refund_attempts`, uses a `SIM-REFUND-` reference, marks the attempt as test data, and transitions the payment status to refunded. It supports a delivered order without rewriting its delivery status. Real orders continue to require the immutable administrator refund verification record and a matching full refund amount.
 
