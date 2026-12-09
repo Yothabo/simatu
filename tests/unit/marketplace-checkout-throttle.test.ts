@@ -25,6 +25,7 @@ function makeRequest() {
     body: JSON.stringify({
       customer_name: 'Test Customer',
       customer_phone: '+27 82 123 4567',
+      customer_email: 'test@example.com',
       delivery_address: '123 Test Street, Johannesburg',
       items: [{ product_id: productId, quantity: 1 }],
     }),
@@ -33,7 +34,7 @@ function makeRequest() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
+  vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
   mocks.connect.mockResolvedValue({
     query: mocks.query,
     release: mocks.release,
