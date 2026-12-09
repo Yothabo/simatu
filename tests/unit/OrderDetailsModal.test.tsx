@@ -56,7 +56,8 @@ describe('OrderDetailsModal simulated refund history', () => {
       expect(entry).not.toBeNull();
       expect(within(entry as HTMLElement).getByText(refund.reason)).toBeInTheDocument();
       expect(within(entry as HTMLElement).getByText(`R ${refund.refund_amount.toLocaleString('en-ZA')}`)).toBeInTheDocument();
-      expect(within(entry as HTMLElement).getByText(new RegExp(refund.refund_status.replace('simulated_', '').replace('_', ' ')))).toBeInTheDocument();
+      const status = refund.refund_status.replace('simulated_', '').replace('_', ' ');
+      expect(within(entry as HTMLElement).getByText(new RegExp(`^${status}\\s+·\\s+`))).toBeInTheDocument();
     }
 
     expect(screen.getAllByText(/No real payment, delivery or refund transfer occurred/)).toHaveLength(1);
