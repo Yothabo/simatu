@@ -33,5 +33,4 @@ export const EMPTY_PRODUCT: AdminProduct = {
   pharmaceutical_medicine_schedule: 'not_assessed',
   pharmaceutical_prescription_required: true,
   pharmaceutical_sale_eligibility: 'not_reviewed',
-  pharmaceutical_device_classification: '',
 };
