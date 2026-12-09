@@ -214,6 +214,15 @@ async function save(body, update) {
           await client.query('ROLLBACK');
           return json({ error: `Attribute value is invalid for ${a.key}.` }, 400);
         }
+        await client.query(
+          `DELETE FROM public.marketplace_product_attribute_values pav
+           USING public.product_attribute_definitions pad
+           WHERE pav.definition_id=pad.id
+             AND pav.marketplace_product_id=$1
+             AND pad.scope='marketplace'
+             AND pad.attribute_key=$2`,
+          [productId,a.key],
+        );
         definitionId = systemDefinition.rows[0].id;
       } else {
         const createdDefinition = await client.query(
