@@ -67,9 +67,7 @@ export default function PharmaceuticalAttributesFields({ form, onChange }: Props
             {['not_reviewed','eligible','restricted','prescription_only','not_for_sale'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
           </select>
         </label>
-        <label style={LABEL_STYLE}>Medical device classification
-          <input maxLength={120} value={form.pharmaceutical_device_classification ?? ''} onChange={(e) => onChange('pharmaceutical_device_classification', e.target.value)} style={FIELD_STYLE} />
-        </label>
+
       </div>
     </section>
   );
