@@ -6,9 +6,9 @@ import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPositio
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
-import { rankMarketplaceSearchProducts } from './discovery-engine';
+import { rankMarketplaceProductSection, rankMarketplaceSearchProducts } from './discovery-engine';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
+type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; previousSalesCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
 type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
@@ -68,6 +68,13 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const productsForDiscoveryScope = (products: NetworkProduct[], categoryId: string, categoryName: string, subcategoryId?: string, subcategoryTitle?: string) => {
+  const categorySlug = categoryId === 'spaces' ? 'home-living' : categoryId;
+  return products.filter((product) =>
+    (product.categorySlug === categorySlug || (!product.categorySlug && product.category === categoryName))
+    && (!subcategoryId || product.subcategorySlug === subcategoryId || (!product.subcategorySlug && product.subcategory === subcategoryTitle))
+  );
+};
 const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
@@ -382,7 +389,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           category_slug?: string; category_name?: string; subcategory_slug?: string;
           subcategory_name?: string; created_at?: string; is_featured?: boolean;
           is_recommended?: boolean; sort_order?: number; sales_count?: number;
-          recent_sales_count?: number; recent_engagement_count?: number;
+          recent_sales_count?: number; previous_sales_count?: number; recent_engagement_count?: number;
           previous_engagement_count?: number; trend_score?: number;
           previous_trend_score?: number; new_arrivals_window_days?: number;
           attributes?: Array<{ attribute_key?: string; value?: unknown }>;
@@ -402,6 +409,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           sortOrder: Number(product.sort_order) || 0,
           salesCount: Number(product.sales_count) || 0,
           recentSalesCount: Number(product.recent_sales_count) || 0,
+          previousSalesCount: Number(product.previous_sales_count) || 0,
           recentEngagementCount: Number(product.recent_engagement_count) || 0,
           previousEngagementCount: Number(product.previous_engagement_count) || 0,
           trendScore: Number(product.trend_score) || 0,
@@ -970,12 +978,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
             const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-            const products = networkProducts.filter((product) =>
-              normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem?.id)
-              || normalize(product.category) === normalize(selectedCategoryItem?.category)
-            ).filter((product) => !activeSubcategory
-              || normalize(product.subcategorySlug || product.subcategory) === normalize(activeSubcategory.id)
-              || normalize(product.subcategory) === normalize(activeSubcategory.title));
+            const products = productsForDiscoveryScope(
+              networkProducts,
+              selectedCategoryItem?.id || '',
+              selectedCategoryItem?.category || '',
+              activeSubcategory?.id,
+              activeSubcategory?.title,
+            );
             const mixedKidsSubcategory = selectedCategoryItem?.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
             const serviceOfferings = selectedCategoryItem?.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
             const trendingProducts = products
@@ -1026,12 +1035,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
             const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-            const products = networkProducts.filter((product) =>
-              normalize(product.categorySlug || product.category) === normalize(selectedCategoryItem?.id)
-              || normalize(product.category) === normalize(selectedCategoryItem?.category)
-            ).filter((product) => !activeSubcategory
-              || normalize(product.subcategorySlug || product.subcategory) === normalize(activeSubcategory.id)
-              || normalize(product.subcategory) === normalize(activeSubcategory.title));
+            const products = productsForDiscoveryScope(
+              networkProducts,
+              selectedCategoryItem?.id || '',
+              selectedCategoryItem?.category || '',
+              activeSubcategory?.id,
+              activeSubcategory?.title,
+            );
             const renderSection = (title: string, entries: NetworkProduct[], sectionKey: string) => (
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
                 <div className="kinetic-moodboard__section-heading is-sticky"><h2>{title}</h2>{entries.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll(sectionKey)} aria-expanded={Boolean(expandedSubcategorySections[sectionKey])}>{expandedSubcategorySections[sectionKey] ? 'Show less' : 'View all'}</button>}</div>
@@ -1050,18 +1060,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here when published products are available.')}</p>}
               </section>
             );
-            const recommendedProducts = rankMarketplaceSearchProducts(
-              products.filter((product) => product.isRecommended || (product.recentSalesCount || 0) > 0 || (product.recentEngagementCount || 0) > 0 || (product.trendScore || 0) > 0),
-              '',
-              8,
-            );
-            const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 8);
-            const newArrivals = products.filter((product) => {
-              const createdAt = Date.parse(product.createdAt || '');
-              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
-            }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
-            const featuredProducts = products.filter((product) => product.isFeatured).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
-            const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)).slice(0, 8);
+            const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', 8);
+            const popularProducts = rankMarketplaceProductSection(products, 'popular', 8);
+            const newArrivals = rankMarketplaceProductSection(products, 'new-arrivals', 8);
+            const featuredProducts = rankMarketplaceProductSection(products, 'featured', 8);
+            const trendingProducts = rankMarketplaceProductSection(products, 'trending', 8);
             return <>{renderSection('Recommended', recommendedProducts, 'recommended')}{renderSection('Popular', popularProducts, 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
           })()}
         </div>
@@ -1115,19 +1118,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ))}
               </div>
             ) : <p className="kinetic-moodboard__subcategory-empty">Services will appear here as they are added to the marketplace.</p>;
-            const recommendedProducts = rankMarketplaceSearchProducts(
-              products.filter((product) => product.isRecommended || (product.recentSalesCount || 0) > 0 || (product.recentEngagementCount || 0) > 0 || (product.trendScore || 0) > 0),
-              '',
-              products.length,
-            );
-            const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
-            const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
-            const newArrivals = products.filter((product) => {
-              const createdAt = Date.parse(product.createdAt || '');
-              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
-            }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
-            const featuredProducts = products.filter((product) => product.isFeatured).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
-            const allSectionProducts = [...products].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
+            const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', products.length);
+            const popularProducts = rankMarketplaceProductSection(products, 'popular', products.length);
+            const trendingProducts = rankMarketplaceProductSection(products, 'trending', products.length);
+            const newArrivals = rankMarketplaceProductSection(products, 'new-arrivals', products.length);
+            const featuredProducts = rankMarketplaceProductSection(products, 'featured', products.length);
+            const allSectionProducts = rankMarketplaceProductSection(products, 'all', products.length);
             const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
               : viewAllSection === 'trending' ? (serviceFocused ? 'Trending services' : 'Trending products')
               : viewAllSection === 'popular' ? (serviceFocused ? 'Popular services' : 'Popular products')
