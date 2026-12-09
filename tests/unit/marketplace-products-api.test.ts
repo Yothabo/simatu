@@ -104,7 +104,7 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).toContain('mp.is_test_data IS NOT TRUE');
     expect(productQuery).not.toContain('MARKETPLACE_TEST_MODE');
     expect(productQuery).not.toContain('test_batch_id');
-    expect(productQuery).not.toContain('OR (    expect(productQuery).toContain('o.is_test_data IS NOT TRUE');
+    expect(productQuery).toContain('o.is_test_data IS NOT TRUE');
     expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
     expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
     expect(productQuery).toContain("pad.attribute_key = 'prescription_required'");
