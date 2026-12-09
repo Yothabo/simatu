@@ -117,7 +117,7 @@ export type MarketplaceSearchProduct = {
 
 const normalizeSearchText = (value: unknown) => String(value ?? '')
   .normalize('NFKD')
-  .replace(/[\\u0300-\\u036f]/g, '')
+  .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
   .replace(/[^a-z0-9]+/g, ' ')
   .trim();
@@ -136,7 +136,7 @@ export function rankMarketplaceSearchProducts<T extends MarketplaceSearchProduct
       .slice(0, limit);
   }
 
-  const terms = normalizedQuery.split(/\\s+/).filter(Boolean);
+  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
   return products
     .map((product) => {
       const name = normalizeSearchText(product.name);
