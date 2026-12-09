@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T12:30:00.000Z",
+  "updatedAt": "2026-12-09T12:35:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2194,7 +2194,7 @@
           ]
         },
         {
-          "note": "Added Pharmaceuticals to the public static discovery taxonomy and 64-tile manifest, including its 13 database-aligned subcategories. Reduced the allocated subcategory tile count dynamically so all 19 category tiles remain present within the fixed 64 positions; added taxonomy regression coverage. Local verification and public browser confirmation pending.",
+          "note": "Added Pharmaceuticals to the public static discovery taxonomy and 64-tile manifest, including its 13 database-aligned subcategories. Reduced the allocated subcategory tile count dynamically so all 19 category tiles remain present within the fixed 64 positions; added taxonomy regression coverage. Local verification and public browser confirmation pending. Excluded Pharmaceuticals from the generic mock-product generator so the new category cannot display fabricated medicine catalogue items.",
           "stage": "implement",
           "createdAt": "2026-12-09T12:30:00.000Z",
           "branch": "codex/simatu-work",
@@ -2202,7 +2202,8 @@
           "changedFiles": [
             "src/systems/homepage/discover/discovery-taxonomy.ts",
             "tests/unit/discovery-taxonomy.test.ts",
-            "tasks/register.json"
+            "tasks/register.json",
+            "src/systems/homepage/discover/KineticMoodboard.tsx"
           ]
         }
       ],
@@ -2236,14 +2237,15 @@
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
         "src/systems/homepage/discover/discovery-taxonomy.ts",
-        "tests/unit/discovery-taxonomy.test.ts"
+        "tests/unit/discovery-taxonomy.test.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx"
       ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Pull the public moodboard taxonomy fix and run tests/unit/discovery-taxonomy.test.ts; confirm the Pharmaceuticals tile appears and opens the Pharmaceuticals category on the public moodboard.",
+        "Pull the public moodboard taxonomy fix and run tests/unit/discovery-taxonomy.test.ts; confirm the Pharmaceuticals tile appears, opens the Pharmaceuticals category, and does not expose generated mock pharmaceutical products.",
         "Run focused pharmaceutical eligibility, product API and checkout tests locally after pulling the latest codex/simatu-work commits.",
         "Run task validation, task guard, architecture check, TypeScript, the full unit suite and production build after focused tests pass.",
         "Verify the admin product response and form preserve all canonical system attribute values through load, edit and save; confirm the required category/subcategory rule behavior for each pharmacy family.",
