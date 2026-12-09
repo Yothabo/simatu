@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T19:41:16.495Z",
+  "updatedAt": "2026-12-09T19:41:54.777Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2432,7 +2432,7 @@
         "Verify RESEND_API_KEY and RESEND_FROM_EMAIL are configured with a verified sender domain; perform an end-to-end test order and confirm the email arrives.",
         "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
         "Complete pharmaceutical regulatory review for the 38 products still marked not_reviewed; do not bypass the sale-eligibility guard.",
-        "Run targeted checkout, payment guard, Resend email, TypeScript, production build and full unit verification.",
+        "Perform a live Netlify Beta checkout after confirming the Beta database and Resend configuration; verify the created order, simulated payment attempt, inventory commitment, delivered confirmation email and admin fulfilment status progression.",
         "Implement an explicit simulated refund operation for simulated test payments; paid-order cancellation currently requires refund verification, and this change set does not add an admin refund action."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
