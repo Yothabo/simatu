@@ -17,15 +17,15 @@ Order and stock changes are database-backed. A simulated payment is the only sim
 
 ## Non-production simulated payment
 
-Set these Netlify environment variables only on the Simatu Beta site:
+Set these environment variables only on the Simatu Beta deployment:
 
 - `MARKETPLACE_ENVIRONMENT=beta`
 - `MARKETPLACE_PAYMENT_PROVIDER=simulated`
 - `MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true`
 
-Netlify labels the Beta site's configured deployment branch as its own `production` context, so the application uses the explicit `MARKETPLACE_ENVIRONMENT=beta` value instead of relying on Netlify's `CONTEXT`. The server also refuses simulated payments when `VERCEL_ENV=production`. The simulated payment is recorded in `marketplace_payment_attempts`, uses a `SIM-` reference and is marked as test data. Only this explicitly enabled provider path may mark an order as test data; the legacy `MARKETPLACE_TEST_MODE` and `MARKETPLACE_TEST_BATCH_ID` checkout bypasses are not supported. Checkout always excludes products marked `is_test_data=true`, including historical admin-only fixtures. The database payment guard only accepts the simulated path for an order explicitly marked as test data. The Resend email includes a payment receipt section with provider, amount, currency, payment reference and provider result, and clearly states that no money was collected.
+Netlify labels the Beta site's configured deployment branch as its own `production` context, so the application uses the explicit `MARKETPLACE_ENVIRONMENT=beta` value instead of relying on Netlify's `CONTEXT`. The Beta and Vercel Production deployments may use the same Supabase project. Isolation is enforced by the server-side provider gate: all four conditions must hold (`MARKETPLACE_ENVIRONMENT=beta`, `MARKETPLACE_PAYMENT_PROVIDER=simulated`, `MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true`, and `VERCEL_ENV` must not be `production`). Vercel Production refuses simulated payments even if a shared database is used. The simulated payment is recorded in `marketplace_payment_attempts`, uses a `SIM-` reference and is marked as test data. Only this explicitly enabled provider path may mark an order as test data; the legacy `MARKETPLACE_TEST_MODE` and `MARKETPLACE_TEST_BATCH_ID` checkout bypasses are not supported. Checkout always excludes products marked `is_test_data=true`, including historical admin-only fixtures. The database payment guard only accepts the simulated path for an order explicitly marked as test data. The Resend email includes a payment receipt section with provider, amount, currency, payment reference and provider result, and clearly states that no money was collected.
 
-Do not set these variables on Vercel Production or any production deployment. The `stripe` provider selection currently fails closed until the Stripe intent, webhook signature verification, idempotency and reconciliation implementation is complete.
+Do not enable the simulated provider gate on Vercel Production. The `stripe` provider selection currently fails closed until the Stripe intent, webhook signature verification, idempotency and reconciliation implementation is complete.
 
 ## Resend order confirmations
 
@@ -46,11 +46,11 @@ The admin order detail view exposes **Record simulated full refund** only when t
 
 The operation creates an immutable row in `marketplace_refund_attempts`, uses a `SIM-REFUND-` reference, marks the attempt as test data, and transitions the payment status to refunded. It supports a delivered order without rewriting its delivery status. Real orders continue to require the immutable administrator refund verification record and a matching full refund amount.
 
-A simulated refund does not transfer funds and does not automatically restock inventory. A physical return must be inspected and accepted through a separate return/restock workflow before stock is increased. Apply `database/migrations/20261209_002_marketplace_simulated_refunds.sql` to the intended Beta database before deploying this code; do not apply it to an unconfirmed production database.
+A simulated refund does not transfer funds and does not automatically restock inventory. A physical return must be inspected and accepted through a separate return/restock workflow before stock is increased. The refund-attempt schema migration has been applied to the connected shared Supabase project. Database records still require both an explicitly test-marked order and a successful simulated refund attempt; the application additionally enforces the Beta-only provider gate.
 
 ## Operational prerequisites and limits
 
-- `SUPABASE_DB_RUNTIME_URL` must point to the intended non-production Supabase database for the Netlify Beta deployment.
+- `SUPABASE_DB_RUNTIME_URL` must point to the configured shared Supabase project. Netlify Beta and Vercel Production may share that database; simulated payment/refund operations remain blocked unless the explicit Beta-only application gate passes.
 - Keep Resend and database credentials in server-side environment variables only.
 - Product prices and catalogue details are sourced from the database at checkout.
 - Pharmaceutical products continue to pass the shared sale-eligibility predicate. Unreviewed or restricted products must not be made purchasable by bypassing that predicate.
