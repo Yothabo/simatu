@@ -8,10 +8,11 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
 const imageUrlValid = (value) => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
 
-function isValidSystemAttributeValue(definition, value) {
+export function isValidSystemAttributeValue(definition, value) {
   const validation = definition.validation && typeof definition.validation === 'object'
     ? definition.validation
     : {};
+  if (validation.verifiedOnly === true) return false;
   switch (definition.data_type) {
     case 'text':
       return typeof value === 'string'
@@ -161,9 +162,13 @@ async function save(body, update) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const taxonomy = await client.query("SELECT mc.id category_id,ms.id subcategory_id FROM public.marketplace_categories mc JOIN public.marketplace_subcategories ms ON ms.marketplace_category_id=mc.id WHERE mc.slug=$1 AND mc.is_active IS TRUE AND mc.publication_status='published' AND mc.audience_policy='general' AND ms.id=$2 AND ms.is_active IS TRUE AND ms.publication_status='published'", [p.category_slug,p.subcategory_id]);
+    const taxonomy = await client.query("SELECT mc.id category_id,ms.id subcategory_id,ms.slug subcategory_slug FROM public.marketplace_categories mc JOIN public.marketplace_subcategories ms ON ms.marketplace_category_id=mc.id WHERE mc.slug=$1 AND mc.is_active IS TRUE AND mc.publication_status='published' AND mc.audience_policy='general' AND ms.id=$2 AND ms.is_active IS TRUE AND ms.publication_status='published'", [p.category_slug,p.subcategory_id]);
     if (!taxonomy.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Category or subcategory unavailable.' }, 400); }
     const t=taxonomy.rows[0];
+    if (p.category_slug === 'pharmaceuticals' && t.subcategory_slug === 'medical-devices-diagnostics') {
+      await client.query('ROLLBACK');
+      return json({ error: 'Medical-device listings remain restricted until verified SAHPRA classification and registration review is available.' }, 400);
+    }
     const params=[p.name,p.sku,p.description,p.price,p.supplier_cost,p.image_url,t.category_id,t.subcategory_id,p.is_active,p.marketplace_visible,p.sort_order];
     let saved;
     if (update) {
