@@ -59,6 +59,17 @@ export type MarketplacePaymentAttempt = {
   created_at: string;
 };
 
+export type MarketplaceRefundAttempt = {
+  id: string;
+  provider: 'simulated' | 'stripe';
+  provider_reference: string;
+  amount: number;
+  currency: string;
+  status: 'pending' | 'succeeded' | 'failed';
+  is_test_data: boolean;
+  created_at: string;
+};
+
 export type Order = {
   id: string;
   order_number: string;
@@ -69,6 +80,7 @@ export type Order = {
   confirmation_email_status?: 'pending' | 'sent' | 'failed' | 'not_configured';
   confirmation_email_id?: string | null;
   payment_attempts?: MarketplacePaymentAttempt[];
+  refund_attempts?: MarketplaceRefundAttempt[];
   payment_status: 'unpaid' | 'pending' | 'paid' | 'failed' | 'refunded';
   reservation_expires_at?: string | null;
   items: OrderItem[];
