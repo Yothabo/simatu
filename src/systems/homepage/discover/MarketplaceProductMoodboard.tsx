@@ -46,7 +46,9 @@ export default function MarketplaceProductMoodboard({ products, loading = false,
   const discoveryRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState(0);
   const onDiscoveryScroll = () => { const container = discoveryRef.current; if (!container) return; const sections = Array.from(container.querySelectorAll<HTMLElement>('.marketplace-product-discovery-snap-section')); const active = sections.reduce((nearest, section, index) => Math.abs(section.offsetTop - container.scrollTop) < Math.abs(sections[nearest].offsetTop - container.scrollTop) ? index : nearest, 0); setActiveSection(active); };
-  const recommended = products.filter(product => product.is_recommended || Number(product.recent_sales_count || 0) > 0 || Number(product.recent_engagement_count || 0) > 0 || Number(product.trend_score || 0) > 0).sort((a, b) => recommendationValue(b) - recommendationValue(a) || dateValue(b) - dateValue(a));
+  // Keep the recommended rail useful for newly published products with no engagement history yet.
+  // Database eligibility is enforced by the public products API; ranking never adds synthetic products.
+  const recommended = [...products].sort((a, b) => recommendationValue(b) - recommendationValue(a) || dateValue(b) - dateValue(a));
   const recommendedPages = Array.from({ length: Math.ceil(recommended.length / 4) }, (_, page) => recommended.slice(page * 4, page * 4 + 4));
   const newArrivals = [...products].filter(product => { const created = dateValue(product); const days = Number(product.new_arrivals_window_days || 30); return created > 0 && created <= Date.now() && created >= Date.now() - days * 86400000; }).sort((a, b) => dateValue(b) - dateValue(a));
   const newArrivalsPages = Array.from({ length: Math.ceil(newArrivals.length / 4) }, (_, page) => newArrivals.slice(page * 4, page * 4 + 4));
