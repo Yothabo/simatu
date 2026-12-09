@@ -20,6 +20,13 @@ export type AdminProduct = {
   order_count: number;
   marketplace_category_slug?: string | null;
   marketplace_subcategory_id?: string | null;
+  pharmaceutical_brand?: string;
+  pharmaceutical_dosage_form?: string;
+  pharmaceutical_regulatory_classification?: string;
+  pharmaceutical_medicine_schedule?: string;
+  pharmaceutical_prescription_required?: boolean;
+  pharmaceutical_sale_eligibility?: string;
+  pharmaceutical_device_classification?: string;
 };
 
 export type AdminProductFormProps = {
