@@ -165,10 +165,6 @@ async function save(body, update) {
     const taxonomy = await client.query("SELECT mc.id category_id,ms.id subcategory_id,ms.slug subcategory_slug FROM public.marketplace_categories mc JOIN public.marketplace_subcategories ms ON ms.marketplace_category_id=mc.id WHERE mc.slug=$1 AND mc.is_active IS TRUE AND mc.publication_status='published' AND mc.audience_policy='general' AND ms.id=$2 AND ms.is_active IS TRUE AND ms.publication_status='published'", [p.category_slug,p.subcategory_id]);
     if (!taxonomy.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Category or subcategory unavailable.' }, 400); }
     const t=taxonomy.rows[0];
-    if (p.category_slug === 'pharmaceuticals' && t.subcategory_slug === 'medical-devices-diagnostics') {
-      await client.query('ROLLBACK');
-      return json({ error: 'Medical-device listings remain restricted until verified SAHPRA classification and registration review is available.' }, 400);
-    }
     const params=[p.name,p.sku,p.description,p.price,p.supplier_cost,p.image_url,t.category_id,t.subcategory_id,p.is_active,p.marketplace_visible,p.sort_order];
     let saved;
     if (update) {
