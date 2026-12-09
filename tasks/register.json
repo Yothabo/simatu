@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T12:45:00.000Z",
+  "updatedAt": "2026-12-09T13:48:10.254Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2009,17 +2009,16 @@
         "Use idempotent migrations/seeds, preserve existing category and product data, and avoid destructive changes or changes to main/beta.",
         "Add migration/schema/seed regression tests and update architecture documentation.",
         "Run task validation, architecture checks, relevant tests, TypeScript, production build and unit tests; review the final diff.",
-        "Create repeatable Pharmaceuticals-only development fixtures for invoice-supported product identities, dated 2026 orders/purchases, simulated refunds, and inventory; never fabricate authoritative payment/refund verification.",
-        "Mark all fixture products/orders explicitly and exclude fixture products from public discovery and checkout while keeping them available in authenticated admin catalogue/order history.",
-        "Expose clearly labelled simulated refund history in the authenticated admin order response; keep it separate from immutable authoritative refund verification.",
-        "Keep all fixture timestamps within the 2026 calendar year through the current seed date and make reruns idempotent.",
         "Expose Pharmaceuticals as a visible category tile on the public 64-tile Moodboard, with stable category navigation and no change to the 8×8 capacity.",
         "Load public products from the marketplace products API into the same dataset used by category sections and predictive search; rely on server-side publication and pharmaceutical eligibility filters, and never synthesize pharmaceutical products.",
         "Remove all synthetic product catalogues and fallback product data from public moodboard/category discovery; use only rows returned by the public marketplace products API, scoped by database category/subcategory slugs.",
         "Rank predictive product search against live database product names, brands, categories and subcategories; require all query terms to match and prioritize stronger field relevance.",
         "Make predictive product results actionable by opening the matching database-backed category and subcategory.",
         "Rank Recommended, Popular, New Arrivals, Trending and Featured sections from their corresponding publication, sales, engagement, trend and editorial signals; do not display empty tracks as populated sections.",
-        "Render explicit loading, error and no-eligible-products states in moodboard category sections and subcategory View all pages."
+        "Render explicit loading, error and no-eligible-products states in moodboard category sections and subcategory View all pages.",
+        "Remove persisted synthetic marketplace product, order, refund and inventory fixture rows from the active database; keep unit-test fixtures isolated to automated tests.",
+        "Exclude test orders from marketplace sales and product-ranking aggregates as well as excluding test products from public discovery.",
+        "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear."
       ],
       "stageRecords": {},
       "checkpoints": [
@@ -2279,6 +2278,20 @@
             "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
             "tests/unit/discovery-engine.test.ts"
           ]
+        },
+        {
+          "note": "Audited the active Simatu database and public Moodboard request path. Found 24 test-only marketplace products, 36 test orders/order items, 6 simulated refunds, 12 test stock balances and 24 test stock movements; no genuine marketplace product or provider-service rows. Added a scoped cleanup migration, removed hard-coded Kids service offers, and excluded test orders from sales ranking. Database cleanup and local verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:48:10.250Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "prepared for a single remote commit; no main/beta operations and no database mutation performed",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tasks/register.json",
+            "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql"
+          ]
         }
       ],
       "changedFiles": [
@@ -2318,7 +2331,8 @@
         "src/systems/homepage/discover/discovery-engine.ts",
         "tests/unit/discovery-engine.test.ts",
         "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
-        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx"
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql"
       ],
       "verification": {
         "checks": [
@@ -2366,8 +2380,12 @@
         "Verify the live moodboard and subcategory pages in the browser: search by product name, brand, category and subcategory; open a product suggestion; confirm recommendation/popularity/new-arrival/trending/featured sections only show eligible database products and display correct empty/loading/error states.",
         "Confirm genuine published pharmacy catalogue rows appear only when eligible; historical test fixtures must remain excluded from public discovery and checkout.",
         "Verify the admin product response and form preserve canonical system attribute values through load, edit and save; confirm category/subcategory eligibility rules for each pharmacy family.",
-        "Confirm the renamed historical fixture SQL applied state on the Beta development database and review the new 006 forward migration before execution; do not replay migrations until applied state is confirmed.",
-        "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
+        "Review the complete final diff and record verification evidence before moving SIM-013 to verify.",
+        "Pull and apply database/migrations/20261209_001_purge_marketplace_test_fixtures.sql on the intended Simatu database; verify zero flagged marketplace products/orders, test refunds, and test-linked inventory rows.",
+        "Verify the public product endpoint and moodboard fetch against the same Supabase project configured by SUPABASE_DB_RUNTIME_URL; the inspected database currently contains no genuine marketplace_products rows.",
+        "Seed verified platform-owned marketplace products before expecting public product sections to populate; do not import the three legacy store-owned products automatically.",
+        "Replace code-owned public taxonomy with database-backed category/subcategory reads and wire published provider services through provider-discovery; current public moodboard still uses static taxonomy and has no live provider-service fetch.",
+        "Resolve Vercel production API routing: vercel.json currently sends /api/* to the SPA entry point, while Netlify Beta and local dev:local provide the Netlify function routes."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
       "updatedAt": "2026-12-09T12:45:00.000Z",

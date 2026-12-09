@@ -117,6 +117,7 @@ async function list(request) {
         COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '14 days' AND o.created_at < NOW()-INTERVAL '7 days'),0)::int AS previous_sales_count
       FROM public.marketplace_order_items oi
       JOIN public.marketplace_orders o ON o.id=oi.order_id
+      WHERE o.is_test_data IS NOT TRUE
       GROUP BY oi.marketplace_product_id
     ),
     engagement AS (
