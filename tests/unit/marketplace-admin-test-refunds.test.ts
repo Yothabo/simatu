@@ -45,6 +45,7 @@ describe('marketplace admin simulated refund history', () => {
         ],
       })
       .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
       .mockResolvedValueOnce({
         rowCount: 1,
         rows: [{
@@ -78,11 +79,12 @@ describe('marketplace admin simulated refund history', () => {
     expect(body.orders[1].test_refunds).toEqual([]);
     expect(body.orders[2].test_refunds).toEqual([]);
     expect(body.orders[0].items).toEqual([]);
-    const refundQuery = mocks.query.mock.calls[2][0];
+    expect(body.orders[0].payment_attempts).toEqual([]);
+    const refundQuery = mocks.query.mock.calls[3][0];
     expect(refundQuery).toContain('o.test_batch_id=r.test_batch_id');
     expect(refundQuery).toContain('r.is_test_data IS TRUE');
     expect(refundQuery).toContain('o.is_test_data IS TRUE');
-    expect(mocks.query.mock.calls[2][1]).toEqual([[testOrderId, ordinaryOrderId, noRefundOrderId]]);
+    expect(mocks.query.mock.calls[3][1]).toEqual([[testOrderId, ordinaryOrderId, noRefundOrderId]]);
   });
 
   it('returns an empty order list without querying child records', async () => {
