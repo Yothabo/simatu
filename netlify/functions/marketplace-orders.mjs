@@ -7,8 +7,6 @@ import { sendMarketplaceOrderEmail } from './_shared/marketplace-order-email.mjs
 
 const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const testModeEnabled = process.env.MARKETPLACE_TEST_MODE === 'true' && process.env.CONTEXT !== 'production';
-const testBatchId = process.env.MARKETPLACE_TEST_BATCH_ID || 'simatu-app-test-2026-12';
 const orderStatuses = ['pending','confirmed','processing','shipped','delivered','cancelled'];
 const paymentStatuses = ['unpaid','pending','paid','failed','refunded'];
 
@@ -177,9 +175,11 @@ async function createOrder(body) {
   if (provider === 'simulated' && !simulatedPaymentEnabled()) return error('Simulated payments are disabled outside an explicitly enabled non-production environment.', 503);
 
   const simulatePayment = simulatedPaymentEnabled();
-  const orderIsTestData = testModeEnabled || simulatePayment;
-  const orderTestBatchId = orderIsTestData
-    ? (testModeEnabled ? testBatchId : (process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation'))
+  // Only the explicitly enabled simulated payment provider creates test orders.
+  // Client requests and legacy MARKETPLACE_TEST_MODE flags cannot expose test fixtures.
+  const orderIsTestData = simulatePayment;
+  const orderTestBatchId = simulatePayment
+    ? (process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation')
     : null;
   const normalized = [];
   for (const item of items) {
@@ -221,11 +221,11 @@ async function createOrder(body) {
          FROM public.marketplace_products mp
          JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
          WHERE mp.id=$1 AND mp.is_active IS TRUE
-           AND (mp.is_test_data IS NOT TRUE OR ($2::boolean IS TRUE AND mp.is_test_data IS TRUE AND mp.test_batch_id=$3))
+           AND mp.is_test_data IS NOT TRUE
            AND mp.marketplace_visible IS TRUE
            AND (mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})
          FOR UPDATE OF mp`,
-        [item.productId,testModeEnabled,testBatchId],
+        [item.productId],
       );
       if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available or is not approved for sale.',409); }
       const product=pr.rows[0];
