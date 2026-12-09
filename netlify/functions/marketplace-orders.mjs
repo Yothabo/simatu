@@ -505,6 +505,10 @@ async function updateOrder(request,body) {
           await client.query('ROLLBACK');
           return error('Simulated refunds are restricted to test orders in the explicitly enabled non-production environment.',403);
         }
+        if(previous.rows[0].status!=='delivered' || status!=='delivered'){
+          await client.query('ROLLBACK');
+          return error('A simulated full refund is available only after the test order has been delivered.',409);
+        }
         const reference = `SIM-REFUND-${previous.rows[0].order_number}`;
         const recorded = await client.query(
           `INSERT INTO public.marketplace_refund_attempts
