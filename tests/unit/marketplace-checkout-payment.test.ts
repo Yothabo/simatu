@@ -140,6 +140,11 @@ describe('marketplace simulated checkout lifecycle', () => {
       confirmation_email_status: 'not_configured',
     });
     expect(queries.some((sql) => sql.includes('INSERT INTO public.marketplace_payment_attempts'))).toBe(true);
+    const productLookup = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('FROM public.marketplace_products mp'));
+    expect(String(productLookup?.[0])).toContain('mp.is_test_data IS NOT TRUE');
+    expect(productLookup?.[1]).toEqual([productId]);
+    const orderInsert = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('INSERT INTO public.marketplace_orders'));
+    expect(orderInsert?.[1]?.slice(-2)).toEqual([true, 'marketplace-payment-simulation']);
     expect(queries.some((sql) => sql.includes('set_config(\'app.payment_attempt_id\''))).toBe(true);
     expect(queries.some((sql) => sql.includes("SET status='committed'"))).toBe(true);
     expect(queries.some((sql) => sql.includes("'fulfilment'"))).toBe(true);
@@ -150,5 +155,42 @@ describe('marketplace simulated checkout lifecycle', () => {
       ['not_configured', null, null, orderId],
     );
     expect(mocks.release).toHaveBeenCalledOnce();
+  });
+
+  it('does not let the legacy test-mode flag expose synthetic products to checkout', async () => {
+    vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'manual');
+    vi.stubEnv('MARKETPLACE_TEST_MODE', 'true');
+    vi.stubEnv('MARKETPLACE_TEST_BATCH_ID', 'historical-fixture-batch');
+    vi.stubEnv('CONTEXT', 'deploy-preview');
+    mocks.clientQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes('SELECT COUNT(*)::int AS count FROM public.marketplace_orders')) {
+        return { rowCount: 1, rows: [{ count: 0 }] };
+      }
+      if (sql.includes('FROM public.marketplace_products mp')) {
+        return { rowCount: 0, rows: [] };
+      }
+      return { rowCount: 0, rows: [] };
+    });
+
+    const response = await marketplaceOrders(new Request(
+      'https://simatu.example/api/marketplace-orders',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: 'Test Customer',
+          customer_phone: '+27 82 123 4567',
+          customer_email: 'customer@example.com',
+          delivery_address: '12 Test Road, Johannesburg',
+          items: [{ product_id: productId, quantity: 1 }],
+        }),
+      },
+    ));
+
+    expect(response.status).toBe(409);
+    const productLookup = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('FROM public.marketplace_products mp'));
+    expect(String(productLookup?.[0])).toContain('mp.is_test_data IS NOT TRUE');
+    expect(productLookup?.[1]).toEqual([productId]);
+    expect(mocks.clientQuery.mock.calls.some(([sql]) => String(sql).includes('INSERT INTO public.marketplace_orders'))).toBe(false);
   });
 });
