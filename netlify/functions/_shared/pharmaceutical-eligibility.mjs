@@ -23,7 +23,13 @@ export function pharmaceuticalEligibilitySql(productAlias = 'mp') {
   return `(
     ${attribute('sale_eligibility', `pav.value = '"eligible"'::jsonb`)}
     AND ${attribute('prescription_required', `pav.value = 'false'::jsonb`)}
-    AND ${attribute('medicine_schedule', `pav.value IN ('"unscheduled"'::jsonb, '"schedule_0"'::jsonb)`)}
+    AND (
+      ${attribute('medicine_schedule', `pav.value IN ('"unscheduled"'::jsonb, '"schedule_0"'::jsonb)`)}
+      OR (
+        ${attribute('regulatory_classification', `pav.value = '"cosmetic"'::jsonb`)}
+        AND ${attribute('medicine_schedule', `pav.value = '"not_applicable"'::jsonb`)}
+      )
+    )
     AND ${attribute('regulatory_classification', `pav.value IN ('"general_sale"'::jsonb, '"cosmetic"'::jsonb)`)}
     AND NOT EXISTS (
       SELECT 1 FROM public.marketplace_subcategories pharma_sub
