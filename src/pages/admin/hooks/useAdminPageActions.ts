@@ -87,11 +87,20 @@ export function useAdminPageActions({
     onCancelPermanentDelete: () => productActions.setConfirmPermanentDelete(null),
   };
 
+  async function handleSimulatedRefund(order: Order) {
+    const success = await orderData.simulateTestRefund(order);
+    if (success) {
+      setViewingOrder(null);
+      void loadActivities();
+    }
+  }
+
   const orderModalProps: OrderModalProps = {
     viewingOrder,
     onCloseViewingOrder: () => setViewingOrder(null),
     products: productsWithId,
     onStatusChange: handleOrderStatusChange,
+    onSimulatedRefund: handleSimulatedRefund,
   };
 
   return {
