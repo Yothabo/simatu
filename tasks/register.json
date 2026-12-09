@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T12:28:28.315Z",
+  "updatedAt": "2026-12-09T12:45:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2266,6 +2266,19 @@
             "src/systems/homepage/discover/KineticMoodboard.tsx",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Unified category and View all product ranking through a database-signal section ranker; corrected category/subcategory scoping to use canonical database slugs, included previous-period sales in the client model, and ensured the separate subcategory Recommended rail includes newly published eligible database products even before engagement history exists. Added focused ranking regression coverage. No synthetic products, SQL migrations, main/beta operations, or database changes.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:45:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; latest local verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/discovery-engine.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+            "tests/unit/discovery-engine.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -2357,7 +2370,7 @@
         "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T12:28:28.315Z",
+      "updatedAt": "2026-12-09T12:45:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
