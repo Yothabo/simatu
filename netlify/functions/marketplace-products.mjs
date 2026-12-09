@@ -112,7 +112,7 @@ async function list(request) {
   if (!ids.length) return json({ products: [] }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
   const [vr, ar] = await Promise.all([
     pool.query('SELECT ' + variantColumns + ' FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
-    pool.query("SELECT v.marketplace_product_id,d.attribute_key,d.label,d.data_type,d.unit,d.validation,d.is_required,d.sort_order,d.is_active,v.value FROM public.marketplace_product_attribute_values v JOIN public.product_attribute_definitions d ON d.id=v.definition_id AND d.scope='marketplace'" + (adminScope ? '' : ' AND d.is_active IS TRUE') + " WHERE v.marketplace_product_id=ANY($1::uuid[])", [ids])
+    pool.query("SELECT v.marketplace_product_id,d.attribute_key,d.label,d.data_type,d.unit,d.validation,d.is_required,d.sort_order,d.is_active,v.value FROM public.marketplace_product_attribute_values v JOIN public.product_attribute_definitions d ON d.id=v.definition_id AND d.scope IN ('marketplace','system')" + (adminScope ? '' : ' AND d.is_active IS TRUE') + " WHERE v.marketplace_product_id=ANY($1::uuid[])", [ids])
   ]);
   const vm = new Map(), am = new Map();
   for (const v of vr.rows) { const a=vm.get(v.marketplace_product_id)||[]; a.push(v); vm.set(v.marketplace_product_id,a); }
@@ -169,8 +169,48 @@ async function save(body, update) {
       }
     }
     for (const [i,a] of p.attributes.entries()) {
-      const d=await client.query("INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",[a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false]);
-      await client.query('INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) VALUES($1,$2,$3) ON CONFLICT(marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[productId,d.rows[0].id,JSON.stringify(a.value)]);
+      const systemDefinition = await client.query(
+        "SELECT id,data_type FROM public.product_attribute_definitions WHERE attribute_key=$1 AND scope='system' AND is_active IS TRUE",
+        [a.key],
+      );
+      let definitionId;
+      if (systemDefinition.rowCount) {
+        if (systemDefinition.rows[0].data_type !== a.data_type) {
+          await client.query('ROLLBACK');
+          return json({ error: `Attribute type mismatch for ${a.key}.` }, 400);
+        }
+        definitionId = systemDefinition.rows[0].id;
+      } else {
+        const createdDefinition = await client.query(
+          "INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",
+          [a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false],
+        );
+        definitionId = createdDefinition.rows[0].id;
+      }
+      await client.query(
+        'INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) VALUES($1,$2,$3) ON CONFLICT(marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',
+        [productId,definitionId,JSON.stringify(a.value)],
+      );
+    }
+    if (p.category_slug === 'pharmaceuticals') {
+      const missingRequired = await client.query(
+        `SELECT d.attribute_key
+         FROM public.marketplace_attribute_rules r
+         JOIN public.product_attribute_definitions d ON d.id=r.definition_id
+         LEFT JOIN public.marketplace_product_attribute_values v
+           ON v.definition_id=d.id AND v.marketplace_product_id=$1
+         WHERE r.marketplace_category_id=$2
+           AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+           AND r.is_active IS TRUE AND r.is_required IS TRUE
+           AND (v.id IS NULL OR v.value IS NULL OR v.value='null'::jsonb OR v.value='""'::jsonb)
+         ORDER BY r.sort_order
+        `,
+        [productId,t.category_id,t.subcategory_id],
+      );
+      if (missingRequired.rowCount) {
+        await client.query('ROLLBACK');
+        return json({ error: `Required pharmaceutical attributes are missing: ${missingRequired.rows.map((row) => row.attribute_key).join(', ')}.` }, 400);
+      }
     }
     const eligibility = await client.query(
       `SELECT mc.slug AS category_slug, ${pharmaceuticalEligibilitySql('mp')} AS pharmaceutical_eligible
