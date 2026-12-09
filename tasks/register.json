@@ -2023,12 +2023,19 @@
         "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear.",
         "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded."
       ],
-      "stageRecords": {
-        "implement": {
-          "evidence": "Added a gated simulated-refund path for explicitly marked test orders, immutable marketplace_refund_attempts migration, admin order-detail action/history, regression tests and operational documentation. Delivered order status remains delivered while payment status becomes refunded. Simulated refunds do not transfer funds or restock physical inventory. Database migration has not been applied pending confirmation of the non-production Beta target.",
-          "completedAt": "2026-12-09T20:05:00.000Z"
+      "stageRecords": [
+        {
+          "note": "Restricted the simulated full-refund action to paid, delivered test orders and added UI regression coverage for the permitted and denied cases. The refund attempt remains append-only, test-order-only, and does not restock inventory; real refunds still require administrator verification. Database migration application and live Beta verification remain pending until the Beta database/environment is confirmed.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T20:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no database migration execution; main/beta untouched",
+          "changedFiles": [
+            "src/features/admin/components/OrderDetailsModal.tsx",
+            "tests/unit/OrderDetailsModal.test.tsx"
+          ]
         }
-      },
+      ],
       "checkpoints": [
         {
           "note": "Added first Pharmaceuticals taxonomy and reusable attribute migration to the implementation change set; no database execution performed",
@@ -2449,7 +2456,7 @@
         "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T20:05:00.000Z",
+      "updatedAt": "2026-12-09T20:30:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
