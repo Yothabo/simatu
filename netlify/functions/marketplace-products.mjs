@@ -8,6 +8,40 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers });
 const imageUrlValid = (value) => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
 
+function isValidSystemAttributeValue(definition, value) {
+  const validation = definition.validation && typeof definition.validation === 'object'
+    ? definition.validation
+    : {};
+  switch (definition.data_type) {
+    case 'text':
+      return typeof value === 'string'
+        && (typeof validation.maxLength !== 'number' || value.length <= validation.maxLength);
+    case 'boolean':
+      return typeof value === 'boolean';
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value)
+        && (typeof validation.minimum !== 'number' || value >= validation.minimum)
+        && (typeof validation.maximum !== 'number' || value <= validation.maximum);
+    case 'select': {
+      const allowed = Array.isArray(validation.options)
+        ? validation.options
+        : Array.isArray(validation.values) ? validation.values : null;
+      return typeof value === 'string' && Boolean(allowed?.includes(value));
+    }
+    case 'multi_select':
+      return Array.isArray(value)
+        && value.every((entry) => typeof entry === 'string')
+        && (!Array.isArray(validation.values) || value.every((entry) => validation.values.includes(entry)));
+    case 'measurement':
+      return typeof value === 'string'
+        && (typeof validation.maxLength !== 'number' || value.length <= validation.maxLength);
+    case 'date':
+      return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+    default:
+      return false;
+  }
+}
+
 function validate(body) {
   const p = {
     name: typeof body?.name === 'string' ? body.name.trim() : '',
@@ -170,14 +204,15 @@ async function save(body, update) {
     }
     for (const [i,a] of p.attributes.entries()) {
       const systemDefinition = await client.query(
-        "SELECT id,data_type FROM public.product_attribute_definitions WHERE attribute_key=$1 AND scope='system' AND is_active IS TRUE",
+        "SELECT id,data_type,validation FROM public.product_attribute_definitions WHERE attribute_key=$1 AND scope='system' AND is_active IS TRUE",
         [a.key],
       );
       let definitionId;
       if (systemDefinition.rowCount) {
-        if (systemDefinition.rows[0].data_type !== a.data_type) {
+        if (systemDefinition.rows[0].data_type !== a.data_type
+          || !isValidSystemAttributeValue(systemDefinition.rows[0], a.value)) {
           await client.query('ROLLBACK');
-          return json({ error: `Attribute type mismatch for ${a.key}.` }, 400);
+          return json({ error: `Attribute value is invalid for ${a.key}.` }, 400);
         }
         definitionId = systemDefinition.rows[0].id;
       } else {
