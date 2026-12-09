@@ -6,7 +6,6 @@ import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard
 import { getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
 import { getMarketplaceTaxonomy, subscribeMarketplaceTaxonomyAuthChanges } from '../../../shared/api/marketplace-taxonomy-cache';
 import { supabase } from '../../../utils/supabase';
-import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
 
 type Product = {
   id: string;
@@ -146,9 +145,7 @@ export default function MarketplaceProductDiscoveryPage() {
         )
       : [];
 
-    if (apiProducts.length) return apiProducts;
-    if (categoryId !== 'fashion') return [];
-    return getFashionMockProducts(subcategoryId);
+    return apiProducts;
   }, [products, taxonomyId, categoryId, subcategoryId]);
 
   return (
