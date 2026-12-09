@@ -23,7 +23,7 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
 
   async function submit() {
     if (loading) return;
-    if (name.trim().length < 2 || !phone || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim()) || !address.trim() || address.trim().length < 8) {
+    if (name.trim().length < 2 || !phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !address.trim() || address.trim().length < 8) {
       setError('Complete your name, valid email address, contact number and delivery address.');
       return;
     }
