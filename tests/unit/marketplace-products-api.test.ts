@@ -102,6 +102,148 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).not.toContain('mp.*');
     expect(productQuery).not.toContain('mp.supplier_cost');
     expect(productQuery).toContain('mp.is_test_data IS NOT TRUE');
+    expect(productQuery).not.toContain('MARKETPLACE_TEST_MODE');
+    expect(productQuery).not.toContain('test_batch_id');
+    expect(productQuery).not.toContain('OR (    expect(productQuery).toContain('o.is_test_data IS NOT TRUE');
+    expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
+    expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
+    expect(productQuery).toContain("pad.attribute_key = 'prescription_required'");
+    expect(productQuery).toContain("pad.attribute_key = 'medicine_schedule'");
+    expect(productQuery).toContain("pharma_sub.slug = 'smoking-cessation'");
+
+    expect(variantQuery).toContain('SELECT id, marketplace_product_id, sku, name, price, options');
+    expect(variantQuery).not.toContain('SELECT *');
+    expect(variantQuery).not.toContain('supplier_cost');
+    expect(attributeQuery).toContain("d.scope IN ('marketplace','system')");
+  });
+
+  it('keeps the administrative product projection behind super-admin authorization', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'admin-id',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+
+    const response = await handler(makeRequest('?scope=admin'));
+
+    expect(response.status).toBe(200);
+    expect(mocks.requireAdmin).toHaveBeenCalledOnce();
+
+    const productQuery = mocks.poolQuery.mock.calls[0][0] as string;
+    const variantQuery = mocks.poolQuery.mock.calls[1][0] as string;
+
+    expect(productQuery).toContain('mp.*');
+    expect(variantQuery).toContain('SELECT *');
+  });
+});
+
+
+describe('marketplace products API: administrative mutations', () => {
+  it('allows only super admins to update product visibility status', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'admin-id',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+    mocks.poolQuery.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{ id: productId, name: 'Marketplace product', is_active: false }],
+    });
+
+    const response = await handler(makeStatusRequest(false));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.product).toMatchObject({ id: productId, is_active: false });
+    expect(mocks.requireAdmin).toHaveBeenCalledOnce();
+    expect(mocks.poolQuery).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE public.marketplace_products SET is_active'),
+      [false, productId],
+    );
+  });
+
+  it('rejects store admins from marketplace product mutations', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'store-admin-id',
+      role: 'store_admin',
+      store_id: productId,
+      is_active: true,
+    });
+
+    const response = await handler(makeStatusRequest(false));
+
+    expect(response.status).toBe(403);
+    expect(mocks.poolQuery).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('marketplace products API: historical record preservation', () => {
+  it('archives products instead of deleting records referenced by commerce history', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'admin-id',
+      role: 'super_admin',
+      is_active: true,
+    });
+    mocks.poolQuery.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{
+        id: productId,
+        name: 'Marketplace product',
+        sku: 'SIM-001',
+        is_active: false,
+        marketplace_visible: false,
+      }],
+    });
+
+    const response = await handler(new Request(
+      'https://example.test/.netlify/functions/marketplace-products',
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer test-token',
+        },
+        body: JSON.stringify({ id: productId }),
+      },
+    ));
+    const payload = await response.json();
+    const mutation = mocks.poolQuery.mock.calls[0][0] as string;
+
+    expect(response.status).toBe(200);
+    expect(payload.archived).toMatchObject({
+      id: productId,
+      is_active: false,
+      marketplace_visible: false,
+    });
+    expect(mutation).toContain('UPDATE public.marketplace_products');
+    expect(mutation).not.toContain('DELETE FROM');
+  });
+});
+
+
+describe('marketplace system attribute validation', () => {
+  it('rejects values marked verified-only until a verification workflow exists', () => {
+    expect(isValidSystemAttributeValue({
+      data_type: 'text',
+      validation: { verifiedOnly: true, maxLength: 120 },
+    }, 'unverified supplier text')).toBe(false);
+  });
+
+  it('validates select values against the reusable definition options', () => {
+    expect(isValidSystemAttributeValue({
+      data_type: 'select',
+      validation: { values: ['general_sale', 'cosmetic'] },
+    }, 'cosmetic')).toBe(true);
+    expect(isValidSystemAttributeValue({
+      data_type: 'select',
+      validation: { values: ['general_sale', 'cosmetic'] },
+    }, 'schedule_8')).toBe(false);
+  });
+});
+);
     expect(productQuery).toContain('o.is_test_data IS NOT TRUE');
     expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
     expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
