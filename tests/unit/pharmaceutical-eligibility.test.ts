@@ -4,6 +4,7 @@ import { pharmaceuticalEligibilitySql } from '../../netlify/functions/_shared/ph
 describe('South African Pharmaceuticals sale eligibility', () => {
   it('requires an explicit eligible decision and non-prescription unscheduled classification', () => {
     const sql = pharmaceuticalEligibilitySql('mp');
+    expect(sql).toContain("pad.scope = 'system'");
     expect(sql).toContain("pad.attribute_key = 'sale_eligibility'");
     expect(sql).toContain(`pav.value = '"eligible"'::jsonb`);
     expect(sql).toContain("pad.attribute_key = 'prescription_required'");
