@@ -34,7 +34,7 @@ export function useProductDraft({
 
     const buildInitialForm = () => {
       const storedAttributes = new Map(
-        (productToEdit?.attributes ?? []).map((attribute) => [attribute.attribute_key, attribute.value]),
+        (productToEdit?.attributes ?? []).map((attribute): [string, unknown] => [attribute.attribute_key, attribute.value]),
       );
       const attributeText = (key: string) => {
         const value = storedAttributes.get(key);
