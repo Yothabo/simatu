@@ -144,6 +144,41 @@ describe('marketplace simulated test refunds', () => {
     expect(mocks.query).toHaveBeenCalledWith('ROLLBACK');
   });
 
+  it('rejects simulated refunds before delivery even when the request claims delivered', async () => {
+    mocks.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('SELECT order_number,payment_status,status,subtotal,is_test_data')) {
+        return { rowCount: 1, rows: [{
+          order_number: 'SM-TEST-ORDER',
+          payment_status: 'paid',
+          status: 'processing',
+          subtotal: '149.99',
+          is_test_data: true,
+          reservation_expires_at: null,
+          reservation_expired: false,
+        }] };
+      }
+      return { rowCount: 1, rows: [] };
+    });
+
+    const response = await marketplaceOrders(new Request(
+      'https://simatu.example/api/marketplace-orders',
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: orderId,
+          status: 'delivered',
+          payment_status: 'refunded',
+          simulated_refund: true,
+        }),
+      },
+    ));
+
+    expect(response.status).toBe(409);
+    expect(mocks.query.mock.calls.some(([sql]) => String(sql).includes('INSERT INTO public.marketplace_refund_attempts'))).toBe(false);
+    expect(mocks.query).toHaveBeenCalledWith('ROLLBACK');
+  });
+
   it('rejects simulated refunds when the non-production provider gate is disabled', async () => {
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'false');
 
