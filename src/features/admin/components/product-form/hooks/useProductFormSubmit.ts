@@ -55,14 +55,30 @@ export function useProductFormSubmit({
       is_active: form.is_active,
       marketplace_visible: form.marketplace_visible,
       sort_order: form.sort_order,
-      attributes: form.sizes.length
-        ? [{
-            key: 'sizes',
-            label: 'Available sizes',
-            data_type: 'multi_select',
-            value: form.sizes,
-          }]
-        : [],
+      attributes: [
+        ...(form.sizes.length
+          ? [{
+              key: 'sizes',
+              label: 'Available sizes',
+              data_type: 'multi_select',
+              value: form.sizes,
+            }]
+          : []),
+        ...(form.marketplace_category_slug === 'pharmaceuticals'
+          ? [
+              { key: 'brand', label: 'Brand', data_type: 'text', value: form.pharmaceutical_brand?.trim() ?? '' },
+              { key: 'product_identity', label: 'Product identity', data_type: 'text', value: form.name.trim() },
+              { key: 'dosage_form', label: 'Dosage form', data_type: 'select', value: form.pharmaceutical_dosage_form || 'other' },
+              { key: 'regulatory_classification', label: 'Regulatory classification', data_type: 'select', value: form.pharmaceutical_regulatory_classification ?? 'not_assessed' },
+              { key: 'medicine_schedule', label: 'Medicine schedule', data_type: 'select', value: form.pharmaceutical_medicine_schedule ?? 'not_assessed' },
+              { key: 'prescription_required', label: 'Prescription required', data_type: 'boolean', value: form.pharmaceutical_prescription_required !== false },
+              { key: 'sale_eligibility', label: 'Sale eligibility', data_type: 'select', value: form.pharmaceutical_sale_eligibility ?? 'not_reviewed' },
+              ...(form.pharmaceutical_device_classification?.trim()
+                ? [{ key: 'device_classification', label: 'Medical device classification', data_type: 'text', value: form.pharmaceutical_device_classification.trim() }]
+                : []),
+            ]
+          : []),
+      ],
       category_slug: form.marketplace_category_slug,
       subcategory_id: form.marketplace_subcategory_id,
     };
