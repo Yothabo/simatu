@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T13:51:53.899Z",
+  "updatedAt": "2026-12-09T19:03:11.781Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1996,7 +1996,9 @@
         "src/systems/homepage/discover/discovery-engine.ts",
         "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
         "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
-        "tests/unit/discovery-engine.test.ts"
+        "tests/unit/discovery-engine.test.ts",
+        "netlify/functions/_shared/marketplace-order-email.mjs",
+        "docs/operations"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2018,7 +2020,8 @@
         "Render explicit loading, error and no-eligible-products states in moodboard category sections and subcategory View all pages.",
         "Remove persisted synthetic marketplace product, order, refund and inventory fixture rows from the active database; keep unit-test fixtures isolated to automated tests.",
         "Exclude test orders from marketplace sales and product-ranking aggregates as well as excluding test products from public discovery.",
-        "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear."
+        "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear.",
+        "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded."
       ],
       "stageRecords": {},
       "checkpoints": [
@@ -2348,7 +2351,13 @@
         "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql",
         "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
         "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
-        "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md"
+        "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+        "database/migrations/20261209_001_marketplace_order_email_and_simulated_payment.sql",
+        "netlify/functions/_shared/marketplace-order-email.mjs",
+        "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+        "tests/unit/marketplace-order-state.test.ts",
+        "tests/unit/marketplace-order-email.test.ts",
+        "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
       ],
       "verification": {
         "checks": [
@@ -2401,7 +2410,12 @@
         "Verify the public product endpoint and moodboard fetch against the same Supabase project configured by SUPABASE_DB_RUNTIME_URL; the inspected database currently contains no genuine marketplace_products rows.",
         "Seed verified platform-owned marketplace products before expecting public product sections to populate; do not import the three legacy store-owned products automatically.",
         "Replace code-owned public taxonomy with database-backed category/subcategory reads and wire published provider services through provider-discovery; current public moodboard still uses static taxonomy and has no live provider-service fetch.",
-        "Resolve Vercel production API routing: vercel.json currently sends /api/* to the SPA entry point, while Netlify Beta and local dev:local provide the Netlify function routes."
+        "Resolve Vercel production API routing: vercel.json currently sends /api/* to the SPA entry point, while Netlify Beta and local dev:local provide the Netlify function routes.",
+        "Verify Netlify Beta has MARKETPLACE_PAYMENT_PROVIDER=simulated and MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true only in the non-production context.",
+        "Verify RESEND_API_KEY and RESEND_FROM_EMAIL are configured with a verified sender domain; perform an end-to-end test order and confirm the email arrives.",
+        "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
+        "Complete pharmaceutical regulatory review for the 38 products still marked not_reviewed; do not bypass the sale-eligibility guard.",
+        "Run targeted checkout, payment guard, Resend email, TypeScript, production build and full unit verification."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
       "updatedAt": "2026-12-09T12:45:00.000Z",
