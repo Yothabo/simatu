@@ -26,7 +26,7 @@ ALTER TABLE public.marketplace_orders
 
 ALTER TABLE public.marketplace_orders
   ADD CONSTRAINT marketplace_orders_customer_email_check
-  CHECK (customer_email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$');
+  CHECK (customer_email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}$');
 
 CREATE TABLE IF NOT EXISTS public.marketplace_payment_attempts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
