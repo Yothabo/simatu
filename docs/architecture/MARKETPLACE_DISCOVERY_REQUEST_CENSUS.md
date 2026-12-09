@@ -87,3 +87,23 @@ No production Netlify request log or browser network trace was available. Per-en
 ## Static-data update workflow
 
 Update `DISCOVERY_MARKETS`, `DISCOVERY_SUBCATEGORIES` and `DISCOVERY_CATEGORY_SLUG_BY_ID` in `discovery-taxonomy.ts`; preserve category/subcategory slugs and database UUID relationships. The deterministic manifest derives 64 fixed positions, 1×1 shapes and category/subcategory destinations. Run taxonomy, discovery-event and taxonomy-cache unit tests, then task validation/guard, TypeScript, architecture checks, production build and the full unit suite. Deliver through `codex/simatu-work`; do not merge into `beta` without explicit instruction and never touch `main`.
+
+
+## Current request and data-source correction — 9 December 2026
+
+This addendum supersedes the earlier intermediate-state row that said the normal Moodboard did not request products and used a mock array. The current public interactive Moodboard performs these reads:
+
+| Endpoint | Consumer | Trigger | Current source / result |
+|---|---|---|---|
+| `GET /api/marketplace-discovery-tiles` | `KineticMoodboard` | One request on normal interactive mount | `marketplace_discovery_tiles`; currently zero rows, so static manifest artwork remains |
+| `GET /api/marketplace-products` | `KineticMoodboard` | One request on normal interactive mount | Live platform-owned catalogue, used by product sections and predictive search; currently zero eligible genuine products |
+| `GET /api/marketplace-categories` | Moodboard administration | Admin mode only | Published database category taxonomy |
+| `GET /api/marketplace-subcategories` | Moodboard administration and product-form taxonomy cache | Admin mode / cache invalidation | Published database subcategory taxonomy |
+| `GET /api/provider-discovery` | No current Moodboard caller | Not requested by `KineticMoodboard` | Published bookable services; the database currently has zero `provider_services` rows |
+| `POST /api/marketplace-discovery-event` | Moodboard event client | Impressions, clicks and saves | Database event ledger; 848 event rows existed, none linked to a product |
+
+The product API's sales CTE now excludes `marketplace_orders.is_test_data = true`, in addition to the public product query's test-product exclusion. The public taxonomy remains code-owned in normal Moodboard mode, despite matching the inspected database's current 19-category / 100-subcategory counts.
+
+At inspection, the central catalogue contained 24 test products and no genuine marketplace products; there were 36 test orders, 36 order items, 6 simulated refunds, 12 test inventory balances and 24 test inventory movements. No product-linked discovery events or daily product metrics existed. A cleanup migration was added to remove those test rows; it has not yet been applied.
+
+Netlify Beta routes `/api/*` to Netlify Functions. Local development requires `npm run dev:local` for the function server and Vite proxy; `npm run dev` alone does not start functions. Vercel's current static-only `vercel.json` has no matching API functions or rewrite and routes unmatched paths to `index.html`.

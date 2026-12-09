@@ -239,3 +239,12 @@ The source-level static Moodboard and impression-batching changes are verified, 
 | SIM012-F10 | P2 | Beta has no managed discovery tile or active content-media rows | High — exact read-only row counts | Seed and publish approved tile/media records through the authorized admin workflow before evaluating managed-artwork behavior |
 
 Findings F08 and F09 are already incorporated into the primary findings table and remediation backlog above.
+
+
+## Current implementation correction — 9 December 2026
+
+The earlier SIM-005 findings below describe an intermediate commit, not the current `codex/simatu-work` implementation. The public Moodboard no longer substitutes a generated mock product array: `KineticMoodboard` fetches `/api/marketplace-products` on normal interactive mount and uses that database response for category product sections and predictive search. The separate `MarketplaceProductDiscoveryPage` also fetches the same endpoint; the Moodboard's category selection remains in-place.
+
+The seven hard-coded Kids service offers have now been removed. Service-focused Moodboard sections show a published-provider empty state, but the Moodboard still does not call `/api/provider-discovery`; the provider-services table was empty at inspection. The public taxonomy and 64-tile layout remain code-owned, and managed discovery artwork remains a database overlay on static fallback imagery.
+
+The current source-level initial interactive Moodboard request count is two GETs: discovery tiles and marketplace products. This is not a measured browser performance result. Product ranking reads sales and discovery-event signals, but the inspected database had no genuine marketplace products, no product-linked discovery events, and no product-level daily metrics. The product sales query now excludes test orders. The Vercel static deployment config still lacks API routing, so the Netlify function request path is available on Netlify Beta and local `dev:local`, not through the current Vercel production route configuration.

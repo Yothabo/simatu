@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T13:48:10.254Z",
+  "updatedAt": "2026-12-09T13:51:53.899Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2292,6 +2292,19 @@
             "tasks/register.json",
             "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql"
           ]
+        },
+        {
+          "note": "Updated discovery architecture, request-census and performance-audit documentation to reflect the current live-product API fetch, static public taxonomy, removed Kids service mocks, current database inventory and Netlify/Vercel routing gap.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:51:53.899Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "documentation correction prepared on codex/simatu-work; no main/beta operations",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2332,7 +2345,10 @@
         "tests/unit/discovery-engine.test.ts",
         "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
         "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
-        "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql"
+        "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql",
+        "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+        "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+        "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md"
       ],
       "verification": {
         "checks": [
