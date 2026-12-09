@@ -54,7 +54,6 @@ export function useProductDraft({
             pharmaceutical_medicine_schedule: attributeText('medicine_schedule') || 'not_assessed',
             pharmaceutical_prescription_required: attributeBoolean('prescription_required', true),
             pharmaceutical_sale_eligibility: attributeText('sale_eligibility') || 'not_reviewed',
-            pharmaceutical_device_classification: attributeText('device_classification'),
           }
         : { ...EMPTY_PRODUCT };
     };
