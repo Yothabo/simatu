@@ -58,12 +58,26 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const normalizeDiscoveryKey = (value?: string) => String(value || '')
+  .normalize('NFKD')
+  .replace(/[\\u0300-\\u036f]/g, '')
+  .toLowerCase()
+  .trim()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+
 const productsForDiscoveryScope = (products: NetworkProduct[], categoryId: string, categoryName: string, subcategoryId?: string, subcategoryTitle?: string) => {
   const categorySlug = categoryId === 'spaces' ? 'home-living' : categoryId;
-  return products.filter((product) =>
-    (product.categorySlug === categorySlug || (!product.categorySlug && product.category === categoryName))
-    && (!subcategoryId || product.subcategorySlug === subcategoryId || (!product.subcategorySlug && product.subcategory === subcategoryTitle))
-  );
+  const categoryKeys = new Set([normalizeDiscoveryKey(categorySlug), normalizeDiscoveryKey(categoryName)]);
+  const subcategoryKeys = new Set([normalizeDiscoveryKey(subcategoryId), normalizeDiscoveryKey(subcategoryTitle)].filter(Boolean));
+  return products.filter((product) => {
+    const categoryMatches = categoryKeys.has(normalizeDiscoveryKey(product.categorySlug))
+      || categoryKeys.has(normalizeDiscoveryKey(product.category));
+    const subcategoryMatches = !subcategoryId
+      || subcategoryKeys.has(normalizeDiscoveryKey(product.subcategorySlug))
+      || subcategoryKeys.has(normalizeDiscoveryKey(product.subcategory));
+    return categoryMatches && subcategoryMatches;
+  });
 };
 const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
