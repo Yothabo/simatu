@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T12:35:00.000Z",
+  "updatedAt": "2026-12-09T13:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2009,7 +2009,8 @@
         "Mark all fixture products/orders explicitly and exclude fixture products from public discovery and checkout while keeping them available in authenticated admin catalogue/order history.",
         "Expose clearly labelled simulated refund history in the authenticated admin order response; keep it separate from immutable authoritative refund verification.",
         "Keep all fixture timestamps within the 2026 calendar year through the current seed date and make reruns idempotent.",
-        "Expose Pharmaceuticals as a visible category tile on the public 64-tile Moodboard, with stable category navigation and no change to the 8×8 capacity."
+        "Expose Pharmaceuticals as a visible category tile on the public 64-tile Moodboard, with stable category navigation and no change to the 8×8 capacity.",
+        "Load public products from the marketplace products API into the same dataset used by category sections and predictive search; rely on server-side publication and pharmaceutical eligibility filters, and never synthesize pharmaceutical products."
       ],
       "stageRecords": {},
       "checkpoints": [
@@ -2205,6 +2206,17 @@
             "tasks/register.json",
             "src/systems/homepage/discover/KineticMoodboard.tsx"
           ]
+        },
+        {
+          "note": "Connected public discovery to the published marketplace product API. Category product sections and predictive search now share live product data; category/subcategory labels are searchable even before products exist. The API remains the source of truth for public visibility, test-data exclusion and pharmaceutical sale eligibility. Local verification is pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2245,6 +2257,7 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [
+        "Pull the live-product discovery/search integration and verify Pharmaceuticals products appear only when eligible published catalogue rows exist; confirm category and subcategory search suggestions work.",
         "Pull the public moodboard taxonomy fix and run tests/unit/discovery-taxonomy.test.ts; confirm the Pharmaceuticals tile appears, opens the Pharmaceuticals category, and does not expose generated mock pharmaceutical products.",
         "Run focused pharmaceutical eligibility, product API and checkout tests locally after pulling the latest codex/simatu-work commits.",
         "Run task validation, task guard, architecture check, TypeScript, the full unit suite and production build after focused tests pass.",
@@ -2253,7 +2266,7 @@
         "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T12:20:00.000Z",
+      "updatedAt": "2026-12-09T13:00:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
