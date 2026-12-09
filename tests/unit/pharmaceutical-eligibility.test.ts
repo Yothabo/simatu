@@ -10,6 +10,8 @@ describe('South African Pharmaceuticals sale eligibility', () => {
     expect(sql).toContain("pav.value = 'false'::jsonb");
     expect(sql).toContain("pad.attribute_key = 'medicine_schedule'");
     expect(sql).toContain(`'"unscheduled"'::jsonb, '"schedule_0"'::jsonb`);
+    expect(sql).toContain(`pav.value = '"not_applicable"'::jsonb`);
+    expect(sql).toContain(`pav.value = '"cosmetic"'::jsonb`);
     expect(sql).toContain("pad.attribute_key = 'regulatory_classification'");
     expect(sql).toContain("pharma_sub.slug = 'smoking-cessation'");
   });
