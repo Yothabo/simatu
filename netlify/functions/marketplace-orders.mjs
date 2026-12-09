@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
+import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({ connectionString: runtimeDatabaseUrl(), ssl: marketplaceDbSsl(), max: 2, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
@@ -112,7 +113,16 @@ async function createOrder(body) {
     let totalCents=0;
     for (const item of [...merged.values()].sort((a,b) => a.productId.localeCompare(b.productId) || String(a.variantId || '').localeCompare(String(b.variantId || '')))) {
       if (item.quantity>20) { await client.query('ROLLBACK'); return error('Maximum quantity per product/variant is 20.'); }
-      const pr=await client.query('SELECT id,name,sku,price,image_url FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND is_test_data IS NOT TRUE AND marketplace_visible IS TRUE AND is_test_data IS NOT TRUE FOR UPDATE',[item.productId]);
+      const pr=await client.query(
+        `SELECT mp.id,mp.name,mp.sku,mp.price,mp.image_url
+         FROM public.marketplace_products mp
+         JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+         WHERE mp.id=$1 AND mp.is_active IS TRUE
+           AND mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE
+           AND (mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})
+         FOR UPDATE OF mp`,
+        [item.productId],
+      );
       if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available.',409); }
       const product=pr.rows[0];
       let unitPrice=Number(product.price), variantName='', variantSku=product.sku, options={};
