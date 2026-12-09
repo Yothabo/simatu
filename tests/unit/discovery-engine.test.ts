@@ -48,6 +48,27 @@ describe('discovery selection engine', () => {
     expect(validateDiscoveryZones(overlap)).toBe('Discovery zones cannot overlap.');
   });
 
+
+  it('ranks search matches by product-name relevance before category and brand matches', async () => {
+    const { rankMarketplaceSearchProducts } = await import('../../src/systems/homepage/discover/discovery-engine');
+    const products = [
+      { id: 'category', name: 'Everyday item', category: 'Pharmaceuticals', brand: 'Other' },
+      { id: 'brand', name: 'Daily essentials', category: 'Beauty', brand: 'PharmaCare' },
+      { id: 'name', name: 'PharmaCare tablets', category: 'Pharmaceuticals', brand: 'Health' },
+      { id: 'partial', name: 'Care kit', category: 'Home', brand: 'General' },
+    ];
+    expect(rankMarketplaceSearchProducts(products, 'pharma').map((product) => product.id)).toEqual(['name', 'brand', 'category']);
+  });
+
+  it('requires every search term to match before returning a product', async () => {
+    const { rankMarketplaceSearchProducts } = await import('../../src/systems/homepage/discover/discovery-engine');
+    const products = [
+      { id: 'match', name: 'Vitamin C tablets', category: 'Pharmaceuticals' },
+      { id: 'partial', name: 'Vitamin tablets', category: 'Health' },
+    ];
+    expect(rankMarketplaceSearchProducts(products, 'vitamin pharmaceuticals').map((product) => product.id)).toEqual(['match']);
+  });
+
   it('daily rotation moves carousel items one position per day', () => {
     const items = ['a', 'b', 'c', 'd', 'e'];
     const first = rotateByDay(items, 'fashion', new Date('2026-11-28T12:00:00Z'));
