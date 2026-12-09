@@ -78,7 +78,8 @@ const orderNumber = () => {
 export function simulatedPaymentEnabled() {
   return process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
     && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true'
-    && process.env.CONTEXT !== 'production';
+    && process.env.MARKETPLACE_ENVIRONMENT === 'beta'
+    && process.env.VERCEL_ENV !== 'production';
 }
 
 async function commitOrderInventory(client, orderId) {
