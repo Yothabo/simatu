@@ -20,9 +20,6 @@ export type MarketplaceMoodboardProduct = {
   is_recommended?: boolean;
   is_featured?: boolean;
   sort_order?: number;
-  created_at?: string | null;
-  published_at?: string | null;
-  sales_count?: number;
   recent_sales_count?: number;
   recent_engagement_count?: number;
   trend_score?: number;
