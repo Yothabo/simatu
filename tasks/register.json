@@ -1991,7 +1991,8 @@
         "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
         "tests/unit/pharmaceutical-eligibility.test.ts",
         "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
-        "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx"
+        "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+        "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2165,6 +2166,31 @@
             "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Hardened the shared eligibility predicate to require canonical system definitions; implemented system-attribute type/allowed-value checks and rejection of verified-only values until evidence verification exists; ensured stale product-scoped values cannot override canonical pharmacy attributes; exposed and hydrated pharmacy attributes in admin product editing; kept unreviewed products hidden; added a forward migration making device classification optional for admin-only drafts while medical devices remain non-saleable. Added focused tests. No database SQL was executed; local verification remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation commits on codex/simatu-work; no local verification or migration execution",
+          "changedFiles": [
+            "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/pharmaceutical-eligibility.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+            "tests/unit/marketplace-products-api.test.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+            "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+            "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2194,7 +2220,8 @@
         "src/features/admin/components/product-form/components/ProductFormFields.tsx",
         "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
         "src/features/admin/components/product-form/hooks/useProductDraft.ts",
-        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md"
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql"
       ],
       "verification": {
         "checks": []
@@ -2202,13 +2229,13 @@
       "finalDiffReviewed": false,
       "outstanding": [
         "Run focused pharmaceutical eligibility, product API and checkout tests locally after pulling the latest codex/simatu-work commits.",
-        "Run the full unit suite, task validation, task guard, architecture check, TypeScript and production build after focused tests pass.",
-        "Verify the Pharmaceuticals admin form hydrates existing attribute values from the admin product response and that category/subcategory required rules cover all configured product families.",
-        "Confirm the renamed historical fixture migration's already-applied status on the Beta development database; do not replay migrations until the applied state is confirmed.",
+        "Run task validation, task guard, architecture check, TypeScript, the full unit suite and production build after focused tests pass.",
+        "Verify the admin product response and form preserve all canonical system attribute values through load, edit and save; confirm the required category/subcategory rule behavior for each pharmacy family.",
+        "Confirm the renamed historical fixture SQL's applied state on the Beta development database and review the new 006 forward migration before execution; do not replay migrations until the applied state is confirmed.",
         "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T12:00:00.000Z",
+      "updatedAt": "2026-12-09T12:20:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
