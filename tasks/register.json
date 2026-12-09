@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T07:10:00.000Z",
+  "updatedAt": "2026-12-09T07:58:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2126,6 +2126,17 @@
             "tests/unit/OrderDetailsModal.test.tsx",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Refined the simulated refund UI test to assert the status/date metadata paragraph, avoiding a false ambiguity when the reason contains the same status word. Local focused test rerun and CI verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T07:58:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "test assertion fix committed remotely; local verification pending",
+          "changedFiles": [
+            "tests/unit/OrderDetailsModal.test.tsx",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2153,7 +2164,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T07:10:00.000Z",
+      "updatedAt": "2026-12-09T07:58:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
