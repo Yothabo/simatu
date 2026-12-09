@@ -43,17 +43,17 @@ export default function PharmaceuticalAttributesFields({ form, onChange }: Props
         <label style={LABEL_STYLE}>Dosage form
           <select value={form.pharmaceutical_dosage_form ?? ''} onChange={(e) => onChange('pharmaceutical_dosage_form', e.target.value)} style={FIELD_STYLE}>
             <option value="">Not specified</option>
-            {['tablet','capsule','cream','ointment','gel','lotion','serum','drops','spray','shampoo','suppository','gum','liquid','device','other'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+            {['tablet','capsule','cream','ointment','gel','lotion','serum','drops','spray','shampoo','suppository','gum','liquid','device','other'].map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}
           </select>
         </label>
         <label style={LABEL_STYLE}>Regulatory classification *
           <select required value={form.pharmaceutical_regulatory_classification ?? 'not_assessed'} onChange={(e) => onChange('pharmaceutical_regulatory_classification', e.target.value)} style={FIELD_STYLE}>
-            {['not_assessed','general_sale','complementary_medicine','scheduled_medicine','medical_device','cosmetic','other'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+            {['not_assessed','general_sale','complementary_medicine','scheduled_medicine','medical_device','cosmetic','other'].map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}
           </select>
         </label>
         <label style={LABEL_STYLE}>Medicine schedule *
           <select required value={form.pharmaceutical_medicine_schedule ?? 'not_assessed'} onChange={(e) => onChange('pharmaceutical_medicine_schedule', e.target.value)} style={FIELD_STYLE}>
-            {['not_assessed','unscheduled','schedule_0','schedule_1','schedule_2','schedule_3','schedule_4','schedule_5','schedule_6','schedule_7','schedule_8','not_applicable'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+            {['not_assessed','unscheduled','schedule_0','schedule_1','schedule_2','schedule_3','schedule_4','schedule_5','schedule_6','schedule_7','schedule_8','not_applicable'].map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}
           </select>
         </label>
         <label style={LABEL_STYLE}>Prescription required *
@@ -64,7 +64,7 @@ export default function PharmaceuticalAttributesFields({ form, onChange }: Props
         </label>
         <label style={LABEL_STYLE}>Sale eligibility *
           <select required value={form.pharmaceutical_sale_eligibility ?? 'not_reviewed'} onChange={(e) => onChange('pharmaceutical_sale_eligibility', e.target.value)} style={FIELD_STYLE}>
-            {['not_reviewed','eligible','restricted','prescription_only','not_for_sale'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+            {['not_reviewed','eligible','restricted','prescription_only','not_for_sale'].map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}
           </select>
         </label>
 
