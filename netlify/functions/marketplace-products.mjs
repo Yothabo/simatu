@@ -280,7 +280,7 @@ async function save(body, update) {
                 d.is_required, d.sort_order, d.is_active, v.value
          FROM public.marketplace_product_attribute_values v
          JOIN public.product_attribute_definitions d ON d.id=v.definition_id
-         WHERE v.marketplace_product_id=$1 AND d.scope='marketplace'`,
+         WHERE v.marketplace_product_id=$1 AND d.scope IN ('marketplace','system')`,
         [productId],
       ),
     ]);
