@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T19:11:34.720Z",
+  "updatedAt": "2026-12-09T19:41:16.495Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2308,6 +2308,21 @@
             "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Hardened the purchase path: removed legacy MARKETPLACE_TEST_MODE/test-batch checkout access, made checkout categorically exclude is_test_data products, expanded the Resend confirmation with a structured payment receipt, and corrected customer-facing email-delivery status messaging. Added checkout-isolation and receipt-content regression tests. GitHub Actions passed task validation, changed-file scope guard, controller tests, TypeScript, production build, unit tests and the Supabase read-only audit on commit a794452216cf32096f6b528fb7d7cd094e90d1d5. Read-only inspection confirmed the customer_email/confirmation_email columns, marketplace_payment_attempts table, immutable-attempt trigger and payment-verification guard exist in the connected Supabase project; no database mutation or live Resend delivery was performed.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T19:41:16.495Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; latest GitHub build and read-only audit passed; no main/beta operations",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/_shared/marketplace-order-email.mjs",
+            "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+            "tests/unit/marketplace-checkout-payment.test.ts",
+            "tests/unit/marketplace-order-email.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -2417,7 +2432,8 @@
         "Verify RESEND_API_KEY and RESEND_FROM_EMAIL are configured with a verified sender domain; perform an end-to-end test order and confirm the email arrives.",
         "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
         "Complete pharmaceutical regulatory review for the 38 products still marked not_reviewed; do not bypass the sale-eligibility guard.",
-        "Run targeted checkout, payment guard, Resend email, TypeScript, production build and full unit verification."
+        "Run targeted checkout, payment guard, Resend email, TypeScript, production build and full unit verification.",
+        "Implement an explicit simulated refund operation for simulated test payments; paid-order cancellation currently requires refund verification, and this change set does not add an admin refund action."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
       "updatedAt": "2026-12-09T12:45:00.000Z",
