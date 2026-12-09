@@ -2023,7 +2023,12 @@
         "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear.",
         "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded."
       ],
-      "stageRecords": {},
+      "stageRecords": {
+        "implement": {
+          "evidence": "Added a gated simulated-refund path for explicitly marked test orders, immutable marketplace_refund_attempts migration, admin order-detail action/history, regression tests and operational documentation. Delivered order status remains delivered while payment status becomes refunded. Simulated refunds do not transfer funds or restock physical inventory. Database migration has not been applied pending confirmation of the non-production Beta target.",
+          "completedAt": "2026-12-09T20:05:00.000Z"
+        }
+      },
       "checkpoints": [
         {
           "note": "Added first Pharmaceuticals taxonomy and reusable attribute migration to the implementation change set; no database execution performed",
@@ -2374,7 +2379,13 @@
         "tests/unit/marketplace-order-email.test.ts",
         "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
         "tests/unit/marketplace-checkout-throttle.test.ts",
-        "tests/unit/marketplace-checkout-payment.test.ts"
+        "tests/unit/marketplace-checkout-payment.test.ts",
+        "database/migrations/20261209_002_marketplace_simulated_refunds.sql",
+        "src/features/admin/hooks/admin-orders/useAdminOrderMutations.ts",
+        "src/features/admin/hooks/useAdminOrders.ts",
+        "src/pages/admin/components/AdminOrderModals.tsx",
+        "src/pages/admin/hooks/useAdminPageActions.ts",
+        "tests/unit/marketplace-simulated-refund.test.ts"
       ],
       "verification": {
         "checks": [
@@ -2433,10 +2444,12 @@
         "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
         "Complete pharmaceutical regulatory review for the 38 products still marked not_reviewed; do not bypass the sale-eligibility guard.",
         "Perform a live Netlify Beta checkout after confirming the Beta database and Resend configuration; verify the created order, simulated payment attempt, inventory commitment, delivered confirmation email and admin fulfilment status progression.",
-        "Implement an explicit simulated refund operation for simulated test payments; paid-order cancellation currently requires refund verification, and this change set does not add an admin refund action."
+        "Apply database/migrations/20261209_002_marketplace_simulated_refunds.sql to the confirmed non-production Beta Supabase database before deploying the simulated refund feature; do not apply it to an unconfirmed production database.",
+        "Run focused marketplace simulated-refund, checkout-payment, order-state and OrderDetailsModal tests; then run TypeScript, production build, full unit tests, task guards and Supabase read-only audit.",
+        "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T12:45:00.000Z",
+      "updatedAt": "2026-12-09T20:05:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
