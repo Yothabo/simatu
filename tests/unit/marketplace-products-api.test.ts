@@ -101,6 +101,7 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).toContain('mp.id, mp.name, mp.sku, mp.description, mp.price, mp.image_url');
     expect(productQuery).not.toContain('mp.*');
     expect(productQuery).not.toContain('mp.supplier_cost');
+    expect(productQuery).toContain('mp.is_test_data IS NOT TRUE');
     expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
     expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
     expect(productQuery).toContain("pad.attribute_key = 'prescription_required'");
