@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T12:26:00.075Z",
+  "updatedAt": "2026-12-09T12:28:28.315Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2255,6 +2255,17 @@
             "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
             "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx"
           ]
+        },
+        {
+          "note": "Corrected the predictive search callback's optional-field typing after CI identified a TypeScript mismatch. The corrected commit passed task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, full application unit tests and Supabase Read-Only Audit. Local Termux verification and browser behavior checks remain outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:28:28.315Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "GitHub Actions build and audit passed on d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e; local focused tests and browser verification pending; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2297,7 +2308,43 @@
         "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "GitHub Actions task register validation",
+            "status": "passed",
+            "details": "Passed on corrected discovery-intelligence commit d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e."
+          },
+          {
+            "name": "GitHub Actions changed-file task scope guard",
+            "status": "passed",
+            "details": "All discovery intelligence and empty-state paths were included in SIM-013 scope; guard passed on the corrected commit."
+          },
+          {
+            "name": "GitHub Actions task-controller tests",
+            "status": "passed",
+            "details": "Task-controller test step passed on the corrected discovery-intelligence commit."
+          },
+          {
+            "name": "GitHub Actions TypeScript check",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed on corrected commit d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e."
+          },
+          {
+            "name": "GitHub Actions production build",
+            "status": "passed",
+            "details": "Production build passed on corrected discovery-intelligence commit."
+          },
+          {
+            "name": "GitHub Actions application unit tests",
+            "status": "passed",
+            "details": "Full application unit-test step passed on corrected discovery-intelligence commit."
+          },
+          {
+            "name": "Supabase Read-Only Audit",
+            "status": "passed",
+            "details": "Read-only audit workflow passed on corrected discovery-intelligence commit."
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [
@@ -2310,7 +2357,7 @@
         "Review the complete final diff and record verification evidence before moving SIM-013 to verify."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T12:26:00.075Z",
+      "updatedAt": "2026-12-09T12:28:28.315Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
