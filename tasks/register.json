@@ -2525,6 +2525,17 @@
           "changedFiles": [
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
           ]
+        },
+        {
+          "note": "Applied migration provider_service_bookings_and_test_customers_20261210_001 to the connected Simatu Supabase project and executed the re-runnable screen fixture. Read-only verification confirmed 12 synthetic test customers, 24 synthetic provider bookings across all seven lifecycle states, zero live booking rows, zero authenticated customer accounts/profiles, zero public-visible test products, and RLS enabled with anon/authenticated SELECT denied on both new tables. Application build/unit/CI verification remains pending; no deployment or beta merge performed.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "migration and synthetic fixtures applied to connected Supabase project; application code committed only to codex/simatu-work; main and beta untouched; deployment not performed",
+          "changedFiles": [
+            "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+            "database/fixtures/simatu-screen-test-data.sql"
+          ]
         }
       ],
       "changedFiles": [
