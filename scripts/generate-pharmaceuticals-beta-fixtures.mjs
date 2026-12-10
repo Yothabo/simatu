@@ -95,6 +95,25 @@ const CATALOGUE = {
 
 };
 
+const INVOICE_DATE = '2026-12-02';
+const INVOICE_NUMBER = '209181930';
+const INVOICE_PRODUCTS = [
+  { category: 'skin-care-dermatology', code: '443600', name: 'OXY DAILY MOIST SPF15 100ML', unitPrice: 59.09, quantitySupplied: 60 },
+  { category: 'skin-care-dermatology', code: '9465200', name: 'OXY 5 LOTION 25g', unitPrice: 76.03, quantitySupplied: 60 },
+  { category: 'skin-care-dermatology', code: 'BI030b', name: 'BIO OIL 60ml', unitPrice: 91.53, quantitySupplied: 60 },
+  { category: 'skin-care-dermatology', code: 'FR54', name: 'BIO OIL 25ml', unitPrice: 48.48, quantitySupplied: 60 },
+  { category: 'ear-eye-care', code: 'XP101522', name: 'WAXSOL NF Drops Ear 10ml**', unitPrice: 93.78, quantitySupplied: 24 },
+  { category: 'smoking-cessation', code: '11273301', name: 'INCORITTE GUM F/FRUIT 30.2M', unitPrice: 128.86, quantitySupplied: 18 },
+  { category: 'digestive-gut-health', code: 'XP100102', name: 'ANUSOL OINT 25G', unitPrice: 98.43, quantitySupplied: 60 },
+  { category: 'digestive-gut-health', code: 'XP100103', name: 'ANUSOL SUPPS 12', unitPrice: 105.61, quantitySupplied: 60 },
+  { category: 'oral-dental-care', code: '145693', name: 'TEEJEL 10G Singles', unitPrice: 46.95, quantitySupplied: 24 },
+  { category: 'skin-care-dermatology', code: 'OXY02', name: 'OXY 10 % NIACINAMIDE SERUM', unitPrice: 96.95, quantitySupplied: 24 },
+  { category: 'skin-care-dermatology', code: '1000002', name: 'OXY PRO 10% VITAMIN C SERUM', unitPrice: 166.01, quantitySupplied: 60 },
+  { category: 'hair-scalp-treatments', code: 'XP101260', name: 'SELSUN 2.5% Yellow Shampoo', unitPrice: 75.23, quantitySupplied: 18 },
+];
+const invoiceSku = (code) => 'SIM-PHARM-INVOICE-' + code.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+const invoiceBySku = new Map(INVOICE_PRODUCTS.map((item) => [invoiceSku(item.code), item]));
+
 for (const [key, expected] of Object.entries({
   MARKETPLACE_ENVIRONMENT: 'beta',
   MARKETPLACE_BETA_FIXTURES_ENABLED: 'true',
@@ -132,7 +151,7 @@ try {
   }
 
   const productsResult = await pool.query([
-    'SELECT p.sku,p.name,p.description,p.price::text,s.slug AS subcategory_slug',
+    'SELECT p.sku,p.name,p.description,p.price::text,p.supplier_cost::text,s.slug AS subcategory_slug',
     'FROM public.marketplace_products p JOIN public.marketplace_categories c ON c.id=p.marketplace_category_id',
     'JOIN public.marketplace_subcategories s ON s.id=p.marketplace_subcategory_id',
     "WHERE c.slug='pharmaceuticals' AND (p.test_batch_id LIKE 'pharmacy-live-test-%'",
@@ -163,17 +182,39 @@ try {
   const targets = [];
   for (const subcategory of subcategories) {
     const existing = (existingBySubcategory.get(subcategory.slug) || []).slice().sort((a, b) => a.sku.localeCompare(b.sku));
-    const targetCount = Math.max(15, existing.length);
+    const existingSkus = new Set(existing.map((product) => product.sku));
+    const missingInvoiceProducts = INVOICE_PRODUCTS.filter((item) => item.category === subcategory.slug)
+      .filter((item) => !existingSkus.has(invoiceSku(item.code)));
+    const targetCount = Math.max(15, existing.length + missingInvoiceProducts.length);
     const rows = existing.map((product) => ({
-      sku: product.sku, name: product.name, description: (product.description || '').trim(),
-      price: Number(product.price), isNew: false,
+      sku: product.sku,
+      name: product.name,
+      description: (product.description || '').trim(),
+      price: Number(product.price),
+      supplierCost: product.supplier_cost == null ? null : Number(product.supplier_cost),
+      invoiceQuantity: invoiceBySku.get(product.sku)?.quantitySupplied ?? null,
+      isNew: false,
     }));
+    for (const item of missingInvoiceProducts) {
+      const supplierCost = item.unitPrice;
+      rows.push({
+        sku: invoiceSku(item.code),
+        name: item.name,
+        description: 'Supplier invoice code ' + item.code + '; unit price R' + supplierCost.toFixed(2)
+          + '; quantity supplied ' + item.quantitySupplied + '; invoice ' + INVOICE_NUMBER
+          + ' dated ' + INVOICE_DATE + '. Retail selling price is not confirmed. ' + DISCLAIMER,
+        price: supplierCost,
+        supplierCost,
+        invoiceQuantity: item.quantitySupplied,
+        isNew: true,
+      });
+    }
     let candidateIndex = 0;
     while (rows.length < targetCount && candidateIndex < CATALOGUE[subcategory.slug].products.length) {
       const candidate = CATALOGUE[subcategory.slug].products[candidateIndex];
       const sku = 'SIM-PHARM-BETA-' + subcategory.slug.toUpperCase() + '-' + String(candidateIndex + 1).padStart(2, '0');
       if (!rows.some((row) => row.sku === sku)) rows.push({
-        sku, name: 'Demo - ' + candidate[0], description: DISCLAIMER, price: Number(candidate[1]), isNew: true,
+        sku, name: 'Demo - ' + candidate[0], description: DISCLAIMER, price: Number(candidate[1]), supplierCost: null, invoiceQuantity: null, isNew: true,
       });
       candidateIndex += 1;
     }
@@ -286,7 +327,8 @@ try {
 
   const productRows = targets.map((row) => '(' + [
     sqlQuote(row.subcategorySlug), sqlQuote(row.sku), sqlQuote(row.name), sqlQuote(row.description),
-    Number(row.price).toFixed(2), sqlQuote(row.imageUrl), sqlQuote(row.photoId), sqlQuote(row.photographer),
+    Number(row.price).toFixed(2), row.supplierCost == null ? 'NULL' : Number(row.supplierCost).toFixed(2),
+    row.invoiceQuantity == null ? 'NULL' : String(row.invoiceQuantity), sqlQuote(row.imageUrl), sqlQuote(row.photoId), sqlQuote(row.photographer),
     sqlQuote(row.photographerUrl), sqlQuote(row.photoPageUrl), row.sortOrder, row.createdDaysAgo,
     row.isFeatured ? 'TRUE' : 'FALSE', row.isRecommended ? 'TRUE' : 'FALSE', row.isNew ? 'TRUE' : 'FALSE',
   ].join(', ') + ')').join(',\n');
@@ -321,14 +363,14 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     '-- Generated synthetic Beta-only Pharmaceuticals data. Not for real-world sale or fulfilment.',
     'BEGIN;', "SET LOCAL lock_timeout='10s';",
     "DO $$ BEGIN IF to_regclass('public.marketplace_product_image_credits') IS NULL THEN RAISE EXCEPTION 'Apply migration 20261210_002_marketplace_product_image_credits.sql first.'; END IF; END $$;",
-    'CREATE TEMP TABLE _pharma_fixture_products (subcategory_slug text,sku text primary key,product_name text,description text,price numeric(12,2),image_url text,photo_id text unique,photographer_name text,photographer_profile_url text,photo_page_url text,sort_order int,created_days_ago int,is_featured boolean,is_recommended boolean,is_new boolean) ON COMMIT DROP;',
+    'CREATE TEMP TABLE _pharma_fixture_products (subcategory_slug text,sku text primary key,product_name text,description text,price numeric(12,2),supplier_cost numeric(12,2),invoice_quantity int,image_url text,photo_id text unique,photographer_name text,photographer_profile_url text,photo_page_url text,sort_order int,created_days_ago int,is_featured boolean,is_recommended boolean,is_new boolean) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_products VALUES', productRows + ';',
     "DO $ DECLARE pharma_category_id UUID; BEGIN SELECT id INTO pharma_category_id FROM public.marketplace_categories WHERE slug='pharmaceuticals'; IF EXISTS (SELECT 1 FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku WHERE p.marketplace_category_id<>pharma_category_id) THEN RAISE EXCEPTION 'A fixture SKU already belongs to a different category.'; END IF; IF EXISTS (SELECT 1 FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku WHERE p.test_batch_id IS DISTINCT FROM " + qBatch + " AND COALESCE(p.test_batch_id,'') NOT LIKE 'pharmacy-live-test-%') THEN RAISE EXCEPTION 'A fixture SKU conflicts with a non-fixture product.'; END IF; END $;",
     '',
-    'INSERT INTO public.marketplace_products AS existing (name,sku,description,price,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,product_source,created_at,updated_at,is_featured,is_recommended,is_test_data,test_batch_id)',
-    "SELECT f.product_name,f.sku,f.description,f.price,f.image_url,c.id,s.id,TRUE,TRUE,f.sort_order,'platform',NOW()-make_interval(days=>f.created_days_ago),NOW(),f.is_featured,f.is_recommended,TRUE," + qBatch,
+    'INSERT INTO public.marketplace_products AS existing (name,sku,description,price,supplier_cost,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,product_source,created_at,updated_at,is_featured,is_recommended,is_test_data,test_batch_id)',
+    "SELECT f.product_name,f.sku,f.description,f.price,f.supplier_cost,f.image_url,c.id,s.id,TRUE,TRUE,f.sort_order,'platform',NOW()-make_interval(days=>f.created_days_ago),NOW(),f.is_featured,f.is_recommended,TRUE," + qBatch,
     "FROM _pharma_fixture_products f JOIN public.marketplace_categories c ON c.slug='pharmaceuticals' JOIN public.marketplace_subcategories s ON s.marketplace_category_id=c.id AND s.slug=f.subcategory_slug",
-    'ON CONFLICT (sku) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,price=EXCLUDED.price,image_url=EXCLUDED.image_url,marketplace_category_id=EXCLUDED.marketplace_category_id,marketplace_subcategory_id=EXCLUDED.marketplace_subcategory_id,is_active=TRUE,marketplace_visible=TRUE,sort_order=EXCLUDED.sort_order,product_source=\'platform\',created_at=EXCLUDED.created_at,updated_at=NOW(),is_featured=EXCLUDED.is_featured,is_recommended=EXCLUDED.is_recommended,is_test_data=TRUE,test_batch_id=EXCLUDED.test_batch_id',
+    'ON CONFLICT (sku) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,price=EXCLUDED.price,supplier_cost=EXCLUDED.supplier_cost,image_url=EXCLUDED.image_url,marketplace_category_id=EXCLUDED.marketplace_category_id,marketplace_subcategory_id=EXCLUDED.marketplace_subcategory_id,is_active=TRUE,marketplace_visible=TRUE,sort_order=EXCLUDED.sort_order,product_source=\'platform\',created_at=EXCLUDED.created_at,updated_at=NOW(),is_featured=EXCLUDED.is_featured,is_recommended=EXCLUDED.is_recommended,is_test_data=TRUE,test_batch_id=EXCLUDED.test_batch_id',
     "WHERE existing.marketplace_category_id=(SELECT id FROM public.marketplace_categories WHERE slug='pharmaceuticals') AND (existing.test_batch_id LIKE 'pharmacy-live-test-%' OR existing.test_batch_id=" + qBatch + ');',
     '',
     'DELETE FROM public.marketplace_product_image_credits credits USING public.marketplace_products p WHERE credits.marketplace_product_id=p.id AND p.test_batch_id=' + qBatch + ';',
