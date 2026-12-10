@@ -483,7 +483,16 @@ async function loadUnsplashPhotos(slug, key, cache, usedPhotoIds = new Set(), us
         url.searchParams.set('orientation', 'squarish');
         url.searchParams.set('content_filter', 'high');
         const response = await fetch(url, { headers: { Authorization: 'Client-ID ' + key, 'Accept-Version': 'v1' } });
-        if (!response.ok) throw new Error('Unsplash request failed for ' + slug + ' (HTTP ' + response.status + ').');
+        if (!response.ok) {
+          const details = await response.text().catch(() => '');
+          const remaining = response.headers.get('X-Ratelimit-Remaining');
+          const limit = response.headers.get('X-Ratelimit-Limit');
+          const reset = response.headers.get('X-Ratelimit-Reset');
+          throw new Error('Unsplash request failed for ' + slug + ' (HTTP ' + response.status + ').'
+            + (details ? ' Response: ' + details.slice(0, 500) : '')
+            + (remaining !== null ? ' Rate limit remaining: ' + remaining + '/' + limit : '')
+            + (reset ? ' Rate limit reset: ' + reset : ''));
+        }
         const body = await response.json();
         cache.search[cacheKey] = (body.results || []).map((photo) => ({
           id: photo.id, url: photo.urls?.regular || photo.urls?.small,
