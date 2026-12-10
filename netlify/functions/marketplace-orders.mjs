@@ -3,6 +3,7 @@ import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtu
 
 import { randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
+import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
 import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { sendMarketplaceOrderEmail } from './_shared/marketplace-order-email.mjs';
@@ -78,8 +79,7 @@ const orderNumber = () => {
 export function simulatedPaymentEnabled() {
   return process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
     && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true'
-    && process.env.MARKETPLACE_ENVIRONMENT === 'beta'
-    && process.env.VERCEL_ENV !== 'production';
+    && canViewMarketplaceTestFixtures();
 }
 
 async function commitOrderInventory(client, orderId) {
@@ -231,7 +231,15 @@ async function createOrder(body) {
                AND mp.test_batch_id = $3
              )
            )
-           AND (mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})
+           AND (
+             mc.slug <> 'pharmaceuticals'
+             OR (
+               mp.is_test_data IS TRUE
+               AND $2::boolean IS TRUE
+               AND mp.test_batch_id = $3
+             )
+             OR ${pharmaceuticalEligibilitySql('mp')}
+           )
          FOR UPDATE OF mp`,
         [item.productId, simulatePayment, orderTestBatchId],
       );
