@@ -58,6 +58,9 @@ describe('marketplace customer directory API', () => {
     expect(mocks.query.mock.calls[0][1]).toEqual([false]);
     expect(mocks.query.mock.calls[0][0]).toContain('auth.users');
     expect(mocks.query.mock.calls[0][0]).toContain('marketplace_test_customers');
+    expect(mocks.query.mock.calls[0][0]).toContain('LEFT JOIN LATERAL');
+    expect(mocks.query.mock.calls[0][0]).toContain('paid_order_count');
+    expect(mocks.query.mock.calls[0][0]).toContain('provider_service_bookings');
   });
 
   it('includes test customer identities only when the Beta fixture gate is enabled', async () => {
