@@ -104,9 +104,9 @@ WITH seed AS (
  SELECT n,((n-1)%12)+1 product_index,1+(n%3) quantity,
  CASE WHEN n<=12 THEN 'delivered' WHEN n<=15 THEN 'shipped'
       WHEN n<=18 THEN 'processing' WHEN n<=20 THEN 'confirmed'
-      WHEN n<=23 THEN 'pending' ELSE 'delivered' END order_status,
+      WHEN n<=22 THEN 'pending' WHEN n=23 THEN 'cancelled' ELSE 'delivered' END order_status,
  CASE WHEN n<=15 OR n=24 THEN 'paid' WHEN n<=20 THEN 'pending'
-      WHEN n<=23 THEN 'unpaid' ELSE 'failed' END payment_state
+      WHEN n=23 THEN 'failed' ELSE 'unpaid' END payment_state
  FROM generate_series(1,24) g(n)
 ), priced AS (
  SELECT seed.*,p.price,(p.price*seed.quantity)::numeric(12,2) order_total

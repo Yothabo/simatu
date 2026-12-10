@@ -2384,6 +2384,20 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Executed and verified the synthetic screen fixture batch in the shared Supabase project. Added 12 hidden test products with initialized synthetic inventory, 24 test orders across delivered/shipped/processing/confirmed/pending/cancelled/refunded states, 16 successful simulated payment attempts, one successful simulated refund attempt, seven draft provider services and 35 weekday availability rules. All rows carry the test batch or explicit TEST labels; zero test products are publicly visible and zero test emails are marked sent. Checkout test-product access is limited to the explicit Beta simulation gate and exact MARKETPLACE_PAYMENT_TEST_BATCH_ID.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic fixture batch applied and read-only counts verified on shared Supabase project; build verification and Supabase audit passed; main and beta untouched",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-checkout-payment.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
