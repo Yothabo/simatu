@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
@@ -85,6 +85,8 @@ beforeEach(() => {
     return { rowCount: 0, rows: [] };
   });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace products API: public field projection', () => {
   it('does not select or return internal supplier costs for public products or variants', async () => {
