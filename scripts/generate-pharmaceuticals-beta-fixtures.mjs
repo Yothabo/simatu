@@ -249,13 +249,17 @@ try {
     const rows = targets.filter((row) => row.subcategorySlug === subcategory.slug);
     const photos = await loadUnsplashPhotos(subcategory.slug, unsplashKey, cache);
     const uniquePhotos = [...new Map(photos.map((photo) => [photo.id, photo])).values()];
-    const ranked = uniquePhotos.map((photo) => ({ photo, score: scorePhoto(photo, CATALOGUE[subcategory.slug].query) }))
-      .sort((a, b) => b.score - a.score || a.photo.id.localeCompare(b.photo.id));
-    const available = ranked.map((entry) => entry.photo).filter((photo) => !usedPhotoIds.has(photo.id) && !usedPhotoUrls.has(photo.url));
-    if (available.length < rows.length) throw new Error('Not enough unique Unsplash photos for ' + subcategory.slug
-      + '. Increase UNSPLASH_PHARMACY_MAX_PAGES and retry.');
-    rows.forEach((row, index) => {
-      const photo = available[index];
+    rows.forEach((row) => {
+      const available = uniquePhotos
+        .filter((photo) => !usedPhotoIds.has(photo.id) && !usedPhotoUrls.has(photo.url))
+        .map((photo) => ({
+          photo,
+          score: scorePhoto(photo, row.name + ' ' + CATALOGUE[subcategory.slug].query),
+        }))
+        .sort((a, b) => b.score - a.score || a.photo.id.localeCompare(b.photo.id));
+      if (!available.length) throw new Error('Not enough unique Unsplash photos for ' + subcategory.slug
+        + '. Increase UNSPLASH_PHARMACY_MAX_PAGES and retry.');
+      const photo = available[0].photo;
       usedPhotoIds.add(photo.id);
       usedPhotoUrls.add(photo.url);
       row.imageUrl = photo.url;
