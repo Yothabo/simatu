@@ -34,6 +34,7 @@ beforeEach(() => {
   vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
   vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
   vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
   vi.stubEnv('VERCEL_ENV', 'preview');
   vi.stubEnv('RESEND_API_KEY', '');
   vi.stubEnv('RESEND_FROM_EMAIL', '');
@@ -143,6 +144,9 @@ describe('marketplace simulated checkout lifecycle', () => {
     const productLookup = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('FROM public.marketplace_products mp'));
     expect(String(productLookup?.[0])).toContain('mp.is_test_data IS NOT TRUE');
     expect(String(productLookup?.[0])).toContain('mp.test_batch_id = $3');
+    expect(String(productLookup?.[0])).toContain("mc.slug <> 'pharmaceuticals'");
+    expect(String(productLookup?.[0])).toContain("mp.is_test_data IS TRUE");
+    expect(String(productLookup?.[0])).toContain("pad.attribute_key = 'sale_eligibility'");
     expect(productLookup?.[1]).toEqual([productId, true, 'marketplace-payment-simulation']);
     const orderInsert = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('INSERT INTO public.marketplace_orders'));
     expect(orderInsert?.[1]?.slice(-2)).toEqual([true, 'marketplace-payment-simulation']);
@@ -156,6 +160,28 @@ describe('marketplace simulated checkout lifecycle', () => {
       ['not_configured', null, null, orderId],
     );
     expect(mocks.release).toHaveBeenCalledOnce();
+  });
+
+  it('blocks simulated checkout on Netlify Production even when Beta flags are set', async () => {
+    vi.stubEnv('CONTEXT', 'production');
+
+    const response = await marketplaceOrders(new Request(
+      'https://simatu.example/api/marketplace-orders',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: 'Test Customer',
+          customer_phone: '+27 82 123 4567',
+          customer_email: 'customer@example.com',
+          delivery_address: '12 Test Road, Johannesburg',
+          items: [{ product_id: productId, quantity: 1 }],
+        }),
+      },
+    ));
+
+    expect(response.status).toBe(503);
+    expect(mocks.connect).not.toHaveBeenCalled();
   });
 
   it('does not let the legacy test-mode flag expose synthetic products to checkout', async () => {
