@@ -91,17 +91,18 @@ async function list(request) {
   const url = new URL(request.url);
   const adminScope = url.searchParams.get('scope') === 'admin';
   if (adminScope) { const auth = await superAdmin(request); if (auth.response) return auth.response; }
+  const includeTestMetrics = adminScope
+    ? canViewMarketplaceTestFixtures()
+    : canViewMarketplaceTestFixtures()
+      && process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
+      && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true';
+  const testBatchId = process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation';
   const filters = adminScope
     ? (canViewMarketplaceTestFixtures() ? ['TRUE'] : ['mp.is_test_data IS NOT TRUE'])
     : ['mp.is_active IS TRUE'];
-  const vals = [];
+  const vals = [includeTestMetrics, testBatchId];
   if (!adminScope) {
-    // Public test products are only discoverable in explicitly enabled Beta simulation.
-    const includeBetaTestProducts = canViewMarketplaceTestFixtures()
-      && process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
-      && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true';
-    const testBatchId = process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation';
-    vals.push(includeBetaTestProducts, testBatchId);
+    // Public test products are discoverable only in explicitly enabled Beta simulation.
     filters.push(`((mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE) OR (mp.is_test_data IS TRUE AND $1::boolean IS TRUE AND mp.test_batch_id = $2))`);
     filters.push("mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
     filters.push(`(mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})`);
@@ -128,7 +129,7 @@ async function list(request) {
         COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '14 days' AND o.created_at < NOW()-INTERVAL '7 days'),0)::int AS previous_sales_count
       FROM public.marketplace_order_items oi
       JOIN public.marketplace_orders o ON o.id=oi.order_id
-      WHERE o.is_test_data IS NOT TRUE
+      WHERE o.is_test_data IS NOT TRUE OR (o.is_test_data IS TRUE AND $1::boolean IS TRUE AND o.test_batch_id = $2)
       GROUP BY oi.marketplace_product_id
     ),
     engagement AS (

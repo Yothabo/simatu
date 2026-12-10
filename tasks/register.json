@@ -2442,6 +2442,19 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Completed Beta public discovery fixture path: matching synthetic products are discoverable only while the Beta simulated-payment provider and allow flag are enabled, and Beta product popularity metrics use only the same test batch. Production/non-Beta APIs continue to exclude test products and synthetic order metrics.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic screen fixtures populated; Beta-only public product discovery and analytics metrics gated; CI verification pending; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [

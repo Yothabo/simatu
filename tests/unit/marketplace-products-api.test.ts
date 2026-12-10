@@ -149,6 +149,7 @@ describe('marketplace products API: public field projection', () => {
     expect(response.status).toBe(200);
     const query = mocks.poolQuery.mock.calls[0][0] as string;
     expect(query).toContain('mp.test_batch_id = $2');
+    expect(query).toContain('o.test_batch_id = $2');
     expect(mocks.poolQuery.mock.calls[0][1]).toEqual([true, 'marketplace-payment-simulation']);
     expect(query).not.toContain('SELECT mp.is_test_data');
   });
