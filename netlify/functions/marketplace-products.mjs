@@ -105,7 +105,9 @@ async function list(request) {
     // Public test products are discoverable only in explicitly enabled Beta simulation.
     filters.push(`((mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE) OR (mp.is_test_data IS TRUE AND $1::boolean IS TRUE AND mp.test_batch_id = $2))`);
     filters.push("mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
-    filters.push(`(mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})`);
+    // Synthetic pharmacy fixtures may render and participate in simulated Beta checkout.
+    // Every non-test pharmaceutical listing still passes the full regulatory sale gate.
+    filters.push(`(mc.slug <> 'pharmaceuticals' OR (mp.is_test_data IS TRUE AND $1::boolean IS TRUE AND mp.test_batch_id = $2) OR ${pharmaceuticalEligibilitySql('mp')})`);
   }
   const cat = url.searchParams.get('category');
   const sub = url.searchParams.get('subcategory_id');
