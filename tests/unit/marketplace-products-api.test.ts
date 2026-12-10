@@ -45,6 +45,7 @@ function makeStatusRequest(isActive: boolean) {
 }
 
 beforeEach(() => {
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
   mocks.poolQuery.mockImplementation(async (sql: string) => {
     if (sql.includes('WITH sales AS')) {
@@ -115,6 +116,27 @@ describe('marketplace products API: public field projection', () => {
     expect(variantQuery).not.toContain('SELECT *');
     expect(variantQuery).not.toContain('supplier_cost');
     expect(attributeQuery).toContain("d.scope IN ('marketplace','system')");
+  });
+
+  it('shows synthetic products to Beta admins only', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin-id', role: 'super_admin', is_active: true });
+    const response = await handler(makeRequest('?scope=admin'));
+    expect(response.status).toBe(200);
+    const query = mocks.poolQuery.mock.calls[0][0] as string;
+    expect(query).toContain('WHERE TRUE');
+    expect(query).not.toContain('mp.is_test_data IS NOT TRUE');
+  });
+
+  it('hides synthetic products from the Production admin catalogue', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin-id', role: 'super_admin', is_active: true });
+    const response = await handler(makeRequest('?scope=admin'));
+    expect(response.status).toBe(200);
+    const query = mocks.poolQuery.mock.calls[0][0] as string;
+    expect(query).toContain('mp.is_test_data IS NOT TRUE');
   });
 
   it('keeps the administrative product projection behind super-admin authorization', async () => {

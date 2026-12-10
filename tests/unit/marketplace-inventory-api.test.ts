@@ -34,6 +34,7 @@ const makeRequest = (method = 'GET', body?: unknown) => new Request(
 );
 
 beforeEach(() => {
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
   vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
   mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
@@ -74,6 +75,24 @@ describe('marketplace inventory API', () => {
     }));
     expect(response.status).toBe(400);
     expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('includes synthetic inventory in Beta and excludes it from Production', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
+    await handler(makeRequest());
+    expect(mocks.poolQuery.mock.calls[0][0]).toContain('p.is_test_data IS NOT TRUE');
+    expect(mocks.poolQuery.mock.calls[0][1]).toEqual([true]);
+
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
+    mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
+    await handler(makeRequest());
+    expect(mocks.poolQuery.mock.calls[0][1]).toEqual([false]);
   });
 
   it('lists central product and variant balances without a legacy store scope', async () => {
