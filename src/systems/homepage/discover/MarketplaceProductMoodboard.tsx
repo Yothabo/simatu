@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { rankMarketplaceProductSections } from './discovery-engine';
 
 export type MarketplaceMoodboardProduct = {
   id: string;
@@ -22,101 +23,373 @@ export type MarketplaceMoodboardProduct = {
   sort_order?: number;
   recent_sales_count?: number;
   recent_engagement_count?: number;
+  previous_sales_count?: number;
+  previous_engagement_count?: number;
   trend_score?: number;
   previous_trend_score?: number;
   new_arrivals_window_days?: number;
 };
 
-type Props = { products: MarketplaceMoodboardProduct[]; loading?: boolean; error?: string; categoryLabel: string; subcategoryLabel: string; onAddToCart?: (product: MarketplaceMoodboardProduct, variant: NonNullable<MarketplaceMoodboardProduct['variants']>[number] | undefined, quantity: number) => void };
+type Props = {
+  products: MarketplaceMoodboardProduct[];
+  loading?: boolean;
+  error?: string;
+  categoryLabel: string;
+  subcategoryLabel: string;
+  onAddToCart?: (
+    product: MarketplaceMoodboardProduct,
+    variant: NonNullable<MarketplaceMoodboardProduct['variants']>[number] | undefined,
+    quantity: number,
+  ) => void;
+};
 
-const dateValue = (product: MarketplaceMoodboardProduct) => Date.parse(product.created_at || product.published_at || '') || 0;
-const popularityValue = (product: MarketplaceMoodboardProduct) => Number(product.sales_count || product.orders_count || product.views_count || 0);
-const recommendationValue = (product: MarketplaceMoodboardProduct) => (product.is_recommended ? 1000 : 0) + Number(product.trend_score || 0) * 3 + Number(product.recent_sales_count || 0) * 4 + Number(product.recent_engagement_count || 0) * 2 + popularityValue(product);
+type SectionKey = 'recommended' | 'trending' | 'popular' | 'new-arrivals' | 'featured' | 'all';
 
-export default function MarketplaceProductMoodboard({ products, loading = false, error = '', categoryLabel, subcategoryLabel, onAddToCart }: Props) {
+type ProductSectionRailProps = {
+  sectionKey: SectionKey;
+  title: string;
+  products: MarketplaceMoodboardProduct[];
+  active: boolean;
+  categoryLabel: string;
+  subcategoryLabel: string;
+  onOpenProduct: (product: MarketplaceMoodboardProduct) => void;
+};
+
+const formatPrice = (value?: number) =>
+  typeof value === 'number'
+    ? 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : 'Price unavailable';
+
+function ProductSectionRail({
+  sectionKey,
+  title,
+  products,
+  active,
+  categoryLabel,
+  subcategoryLabel,
+  onOpenProduct,
+}: ProductSectionRailProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const pages = useMemo(
+    () => Array.from({ length: Math.ceil(products.length / 4) }, (_, index) => products.slice(index * 4, index * 4 + 4)),
+    [products],
+  );
+
+  const pageIndexFromScroll = () => {
+    const track = trackRef.current;
+    if (!track) return 0;
+    const children = Array.from(track.children) as HTMLElement[];
+    if (!children.length) return 0;
+    return children.reduce((nearest, child, index) =>
+      Math.abs(child.offsetLeft - track.scrollLeft) < Math.abs(children[nearest].offsetLeft - track.scrollLeft)
+        ? index
+        : nearest, 0);
+  };
+
+  const goToPage = (nextPage: number) => {
+    const bounded = Math.max(0, Math.min(pages.length - 1, nextPage));
+    setPage(bounded);
+    const target = trackRef.current?.children[bounded] as HTMLElement | undefined;
+    if (target) trackRef.current?.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+  };
+
+  return (
+    <section
+      className={
+        'marketplace-product-list-section marketplace-product-list-section--' +
+        sectionKey +
+        ' marketplace-product-discovery-snap-section' +
+        (active ? ' is-active' : '')
+      }
+    >
+      <header className="marketplace-product-list-section__header">
+        <h2>{title}</h2>
+        <span>{products.length} products</span>
+      </header>
+
+      <div
+        className="marketplace-product-recommended-carousel"
+        ref={trackRef}
+        onScroll={() => setPage(pageIndexFromScroll())}
+        aria-label={title + ' product pages'}
+      >
+        {pages.map((pageProducts, pageIndex) => (
+          <div
+            className="marketplace-product-recommended-page"
+            key={pageIndex}
+            aria-label={title + ' page ' + (pageIndex + 1)}
+          >
+            {pageProducts.map((product) => {
+              const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
+              return (
+                <button
+                  type="button"
+                  className="marketplace-product-list-row"
+                  key={product.id}
+                  onClick={() => onOpenProduct(product)}
+                  aria-label={'View ' + product.name}
+                >
+                  <div className="marketplace-product-list-row__image">
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                      />
+                    ) : (
+                      <div className="marketplace-product-tile__placeholder" />
+                    )}
+                  </div>
+                  <div className="marketplace-product-list-row__details">
+                    <strong>{product.name}</strong>
+                    <span>{categoryLabel} · {subcategoryLabel}</span>
+                    <div className="marketplace-product-list-row__meta">
+                      <b>{formatPrice(product.price)}</b>
+                      <small>{available ? 'Available' : 'Sold out'}</small>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {pages.length > 1 && (
+        <div className="marketplace-product-recommended-pagination">
+          <button
+            type="button"
+            onClick={() => goToPage(page - 1)}
+            disabled={page === 0}
+            aria-label={'Previous ' + title + ' page'}
+          >
+            ‹
+          </button>
+          <div>
+            {pages.map((_, index) => (
+              <button
+                type="button"
+                key={index}
+                className={page === index ? 'is-active' : ''}
+                onClick={() => goToPage(index)}
+                aria-label={'Go to ' + title + ' page ' + (index + 1)}
+              />
+            ))}
+          </div>
+          <span>{page + 1} / {pages.length}</span>
+          <button
+            type="button"
+            onClick={() => goToPage(page + 1)}
+            disabled={page === pages.length - 1}
+            aria-label={'Next ' + title + ' page'}
+          >
+            ›
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function MarketplaceProductMoodboard({
+  products,
+  loading = false,
+  error = '',
+  categoryLabel,
+  subcategoryLabel,
+  onAddToCart,
+}: Props) {
   const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [recommendedPage, setRecommendedPage] = useState(0);
-  const [newArrivalsPage, setNewArrivalsPage] = useState(0);
-  const [popularPage, setPopularPage] = useState(0);
-  const recommendedRef = useRef<HTMLDivElement>(null);
-  const newArrivalsRef = useRef<HTMLDivElement>(null);
-  const popularRef = useRef<HTMLDivElement>(null);
   const discoveryRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState(0);
-  const onDiscoveryScroll = () => { const container = discoveryRef.current; if (!container) return; const sections = Array.from(container.querySelectorAll<HTMLElement>('.marketplace-product-discovery-snap-section')); const active = sections.reduce((nearest, section, index) => Math.abs(section.offsetTop - container.scrollTop) < Math.abs(sections[nearest].offsetTop - container.scrollTop) ? index : nearest, 0); setActiveSection(active); };
-  // Keep the recommended rail useful for newly published products with no engagement history yet.
-  // Database eligibility is enforced by the public products API; ranking never adds synthetic products.
-  const recommended = [...products].sort((a, b) => recommendationValue(b) - recommendationValue(a) || dateValue(b) - dateValue(a));
-  const recommendedPages = Array.from({ length: Math.ceil(recommended.length / 4) }, (_, page) => recommended.slice(page * 4, page * 4 + 4));
-  const newArrivals = [...products].filter(product => { const created = dateValue(product); const days = Number(product.new_arrivals_window_days || 30); return created > 0 && created <= Date.now() && created >= Date.now() - days * 86400000; }).sort((a, b) => dateValue(b) - dateValue(a));
-  const newArrivalsPages = Array.from({ length: Math.ceil(newArrivals.length / 4) }, (_, page) => newArrivals.slice(page * 4, page * 4 + 4));
-  const popular = [...products].filter(product => popularityValue(product) > 0).sort((a, b) => popularityValue(b) - popularityValue(a));
-  const emptyMessage = loading ? 'Loading marketplace products…' : error || (products.length ? 'No products qualify for this section yet.' : 'No published products are available in this subcategory yet.');
-  const popularPages = Array.from({ length: Math.ceil(popular.length / 4) }, (_, page) => popular.slice(page * 4, page * 4 + 4));
-  const openProduct = (product: MarketplaceMoodboardProduct) => { setActiveProduct(product); setSelectedVariant(product.variants?.[0]?.id || ''); setQuantity(1); };
-  const pageIndexFromScroll = (track: HTMLDivElement) => { const pages = Array.from(track.children) as HTMLElement[]; if (!pages.length) return 0; return pages.reduce((nearest, page, index) => Math.abs(page.offsetLeft - track.scrollLeft) < Math.abs(pages[nearest].offsetLeft - track.scrollLeft) ? index : nearest, 0); }; const onRecommendedScroll = () => { const track = recommendedRef.current; if (track) setRecommendedPage(pageIndexFromScroll(track)); };
-  const goToRecommendedPage = (page: number) => { setRecommendedPage(page); const track = recommendedRef.current; const target = track?.children[page] as HTMLElement | undefined; if (target) track?.scrollTo({ left: target.offsetLeft, behavior: 'smooth' }); };
-  const syncPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void) => { const track = ref.current; if (track) setter(pageIndexFromScroll(track)); };
-  const goToPage = (ref: React.RefObject<HTMLDivElement>, setter: (page: number) => void, page: number) => { setter(page); const track = ref.current; const target = track?.children[page] as HTMLElement | undefined; if (target) track?.scrollTo({ left: target.offsetLeft, behavior: 'smooth' }); };
-  const selected = activeProduct?.variants?.find(v => v.id === selectedVariant);
+
+  const rankedProducts = useMemo(
+    () => products.map((product) => ({
+      ...product,
+      createdAt: product.created_at || product.published_at || undefined,
+      salesCount: Number(product.sales_count ?? product.orders_count ?? 0),
+      recentSalesCount: Number(product.recent_sales_count ?? 0),
+      recentEngagementCount: Number(product.recent_engagement_count ?? 0),
+      trendScore: Number(product.trend_score ?? 0),
+      previousTrendScore: Number(product.previous_trend_score ?? 0),
+      isRecommended: product.is_recommended === true,
+      isFeatured: product.is_featured === true,
+      sortOrder: Number(product.sort_order ?? 0),
+      newArrivalsWindowDays: Number(product.new_arrivals_window_days ?? 30),
+    })),
+    [products],
+  );
+
+  const rankedSections = useMemo(
+    () => rankMarketplaceProductSections(rankedProducts, 8),
+    [rankedProducts],
+  );
+
+  const sectionDefinitions: Array<{ key: SectionKey; title: string; products: MarketplaceMoodboardProduct[] }> = [
+    { key: 'recommended', title: 'Recommended', products: rankedSections.recommended },
+    { key: 'trending', title: 'Trending', products: rankedSections.trending },
+    { key: 'popular', title: 'Popular', products: rankedSections.popular },
+    { key: 'new-arrivals', title: 'New arrivals', products: rankedSections['new-arrivals'] },
+    { key: 'featured', title: 'Featured', products: rankedSections.featured },
+    { key: 'all', title: 'All products', products: rankedSections.all },
+  ];
+  const visibleSections = sectionDefinitions.filter((section) => section.products.length > 0);
+
+  const onDiscoveryScroll = () => {
+    const container = discoveryRef.current;
+    if (!container) return;
+    const sections = Array.from(
+      container.querySelectorAll<HTMLElement>('.marketplace-product-discovery-snap-section'),
+    );
+    if (!sections.length) {
+      setActiveSection(-1);
+      return;
+    }
+    const nearest = sections.reduce((best, section, index) =>
+      Math.abs(section.offsetTop - container.scrollTop) < Math.abs(sections[best].offsetTop - container.scrollTop)
+        ? index
+        : best, 0);
+    setActiveSection(nearest);
+  };
+
+  const openProduct = (product: MarketplaceMoodboardProduct) => {
+    setActiveProduct(product);
+    setSelectedVariant(product.variants?.[0]?.id || '');
+    setQuantity(1);
+  };
+
+  const selected = activeProduct?.variants?.find((variant) => variant.id === selectedVariant);
   const price = selected?.price ?? activeProduct?.price;
-  const formatPrice = (value?: number) => typeof value === 'number' ? 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Price unavailable';
-  return <>
-    <section ref={discoveryRef} onScroll={onDiscoveryScroll} className="marketplace-product-moodboard marketplace-product-discovery-snap-container" aria-label={subcategoryLabel + ' products'}>
-      <div className="marketplace-product-moodboard__heading"><div><p>{categoryLabel}</p><h2>{subcategoryLabel}</h2></div><span>{products.length} products</span></div>
-      <section className={"marketplace-product-list-section marketplace-product-list-section--recommended marketplace-product-discovery-snap-section" + (activeSection === 0 ? " is-active" : "")}>
-        <header className="marketplace-product-list-section__header"><h2>Recommended</h2><span>{recommended.length} products</span></header>
-        <div className="marketplace-product-recommended-carousel" ref={recommendedRef} onScroll={onRecommendedScroll} aria-label="Recommended products pages">
-          {recommendedPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Page ' + (pageIndex + 1)}>
-            {pageProducts.map((product, productIndex) => {
-              const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
-              return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}>
-                <div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div>
-                <div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div>
-              </button>;
-            })}
-          </div>)}
+
+  return (
+    <>
+      <section
+        ref={discoveryRef}
+        onScroll={onDiscoveryScroll}
+        className="marketplace-product-moodboard marketplace-product-discovery-snap-container"
+        aria-label={subcategoryLabel + ' products'}
+      >
+        <div className="marketplace-product-moodboard__heading">
+          <div>
+            <p>{categoryLabel}</p>
+            <h2>{subcategoryLabel}</h2>
+          </div>
+          <span>{products.length} products</span>
         </div>
-        {!recommended.length && <p className="marketplace-product-list-section__empty" role={loading ? 'status' : error ? 'alert' : 'note'}>{emptyMessage}</p>}
-        {recommendedPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToRecommendedPage(Math.max(0, recommendedPage - 1))} disabled={recommendedPage === 0} aria-label="Previous recommended products">‹</button><div>{recommendedPages.map((_, index) => <button type="button" key={index} className={recommendedPage === index ? 'is-active' : ''} onClick={() => goToRecommendedPage(index)} aria-label={'Go to recommended page ' + (index + 1)} />)}</div><span>{recommendedPage + 1} / {recommendedPages.length}</span><button type="button" onClick={() => goToRecommendedPage(Math.min(recommendedPages.length - 1, recommendedPage + 1))} disabled={recommendedPage === recommendedPages.length - 1} aria-label="Next recommended products">›</button></div>}
+
+        {visibleSections.map((section, index) => (
+          <ProductSectionRail
+            key={section.key}
+            sectionKey={section.key}
+            title={section.title}
+            products={section.products}
+            active={activeSection === index}
+            categoryLabel={categoryLabel}
+            subcategoryLabel={subcategoryLabel}
+            onOpenProduct={openProduct}
+          />
+        ))}
+
+        {!loading && !error && visibleSections.length === 0 && (
+          <p className="marketplace-product-list-section__empty" role="note">
+            No products are available in this subcategory yet.
+          </p>
+        )}
       </section>
-      <section className={"marketplace-product-list-section marketplace-product-list-section--new-arrivals marketplace-product-discovery-snap-section" + (activeSection === 1 ? " is-active" : "")}><header className="marketplace-product-list-section__header"><h2>New arrivals</h2></header>
-        <div className="marketplace-product-recommended-carousel" ref={newArrivalsRef} onScroll={() => syncPage(newArrivalsRef, setNewArrivalsPage)} aria-label="New arrivals product pages">
-          {newArrivalsPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'New arrivals page ' + (pageIndex + 1)}>{pageProducts.map((product, productIndex) => {
-          const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
-          return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}><div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div><div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div></button>;
-        })}</div>)}
+
+      {activeProduct && (
+        <div className="marketplace-product-detail__backdrop" onClick={() => setActiveProduct(null)}>
+          <section
+            className="marketplace-product-detail"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeProduct.name}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="marketplace-product-detail__close"
+              aria-label="Close details"
+              onClick={() => setActiveProduct(null)}
+            >
+              ×
+            </button>
+            <div className="marketplace-product-detail__gallery">
+              {activeProduct.image_url ? (
+                <img
+                  src={activeProduct.image_url}
+                  alt={activeProduct.name}
+                  onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                />
+              ) : (
+                <div className="marketplace-product-tile__placeholder" />
+              )}
+            </div>
+            <div className="marketplace-product-detail__body">
+              <p className="marketplace-product-detail__eyebrow">{categoryLabel} / {subcategoryLabel}</p>
+              <h1>{activeProduct.name}</h1>
+              {activeProduct.brand && <p className="marketplace-product-detail__brand">{activeProduct.brand}</p>}
+              <p className="marketplace-product-detail__price">{formatPrice(price)}</p>
+              <p className="marketplace-product-detail__description">
+                {activeProduct.description || 'No description available.'}
+              </p>
+              {activeProduct.variants?.length ? (
+                <label className="marketplace-product-detail__field">
+                  Options
+                  <select value={selectedVariant} onChange={(event) => setSelectedVariant(event.target.value)}>
+                    {activeProduct.variants.map((variant) => (
+                      <option key={variant.id} value={variant.id}>
+                        {variant.name || Object.values(variant.options || {}).join(' · ') || variant.sku}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <div className="marketplace-product-detail__quantity">
+                <span>Quantity</span>
+                <div>
+                  <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
+                  <output>{quantity}</output>
+                  <button type="button" onClick={() => setQuantity((value) => value + 1)}>+</button>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="marketplace-product-detail__cart"
+                onClick={() => {
+                  onAddToCart?.(activeProduct, selected, quantity);
+                  setActiveProduct(null);
+                }}
+              >
+                Add to cart
+              </button>
+              <div className="marketplace-product-detail__specs">
+                <h3>Product details</h3>
+                {activeProduct.attributes?.map((attribute, index) => (
+                  <div key={index}>
+                    <span>{attribute.label}</span>
+                    <strong>{String(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</strong>
+                  </div>
+                ))}
+                <div><span>SKU</span><strong>{activeProduct.sku || 'Pending'}</strong></div>
+                <div>
+                  <span>Availability</span>
+                  <strong>
+                    {activeProduct.stock_status === 'out_of_stock' || activeProduct.is_available === false
+                      ? 'Sold out'
+                      : 'Available'}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
-        {!newArrivals.length && <p className="marketplace-product-list-section__empty" role={loading ? 'status' : error ? 'alert' : 'note'}>{emptyMessage}</p>}
-        {newArrivalsPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, Math.max(0, newArrivalsPage - 1))} disabled={newArrivalsPage === 0} aria-label="Previous new arrivals page">‹</button><div>{newArrivalsPages.map((_, index) => <button type="button" key={index} className={newArrivalsPage === index ? 'is-active' : ''} onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, index)} aria-label={'Go to new arrivals page ' + (index + 1)} />)}</div><span>{newArrivalsPage + 1} / {newArrivalsPages.length}</span><button type="button" onClick={() => goToPage(newArrivalsRef, setNewArrivalsPage, Math.min(newArrivalsPages.length - 1, newArrivalsPage + 1))} disabled={newArrivalsPage === newArrivalsPages.length - 1} aria-label="Next new arrivals page">›</button></div>}
-      </section>
-      <section className={"marketplace-product-list-section marketplace-product-list-section--popular marketplace-product-discovery-snap-section" + (activeSection === 2 ? " is-active" : "")}><header className="marketplace-product-list-section__header"><h2>Popular</h2></header>
-        <div className="marketplace-product-recommended-carousel" ref={popularRef} onScroll={() => syncPage(popularRef, setPopularPage)} aria-label="Popular product pages">
-          {popularPages.map((pageProducts, pageIndex) => <div className="marketplace-product-recommended-page" key={pageIndex} aria-label={'Popular page ' + (pageIndex + 1)}>{pageProducts.map((product, productIndex) => {
-          const available = product.stock_status !== 'out_of_stock' && product.is_available !== false;
-          return <button type="button" className="marketplace-product-list-row" key={product.id} onClick={() => openProduct(product)} aria-label={'View ' + product.name}><div className="marketplace-product-list-row__image">{product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div><div className="marketplace-product-list-row__details"><strong>{product.name}</strong><span>{categoryLabel} · {subcategoryLabel}</span><div className="marketplace-product-list-row__meta"><b>{formatPrice(product.price)}</b><small>{available ? 'Available' : 'Sold out'}</small></div></div></button>;
-        })}</div>)}
-        </div>
-        {!popular.length && <p className="marketplace-product-list-section__empty" role={loading ? 'status' : error ? 'alert' : 'note'}>{emptyMessage}</p>}
-        {popularPages.length > 1 && <div className="marketplace-product-recommended-pagination"><button type="button" onClick={() => goToPage(popularRef, setPopularPage, Math.max(0, popularPage - 1))} disabled={popularPage === 0} aria-label="Previous popular page">‹</button><div>{popularPages.map((_, index) => <button type="button" key={index} className={popularPage === index ? 'is-active' : ''} onClick={() => goToPage(popularRef, setPopularPage, index)} aria-label={'Go to popular page ' + (index + 1)} />)}</div><span>{popularPage + 1} / {popularPages.length}</span><button type="button" onClick={() => goToPage(popularRef, setPopularPage, Math.min(popularPages.length - 1, popularPage + 1))} disabled={popularPage === popularPages.length - 1} aria-label="Next popular page">›</button></div>}
-      </section>
-    </section>
-    {activeProduct && <div className="marketplace-product-detail__backdrop" onClick={() => setActiveProduct(null)}>
-      <section className="marketplace-product-detail" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={event => event.stopPropagation()}>
-        <button type="button" className="marketplace-product-detail__close" aria-label="Close details" onClick={() => setActiveProduct(null)}>×</button>
-        <div className="marketplace-product-detail__gallery">{activeProduct.image_url ? <img src={activeProduct.image_url} alt={activeProduct.name} onError={event => { event.currentTarget.style.display = 'none'; }} /> : <div className="marketplace-product-tile__placeholder" />}</div>
-        <div className="marketplace-product-detail__body">
-          <p className="marketplace-product-detail__eyebrow">{categoryLabel} / {subcategoryLabel}</p><h1>{activeProduct.name}</h1>
-          {activeProduct.brand && <p className="marketplace-product-detail__brand">{activeProduct.brand}</p>}
-          <p className="marketplace-product-detail__price">{formatPrice(price)}</p><p className="marketplace-product-detail__description">{activeProduct.description || 'No description available.'}</p>
-          {activeProduct.variants?.length ? <label className="marketplace-product-detail__field">Options<select value={selectedVariant} onChange={event => setSelectedVariant(event.target.value)}>{activeProduct.variants.map(variant => <option key={variant.id} value={variant.id}>{variant.name || Object.values(variant.options || {}).join(' · ') || variant.sku}</option>)}</select></label> : null}
-          <div className="marketplace-product-detail__quantity"><span>Quantity</span><div><button type="button" onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button><output>{quantity}</output><button type="button" onClick={() => setQuantity(value => value + 1)}>+</button></div></div>
-          <button type="button" className="marketplace-product-detail__cart" onClick={() => { onAddToCart?.(activeProduct, selected, quantity); setActiveProduct(null); }}>Add to cart</button>
-          <div className="marketplace-product-detail__specs"><h3>Product details</h3>{activeProduct.attributes?.map((attribute, index) => <div key={index}><span>{attribute.label}</span><strong>{String(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</strong></div>)}<div><span>SKU</span><strong>{activeProduct.sku || 'Pending'}</strong></div><div><span>Availability</span><strong>{activeProduct.stock_status === 'out_of_stock' || activeProduct.is_available === false ? 'Sold out' : 'Available'}</strong></div></div>
-        </div>
-      </section>
-    </div>}
-  </>;
+      )}
+    </>
+  );
 }
