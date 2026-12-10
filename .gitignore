@@ -48,3 +48,7 @@ migrate_products.sql
 # Unsplash discovery curator cache/output
 .unsplash-discovery-cache.json
 discovery-image-catalogue.generated.json
+
+# Generated Pharmaceuticals Beta fixture artifacts
+.unsplash-pharmaceuticals-cache.json
+database/fixtures/pharmaceuticals-beta-generated.sql
