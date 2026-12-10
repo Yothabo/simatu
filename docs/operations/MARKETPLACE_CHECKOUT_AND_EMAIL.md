@@ -58,7 +58,7 @@ A simulated refund does not transfer funds and does not automatically restock in
 - Product prices and catalogue details are sourced from the database at checkout.
 - Pharmaceutical products continue to pass the shared sale-eligibility predicate. Unreviewed or restricted products must not be made purchasable by bypassing that predicate.
 - Production inventory is only genuinely available when opening quantities have been reconciled against supplier-confirmed stock. Synthetic test products may use explicitly test-marked opening balances; those quantities are not physical stock and must never be copied to production listings.
-- Re-runnable synthetic screen fixtures live in `database/fixtures/simatu-screen-test-data.sql`. They use invalid test email domains, unmistakable test names/order references, test batch flags, unpublished service drafts and products exposed only through the gated Beta discovery API. The fixture includes historical test order/payment/refund snapshots for admin and analytics screens; no real funds, customer accounts, service bookings or emails are created.
+- Re-runnable synthetic screen fixtures live in `database/fixtures/simatu-screen-test-data.sql`. They use invalid test email domains, unmistakable test names/order references, test batch flags, unpublished service drafts and products exposed only through the gated Beta discovery API. The fixture includes historical test order/payment/refund snapshots, isolated synthetic customer directory records and synthetic provider booking lifecycle rows for admin and analytics screens; no real funds, authenticated customer accounts, service fulfilment or emails are created.
 - The current checkout endpoint supports guest orders. Optional customer profile activation remains a separate phone-verified claim flow.
 - Stripe is a future provider adapter; do not mark an order paid based on a browser callback or client-supplied payment reference.
 
@@ -69,3 +69,12 @@ After the visibility-filtering code is deployed, Beta admin APIs display the `ma
 
 
 Production visibility filters are implemented on `codex/simatu-work`; they take effect in Vercel Production only after this code is deployed there. Do not merge or deploy to `main` without explicit authorization.
+
+## Synthetic customer and provider booking fixtures
+
+The provider booking migration is `database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql`. It creates a provider-owned booking table with a composite service/store foreign key and a separate synthetic-only customer directory. Synthetic customers use the reserved `example.invalid` email domain and are never inserted into `auth.users` or `customer_accounts`; they cannot sign in or claim a real customer account.
+
+The fixture file now seeds 12 synthetic customer identities and 24 provider bookings across requested, confirmed, in-progress, completed, cancelled, declined and no-show states. The customer directory API is platform-super-admin-only. The booking API is provider-store-scoped; provider store administrators can advance permitted booking lifecycle states, while platform administrators have read-only oversight. Both APIs include test rows only when the Beta fixture visibility gate is enabled. Test bookings do not send notifications, collect payments, reserve capacity or represent real service delivery.
+
+The migration and extended fixture are committed to `codex/simatu-work` but have not been applied to the shared Supabase project. Apply them only after confirming the target is the intended Beta database and not a production-shared environment. Public booking creation, availability collision/capacity enforcement, customer notifications and service payment/refund flows remain unimplemented and must be treated as separate work.
+
