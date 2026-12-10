@@ -1,4 +1,6 @@
 import { Pool } from 'pg';
+import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
+
 import { requireAdmin } from './_shared/auth.mjs';
 import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
@@ -89,7 +91,9 @@ async function list(request) {
   const url = new URL(request.url);
   const adminScope = url.searchParams.get('scope') === 'admin';
   if (adminScope) { const auth = await superAdmin(request); if (auth.response) return auth.response; }
-  const filters = adminScope ? ['TRUE'] : ['mp.is_active IS TRUE'];
+  const filters = adminScope
+    ? (canViewMarketplaceTestFixtures() ? ['TRUE'] : ['mp.is_test_data IS NOT TRUE'])
+    : ['mp.is_active IS TRUE'];
   const vals = [];
   if (!adminScope) {
     // Public discovery must never expose synthetic/test products, regardless of deployment environment.

@@ -1,4 +1,6 @@
 import { Pool } from 'pg';
+import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
+
 import { randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
 import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
@@ -368,6 +370,7 @@ async function adminList(request) {
   const status=url.searchParams.get('status');
   const values=[]; const where=[];
   if(status&&orderStatuses.includes(status)){values.push(status);where.push('o.status=$1');}
+  if(!canViewMarketplaceTestFixtures()) where.push('o.is_test_data IS NOT TRUE');
   const orders=await pool.query('SELECT o.* FROM public.marketplace_orders o '+(where.length?'WHERE '+where.join(' AND '):'')+' ORDER BY o.created_at DESC LIMIT 200',values);
   if(!orders.rowCount) return json({orders:[]},200,{'Cache-Control':'private,no-store'});
   const ids=orders.rows.map(o=>o.id);
