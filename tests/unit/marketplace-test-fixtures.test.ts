@@ -4,27 +4,38 @@ import { canViewMarketplaceTestFixtures } from '../../netlify/functions/_shared/
 afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace test fixture visibility', () => {
-  it('allows Beta and non-production preview screens to inspect fixtures', () => {
+  it('requires explicit Beta fixture enablement for preview screens', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'preview');
+    vi.stubEnv('CONTEXT', '');
     expect(canViewMarketplaceTestFixtures()).toBe(true);
   });
 
-  it('allows the Netlify Beta site when Vercel environment is absent', () => {
+  it('hides fixtures when the explicit enable flag is absent', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-    vi.stubEnv('VERCEL_ENV', '');
-    expect(canViewMarketplaceTestFixtures()).toBe(true);
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', '');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect(canViewMarketplaceTestFixtures()).toBe(false);
   });
 
-  it('never exposes fixtures on Vercel Production', () => {
+  it('hides fixtures on Vercel Production even if explicitly enabled', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'production');
     expect(canViewMarketplaceTestFixtures()).toBe(false);
   });
 
-  it('defaults to hiding fixtures when the environment is not explicitly Beta', () => {
+  it('hides fixtures on Netlify Production even if explicitly enabled', () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+    vi.stubEnv('CONTEXT', 'production');
+    expect(canViewMarketplaceTestFixtures()).toBe(false);
+  });
+
+  it('defaults to hiding fixtures when environment is not explicitly Beta', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'production');
-    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     expect(canViewMarketplaceTestFixtures()).toBe(false);
   });
 });
