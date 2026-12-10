@@ -29,6 +29,7 @@ const reservationId = '523e4567-e89b-42d3-a456-426614174000';
 const paymentAttemptId = '623e4567-e89b-42d3-a456-426614174000';
 
 beforeEach(() => {
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
   vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
