@@ -1,4 +1,6 @@
 import { Pool } from 'pg';
+import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
+
 import { requireAdmin } from './_shared/auth.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
@@ -52,8 +54,9 @@ export default async function handler(request) {
          JOIN public.marketplace_categories mc
            ON mc.id = smc.marketplace_category_id
          WHERE smc.store_id = $1
+           AND ($2::boolean IS TRUE OR COALESCE(smc.review_note, '') NOT LIKE 'TEST FIXTURE ONLY:%')
          ORDER BY smc.requested_at DESC, mc.sort_order, mc.name`,
-        [storeId],
+        [storeId, canViewMarketplaceTestFixtures()],
       );
       return json({ participation: result.rows });
     } catch (error) {
