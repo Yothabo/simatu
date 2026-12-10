@@ -66,6 +66,7 @@ describe('marketplace checkout pharmaceutical eligibility', () => {
       .map(([sql]) => String(sql))
       .find((sql) => sql.includes('FROM public.marketplace_products mp'));
     expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
+    expect(productQuery).toContain('mp.test_batch_id IS NULL');
     expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
     expect(productQuery).toContain("pad.attribute_key = 'prescription_required'");
     expect(productQuery).toContain("pad.attribute_key = 'medicine_schedule'");
