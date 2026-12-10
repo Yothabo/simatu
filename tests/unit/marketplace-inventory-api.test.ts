@@ -94,6 +94,9 @@ describe('marketplace inventory API', () => {
     mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
     await handler(makeRequest());
     expect(mocks.poolQuery.mock.calls[0][1]).toEqual([false]);
+    for (const [query] of mocks.poolQuery.mock.calls) {
+      expect(String(query)).toContain('test_batch_id IS NULL');
+    }
   });
 
   it('lists central product and variant balances without a legacy store scope', async () => {
