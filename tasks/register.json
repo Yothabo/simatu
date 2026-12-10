@@ -2011,7 +2011,12 @@
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/marketplace-inventory-api.test.ts",
         "tests/unit/marketplace-test-fixtures.test.ts",
-        "tests/unit/provider-service-catalogue-api.test.ts"
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+        "netlify/functions/provider-bookings.mjs",
+        "netlify/functions/marketplace-customers.mjs",
+        "tests/unit/provider-bookings-api.test.ts",
+        "tests/unit/marketplace-customers-api.test.ts"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2034,7 +2039,12 @@
         "Remove persisted synthetic marketplace product, order, refund and inventory fixture rows from the active database; keep unit-test fixtures isolated to automated tests.",
         "Exclude test orders from marketplace sales and product-ranking aggregates as well as excluding test products from public discovery.",
         "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear.",
-        "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded."
+        "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded.",
+        "Create a separate synthetic customer directory that never inserts fake identities into auth.users or customer_accounts; use reserved example.invalid email addresses and a fixed test batch.",
+        "Add provider-owned service booking persistence with a composite service/store foreign key, customer snapshots, appointment interval, timezone, lifecycle states, and strict test-versus-live identity constraints.",
+        "Add authenticated customer-directory and provider-booking admin APIs; enforce super-admin-only global customer access, provider store scoping, forward-only booking transitions, and Beta-only visibility for synthetic rows.",
+        "Extend the idempotent screen fixture with synthetic customer records and provider bookings across lifecycle states; do not trigger real email, payment, customer authentication or public discovery.",
+        "Keep public booking creation, availability collision/capacity enforcement, payment, refunds and notifications explicitly out of scope until separately implemented and tested."
       ],
       "stageRecords": {
         "implement": {
@@ -2467,6 +2477,22 @@
             "tests/unit/marketplace-products-api.test.ts",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Added a provider booking schema, a synthetic-only customer directory, authenticated provider-scoped booking and platform customer APIs, regression tests, and fixture rows for customer/booking screens. No database migration or fixture execution performed; shared Supabase environment identity remains unverified. CI verification pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed only to codex/simatu-work; database changes not applied; main and beta untouched",
+          "changedFiles": [
+            "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/provider-bookings.mjs",
+            "netlify/functions/marketplace-customers.mjs",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/marketplace-customers-api.test.ts",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -2533,7 +2559,12 @@
         "netlify/functions/marketplace-category-assignments.mjs",
         "tests/unit/marketplace-inventory-api.test.ts",
         "tests/unit/marketplace-test-fixtures.test.ts",
-        "tests/unit/provider-service-catalogue-api.test.ts"
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+        "netlify/functions/provider-bookings.mjs",
+        "netlify/functions/marketplace-customers.mjs",
+        "tests/unit/provider-bookings-api.test.ts",
+        "tests/unit/marketplace-customers-api.test.ts"
       ],
       "verification": {
         "checks": [
