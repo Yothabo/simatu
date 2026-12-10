@@ -227,6 +227,17 @@ FROM generate_series(1,12) AS g(n)
 ON CONFLICT (email,test_batch_id) DO UPDATE
 SET display_name=EXCLUDED.display_name,is_test_data=TRUE,updated_at=NOW();
 
+-- Link synthetic product-order snapshots to the synthetic customer directory for admin history.
+UPDATE public.marketplace_orders o
+SET customer_name=tc.display_name,customer_email=tc.email,updated_at=NOW()
+FROM public.marketplace_test_customers tc
+WHERE o.is_test_data IS TRUE
+  AND o.test_batch_id='marketplace-payment-simulation'
+  AND tc.test_batch_id='marketplace-payment-simulation'
+  AND tc.email='qa.customer.'||
+    lpad((((right(o.order_number,3)::integer-1)%12)+1)::text,2,'0')||
+    '@example.invalid';
+
 -- Synthetic service bookings cover the provider booking lifecycle. They are visible only
 -- through the authenticated Beta admin API; no customer notification or payment is triggered.
 WITH seed AS (
