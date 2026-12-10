@@ -192,12 +192,15 @@ export function rankMarketplaceProductSections<T extends MarketplaceSectionProdu
 ): RankedMarketplaceProductSections<T> {
   const claimed = new Set<string>();
   const sections = {} as RankedMarketplaceProductSections<T>;
+  // Reserve newly published inventory before activity-based rails claim it.
+  // A new product may also be trending or popular, but each curated product
+  // appears in only one rail; the exhaustive All products rail remains separate.
   const priority: MarketplaceProductSection[] = [
     'featured',
+    'new-arrivals',
     'trending',
     'popular',
     'recommended',
-    'new-arrivals',
   ];
 
   for (const section of priority) {
