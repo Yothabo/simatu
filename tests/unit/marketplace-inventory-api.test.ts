@@ -80,6 +80,7 @@ describe('marketplace inventory API', () => {
   it('includes synthetic inventory in Beta and excludes it from Production', async () => {
     mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'preview');
     mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
     await handler(makeRequest());
