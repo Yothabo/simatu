@@ -1964,7 +1964,7 @@
       "title": "Complete marketplace catalogue and purchase-cycle test fixtures",
       "objective": "Provide isolated synthetic data for product, inventory, order, provider-service and analytics screen testing while preserving public catalogue isolation and the Beta-only simulated-payment gate.",
       "status": "active",
-      "currentStage": "verify",
+      "currentStage": "implement",
       "scope": [
         "tasks/register.json",
         "database/migrations",
@@ -2570,6 +2570,19 @@
             "tests/unit/marketplace-customers-api.test.ts",
             "tests/unit/provider-bookings-api.test.ts",
             "tests/unit/netlify-database-tls.test.ts"
+          ]
+        },
+        {
+          "note": "Extended the customer directory to aggregate order count, paid order count, lifetime value and service booking count using separate lateral aggregates to avoid row multiplication. Updated the fixture to link each synthetic customer's reserved example.invalid identity to two test orders and two test bookings; re-applied the idempotent fixture and verified each customer rollup. Focused test assertions and full CI verification pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "customer order/booking history extension committed to codex/simatu-work; idempotent fixture reapplied; main and beta untouched",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-customers.mjs",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "tests/unit/marketplace-customers-api.test.ts"
           ]
         }
       ],
