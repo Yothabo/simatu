@@ -113,6 +113,12 @@ const INVOICE_PRODUCTS = [
 ];
 const invoiceSku = (code) => 'SIM-PHARM-INVOICE-' + code.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
 const invoiceBySku = new Map(INVOICE_PRODUCTS.map((item) => [invoiceSku(item.code), item]));
+if (INVOICE_PRODUCTS.length !== 12
+  || new Set(INVOICE_PRODUCTS.map((item) => item.code.toUpperCase())).size !== 12
+  || INVOICE_PRODUCTS.some((item) => !CATALOGUE[item.category] || !Number.isFinite(item.unitPrice)
+    || item.unitPrice <= 0 || !Number.isInteger(item.quantitySupplied) || item.quantitySupplied <= 0)) {
+  throw new Error('Invoice-derived pharmacy product facts failed validation.');
+}
 
 for (const [key, expected] of Object.entries({
   MARKETPLACE_ENVIRONMENT: 'beta',
