@@ -164,13 +164,52 @@ export function rankMarketplaceProductSection<T extends MarketplaceSectionProduc
   } else if (section === 'all') {
     eligible.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || newestFirst(a, b) || a.name.localeCompare(b.name));
   } else {
-    // Recommendation is a ranked view of every eligible database product;
-    // explicit admin recommendations and observed customer activity lead.
+    // Recommendations need an explicit editorial decision or observed customer
+    // activity. A catalogue row by itself is not a recommendation signal.
+    eligible = eligible.filter((product) =>
+      product.isRecommended === true
+      || (product.salesCount || 0) > 0
+      || (product.recentEngagementCount || 0) > 0
+      || (product.trendScore || 0) > 0);
     eligible.sort((a, b) =>
       (Number(b.isRecommended === true) - Number(a.isRecommended === true))
       || relevance(a, b));
   }
   return eligible.slice(0, Math.max(0, limit));
+}
+
+export type RankedMarketplaceProductSections<T extends MarketplaceSectionProduct> =
+  Record<MarketplaceProductSection, T[]>;
+
+/**
+ * Assigns each product to at most one curated section. "All" is intentionally
+ * exhaustive and therefore includes products already shown in curated rails.
+ */
+export function rankMarketplaceProductSections<T extends MarketplaceSectionProduct>(
+  products: T[],
+  limit = 8,
+  now = Date.now(),
+): RankedMarketplaceProductSections<T> {
+  const claimed = new Set<string>();
+  const sections = {} as RankedMarketplaceProductSections<T>;
+  const priority: MarketplaceProductSection[] = [
+    'featured',
+    'trending',
+    'popular',
+    'recommended',
+    'new-arrivals',
+  ];
+
+  for (const section of priority) {
+    const ranked = rankMarketplaceProductSection(products, section, products.length, now);
+    sections[section] = ranked
+      .filter((product) => !claimed.has(product.id))
+      .slice(0, Math.max(0, limit));
+    sections[section].forEach((product) => claimed.add(product.id));
+  }
+
+  sections.all = rankMarketplaceProductSection(products, 'all', products.length, now);
+  return sections;
 }
 
 const normalizeSearchText = (value: unknown) => String(value ?? '')
