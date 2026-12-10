@@ -2069,7 +2069,7 @@
           "completedAt": "2026-12-09T20:30:00.000Z"
         },
         "verify": {
-          "evidence": "Earlier full local verification passed TypeScript, production build and 444 unit tests across 49 files. Follow-up generator/discovery changes and explicit test-gate fixes are committed on codex/simatu-work. CI is re-running; the connected Beta database was read-only inspected and found 13 published pharmacy subcategories, 50 existing pharmacy-live-test products with is_test_data=false, 100 stock movements (opening/reversal only), 50 zero-stock balances, no linked orders/events, and no image-credit table. No database writes or deployments were performed.",
+          "evidence": "Latest GitHub Actions run 48579415798 passed: task register validation, changed-file scope guard, task-controller tests, Node syntax check for the generator, TypeScript, production build, and 450 unit tests across 50 files. Supabase Read-Only Audit also passed. Live database inspection confirms 13 published Pharmaceuticals subcategories, 50 tagged but misflagged seed products, no linked orders/discovery events, zero net stock, and the image-credit table is not yet installed. No fixture SQL has been generated/applied and no database writes were performed.",
           "completedAt": "2026-12-10T00:00:00.000Z"
         }
       },
@@ -2818,22 +2818,37 @@
           {
             "name": "Pharmaceutical fixture generator coverage",
             "status": "pending",
-            "details": "Expanded the generated catalogue to 15 unique products in each of 15 published Pharmaceuticals subcategories (225 total); generated SQL has not yet been produced or applied."
+            "details": "Aligned the generator to the live database's 13 published Pharmaceuticals subcategories; target is 15 unique products per subcategory (195 total). Node syntax check passed in CI. SQL generation/application and post-apply database verification remain pending."
           },
           {
             "name": "Historical order and discovery signal coverage",
             "status": "pending",
-            "details": "Generator now models pending, confirmed, processing, shipped, delivered and cancelled order states; purchase events are emitted only for paid, non-cancelled orders. Re-run and database verification pending."
+            "details": "Generator defines 273 historical orders across six lifecycle states, links orders to 12 reserved example.invalid customers, creates inventory movement history and purchase events only for paid non-cancelled orders. SQL generation/application and post-apply database verification remain pending."
           },
           {
             "name": "Discovery section allocation regression",
-            "status": "pending",
-            "details": "New-arrivals products are reserved before activity-based rails; new regression test and existing empty-state component tests require local execution."
+            "status": "passed",
+            "details": "New-arrivals priority regression and single-empty-state/hidden-empty-section component tests passed in CI; discovery-engine test suite passed."
           },
           {
             "name": "Legacy pharmacy fixture isolation",
-            "status": "pending",
-            "details": "Live product discovery, checkout, order admin and inventory reads now require test_batch_id IS NULL for non-test records; the old pharmacy-live-test batch is blocked until correctly reclassified."
+            "status": "passed",
+            "details": "Public product discovery, checkout, order admin and inventory reads now require a null test_batch_id for live records. Regression tests passed in CI; existing 50 misflagged pharmacy rows remain hidden until the generated SQL reclassifies them."
+          },
+          {
+            "name": "Beta fixture generator syntax check",
+            "status": "passed",
+            "details": "node --check scripts/generate-pharmaceuticals-beta-fixtures.mjs passed in GitHub Actions."
+          },
+          {
+            "name": "Latest GitHub Actions build verification",
+            "status": "passed",
+            "details": "Run 48579415798 passed task register validation, changed-file scope guard, task-controller tests, TypeScript check, production build and 450 unit tests across 50 files."
+          },
+          {
+            "name": "Latest Supabase Read-Only Audit",
+            "status": "passed",
+            "details": "Read-only audit workflow passed for the same codex/simatu-work commit; no database writes were performed."
           }
         ]
       },
@@ -2853,9 +2868,9 @@
         "Verify Netlify Beta has MARKETPLACE_PAYMENT_PROVIDER=simulated and MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true only in the non-production context.",
         "Verify RESEND_API_KEY and RESEND_FROM_EMAIL are configured with a verified sender domain; perform an end-to-end test order and confirm the email arrives.",
         "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
-        "Complete pharmaceutical regulatory review for the 38 products still marked not_reviewed; do not bypass the sale-eligibility guard.",
+        "Keep all synthetic Pharmaceuticals fixtures marked not_reviewed and non-saleable outside Beta simulation; complete real regulatory review only before any real-world listing.",
         "Perform a live Netlify Beta checkout after confirming the Beta database and Resend configuration; verify the created order, simulated payment attempt, inventory commitment, delivered confirmation email and admin fulfilment status progression.",
-        "Run focused marketplace simulated-refund, checkout-payment, order-state and OrderDetailsModal tests; then run TypeScript, production build, full unit tests, task guards and Supabase read-only audit.",
+        "After the fixture SQL is applied, run a local Beta checkout/refund smoke test and verify email delivery, order state progression, inventory commitment and refund behavior.",
         "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification.",
         "Deploy a permitted Beta preview and perform browser-level smoke tests of Customers and Service Bookings; do not merge into protected beta without explicit authorization.",
         "Apply database/migrations/20261210_002_marketplace_product_image_credits.sql manually to the intended Beta database before running the fixture generator; the connected project currently has no image-credit table.",
