@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
@@ -30,6 +30,7 @@ beforeEach(() => {
   vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
   vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
   vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
   vi.stubEnv('VERCEL_ENV', 'preview');
   mocks.requireAdmin.mockResolvedValue({
     id: '323e4567-e89b-42d3-a456-426614174000',
@@ -71,6 +72,8 @@ beforeEach(() => {
   });
   mocks.connect.mockResolvedValue({ query: mocks.query, release: mocks.release });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace simulated test refunds', () => {
   it('records a full simulated refund for a delivered test order without requiring a bank verification', async () => {
