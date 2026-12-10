@@ -26,7 +26,7 @@ const CATALOGUE = {
     ['Weekly Pill Organiser',59],['Stainless Steel Water Bottle 750ml',149],['Hydration Bottle with Time Markers',119],['Digital Kitchen Scale',199],['Food and Wellness Journal',89],['Travel Pill Case',39],['Reusable Hot Water Bottle',99],['Meal Prep Container Set',129],['Measuring Cup Set',59],['Insulated Hydration Flask',179],['Compact Tablet Storage Case',49],['Reusable Warm Therapy Wrap',109],
   ]},
   'vitamins-supplements': { query: 'vitamin supplement bottle capsule packaging wellness product photography', products: [
-    ['Demo Vitamin C Capsules 30s',89],['Demo Daily Multivitamin Tablets 30s',119],['Demo Vitamin D Capsules 30s',99],['Demo Magnesium Tablets 30s',109],['Demo Zinc Tablets 30s',79],['Demo Calcium Tablets 30s',99],['Demo B-Complex Capsules 30s',109],['Demo Omega Oil Capsules 30s',139],['Demo Electrolyte Sachet Pack',89],['Demo Vitamin B12 Tablets 30s',99],['Demo Iron Tablets 30s',89],['Demo Probiotic Capsules 30s',149],
+    ['Vitamin C Capsules 30s',89],['Daily Multivitamin Tablets 30s',119],['Vitamin D Capsules 30s',99],['Magnesium Tablets 30s',109],['Zinc Tablets 30s',79],['Calcium Tablets 30s',99],['B-Complex Capsules 30s',109],['Omega Oil Capsules 30s',139],['Electrolyte Sachet Pack',89],['Vitamin B12 Tablets 30s',99],['Iron Tablets 30s',89],['Probiotic Capsules 30s',149],
   ]},
   'oral-dental-care': { query: 'toothbrush toothpaste dental floss oral hygiene product photography', products: [
     ['Soft Bristle Toothbrush',29],['Fluoride Toothpaste 100ml',39],['Mint Dental Floss 50m',35],['Interdental Brush Set',49],['Tongue Cleaning Brush',39],['Travel Dental Care Kit',69],['Electric Toothbrush Replacement Heads',119],['Kids Toothbrush 2 Pack',45],['Retainer Storage Case',49],['Water Flosser Travel Kit',299],['Denture Storage Cup',39],['Mouth Care Travel Bottle Set',59],
@@ -50,7 +50,7 @@ const CATALOGUE = {
     ['Quit Journey Journal',79],['Daily Habit Tracker',59],['Stress Relief Grip Ball',39],['Breathing Exercise Trainer',149],['Pocket Mindfulness Cards',69],['Reusable Water Bottle 500ml',89],['Hand Grip Strength Trainer',79],['Sleep Support Eye Mask',49],['Pocket Activity Timer',59],['Desk Focus Fidget Set',69],['Wellness Goal Planner',89],['Calm Routine Card Set',55],
   ]},
   'medical-devices-diagnostics': { query: 'digital thermometer blood pressure monitor pulse oximeter medical device product photography', products: [
-    ['Demo Digital Thermometer',119],['Demo Blood Pressure Monitor',499],['Demo Pulse Oximeter',299],['Demo Digital Glucose Meter',349],['Demo Digital Bathroom Scale',249],['Demo Compact Nebuliser',599],['Demo Peak Flow Meter',229],['Medical Device Storage Case',99],['Demo Stethoscope',249],['Diagnostic Penlight',69],['Thermometer Protective Case',39],['Medical Equipment Carry Bag',129],
+    ['Digital Thermometer',119],['Blood Pressure Monitor',499],['Pulse Oximeter',299],['Digital Glucose Meter',349],['Digital Bathroom Scale',249],['Compact Nebuliser',599],['Peak Flow Meter',229],['Medical Device Storage Case',99],['Stethoscope',249],['Diagnostic Penlight',69],['Thermometer Protective Case',39],['Medical Equipment Carry Bag',129],
   ]},
 };
 
@@ -244,6 +244,7 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     "DO $$ BEGIN IF to_regclass('public.marketplace_product_image_credits') IS NULL THEN RAISE EXCEPTION 'Apply migration 20261210_002_marketplace_product_image_credits.sql first.'; END IF; END $$;",
     'CREATE TEMP TABLE _pharma_fixture_products (subcategory_slug text,sku text primary key,product_name text,description text,price numeric(12,2),image_url text,photo_id text unique,photographer_name text,photographer_profile_url text,photo_page_url text,sort_order int,created_days_ago int,is_featured boolean,is_recommended boolean,is_new boolean) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_products VALUES', productRows + ';',
+    "DO $ DECLARE pharma_category_id UUID; BEGIN SELECT id INTO pharma_category_id FROM public.marketplace_categories WHERE slug='pharmaceuticals'; IF EXISTS (SELECT 1 FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku WHERE p.marketplace_category_id<>pharma_category_id) THEN RAISE EXCEPTION 'A fixture SKU already belongs to a different category.'; END IF; END $;",
     '',
     'INSERT INTO public.marketplace_products AS existing (name,sku,description,price,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,product_source,created_at,updated_at,is_featured,is_recommended,is_test_data,test_batch_id)',
     "SELECT f.product_name,f.sku,f.description,f.price,f.image_url,c.id,s.id,TRUE,TRUE,f.sort_order,'platform',NOW()-make_interval(days=>f.created_days_ago),NOW(),f.is_featured,f.is_recommended,TRUE," + qBatch,
@@ -260,11 +261,10 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     '',
     'CREATE TEMP TABLE _pharma_fixture_orders(order_number text primary key,sku text,quantity int,days_ago int,customer_index int) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_orders VALUES', orderRows + ';',
-    'INSERT INTO public.marketplace_orders AS existing (order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,created_at,updated_at,is_test_data,test_batch_id)',
+    'INSERT INTO public.marketplace_orders (order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,created_at,updated_at,is_test_data,test_batch_id)',
     "SELECT seed.order_number,'Beta QA Customer '||lpad(seed.customer_index::text,3,'0'),'2782'||lpad(seed.customer_index::text,7,'0'),'Synthetic Beta QA address; not for fulfilment.',ROUND(p.price*seed.quantity,2),'delivered','paid',NOW()-make_interval(days=>seed.days_ago),NOW()-make_interval(days=>seed.days_ago),TRUE," + qBatch,
     'FROM _pharma_fixture_orders seed JOIN public.marketplace_products p ON p.sku=seed.sku',
-    'ON CONFLICT (order_number) DO UPDATE SET customer_name=EXCLUDED.customer_name,customer_phone=EXCLUDED.customer_phone,delivery_address=EXCLUDED.delivery_address,subtotal=EXCLUDED.subtotal,status=EXCLUDED.status,payment_status=EXCLUDED.payment_status,created_at=EXCLUDED.created_at,updated_at=EXCLUDED.updated_at,is_test_data=TRUE,test_batch_id=EXCLUDED.test_batch_id',
-    'WHERE existing.is_test_data IS TRUE AND existing.test_batch_id=' + qBatch + ';',
+    'ON CONFLICT (order_number) DO NOTHING;',
     "INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options,created_at) SELECT o.id,p.id,NULL,p.name,'',p.sku,p.price,seed.quantity,ROUND(p.price*seed.quantity,2),'{}'::jsonb,o.created_at FROM _pharma_fixture_orders seed JOIN public.marketplace_orders o ON o.order_number=seed.order_number JOIN public.marketplace_products p ON p.sku=seed.sku WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_order_items oi WHERE oi.order_id=o.id AND oi.marketplace_product_id=p.id);",
     '',
     "INSERT INTO public.marketplace_inventory_reservations(order_id,order_item_id,marketplace_product_id,marketplace_variant_id,quantity,status,created_at,updated_at) SELECT o.id,oi.id,oi.marketplace_product_id,oi.marketplace_variant_id,oi.quantity,CASE WHEN o.status IN ('shipped','delivered') AND o.payment_status IN ('paid','refunded') THEN 'committed' ELSE 'released' END,o.created_at,o.updated_at FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id WHERE p.test_batch_id=" + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + ' ON CONFLICT (order_item_id) DO NOTHING;',
