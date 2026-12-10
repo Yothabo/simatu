@@ -2353,6 +2353,19 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Aligned marketplace order confirmation and receipt HTML with the established Simatu Cooperative store-administration email design: cooperative masthead, warm neutral canvas, 560px white panel, charcoal rule/footer and structured information panels. Preserved order/payment content, simulated-payment disclosure, plain-text alternative and shared Resend environment variables. Added template-design assertions to the marketplace email unit test. Changes committed on codex/simatu-work; CI verification pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes committed on codex/simatu-work; main and beta untouched; verification pending",
+          "changedFiles": [
+            "netlify/functions/_shared/marketplace-order-email.mjs",
+            "tests/unit/marketplace-order-email.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2473,7 +2486,7 @@
         "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-09T21:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z"
     }
   ]
