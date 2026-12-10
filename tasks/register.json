@@ -1964,7 +1964,7 @@
       "title": "Complete marketplace catalogue and purchase-cycle test fixtures",
       "objective": "Provide isolated synthetic data for product, inventory, order, provider-service and analytics screen testing while preserving public catalogue isolation and the Beta-only simulated-payment gate.",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "scope": [
         "tasks/register.json",
         "database/migrations",
@@ -2057,6 +2057,10 @@
         "implement": {
           "evidence": "Restricted the simulated full-refund action to paid, delivered test orders and added UI regression coverage for permitted and denied cases. Added a backend regression assertion that simulated refunds never write inventory balances or movements. Refund attempts remain append-only and test-order-only; real refunds still require administrator verification. Database migration application and live Beta verification remain pending until the Beta database/environment is confirmed.",
           "completedAt": "2026-12-09T20:30:00.000Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions run 48526098413 passed dependency installation, task register validation, changed-file scope guard, task-controller tests, TypeScript, production build and all unit tests (49 files, 441 tests). Supabase Read-Only Audit run 48526098268 passed. The new migration and fixture were applied to the connected Supabase project; read-only verification confirmed 12 synthetic customers, 24 test bookings across all seven states, zero live customer accounts/profiles, zero non-test bookings, no public-visible test products, RLS enabled and anon/authenticated SELECT denied. Compare review from 07dcc9c9 to this branch head found 15 changed files across 23 commits, with no changes to main or beta.",
+          "completedAt": "2026-12-10T00:00:00.000Z"
         }
       },
       "checkpoints": [
@@ -2547,6 +2551,26 @@
           "changedFiles": [
             "tests/unit/netlify-database-tls.test.ts"
           ]
+        },
+        {
+          "note": "Verification passed after correcting the existing PostgreSQL pool audit count to 44 for the two new API pools. CI run 1287 passed all 441 tests across 49 files, TypeScript and production build; Supabase Read-Only Audit run 795 passed. Database integrity checks found zero invalid booking intervals, missing synthetic customer links, cross-provider references or non-reserved test emails. Final branch diff reviewed. Beta preview/browser smoke test remains pending; no deployment or beta merge performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI and Supabase audit passed; isolated fixtures applied; code committed only to codex/simatu-work; main and beta untouched; no deployment",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+            "netlify/functions/marketplace-customers.mjs",
+            "netlify/functions/provider-bookings.mjs",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+            "src/features/admin/components/AdminBottomNavigation.tsx",
+            "src/pages/admin/components/AdminDashboardContent.tsx",
+            "tests/unit/marketplace-customers-api.test.ts",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/netlify-database-tls.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -2661,10 +2685,30 @@
             "name": "Supabase Read-Only Audit",
             "status": "passed",
             "details": "Read-only audit workflow passed on corrected discovery-intelligence commit."
+          },
+          {
+            "name": "GitHub Actions build verification run 1287",
+            "status": "passed",
+            "details": "Task validation, changed-file scope guard, task-controller tests, TypeScript, production build and 441 unit tests across 49 files passed."
+          },
+          {
+            "name": "Supabase Read-Only Audit run 795",
+            "status": "passed",
+            "details": "Metadata-only and extended read-only security inventory passed after migration and fixture application."
+          },
+          {
+            "name": "Synthetic customer and booking integrity",
+            "status": "passed",
+            "details": "12 synthetic customers, 24 test bookings, all seven statuses; zero invalid intervals, missing customer links, cross-provider references or non-reserved test emails."
+          },
+          {
+            "name": "Test table access controls",
+            "status": "passed",
+            "details": "RLS enabled on both new tables; anon and authenticated roles have no SELECT privileges."
           }
         ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
         "Pull the latest product-section/search commits and run focused discovery-engine, marketplace-products API, taxonomy, pharmaceutical eligibility and checkout tests.",
         "Run TypeScript and the production build against the latest commits; then run the full unit suite and architecture/task guards.",
@@ -2683,11 +2727,13 @@
         "Complete pharmaceutical regulatory review for the 38 products still marked not_reviewed; do not bypass the sale-eligibility guard.",
         "Perform a live Netlify Beta checkout after confirming the Beta database and Resend configuration; verify the created order, simulated payment attempt, inventory commitment, delivered confirmation email and admin fulfilment status progression.",
         "Run focused marketplace simulated-refund, checkout-payment, order-state and OrderDetailsModal tests; then run TypeScript, production build, full unit tests, task guards and Supabase read-only audit.",
-        "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification."
+        "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification.",
+        "Deploy a permitted Beta preview and perform browser-level smoke tests of Customers and Service Bookings; do not merge into protected beta without explicit authorization."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
       "updatedAt": "2026-12-10T00:00:00.000Z",
-      "activatedAt": "2026-12-08T14:51:31.766Z"
+      "activatedAt": "2026-12-08T14:51:31.766Z",
+      "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
   ]
 }
