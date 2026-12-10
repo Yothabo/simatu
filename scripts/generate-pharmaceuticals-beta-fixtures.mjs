@@ -25,7 +25,7 @@ const CATALOGUE = {
     ['Padded Elbow Support Sleeve',119],
     ['Soft Gel Heel Cushion Pair',79],
   ]},
-  'cough-cold-flu': { query: 'nasal care humidifier thermometer steam inhaler healthcare product photography', products: [
+  'cold-flu-allergy': { query: 'nasal care humidifier thermometer steam inhaler healthcare product photography', products: [
     ['Saline Nasal Rinse Bottle Kit',89],['Contactless Forehead Thermometer',99],['Personal Steam Inhaler',249],['Compact Room Humidifier',399],['Child Nasal Aspirator',129],['Reusable Warm Compress',69],['Humidifier Replacement Filter Set',119],['Disposable Face Masks 10 Pack',49],['Pocket Tissue Pack 6 Pack',35],['Thermometer Probe Covers 20 Pack',39],['Humidifier Cleaning Brush',45],['Nasal Care Travel Kit',79],
     ['Portable Nasal Humidifier',329],
     ['Replacement Steam Inhaler Cup',59],
@@ -37,7 +37,7 @@ const CATALOGUE = {
     ['Reusable Digestive Heat Belt',129],
     ['Water Intake Tracker Bottle 1L',139],
   ]},
-  'vitamins-minerals-supplements': { query: 'vitamin supplement bottle capsule packaging wellness product photography', products: [
+  'vitamins-supplements': { query: 'vitamin supplement bottle capsule packaging wellness product photography', products: [
     ['Vitamin C Capsules 30s',89],['Daily Multivitamin Tablets 30s',119],['Vitamin D Capsules 30s',99],['Magnesium Tablets 30s',109],['Zinc Tablets 30s',79],['Calcium Tablets 30s',99],['B-Complex Capsules 30s',109],['Omega Oil Capsules 30s',139],['Electrolyte Sachet Pack',89],['Vitamin B12 Tablets 30s',99],['Iron Tablets 30s',89],['Probiotic Capsules 30s',149],
     ['Vitamin C Effervescent Tablets 10s',69],
     ['Daily Mineral Supplement Sachets 10s',99],
@@ -67,10 +67,8 @@ const CATALOGUE = {
     ['Triangular Support Bandage',35],
     ['First Aid Refill Pack',89],
   ]},
-  'patches-pads-protective-care': { query: 'adhesive heat patches protective dressing pads blister plasters product photography', products: [
-    ['Reusable Heat Patch',89],['Adhesive Heat Patches 3 Pack',69],['Hydrocolloid Blister Plasters 6 Pack',59],['Protective Wound Dressing 10x10cm',49],['Sterile Eye Pads 10 Pack',45],['Absorbent Dressing Pads 10 Pack',55],['Adhesive Protective Film 5 Pack',79],['Reusable Gel Eye Pads',69],['Foot Care Cushion Pads',49],['Waterproof Protective Dressings 10 Pack',59],['Finger Protection Sleeves 2 Pack',39],['Protective Skin Barrier Wipes 20 Pack',89],['Reusable Knee Protective Pad',79],['Silicone Toe Cushion Pads',45],['Non-Adhesive Protective Dressing 5 Pack',69],
-  ]},
-  'womens-health-feminine-care': { query: 'feminine hygiene menstrual care sanitary products product photography', products: [
+
+  'womens-reproductive-health': { query: 'feminine hygiene menstrual care sanitary products product photography', products: [
     ['Sanitary Pads Regular 10 Pack',49],['Reusable Menstrual Cup',129],['Period Care Heat Wrap',99],['Reusable Period Underwear',179],['Breast Pads 30 Pack',69],['Maternity Pads 10 Pack',59],['Reusable Nursing Pads 6 Pack',89],['Intimate Care Wash 200ml',69],['Menstrual Storage Pouch',39],['Hot and Cold Comfort Pack',79],['Demo Pregnancy Test Kit',89],['Demo Ovulation Test Kit',119],
     ['Menstrual Heat Therapy Belt',149],
     ['Reusable Breast Milk Storage Bags 10 Pack',79],
@@ -88,15 +86,13 @@ const CATALOGUE = {
     ['Stress Management Workbook',89],
     ['Portable Calm Routine Timer',99],
   ]},
-  'medical-devices-monitoring': { query: 'digital thermometer blood pressure monitor pulse oximeter medical device product photography', products: [
+  'medical-devices-diagnostics': { query: 'digital thermometer blood pressure monitor pulse oximeter medical device product photography', products: [
     ['Digital Thermometer',119],['Blood Pressure Monitor',499],['Pulse Oximeter',299],['Digital Glucose Meter',349],['Digital Bathroom Scale',249],['Compact Nebuliser',599],['Peak Flow Meter',229],['Medical Device Storage Case',99],['Stethoscope',249],['Diagnostic Penlight',69],['Thermometer Protective Case',39],['Medical Equipment Carry Bag',129],
     ['Digital Oral Thermometer',129],
     ['Wrist Blood Pressure Monitor',549],
     ['Pulse Oximeter Carry Case',69],
   ]},
-  'prescription-chronic-medication': { query: 'prescription medicine pharmacy bottle blister pack medication packaging product photography', products: [
-    ['Prescription Medicine Listing A',199],['Chronic Care Medicine Listing B',229],['Blood Pressure Medicine Listing',179],['Diabetes Care Medicine Listing',249],['Asthma Medicine Listing',189],['Cholesterol Medicine Listing',169],['Thyroid Medicine Listing',159],['Chronic Pain Medicine Listing',219],['Prescription Refill Demo Pack',99],['Chronic Medication Repeat Pack',129],['Medication Review Demo Listing',89],['Prescription Dispensing Demo Record',59],['Chronic Medication Storage Demo Case',89],['Medication Dose Reminder Demo Pack',79],['Prescription Refill Tracking Demo Journal',69],
-  ]},
+
 };
 
 for (const [key, expected] of Object.entries({
