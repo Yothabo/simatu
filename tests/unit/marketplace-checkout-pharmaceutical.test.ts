@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
@@ -26,6 +26,11 @@ const productId = '123e4567-e89b-42d3-a456-426614174000';
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
+  vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
+  vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
+  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+  vi.stubEnv('VERCEL_ENV', 'preview');
   mocks.clientQuery.mockImplementation(async (sql: string) => {
     if (sql.includes('SELECT COUNT(*)::int AS count')) return { rowCount: 1, rows: [{ count: 0 }] };
     if (sql.includes('FROM public.marketplace_products mp')) return { rowCount: 0, rows: [] };
@@ -36,6 +41,8 @@ beforeEach(() => {
     release: mocks.release,
   });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace checkout pharmaceutical eligibility', () => {
   it('applies the same fail-closed eligibility policy before reserving stock', async () => {
