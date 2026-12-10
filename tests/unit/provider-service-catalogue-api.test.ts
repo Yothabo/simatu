@@ -58,7 +58,8 @@ describe('provider service catalogue API', () => {
     const response = await providerServices(request);
 
     expect(response.status).toBe(200);
-    expect(mocks.query.mock.calls[0][1]).toEqual([storeId]);
+    expect(mocks.query.mock.calls[0][1]).toEqual([storeId, false]);
+    expect(mocks.query.mock.calls[0][0]).toContain("s.slug NOT LIKE 'test-%'");
   });
 
   it('rejects platform admins attempting provider service writes', async () => {

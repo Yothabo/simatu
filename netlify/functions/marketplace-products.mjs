@@ -96,8 +96,14 @@ async function list(request) {
     : ['mp.is_active IS TRUE'];
   const vals = [];
   if (!adminScope) {
-    // Public discovery must never expose synthetic/test products, regardless of deployment environment.
-    filters.push("mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE AND mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
+    // Public test products are only discoverable in explicitly enabled Beta simulation.
+    const includeBetaTestProducts = canViewMarketplaceTestFixtures()
+      && process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
+      && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true';
+    const testBatchId = process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation';
+    vals.push(includeBetaTestProducts, testBatchId);
+    filters.push(`((mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE) OR (mp.is_test_data IS TRUE AND $1::boolean IS TRUE AND mp.test_batch_id = $2))`);
+    filters.push("mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
     filters.push(`(mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})`);
   }
   const cat = url.searchParams.get('category');

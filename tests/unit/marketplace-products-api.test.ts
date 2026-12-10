@@ -104,7 +104,8 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).not.toContain('mp.supplier_cost');
     expect(productQuery).toContain('mp.is_test_data IS NOT TRUE');
     expect(productQuery).not.toContain('MARKETPLACE_TEST_MODE');
-    expect(productQuery).not.toContain('test_batch_id');
+    expect(productQuery).toContain('mp.test_batch_id = $2');
+    expect(productQuery).not.toContain('SELECT mp.is_test_data');
     expect(productQuery).toContain('o.is_test_data IS NOT TRUE');
     expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
     expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
@@ -137,6 +138,19 @@ describe('marketplace products API: public field projection', () => {
     expect(response.status).toBe(200);
     const query = mocks.poolQuery.mock.calls[0][0] as string;
     expect(query).toContain('mp.is_test_data IS NOT TRUE');
+  });
+
+  it('exposes the synthetic product batch to public Beta discovery only with simulated payments enabled', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
+    vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
+    const response = await handler(makeRequest());
+    expect(response.status).toBe(200);
+    const query = mocks.poolQuery.mock.calls[0][0] as string;
+    expect(query).toContain('mp.test_batch_id = $2');
+    expect(mocks.poolQuery.mock.calls[0][1]).toEqual([true, 'marketplace-payment-simulation']);
+    expect(query).not.toContain('SELECT mp.is_test_data');
   });
 
   it('keeps the administrative product projection behind super-admin authorization', async () => {
