@@ -78,6 +78,20 @@ describe('provider booking administration API', () => {
     expect(mocks.query.mock.calls[0][1]).toEqual([storeId, true]);
   });
 
+
+  it('allows platform administrators to review all providers without allowing mutations', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: adminId, role: 'super_admin', store_id: null, is_active: true,
+    });
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+
+    const response = await providerBookings(request());
+
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][1]).toEqual([null, false]);
+    expect(mocks.query.mock.calls[0][0]).toContain('($1::uuid IS NULL OR b.store_id = $1)');
+  });
+
   it('rejects booking mutations by platform administrators', async () => {
     mocks.requireAdmin.mockResolvedValue({
       id: adminId, role: 'super_admin', store_id: null, is_active: true,
