@@ -135,15 +135,15 @@ try {
     'SELECT p.sku,p.name,p.description,p.price::text,s.slug AS subcategory_slug',
     'FROM public.marketplace_products p JOIN public.marketplace_categories c ON c.id=p.marketplace_category_id',
     'JOIN public.marketplace_subcategories s ON s.id=p.marketplace_subcategory_id',
-    "WHERE c.slug='pharmaceuticals' AND (p.sku LIKE 'SIM-PHARM-%'",
-    "OR p.test_batch_id LIKE 'pharmacy-live-test-%' OR p.test_batch_id=$1)",
+    "WHERE c.slug='pharmaceuticals' AND (p.test_batch_id LIKE 'pharmacy-live-test-%'",
+    "OR p.test_batch_id=$1)",
     'ORDER BY s.sort_order,p.sku',
   ].join('\n'), [BATCH_ID]);
   const nonFixtureResult = await pool.query([
     'SELECT COUNT(*)::int AS count FROM public.marketplace_products p',
     'JOIN public.marketplace_categories c ON c.id=p.marketplace_category_id',
-    "WHERE c.slug='pharmaceuticals' AND NOT (p.sku LIKE 'SIM-PHARM-%'",
-    "OR p.test_batch_id LIKE 'pharmacy-live-test-%' OR p.test_batch_id=$1)",
+    "WHERE c.slug='pharmaceuticals' AND p.test_batch_id IS DISTINCT FROM $1 AND COALESCE(p.test_batch_id,'') NOT LIKE 'pharmacy-live-test-%'",
+    "OR p.test_batch_id=$1)",
   ].join('\n'), [BATCH_ID]);
 
   const subcategories = subcategoriesResult.rows;
