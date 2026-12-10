@@ -142,7 +142,8 @@ describe('marketplace simulated checkout lifecycle', () => {
     expect(queries.some((sql) => sql.includes('INSERT INTO public.marketplace_payment_attempts'))).toBe(true);
     const productLookup = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('FROM public.marketplace_products mp'));
     expect(String(productLookup?.[0])).toContain('mp.is_test_data IS NOT TRUE');
-    expect(productLookup?.[1]).toEqual([productId]);
+    expect(String(productLookup?.[0])).toContain('mp.test_batch_id = $3');
+    expect(productLookup?.[1]).toEqual([productId, true, 'marketplace-payment-simulation']);
     const orderInsert = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('INSERT INTO public.marketplace_orders'));
     expect(orderInsert?.[1]?.slice(-2)).toEqual([true, 'marketplace-payment-simulation']);
     expect(queries.some((sql) => sql.includes('set_config(\'app.payment_attempt_id\''))).toBe(true);
@@ -190,7 +191,7 @@ describe('marketplace simulated checkout lifecycle', () => {
     expect(response.status).toBe(409);
     const productLookup = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('FROM public.marketplace_products mp'));
     expect(String(productLookup?.[0])).toContain('mp.is_test_data IS NOT TRUE');
-    expect(productLookup?.[1]).toEqual([productId]);
+    expect(productLookup?.[1]).toEqual([productId, false, null]);
     expect(mocks.clientQuery.mock.calls.some(([sql]) => String(sql).includes('INSERT INTO public.marketplace_orders'))).toBe(false);
   });
 });

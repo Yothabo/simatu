@@ -221,11 +221,17 @@ async function createOrder(body) {
          FROM public.marketplace_products mp
          JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
          WHERE mp.id=$1 AND mp.is_active IS TRUE
-           AND mp.is_test_data IS NOT TRUE
-           AND mp.marketplace_visible IS TRUE
+           AND (
+             (mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE)
+             OR (
+               mp.is_test_data IS TRUE
+               AND $2::boolean IS TRUE
+               AND mp.test_batch_id = $3
+             )
+           )
            AND (mc.slug <> 'pharmaceuticals' OR ${pharmaceuticalEligibilitySql('mp')})
          FOR UPDATE OF mp`,
-        [item.productId],
+        [item.productId, simulatePayment, orderTestBatchId],
       );
       if (!pr.rowCount) { await client.query('ROLLBACK'); return error('A product is no longer available or is not approved for sale.',409); }
       const product=pr.rows[0];

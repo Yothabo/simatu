@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-09T21:17:00.000Z",
+  "updatedAt": "2026-12-10T00:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -1961,8 +1961,8 @@
     },
     {
       "id": "SIM-013",
-      "title": "Create Pharmaceuticals marketplace category, taxonomy, attributes and seed catalogue",
-      "objective": "Introduce Pharmaceuticals as the 19th marketplace category without changing the 64-tile Moodboard capacity; define scalable pharmacy subcategories and typed category/subcategory product attributes; seed invoice-supported products with verified facts only and enforce applicable product eligibility controls.",
+      "title": "Complete marketplace catalogue and purchase-cycle test fixtures",
+      "objective": "Provide isolated synthetic data for product, inventory, order, provider-service and analytics screen testing while preserving public catalogue isolation and the Beta-only simulated-payment gate.",
       "status": "active",
       "currentStage": "implement",
       "scope": [
@@ -1998,7 +1998,11 @@
         "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
         "tests/unit/discovery-engine.test.ts",
         "netlify/functions/_shared/marketplace-order-email.mjs",
-        "docs/operations"
+        "docs/operations",
+        "database/fixtures",
+        "database/fixtures/simatu-screen-test-data.sql",
+        "tests/unit/marketplace-checkout-payment.test.ts",
+        "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2366,6 +2370,20 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Prepared repeatable synthetic catalogue, inventory, provider-service, order, simulated-payment/refund and analytics fixtures. Test products remain hidden from public discovery and are checkout-eligible only under the explicit Beta simulated-payment gate with an exact batch match. Provider services remain drafts with fixture-labelled category approvals. No real customer accounts, emails, funds or bookings are created.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes prepared on codex/simatu-work; shared Supabase fixture execution pending; main and beta untouched",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-checkout-payment.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2423,7 +2441,8 @@
         "src/features/admin/hooks/useAdminOrders.ts",
         "src/pages/admin/components/AdminOrderModals.tsx",
         "src/pages/admin/hooks/useAdminPageActions.ts",
-        "tests/unit/marketplace-simulated-refund.test.ts"
+        "tests/unit/marketplace-simulated-refund.test.ts",
+        "database/fixtures/simatu-screen-test-data.sql"
       ],
       "verification": {
         "checks": [
