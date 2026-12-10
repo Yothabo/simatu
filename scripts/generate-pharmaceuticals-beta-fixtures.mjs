@@ -475,7 +475,7 @@ async function loadUnsplashPhotos(slug, key, cache, usedPhotoIds = new Set(), us
 
     for (let page = 1; page <= PAGE_COUNT; page += 1) {
       const cacheKey = queryKey + ':page:' + page;
-      if (!Array.isArray(cache.search[cacheKey]) || !cache.search[cacheKey].length) {
+      if (!Array.isArray(cache.search[cacheKey])) {
         const url = new URL('https://api.unsplash.com/search/photos');
         url.searchParams.set('query', query);
         url.searchParams.set('per_page', '30');
