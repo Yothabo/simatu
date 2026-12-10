@@ -55,7 +55,7 @@ psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f database/migrations/20261210_00
 psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -v marketplace_fixture_mode=true -f database/fixtures/pharmaceuticals-beta-generated.sql
 ```
 
-The generated SQL is idempotent for its deterministic product SKUs, order numbers, event session keys, and inventory movement reasons. It preserves existing non-fixture catalogue rows and aborts if any non-fixture Pharmaceuticals product is found.
+The generated SQL is idempotent for its deterministic product SKUs, order numbers, event session keys, and inventory movement reasons. It does not modify non-fixture catalogue rows and aborts if any non-fixture Pharmaceuticals product is found, preventing the synthetic catalogue from being mixed with real listings.
 
 ## Expected discovery behaviour
 
