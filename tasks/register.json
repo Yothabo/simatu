@@ -1964,7 +1964,7 @@
       "title": "Complete marketplace catalogue and purchase-cycle test fixtures",
       "objective": "Provide isolated synthetic data for product, inventory, order, provider-service and analytics screen testing while preserving public catalogue isolation and the Beta-only simulated-payment gate.",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "scope": [
         "tasks/register.json",
         "database/migrations",
@@ -2059,7 +2059,7 @@
           "completedAt": "2026-12-09T20:30:00.000Z"
         },
         "verify": {
-          "evidence": "GitHub Actions run 48526098413 passed dependency installation, task register validation, changed-file scope guard, task-controller tests, TypeScript, production build and all unit tests (49 files, 441 tests). Supabase Read-Only Audit run 48526098268 passed. The new migration and fixture were applied to the connected Supabase project; read-only verification confirmed 12 synthetic customers, 24 test bookings across all seven states, zero live customer accounts/profiles, zero non-test bookings, no public-visible test products, RLS enabled and anon/authenticated SELECT denied. Compare review from 07dcc9c9 to this branch head found 15 changed files across 23 commits, with no changes to main or beta.",
+          "evidence": "Final GitHub Actions Build Verification run 48526768380 passed dependency installation, task register validation, changed-file scope guard, task-controller tests, TypeScript, production build and all unit tests (49 files, 441 tests). Supabase Read-Only Audit run 48526768418 passed. The migration and idempotent fixture were applied to the connected Supabase project. Read-only verification confirmed 12 synthetic customers, each linked to two synthetic orders and two synthetic service bookings; booking rows span all seven lifecycle states. The exact customer-directory lateral aggregate query returned correct order/booking counts and paid lifetime values without row multiplication. Security checks confirmed RLS enabled, anon/authenticated SELECT denied, zero live customer accounts/profiles, zero non-test bookings, zero public-visible test products, and no cross-provider or invalid-time booking rows. Final compare from 07dcc9c9 to the branch head showed 15 changed files, 30 commits ahead and zero commits behind.",
           "completedAt": "2026-12-10T00:00:00.000Z"
         }
       },
@@ -2584,6 +2584,21 @@
             "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
             "tests/unit/marketplace-customers-api.test.ts"
           ]
+        },
+        {
+          "note": "Final verification passed after linking each synthetic customer to two test product orders and two provider bookings and extending the customer directory with order count, paid order count, lifetime value and booking count. CI run 1294 passed TypeScript, production build and 441 tests across 49 files; Supabase Read-Only Audit run 802 passed. The exact customer directory SQL was executed read-only and returned correct per-customer rollups. No deployment or beta merge performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI and Supabase read-only audit passed; synthetic customers/bookings applied and verified; code committed only to codex/simatu-work; main and beta untouched; deployment not performed",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-customers.mjs",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "tests/unit/marketplace-customers-api.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2718,6 +2733,21 @@
             "name": "Test table access controls",
             "status": "passed",
             "details": "RLS enabled on both new tables; anon and authenticated roles have no SELECT privileges."
+          },
+          {
+            "name": "GitHub Actions build verification run 1294",
+            "status": "passed",
+            "details": "Task governance, TypeScript, production build and 441 unit tests across 49 test files passed."
+          },
+          {
+            "name": "Supabase Read-Only Audit run 802",
+            "status": "passed",
+            "details": "Metadata-only and extended read-only security inventory passed."
+          },
+          {
+            "name": "Customer order and booking rollups",
+            "status": "passed",
+            "details": "Read-only execution of the exact customer directory SQL returned 12 synthetic customers with two orders and two bookings each, correct paid order counts and lifetime value without join multiplication."
           }
         ]
       },
