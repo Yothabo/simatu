@@ -301,7 +301,7 @@ try {
         daysAgo: period.daysAgo,
         customerName: customer.display_name,
         customerEmail: customer.email,
-        customerPhone: customer.phone || '2782' + String(customerSlot).padStart(7, '0'),
+        customerPhone: customer.phone || '0000000' + String(customerSlot).padStart(3, '0'),
         status: period.status,
         paymentStatus: period.paymentStatus,
       });
