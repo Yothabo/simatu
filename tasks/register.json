@@ -2016,7 +2016,11 @@
         "netlify/functions/provider-bookings.mjs",
         "netlify/functions/marketplace-customers.mjs",
         "tests/unit/provider-bookings-api.test.ts",
-        "tests/unit/marketplace-customers-api.test.ts"
+        "tests/unit/marketplace-customers-api.test.ts",
+        "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+        "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+        "src/features/admin/components/AdminBottomNavigation.tsx",
+        "src/pages/admin/components/AdminDashboardContent.tsx"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2044,7 +2048,9 @@
         "Add provider-owned service booking persistence with a composite service/store foreign key, customer snapshots, appointment interval, timezone, lifecycle states, and strict test-versus-live identity constraints.",
         "Add authenticated customer-directory and provider-booking admin APIs; enforce super-admin-only global customer access, provider store scoping, forward-only booking transitions, and Beta-only visibility for synthetic rows.",
         "Extend the idempotent screen fixture with synthetic customer records and provider bookings across lifecycle states; do not trigger real email, payment, customer authentication or public discovery.",
-        "Keep public booking creation, availability collision/capacity enforcement, payment, refunds and notifications explicitly out of scope until separately implemented and tested."
+        "Keep public booking creation, availability collision/capacity enforcement, payment, refunds and notifications explicitly out of scope until separately implemented and tested.",
+        "Add an admin provider-bookings workspace and platform customer directory screen; expose them through role-appropriate navigation and preserve responsive loading, empty and error states.",
+        "Allow platform administrators to review all provider bookings without mutating provider booking state; provider administrators may update only their own provider bookings through permitted lifecycle transitions."
       ],
       "stageRecords": {
         "implement": {
@@ -2493,6 +2499,22 @@
             "tests/unit/marketplace-customers-api.test.ts",
             "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md"
           ]
+        },
+        {
+          "note": "Connected the customer directory and provider booking APIs to new admin workspaces and role-aware navigation. Platform admins can review all provider bookings and access the global customer directory; provider admins can manage only their own bookings. CI and local verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; no database migration/fixture execution; main and beta untouched",
+          "changedFiles": [
+            "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "src/features/admin/components/AdminBottomNavigation.tsx",
+            "src/features/admin/types/admin.types.ts",
+            "src/pages/admin/components/AdminDashboardContent.tsx",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/marketplace-customers-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -2564,7 +2586,11 @@
         "netlify/functions/provider-bookings.mjs",
         "netlify/functions/marketplace-customers.mjs",
         "tests/unit/provider-bookings-api.test.ts",
-        "tests/unit/marketplace-customers-api.test.ts"
+        "tests/unit/marketplace-customers-api.test.ts",
+        "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+        "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+        "src/features/admin/components/AdminBottomNavigation.tsx",
+        "src/pages/admin/components/AdminDashboardContent.tsx"
       ],
       "verification": {
         "checks": [
