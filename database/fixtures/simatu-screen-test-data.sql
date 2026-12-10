@@ -217,4 +217,71 @@ BEGIN
 END
 $$;
 
+
+-- Synthetic customer directory records are not auth accounts and cannot sign in.
+INSERT INTO public.marketplace_test_customers (display_name,email,phone,test_batch_id,is_test_data)
+SELECT 'TEST CUSTOMER '||lpad(n::text,2,'0'),
+       'qa.customer.'||lpad(n::text,2,'0')||'@example.invalid',
+       NULL,'marketplace-payment-simulation',TRUE
+FROM generate_series(1,12) AS g(n)
+ON CONFLICT (email,test_batch_id) DO UPDATE
+SET display_name=EXCLUDED.display_name,is_test_data=TRUE,updated_at=NOW();
+
+-- Synthetic service bookings cover the provider booking lifecycle. They are visible only
+-- through the authenticated Beta admin API; no customer notification or payment is triggered.
+WITH seed AS (
+ SELECT n,
+        ((n-1)%12)+1 AS customer_index,
+        CASE WHEN n<=4 THEN 'completed'
+             WHEN n<=8 THEN 'confirmed'
+             WHEN n<=12 THEN 'requested'
+             WHEN n=13 THEN 'in_progress'
+             WHEN n<=16 THEN 'cancelled'
+             WHEN n<=20 THEN 'declined'
+             ELSE 'no_show' END AS booking_status,
+        CASE WHEN n<=4 THEN NOW()-make_interval(days=>n+1)
+             WHEN n<=8 THEN NOW()+make_interval(days=>n-4)
+             WHEN n<=12 THEN NOW()+make_interval(days=>n-4)
+             WHEN n=13 THEN NOW()-interval '30 minutes'
+             ELSE NOW()-make_interval(days=>n-12) END AS starts_at,
+        CASE WHEN n<=3 THEN 'test-nail-care-appointment'
+             WHEN n<=6 THEN 'test-makeup-application'
+             WHEN n<=9 THEN 'test-hair-styling-session'
+             WHEN n<=12 THEN 'test-private-tutoring'
+             WHEN n<=15 THEN 'test-it-support-session'
+             WHEN n<=18 THEN 'test-business-consultation'
+             ELSE 'test-home-plumbing-callout' END AS service_slug
+ FROM generate_series(1,24) AS g(n)
+), resolved AS (
+ SELECT seed.*,ps.id service_id,ps.store_id,ps.duration_minutes,
+        c.id test_customer_id,c.display_name,c.email,c.phone,
+        price.amount_minor
+ FROM seed
+ JOIN public.provider_services ps ON ps.slug=seed.service_slug
+ JOIN public.marketplace_test_customers c
+   ON c.email='qa.customer.'||lpad(seed.customer_index::text,2,'0')||'@example.invalid'
+ LEFT JOIN LATERAL (
+   SELECT amount_minor FROM public.provider_service_prices p
+   WHERE p.service_id=ps.id AND p.is_primary IS TRUE ORDER BY p.created_at DESC LIMIT 1
+ ) price ON TRUE
+)
+INSERT INTO public.provider_service_bookings
+ (booking_number,store_id,service_id,test_customer_id,customer_name,customer_email,customer_phone,
+  starts_at,ends_at,timezone,status,amount_minor,currency_code,customer_note,is_test_data,test_batch_id)
+SELECT 'SIMATU-SVC-QA-20261210-'||lpad(n::text,3,'0'),
+       store_id,service_id,test_customer_id,display_name,email,phone,
+       starts_at,starts_at+make_interval(mins=>GREATEST(duration_minutes,30)),
+       'Africa/Johannesburg',booking_status,amount_minor,'ZAR',
+       'TEST FIXTURE ONLY. No real service has been requested or delivered.',
+       TRUE,'marketplace-payment-simulation'
+FROM resolved
+ON CONFLICT (booking_number) DO UPDATE
+SET store_id=EXCLUDED.store_id,service_id=EXCLUDED.service_id,
+    test_customer_id=EXCLUDED.test_customer_id,customer_name=EXCLUDED.customer_name,
+    customer_email=EXCLUDED.customer_email,customer_phone=EXCLUDED.customer_phone,
+    starts_at=EXCLUDED.starts_at,ends_at=EXCLUDED.ends_at,timezone=EXCLUDED.timezone,
+    status=EXCLUDED.status,amount_minor=EXCLUDED.amount_minor,currency_code=EXCLUDED.currency_code,
+    customer_note=EXCLUDED.customer_note,is_test_data=TRUE,
+    test_batch_id='marketplace-payment-simulation',updated_at=NOW();
+
 COMMIT;
