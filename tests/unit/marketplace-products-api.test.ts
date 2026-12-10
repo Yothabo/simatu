@@ -143,6 +143,7 @@ describe('marketplace products API: public field projection', () => {
 
   it('exposes the synthetic product batch to public Beta discovery only with simulated payments enabled', async () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'preview');
     vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
