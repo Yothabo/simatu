@@ -121,6 +121,7 @@ describe('marketplace products API: public field projection', () => {
 
   it('shows synthetic products to Beta admins only', async () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'preview');
     mocks.requireAdmin.mockResolvedValue({ id: 'admin-id', role: 'super_admin', is_active: true });
     const response = await handler(makeRequest('?scope=admin'));
