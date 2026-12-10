@@ -115,8 +115,9 @@ async function list(request) {
     ? 'mp.*'
     : `mp.id, mp.name, mp.sku, mp.description, mp.price, mp.image_url,
        mp.marketplace_category_id, mp.marketplace_subcategory_id,
-       mp.is_active, mp.marketplace_visible, mp.sort_order,
-       mp.is_featured, mp.is_recommended, mp.created_at, mp.updated_at`;
+       mp.is_active,
+       CASE WHEN mp.is_test_data IS TRUE THEN TRUE ELSE mp.marketplace_visible END AS marketplace_visible,
+       mp.sort_order, mp.is_featured, mp.is_recommended, mp.created_at, mp.updated_at`;
   const variantColumns = adminScope
     ? '*'
     : 'id, marketplace_product_id, sku, name, price, options, is_active, sort_order, created_at, updated_at';

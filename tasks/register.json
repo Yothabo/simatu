@@ -2455,6 +2455,18 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Completed the Beta public product projection for synthetic listings: the public API marks only gated matching test-batch products as visible in its response, satisfying the existing client-side marketplace_visible guard while the database flag remains false and Production/non-Beta APIs never return those rows.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic catalogue, inventory, orders and provider-service fixtures populated; Beta discovery, checkout, admin and analytics test paths gated; CI and Supabase audit pending; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [

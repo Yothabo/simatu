@@ -150,6 +150,7 @@ describe('marketplace products API: public field projection', () => {
     const query = mocks.poolQuery.mock.calls[0][0] as string;
     expect(query).toContain('mp.test_batch_id = $2');
     expect(query).toContain('o.test_batch_id = $2');
+    expect(query).toContain('CASE WHEN mp.is_test_data IS TRUE THEN TRUE ELSE mp.marketplace_visible END AS marketplace_visible');
     expect(mocks.poolQuery.mock.calls[0][1]).toEqual([true, 'marketplace-payment-simulation']);
     expect(query).not.toContain('SELECT mp.is_test_data');
   });
