@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('pg', () => ({
   Pool: class {
@@ -19,6 +19,8 @@ import {
   normalizeMarketplacePaymentVerification,
   simulatedPaymentEnabled,
 } from '../../netlify/functions/marketplace-orders.mjs';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace order state machine', () => {
   it('binds its IP rate limit to the public checkout API path', () => {
@@ -96,6 +98,7 @@ describe('marketplace order state machine', () => {
     vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'preview');
     expect(simulatedPaymentEnabled()).toBe(true);
 
@@ -109,7 +112,6 @@ describe('marketplace order state machine', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'false');
     expect(simulatedPaymentEnabled()).toBe(false);
-    vi.unstubAllEnvs();
   });
 
   it('treats a repeated status as idempotent', () => {
