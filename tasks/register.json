@@ -2069,7 +2069,7 @@
           "completedAt": "2026-12-09T20:30:00.000Z"
         },
         "verify": {
-          "evidence": "Latest GitHub Actions run 48579415798 passed: task register validation, changed-file scope guard, task-controller tests, Node syntax check for the generator, TypeScript, production build, and 450 unit tests across 50 files. Supabase Read-Only Audit also passed. Live database inspection confirms 13 published Pharmaceuticals subcategories, 50 tagged but misflagged seed products, no linked orders/discovery events, zero net stock, and the image-credit table is not yet installed. No fixture SQL has been generated/applied and no database writes were performed.",
+          "evidence": "Latest GitHub Actions run 48582292416 passed: task register validation, changed-file scope guard, task-controller tests, Node syntax check for the generator, TypeScript, production build and 450 unit tests across 50 files. Supabase Read-Only Audit run 48582292147 also passed. Read-only database inspection confirms 13 published Pharmaceuticals subcategories, 50 tagged but misflagged seed products, one repeated image per subcategory, no linked orders/discovery events, zero net stock, 12 reserved synthetic customers, and no image-credit table. No fixture SQL has been generated/applied and no database writes were performed.",
           "completedAt": "2026-12-10T00:00:00.000Z"
         }
       },
@@ -2659,6 +2659,17 @@
             "tests/unit/marketplace-order-state.test.ts",
             "tests/unit/marketplace-simulated-refund.test.ts"
           ]
+        },
+        {
+          "note": "Completed the fixture-generator refinement and CI verification. The generated target now includes 195 products across the 13 live subcategories, including 12 invoice-derived items with source supplier unit prices/costs and supplied quantities; all other demo products are explicitly synthetic. Each product receives a distinct product-specific Unsplash photo with source credits. Historical orders are linked to 12 reserved example.invalid customers, receive simulated payment attempts, and are marked email-not-configured so no email is sent. The generator creates historical inventory, order and discovery activity, and its SQL is guarded against non-fixture SKU conflicts. CI passed Node syntax, task guards, TypeScript, production build and 450 unit tests; Supabase read-only audit passed. SQL generation/application and Beta database confirmation remain outstanding.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI green on codex/simatu-work; Supabase read-only audit green; fixture SQL not yet generated or applied; main and beta untouched; no database writes",
+          "changedFiles": [
+            "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2818,12 +2829,12 @@
           {
             "name": "Pharmaceutical fixture generator coverage",
             "status": "pending",
-            "details": "Aligned the generator to the live database's 13 published Pharmaceuticals subcategories; target is 15 unique products per subcategory (195 total). Node syntax check passed in CI. SQL generation/application and post-apply database verification remain pending."
+            "details": "Aligned to the live 13 published Pharmaceuticals subcategories; 15 unique products per subcategory (195 total). Includes all 12 invoice-derived products with source unit price recorded as supplier_cost and a clearly disclosed Beta-only QA display price; invoice-supplied quantities are represented as a dated test replenishment. No active ingredients, regulatory schedules or retail prices are inferred. Node syntax check passed; SQL generation/application remains pending."
           },
           {
             "name": "Historical order and discovery signal coverage",
             "status": "pending",
-            "details": "Generator defines 273 historical orders across six lifecycle states, links orders to 12 reserved example.invalid customers, creates inventory movement history and purchase events only for paid non-cancelled orders. SQL generation/application and post-apply database verification remain pending."
+            "details": "Generator defines 273 historical orders across six lifecycle states, links snapshots to 12 reserved example.invalid customers, creates 273 simulated payment attempts, 1,338+ stock movement records including invoice-derived receipts, and purchase events only for paid non-cancelled orders. Confirmation email state is not_configured and no emails/payments are dispatched. SQL generation/application and post-apply verification remain pending."
           },
           {
             "name": "Discovery section allocation regression",
@@ -2838,7 +2849,7 @@
           {
             "name": "Beta fixture generator syntax check",
             "status": "passed",
-            "details": "node --check scripts/generate-pharmaceuticals-beta-fixtures.mjs passed in GitHub Actions."
+            "details": "node --check scripts/generate-pharmaceuticals-beta-fixtures.mjs passed in GitHub Actions after invoice, payment-attempt, customer-linkage and image-deduplication changes."
           },
           {
             "name": "Latest GitHub Actions build verification",
@@ -2873,7 +2884,7 @@
         "After the fixture SQL is applied, run a local Beta checkout/refund smoke test and verify email delivery, order state progression, inventory commitment and refund behavior.",
         "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification.",
         "Deploy a permitted Beta preview and perform browser-level smoke tests of Customers and Service Bookings; do not merge into protected beta without explicit authorization.",
-        "Apply database/migrations/20261210_002_marketplace_product_image_credits.sql manually to the intended Beta database before running the fixture generator; the connected project currently has no image-credit table.",
+        "Confirm SUPABASE_DB_URL points to the intended Beta database (not production), then apply database/migrations/20261210_002_marketplace_product_image_credits.sql manually before running the fixture generator.",
         "Run npm run fixtures:pharmaceuticals:generate with the explicit Beta fixture gate and Unsplash access key; inspect the generated SQL before applying it with psql -v marketplace_fixture_mode=true.",
         "Verify the generated dataset against the live taxonomy: 13 published Pharmaceuticals subcategories, at least 15 unique products per subcategory, unique image URLs/photo IDs, approximately 195 products and 273 synthetic historical orders, valid inventory balances/movements and purchase events only for paid non-cancelled orders.",
         "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock."
