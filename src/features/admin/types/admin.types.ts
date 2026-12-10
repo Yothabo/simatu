@@ -7,7 +7,7 @@ export type AdminRow = AdminProduct & {
   created_at: string;
 };
 
-export type Tab = 'overview' | 'products' | 'orders' | 'inventory' | 'activities' | 'business' | 'marketplace' | 'settings';
+export type Tab = 'overview' | 'products' | 'orders' | 'inventory' | 'activities' | 'business' | 'marketplace' | 'customers' | 'bookings' | 'settings';
 
 export type CategoryFilter = string;
 
