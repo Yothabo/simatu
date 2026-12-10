@@ -91,12 +91,12 @@ WHERE NOT EXISTS (SELECT 1 FROM public.provider_service_prices x WHERE x.service
 
 INSERT INTO public.service_availability_rules
  (store_id,service_id,weekday,start_local_time,end_local_time,timezone,effective_from,is_active)
-SELECT ps.store_id,ps.id,wd,'09:00'::time,'17:00'::time,'Africa/Johannesburg',CURRENT_DATE,TRUE
-FROM public.provider_services ps CROSS JOIN generate_series(1,5) AS wd
+SELECT ps.store_id,ps.id,days.weekday,'09:00'::time,'17:00'::time,'Africa/Johannesburg',CURRENT_DATE,TRUE
+FROM public.provider_services ps CROSS JOIN generate_series(1,5) AS days(weekday)
 WHERE ps.slug LIKE 'test-%'
  AND NOT EXISTS (
   SELECT 1 FROM public.service_availability_rules ar
-  WHERE ar.service_id=ps.id AND ar.weekday=wd AND ar.timezone='Africa/Johannesburg'
+  WHERE ar.service_id=ps.id AND ar.weekday=days.weekday AND ar.timezone='Africa/Johannesburg'
  );
 
 -- 24 unmistakable test orders spanning operational states and the current analytics period.
