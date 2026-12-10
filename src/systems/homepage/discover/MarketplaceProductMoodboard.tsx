@@ -231,8 +231,8 @@ export default function MarketplaceProductMoodboard({
   );
 
   const sectionDefinitions: Array<{ key: SectionKey; title: string; products: MarketplaceMoodboardProduct[] }> = [
-    { key: 'recommended', title: 'Recommended', products: rankedSections.recommended },
     { key: 'trending', title: 'Trending', products: rankedSections.trending },
+    { key: 'recommended', title: 'Recommended', products: rankedSections.recommended },
     { key: 'popular', title: 'Popular', products: rankedSections.popular },
     { key: 'new-arrivals', title: 'New arrivals', products: rankedSections['new-arrivals'] },
     { key: 'featured', title: 'Featured', products: rankedSections.featured },
@@ -296,7 +296,7 @@ export default function MarketplaceProductMoodboard({
         ))}
 
         {!loading && !error && visibleSections.length === 0 && (
-          <p className="marketplace-product-list-section__empty" role="note">
+          <p className="marketplace-product-list-empty" role="note">
             No products are available in this subcategory yet.
           </p>
         )}
