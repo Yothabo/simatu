@@ -64,7 +64,16 @@ export default async function handler(request) {
         LEFT JOIN LATERAL (
           SELECT COUNT(*)::integer AS order_count,
                  COUNT(*) FILTER (WHERE payment_status = 'paid')::integer AS paid_order_count,
-                 COALESCE(SUM(subtotal) FILTER (WHERE payment_status = 'paid'), 0)::numeric(12,2) AS lifetime_value,
+                 (
+                   COALESCE(SUM(subtotal) FILTER (WHERE payment_status = 'paid'), 0)
+                   - COALESCE((SELECT SUM(ra.amount)
+                       FROM public.marketplace_refund_attempts ra
+                       JOIN public.marketplace_orders ro ON ro.id = ra.order_id
+                       WHERE lower(ro.customer_email) = lower(tc.email)
+                         AND ro.is_test_data IS TRUE AND ro.test_batch_id = tc.test_batch_id
+                         AND ro.payment_status = 'paid'
+                         AND ra.status = 'succeeded' AND ra.is_test_data IS TRUE), 0)
+                 )::numeric(12,2) AS lifetime_value,
                  MAX(created_at) AS last_order_at
           FROM public.marketplace_orders
           WHERE lower(customer_email) = lower(tc.email)
@@ -93,7 +102,15 @@ export default async function handler(request) {
         LEFT JOIN LATERAL (
           SELECT COUNT(*)::integer AS order_count,
                  COUNT(*) FILTER (WHERE payment_status = 'paid')::integer AS paid_order_count,
-                 COALESCE(SUM(subtotal) FILTER (WHERE payment_status = 'paid'), 0)::numeric(12,2) AS lifetime_value,
+                 (
+                   COALESCE(SUM(subtotal) FILTER (WHERE payment_status = 'paid'), 0)
+                   - COALESCE((SELECT SUM(ra.amount)
+                       FROM public.marketplace_refund_attempts ra
+                       JOIN public.marketplace_orders ro ON ro.id = ra.order_id
+                       WHERE lower(ro.customer_email) = lower(au.email)
+                         AND ro.is_test_data IS FALSE AND ro.payment_status = 'paid'
+                         AND ra.status = 'succeeded' AND ra.is_test_data IS FALSE), 0)
+                 )::numeric(12,2) AS lifetime_value,
                  MAX(created_at) AS last_order_at
           FROM public.marketplace_orders
           WHERE lower(customer_email) = lower(au.email)
