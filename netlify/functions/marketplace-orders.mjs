@@ -223,7 +223,7 @@ async function createOrder(body) {
          JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
          WHERE mp.id=$1 AND mp.is_active IS TRUE
            AND (
-             (mp.is_test_data IS NOT TRUE AND mp.marketplace_visible IS TRUE)
+             (mp.is_test_data IS NOT TRUE AND mp.test_batch_id IS NULL AND mp.marketplace_visible IS TRUE)
              OR (
                mp.is_test_data IS TRUE
                AND $2::boolean IS TRUE
@@ -377,7 +377,7 @@ async function adminList(request) {
   const status=url.searchParams.get('status');
   const values=[]; const where=[];
   if(status&&orderStatuses.includes(status)){values.push(status);where.push('o.status=$1');}
-  if(!canViewMarketplaceTestFixtures()) where.push('o.is_test_data IS NOT TRUE');
+  if(!canViewMarketplaceTestFixtures()) where.push('o.is_test_data IS NOT TRUE AND o.test_batch_id IS NULL');
   const orders=await pool.query('SELECT o.* FROM public.marketplace_orders o '+(where.length?'WHERE '+where.join(' AND '):'')+' ORDER BY o.created_at DESC LIMIT 200',values);
   if(!orders.rowCount) return json({orders:[]},200,{'Cache-Control':'private,no-store'});
   const ids=orders.rows.map(o=>o.id);
