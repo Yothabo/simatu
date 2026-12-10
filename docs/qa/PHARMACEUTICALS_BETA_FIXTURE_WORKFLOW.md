@@ -24,7 +24,27 @@ MARKETPLACE_PAYMENT_TEST_BATCH_ID=marketplace-payment-simulation
 UNSPLASH_ACCESS_KEY=your_unsplash_access_key
 ```
 
-The generator also requires `SUPABASE_DB_URL`. It uses this connection for read-only catalogue inspection.
+The generator also requires `SUPABASE_DB_URL`. It uses this connection for read-only catalogue inspection. Apply the taxonomy and image-credit migrations first; the taxonomy migration restores the accepted 15 subcategories.
+
+## Pharmaceuticals subcategories
+
+The restored taxonomy contains all 15 accepted subcategories:
+
+1. Skin Care & Dermatology
+2. Pain & Fever Relief
+3. Cough, Cold & Flu
+4. Digestive & Gut Health
+5. Vitamins, Minerals & Supplements
+6. Oral & Dental Care
+7. Ear & Eye Care
+8. Hair & Scalp Treatments
+9. First Aid & Wound Care
+10. Patches, Pads & Protective Care
+11. Women’s Health & Feminine Care
+12. Baby & Children’s Health
+13. Smoking Cessation
+14. Medical Devices & Monitoring
+15. Prescription & Chronic Medication
 
 ## Generate the SQL
 
@@ -52,6 +72,8 @@ First verify that `SUPABASE_DB_URL` points to the intended Beta/shared Supabase 
 ```bash
 set -a && . ./.env && set +a
 psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f database/migrations/20261210_002_marketplace_product_image_credits.sql
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f database/migrations/20261210_003_pharmaceuticals_restore_15_subcategories.sql
+npm run fixtures:pharmaceuticals:generate
 psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -v marketplace_fixture_mode=true -f database/fixtures/pharmaceuticals-beta-generated.sql
 ```
 
