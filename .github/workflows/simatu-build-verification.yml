@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - name: Install dependencies from the verified lockfile
         run: npm ci --no-audit --no-fund
+      - name: Check Beta fixture generator syntax
+        run: node --check scripts/generate-pharmaceuticals-beta-fixtures.mjs
       - name: Validate task register
         run: npm run task:validate
       - name: Enforce changed-file task scope
