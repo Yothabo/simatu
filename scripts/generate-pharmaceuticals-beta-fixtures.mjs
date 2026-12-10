@@ -212,16 +212,39 @@ try {
   let customerIndex = 0;
   for (const product of targets) {
     const periods = product.slot <= 3
-      ? [{ key: 'old', daysAgo: 35, quantity: 1 }]
+      ? [{ key: 'delivered', daysAgo: 35, quantity: 1, status: 'delivered', paymentStatus: 'paid' }]
       : product.slot <= 6
-        ? [{ key: 'old', daysAgo: 35, quantity: 1 }, { key: 'previous', daysAgo: 10, quantity: 1 }, { key: 'recent', daysAgo: 3, quantity: 2 }]
+        ? [
+          { key: 'delivered', daysAgo: 35, quantity: 1, status: 'delivered', paymentStatus: 'paid' },
+          { key: 'shipped', daysAgo: 10, quantity: 1, status: 'shipped', paymentStatus: 'paid' },
+          { key: 'processing', daysAgo: 3, quantity: 2, status: 'processing', paymentStatus: 'paid' },
+        ]
         : product.slot <= 9
-          ? [{ key: 'old', daysAgo: 35, quantity: 1 }, { key: 'previous', daysAgo: 10, quantity: 3 }]
-          : [];
+          ? [
+            { key: 'delivered', daysAgo: 35, quantity: 1, status: 'delivered', paymentStatus: 'paid' },
+            { key: 'confirmed', daysAgo: 10, quantity: 3, status: 'confirmed', paymentStatus: 'paid' },
+          ]
+          : product.slot <= 12
+            ? [{
+              key: product.slot === 10 ? 'pending' : product.slot === 11 ? 'failed' : 'awaiting-payment',
+              daysAgo: 2,
+              quantity: 1,
+              status: product.slot === 11 ? 'cancelled' : 'pending',
+              paymentStatus: product.slot === 11 ? 'failed' : 'pending',
+            }]
+            : [];
     for (const period of periods) {
       customerIndex += 1;
       const digest = createHash('sha256').update(product.sku + ':' + period.key).digest('hex').slice(0, 20).toUpperCase();
-      orderLines.push({ orderNumber: 'SIM-PHARM-QA-' + digest, sku: product.sku, quantity: period.quantity, daysAgo: period.daysAgo, customerIndex });
+      orderLines.push({
+        orderNumber: 'SIM-PHARM-QA-' + digest,
+        sku: product.sku,
+        quantity: period.quantity,
+        daysAgo: period.daysAgo,
+        customerIndex,
+        status: period.status,
+        paymentStatus: period.paymentStatus,
+      });
     }
   }
 
@@ -257,7 +280,7 @@ try {
     row.isFeatured ? 'TRUE' : 'FALSE', row.isRecommended ? 'TRUE' : 'FALSE', row.isNew ? 'TRUE' : 'FALSE',
   ].join(', ') + ')').join(',\n');
   const orderRows = orderLines.map((row) => '(' + [
-    sqlQuote(row.orderNumber), sqlQuote(row.sku), row.quantity, row.daysAgo, row.customerIndex,
+    sqlQuote(row.orderNumber), sqlQuote(row.sku), row.quantity, row.daysAgo, row.customerIndex, sqlQuote(row.status), sqlQuote(row.paymentStatus),
   ].join(', ') + ')').join(',\n');
   const eventRows = events.map((row) => '(' + [
     sqlQuote(row.eventType), sqlQuote(row.sku), row.daysAgo, sqlQuote(row.sessionKey), '0',
@@ -304,15 +327,15 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     'DELETE FROM public.marketplace_product_attribute_values v USING public.product_attribute_definitions d,public.marketplace_products p WHERE v.definition_id=d.id AND v.marketplace_product_id=p.id AND p.test_batch_id=' + qBatch + " AND d.scope='system' AND d.attribute_key IN ('prescription_required','active_ingredients','registration_number','sahpra_registration_number');",
     "INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) SELECT p.id,d.id,to_jsonb(a.attribute_value) FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku CROSS JOIN LATERAL (VALUES ('brand','Simatu QA'),('product_identity',f.product_name),('regulatory_classification','not_assessed'),('medicine_schedule','not_assessed'),('sale_eligibility','not_reviewed')) a(attribute_key,attribute_value) JOIN public.product_attribute_definitions d ON d.attribute_key=a.attribute_key AND d.scope='system' AND d.is_active IS TRUE WHERE f.is_new IS TRUE ON CONFLICT (marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW();",
     '',
-    'CREATE TEMP TABLE _pharma_fixture_orders(order_number text primary key,sku text,quantity int,days_ago int,customer_index int) ON COMMIT DROP;',
+    'CREATE TEMP TABLE _pharma_fixture_orders(order_number text primary key,sku text,quantity int,days_ago int,customer_index int,status text,payment_status text) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_orders VALUES', orderRows + ';',
     'INSERT INTO public.marketplace_orders (order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,created_at,updated_at,is_test_data,test_batch_id)',
-    "SELECT seed.order_number,'Beta QA Customer '||lpad(seed.customer_index::text,3,'0'),'2782'||lpad(seed.customer_index::text,7,'0'),'Synthetic Beta QA address; not for fulfilment.',ROUND(p.price*seed.quantity,2),'delivered','paid',NOW()-make_interval(days=>seed.days_ago),NOW()-make_interval(days=>seed.days_ago),TRUE," + qBatch,
+    "SELECT seed.order_number,'Beta QA Customer '||lpad(seed.customer_index::text,3,'0'),'2782'||lpad(seed.customer_index::text,7,'0'),'Synthetic Beta QA address; not for fulfilment.',ROUND(p.price*seed.quantity,2),seed.status,seed.payment_status,NOW()-make_interval(days=>seed.days_ago),NOW()-make_interval(days=>seed.days_ago),TRUE," + qBatch,
     'FROM _pharma_fixture_orders seed JOIN public.marketplace_products p ON p.sku=seed.sku',
     'ON CONFLICT (order_number) DO NOTHING;',
     "INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options,created_at) SELECT o.id,p.id,NULL,p.name,'',p.sku,p.price,seed.quantity,ROUND(p.price*seed.quantity,2),'{}'::jsonb,o.created_at FROM _pharma_fixture_orders seed JOIN public.marketplace_orders o ON o.order_number=seed.order_number JOIN public.marketplace_products p ON p.sku=seed.sku WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_order_items oi WHERE oi.order_id=o.id AND oi.marketplace_product_id=p.id);",
     '',
-    "INSERT INTO public.marketplace_inventory_reservations(order_id,order_item_id,marketplace_product_id,marketplace_variant_id,quantity,status,created_at,updated_at) SELECT o.id,oi.id,oi.marketplace_product_id,oi.marketplace_variant_id,oi.quantity,CASE WHEN o.status IN ('shipped','delivered') AND o.payment_status IN ('paid','refunded') THEN 'committed' ELSE 'released' END,o.created_at,o.updated_at FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id WHERE p.test_batch_id=" + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + ' ON CONFLICT (order_item_id) DO NOTHING;',
+    "INSERT INTO public.marketplace_inventory_reservations(order_id,order_item_id,marketplace_product_id,marketplace_variant_id,quantity,status,created_at,updated_at) SELECT o.id,oi.id,oi.marketplace_product_id,oi.marketplace_variant_id,oi.quantity,CASE WHEN o.status IN ('processing','shipped','delivered') AND o.payment_status='paid' THEN 'committed' ELSE 'released' END,o.created_at,o.updated_at FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id WHERE p.test_batch_id=" + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + ' ON CONFLICT (order_item_id) DO NOTHING;',
     '',
     'WITH stock_seed(movement_type,quantity_delta,days_ago,reason) AS (VALUES (\'opening_stock\',120,60,\'Beta QA fixture opening stock; simulated, not physical supplier inventory.\'),(\'replenishment\',30,35,\'Beta QA fixture historical replenishment; simulated.\'),(\'adjustment_increase\',5,24,\'Beta QA fixture historical stock adjustment increase; simulated.\'),(\'adjustment_decrease\',-2,18,\'Beta QA fixture historical stock adjustment decrease; simulated.\'))',
     "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,reason,actor_email,created_at) SELECT p.id,NULL,s.movement_type,s.quantity_delta,0,'admin',s.reason,'beta-qa-fixtures@simatu.test',NOW()-make_interval(days=>s.days_ago) FROM public.marketplace_products p JOIN public.marketplace_categories c ON c.id=p.marketplace_category_id CROSS JOIN stock_seed s WHERE c.slug='pharmaceuticals' AND p.test_batch_id=" + qBatch + ' AND NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.marketplace_product_id=p.id AND m.movement_type=s.movement_type AND m.reason=s.reason);',
@@ -321,7 +344,7 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,source_id,reason,created_at) SELECT i.marketplace_product_id,NULL,'reservation',0,i.quantity,'order',i.order_id,'Beta QA fixture reservation: '||i.order_number||' / '||i.item_id,i.created_at FROM fixture_items i WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.source_id=i.order_id AND m.marketplace_product_id=i.marketplace_product_id AND m.movement_type='reservation' AND m.reason='Beta QA fixture reservation: '||i.order_number||' / '||i.item_id);",
     '',
     'WITH fixture_items AS (SELECT o.id AS order_id,o.order_number,o.status,o.payment_status,o.created_at,oi.id AS item_id,oi.marketplace_product_id,oi.quantity FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id WHERE p.test_batch_id=' + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + ')',
-    "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,source_id,reason,created_at) SELECT i.marketplace_product_id,NULL,CASE WHEN i.status IN ('shipped','delivered') AND i.payment_status IN ('paid','refunded') THEN 'fulfilment' ELSE 'reservation_release' END,CASE WHEN i.status IN ('shipped','delivered') AND i.payment_status IN ('paid','refunded') THEN -i.quantity ELSE 0 END,-i.quantity,'order',i.order_id,'Beta QA fixture fulfilment or release: '||i.order_number||' / '||i.item_id,i.created_at+INTERVAL '1 hour' FROM fixture_items i WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.source_id=i.order_id AND m.marketplace_product_id=i.marketplace_product_id AND m.movement_type IN ('fulfilment','reservation_release') AND m.reason='Beta QA fixture fulfilment or release: '||i.order_number||' / '||i.item_id);",
+    "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,source_id,reason,created_at) SELECT i.marketplace_product_id,NULL,CASE WHEN i.status IN ('processing','shipped','delivered') AND i.payment_status='paid' THEN 'fulfilment' ELSE 'reservation_release' END,CASE WHEN i.status IN ('processing','shipped','delivered') AND i.payment_status='paid' THEN -i.quantity ELSE 0 END,-i.quantity,'order',i.order_id,'Beta QA fixture fulfilment or release: '||i.order_number||' / '||i.item_id,i.created_at+INTERVAL '1 hour' FROM fixture_items i WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.source_id=i.order_id AND m.marketplace_product_id=i.marketplace_product_id AND m.movement_type IN ('fulfilment','reservation_release') AND m.reason='Beta QA fixture fulfilment or release: '||i.order_number||' / '||i.item_id);",
     '',
     'INSERT INTO public.marketplace_inventory_balances(marketplace_product_id,marketplace_variant_id,on_hand_quantity,reserved_quantity,is_initialized,updated_at)',
     'SELECT p.id,NULL,COALESCE(SUM(m.quantity_delta),0)::int,COALESCE(SUM(m.reserved_delta),0)::int,TRUE,NOW() FROM public.marketplace_products p LEFT JOIN public.marketplace_inventory_movements m ON m.marketplace_product_id=p.id AND m.marketplace_variant_id IS NULL WHERE p.test_batch_id=' + qBatch + ' GROUP BY p.id',
@@ -330,7 +353,7 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     'CREATE TEMP TABLE _pharma_fixture_events(event_type text,sku text,days_ago int,session_key text,event_value numeric(14,2)) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_events VALUES', eventRows + ';',
     "INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_value,created_at,event_day) SELECT f.event_type,'pharmaceuticals-'||s.slug,'pharmaceuticals',s.slug,p.id,f.session_key,f.event_value,NOW()-make_interval(days=>f.days_ago),CURRENT_DATE-f.days_ago FROM _pharma_fixture_events f JOIN public.marketplace_products p ON p.sku=f.sku JOIN public.marketplace_subcategories s ON s.id=p.marketplace_subcategory_id ON CONFLICT DO NOTHING;",
-    "INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_value,created_at,event_day) SELECT 'purchase','pharmaceuticals-'||s.slug,'pharmaceuticals',s.slug,p.id,'beta-pharma-purchase:'||o.order_number||':'||oi.id,oi.line_total,o.created_at,o.created_at::date FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id JOIN public.marketplace_subcategories s ON s.id=p.marketplace_subcategory_id WHERE p.test_batch_id=" + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + " AND NOT EXISTS (SELECT 1 FROM public.marketplace_discovery_events e WHERE e.event_type='purchase' AND e.session_key='beta-pharma-purchase:'||o.order_number||':'||oi.id);",
+    "INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_value,created_at,event_day) SELECT 'purchase','pharmaceuticals-'||s.slug,'pharmaceuticals',s.slug,p.id,'beta-pharma-purchase:'||o.order_number||':'||oi.id,oi.line_total,o.created_at,o.created_at::date FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id JOIN public.marketplace_subcategories s ON s.id=p.marketplace_subcategory_id WHERE p.test_batch_id=" + qBatch + " AND o.is_test_data IS TRUE AND o.test_batch_id=" + qBatch + " AND o.payment_status='paid' AND o.status <> 'cancelled' AND NOT EXISTS (SELECT 1 FROM public.marketplace_discovery_events e WHERE e.event_type='purchase' AND e.session_key='beta-pharma-purchase:'||o.order_number||':'||oi.id);",
     '',
     'DO $$ DECLARE pharma_category_id UUID; BEGIN',
     "SELECT id INTO pharma_category_id FROM public.marketplace_categories WHERE slug='pharmaceuticals';",
