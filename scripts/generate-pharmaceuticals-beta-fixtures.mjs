@@ -506,7 +506,9 @@ async function loadUnsplashPhotos(slug, key, cache, usedPhotoIds = new Set(), us
         await new Promise((resolve) => setTimeout(resolve, 150));
       }
 
-      for (const photo of cache.search[cacheKey]) {
+      const pagePhotos = cache.search[cacheKey];
+      if (pagePhotos.length === 0) break;
+      for (const photo of pagePhotos) {
         if (seenIds.has(photo.id) || seenUrls.has(photo.url)) continue;
         seenIds.add(photo.id);
         seenUrls.add(photo.url);
