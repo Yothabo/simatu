@@ -2020,7 +2020,8 @@
         "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
         "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
         "src/features/admin/components/AdminBottomNavigation.tsx",
-        "src/pages/admin/components/AdminDashboardContent.tsx"
+        "src/pages/admin/components/AdminDashboardContent.tsx",
+        "tests/unit/netlify-database-tls.test.ts"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2536,6 +2537,16 @@
             "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
             "database/fixtures/simatu-screen-test-data.sql"
           ]
+        },
+        {
+          "note": "Updated the finite PostgreSQL pool audit's expected file count from 42 to 44 to account for the two new authenticated admin API pools; retained the per-file runtime URL and finite timeout assertions. The first CI run had TypeScript/build/task checks pass and all new endpoint tests pass; the full unit run reported 440 passing and one count-only failure. Re-run pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "audit expectation corrected on codex/simatu-work; first CI identified only stale pool count; main and beta untouched",
+          "changedFiles": [
+            "tests/unit/netlify-database-tls.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -2611,7 +2622,8 @@
         "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
         "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
         "src/features/admin/components/AdminBottomNavigation.tsx",
-        "src/pages/admin/components/AdminDashboardContent.tsx"
+        "src/pages/admin/components/AdminDashboardContent.tsx",
+        "tests/unit/netlify-database-tls.test.ts"
       ],
       "verification": {
         "checks": [
