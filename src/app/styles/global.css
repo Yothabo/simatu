@@ -175,7 +175,7 @@ input:-webkit-autofill:active {
 .marketplace-product-section-dots span.is-active { width:18px; background:#f4f1ec; }
 @media (max-width:480px) { .marketplace-product-list-row { min-height:104px; gap:12px; } .marketplace-product-list-row__image { width:84px; height:84px; flex-basis:84px; } }
 
-/* Discovery sections: stacked lists with a seven-item swipe-paginated Recommended carousel. */
+/* Discovery sections: activity-ranked product rails with four-item swipe pagination. */
 .marketplace-product-moodboard { display:flex; flex-direction:column; gap:22px; }
 .marketplace-product-list-section { display:flex; flex-direction:column; min-width:0; }
 .marketplace-product-list-section__header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 14px 8px; }
