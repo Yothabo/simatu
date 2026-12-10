@@ -448,16 +448,30 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
 async function loadUnsplashPhotos(slug, key, cache, usedPhotoIds = new Set(), usedPhotoUrls = new Set(), requiredCount = 15) {
   cache.search ||= {};
   const catalogue = CATALOGUE[slug];
-  const queries = [catalogue.query, ...(catalogue.fallbackQueries || [])];
+  const sharedQueries = [
+    'pharmacy healthcare products packaging',
+    'medical equipment supplies product photography',
+    'personal care products packaging photography',
+    'wellness health products white background',
+    'medicine bottles boxes pharmacy shelves',
+    'first aid medical supplies product photography',
+    'cosmetics skincare haircare product packaging',
+    'healthcare accessories product photography',
+  ];
+  const queries = [
+    { query: catalogue.query, key: slug },
+    ...(catalogue.fallbackQueries || []).map((query) => ({ query, key: slug + ':fallback:' + createHash('sha1').update(query).digest('hex').slice(0, 12) })),
+    ...sharedQueries.map((query) => ({ query, key: 'shared-pharmaceuticals:' + createHash('sha1').update(query).digest('hex').slice(0, 12) })),
+  ];
   const all = [];
   const seenIds = new Set();
   const seenUrls = new Set();
 
-  for (let queryIndex = 0; queryIndex < queries.length; queryIndex += 1) {
-    const query = queries[queryIndex];
-    const queryKey = queryIndex === 0
-      ? slug
-      : slug + ':fallback:' + createHash('sha1').update(query).digest('hex').slice(0, 12);
+  const exhaustedPools = [];
+  for (const pool of queries) {
+    const query = pool.query;
+    const queryKey = pool.key;
+    let poolCount = 0;
 
     for (let page = 1; page <= PAGE_COUNT; page += 1) {
       const cacheKey = queryKey + ':page:' + page;
@@ -488,13 +502,21 @@ async function loadUnsplashPhotos(slug, key, cache, usedPhotoIds = new Set(), us
         seenIds.add(photo.id);
         seenUrls.add(photo.url);
         all.push(photo);
+        poolCount += 1;
       }
     }
 
+    if (poolCount === 0) exhaustedPools.push(query);
     const unusedCount = all.filter((photo) => !usedPhotoIds.has(photo.id) && !usedPhotoUrls.has(photo.url)).length;
     if (unusedCount >= requiredCount) break;
   }
 
+  const unusedCount = all.filter((photo) => !usedPhotoIds.has(photo.id) && !usedPhotoUrls.has(photo.url)).length;
+  if (unusedCount < requiredCount) {
+    throw new Error('Unsplash image pool exhausted for ' + slug + ': need ' + requiredCount
+      + ' unused unique images, found ' + unusedCount + '. Empty query pools: '
+      + (exhaustedPools.length ? exhaustedPools.join(' | ') : 'none') + '.');
+  }
   return all;
 }
 function scorePhoto(photo, query) {
