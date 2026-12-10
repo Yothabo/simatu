@@ -19,7 +19,11 @@ const CATALOGUE = {
     ['SPF 30 Daily Face Lotion 50ml',139],
     ['Overnight Hand Moisture Mask 75ml',69],
   ]},
-  'pain-fever-relief': { query: 'hot cold therapy gel pack braces support wraps healthcare product photography', products: [
+  'pain-fever-relief': { query: 'hot cold therapy gel pack braces support wraps healthcare product photography', fallbackQueries: [
+    'medical wrist knee ankle support braces compression bandage product photography',
+    'reusable hot cold gel pack heat wrap therapy products photography',
+    'first aid medical support supplies splints bandages healthcare accessories',
+  ], products: [
     ['Reusable Hot and Cold Gel Pack',89],['Microwave Heat Wrap',159],['Adjustable Wrist Support',129],['Neoprene Knee Support',149],['Elastic Crepe Bandage 7.5cm',39],['Reusable Instant Cold Pack',69],['Neck and Shoulder Heat Pad',189],['Compression Ankle Support',119],['Soft Cervical Support Pillow',229],['Sports Recovery Massage Roller',99],['Finger Splint Support',79],['Reusable Cooling Eye Mask',59],
     ['Adjustable Thumb Support',89],
     ['Padded Elbow Support Sleeve',119],
@@ -247,7 +251,7 @@ try {
   const usedPhotoUrls = new Set();
   for (const subcategory of subcategories) {
     const rows = targets.filter((row) => row.subcategorySlug === subcategory.slug);
-    const photos = await loadUnsplashPhotos(subcategory.slug, unsplashKey, cache);
+    const photos = await loadUnsplashPhotos(subcategory.slug, unsplashKey, cache, usedPhotoIds, usedPhotoUrls, rows.length);
     const uniquePhotos = [...new Map(photos.map((photo) => [photo.id, photo])).values()];
     rows.forEach((row) => {
       const available = uniquePhotos
@@ -441,37 +445,58 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
   ].join('\n');
 }
 
-async function loadUnsplashPhotos(slug, key, cache) {
+async function loadUnsplashPhotos(slug, key, cache, usedPhotoIds = new Set(), usedPhotoUrls = new Set(), requiredCount = 15) {
   cache.search ||= {};
+  const catalogue = CATALOGUE[slug];
+  const queries = [catalogue.query, ...(catalogue.fallbackQueries || [])];
   const all = [];
-  for (let page = 1; page <= PAGE_COUNT; page += 1) {
-    const cacheKey = slug + ':page:' + page;
-    if (!Array.isArray(cache.search[cacheKey]) || !cache.search[cacheKey].length) {
-      const url = new URL('https://api.unsplash.com/search/photos');
-      url.searchParams.set('query', CATALOGUE[slug].query);
-      url.searchParams.set('per_page', '30');
-      url.searchParams.set('page', String(page));
-      url.searchParams.set('orientation', 'squarish');
-      url.searchParams.set('content_filter', 'high');
-      const response = await fetch(url, { headers: { Authorization: 'Client-ID ' + key, 'Accept-Version': 'v1' } });
-      if (!response.ok) throw new Error('Unsplash request failed for ' + slug + ' (HTTP ' + response.status + ').');
-      const body = await response.json();
-      cache.search[cacheKey] = (body.results || []).map((photo) => ({
-        id: photo.id, url: photo.urls?.regular || photo.urls?.small,
-        description: photo.alt_description || photo.description || '',
-        tags: (photo.tags || []).map((tag) => tag.title).filter(Boolean),
-        photographer: photo.user?.name || 'Unsplash contributor',
-        photographerUrl: withAttribution(photo.user?.links?.html || 'https://unsplash.com'),
-        photoPageUrl: withAttribution(photo.links?.html || 'https://unsplash.com'),
-      })).filter((photo) => photo.id && photo.url);
-      saveCache(cache);
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    }
-    all.push(...cache.search[cacheKey]);
-  }
-  return [...new Map(all.map((photo) => [photo.id, photo])).values()];
-}
+  const seenIds = new Set();
+  const seenUrls = new Set();
 
+  for (let queryIndex = 0; queryIndex < queries.length; queryIndex += 1) {
+    const query = queries[queryIndex];
+    const queryKey = queryIndex === 0
+      ? slug
+      : slug + ':fallback:' + createHash('sha1').update(query).digest('hex').slice(0, 12);
+
+    for (let page = 1; page <= PAGE_COUNT; page += 1) {
+      const cacheKey = queryKey + ':page:' + page;
+      if (!Array.isArray(cache.search[cacheKey]) || !cache.search[cacheKey].length) {
+        const url = new URL('https://api.unsplash.com/search/photos');
+        url.searchParams.set('query', query);
+        url.searchParams.set('per_page', '30');
+        url.searchParams.set('page', String(page));
+        url.searchParams.set('orientation', 'squarish');
+        url.searchParams.set('content_filter', 'high');
+        const response = await fetch(url, { headers: { Authorization: 'Client-ID ' + key, 'Accept-Version': 'v1' } });
+        if (!response.ok) throw new Error('Unsplash request failed for ' + slug + ' (HTTP ' + response.status + ').');
+        const body = await response.json();
+        cache.search[cacheKey] = (body.results || []).map((photo) => ({
+          id: photo.id, url: photo.urls?.regular || photo.urls?.small,
+          description: photo.alt_description || photo.description || '',
+          tags: (photo.tags || []).map((tag) => tag.title).filter(Boolean),
+          photographer: photo.user?.name || 'Unsplash contributor',
+          photographerUrl: withAttribution(photo.user?.links?.html || 'https://unsplash.com'),
+          photoPageUrl: withAttribution(photo.links?.html || 'https://unsplash.com'),
+        })).filter((photo) => photo.id && photo.url);
+        saveCache(cache);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+
+      for (const photo of cache.search[cacheKey]) {
+        if (seenIds.has(photo.id) || seenUrls.has(photo.url)) continue;
+        seenIds.add(photo.id);
+        seenUrls.add(photo.url);
+        all.push(photo);
+      }
+    }
+
+    const unusedCount = all.filter((photo) => !usedPhotoIds.has(photo.id) && !usedPhotoUrls.has(photo.url)).length;
+    if (unusedCount >= requiredCount) break;
+  }
+
+  return all;
+}
 function scorePhoto(photo, query) {
   const text = (photo.description + ' ' + (photo.tags || []).join(' ')).toLowerCase();
   return query.toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 2)
