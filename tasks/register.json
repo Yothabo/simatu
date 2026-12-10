@@ -2010,7 +2010,8 @@
         "netlify/functions/marketplace-category-assignments.mjs",
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/marketplace-inventory-api.test.ts",
-        "tests/unit/marketplace-test-fixtures.test.ts"
+        "tests/unit/marketplace-test-fixtures.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2427,6 +2428,20 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Extended the Beta-only test visibility gate to public product discovery, but only while the simulated-payment provider and explicit allow flag are enabled and the batch ID matches. Updated the provider service catalogue regression expectation for the Beta visibility parameter. Production and non-Beta product discovery remain test-fixture-free.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "fixture batch populated; Beta-only public/admin test visibility gated; Production filtering committed on codex branch and awaits authorized rollout; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/provider-service-catalogue-api.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2492,7 +2507,8 @@
         "netlify/functions/provider-category-participation.mjs",
         "netlify/functions/marketplace-category-assignments.mjs",
         "tests/unit/marketplace-inventory-api.test.ts",
-        "tests/unit/marketplace-test-fixtures.test.ts"
+        "tests/unit/marketplace-test-fixtures.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts"
       ],
       "verification": {
         "checks": [

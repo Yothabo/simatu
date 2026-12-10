@@ -65,4 +65,7 @@ A simulated refund does not transfer funds and does not automatically restock in
 
 ## Shared-database test fixture visibility
 
-Beta admin APIs display the `marketplace-payment-simulation` fixture batch when `MARKETPLACE_ENVIRONMENT=beta` and the runtime is not Vercel Production. Vercel Production admin APIs filter synthetic products, orders, inventory movements, provider services and fixture-only category approvals from their screens and analytics. Public discovery always excludes test products, and provider service listings remain draft. This allows Beta screen testing against the shared database without synthetic records appearing in Production reporting.
+Beta admin APIs display the `marketplace-payment-simulation` fixture batch when `MARKETPLACE_ENVIRONMENT=beta` and the runtime is not Vercel Production. Vercel Production admin APIs filter synthetic products, orders, inventory movements, provider services and fixture-only category approvals from their screens and analytics. Beta public discovery exposes only the matching synthetic product batch while the simulated-payment gate is enabled; Production and non-Beta public discovery exclude test products. Provider service listings remain draft. This allows Beta screen testing against the shared database without synthetic records appearing in Production reporting.
+
+
+Production visibility filters are implemented on `codex/simatu-work`; they take effect in Vercel Production only after this code is deployed there. Do not merge or deploy to `main` without explicit authorization.
