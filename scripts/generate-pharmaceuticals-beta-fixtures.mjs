@@ -98,18 +98,18 @@ const CATALOGUE = {
 const INVOICE_DATE = '2026-12-02';
 const INVOICE_NUMBER = '209181930';
 const INVOICE_PRODUCTS = [
-  { category: 'skin-care-dermatology', code: '443600', name: 'OXY DAILY MOIST SPF15 100ML', unitPrice: 59.09, quantitySupplied: 60 },
-  { category: 'skin-care-dermatology', code: '9465200', name: 'OXY 5 LOTION 25g', unitPrice: 76.03, quantitySupplied: 60 },
-  { category: 'skin-care-dermatology', code: 'BI030b', name: 'BIO OIL 60ml', unitPrice: 91.53, quantitySupplied: 60 },
-  { category: 'skin-care-dermatology', code: 'FR54', name: 'BIO OIL 25ml', unitPrice: 48.48, quantitySupplied: 60 },
-  { category: 'ear-eye-care', code: 'XP101522', name: 'WAXSOL NF Drops Ear 10ml**', unitPrice: 93.78, quantitySupplied: 24 },
-  { category: 'smoking-cessation', code: '11273301', name: 'INCORITTE GUM F/FRUIT 30.2M', unitPrice: 128.86, quantitySupplied: 18 },
-  { category: 'digestive-gut-health', code: 'XP100102', name: 'ANUSOL OINT 25G', unitPrice: 98.43, quantitySupplied: 60 },
-  { category: 'digestive-gut-health', code: 'XP100103', name: 'ANUSOL SUPPS 12', unitPrice: 105.61, quantitySupplied: 60 },
-  { category: 'oral-dental-care', code: '145693', name: 'TEEJEL 10G Singles', unitPrice: 46.95, quantitySupplied: 24 },
-  { category: 'skin-care-dermatology', code: 'OXY02', name: 'OXY 10 % NIACINAMIDE SERUM', unitPrice: 96.95, quantitySupplied: 24 },
-  { category: 'skin-care-dermatology', code: '1000002', name: 'OXY PRO 10% VITAMIN C SERUM', unitPrice: 166.01, quantitySupplied: 60 },
-  { category: 'hair-scalp-treatments', code: 'XP101260', name: 'SELSUN 2.5% Yellow Shampoo', unitPrice: 75.23, quantitySupplied: 18 },
+  { category: 'skin-care-dermatology', code: '443600', brand: 'OXY', name: 'OXY DAILY MOIST SPF15 100ML', unitPrice: 59.09, quantitySupplied: 60 },
+  { category: 'skin-care-dermatology', code: '9465200', brand: 'OXY', name: 'OXY 5 LOTION 25g', unitPrice: 76.03, quantitySupplied: 60 },
+  { category: 'skin-care-dermatology', code: 'BI030b', brand: 'BIO OIL', name: 'BIO OIL 60ml', unitPrice: 91.53, quantitySupplied: 60 },
+  { category: 'skin-care-dermatology', code: 'FR54', brand: 'BIO OIL', name: 'BIO OIL 25ml', unitPrice: 48.48, quantitySupplied: 60 },
+  { category: 'ear-eye-care', code: 'XP101522', brand: 'WAXSOL', name: 'WAXSOL NF Drops Ear 10ml**', unitPrice: 93.78, quantitySupplied: 24 },
+  { category: 'smoking-cessation', code: '11273301', brand: 'INCORITTE', name: 'INCORITTE GUM F/FRUIT 30.2M', unitPrice: 128.86, quantitySupplied: 18 },
+  { category: 'digestive-gut-health', code: 'XP100102', brand: 'ANUSOL', name: 'ANUSOL OINT 25G', unitPrice: 98.43, quantitySupplied: 60 },
+  { category: 'digestive-gut-health', code: 'XP100103', brand: 'ANUSOL', name: 'ANUSOL SUPPS 12', unitPrice: 105.61, quantitySupplied: 60 },
+  { category: 'oral-dental-care', code: '145693', brand: 'TEEJEL', name: 'TEEJEL 10G Singles', unitPrice: 46.95, quantitySupplied: 24 },
+  { category: 'skin-care-dermatology', code: 'OXY02', brand: 'OXY', name: 'OXY 10 % NIACINAMIDE SERUM', unitPrice: 96.95, quantitySupplied: 24 },
+  { category: 'skin-care-dermatology', code: '1000002', brand: 'OXY', name: 'OXY PRO 10% VITAMIN C SERUM', unitPrice: 166.01, quantitySupplied: 60 },
+  { category: 'hair-scalp-treatments', code: 'XP101260', brand: 'SELSUN', name: 'SELSUN 2.5% Yellow Shampoo', unitPrice: 75.23, quantitySupplied: 18 },
 ];
 const invoiceSku = (code) => 'SIM-PHARM-INVOICE-' + code.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
 const invoiceBySku = new Map(INVOICE_PRODUCTS.map((item) => [invoiceSku(item.code), item]));
@@ -189,6 +189,7 @@ try {
     const rows = existing.map((product) => ({
       sku: product.sku,
       name: product.name,
+      brand: 'Simatu QA',
       description: (product.description || '').trim(),
       price: Number(product.price),
       supplierCost: product.supplier_cost == null ? null : Number(product.supplier_cost),
@@ -200,6 +201,7 @@ try {
       rows.push({
         sku: invoiceSku(item.code),
         name: item.name,
+        brand: item.brand,
         description: 'Supplier invoice code ' + item.code + '; unit price R' + supplierCost.toFixed(2)
           + '; quantity supplied ' + item.quantitySupplied + '; invoice ' + INVOICE_NUMBER
           + ' dated ' + INVOICE_DATE + '. Retail selling price is not confirmed. ' + DISCLAIMER,
@@ -214,7 +216,7 @@ try {
       const candidate = CATALOGUE[subcategory.slug].products[candidateIndex];
       const sku = 'SIM-PHARM-BETA-' + subcategory.slug.toUpperCase() + '-' + String(candidateIndex + 1).padStart(2, '0');
       if (!rows.some((row) => row.sku === sku)) rows.push({
-        sku, name: 'Demo - ' + candidate[0], description: DISCLAIMER, price: Number(candidate[1]), supplierCost: null, invoiceQuantity: null, isNew: true,
+        sku, name: 'Demo - ' + candidate[0], brand: 'Simatu QA', description: DISCLAIMER, price: Number(candidate[1]), supplierCost: null, invoiceQuantity: null, isNew: true,
       });
       candidateIndex += 1;
     }
@@ -326,7 +328,7 @@ try {
   }
 
   const productRows = targets.map((row) => '(' + [
-    sqlQuote(row.subcategorySlug), sqlQuote(row.sku), sqlQuote(row.name), sqlQuote(row.description),
+    sqlQuote(row.subcategorySlug), sqlQuote(row.sku), sqlQuote(row.name), sqlQuote(row.brand || 'Simatu QA'), sqlQuote(row.description),
     Number(row.price).toFixed(2), row.supplierCost == null ? 'NULL' : Number(row.supplierCost).toFixed(2),
     row.invoiceQuantity == null ? 'NULL' : String(row.invoiceQuantity), sqlQuote(row.imageUrl), sqlQuote(row.photoId), sqlQuote(row.photographer),
     sqlQuote(row.photographerUrl), sqlQuote(row.photoPageUrl), row.sortOrder, row.createdDaysAgo,
@@ -363,7 +365,7 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     '-- Generated synthetic Beta-only Pharmaceuticals data. Not for real-world sale or fulfilment.',
     'BEGIN;', "SET LOCAL lock_timeout='10s';",
     "DO $$ BEGIN IF to_regclass('public.marketplace_product_image_credits') IS NULL THEN RAISE EXCEPTION 'Apply migration 20261210_002_marketplace_product_image_credits.sql first.'; END IF; END $$;",
-    'CREATE TEMP TABLE _pharma_fixture_products (subcategory_slug text,sku text primary key,product_name text,description text,price numeric(12,2),supplier_cost numeric(12,2),invoice_quantity int,image_url text,photo_id text unique,photographer_name text,photographer_profile_url text,photo_page_url text,sort_order int,created_days_ago int,is_featured boolean,is_recommended boolean,is_new boolean) ON COMMIT DROP;',
+    'CREATE TEMP TABLE _pharma_fixture_products (subcategory_slug text,sku text primary key,product_name text,brand text,description text,price numeric(12,2),supplier_cost numeric(12,2),invoice_quantity int,image_url text,photo_id text unique,photographer_name text,photographer_profile_url text,photo_page_url text,sort_order int,created_days_ago int,is_featured boolean,is_recommended boolean,is_new boolean) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_products VALUES', productRows + ';',
     "DO $ DECLARE pharma_category_id UUID; BEGIN SELECT id INTO pharma_category_id FROM public.marketplace_categories WHERE slug='pharmaceuticals'; IF EXISTS (SELECT 1 FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku WHERE p.marketplace_category_id<>pharma_category_id) THEN RAISE EXCEPTION 'A fixture SKU already belongs to a different category.'; END IF; IF EXISTS (SELECT 1 FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku WHERE p.test_batch_id IS DISTINCT FROM " + qBatch + " AND COALESCE(p.test_batch_id,'') NOT LIKE 'pharmacy-live-test-%') THEN RAISE EXCEPTION 'A fixture SKU conflicts with a non-fixture product.'; END IF; END $;",
     '',
@@ -378,7 +380,7 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     '',
     'UPDATE public.marketplace_product_attribute_values v SET value=to_jsonb(CASE d.attribute_key WHEN \'sale_eligibility\' THEN \'not_reviewed\' ELSE \'not_assessed\' END),updated_at=NOW() FROM public.product_attribute_definitions d,public.marketplace_products p WHERE v.definition_id=d.id AND v.marketplace_product_id=p.id AND p.test_batch_id=' + qBatch + " AND d.scope='system' AND d.attribute_key IN ('sale_eligibility','regulatory_classification','medicine_schedule');",
     'DELETE FROM public.marketplace_product_attribute_values v USING public.product_attribute_definitions d,public.marketplace_products p WHERE v.definition_id=d.id AND v.marketplace_product_id=p.id AND p.test_batch_id=' + qBatch + " AND d.scope='system' AND d.attribute_key IN ('prescription_required','active_ingredients','registration_number','sahpra_registration_number');",
-    "INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) SELECT p.id,d.id,to_jsonb(a.attribute_value) FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku CROSS JOIN LATERAL (VALUES ('brand','Simatu QA'),('product_identity',f.product_name),('regulatory_classification','not_assessed'),('medicine_schedule','not_assessed'),('sale_eligibility','not_reviewed')) a(attribute_key,attribute_value) JOIN public.product_attribute_definitions d ON d.attribute_key=a.attribute_key AND d.scope='system' AND d.is_active IS TRUE WHERE f.is_new IS TRUE ON CONFLICT (marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW();",
+    "INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) SELECT p.id,d.id,to_jsonb(a.attribute_value) FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku CROSS JOIN LATERAL (VALUES ('brand',f.brand),('product_identity',f.product_name),('regulatory_classification','not_assessed'),('medicine_schedule','not_assessed'),('sale_eligibility','not_reviewed')) a(attribute_key,attribute_value) JOIN public.product_attribute_definitions d ON d.attribute_key=a.attribute_key AND d.scope='system' AND d.is_active IS TRUE WHERE f.is_new IS TRUE ON CONFLICT (marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW();",
     '',
     'CREATE TEMP TABLE _pharma_fixture_orders(order_number text primary key,sku text,quantity int,days_ago int,customer_name text,customer_phone text,customer_email text,status text,payment_status text) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_orders VALUES', orderRows + ';',
@@ -392,6 +394,8 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     '',
     'WITH stock_seed(movement_type,quantity_delta,days_ago,reason) AS (VALUES (\'opening_stock\',120,60,\'Beta QA fixture opening stock; simulated, not physical supplier inventory.\'),(\'replenishment\',30,35,\'Beta QA fixture historical replenishment; simulated.\'),(\'adjustment_increase\',5,24,\'Beta QA fixture historical stock adjustment increase; simulated.\'),(\'adjustment_decrease\',-2,18,\'Beta QA fixture historical stock adjustment decrease; simulated.\'))',
     "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,reason,actor_email,created_at) SELECT p.id,NULL,s.movement_type,s.quantity_delta,0,'admin',s.reason,'beta-qa-fixtures@simatu.test',NOW()-make_interval(days=>s.days_ago) FROM public.marketplace_products p JOIN public.marketplace_categories c ON c.id=p.marketplace_category_id CROSS JOIN stock_seed s WHERE c.slug='pharmaceuticals' AND p.test_batch_id=" + qBatch + ' AND NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.marketplace_product_id=p.id AND m.movement_type=s.movement_type AND m.reason=s.reason);',
+    '',
+    "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,reason,actor_email,created_at) SELECT p.id,NULL,'replenishment',f.invoice_quantity,0,'admin','Supplier invoice 209181930 dated 2026-12-02; invoice quantity source for Beta QA only, not verified physical stock.','beta-qa-fixtures@simatu.test',TIMESTAMPTZ '2026-12-02 12:00:00+02' FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku WHERE f.invoice_quantity IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.marketplace_product_id=p.id AND m.movement_type='replenishment' AND m.reason='Supplier invoice 209181930 dated 2026-12-02; invoice quantity source for Beta QA only, not verified physical stock.');",
     '',
     'WITH fixture_items AS (SELECT o.id AS order_id,o.order_number,o.status,o.payment_status,o.created_at,oi.id AS item_id,oi.marketplace_product_id,oi.quantity FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id WHERE p.test_batch_id=' + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + ')',
     "INSERT INTO public.marketplace_inventory_movements(marketplace_product_id,marketplace_variant_id,movement_type,quantity_delta,reserved_delta,source_type,source_id,reason,created_at) SELECT i.marketplace_product_id,NULL,'reservation',0,i.quantity,'order',i.order_id,'Beta QA fixture reservation: '||i.order_number||' / '||i.item_id,i.created_at FROM fixture_items i WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_inventory_movements m WHERE m.source_id=i.order_id AND m.marketplace_product_id=i.marketplace_product_id AND m.movement_type='reservation' AND m.reason='Beta QA fixture reservation: '||i.order_number||' / '||i.item_id);",
