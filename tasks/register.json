@@ -2515,6 +2515,16 @@
             "tests/unit/provider-bookings-api.test.ts",
             "tests/unit/marketplace-customers-api.test.ts"
           ]
+        },
+        {
+          "note": "Documented the synthetic-only customer identity and provider booking boundaries, Beta visibility behavior, and unapplied migration/fixture status in operations guidance.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; migration and fixtures not applied to shared Supabase; main and beta untouched",
+          "changedFiles": [
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
+          ]
         }
       ],
       "changedFiles": [
