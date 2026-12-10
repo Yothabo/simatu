@@ -9,51 +9,90 @@ const ROOT = process.cwd();
 const OUTPUT = path.join(ROOT, 'database/fixtures/pharmaceuticals-beta-generated.sql');
 const CACHE_PATH = path.join(ROOT, '.unsplash-pharmaceuticals-cache.json');
 const BATCH_ID = readEnv('MARKETPLACE_PAYMENT_TEST_BATCH_ID') || 'marketplace-payment-simulation';
-const PAGE_COUNT = Math.max(1, Math.min(3, Number(readEnv('UNSPLASH_PHARMACY_MAX_PAGES') || 2)));
+const PAGE_COUNT = Math.max(1, Math.min(3, Number(readEnv('UNSPLASH_PHARMACY_MAX_PAGES') || 3)));
 const DISCLAIMER = 'Synthetic Beta QA fixture only. Regulatory status and product specifications are intentionally unverified; not for real-world sale or fulfilment.';
 
 const CATALOGUE = {
   'skin-care-dermatology': { query: 'skincare cleanser moisturiser sunscreen cosmetic product packaging photography', products: [
     ['Gentle Facial Cleanser 150ml',79],['Daily Body Moisturiser 400ml',99],['Sensitive Skin Body Wash 500ml',89],['Hydrating Face Cream 50ml',119],['Micellar Cleansing Water 200ml',89],['Barrier Care Body Cream 200ml',109],['Gentle Cleansing Bar 100g',39],['Daily Hand Repair Cream 75ml',59],['Lip Care Balm 4g',35],['After-Sun Cooling Gel 150ml',79],['Facial Toner 100ml',69],['Body Care Lotion 250ml',75],
+    ['Fragrance-Free Face Wash 200ml',85],
+    ['SPF 30 Daily Face Lotion 50ml',139],
+    ['Overnight Hand Moisture Mask 75ml',69],
   ]},
   'pain-fever-relief': { query: 'hot cold therapy gel pack braces support wraps healthcare product photography', products: [
     ['Reusable Hot and Cold Gel Pack',89],['Microwave Heat Wrap',159],['Adjustable Wrist Support',129],['Neoprene Knee Support',149],['Elastic Crepe Bandage 7.5cm',39],['Reusable Instant Cold Pack',69],['Neck and Shoulder Heat Pad',189],['Compression Ankle Support',119],['Soft Cervical Support Pillow',229],['Sports Recovery Massage Roller',99],['Finger Splint Support',79],['Reusable Cooling Eye Mask',59],
+    ['Adjustable Thumb Support',89],
+    ['Padded Elbow Support Sleeve',119],
+    ['Soft Gel Heel Cushion Pair',79],
   ]},
   'cough-cold-flu': { query: 'nasal care humidifier thermometer steam inhaler healthcare product photography', products: [
-    ['Saline Nasal Rinse Bottle Kit',89],['Digital Thermometer',99],['Personal Steam Inhaler',249],['Compact Room Humidifier',399],['Child Nasal Aspirator',129],['Reusable Warm Compress',69],['Humidifier Replacement Filter Set',119],['Disposable Face Masks 10 Pack',49],['Pocket Tissue Pack 6 Pack',35],['Thermometer Probe Covers 20 Pack',39],['Humidifier Cleaning Brush',45],['Nasal Care Travel Kit',79],
+    ['Saline Nasal Rinse Bottle Kit',89],['Contactless Forehead Thermometer',99],['Personal Steam Inhaler',249],['Compact Room Humidifier',399],['Child Nasal Aspirator',129],['Reusable Warm Compress',69],['Humidifier Replacement Filter Set',119],['Disposable Face Masks 10 Pack',49],['Pocket Tissue Pack 6 Pack',35],['Thermometer Probe Covers 20 Pack',39],['Humidifier Cleaning Brush',45],['Nasal Care Travel Kit',79],
+    ['Portable Nasal Humidifier',329],
+    ['Replacement Steam Inhaler Cup',59],
+    ['Reusable Forehead Thermometer Sleeve',29],
   ]},
   'digestive-gut-health': { query: 'wellness hydration water bottle meal prep health product photography', products: [
     ['Weekly Pill Organiser',59],['Stainless Steel Water Bottle 750ml',149],['Hydration Bottle with Time Markers',119],['Digital Kitchen Scale',199],['Food and Wellness Journal',89],['Travel Pill Case',39],['Reusable Hot Water Bottle',99],['Meal Prep Container Set',129],['Measuring Cup Set',59],['Insulated Hydration Flask',179],['Compact Tablet Storage Case',49],['Reusable Warm Therapy Wrap',109],
+    ['Digital Food Portion Scale',179],
+    ['Reusable Digestive Heat Belt',129],
+    ['Water Intake Tracker Bottle 1L',139],
   ]},
   'vitamins-minerals-supplements': { query: 'vitamin supplement bottle capsule packaging wellness product photography', products: [
     ['Vitamin C Capsules 30s',89],['Daily Multivitamin Tablets 30s',119],['Vitamin D Capsules 30s',99],['Magnesium Tablets 30s',109],['Zinc Tablets 30s',79],['Calcium Tablets 30s',99],['B-Complex Capsules 30s',109],['Omega Oil Capsules 30s',139],['Electrolyte Sachet Pack',89],['Vitamin B12 Tablets 30s',99],['Iron Tablets 30s',89],['Probiotic Capsules 30s',149],
+    ['Vitamin C Effervescent Tablets 10s',69],
+    ['Daily Mineral Supplement Sachets 10s',99],
+    ['Child-Resistant Supplement Storage Case',49],
   ]},
   'oral-dental-care': { query: 'toothbrush toothpaste dental floss oral hygiene product photography', products: [
     ['Soft Bristle Toothbrush',29],['Fluoride Toothpaste 100ml',39],['Mint Dental Floss 50m',35],['Interdental Brush Set',49],['Tongue Cleaning Brush',39],['Travel Dental Care Kit',69],['Electric Toothbrush Replacement Heads',119],['Kids Toothbrush 2 Pack',45],['Retainer Storage Case',49],['Water Flosser Travel Kit',299],['Denture Storage Cup',39],['Mouth Care Travel Bottle Set',59],
+    ['Sensitive Teeth Toothpaste 75ml',45],
+    ['Stainless Steel Tongue Scraper',39],
+    ['Denture Cleaning Brush',35],
   ]},
   'ear-eye-care': { query: 'eyeglasses lens cleaning kit ear plugs eye care accessories product photography', products: [
     ['Lens Cleaning Kit',59],['Microfibre Glasses Cloth 3 Pack',35],['Reusable Sleep Eye Mask',49],['Soft Foam Ear Plugs 6 Pack',39],['Contact Lens Storage Case',29],['Protective Safety Glasses',79],['Screen Comfort Glasses',149],['Reusable Warm Eye Compress',69],['Ear Care Travel Case',39],['Eyeglass Repair Kit',49],['Lens Spray Cleaner 60ml',45],['Silicone Swimming Ear Plugs',59],
+    ['Anti-Fog Lens Cleaning Spray 100ml',59],
+    ['Adjustable Reading Glasses Case',49],
+    ['Reusable Eye Cooling Pad',65],
   ]},
   'hair-scalp-treatments': { query: 'shampoo conditioner hair oil scalp brush haircare product photography', products: [
     ['Gentle Daily Shampoo 400ml',69],['Moisture Conditioner 400ml',69],['Silicone Scalp Massage Brush',49],['Hair and Scalp Oil 100ml',89],['Deep Conditioning Hair Mask 250ml',99],['Wide Tooth Detangling Comb',35],['Hair Care Serum 50ml',119],['Microfibre Hair Towel',79],['Scalp Treatment Applicator',39],['Protective Satin Hair Cap',59],['Gentle Baby Shampoo 200ml',59],['Hair Brush Cleaning Tool',45],
+    ['Gentle Scalp Shampoo 250ml',59],
+    ['Leave-In Conditioner Spray 150ml',79],
+    ['Wide-Tooth Shower Comb',29],
   ]},
   'first-aid-wound-care': { query: 'first aid kit gauze bandage medical dressing supplies product photography', products: [
     ['Compact First Aid Kit',149],['Sterile Gauze Pads 10 Pack',49],['Adhesive Dressing Strips 30 Pack',39],['Crepe Bandage 10cm',45],['Medical Adhesive Tape 2.5cm',29],['Nitrile Examination Gloves 10 Pack',59],['Bandage Scissors',49],['Instant Cold Pack',69],['Finger Dressing Pack',39],['Reusable Elastic Support Bandage',59],['First Aid Storage Pouch',79],['Sterile Dressing Pad Set',55],
+    ['Sterile Cotton Wool Roll 100g',39],
+    ['Triangular Support Bandage',35],
+    ['First Aid Refill Pack',89],
   ]},
   'patches-pads-protective-care': { query: 'adhesive heat patches protective dressing pads blister plasters product photography', products: [
     ['Reusable Heat Patch',89],['Adhesive Heat Patches 3 Pack',69],['Hydrocolloid Blister Plasters 6 Pack',59],['Protective Wound Dressing 10x10cm',49],['Sterile Eye Pads 10 Pack',45],['Absorbent Dressing Pads 10 Pack',55],['Adhesive Protective Film 5 Pack',79],['Reusable Gel Eye Pads',69],['Foot Care Cushion Pads',49],['Waterproof Protective Dressings 10 Pack',59],['Finger Protection Sleeves 2 Pack',39],['Protective Skin Barrier Wipes 20 Pack',89],['Reusable Knee Protective Pad',79],['Silicone Toe Cushion Pads',45],['Non-Adhesive Protective Dressing 5 Pack',69],
   ]},
   'womens-health-feminine-care': { query: 'feminine hygiene menstrual care sanitary products product photography', products: [
     ['Sanitary Pads Regular 10 Pack',49],['Reusable Menstrual Cup',129],['Period Care Heat Wrap',99],['Reusable Period Underwear',179],['Breast Pads 30 Pack',69],['Maternity Pads 10 Pack',59],['Reusable Nursing Pads 6 Pack',89],['Intimate Care Wash 200ml',69],['Menstrual Storage Pouch',39],['Hot and Cold Comfort Pack',79],['Demo Pregnancy Test Kit',89],['Demo Ovulation Test Kit',119],
+    ['Menstrual Heat Therapy Belt',149],
+    ['Reusable Breast Milk Storage Bags 10 Pack',79],
+    ['Period Care Storage Case',45],
   ]},
   'baby-childrens-health': { query: 'baby care lotion shampoo wipes thermometer products photography', products: [
     ['Gentle Baby Wash 200ml',59],['Baby Moisturising Lotion 200ml',69],['Baby Care Barrier Cream 100ml',79],['Baby Wipes 80 Pack',45],['Baby Nasal Aspirator',99],['Digital Baby Thermometer',119],['Baby Grooming Kit',89],['Bottle Cleaning Brush Set',49],['Baby Feeding Bottle 250ml',69],['Baby Care Travel Kit',99],['Soft Teething Ring',39],['Nappy Organiser Pouch',89],
+    ['Baby Bath Thermometer',79],
+    ['Soft Baby Nail Care Set',59],
+    ['Foldable Baby Changing Mat',129],
   ]},
   'smoking-cessation': { query: 'wellness journal habit tracker stress relief breathing exercise product photography', products: [
     ['Quit Journey Journal',79],['Daily Habit Tracker',59],['Stress Relief Grip Ball',39],['Breathing Exercise Trainer',149],['Pocket Mindfulness Cards',69],['Reusable Water Bottle 500ml',89],['Hand Grip Strength Trainer',79],['Sleep Support Eye Mask',49],['Pocket Activity Timer',59],['Desk Focus Fidget Set',69],['Wellness Goal Planner',89],['Calm Routine Card Set',55],
+    ['Quit Smoking Progress Planner',69],
+    ['Stress Management Workbook',89],
+    ['Portable Calm Routine Timer',99],
   ]},
   'medical-devices-monitoring': { query: 'digital thermometer blood pressure monitor pulse oximeter medical device product photography', products: [
     ['Digital Thermometer',119],['Blood Pressure Monitor',499],['Pulse Oximeter',299],['Digital Glucose Meter',349],['Digital Bathroom Scale',249],['Compact Nebuliser',599],['Peak Flow Meter',229],['Medical Device Storage Case',99],['Stethoscope',249],['Diagnostic Penlight',69],['Thermometer Protective Case',39],['Medical Equipment Carry Bag',129],
+    ['Digital Oral Thermometer',129],
+    ['Wrist Blood Pressure Monitor',549],
+    ['Pulse Oximeter Carry Case',69],
   ]},
   'prescription-chronic-medication': { query: 'prescription medicine pharmacy bottle blister pack medication packaging product photography', products: [
     ['Prescription Medicine Listing A',199],['Chronic Care Medicine Listing B',229],['Blood Pressure Medicine Listing',179],['Diabetes Care Medicine Listing',249],['Asthma Medicine Listing',189],['Cholesterol Medicine Listing',169],['Thyroid Medicine Listing',159],['Chronic Pain Medicine Listing',219],['Prescription Refill Demo Pack',99],['Chronic Medication Repeat Pack',129],['Medication Review Demo Listing',89],['Prescription Dispensing Demo Record',59],['Chronic Medication Storage Demo Case',89],['Medication Dose Reminder Demo Pack',79],['Prescription Refill Tracking Demo Journal',69],
