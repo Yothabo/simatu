@@ -738,3 +738,23 @@ Public discovery, administrative publication and checkout share a conservative s
 The admin product form exposes the pharmacy classification fields and sends them as typed attribute values. Products remain hidden unless the server accepts the required category/subcategory attributes and the sale-eligibility predicate. Test fixtures remain explicitly marked and excluded from public discovery and checkout.
 
 Pharmaceutical fixture migrations use unique sequence prefixes. The historical fixture SQL was moved unchanged to `20261208_005_pharmaceuticals_historical_test_fixtures.sql`; this is a repository filename correction only. It does not execute or modify any database migration state. Previously applied database history must be confirmed against the target environment before any replay.
+
+## 12. Provider booking lifecycle and synthetic customer isolation
+
+The service-booking persistence model is separate from marketplace product orders. A booking is owned by one provider storefront and one provider service, and its service/store composite foreign key prevents cross-provider references.
+
+The first operational booking contract is:
+
+- provider_service_bookings stores provider-scoped booking identity, service reference, customer contact snapshot, requested time interval, timezone, lifecycle status and quoted amount.
+- Booking statuses are requested, confirmed, in_progress, completed, cancelled, declined and no_show.
+- The initial administrative API permits only forward transitions: requested to confirmed/declined/cancelled; confirmed to in-progress/cancelled/no-show; in-progress to completed/cancelled.
+- Provider administrators can read and update only bookings belonging to their assigned store_id. Platform administrators can inspect a provider's bookings when explicitly scoped to a store but cannot mutate provider booking state.
+- Booking reads and updates include synthetic rows only when the existing Beta fixture visibility gate is active. Production and non-Beta environments exclude them.
+- The initial API is an authenticated administration surface. Public booking creation, availability slot reservation, collision/capacity enforcement, customer notifications, service payment collection and refunds remain separate implementation stages and must not be implied by the existence of the booking table.
+
+Synthetic customer identities must not be inserted into auth.users or customer_accounts. Those tables represent real authenticated identities and are intentionally not suitable for fabricated screen fixtures. marketplace_test_customers is a separate test-only directory whose email addresses are restricted to the reserved example.invalid domain, whose rows carry the fixed marketplace-payment-simulation batch, and which has no authentication capability.
+
+The platform customer directory combines real authenticated customer accounts with synthetic test-customer rows only behind the Beta visibility gate. Synthetic records are marked in the API response and remain separate from real accounts. Provider booking customer snapshots are visible only to the provider that owns the booking.
+
+The migration revokes direct table access from PUBLIC, anon and authenticated, enables RLS without adding public policies, and relies on the existing server-side administrator authentication and tenant-scoped APIs.
+
