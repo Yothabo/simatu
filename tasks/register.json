@@ -2026,7 +2026,8 @@
         ".gitignore",
         "package.json",
         "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
-        "tests/unit/MarketplaceProductMoodboard.test.tsx"
+        "tests/unit/MarketplaceProductMoodboard.test.tsx",
+        ".github/workflows/simatu-build-verification.yml"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2639,10 +2640,30 @@
             "tests/unit/marketplace-simulated-refund.test.ts",
             "tests/unit/marketplace-checkout-pharmaceutical.test.ts"
           ]
+        },
+        {
+          "note": "Hardened public product discovery, checkout, marketplace order admin and inventory reads so a row with any test_batch_id cannot pass as live merely because is_test_data was incorrectly false. Added regression assertions and a CI node --check step for the Beta dataset generator. Historical pharmacy order snapshots now link to the 12 reserved example.invalid synthetic customers so their order counts and lifetime value appear in the customer directory.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "latest changes committed on codex/simatu-work; CI re-verification pending; Supabase remains read-only; main and beta untouched",
+          "changedFiles": [
+            ".github/workflows/simatu-build-verification.yml",
+            "netlify/functions/marketplace-inventory.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/marketplace-inventory-api.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+            "tests/unit/marketplace-order-state.test.ts",
+            "tests/unit/marketplace-simulated-refund.test.ts"
+          ]
         }
       ],
       "changedFiles": [
         ".env.example",
+        ".github/workflows/simatu-build-verification.yml",
         ".gitignore",
         "database/fixtures/simatu-screen-test-data.sql",
         "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
@@ -2808,6 +2829,11 @@
             "name": "Discovery section allocation regression",
             "status": "pending",
             "details": "New-arrivals products are reserved before activity-based rails; new regression test and existing empty-state component tests require local execution."
+          },
+          {
+            "name": "Legacy pharmacy fixture isolation",
+            "status": "pending",
+            "details": "Live product discovery, checkout, order admin and inventory reads now require test_batch_id IS NULL for non-test records; the old pharmacy-live-test batch is blocked until correctly reclassified."
           }
         ]
       },
