@@ -258,7 +258,7 @@ try {
         }))
         .sort((a, b) => b.score - a.score || a.photo.id.localeCompare(b.photo.id));
       if (!available.length) throw new Error('Not enough unique Unsplash photos for ' + subcategory.slug
-        + '. Increase UNSPLASH_PHARMACY_MAX_PAGES and retry.');
+        + '. Refresh the Unsplash cache or refine the category query and retry.');
       const photo = available[0].photo;
       usedPhotoIds.add(photo.id);
       usedPhotoUrls.add(photo.url);
