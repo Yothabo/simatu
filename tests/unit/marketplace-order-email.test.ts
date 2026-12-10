@@ -36,6 +36,12 @@ describe('marketplace order confirmation email', () => {
     });
 
     expect(message.subject).toContain(order.order_number);
+    expect(message.text).toContain('SIMATU COOPERATIVE');
+    expect(message.text).toContain('Marketplace orders');
+    expect(message.html).toContain('max-width:560px');
+    expect(message.html).toContain('background:#f4f4f2');
+    expect(message.html).toContain('border-bottom:3px solid #343434');
+    expect(message.html).toContain('Simatu Cooperative');
     expect(message.subject).toContain('payment receipt');
     expect(message.text).toContain('PAYMENT RECEIPT');
     expect(message.text).toContain('Payment provider: Simulated test payment');
@@ -50,6 +56,7 @@ describe('marketplace order confirmation email', () => {
     expect(message.html).toContain('Simulated test payment');
     expect(message.html).toContain('SIM-TEST-123');
     expect(message.html).toContain('NOT A REAL TRANSACTION');
+    expect(message.html).toContain('background:#242424');
   });
 
   it('does not claim an email was sent when Resend is not configured', async () => {
