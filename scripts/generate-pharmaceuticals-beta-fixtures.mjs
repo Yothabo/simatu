@@ -19,13 +19,13 @@ const CATALOGUE = {
   'pain-fever-relief': { query: 'hot cold therapy gel pack braces support wraps healthcare product photography', products: [
     ['Reusable Hot and Cold Gel Pack',89],['Microwave Heat Wrap',159],['Adjustable Wrist Support',129],['Neoprene Knee Support',149],['Elastic Crepe Bandage 7.5cm',39],['Reusable Instant Cold Pack',69],['Neck and Shoulder Heat Pad',189],['Compression Ankle Support',119],['Soft Cervical Support Pillow',229],['Sports Recovery Massage Roller',99],['Finger Splint Support',79],['Reusable Cooling Eye Mask',59],
   ]},
-  'cold-flu-allergy': { query: 'nasal care humidifier thermometer steam inhaler healthcare product photography', products: [
+  'cough-cold-flu': { query: 'nasal care humidifier thermometer steam inhaler healthcare product photography', products: [
     ['Saline Nasal Rinse Bottle Kit',89],['Digital Thermometer',99],['Personal Steam Inhaler',249],['Compact Room Humidifier',399],['Child Nasal Aspirator',129],['Reusable Warm Compress',69],['Humidifier Replacement Filter Set',119],['Disposable Face Masks 10 Pack',49],['Pocket Tissue Pack 6 Pack',35],['Thermometer Probe Covers 20 Pack',39],['Humidifier Cleaning Brush',45],['Nasal Care Travel Kit',79],
   ]},
   'digestive-gut-health': { query: 'wellness hydration water bottle meal prep health product photography', products: [
     ['Weekly Pill Organiser',59],['Stainless Steel Water Bottle 750ml',149],['Hydration Bottle with Time Markers',119],['Digital Kitchen Scale',199],['Food and Wellness Journal',89],['Travel Pill Case',39],['Reusable Hot Water Bottle',99],['Meal Prep Container Set',129],['Measuring Cup Set',59],['Insulated Hydration Flask',179],['Compact Tablet Storage Case',49],['Reusable Warm Therapy Wrap',109],
   ]},
-  'vitamins-supplements': { query: 'vitamin supplement bottle capsule packaging wellness product photography', products: [
+  'vitamins-minerals-supplements': { query: 'vitamin supplement bottle capsule packaging wellness product photography', products: [
     ['Vitamin C Capsules 30s',89],['Daily Multivitamin Tablets 30s',119],['Vitamin D Capsules 30s',99],['Magnesium Tablets 30s',109],['Zinc Tablets 30s',79],['Calcium Tablets 30s',99],['B-Complex Capsules 30s',109],['Omega Oil Capsules 30s',139],['Electrolyte Sachet Pack',89],['Vitamin B12 Tablets 30s',99],['Iron Tablets 30s',89],['Probiotic Capsules 30s',149],
   ]},
   'oral-dental-care': { query: 'toothbrush toothpaste dental floss oral hygiene product photography', products: [
@@ -40,7 +40,10 @@ const CATALOGUE = {
   'first-aid-wound-care': { query: 'first aid kit gauze bandage medical dressing supplies product photography', products: [
     ['Compact First Aid Kit',149],['Sterile Gauze Pads 10 Pack',49],['Adhesive Dressing Strips 30 Pack',39],['Crepe Bandage 10cm',45],['Medical Adhesive Tape 2.5cm',29],['Nitrile Examination Gloves 10 Pack',59],['Bandage Scissors',49],['Instant Cold Pack',69],['Finger Dressing Pack',39],['Reusable Elastic Support Bandage',59],['First Aid Storage Pouch',79],['Sterile Dressing Pad Set',55],
   ]},
-  'womens-reproductive-health': { query: 'feminine hygiene menstrual care sanitary products product photography', products: [
+  'patches-pads-protective-care': { query: 'adhesive heat patches protective dressing pads blister plasters product photography', products: [
+    ['Reusable Heat Patch',89],['Adhesive Heat Patches 3 Pack',69],['Hydrocolloid Blister Plasters 6 Pack',59],['Protective Wound Dressing 10x10cm',49],['Sterile Eye Pads 10 Pack',45],['Absorbent Dressing Pads 10 Pack',55],['Adhesive Protective Film 5 Pack',79],['Reusable Gel Eye Pads',69],['Foot Care Cushion Pads',49],['Waterproof Protective Dressings 10 Pack',59],['Finger Protection Sleeves 2 Pack',39],['Protective Skin Barrier Wipes 20 Pack',89],
+  ]},
+  'womens-health-feminine-care': { query: 'feminine hygiene menstrual care sanitary products product photography', products: [
     ['Sanitary Pads Regular 10 Pack',49],['Reusable Menstrual Cup',129],['Period Care Heat Wrap',99],['Reusable Period Underwear',179],['Breast Pads 30 Pack',69],['Maternity Pads 10 Pack',59],['Reusable Nursing Pads 6 Pack',89],['Intimate Care Wash 200ml',69],['Menstrual Storage Pouch',39],['Hot and Cold Comfort Pack',79],['Demo Pregnancy Test Kit',89],['Demo Ovulation Test Kit',119],
   ]},
   'baby-childrens-health': { query: 'baby care lotion shampoo wipes thermometer products photography', products: [
@@ -49,8 +52,11 @@ const CATALOGUE = {
   'smoking-cessation': { query: 'wellness journal habit tracker stress relief breathing exercise product photography', products: [
     ['Quit Journey Journal',79],['Daily Habit Tracker',59],['Stress Relief Grip Ball',39],['Breathing Exercise Trainer',149],['Pocket Mindfulness Cards',69],['Reusable Water Bottle 500ml',89],['Hand Grip Strength Trainer',79],['Sleep Support Eye Mask',49],['Pocket Activity Timer',59],['Desk Focus Fidget Set',69],['Wellness Goal Planner',89],['Calm Routine Card Set',55],
   ]},
-  'medical-devices-diagnostics': { query: 'digital thermometer blood pressure monitor pulse oximeter medical device product photography', products: [
+  'medical-devices-monitoring': { query: 'digital thermometer blood pressure monitor pulse oximeter medical device product photography', products: [
     ['Digital Thermometer',119],['Blood Pressure Monitor',499],['Pulse Oximeter',299],['Digital Glucose Meter',349],['Digital Bathroom Scale',249],['Compact Nebuliser',599],['Peak Flow Meter',229],['Medical Device Storage Case',99],['Stethoscope',249],['Diagnostic Penlight',69],['Thermometer Protective Case',39],['Medical Equipment Carry Bag',129],
+  ]},
+  'prescription-chronic-medication': { query: 'prescription medicine pharmacy bottle blister pack medication packaging product photography', products: [
+    ['Prescription Medicine Listing A',199],['Chronic Care Medicine Listing B',229],['Blood Pressure Medicine Listing',179],['Diabetes Care Medicine Listing',249],['Asthma Medicine Listing',189],['Cholesterol Medicine Listing',169],['Thyroid Medicine Listing',159],['Chronic Pain Medicine Listing',219],['Prescription Refill Demo Pack',99],['Chronic Medication Repeat Pack',129],['Medication Review Demo Listing',89],['Prescription Dispensing Demo Record',59],
   ]},
 };
 
