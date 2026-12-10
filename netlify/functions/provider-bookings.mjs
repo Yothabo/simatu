@@ -55,8 +55,14 @@ export default async function handler(request) {
     return json({ error: 'Only the assigned provider administrator can update service bookings.' }, 403);
   }
 
-  const storeId = resolveStore(admin, request, body || {});
-  if (!storeId || !uuidPattern.test(storeId)) return json({ error: 'A valid provider store is required.' }, 400);
+  const requestedStoreId = body?.storeId || new URL(request.url).searchParams.get('storeId');
+  const storeId = admin.role === 'store_admin' ? admin.store_id : requestedStoreId;
+  if (admin.role === 'store_admin' && (!storeId || !uuidPattern.test(storeId))) {
+    return json({ error: 'A valid provider store is required.' }, 400);
+  }
+  if (admin.role === 'super_admin' && requestedStoreId && !uuidPattern.test(requestedStoreId)) {
+    return json({ error: 'storeId must be a valid UUID.' }, 400);
+  }
   const canViewFixtures = canViewMarketplaceTestFixtures();
 
   try {
@@ -71,7 +77,7 @@ export default async function handler(request) {
         FROM public.provider_service_bookings b
         JOIN public.provider_services s
           ON s.id = b.service_id AND s.store_id = b.store_id
-        WHERE b.store_id = $1
+        WHERE ($1::uuid IS NULL OR b.store_id = $1)
           AND ($2::boolean IS TRUE OR b.is_test_data IS FALSE)
         ORDER BY b.starts_at DESC, b.created_at DESC
       `, [storeId, canViewFixtures]);
