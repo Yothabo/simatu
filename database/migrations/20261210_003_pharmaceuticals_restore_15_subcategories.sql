@@ -55,4 +55,44 @@ ON CONFLICT (marketplace_category_id,slug) DO UPDATE SET
   published_at=COALESCE(public.marketplace_subcategories.published_at,NOW()),
   updated_at=NOW();
 
+
+-- Add the applicable reusable system attributes to the two restored subcategories.
+WITH category AS (
+  SELECT id FROM public.marketplace_categories WHERE slug='pharmaceuticals'
+), rules(subcategory_slug,attribute_key,is_required,is_filterable,show_on_card,show_in_detail,sort_order) AS (
+  VALUES
+    ('patches-pads-protective-care','brand',FALSE,TRUE,TRUE,TRUE,10),
+    ('patches-pads-protective-care','product_identity',TRUE,FALSE,FALSE,TRUE,20),
+    ('patches-pads-protective-care','package_size',FALSE,TRUE,TRUE,TRUE,30),
+    ('patches-pads-protective-care','regulatory_classification',TRUE,TRUE,FALSE,TRUE,40),
+    ('patches-pads-protective-care','medicine_schedule',TRUE,TRUE,FALSE,TRUE,50),
+    ('patches-pads-protective-care','prescription_required',TRUE,TRUE,FALSE,TRUE,60),
+    ('patches-pads-protective-care','sale_eligibility',TRUE,FALSE,FALSE,TRUE,70),
+    ('patches-pads-protective-care','device_classification',FALSE,FALSE,FALSE,TRUE,80),
+    ('prescription-chronic-medication','brand',FALSE,TRUE,TRUE,TRUE,10),
+    ('prescription-chronic-medication','product_identity',TRUE,FALSE,FALSE,TRUE,20),
+    ('prescription-chronic-medication','package_size',FALSE,TRUE,TRUE,TRUE,30),
+    ('prescription-chronic-medication','dosage_form',FALSE,TRUE,TRUE,TRUE,40),
+    ('prescription-chronic-medication','strength',FALSE,TRUE,TRUE,TRUE,50),
+    ('prescription-chronic-medication','active_ingredients',FALSE,TRUE,FALSE,TRUE,60),
+    ('prescription-chronic-medication','regulatory_classification',TRUE,TRUE,FALSE,TRUE,70),
+    ('prescription-chronic-medication','medicine_schedule',TRUE,TRUE,FALSE,TRUE,80),
+    ('prescription-chronic-medication','prescription_required',TRUE,TRUE,FALSE,TRUE,90),
+    ('prescription-chronic-medication','sale_eligibility',TRUE,FALSE,FALSE,TRUE,100),
+    ('prescription-chronic-medication','regulatory_registration',FALSE,FALSE,FALSE,TRUE,110)
+)
+INSERT INTO public.marketplace_attribute_rules
+  (marketplace_category_id,marketplace_subcategory_id,definition_id,is_required,is_filterable,show_on_card,show_in_detail,sort_order)
+SELECT c.id,s.id,d.id,r.is_required,r.is_filterable,r.show_on_card,r.show_in_detail,r.sort_order
+FROM category c
+JOIN public.marketplace_subcategories s ON s.marketplace_category_id=c.id
+JOIN rules r ON r.subcategory_slug=s.slug
+JOIN public.product_attribute_definitions d ON d.attribute_key=r.attribute_key
+  AND d.scope='system' AND d.is_active IS TRUE
+ON CONFLICT (marketplace_subcategory_id,definition_id)
+  WHERE marketplace_subcategory_id IS NOT NULL
+DO UPDATE SET is_required=EXCLUDED.is_required,is_filterable=EXCLUDED.is_filterable,
+  show_on_card=EXCLUDED.show_on_card,show_in_detail=EXCLUDED.show_in_detail,
+  sort_order=EXCLUDED.sort_order,is_active=TRUE,updated_at=NOW();
+
 COMMIT;
