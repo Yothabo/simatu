@@ -15,7 +15,7 @@ const json = (data, status = 200) => Response.json(data, {
   headers: { 'Cache-Control': 'private, no-store' },
 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const transitions = {
+const transitions = Object.freeze({
   requested: ['confirmed', 'declined', 'cancelled'],
   confirmed: ['in_progress', 'cancelled', 'no_show'],
   in_progress: ['completed', 'cancelled'],
@@ -23,12 +23,16 @@ const transitions = {
   cancelled: [],
   declined: [],
   no_show: [],
+});
+const statuses = Object.keys(transitions);
+const boundedInt = (value, fallback, max) => {
+  const parsed = Number.parseInt(value || '', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, max) : fallback;
 };
 
 export function canTransitionProviderBooking(from, to) {
   return from === to || Boolean(transitions[from]?.includes(to));
 }
-
 
 export default async function handler(request) {
   if (!['GET', 'PATCH'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
@@ -42,6 +46,7 @@ export default async function handler(request) {
   }
   if (!admin) return json({ error: 'Authentication required.' }, 401);
 
+  const url = new URL(request.url);
   const body = request.method === 'GET' ? {} : await request.json().catch(() => null);
   if (request.method === 'PATCH' && (!body || typeof body !== 'object' || Array.isArray(body))) {
     return json({ error: 'A valid booking update is required.' }, 400);
@@ -50,7 +55,7 @@ export default async function handler(request) {
     return json({ error: 'Only the assigned provider administrator can update service bookings.' }, 403);
   }
 
-  const requestedStoreId = body?.storeId || new URL(request.url).searchParams.get('storeId');
+  const requestedStoreId = body?.storeId || url.searchParams.get('storeId');
   const storeId = admin.role === 'store_admin' ? admin.store_id : requestedStoreId;
   if (admin.role === 'store_admin' && (!storeId || !uuidPattern.test(storeId))) {
     return json({ error: 'A valid provider store is required.' }, 400);
@@ -62,21 +67,42 @@ export default async function handler(request) {
 
   try {
     if (request.method === 'GET') {
+      const status = url.searchParams.get('status') || 'all';
+      if (status !== 'all' && !Object.hasOwn(transitions, status)) {
+        return json({ error: 'Unsupported booking status filter.' }, 400);
+      }
+      const search = (url.searchParams.get('search') || '').trim().slice(0, 120);
+      const limit = boundedInt(url.searchParams.get('limit'), 25, 100);
+      const page = boundedInt(url.searchParams.get('page'), 1, 1000000);
+      const offset = (page - 1) * limit;
       const result = await pool.query(`
         SELECT b.id, b.booking_number, b.store_id, b.service_id,
                s.name AS service_name, s.delivery_model, s.delivery_mode,
                b.customer_name, b.customer_email, b.customer_phone,
                b.starts_at, b.ends_at, b.timezone, b.status,
                b.amount_minor, b.currency_code, b.customer_note, b.internal_note,
-               b.is_test_data, b.test_batch_id, b.created_at, b.updated_at
+               b.is_test_data, b.test_batch_id, b.created_at, b.updated_at,
+               COUNT(*) OVER()::integer AS total_count
         FROM public.provider_service_bookings b
         JOIN public.provider_services s
           ON s.id = b.service_id AND s.store_id = b.store_id
         WHERE ($1::uuid IS NULL OR b.store_id = $1)
           AND ($2::boolean IS TRUE OR b.is_test_data IS FALSE)
+          AND ($3::text = 'all' OR b.status = $3)
+          AND ($4::text = '' OR
+               b.booking_number ILIKE '%' || $4 || '%' OR
+               b.customer_name ILIKE '%' || $4 || '%' OR
+               COALESCE(b.customer_email, '') ILIKE '%' || $4 || '%' OR
+               s.name ILIKE '%' || $4 || '%')
         ORDER BY b.starts_at DESC, b.created_at DESC
-      `, [storeId, canViewFixtures]);
-      return json({ bookings: result.rows });
+        LIMIT $5 OFFSET $6
+      `, [storeId, canViewFixtures, status, search, limit, offset]);
+      const total = result.rows[0]?.total_count ?? 0;
+      const bookings = result.rows.map(({ total_count, ...booking }) => ({
+        ...booking,
+        allowed_next_statuses: transitions[booking.status] || [],
+      }));
+      return json({ bookings, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }, statuses });
     }
 
     if (body.action !== 'update_status') return json({ error: 'Unsupported booking action.' }, 400);
@@ -108,7 +134,7 @@ export default async function handler(request) {
         RETURNING id, booking_number, status, starts_at, ends_at, is_test_data
       `, [body.status, body.bookingId, storeId]);
       await client.query('COMMIT');
-      return json({ booking: updated.rows[0] });
+      return json({ booking: updated.rows[0], allowed_next_statuses: transitions[body.status] || [] });
     } catch (error) {
       await client.query('ROLLBACK').catch(() => {});
       throw error;
