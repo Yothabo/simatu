@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
@@ -39,6 +39,8 @@ beforeEach(() => {
   vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
   mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace inventory API', () => {
   it('requires authentication', async () => {
