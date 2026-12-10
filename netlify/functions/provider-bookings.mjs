@@ -29,11 +29,6 @@ export function canTransitionProviderBooking(from, to) {
   return from === to || Boolean(transitions[from]?.includes(to));
 }
 
-function resolveStore(admin, request, body = {}) {
-  if (admin.role === 'store_admin') return admin.store_id;
-  const candidate = body.storeId || new URL(request.url).searchParams.get('storeId');
-  return typeof candidate === 'string' && uuidPattern.test(candidate) ? candidate : null;
-}
 
 export default async function handler(request) {
   if (!['GET', 'PATCH'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
