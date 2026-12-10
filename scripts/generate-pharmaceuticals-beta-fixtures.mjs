@@ -119,6 +119,18 @@ try {
     "WHERE c.slug='pharmaceuticals' AND c.is_active IS TRUE AND c.publication_status='published'",
     "AND s.is_active IS TRUE AND s.publication_status='published' ORDER BY s.sort_order,s.name",
   ].join('\n'));
+  const customersResult = await pool.query(
+    'SELECT display_name,email,phone FROM public.marketplace_test_customers WHERE is_test_data IS TRUE AND test_batch_id=$1 ORDER BY email',
+    [BATCH_ID],
+  );
+  const customers = customersResult.rows;
+  if (customers.length < 12 || customers.some((customer) => !String(customer.email || '').toLowerCase().endsWith('@example.invalid'))) {
+    throw new Error('At least 12 reserved example.invalid Beta test customers are required for this fixture batch.');
+  }
+  if (new Set(customers.map((customer) => String(customer.email).toLowerCase())).size !== customers.length) {
+    throw new Error('Synthetic customer emails are not unique.');
+  }
+
   const productsResult = await pool.query([
     'SELECT p.sku,p.name,p.description,p.price::text,s.slug AS subcategory_slug',
     'FROM public.marketplace_products p JOIN public.marketplace_categories c ON c.id=p.marketplace_category_id',
@@ -232,12 +244,16 @@ try {
     for (const period of periods) {
       customerIndex += 1;
       const digest = createHash('sha256').update(product.sku + ':' + period.key).digest('hex').slice(0, 20).toUpperCase();
+      const customer = customers[(customerIndex - 1) % customers.length];
+      const customerSlot = (customerIndex - 1) % customers.length + 1;
       orderLines.push({
         orderNumber: 'SIM-PHARM-QA-' + digest,
         sku: product.sku,
         quantity: period.quantity,
         daysAgo: period.daysAgo,
-        customerIndex,
+        customerName: customer.display_name,
+        customerEmail: customer.email,
+        customerPhone: customer.phone || '2782' + String(customerSlot).padStart(7, '0'),
         status: period.status,
         paymentStatus: period.paymentStatus,
       });
@@ -276,7 +292,7 @@ try {
     row.isFeatured ? 'TRUE' : 'FALSE', row.isRecommended ? 'TRUE' : 'FALSE', row.isNew ? 'TRUE' : 'FALSE',
   ].join(', ') + ')').join(',\n');
   const orderRows = orderLines.map((row) => '(' + [
-    sqlQuote(row.orderNumber), sqlQuote(row.sku), row.quantity, row.daysAgo, row.customerIndex, sqlQuote(row.status), sqlQuote(row.paymentStatus),
+    sqlQuote(row.orderNumber), sqlQuote(row.sku), row.quantity, row.daysAgo, sqlQuote(row.customerName), sqlQuote(row.customerPhone), sqlQuote(row.customerEmail), sqlQuote(row.status), sqlQuote(row.paymentStatus),
   ].join(', ') + ')').join(',\n');
   const eventRows = events.map((row) => '(' + [
     sqlQuote(row.eventType), sqlQuote(row.sku), row.daysAgo, sqlQuote(row.sessionKey), '0',
@@ -323,10 +339,10 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     'DELETE FROM public.marketplace_product_attribute_values v USING public.product_attribute_definitions d,public.marketplace_products p WHERE v.definition_id=d.id AND v.marketplace_product_id=p.id AND p.test_batch_id=' + qBatch + " AND d.scope='system' AND d.attribute_key IN ('prescription_required','active_ingredients','registration_number','sahpra_registration_number');",
     "INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) SELECT p.id,d.id,to_jsonb(a.attribute_value) FROM _pharma_fixture_products f JOIN public.marketplace_products p ON p.sku=f.sku CROSS JOIN LATERAL (VALUES ('brand','Simatu QA'),('product_identity',f.product_name),('regulatory_classification','not_assessed'),('medicine_schedule','not_assessed'),('sale_eligibility','not_reviewed')) a(attribute_key,attribute_value) JOIN public.product_attribute_definitions d ON d.attribute_key=a.attribute_key AND d.scope='system' AND d.is_active IS TRUE WHERE f.is_new IS TRUE ON CONFLICT (marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=NOW();",
     '',
-    'CREATE TEMP TABLE _pharma_fixture_orders(order_number text primary key,sku text,quantity int,days_ago int,customer_index int,status text,payment_status text) ON COMMIT DROP;',
+    'CREATE TEMP TABLE _pharma_fixture_orders(order_number text primary key,sku text,quantity int,days_ago int,customer_name text,customer_phone text,customer_email text,status text,payment_status text) ON COMMIT DROP;',
     'INSERT INTO _pharma_fixture_orders VALUES', orderRows + ';',
-    'INSERT INTO public.marketplace_orders (order_number,customer_name,customer_phone,delivery_address,subtotal,status,payment_status,created_at,updated_at,is_test_data,test_batch_id)',
-    "SELECT seed.order_number,'Beta QA Customer '||lpad(seed.customer_index::text,3,'0'),'2782'||lpad(seed.customer_index::text,7,'0'),'Synthetic Beta QA address; not for fulfilment.',ROUND(p.price*seed.quantity,2),seed.status,seed.payment_status,NOW()-make_interval(days=>seed.days_ago),NOW()-make_interval(days=>seed.days_ago),TRUE," + qBatch,
+    'INSERT INTO public.marketplace_orders (order_number,customer_name,customer_phone,customer_email,delivery_address,subtotal,status,payment_status,created_at,updated_at,is_test_data,test_batch_id)',
+    "SELECT seed.order_number,seed.customer_name,seed.customer_phone,seed.customer_email,'Synthetic Beta QA address; not for fulfilment.',ROUND(p.price*seed.quantity,2),seed.status,seed.payment_status,NOW()-make_interval(days=>seed.days_ago),NOW()-make_interval(days=>seed.days_ago),TRUE," + qBatch,
     'FROM _pharma_fixture_orders seed JOIN public.marketplace_products p ON p.sku=seed.sku',
     'ON CONFLICT (order_number) DO NOTHING;',
     "INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options,created_at) SELECT o.id,p.id,NULL,p.name,'',p.sku,p.price,seed.quantity,ROUND(p.price*seed.quantity,2),'{}'::jsonb,o.created_at FROM _pharma_fixture_orders seed JOIN public.marketplace_orders o ON o.order_number=seed.order_number JOIN public.marketplace_products p ON p.sku=seed.sku WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_order_items oi WHERE oi.order_id=o.id AND oi.marketplace_product_id=p.id);",
