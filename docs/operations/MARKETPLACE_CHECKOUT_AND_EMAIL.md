@@ -29,6 +29,8 @@ Do not enable the simulated provider gate on Vercel Production. The `stripe` pro
 
 ## Resend order confirmations
 
+The marketplace order email reuses the established Simatu Cooperative store-administration email design system: the `SIMATU COOPERATIVE` masthead, warm `#f4f4f2` page background, white 560px email panel, Arial/Helvetica typography, 3px charcoal brand rule, structured pale information panels, and charcoal footer. Marketplace messages use the cooperative identity rather than assigning a product order to a storefront. The order-specific content remains distinct and includes the order reference, item lines, totals, delivery details and payment receipt. Both HTML and plain-text alternatives are generated.
+
 The order confirmation function uses the existing server-side Resend integration:
 
 - `RESEND_API_KEY`
