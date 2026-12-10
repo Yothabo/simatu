@@ -9,6 +9,10 @@ type Customer = {
   created_at: string;
   booking_count: number;
   last_booking_at: string | null;
+  order_count: number;
+  paid_order_count: number;
+  lifetime_value: number | string;
+  last_order_at: string | null;
 };
 
 type Props = { accessToken: string };
@@ -48,6 +52,7 @@ export default function AdminMarketplaceCustomers({ accessToken }: Props) {
 
   const testCount = customers.filter((customer) => customer.is_test_data).length;
   const liveCount = customers.length - testCount;
+  const formatZar = (value: number | string) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(Number(value || 0));
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5" aria-label="Marketplace customers">
@@ -79,13 +84,15 @@ export default function AdminMarketplaceCustomers({ accessToken }: Props) {
         : visible.length === 0 ? <div className="rounded-xl border border-dashed p-8 text-center text-sm opacity-60" style={{ borderColor: 'var(--admin-border-subtle)' }}>No customers match this view.</div>
           : <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--admin-border-subtle)', background: 'var(--admin-surface)' }}>
             <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(0,1.5fr)_100px_140px] gap-3 border-b px-4 py-3 text-xs font-semibold uppercase tracking-wide opacity-60 sm:grid" style={{ borderColor: 'var(--admin-border-subtle)' }}>
-              <span>Customer</span><span>Email</span><span>Bookings</span><span>Account type</span>
+              <span>Customer</span><span>Email</span><span>Orders</span><span>Bookings</span><span>Lifetime spend</span><span>Account type</span>
             </div>
             {visible.map((customer) => (
-              <article key={customer.customer_id} className="grid gap-2 border-b px-4 py-3 last:border-0 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1.5fr)_100px_140px] sm:items-center" style={{ borderColor: 'var(--admin-border-subtle)' }}>
+              <article key={customer.customer_id} className="grid gap-2 border-b px-4 py-3 last:border-0 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_65px_75px_125px_120px] sm:items-center" style={{ borderColor: 'var(--admin-border-subtle)' }}>
                 <div><p className="font-medium">{customer.display_name}</p><p className="text-xs opacity-60">{customer.phone || 'No phone recorded'}</p></div>
                 <p className="break-all text-sm opacity-75">{customer.email}</p>
-                <p className="text-sm">{customer.booking_count}</p>
+                <p className="text-sm">{customer.order_count} orders</p>
+                <p className="text-sm">{customer.booking_count} bookings</p>
+                <p className="text-sm font-medium">{formatZar(customer.lifetime_value)}</p>
                 <span className="w-fit rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-wide" style={{ borderColor: 'var(--admin-border-subtle)' }}>{customer.is_test_data ? 'Test data' : 'Live account'}</span>
               </article>
             ))}
