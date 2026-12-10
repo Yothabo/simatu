@@ -56,6 +56,8 @@ describe('marketplace customer directory API', () => {
     expect(mocks.query.mock.calls[0][0]).toContain('LEFT JOIN LATERAL');
     expect(mocks.query.mock.calls[0][0]).toContain("payment_status = 'paid'");
     expect(mocks.query.mock.calls[0][0]).not.toContain("payment_status IN ('paid','refunded')");
+    expect(mocks.query.mock.calls[0][0]).toContain('marketplace_refund_attempts');
+    expect(mocks.query.mock.calls[0][0]).toContain("ra.status = 'succeeded'");
     expect(mocks.query.mock.calls[0][0]).toContain('provider_service_bookings');
   });
 
