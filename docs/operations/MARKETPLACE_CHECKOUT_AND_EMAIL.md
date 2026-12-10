@@ -61,3 +61,8 @@ A simulated refund does not transfer funds and does not automatically restock in
 - Re-runnable synthetic screen fixtures live in `database/fixtures/simatu-screen-test-data.sql`. They use invalid test email domains, unmistakable test names/order references, test batch flags, unpublished service drafts and hidden test products. The fixture includes historical test order/payment/refund snapshots for admin and analytics screens; no real funds, customer accounts, service bookings or emails are created.
 - The current checkout endpoint supports guest orders. Optional customer profile activation remains a separate phone-verified claim flow.
 - Stripe is a future provider adapter; do not mark an order paid based on a browser callback or client-supplied payment reference.
+
+
+## Shared-database test fixture visibility
+
+Beta admin APIs display the `marketplace-payment-simulation` fixture batch when `MARKETPLACE_ENVIRONMENT=beta` and the runtime is not Vercel Production. Vercel Production admin APIs filter synthetic products, orders, inventory movements, provider services and fixture-only category approvals from their screens and analytics. Public discovery always excludes test products, and provider service listings remain draft. This allows Beta screen testing against the shared database without synthetic records appearing in Production reporting.

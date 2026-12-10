@@ -2002,7 +2002,15 @@
         "database/fixtures",
         "database/fixtures/simatu-screen-test-data.sql",
         "tests/unit/marketplace-checkout-payment.test.ts",
-        "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
+        "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+        "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+        "netlify/functions/marketplace-inventory.mjs",
+        "netlify/functions/provider-services.mjs",
+        "netlify/functions/provider-category-participation.mjs",
+        "netlify/functions/marketplace-category-assignments.mjs",
+        "tests/unit/marketplace-products-api.test.ts",
+        "tests/unit/marketplace-inventory-api.test.ts",
+        "tests/unit/marketplace-test-fixtures.test.ts"
       ],
       "acceptanceCriteria": [
         "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
@@ -2398,6 +2406,27 @@
             "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Isolated shared-database fixture visibility by deployment environment. Beta admin APIs can view test products, orders, inventory, provider services and fixture-only category approvals; Vercel Production admin APIs filter those records out. Public discovery remains test-product-free. Added a shared visibility helper and regression coverage for Beta versus Production.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic fixture dataset populated and verified; Beta-only admin visibility isolation committed; CI verification pending; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-inventory.mjs",
+            "netlify/functions/provider-services.mjs",
+            "netlify/functions/provider-category-participation.mjs",
+            "netlify/functions/marketplace-category-assignments.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/marketplace-inventory-api.test.ts",
+            "tests/unit/marketplace-test-fixtures.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2456,7 +2485,14 @@
         "src/pages/admin/components/AdminOrderModals.tsx",
         "src/pages/admin/hooks/useAdminPageActions.ts",
         "tests/unit/marketplace-simulated-refund.test.ts",
-        "database/fixtures/simatu-screen-test-data.sql"
+        "database/fixtures/simatu-screen-test-data.sql",
+        "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+        "netlify/functions/marketplace-inventory.mjs",
+        "netlify/functions/provider-services.mjs",
+        "netlify/functions/provider-category-participation.mjs",
+        "netlify/functions/marketplace-category-assignments.mjs",
+        "tests/unit/marketplace-inventory-api.test.ts",
+        "tests/unit/marketplace-test-fixtures.test.ts"
       ],
       "verification": {
         "checks": [
