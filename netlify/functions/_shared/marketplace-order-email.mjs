@@ -144,7 +144,7 @@ export function buildMarketplaceOrderEmail({ order, items, payment }) {
   </body>
 </html>`;
 
-  return { subject, html, text: textLines.join('\\n\\n') };
+  return { subject, html, text: textLines.join('\n\n') };
 }
 
 export async function sendMarketplaceOrderEmail({ order, items, payment }) {
