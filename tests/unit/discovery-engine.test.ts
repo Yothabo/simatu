@@ -123,6 +123,43 @@ describe('discovery selection engine', () => {
     expect(curatedIds).not.toContain('unqualified');
   });
 
+  it('reserves eligible new arrivals before activity-based rails claim them', () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z');
+    const products = [
+      {
+        id: 'new-and-trending',
+        name: 'New trending item',
+        createdAt: '2026-12-09T00:00:00.000Z',
+        newArrivalsWindowDays: 30,
+        salesCount: 4,
+        recentSalesCount: 4,
+        trendScore: 18,
+        previousTrendScore: 2,
+      },
+      {
+        id: 'older-trending',
+        name: 'Older trending item',
+        createdAt: '2026-10-01T00:00:00.000Z',
+        salesCount: 3,
+        recentSalesCount: 3,
+        trendScore: 12,
+        previousTrendScore: 1,
+      },
+    ];
+
+    const sections = rankMarketplaceProductSections(products, 8, now);
+    expect(sections['new-arrivals'].map((item) => item.id)).toEqual(['new-and-trending']);
+    expect(sections.trending.map((item) => item.id)).toEqual(['older-trending']);
+    const curatedIds = [
+      ...sections.featured,
+      ...sections['new-arrivals'],
+      ...sections.trending,
+      ...sections.popular,
+      ...sections.recommended,
+    ].map((item) => item.id);
+    expect(new Set(curatedIds).size).toBe(curatedIds.length);
+  });
+
   it('returns empty section arrays when no catalogue products exist', () => {
     const sections = rankMarketplaceProductSections([], 8, Date.parse('2026-12-10T12:00:00.000Z'));
     expect(Object.values(sections).every((items) => items.length === 0)).toBe(true);
