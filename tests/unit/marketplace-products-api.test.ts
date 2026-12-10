@@ -103,10 +103,12 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).not.toContain('mp.*');
     expect(productQuery).not.toContain('mp.supplier_cost');
     expect(productQuery).toContain('mp.is_test_data IS NOT TRUE');
+    expect(productQuery).toContain('mp.test_batch_id IS NULL');
     expect(productQuery).not.toContain('MARKETPLACE_TEST_MODE');
     expect(productQuery).toContain('mp.test_batch_id = $2');
     expect(productQuery).not.toContain('SELECT mp.is_test_data');
     expect(productQuery).toContain('o.is_test_data IS NOT TRUE');
+    expect(productQuery).toContain('o.test_batch_id IS NULL');
     expect(productQuery).toContain("mc.slug <> 'pharmaceuticals' OR");
     expect(productQuery).toContain("pad.attribute_key = 'sale_eligibility'");
     expect(productQuery).toContain("pad.attribute_key = 'prescription_required'");
@@ -139,6 +141,7 @@ describe('marketplace products API: public field projection', () => {
     expect(response.status).toBe(200);
     const query = mocks.poolQuery.mock.calls[0][0] as string;
     expect(query).toContain('mp.is_test_data IS NOT TRUE');
+    expect(query).toContain('mp.test_batch_id IS NULL');
   });
 
   it('exposes the synthetic product batch to public Beta discovery only with simulated payments enabled', async () => {
