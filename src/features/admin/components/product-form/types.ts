@@ -37,6 +37,7 @@ export type AdminProduct = {
   subcategory: string;
   subcategory_id: string | null;
   description: string | null;
+  public_description: string | null;
   image_url: string | null;
   is_active: boolean;
   is_test_data?: boolean;
