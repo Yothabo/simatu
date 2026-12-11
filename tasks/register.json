@@ -2727,6 +2727,16 @@
           "changedFiles": [
             "src/app/App.tsx"
           ]
+        },
+        {
+          "note": "Reworked the product detail view into an edge-to-edge 100vw × 100dvh overlay. The product image now spans the full top hero with category/title/price anchored at its lower edge; product details, variants, quantity and specifications scroll in the middle; Cancel and Add to cart remain in a safe-area-aware fixed bottom action bar. Removed overlay insets, outer radius and frame so it is no longer clipped. Local build, focused/full tests and desktop/mobile visual confirmation remain pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:25:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Full-viewport product detail redesign committed on codex/simatu-work; CI and local Termux verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2946,6 +2956,11 @@
             "name": "Product detail glass surface parity",
             "status": "pending",
             "details": "Overlay uses the same rgba(128,128,128,.35), 26px backdrop blur and matching inset highlight/shadow as predictive search/menu; awaiting visual confirmation."
+          },
+          {
+            "name": "Product detail full-screen layout and fixed actions",
+            "status": "pending",
+            "details": "Updated to a full-viewport hero/detail/fixed-action layout: full-width image hero with title and price at its lower edge, independently scrollable product information, and persistent Cancel/Add to cart actions at the bottom. Verify safe-area behavior and scrolling on mobile and desktop."
           }
         ]
       },
@@ -2977,10 +2992,10 @@
         "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence.",
         "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change.",
         "Pull the predictive-search thumbnail crop refinement and visually confirm product images fill their 54×62 result containers without distortion or unintended subject cropping on desktop and mobile.",
-        "Pull the product-detail overlay changes and verify product clicks from both category product lists and moodboard search: instant cached render, category/moodboard retained behind the floating glass panel, back navigation restores scroll position, and direct product URLs still work. Run the focused product detail and moodboard tests, npm run build, and npm run test:unit; inspect desktop and mobile visuals."
+        "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T12:25:00.000Z",
+      "updatedAt": "2026-12-11T14:25:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
