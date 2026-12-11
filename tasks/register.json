@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:17:07.349Z",
+  "updatedAt": "2026-12-11T14:18:19.514Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3357,7 +3357,7 @@
       "title": "Correct marketplace product attribute governance and public/admin projections",
       "objective": "Make marketplace product attributes coherent, validated, correctly scoped to products or variants, and securely projected to customer discovery versus administrator workflows without exposing supplier, cost, procurement, or unverified regulatory data.",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "scope": [
         "tasks/register.json",
         "database/migrations",
@@ -3383,7 +3383,21 @@
         "Run task validation, architecture checks, targeted tests, TypeScript, production build and unit tests; review final diff.",
         "Do not apply database migrations to any hosted database without explicit approval; do not merge into beta or touch main."
       ],
-      "stageRecords": {},
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected marketplace attribute foundation and ownership migrations, category/subcategory rule schema, product and variant tables, public/admin GET projections, mutation validation and persistence, pharmaceutical form serialization, product-detail rendering, cart persistence, and existing API/domain tests. Confirmed public reads ignore category attribute rules and expose all system/marketplace attribute values; admin editing is hard-coded for pharmaceutical fields and legacy sizes are serialized as product attributes.",
+          "completedAt": "2026-12-11T14:18:19.514Z"
+        },
+        "assess": {
+          "evidence": "The immediate security/correctness defect is the public attribute query: it filters by definition scope only and never resolves active category/subcategory rules or show_in_detail. verifiedOnly definitions must remain unpublished until a verification workflow exists. The mutation path also accepts product-scoped custom definitions outside category governance. Plan a narrow first batch to enforce public rule projection and reject unbound system attributes, with regression tests; then extend the reusable admin attribute editor and verification metadata in subsequent batches.",
+          "completedAt": "2026-12-11T14:18:19.514Z"
+        },
+        "plan": {
+          "evidence": "Implement server-side attribute rule resolution for public detail attributes, exclude verified-only definitions until verified, enforce category/subcategory applicability for submitted reusable system attributes, preserve non-system admin-only definitions, and add tests proving public query and payload follow visibility rules. Do not apply database migrations or change hosted data in this batch.",
+          "completedAt": "2026-12-11T14:18:19.514Z",
+          "approvedToImplement": true
+        }
+      },
       "checkpoints": [
         {
           "note": "Task activated after pausing SIM-013 to prioritise product attribute governance",
@@ -3391,6 +3405,30 @@
           "createdAt": "2026-12-11T14:17:07.349Z",
           "branch": "codex/simatu-work",
           "gitStatus": "remote working tree clean at inspected HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Inspection complete: confirmed rule-bypass in public attribute projection and hard-coded admin attribute editing",
+          "stage": "inspect",
+          "createdAt": "2026-12-11T14:18:19.514Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at task inspection HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Assessment complete: narrow first batch is public rule-based attribute projection and regression coverage",
+          "stage": "assess",
+          "createdAt": "2026-12-11T14:18:19.514Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at task assessment HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Implementation plan approved by owner instruction to fix product attributes",
+          "stage": "plan",
+          "createdAt": "2026-12-11T14:18:19.514Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at task plan HEAD",
           "changedFiles": []
         }
       ],
@@ -3401,7 +3439,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T14:17:07.349Z",
+      "updatedAt": "2026-12-11T14:18:19.514Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
