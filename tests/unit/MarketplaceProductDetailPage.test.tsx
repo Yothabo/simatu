@@ -99,6 +99,43 @@ describe('MarketplaceProductDetailPage', () => {
   });
 
 
+  it('hides internal regulatory states and duplicate identity fields from customers', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const internalProduct = {
+      ...product,
+      description: '',
+      attributes: [
+        { attribute_key: 'brand', label: 'Brand', data_type: 'text', value: 'OXY' },
+        { attribute_key: 'medicine_schedule', label: 'Medicine schedule', data_type: 'select', value: 'not_assessed' },
+        { attribute_key: 'product_identity', label: 'Product identity', data_type: 'text', value: 'OXY 10 % NIACINAMIDE SERUM' },
+        { attribute_key: 'regulatory_classification', label: 'Regulatory classification', data_type: 'select', value: 'not_assessed' },
+        { attribute_key: 'sale_eligibility', label: 'Sale eligibility', data_type: 'select', value: 'not_reviewed' },
+      ],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: internalProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByText('Brand')).toBeInTheDocument();
+    expect(screen.getByText('OXY')).toBeInTheDocument();
+    expect(screen.queryByText('Medicine schedule')).not.toBeInTheDocument();
+    expect(screen.queryByText('Product identity')).not.toBeInTheDocument();
+    expect(screen.queryByText('Regulatory classification')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sale eligibility')).not.toBeInTheDocument();
+    expect(screen.queryByText('Product information will be added soon.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Specifications' })).toBeInTheDocument();
+  });
+
   it('fetches the requested product directly and renders its public description', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
       products: [{
