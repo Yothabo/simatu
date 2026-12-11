@@ -74,10 +74,9 @@ CROSS JOIN (VALUES
 ) AS v(sku,name,price,options,sort_order)
 WHERE p.sku='SIM014-QA-EXAMPLE500'
   AND p.test_batch_id='sim-014-variant-model-qa'
-ON CONFLICT (sku) DO UPDATE SET
-  name=EXCLUDED.name,price=EXCLUDED.price,options=EXCLUDED.options,
-  is_active=TRUE,sort_order=EXCLUDED.sort_order,updated_at=NOW()
-WHERE public.marketplace_product_variants.marketplace_product_id=EXCLUDED.marketplace_product_id;
+-- Existing variants are immutable fixture identities; avoid an upsert UPDATE
+-- because the duplicate-option trigger intentionally sees the pre-conflict NEW.id.
+ON CONFLICT (sku) DO NOTHING;
 
 INSERT INTO public.marketplace_variant_attribute_values (
   marketplace_product_id,marketplace_variant_id,definition_id,value
