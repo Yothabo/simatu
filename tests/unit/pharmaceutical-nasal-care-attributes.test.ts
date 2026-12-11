@@ -20,7 +20,7 @@ describe('pharmaceutical nasal-care catalogue migration', () => {
       'SIM-PHARM-20261209-008','SIM-PHARM-20261209-011',
       'SIM-PHARM-20261209-009','SIM-PHARM-20261209-010',
     ]) expect(migration).toContain(sku);
-    expect(migration).toContain('0.72% buffered, isotonic');
+    expect(migration).toContain('buffered, isotonic 0.72%');
     expect(migration).toContain('Sample catalogue item for SIM-014 interface testing.');
   });
 
