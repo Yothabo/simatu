@@ -109,6 +109,7 @@ export default function MarketplaceVariantsFields({ form, definitions, onChange 
                           <VerifiedAttributeControl
                             productId={form.id}
                             variantId={variant.id}
+                            variantOwned
                             attributeKey={definition.attribute_key}
                             value={value}
                             onValueChange={(nextValue) => updateAttribute(index, definition, nextValue)}
