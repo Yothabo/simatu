@@ -65,7 +65,11 @@ export default function MarketplaceProductDiscoveryPage() {
     let cancelled = false;
     setLoading(true);
 
-    fetch('/api/marketplace-products', {
+    const query = new URLSearchParams({
+      category: marketplaceCategorySlug,
+      subcategory: subcategoryId,
+    });
+    fetch('/api/marketplace-products?' + query.toString(), {
       headers: { Accept: 'application/json' },
     })
       .then(async (response) => {
