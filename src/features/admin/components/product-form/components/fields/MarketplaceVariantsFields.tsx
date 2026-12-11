@@ -66,12 +66,12 @@ export default function MarketplaceVariantsFields({ form, definitions, onChange 
         <div>
           <h3 style={{ margin: 0, color: 'var(--admin-text-primary)' }}>Purchasable variants</h3>
           <p style={{ margin: '4px 0 0', color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>
-            One product can have multiple independently priced and stocked options. Variant-defining attributes are entered here.
+            Keep one parent product and add each real purchasable option here. Use variants for differences customers choose—such as size, pack quantity, colour, capacity or configuration. Each option has its own SKU and price; stock is tracked against the variant. Enter only options that are actually supplied and available.
           </p>
         </div>
         <button type="button" onClick={addVariant} style={{ ...inputStyle, width: 'auto', whiteSpace: 'nowrap', cursor: 'pointer' }}>Add variant</button>
       </div>
-      {variants.length === 0 && <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>No variants configured. Add a variant when customers can purchase different sizes, strengths or configurations.</p>}
+      {variants.length === 0 && <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>No variants configured. Add each real size, pack, strength, colour or configuration customers can select. Do not create duplicate parent products for options of the same product.</p>}
       {variants.map((variant, index) => {
         const attributeMap = new Map((variant.attributes || []).map((attribute) => [attribute.attribute_key, attribute.value]));
         return (
