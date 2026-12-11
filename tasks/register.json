@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:27:37.421Z",
+  "updatedAt": "2026-12-11T14:30:15.622Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3399,8 +3399,8 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Implemented the first attribute-governance and admin-editor batches: public attribute projection now uses most-specific active published category/subcategory rules and separate card/detail visibility; verified-only fields remain withheld; system writes require an applicable rule; required attributes are enforced across categories. Added a super-admin-only category/subcategory attribute-definition endpoint, a reusable admin editor driven by those definitions, typed form state, category-aware attribute loading and saving, and removed the legacy Sizes-as-attribute editor so package sizes are not misrepresented as purchasable variants. Added API tests for public rule projection and admin definition access.",
-          "completedAt": "2026-12-11T14:25:33.057Z"
+          "evidence": "Implemented the first attribute-governance and admin-editor batches: public attribute projection now uses most-specific active published category/subcategory rules and separate card/detail visibility; verified-only fields remain withheld; system writes require an applicable rule; required attributes are enforced across categories. Added a super-admin-only category/subcategory attribute-definition endpoint, a reusable admin editor driven by those definitions, typed form state, category-aware attribute loading and saving, and removed the legacy Sizes-as-attribute editor so package sizes are not misrepresented as purchasable variants. Added API tests for public rule projection and admin definition access. Additional hardening validates integer/range constraints, select and multi-select options, measurement units and date format; rejects unregistered/inactive attribute keys instead of creating ad-hoc marketplace definitions; replaces stale values for currently applicable system attributes; and enforces required flags from both reusable definitions and category rules. Regression tests cover the additional type constraints.",
+          "completedAt": "2026-12-11T14:30:15.622Z"
         }
       },
       "checkpoints": [
@@ -3465,6 +3465,29 @@
             "src/features/admin/components/product-form/types.ts",
             "tests/unit/marketplace-products-api.test.ts"
           ]
+        },
+        {
+          "note": "Attribute persistence hardening complete: strict typed validation, applicable-definition allowlist, stale-value synchronization, and required-definition enforcement. GitHub Actions verification passed.",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:30:15.622Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean after commits",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts"
+          ],
+          "verification": {
+            "runId": 48802728465,
+            "conclusion": "success",
+            "checks": [
+              "task register validation",
+              "changed-file scope guard",
+              "task-controller tests",
+              "TypeScript",
+              "production build",
+              "unit tests"
+            ]
+          }
         }
       ],
       "changedFiles": [
@@ -3484,9 +3507,15 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Implement explicit public_description versus internal/admin notes separation and remove raw internal description exposure from public catalogue responses.",
+        "Complete variant-defining attribute persistence and editor integration against stable variant IDs; do not store variant-defining values on the parent product.",
+        "Add regression coverage for category/subcategory visibility precedence, attribute clearing and stale-value synchronization, invalid/unregistered keys, and verified-only data.",
+        "Review all public search, recommendation, product-detail, analytics and cart projections for attribute leakage.",
+        "Complete admin workflow verification and final diff review."
+      ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T14:18:19.514Z",
+      "updatedAt": "2026-12-11T14:30:15.622Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
