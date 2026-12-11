@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:25:33.057Z",
+  "updatedAt": "2026-12-11T14:26:20.920Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3359,17 +3359,18 @@
       "status": "active",
       "currentStage": "implement",
       "scope": [
-        "tasks/register.json",
         "database/migrations",
-        "netlify/functions/marketplace-products.mjs",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/_shared",
+        "netlify/functions/marketplace-products.mjs",
         "src/domain/marketplace",
+        "src/features/admin/components/AdminProductForm.tsx",
         "src/features/admin/components/product-form",
         "src/features/admin/types",
         "src/systems/homepage",
-        "tests/unit",
+        "tasks/register.json",
         "tests/integration",
-        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md"
+        "tests/unit"
       ],
       "acceptanceCriteria": [
         "Inspect the live schema, attribute definitions, category/subcategory rules, values, API reads/writes, admin form, customer UI, cart persistence and all consumers before changing the model.",
