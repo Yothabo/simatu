@@ -2682,6 +2682,16 @@
             "tests/unit/MarketplaceProductMoodboard.test.tsx",
             "tests/unit/provider-service-catalogue-api.test.ts"
           ]
+        },
+        {
+          "note": "Aligned both Moodboard and category predictive-search result panels with the Discover menu's translucent grey surface, backdrop blur and inset highlight/shadow treatment. Existing panel geometry, borders, result layout and responsive positioning remain unchanged. User-reported local verification immediately before this CSS-only refinement: TypeScript passed, production build passed, 50 unit files / 452 tests passed. Re-run visual/browser verification after pulling this commit.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T11:42:26.397Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote CSS refinement committed on codex/simatu-work; latest CSS-only change awaits local visual confirmation; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard-search.css"
+          ]
         }
       ],
       "changedFiles": [
@@ -2743,6 +2753,7 @@
         "src/systems/homepage/discover/discovery-engine.ts",
         "src/systems/homepage/discover/discovery-taxonomy.ts",
         "src/systems/homepage/discover/marketplace-fashion-mock.ts",
+        "src/systems/homepage/discover/moodboard-search.css",
         "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
         "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
         "tasks/register.json",
@@ -2877,6 +2888,11 @@
             "name": "Latest regression repair verification",
             "status": "pending",
             "details": "GitHub Actions build verification is running for commit 719c3ce59c47873a9c176760009d8bf502cbeaa4; targeted and full results not yet confirmed."
+          },
+          {
+            "name": "Search results/menu surface parity",
+            "status": "pending",
+            "details": "CSS updated on codex/simatu-work; awaiting post-pull visual confirmation and build/unit rerun."
           }
         ]
       },
@@ -2905,10 +2921,11 @@
         "Run npm run fixtures:pharmaceuticals:generate with the explicit Beta fixture gate and Unsplash access key; inspect the generated SQL before applying it with psql -v marketplace_fixture_mode=true.",
         "Verify the generated dataset against the live taxonomy: 13 published Pharmaceuticals subcategories, at least 15 unique products per subcategory, unique image URLs/photo IDs, approximately 195 products and 273 synthetic historical orders, valid inventory balances/movements and purchase events only for paid non-cancelled orders.",
         "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock.",
-        "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence."
+        "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence.",
+        "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T11:16:51.953Z",
+      "updatedAt": "2026-12-11T11:42:26.402Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
