@@ -3629,6 +3629,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work head bdd80e94bbb593c246709f5b10f494347d353eb8; build and audit workflows passed",
           "changedFiles": []
+        },
+        {
+          "note": "Completed a transaction-only Supabase integrity test for two pack-size variants, duplicate-option rejection and product-vs-variant attribute ownership; temporary rows were removed and cleanup verified.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:42:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch and test database verified; no temporary test rows remain",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3720,12 +3728,17 @@
             "name": "Supabase read-only audit",
             "status": "passed",
             "details": "Supabase Read-Only Audit workflow run 48815826456 passed."
+          },
+          {
+            "name": "Database variant integrity transaction",
+            "status": "passed",
+            "details": "A transaction-only test inserted two package-size variants and their stable-ID attribute values, confirmed duplicate active option combinations are rejected, confirmed parent-owned strength cannot be stored as a variant attribute, then removed all temporary rows. Post-check confirmed zero temporary records remain."
           }
         ],
-        "latestHead": "98a15f20dad2504bb9a120dd7760fb7ac139f8ea",
-        "buildRunId": 48815826439,
+        "latestHead": "c9ca9e18b0ade67b1aa77c9285ddf0eaf537f183",
+        "buildRunId": 48816091886,
         "buildConclusion": "success",
-        "readOnlyAuditRunId": 48815826456,
+        "readOnlyAuditRunId": 48816091894,
         "readOnlyAuditConclusion": "success",
         "pendingItems": [
           "Browser-level admin/customer journey for product creation, package-size variant editing, verification/rejection and checkout.",
@@ -3738,7 +3751,7 @@
         "Create a controlled test product with multiple package-size variants and validate stock balances, reservations, order-item variant references and checkout continuity."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:40:00.000Z",
+      "updatedAt": "2026-12-11T15:42:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
