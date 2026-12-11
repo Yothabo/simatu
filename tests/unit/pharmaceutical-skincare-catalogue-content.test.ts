@@ -8,16 +8,12 @@ const migration = readFileSync(
 );
 
 describe('pharmaceutical skincare catalogue content migration', () => {
-  it('adds public product copy for the remaining named skincare products', () => {
+  it('adds public product copy for the named skincare products', () => {
     for (const sku of [
-      'SIM-PHARM-INVOICE-FR54',
-      'SIM-PHARM-INVOICE-BI030B',
-      'SIM-PHARM-20261209-001',
-      'SIM-PHARM-20261209-003',
-      'SIM-PHARM-20261209-002',
-      'SIM-PHARM-INVOICE-OXY02',
-      'SIM-PHARM-INVOICE-9465200',
-      'SIM-PHARM-INVOICE-1000002',
+      'SIM-PHARM-INVOICE-FR54','SIM-PHARM-INVOICE-BI030B',
+      'SIM-PHARM-20261209-001','SIM-PHARM-20261209-003',
+      'SIM-PHARM-20261209-002','SIM-PHARM-INVOICE-OXY02',
+      'SIM-PHARM-INVOICE-9465200','SIM-PHARM-INVOICE-1000002',
     ]) expect(migration).toContain(sku);
     expect(migration).toContain('SET public_description=x.public_description');
   });
@@ -27,8 +23,9 @@ describe('pharmaceutical skincare catalogue content migration', () => {
     expect(migration).toContain('not for real-world sale or fulfilment');
   });
 
-  it('maps package sizes to stable purchasable variants and structured public attributes', () => {
+  it('maps package sizes and structured specifications to the correct owners', () => {
     expect(migration).toContain('marketplace_variant_attribute_values');
+    expect(migration).toContain('marketplace_product_attribute_values');
     expect(migration).toContain('jsonb_build_object');
     expect(migration).toContain("'sun_protection_factor'");
     expect(migration).toContain("'dosage_form'");
