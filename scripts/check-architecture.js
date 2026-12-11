@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { findMarketplaceOwnershipViolations } from './marketplace-ownership-guard.mjs';
 
 const sourceRoot = path.resolve('src');
 const systemsRoot = path.join(sourceRoot, 'systems');
@@ -158,6 +159,30 @@ if (!/public\.marketplace_products/.test(productsApiSource) ||
     /public\.products\b/.test(productsApiSource)) {
   errors.push('Marketplace product API must use central marketplace product tables only');
 }
+
+// Storefronts remain service providers; marketplace product ownership stays
+// platform-central. The deferred SQL under database/migrations is deliberately
+// preserved while deployment mapping is unresolved, but is not an active
+// Supabase CLI migration and must not gain application consumers.
+const migrationRoot = path.resolve('supabase', 'migrations');
+const applicationRoots = [
+  path.resolve('src'),
+  path.resolve('netlify', 'functions'),
+];
+const ownershipViolations = findMarketplaceOwnershipViolations({
+  migrationFiles: collectFiles(migrationRoot)
+    .filter((file) => path.extname(file).toLowerCase() === '.sql')
+    .map((file) => ({
+      path: path.relative(process.cwd(), file),
+      source: fs.readFileSync(file, 'utf8'),
+    })),
+  applicationFiles: applicationRoots.flatMap((root) => collectFiles(root))
+    .map((file) => ({
+      path: path.relative(process.cwd(), file),
+      source: fs.readFileSync(file, 'utf8'),
+    })),
+});
+errors.push(...ownershipViolations);
 
 if (errors.length > 0) {
   console.error('Architecture boundary violations:');
