@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import MarketplaceAttributesFields from '../../src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields';
 import type { AdminProduct, MarketplaceAttributeDefinition } from '../../src/features/admin/components/product-form/types';
 
+vi.mock('../../src/features/admin/components/product-form/components/fields/VerifiedAttributeControl', () => ({
+  default: () => null,
+}));
+
 const definitions: MarketplaceAttributeDefinition[] = [
   {
     id: 'public-manufacturer',
