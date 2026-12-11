@@ -245,7 +245,7 @@ async function list(request) {
     JOIN public.marketplace_products mp
       ON mp.id = v.marketplace_product_id
     JOIN LATERAL (
-      SELECT r.show_on_card, r.show_in_detail, r.is_variant_defining
+      SELECT r.show_on_card, r.show_in_detail, r.is_variant_defining, r.validation_override
       FROM public.marketplace_attribute_rules r
       WHERE r.definition_id = d.id
         AND r.marketplace_category_id = mp.marketplace_category_id
@@ -257,7 +257,7 @@ async function list(request) {
     ) visibility ON (visibility.show_in_detail IS TRUE OR visibility.show_on_card IS TRUE)
       AND visibility.is_variant_defining IS NOT TRUE
     WHERE v.marketplace_product_id = ANY($1::uuid[])
-      AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'
+      AND COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'
   `;
   const adminAttributeSql = `
     SELECT v.marketplace_product_id, d.attribute_key, d.label, d.data_type,
@@ -302,7 +302,7 @@ async function list(request) {
              AND d.scope = 'system' AND d.is_active IS TRUE
            JOIN public.marketplace_products mp ON mp.id = v.marketplace_product_id
            JOIN LATERAL (
-             SELECT r.show_in_detail
+             SELECT r.show_in_detail, r.validation_override
              FROM public.marketplace_attribute_rules r
              WHERE r.definition_id=d.id
                AND r.marketplace_category_id=mp.marketplace_category_id
@@ -312,7 +312,7 @@ async function list(request) {
              LIMIT 1
            ) visibility ON visibility.show_in_detail IS TRUE
            WHERE v.marketplace_product_id = ANY($1::uuid[])
-             AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'`,
+             AND COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'`,
       [ids],
     )
   ]);
@@ -434,6 +434,7 @@ async function save(body, update) {
            ON av.marketplace_variant_id=v.id AND av.definition_id=d.id
          WHERE v.marketplace_product_id=$1 AND v.is_active IS TRUE
            AND (r.is_required IS TRUE OR d.is_required IS TRUE)
+           AND COALESCE((d.validation || r.validation_override)->>'verifiedOnly', 'false') <> 'true'
            AND (av.id IS NULL OR av.value IS NULL OR av.value='null'::jsonb
              OR av.value='\"\"'::jsonb
              OR (jsonb_typeof(av.value)='string' AND btrim(av.value #>> '{}')=''))`,
@@ -526,6 +527,7 @@ async function save(body, update) {
          WHERE r.marketplace_category_id=$2
            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
            AND r.is_active IS TRUE AND r.is_variant_defining IS NOT TRUE AND (r.is_required IS TRUE OR d.is_required IS TRUE)
+           AND COALESCE((d.validation || r.validation_override)->>'verifiedOnly', 'false') <> 'true'
            AND (v.id IS NULL OR v.value IS NULL OR v.value='null'::jsonb OR v.value='""'::jsonb OR (jsonb_typeof(v.value)='string' AND btrim(v.value #>> '{}')=''))
          ORDER BY r.sort_order
         `,
