@@ -157,8 +157,6 @@ WITH product_values(sku,attribute_key,value) AS (
     ('SIM-PHARM-INVOICE-145693','medicine_schedule','"schedule_0"'::jsonb),
     ('SIM-PHARM-INVOICE-145693','prescription_required','false'::jsonb),
     ('SIM-PHARM-INVOICE-145693','route_of_administration','"topical"'::jsonb),
-    ('SIM-PHARM-INVOICE-145693','directions_for_use','"Apply to the affected oral or nasal mucosa using a clean finger. Follow the approved patient information leaflet for amount and frequency."'::jsonb),
-    ('SIM-PHARM-INVOICE-145693','warnings','"Contains 38.2% m/m ethanol. Do not use in the third trimester of pregnancy. Salicylate precautions apply; read the approved patient information leaflet before use."'::jsonb),
     ('SIM-PHARM-INVOICE-145693','patient_leaflet_url','"https://pi-pil-repository.sahpra.org.za/wp-content/uploads/2025/03/Teejel-PIL-Clean-12-March-2025.pdf"'::jsonb),
     ('SIM-PHARM-20261209-020','age_suitability','"Children aged 6 years and older; supervise rinsing and ensure the product is spat out."'::jsonb),
     ('SIM-PHARM-20261209-021','age_suitability','"Children aged 6 years and older; supervise rinsing and ensure the product is spat out."'::jsonb),
