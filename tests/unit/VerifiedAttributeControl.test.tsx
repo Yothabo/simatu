@@ -40,7 +40,7 @@ describe('VerifiedAttributeControl', () => {
     );
 
     fireEvent.change(screen.getByLabelText('Attribute values requiring verification'), {
-      target: { value: 'ingredient-a, ingredient-b\\ningredient-c' },
+      target: { value: 'ingredient-a, ingredient-b\ningredient-c' },
     });
 
     expect(onValueChange).toHaveBeenCalledWith([
