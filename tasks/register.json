@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T02:30:00.000Z",
+  "updatedAt": "2026-12-12T02:45:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3737,6 +3737,7 @@
         "database/migrations/20261212_002_pharmaceutical_skincare_catalogue_content.sql",
         "database/migrations/20261212_003_pharmaceutical_support_device_attributes.sql",
         "database/migrations/20261212_004_pharmaceutical_nasal_care_attributes.sql",
+        "database/migrations/20261212_005_pharmaceutical_baby_care_attributes.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
         "netlify/functions/marketplace-orders.mjs",
@@ -3763,6 +3764,7 @@
         "tests/unit/marketplace-checkout-variant-integrity.test.ts",
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/pharmaceutical-attribute-catalogue-migration.test.ts",
+        "tests/unit/pharmaceutical-baby-care-attributes.test.ts",
         "tests/unit/pharmaceutical-nasal-care-attributes.test.ts",
         "tests/unit/pharmaceutical-single-sku-variant-backfill.test.ts",
         "tests/unit/pharmaceutical-skincare-catalogue-content.test.ts",
