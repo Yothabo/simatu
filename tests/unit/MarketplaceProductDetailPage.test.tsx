@@ -24,6 +24,34 @@ afterEach(() => {
 });
 
 describe('MarketplaceProductDetailPage', () => {
+  it('labels purchasable variants from approved attributes rather than raw option objects', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const variantProduct = {
+      ...product,
+      variants: [{
+        id: 'variant-400',
+        price: 89.5,
+        attributes: [{ attribute_key: 'package_size', label: 'Package size', value: '400 ml', unit: null }],
+      }],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: variantProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByRole('option', { name: '400 ml · R 89.50' })).toBeInTheDocument();
+    expect(screen.queryByText('Option · R 89.50')).not.toBeInTheDocument();
+  });
+
   it('renders the catalogue product immediately while background revalidation is pending', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
 
