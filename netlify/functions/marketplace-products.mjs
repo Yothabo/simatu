@@ -14,32 +14,42 @@ export function isValidSystemAttributeValue(definition, value) {
   const validation = definition.validation && typeof definition.validation === 'object'
     ? definition.validation
     : {};
-  if (validation.verifiedOnly === true) return false;
+  if (validation.verifiedOnly === true || value == null) return false;
+  const allowedValues = Array.isArray(validation.options)
+    ? validation.options.map((option) => typeof option === 'string' ? option : option?.value)
+    : Array.isArray(validation.values) ? validation.values : null;
   switch (definition.data_type) {
     case 'text':
       return typeof value === 'string'
+        && value.trim().length > 0
+        && (typeof validation.minLength !== 'number' || value.length >= validation.minLength)
         && (typeof validation.maxLength !== 'number' || value.length <= validation.maxLength);
     case 'boolean':
       return typeof value === 'boolean';
     case 'number':
       return typeof value === 'number' && Number.isFinite(value)
+        && (validation.integer !== true || Number.isInteger(value))
         && (typeof validation.minimum !== 'number' || value >= validation.minimum)
         && (typeof validation.maximum !== 'number' || value <= validation.maximum);
-    case 'select': {
-      const allowed = Array.isArray(validation.options)
-        ? validation.options
-        : Array.isArray(validation.values) ? validation.values : null;
-      return typeof value === 'string' && Boolean(allowed?.includes(value));
-    }
+    case 'select':
+      return typeof value === 'string' && Boolean(allowedValues?.includes(value));
     case 'multi_select':
       return Array.isArray(value)
-        && value.every((entry) => typeof entry === 'string')
-        && (!Array.isArray(validation.values) || value.every((entry) => validation.values.includes(entry)));
-    case 'measurement':
-      return typeof value === 'string'
-        && (typeof validation.maxLength !== 'number' || value.length <= validation.maxLength);
+        && value.every((entry) => typeof entry === 'string' && entry.length > 0)
+        && new Set(value).size === value.length
+        && (!allowedValues || value.every((entry) => allowedValues.includes(entry)));
+    case 'measurement': {
+      if (typeof value !== 'string' || !value.trim()
+        || (typeof validation.maxLength === 'number' && value.length > validation.maxLength)) return false;
+      const allowedUnits = Array.isArray(validation.allowUnits) ? validation.allowUnits : null;
+      if (!allowedUnits) return true;
+      const match = value.trim().match(/^\\d+(?:\\.\\d+)?\\s*([a-zA-Z]+)$/);
+      return Boolean(match && allowedUnits.includes(match[1].toLowerCase()));
+    }
     case 'date':
-      return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+      return typeof value === 'string'
+        && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+        && !Number.isNaN(Date.parse(value));
     default:
       return false;
   }
@@ -306,6 +316,25 @@ async function save(body, update) {
         }
       }
     }
+    if (Array.isArray(body.attributes)) {
+      // Replace only attributes applicable to this product's current taxonomy.
+      // Values from other categories remain preserved but are never publicly resolved.
+      await client.query(
+        `DELETE FROM public.marketplace_product_attribute_values pav
+         USING public.product_attribute_definitions d
+         WHERE pav.definition_id = d.id
+           AND pav.marketplace_product_id = $1
+           AND d.scope = 'system'
+           AND d.id IN (
+             SELECT r.definition_id
+             FROM public.marketplace_attribute_rules r
+             WHERE r.marketplace_category_id = $2
+               AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id = $3)
+               AND r.is_active IS TRUE
+           )`,
+        [productId, t.category_id, t.subcategory_id],
+      );
+    }
     for (const [i,a] of p.attributes.entries()) {
       const systemDefinition = await client.query(
         "SELECT id,data_type,validation FROM public.product_attribute_definitions WHERE attribute_key=$1 AND scope='system' AND is_active IS TRUE",
@@ -348,11 +377,8 @@ async function save(body, update) {
         );
         definitionId = systemDefinition.rows[0].id;
       } else {
-        const createdDefinition = await client.query(
-          "INSERT INTO public.product_attribute_definitions(attribute_key,label,data_type,scope,marketplace_product_id,unit,validation,is_required,sort_order,is_active) VALUES($1,$2,$3,'marketplace',$4,$5,$6,$7,$8,$9) ON CONFLICT (marketplace_product_id,attribute_key) WHERE scope='marketplace' DO UPDATE SET label=EXCLUDED.label,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit,validation=EXCLUDED.validation,is_required=EXCLUDED.is_required,sort_order=EXCLUDED.sort_order,is_active=EXCLUDED.is_active RETURNING id",
-          [a.key,a.label.trim(),a.data_type,productId,a.unit||null,JSON.stringify(a.validation||{}),Boolean(a.required),Number.isInteger(a.sort_order)?a.sort_order:i,a.is_active!==false],
-        );
-        definitionId = createdDefinition.rows[0].id;
+        await client.query('ROLLBACK');
+        return json({ error: `Unknown or inactive marketplace attribute: ${a.key}.` }, 400);
       }
       await client.query(
         'INSERT INTO public.marketplace_product_attribute_values(marketplace_product_id,definition_id,value) VALUES($1,$2,$3) ON CONFLICT(marketplace_product_id,definition_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',
@@ -368,7 +394,7 @@ async function save(body, update) {
            ON v.definition_id=d.id AND v.marketplace_product_id=$1
          WHERE r.marketplace_category_id=$2
            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
-           AND r.is_active IS TRUE AND r.is_required IS TRUE
+           AND r.is_active IS TRUE AND (r.is_required IS TRUE OR d.is_required IS TRUE)
            AND (v.id IS NULL OR v.value IS NULL OR v.value='null'::jsonb OR v.value='""'::jsonb OR (jsonb_typeof(v.value)='string' AND btrim(v.value #>> '{}')=''))
          ORDER BY r.sort_order
         `,
