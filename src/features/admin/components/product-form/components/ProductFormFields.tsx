@@ -27,7 +27,9 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
         {props.marketplaceTaxonomyError && <span role="status" style={{ color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>{props.marketplaceTaxonomyError}</span>}
       </section>
 
-      <MarketplaceVariantsFields form={props.form} definitions={props.marketplaceAttributeDefinitions} onChange={props.onChange} />
+      {props.form.marketplace_category_slug && props.form.marketplace_subcategory_id && (
+        <MarketplaceVariantsFields form={props.form} definitions={props.marketplaceAttributeDefinitions} onChange={props.onChange} />
+      )}
 
       <section style={{ display: 'grid', gap: 'var(--admin-space-md)' }}>
         <ProductDescriptionField form={props.form} onChange={props.onChange} />
