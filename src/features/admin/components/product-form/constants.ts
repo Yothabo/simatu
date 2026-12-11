@@ -25,6 +25,7 @@ export const EMPTY_PRODUCT: AdminProduct = {
   marketplace_visible: true,
   sort_order: 0,
   sizes: [],
+  variants: [],
   order_count: 0,
   marketplace_category_slug: null,
   marketplace_subcategory_id: null,
