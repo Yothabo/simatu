@@ -9,9 +9,9 @@ describe('MarketplaceProductMoodboard section visibility', () => {
     render(
       <MemoryRouter>
         <MarketplaceProductMoodboard
-        products={[]}
-        categoryLabel="Pharmaceuticals"
-        subcategoryLabel="Skin Care & Dermatology"
+          products={[]}
+          categoryLabel="Pharmaceuticals"
+          subcategoryLabel="Skin Care & Dermatology"
         />
       </MemoryRouter>,
     );
@@ -27,17 +27,17 @@ describe('MarketplaceProductMoodboard section visibility', () => {
     render(
       <MemoryRouter>
         <MarketplaceProductMoodboard
-        products={[
-          {
-            id: 'new-product',
-            name: 'Demo moisturiser',
-            created_at: new Date().toISOString(),
-            price: 89,
-            image_url: 'https://example.test/moisturiser.jpg',
-          },
-        ]}
-        categoryLabel="Pharmaceuticals"
-        subcategoryLabel="Skin Care & Dermatology"
+          products={[
+            {
+              id: 'new-product',
+              name: 'Demo moisturiser',
+              created_at: new Date().toISOString(),
+              price: 89,
+              image_url: 'https://example.test/moisturiser.jpg',
+            },
+          ]}
+          categoryLabel="Pharmaceuticals"
+          subcategoryLabel="Skin Care & Dermatology"
         />
       </MemoryRouter>,
     );
