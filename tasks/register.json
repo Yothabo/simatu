@@ -3562,7 +3562,8 @@
             "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
             "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
             "netlify/functions/marketplace-products.mjs",
-            "tests/unit/marketplace-products-api.test.ts"
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/MarketplaceProductDetailPage.test.tsx"
           ]
         }
       ],
@@ -3587,7 +3588,8 @@
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
         "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
-        "tests/unit/marketplace-products-api.test.ts"
+        "tests/unit/marketplace-products-api.test.ts",
+        "tests/unit/MarketplaceProductDetailPage.test.tsx"
       ],
       "verification": {
         "checks": []
@@ -3601,7 +3603,7 @@
         "Complete final diff review and record successful current-head CI verification."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T14:51:00.000Z",
+      "updatedAt": "2026-12-11T14:58:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
