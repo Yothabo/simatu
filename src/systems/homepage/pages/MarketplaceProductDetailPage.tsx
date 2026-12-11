@@ -3,11 +3,11 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 
-type ProductVariant = { id: string; sku?: string; name?: string; price: number; options?: Record<string, unknown> };
+type ProductVariant = { id: string; name?: string; price: number; options?: Record<string, unknown> };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
 type Product = {
   id: string; name: string; description?: string | null; price?: number; image_url?: string | null;
-  sku?: string | null; is_active?: boolean; marketplace_visible?: boolean;
+  is_active?: boolean; marketplace_visible?: boolean;
   category_slug?: string; category_name?: string; subcategory_slug?: string; subcategory_name?: string;
   variants?: ProductVariant[]; attributes?: ProductAttribute[];
 };
@@ -137,7 +137,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
             <section className="marketplace-product-detail__information">
               <div className="marketplace-product-detail__section-heading">
                 <span>Product details</span>
-                {product.sku && <small>SKU · {product.sku}</small>}
               </div>
               <p className="marketplace-product-detail__description">{product.description || 'Product information will be added soon.'}</p>
 
@@ -147,7 +146,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                   <select value={variantId} onChange={(event) => setVariantId(event.target.value)}>
                     {product.variants?.map((variant) => (
                       <option key={variant.id} value={variant.id}>
-                        {variant.name || displayValue(variant.options) || variant.sku || 'Option'} · {money(variant.price)}
+                        {variant.name || displayValue(variant.options) || 'Option'} · {money(variant.price)}
                       </option>
                     ))}
                   </select>
