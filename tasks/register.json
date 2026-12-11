@@ -3663,6 +3663,17 @@
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work head 86e438f79e74cc19ee39cfc7ab5ec9e84602786b; build and Supabase audit workflows passed",
           "changedFiles": []
+        },
+        {
+          "note": "Found a package-size validation gap: the system definition allowed volume/weight/units but rejected count-based packs such as tablets and capsules. Added a test-database migration extending allowed units and regression tests for valid and invalid count units.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:55:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "package-size count-unit migration applied successfully to the designated Supabase test database; CI pending",
+          "changedFiles": [
+            "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -3670,6 +3681,7 @@
         "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
         "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
         "database/migrations/20261211_004_marketplace_package_size_variants.sql",
+        "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/marketplace-orders.mjs",
         "netlify/functions/marketplace-products.mjs",
@@ -3783,10 +3795,11 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout using a preview of the current branch head."
+        "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout.",
+        "Run a live test-database checkout using the existing synthetic product batch after selecting a safe fixture product; validate stock reservation and order continuity without retaining temporary orders."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:51:00.000Z",
+      "updatedAt": "2026-12-11T15:55:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
