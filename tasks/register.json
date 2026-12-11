@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:26:20.920Z",
+  "updatedAt": "2026-12-11T14:27:37.421Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3473,6 +3473,7 @@
         "src/features/admin/components/product-form/components/ProductFormFields.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
         "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+        "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
         "src/features/admin/components/product-form/hooks/index.ts",
         "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
         "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
