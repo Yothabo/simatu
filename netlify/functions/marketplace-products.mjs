@@ -247,8 +247,16 @@ async function list(request) {
            d.unit, d.validation, d.is_required, d.sort_order, d.is_active, v.value
     FROM public.marketplace_product_attribute_values v
     JOIN public.product_attribute_definitions d ON d.id = v.definition_id
+    JOIN public.marketplace_products mp ON mp.id = v.marketplace_product_id
     WHERE v.marketplace_product_id = ANY($1::uuid[])
       AND d.scope IN ('marketplace', 'system')
+      AND NOT EXISTS (
+        SELECT 1 FROM public.marketplace_attribute_rules r
+        WHERE r.definition_id=d.id
+          AND r.marketplace_category_id=mp.marketplace_category_id
+          AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+          AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+      )
   `;
   const [vr, ar, varr] = await Promise.all([
     pool.query('SELECT ' + variantColumns + ' FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
@@ -265,13 +273,17 @@ async function list(request) {
            JOIN public.product_attribute_definitions d ON d.id = v.definition_id
              AND d.scope = 'system' AND d.is_active IS TRUE
            JOIN public.marketplace_products mp ON mp.id = v.marketplace_product_id
-           JOIN public.marketplace_attribute_rules r
-             ON r.definition_id = d.id
-            AND r.marketplace_category_id = mp.marketplace_category_id
-            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id = mp.marketplace_subcategory_id)
-            AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+           JOIN LATERAL (
+             SELECT r.show_in_detail
+             FROM public.marketplace_attribute_rules r
+             WHERE r.definition_id=d.id
+               AND r.marketplace_category_id=mp.marketplace_category_id
+               AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+               AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+             ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC
+             LIMIT 1
+           ) visibility ON visibility.show_in_detail IS TRUE
            WHERE v.marketplace_product_id = ANY($1::uuid[])
-             AND r.show_in_detail IS TRUE
              AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'`,
       [ids],
     )
