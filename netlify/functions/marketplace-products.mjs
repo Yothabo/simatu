@@ -85,7 +85,24 @@ function validate(body) {
   if (p.public_description.length > 10000) return 'Public description is too long.';
   if (!Array.isArray(p.variants) || p.variants.length > 100) return 'Variants must be a list of up to 100 entries.';
   if (!Array.isArray(p.attributes) || p.attributes.length > 100) return 'Attributes must be a list of up to 100 entries.';
-  for (const v of p.variants) if (!v || typeof v.sku !== 'string' || !v.sku.trim() || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 || !v.options || typeof v.options !== 'object' || Array.isArray(v.options)) return 'Each variant requires SKU, price, and an options object.';
+  for (const v of p.variants) {
+    if (!v || typeof v.sku !== 'string' || !/^[A-Z0-9][A-Z0-9._/-]*$/i.test(v.sku.trim())
+      || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 || Number(v.price) > 1000000
+      || (v.supplier_cost != null && (!Number.isFinite(Number(v.supplier_cost)) || Number(v.supplier_cost) < 0 || Number(v.supplier_cost) > 1000000))
+      || !v.options || typeof v.options !== 'object' || Array.isArray(v.options)
+      || (v.id != null && !uuidPattern.test(String(v.id)))
+      || (v.attributes != null && (!Array.isArray(v.attributes) || v.attributes.length > 100))) {
+      return 'Each variant requires a valid SKU, price, and options object.';
+    }
+    const keys = [];
+    for (const attribute of v.attributes || []) {
+      if (!attribute || typeof attribute.key !== 'string' || !/^[a-z][a-z0-9_]{0,79}$/.test(attribute.key)
+        || !['text','number','boolean','date','measurement','select','multi_select'].includes(attribute.data_type)
+        || !Object.hasOwn(attribute, 'value')) return 'Invalid variant attribute.';
+      keys.push(attribute.key);
+    }
+    if (new Set(keys).size !== keys.length) return 'Variant attribute keys must be unique.';
+  }
   const variantSkus = p.variants.map((v) => typeof v?.sku === 'string' ? v.sku.trim().toUpperCase() : '');
   if (new Set(variantSkus).size !== variantSkus.length) return 'Variant SKUs must be unique within a product.';
   for (const a of p.attributes) if (!a || typeof a.key !== 'string' || !/^[a-z][a-z0-9_]{0,79}$/.test(a.key) || typeof a.label !== 'string' || !a.label.trim() || !['text','number','boolean','date','measurement','select','multi_select'].includes(a.data_type) || !Object.hasOwn(a,'value')) return 'Invalid product attribute.';
@@ -425,12 +442,14 @@ async function save(body, update) {
          WHERE pav.definition_id = d.id
            AND pav.marketplace_product_id = $1
            AND d.scope = 'system'
-           AND d.id IN (
-             SELECT r.definition_id
+           AND NOT EXISTS (
+             SELECT 1
              FROM public.marketplace_attribute_rules r
-             WHERE r.marketplace_category_id = $2
-               AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id = $3)
+             WHERE r.definition_id=d.id
+               AND r.marketplace_category_id=$2
+               AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
                AND r.is_active IS TRUE
+               AND r.is_variant_defining IS NOT TRUE
            )`,
         [productId, t.category_id, t.subcategory_id],
       );
@@ -443,7 +462,7 @@ async function save(body, update) {
       let definitionId;
       if (systemDefinition.rowCount) {
         const applicableRule = await client.query(
-          `SELECT validation_override
+          `SELECT validation_override, is_variant_defining
            FROM public.marketplace_attribute_rules
            WHERE definition_id = $1
              AND marketplace_category_id = $2
@@ -461,6 +480,7 @@ async function save(body, update) {
           },
         };
         if (!applicableRule.rowCount
+          || applicableRule.rows[0].is_variant_defining === true
           || systemDefinition.rows[0].data_type !== a.data_type
           || !isValidSystemAttributeValue(definition, a.value)) {
           await client.query('ROLLBACK');
