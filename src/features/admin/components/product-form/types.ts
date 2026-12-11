@@ -8,6 +8,13 @@ export type AdminProductAttribute = {
   validation?: Record<string, unknown>;
   is_required?: boolean;
   value: unknown;
+  verification_decision?: 'verified' | 'rejected' | null;
+  verifier_id?: string | null;
+  verifier_email?: string | null;
+  verification_created_at?: string | null;
+  evidence_reference?: string | null;
+  verification_notes?: string | null;
+  verification_value_snapshot?: unknown;
 };
 
 export type MarketplaceAttributeDefinition = {
