@@ -193,6 +193,12 @@ async function list(request) {
   const sub = url.searchParams.get('subcategory_id') || '';
   if (cat) { vals.push(cat); filters.push('mc.slug = $' + vals.length); }
   if (sub && uuidPattern.test(sub)) { vals.push(sub); filters.push('mp.marketplace_subcategory_id = $' + vals.length); }
+  const subcategorySlug = url.searchParams.get('subcategory') || '';
+  if (subcategorySlug) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(subcategorySlug)) return json({ error: 'A valid subcategory slug is required.' }, 400, { 'Cache-Control': 'no-store' });
+    vals.push(subcategorySlug);
+    filters.push('msc.slug = $' + vals.length);
+  }
   const productColumns = adminScope
     ? 'mp.*'
     : `mp.id, mp.name, mp.public_description AS description, mp.price, mp.image_url,
