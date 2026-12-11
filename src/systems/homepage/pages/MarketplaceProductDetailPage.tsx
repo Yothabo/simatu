@@ -127,14 +127,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
               <div className="marketplace-product-detail__hero-shade" />
               <div className="marketplace-product-detail__hero-copy">
                 <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
+                <div className="marketplace-product-detail__product-heading">
+                  <h1>{product.name}</h1>
+                  <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>
+                </div>
               </div>
             </section>
 
             <section className="marketplace-product-detail__information">
-              <div className="marketplace-product-detail__product-heading">
-                <h1>{product.name}</h1>
-                <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>
-              </div>
               <div className="marketplace-product-detail__section-heading">
                 <span>Product details</span>
                 {product.sku && <small>SKU · {product.sku}</small>}
@@ -261,6 +261,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           background: linear-gradient(180deg,rgba(0,0,0,.04) 18%,rgba(0,0,0,.16) 48%,#111 100%);
         }
         .marketplace-product-detail__hero-copy {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
           width: 100%;
           padding: 0 var(--product-detail-gutter) clamp(24px,5vh,48px);
         }
@@ -278,7 +281,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           justify-content: space-between;
           gap: 18px;
           width: 100%;
-          margin: 0 0 26px;
+          margin: 0;
         }
         .marketplace-product-detail__product-heading h1 {
           flex: 1 1 auto;
