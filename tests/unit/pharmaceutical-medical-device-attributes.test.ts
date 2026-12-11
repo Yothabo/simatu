@@ -29,7 +29,7 @@ describe('pharmaceutical medical-device catalogue migration', () => {
   it('labels synthetic devices and maps all package sizes to variants', () => {
     expect(migration).toContain('Sample catalogue item for SIM-014 interface testing.');
     expect(migration).toContain('marketplace_variant_attribute_values');
-    expect(migration).toContain("'SIM-PHARM-20261209-045','1 kit'");
+    expect(migration).toContain("'SIM-PHARM-20261209-045','1 pack'");
   });
 
   it('keeps device warnings evidence-gated', () => {

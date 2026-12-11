@@ -71,11 +71,11 @@ WHERE p.sku=x.sku AND p.is_test_data IS TRUE;
 WITH product_content(sku,package_size) AS (
   VALUES
     ('SIM-PHARM-20261209-049','1 unit'),
-    ('SIM-PHARM-20261209-045','1 kit'),
-    ('SIM-PHARM-20261209-046','1 kit'),
-    ('SIM-PHARM-20261209-050','1 kit'),
-    ('SIM-PHARM-20261209-047','1 kit'),
-    ('SIM-PHARM-20261209-048','1 kit'),
+    ('SIM-PHARM-20261209-045','1 pack'),
+    ('SIM-PHARM-20261209-046','1 pack'),
+    ('SIM-PHARM-20261209-050','1 pack'),
+    ('SIM-PHARM-20261209-047','1 pack'),
+    ('SIM-PHARM-20261209-048','1 pack'),
     ('SIM-PHARM-BETA-MEDICAL-DEVICES-DIAGNOSTICS-02','1 unit'),
     ('SIM-PHARM-BETA-MEDICAL-DEVICES-DIAGNOSTICS-06','1 unit'),
     ('SIM-PHARM-BETA-MEDICAL-DEVICES-DIAGNOSTICS-05','1 unit'),
@@ -97,11 +97,11 @@ WHERE v.marketplace_product_id=p.id AND p.is_test_data IS TRUE;
 WITH product_content(sku,package_size) AS (
   VALUES
     ('SIM-PHARM-20261209-049','1 unit'),
-    ('SIM-PHARM-20261209-045','1 kit'),
-    ('SIM-PHARM-20261209-046','1 kit'),
-    ('SIM-PHARM-20261209-050','1 kit'),
-    ('SIM-PHARM-20261209-047','1 kit'),
-    ('SIM-PHARM-20261209-048','1 kit'),
+    ('SIM-PHARM-20261209-045','1 pack'),
+    ('SIM-PHARM-20261209-046','1 pack'),
+    ('SIM-PHARM-20261209-050','1 pack'),
+    ('SIM-PHARM-20261209-047','1 pack'),
+    ('SIM-PHARM-20261209-048','1 pack'),
     ('SIM-PHARM-BETA-MEDICAL-DEVICES-DIAGNOSTICS-02','1 unit'),
     ('SIM-PHARM-BETA-MEDICAL-DEVICES-DIAGNOSTICS-06','1 unit'),
     ('SIM-PHARM-BETA-MEDICAL-DEVICES-DIAGNOSTICS-05','1 unit'),
