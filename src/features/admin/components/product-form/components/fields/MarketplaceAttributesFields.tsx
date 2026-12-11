@@ -93,7 +93,7 @@ export default function MarketplaceAttributesFields({
         </p>
       )}
       <div style={GRID_STYLE}>
-        {definitions.map((definition) => {
+        {definitions.filter((definition) => !definition.is_variant_defining).map((definition) => {
           const value = current.get(definition.attribute_key)?.value;
           const validation = mergedValidation(definition);
           const verifiedOnly = validation.verifiedOnly === true;
