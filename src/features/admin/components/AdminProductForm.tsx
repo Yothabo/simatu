@@ -10,6 +10,7 @@ import {
   useProductFormSubmit,
 } from './product-form/hooks';
 import { useMarketplaceTaxonomy } from './product-form/hooks/useMarketplaceTaxonomy';
+import { useMarketplaceAttributes } from './product-form/hooks/useMarketplaceAttributes';
 import type {
   AdminProduct,
   AdminProductFormProps,
@@ -42,6 +43,15 @@ export default function AdminProductForm({
   });
 
   const { marketplaceCategoryOptions, marketplaceSubcategoryOptions, isLoadingMarketplaceTaxonomy, marketplaceTaxonomyError, selectedSubcategoryCategorySlug } = useMarketplaceTaxonomy(isOpen && isDraftHydrated, form.marketplace_category_slug ?? null, form.marketplace_subcategory_id ?? null);
+  const {
+    attributes: marketplaceAttributeDefinitions,
+    isLoadingAttributes: isLoadingMarketplaceAttributes,
+    attributesError: marketplaceAttributesError,
+  } = useMarketplaceAttributes(
+    isOpen && isDraftHydrated && !isLoadingMarketplaceTaxonomy,
+    form.marketplace_category_slug ?? null,
+    form.marketplace_subcategory_id ?? null,
+  );
 
   useEffect(() => {
     if (form.marketplace_subcategory_id && !form.marketplace_category_slug && selectedSubcategoryCategorySlug) {
@@ -105,6 +115,9 @@ export default function AdminProductForm({
     statusValue,
     isLoadingMarketplaceTaxonomy,
     marketplaceTaxonomyError,
+    marketplaceAttributeDefinitions,
+    isLoadingMarketplaceAttributes,
+    marketplaceAttributesError,
     productToEdit,
     onSaved,
     handleClose,
@@ -133,6 +146,9 @@ export default function AdminProductForm({
         marketplaceSubcategoryOptions={marketplaceSubcategoryOptions}
         isLoadingMarketplaceTaxonomy={isLoadingMarketplaceTaxonomy}
         marketplaceTaxonomyError={marketplaceTaxonomyError}
+        marketplaceAttributeDefinitions={marketplaceAttributeDefinitions}
+        isLoadingMarketplaceAttributes={isLoadingMarketplaceAttributes}
+        marketplaceAttributesError={marketplaceAttributesError}
         isUploading={isUploading}
         onChange={handleChange}
         onImageUpload={handleImageUpload}
