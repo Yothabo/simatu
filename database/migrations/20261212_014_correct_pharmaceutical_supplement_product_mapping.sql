@@ -105,4 +105,12 @@ JOIN public.product_attribute_definitions d ON d.scope='system' AND d.attribute_
 ON CONFLICT (marketplace_product_id,definition_id)
 DO UPDATE SET value=EXCLUDED.value,updated_at=NOW();
 
+-- Remove the earlier incorrect gelatin note from the tablet products.
+DELETE FROM public.marketplace_product_attribute_values av
+USING public.marketplace_products p, public.product_attribute_definitions d
+WHERE av.marketplace_product_id=p.id
+  AND av.definition_id=d.id
+  AND p.sku IN ('SIM-PHARM-20261209-015','SIM-PHARM-20261209-016')
+  AND d.scope='system' AND d.attribute_key='allergen_information';
+
 COMMIT;
