@@ -398,3 +398,60 @@ describe('marketplace system attribute validation', () => {
     expect(isValidSystemAttributeValue(definition, [''])).toBe(false);
   });
 });
+
+describe('marketplace products API: verified attribute audit', () => {
+  it('records the current parent value, verifier identity and evidence in an append-only decision', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: '123e4567-e89b-42d3-a456-426614174111',
+      email: 'reviewer@example.test',
+      role: 'super_admin',
+      is_active: true,
+    });
+    const query = vi.fn(async (sql: string) => {
+      if (sql === 'BEGIN' || sql === 'COMMIT') return { rowCount: 0, rows: [] };
+      if (sql.includes('SELECT marketplace_category_id')) {
+        return { rowCount: 1, rows: [{ marketplace_category_id: 'category-id', marketplace_subcategory_id: 'subcategory-id' }] };
+      }
+      if (sql.includes('SELECT d.id, d.validation')) {
+        return { rowCount: 1, rows: [{ id: '123e4567-e89b-42d3-a456-426614174222', validation: { verifiedOnly: true }, validation_override: {}, is_variant_defining: false }] };
+      }
+      if (sql.includes('SELECT value FROM public.marketplace_product_attribute_values')) {
+        return { rowCount: 1, rows: [{ value: 'Registration-123' }] };
+      }
+      if (sql.includes('INSERT INTO public.marketplace_attribute_verification_events')) {
+        return { rowCount: 1, rows: [{ decision: 'verified', verifier_id: '123e4567-e89b-42d3-a456-426614174111', verifier_email: 'reviewer@example.test', created_at: '2026-12-11T12:00:00.000Z', evidence_reference: 'https://evidence.example.test/registration', value_snapshot: 'Registration-123' }] };
+      }
+      throw new Error('Unexpected verification query: ' + sql);
+    });
+    mocks.connect.mockResolvedValue({ query, release: vi.fn() });
+
+    const response = await handler(new Request(
+      'https://example.test/.netlify/functions/marketplace-products',
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
+        body: JSON.stringify({
+          action: 'verify-attribute',
+          product_id: productId,
+          attribute_key: 'regulatory_registration',
+          decision: 'verified',
+          evidence_reference: 'https://evidence.example.test/registration',
+          notes: 'Checked against supplied regulatory evidence',
+        }),
+      },
+    ));
+    const payload = await response.json();
+    const insert = query.mock.calls.find(([sql]) => sql.includes('INSERT INTO public.marketplace_attribute_verification_events'));
+
+    expect(response.status).toBe(200);
+    expect(payload.verification).toMatchObject({
+      decision: 'verified',
+      verifier_id: '123e4567-e89b-42d3-a456-426614174111',
+      verifier_email: 'reviewer@example.test',
+      value_snapshot: 'Registration-123',
+    });
+    expect(insert?.[1]).toContain('Registration-123');
+    expect(insert?.[1]).toContain('https://evidence.example.test/registration');
+    expect(query).toHaveBeenCalledWith('COMMIT');
+  });
+});
