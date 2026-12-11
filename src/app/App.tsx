@@ -7,7 +7,7 @@ import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
 import { GlobalCartProvider } from '../shared/cart/CartContext';
-import MarketplaceProductDetailPage from '../systems/homepage/pages/MarketplaceProductDetailPage';
+import { MarketplaceProductDetailPage } from '../systems/homepage';
 
 const DiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
