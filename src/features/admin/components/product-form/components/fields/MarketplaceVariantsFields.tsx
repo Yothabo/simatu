@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import VerifiedAttributeControl from './VerifiedAttributeControl';
 import type { AdminProduct, AdminProductAttribute, MarketplaceAttributeDefinition, MarketplaceProductVariant } from '../../types';
 
 type Props = {
@@ -105,7 +106,17 @@ export default function MarketplaceVariantsFields({ form, definitions, onChange 
                       <label key={definition.id} style={labelStyle}>
                         {definition.label}{definition.is_required ? ' *' : ''}
                         {validation.verifiedOnly === true ? (
-                          <span style={{ ...inputStyle, color: 'var(--admin-text-secondary)' }}>Requires verification</span>
+                          <VerifiedAttributeControl
+                            productId={form.id}
+                            variantId={variant.id}
+                            attributeKey={definition.attribute_key}
+                            value={value}
+                            decision={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verification_decision}
+                            verifierEmail={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verifier_email}
+                            verifiedAt={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verification_created_at}
+                            evidenceReference={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.evidence_reference}
+                            notes={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verification_notes}
+                          />
                         ) : definition.data_type === 'boolean' ? (
                           <select style={inputStyle} value={typeof value === 'boolean' ? String(value) : ''} onChange={(event) => updateAttribute(index, definition, event.target.value === '' ? null : event.target.value === 'true')}>
                             <option value="">Not specified</option><option value="true">Yes</option><option value="false">No</option>
