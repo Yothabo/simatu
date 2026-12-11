@@ -3403,12 +3403,12 @@
           "completedAt": "2026-12-11T14:48:00.000Z"
         },
         "verify": {
-          "evidence": "Current branch head a5192acdc863bc07456db743e5e0ddebcdf6697f passed GitHub Actions run 48808292473: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 461 unit tests across 51 files. Supabase read-only audit run 48808292401 also passed. Final source diff reviewed: public product API uses public_description only; excludes SKU, supplier cost, raw variant options and operational variant fields; category/subcategory rules and latest verified value snapshots govern customer-facing attributes; cart persists only public description and approved selected-variant attributes. Discovery event and layout/analytics endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed.",
+          "evidence": "Latest implementation head 617681f2b3c4bd236b6ebd4b23234ff8698a8bc0 passed GitHub Actions run 48808940435: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 462 unit tests across 51 files. Supabase read-only audit run 48808940618 passed. Final diff review confirms parent/variant projections both resolve the most-specific active category/subcategory rule; customer responses use public_description only, omit SKU, supplier cost and raw variant options, and publish verified-only values only when the latest decision and immutable snapshot match. Product detail and cart consume only customer-approved variant attributes. Discovery impression/analytics/layout endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed.",
           "startedAt": "2026-12-11T14:48:00.000Z",
           "verification": {
-            "buildRunId": 48808292473,
+            "buildRunId": 48808940435,
             "buildConclusion": "success",
-            "readOnlyAuditRunId": 48808292401,
+            "readOnlyAuditRunId": 48808940618,
             "readOnlyAuditConclusion": "success",
             "checks": [
               "task register validation",
@@ -3416,7 +3416,8 @@
               "task-controller tests",
               "TypeScript",
               "production build",
-              "461 unit tests across 51 files",
+              "462 unit tests across 51 files",
+              "most-specific rule precedence regression tests",
               "final source diff review"
             ]
           }
@@ -3616,7 +3617,7 @@
         "After migration, verify stable variant IDs, stock balances, reservations and historical order-item references against the live schema and run end-to-end checkout validation."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:01:00.000Z",
+      "updatedAt": "2026-12-11T15:04:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
