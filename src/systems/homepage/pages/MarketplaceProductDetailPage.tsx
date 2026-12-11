@@ -48,7 +48,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
+    fetch('/api/marketplace-products?id=' + encodeURIComponent(productId), { headers: { Accept: 'application/json' } })
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Marketplace catalogue unavailable.');
