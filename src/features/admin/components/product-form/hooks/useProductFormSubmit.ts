@@ -51,8 +51,6 @@ export function useProductFormSubmit({
     if (!form.marketplace_category_slug || !form.marketplace_subcategory_id) {
       return toast.error('Select a marketplace category and subcategory');
     }
-    setIsSaving(true);
-
     const currentAttributes = new Map(
       (form.attributes || []).map((attribute) => [attribute.attribute_key, attribute.value]),
     );
@@ -71,6 +69,7 @@ export function useProductFormSubmit({
     );
     if (requiredMissing) return toast.error(requiredMissing.label + ' is required');
 
+    setIsSaving(true);
     const attributes = marketplaceAttributeDefinitions.flatMap((definition) => {
       const validation = {
         ...(definition.validation || {}),
