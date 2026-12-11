@@ -1,3 +1,9 @@
+
+- Parent-product values and purchasable-variant values have separate owners. Rules marked `is_variant_defining` are edited and persisted against stable `marketplace_variant_id` values in `marketplace_variant_attribute_values`; they must not be duplicated in `marketplace_product_attribute_values`.
+- Public variant projections expose the active variant ID, display name and price plus only attributes allowed by the resolved `show_in_detail` rule. Raw `options`, SKU, supplier cost and internal variant metadata remain administrative.
+- Variant edits update rows by stable ID, preserve existing IDs, and retire omitted rows. The composite foreign key binds each variant attribute to the same parent product as its variant.
+- Verified-only values remain unpublished unless the latest verification event is `verified` and its value snapshot matches the current value. Ordinary product edits preserve verified-only variant values and their audit events.
+- The admin product form separates customer-facing `public_description` from administrator-only `description` notes. Public API projections select only `public_description`; they never fall back to legacy internal notes.
 # Simatu Marketplace Product & Service Architecture
 
 **Status:** Owner-approved current-phase architecture — schema implementation remains gated  
@@ -88,11 +94,11 @@ Important current gaps:
 
 - The marketplace product API writes directly to `marketplace_products`; it stores per-product attribute definitions under `scope='marketplace'`.
 - The existing marketplace scope means an attribute definition belongs to one marketplace product. It does not mean that the attribute applies to a category or subcategory.
-- No category/subcategory attribute applicability rule tables were found in the audited migrations.
+- `marketplace_attribute_rules` now provides reusable category-level and subcategory-level bindings for system attribute definitions. Public and admin API consumers must resolve these rules; definition scope alone is not a visibility or applicability policy.
 - The SQL and TypeScript attribute type contracts differ: SQL/API use `select`, while the domain model uses `single_select`.
 - The public marketplace business discovery query currently derives business eligibility through store category assignments and legacy `public.products` listings. This prevents service-only providers from being independently discoverable.
 - Product checkout currently validates and snapshots product/variant lines only.
-- The product update API deletes and recreates variants. Historical order-item foreign keys can prevent deletion of variants already referenced by orders.
+- Product edits must reconcile variants by stable IDs and retire omitted variants; historical order-item and inventory references must remain attached.
 - The service domain TypeScript interfaces are not evidence of a persisted service catalogue or operational booking system.
 - `simatu_platform_services` represents services Simatu provides to stores. It is not a marketplace seller-service catalogue.
 - Taxonomy governance says restricted category access is not production-ready. A frontend age acknowledgement is not age verification.
@@ -392,6 +398,28 @@ Use attributes for descriptive/filterable characteristics. Use dedicated tables 
 - geographic service coverage where spatial queries are required.
 
 JSON is appropriate for bounded, typed attribute values or extensible metadata. It is not a substitute for relational operational state.
+
+### 6.6 Implemented marketplace product attribute governance
+
+The current marketplace product API now uses the following enforced boundary:
+
+- \`product_attribute_definitions\` with \`scope='system'\` contains reusable typed definitions.
+- \`marketplace_attribute_rules\` binds definitions to a category and optionally a subcategory. The most-specific active subcategory rule takes precedence over the category rule.
+- The admin product editor loads applicable definitions from a super-admin-only endpoint and renders fields from their stored data type and validation metadata.
+- Product writes for system definitions require an active matching category/subcategory rule. The server validates against the definition and rule-level validation override; client-provided labels and data types do not establish applicability.
+- Public product detail attributes are returned only when the resolved rule enables \`show_in_detail\`. Card attributes are returned separately when \`show_on_card\` is enabled.
+- Definitions marked \`verifiedOnly\` are withheld from public projections. The admin editor identifies these as verification-gated and does not allow ordinary product editing to publish them.
+- Product-specific definitions under \`scope='marketplace'\` remain administrator-only; they do not become public merely because they are attached to a marketplace product.
+- Package sizes are not stored as a generic product attribute editor field. Purchasable size/volume options belong to the product-variant model and require variant-specific price and inventory.
+
+Customer-facing copy is stored separately in \`marketplace_products.public_description\`. The legacy \`description\` column is retained as administrator-only internal notes and must never be selected by public catalogue projections. The migration introducing \`public_description\` must be applied to each intended environment before deploying API code that reads or writes the new column.
+
+Still outstanding:
+- a formal verification workflow for verified-only values, including verifier identity and audit history;
+- verify the category-driven admin variant editor and its persistence against stable variant IDs, then enforce duplicate option-combination prevention and confirm inventory/order references remain attached when variants are retired;
+- migration of existing product descriptions into curated public copy, based only on reviewed source material;
+- convergence of SQL/API \`select\` and TypeScript \`single_select\` value types;
+- regression coverage for every public consumer, search index and persisted cart payload.
 
 ## 7. Taxonomy audit and offering-type classification
 
@@ -728,3 +756,33 @@ The architecture is ready for implementation only when:
 - `supabase/migrations/20261126150000_create_marketplace_subcategories.sql`
 - `supabase/migrations/20261126160000_seed_marketplace_subcategories.sql`
 - `supabase/migrations/20261128120000_align_store_products_to_shared_marketplace_taxonomy.sql`
+
+## 16. Pharmaceuticals category and sale controls
+
+Pharmaceuticals is a published marketplace taxonomy category, not a blanket authorization to sell medicines. Its subcategories and reusable attribute definitions are governed by `marketplace_attribute_rules`; product values should reference the shared `system` definitions where available. The product API resolves category-level rules together with matching subcategory overrides, rejects missing required values, and validates values against the shared definition's data type and allowed values.
+
+Public discovery, administrative publication and checkout share a conservative sale-eligibility predicate. A Pharmaceuticals listing is eligible only when an administrator explicitly records `sale_eligibility=eligible`, `prescription_required=false`, and a `general_sale` or `cosmetic` regulatory classification. General-sale products must be `unscheduled` or `schedule_0`; cosmetics may instead use `not_applicable` for medicine schedule. Missing or unreviewed values fail closed. The Smoking Cessation subcategory remains blocked pending a dedicated legal, age and dispensing workflow. Medical-device drafts may be retained for admin review, but verified-only classification and registration values cannot be submitted until an evidence workflow exists, and `medical_device` classification is never sale-eligible under this policy. This is a platform safeguard, not a substitute for legal review or SAHPRA authorization.
+
+The admin product form exposes the pharmacy classification fields and sends them as typed attribute values. Products remain hidden unless the server accepts the required category/subcategory attributes and the sale-eligibility predicate. Test fixtures remain explicitly marked and excluded from public discovery and checkout.
+
+Pharmaceutical fixture migrations use unique sequence prefixes. The historical fixture SQL was moved unchanged to `20261208_005_pharmaceuticals_historical_test_fixtures.sql`; this is a repository filename correction only. It does not execute or modify any database migration state. Previously applied database history must be confirmed against the target environment before any replay.
+
+## 12. Provider booking lifecycle and synthetic customer isolation
+
+The service-booking persistence model is separate from marketplace product orders. A booking is owned by one provider storefront and one provider service, and its service/store composite foreign key prevents cross-provider references.
+
+The first operational booking contract is:
+
+- provider_service_bookings stores provider-scoped booking identity, service reference, customer contact snapshot, requested time interval, timezone, lifecycle status and quoted amount.
+- Booking statuses are requested, confirmed, in_progress, completed, cancelled, declined and no_show.
+- The initial administrative API permits only forward transitions: requested to confirmed/declined/cancelled; confirmed to in-progress/cancelled/no-show; in-progress to completed/cancelled.
+- Provider administrators can read and update only bookings belonging to their assigned store_id. Platform administrators can inspect a provider's bookings when explicitly scoped to a store but cannot mutate provider booking state.
+- Booking reads and updates include synthetic rows only when the existing Beta fixture visibility gate is active. Production and non-Beta environments exclude them.
+- The initial API is an authenticated administration surface. Public booking creation, availability slot reservation, collision/capacity enforcement, customer notifications, service payment collection and refunds remain separate implementation stages and must not be implied by the existence of the booking table.
+
+Synthetic customer identities must not be inserted into auth.users or customer_accounts. Those tables represent real authenticated identities and are intentionally not suitable for fabricated screen fixtures. marketplace_test_customers is a separate test-only directory whose email addresses are restricted to the reserved example.invalid domain, whose rows carry the fixed marketplace-payment-simulation batch, and which has no authentication capability.
+
+The platform customer directory combines real authenticated customer accounts with synthetic test-customer rows only behind the Beta visibility gate. Synthetic records are marked in the API response and remain separate from real accounts. Provider booking customer snapshots are visible only to the provider that owns the booking.
+
+The migration revokes direct table access from PUBLIC, anon and authenticated, enables RLS without adding public policies, and relies on the existing server-side administrator authentication and tenant-scoped APIs.
+

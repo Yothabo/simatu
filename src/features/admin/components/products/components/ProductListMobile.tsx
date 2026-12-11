@@ -14,7 +14,7 @@ export default function ProductListMobile({ paginatedProducts, onSelectProduct }
         return (
           <AdminItemCard key={product.id} layout="product" title={product.name}
             status={isActive ? 'Active' : 'Inactive'} price={formatPrice(product.price)}
-            meta={`${product.category} · ${product.subcategory}`} onClick={() => onSelectProduct(product)}
+            meta={`${product.is_test_data ? 'TEST DATA · ' : ''}${product.category} · ${product.subcategory}`} onClick={() => onSelectProduct(product)}
             ariaLabel={`View product ${product.name}`}
             leftClassName={isActive ? theme.placeholderColor : 'bg-gray-300'}
             leftContent={product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain p-2" /> : null}

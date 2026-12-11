@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-004",
+  "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-07T23:48:53.703Z",
+  "updatedAt": "2026-12-11T14:38:21.245Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -368,7 +368,7 @@
       "id": "SIM-004",
       "title": "Validate and remediate the performance, latency and security assessment",
       "objective": "Independently verify the supplied A–F findings against current Simatu source, infrastructure configuration and test behavior; produce a risk-ranked evidence-based remediation plan and implement only approved, safe changes in phased scope.",
-      "status": "active",
+      "status": "paused",
       "currentStage": "implement",
       "scope": [
         "netlify/functions/_shared/auth.mjs",
@@ -717,6 +717,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Pause checkpoint: Paused by owner direction: SIM-004 is cleanup/hardening work and should not consume current delivery time. Preserve its implementation and defer remaining operational checks; prioritize Pharmaceuticals marketplace category.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T14:51:31.766Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote task-register checkpoint only; local working-tree status was not inspected.",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -829,7 +837,7 @@
         "Review and remove the obsolete VITE_GNEWS_API_KEY placeholder from .env.example only after confirming there are no current consumers or Netlify environment dependencies."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-07T23:48:53.701Z",
+      "updatedAt": "2026-12-08T14:51:31.766Z",
       "activatedAt": "2026-12-04T21:31:08.923Z",
       "pauseHistory": [
         {
@@ -840,10 +848,152 @@
           "gitStatus": "unavailable",
           "changedFiles": [],
           "resumedAt": "2026-12-07T23:48:53.701Z"
+        },
+        {
+          "pausedAt": "2026-12-08T14:51:31.766Z",
+          "stage": "implement",
+          "reason": "Paused by owner direction: SIM-004 is cleanup/hardening work and should not consume current delivery time. Preserve its implementation and defer remaining operational checks; prioritize Pharmaceuticals marketplace category.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote task-register checkpoint only; local working-tree status was not inspected.",
+          "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-07T15:25:35.550Z",
-      "resumedAt": "2026-12-07T23:48:53.701Z"
+      "pausedAt": "2026-12-08T14:51:31.766Z",
+      "resumedAt": "2026-12-07T23:48:53.701Z",
+      "pausedState": {
+        "currentStage": "implement",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "Inspected the current shared admin authorization implementation, admin-context/session/activity handlers, admin request telemetry and 60-second client heartbeat, representative admin and marketplace endpoints, discovery event frontend caller and function route, Netlify redirects, Vite and local development scripts, environment ignore/example files, Supabase client initialization, Vitest setup and AdminOverview interaction tests, package manifest/lockfile, and GitHub Actions timings. Confirmed the current CI build takes 3.45s, the full unit suite 9.51s, and the AdminOverview interaction test 1.155s; local Termux measurements are materially slower. Verified current official Vite, Vitest, Netlify CLI and Supabase pooling guidance.",
+            "completedAt": "2026-12-04T21:33:39.594Z"
+          },
+          "assess": {
+            "evidence": "Assessment: A1 confirmed with qualification—requireAdmin performs one remote Supabase Auth validation, one joined admins/stores query, one admin_sessions lookup and one heartbeat UPDATE; admin-context adds a store metadata query. The same auth module is used across separate function invocations, so a request-scoped cache does not eliminate cross-endpoint calls. A3 disproven in current source: KineticMoodboard calls /api/marketplace-discovery-event, the function config registers that exact path, and netlify.toml routes /api/*; calls are fire-and-forget with no retry. A2 partially confirmed: endpoint-local pg pools commonly max at 2; some define 10s connectionTimeoutMillis while admin-context/activity do not; no statement timeout is configured in inspected pools. Actual Supavisor mode and 30s timeout incidence cannot be independently verified without the redacted DB host/port and raw logs. D1 partially verified: client Supabase initialization uses only VITE_SUPABASE_PUBLISHABLE_KEY; .env and .env.* are ignored except .env.example; service-role use inspected is confined to server functions and is not VITE-prefixed. Full secret-history/Netlify environment scan remains unverified. D2 qualified: dev:local sources .env and exports it to that command's child processes, not globally to unrelated shell processes. D3 partially confirmed: Vite server host:true and dev:local --host 0.0.0.0 expose the frontend dev server on LAN; Netlify functions:serve documentation uses localhost:9999 by default, and admin handlers require authenticated admin sessions, so the report's unauthenticated destructive-endpoint claim is overstated. D4 low risk: server timing is logged server-side, not returned in API payloads; separate browser telemetry logs client request timings to the console. B1 partially confirmed: all Vitest tests use jsdom and the global setup imports Testing Library; CI suite wall time is 9.51s (tests 1.80s, setup 5.72s, environment 10.43s cumulative across workers, prepare 2.19s), so cumulative categories overlap and do not prove the report's 76% wall-time claim. B2 not confirmed as a flaky test: AdminOverview interaction test is 1.155s in CI versus 15.33s in Termux; its source uses fake timers and synchronous role queries rather than long waitFor calls. C1 disproven as a repository-wide build bottleneck: Vite production build is 3.45s in CI versus 61s on Termux; this points to host/runtime differences and requires repeat local warm/cold measurements before config changes. C2 partially confirmed: lockfile contains esbuild 0.18.20 and 0.28.1 under separate dependency trees, but simultaneous persistent daemons and 14MB runtime impact are not established. C3 confirmed by the build warning for 14-month-old caniuse-lite data. F1 confirmed: project uses Vite 4.5.14, outside currently supported Vite release lines. B3 confirmed: Vitest 0.34.6 is substantially behind; current Vitest 5.2 requires Vite >=6.4 and Node >=22.12, so upgrades must be coordinated. F2 qualified: Netlify CLI 27.16.1 is behind current 27.23.0, but this is a modest update gap and no specific security vulnerability was evidenced. E2 has no present scale concern; task validation/guard are small linear scans. Infrastructure sizing, pool mode, actual connection exhaustion, historical secret exposure and startup bundle-loading behavior cannot be established from source alone.",
+            "completedAt": "2026-12-04T21:34:27.161Z"
+          },
+          "plan": {
+            "evidence": "Recommended phased remediation plan: Phase 1—reduce admin authorization from multiple sequential database calls to one joined admin/store/session lookup; move last_seen_at writes out of every protected request and into the existing 60-second heartbeat endpoint; preserve per-request Supabase validation and active/revoked application-session checks; add tests for bootstrap, inactive roles, ended/revoked sessions and heartbeat updates. Phase 2—verify the actual Supabase connection host/port; use Supavisor transaction pooling for serverless if not already configured; standardize bounded pool acquisition and endpoint-appropriate statement timeouts; retry only safe idempotent reads, never blind-retry writes. Phase 3—secure local development by defaulting Vite to loopback and providing an explicit LAN-only command if the owner needs it; add secret scanning and sanitize raw exception logging; rotate credentials only if exposure is found. Phase 4—measure isolated and full test timings on Termux, then split pure Node tests from DOM tests; upgrade Vite, plugin-react, Vitest and Netlify CLI as a coordinated dependency change; refresh caniuse-lite. Phase 5—add request and pool telemetry, then consider an admin bootstrap endpoint only if the measured initial dashboard fan-out remains material. Explicitly excluded from immediate changes: the already-correct discovery-event route, speculative JWT response caching, blanket retries, arbitrary heap/cache settings, and broad dependency upgrades before compatibility tests. Additional infrastructure evidence: the redacted SUPABASE_DB_URL host is aws-0-eu-west-1.pooler.supabase.com on port 5432, confirming Supavisor shared-pooler session mode (not direct Postgres). Current Supabase guidance recommends shared-pooler transaction mode on port 6543 for serverless functions. Preserve the existing session-mode SUPABASE_DB_URL for Termux psql migrations and introduce a separate SUPABASE_DB_RUNTIME_URL for Netlify/runtime pg pools; configure the runtime variable to the same pooler host on port 6543. Representative runtime handlers use explicit BEGIN/COMMIT transactions and marketplace-orders uses pg_advisory_xact_lock (transaction-scoped); no session-level feature requirement was found in those inspected paths. Before switching all pools, complete a repository-wide compatibility scan for session-state SQL, named prepared statements, temporary tables and other transaction-pooler-incompatible behavior. Do not change the connection string or production environment during assessment. A recursive audit of all 48 netlify/functions/**/*.mjs files found 42 endpoint modules that instantiate pg.Pool and six shared modules without pools. The earlier 44-pool/four-shared count was incorrect and is superseded by this inventory. Source inspection found transaction-scoped advisory locks and ordinary explicit BEGIN/COMMIT usage, with no LISTEN/NOTIFY, temporary tables, SQL PREPARE, session-level SET or session-scoped advisory locks. The named node-postgres prepared-query configuration scan found no named query configs. These source findings support transaction pooling, subject to live runtime verification. No application code or environment configuration was changed. Additional local dev log evidence supplied 2026-12-05: initial public discovery GETs (categories, subcategories, discovery tiles, discovery layout, products) all returned 200 but Netlify Functions serve reported 8,722–10,047ms; a later subcategories GET took 5,848ms. These are observed local timings only and lack per-stage public endpoint instrumentation, so they do not isolate SQL, pool acquisition, cold start or proxy overhead. Admin-context correlated timings: Supabase user validation 821ms, admin DB lookup 1,899ms, session lookup 239ms, heartbeat UPDATE 226ms, requireAdmin 3,196ms, store metadata query 248ms, handler total 3,471ms; Netlify wrapper reported 6,813ms. Activity concurrently showed two independent protected requests in the same flow: each repeated remote Auth validation (780ms and 1,223ms), admin lookup (1,791ms and 1,809ms), session lookup (~239–246ms), heartbeat (~220–279ms); one activity handler query took 916ms for 332 rows, handler total 4,492ms, wrapper 8,418ms. This strengthens evidence that authorization fan-out and repeated DB/auth work are material contributors, while wrapper/handler timing gaps remain unexplained. Local custom-path mismatch reproduced: POST marketplace-discovery-event and GET marketplace-orders were sent to /.netlify/functions/... and returned 404 because their configured paths are /api/marketplace-discovery-event and /api/marketplace-orders; this remains a local proxy mismatch, not evidence of production failure. Vite binds 0.0.0.0 and advertises three network addresses, confirming interface exposure; whether reachable externally depends on device/network firewall and routing. Netlify AI Gateway Unauthorized and ignored .env variables are startup diagnostics, not demonstrated application failures: the latter reflect variables already present in the process environment. Function 'Loaded' lines are module registration, not invocation counts. Owner confirmed on 2026-12-05 that local development is exclusively for on-device testing; LAN access is not required. The local Vite server should bind to 127.0.0.1 by default. Beta remains the live sharing environment and is updated only when the owner explicitly chooses to publish from local work; this confirmation does not authorize a beta deployment or branch operation. Follow-up source review confirms the same 48-file inventory: 42 PostgreSQL pool consumers and six shared modules without pools. All 42 pool consumers were switched to the explicit runtime URL in Phase 2. The prior timeout-option breakdown based on 44 consumers is withdrawn rather than carried forward with an incorrect denominator. No source-level session-state incompatibility or named prepared-statement configuration was identified. The live runtime connection still requires configuration and a smoke test.",
+            "completedAt": "2026-12-04T21:34:37.059Z"
+          },
+          "implement": {
+            "evidence": "Owner explicitly authorized implementation with “Proceed with write” and confirmed standing authorization to commit directly to codex/simatu-work. Phase 1 implements the approved joined admin/store/application-session lookup, moves last_seen_at writes into the dedicated heartbeat action, and binds local Vite to loopback while preserving the explicit Netlify function paths. The owner reported that the local task controller advanced SIM-004 to IMPLEMENT before the local patch was tested; this remote register records that confirmed transition. Phase 2 separates the runtime database URL from the migration URL across all 42 Netlify PostgreSQL pool consumers, adds strict URL validation with no fallback, documents hosted transaction-pooler versus intentional local-stack ports, and adds tests for both URL modes and pool-source enforcement. Existing SUPABASE_DB_URL use for the discovery-event HMAC fallback is intentionally retained. Hosted/local secret configuration and a live database smoke test remain owner-side prerequisites.",
+            "completedAt": "2026-12-05T08:00:00.000Z"
+          }
+        },
+        "verification": {
+          "checks": [
+            {
+              "name": "Termux cold/warm production build",
+              "status": "passed",
+              "details": "Owner-provided Termux run on 2026-12-06: both npm run build executions passed task register validation, changed-file scope guard, TypeScript, architecture checks, Vite production build and file-size analysis. First run: 53.214s total, Vite 27.96s; second run: 41.148s total, Vite 18.59s. File-size analysis emitted maintainability warnings only; no build failure. Isolated AdminOverview test remains outstanding."
+            },
+            {
+              "name": "Latest GitHub Actions build and unit verification",
+              "status": "passed",
+              "details": "Push verification for task-register consolidation commit 614024f8b330685cb9bb36a22239d8a3b5f8cc3e: clean npm ci, task register validation, task scope guard, task-controller tests, TypeScript, production build and all 368 unit tests across 35 files passed. Workflow run 47692478585; job 146217875860."
+            },
+            {
+              "name": "AdminOverview interaction test in CI",
+              "status": "passed",
+              "details": "tests/unit/overview/AdminOverview.interaction.test.tsx passed all 7 tests in 2.053s within the full GitHub Actions unit run. This confirms CI isolation/execution; the specifically requested Termux isolated run remains outstanding."
+            },
+            {
+              "name": "Supabase read-only schema audit workflow",
+              "status": "passed",
+              "details": "Supabase Read-Only Audit workflow run 47692478558 completed successfully (job 146217875712). The connected Supabase project named Simatu is ACTIVE_HEALTHY, but its intended Beta-versus-Production mapping is not established by project metadata; do not treat this schema inventory as Beta evidence until owner confirms mapping."
+            },
+            {
+              "name": "Netlify Beta Supabase project mapping",
+              "status": "passed",
+              "details": "Owner confirmed on 2026-12-06 that Supabase project Simatu (project ID tudcfupmilawoakmsrum, eu-west-1) is the database assigned to Netlify Beta. This resolves the prior environment-mapping ambiguity; the connected project inventory and read-only audit can now be treated as Beta evidence."
+            },
+            {
+              "name": "Termux full unit suite",
+              "status": "passed",
+              "details": "Owner ran `npm run test:unit -- tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. Because the npm script already appends `tests/unit`, Vitest executed the full suite rather than an isolated file: 35 test files and 368 tests passed in 172.29s. AdminOverview interaction test passed 7/7 but took 59.412s in this full run. Cumulative Vitest timings: transform 21.96s, setup 247.94s, collect 45.56s, tests 95.13s, environment 445.30s, prepare 78.31s. These are worker-cumulative timings and overlap; they are not wall-clock components. Isolated Termux timing remains outstanding; rerun with `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx`."
+            },
+            {
+              "name": "AdminOverview isolated Termux interaction test",
+              "status": "passed",
+              "details": "Owner ran `npx vitest run tests/unit/overview/AdminOverview.interaction.test.tsx` on Termux. One test file and all 7 tests passed. Total Vitest duration 33.69s; test execution 13.95s. This is the valid isolated measurement; the prior npm-script invocation expanded to the full 35-file suite."
+            }
+          ]
+        },
+        "changedFiles": [
+          ".env.example",
+          "AGENTS.md",
+          "netlify/functions/_shared/auth.mjs",
+          "netlify/functions/_shared/marketplace-db-ssl.mjs",
+          "netlify/functions/activity.mjs",
+          "netlify/functions/admin-context.mjs",
+          "netlify/functions/admin-delete.mjs",
+          "netlify/functions/admin-invitations-accept.mjs",
+          "netlify/functions/admin-invitations-resend.mjs",
+          "netlify/functions/admin-invitations-revoke.mjs",
+          "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+          "netlify/functions/admin-marketplace-discovery-tiles.mjs",
+          "netlify/functions/admin-marketplace-media-audit.mjs",
+          "netlify/functions/admin-marketplace-media.mjs",
+          "netlify/functions/admin-marketplace-taxonomy.mjs",
+          "netlify/functions/admin-provider-category-reviews.mjs",
+          "netlify/functions/admin-provider-network.mjs",
+          "netlify/functions/admin-provider-profile-reviews.mjs",
+          "netlify/functions/admin-provider-service-reviews.mjs",
+          "netlify/functions/admin-session.mjs",
+          "netlify/functions/admin-store-marketplace-taxonomy.mjs",
+          "netlify/functions/admins.mjs",
+          "netlify/functions/business-center.mjs",
+          "netlify/functions/customer-account.mjs",
+          "netlify/functions/marketplace-businesses.mjs",
+          "netlify/functions/marketplace-categories.mjs",
+          "netlify/functions/marketplace-category-assignments.mjs",
+          "netlify/functions/marketplace-discovery-event.mjs",
+          "netlify/functions/marketplace-discovery-layout.mjs",
+          "netlify/functions/marketplace-discovery-tiles.mjs",
+          "netlify/functions/marketplace-inventory.mjs",
+          "netlify/functions/marketplace-orders.mjs",
+          "netlify/functions/marketplace-products.mjs",
+          "netlify/functions/marketplace-reservation-expiry.mjs",
+          "netlify/functions/marketplace-subcategories.mjs",
+          "netlify/functions/provider-category-participation.mjs",
+          "netlify/functions/provider-delivery-config.mjs",
+          "netlify/functions/provider-discovery.mjs",
+          "netlify/functions/provider-profile.mjs",
+          "netlify/functions/provider-service-availability.mjs",
+          "netlify/functions/provider-service-media.mjs",
+          "netlify/functions/provider-service-prices.mjs",
+          "netlify/functions/provider-services.mjs",
+          "netlify/functions/simatu-platform-ads.mjs",
+          "netlify/functions/simatu-platform-campaigns.mjs",
+          "netlify/functions/simatu-platform-services.mjs",
+          "package.json",
+          "scripts/task-controller.mjs",
+          "tasks/register.json",
+          "tests/setup.ts",
+          "tests/unit/auth.test.ts",
+          "tests/unit/netlify-database-tls.test.ts",
+          "tests/unit/pg-pool-telemetry.test.ts",
+          "tests/unit/task-controller-lifecycle.test.mjs",
+          "tests/unit/task-controller-vercel-guard.test.ts",
+          "vite.config.ts",
+          "netlify/functions/_shared/supabase-root-ca.mjs"
+        ],
+        "outstanding": [
+          "Obtain raw timeout log excerpts or Netlify invocation IDs to correlate reported 30-second failures with pool wait, database execution or external Auth latency.",
+          "Run repository secret-history scanning and review Netlify environment configuration; source inspection cannot prove historical secret non-exposure.",
+          "After a successful Beta deploy, invoke the hosted /api/marketplace-categories function and confirm it returns function JSON rather than SPA HTML or an Edge 404.",
+          "Validate endpoint-specific statement_timeout settings against Supavisor transaction pooling before introducing server-side query timeouts; current remediation bounds pool connection waits but does not set statement_timeout.",
+          "Confirm SUPABASE_DB_RUNTIME_URL in the Netlify Beta environment uses the Supavisor transaction pooler on port 6543; do not expose or copy its credentials into chat.",
+          "Reconcile the latest Beta deployment state, then invoke the hosted /api/marketplace-categories route and verify function JSON rather than SPA HTML or an Edge 404.",
+          "Confirm the historical GNews API key committed in public Git history was revoked/rotated and review provider usage/billing; .env.local removal did not remove the credential from Git history. Do not rewrite Git history without explicit authorization.",
+          "Review and remove the obsolete VITE_GNEWS_API_KEY placeholder from .env.example only after confirming there are no current consumers or Netlify environment dependencies."
+        ],
+        "checkpointCount": 27,
+        "pausedAt": "2026-12-08T14:51:31.766Z",
+        "reason": "Paused by owner direction: SIM-004 is cleanup/hardening work and should not consume current delivery time. Preserve its implementation and defer remaining operational checks; prioritize Pharmaceuticals marketplace category.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "Remote task-register checkpoint only; local working-tree status was not inspected."
+      }
     },
     {
       "id": "SIM-005",
@@ -1808,6 +1958,1930 @@
       ],
       "createdAt": "2026-12-06T16:30:28.266Z",
       "updatedAt": "2026-12-06T16:30:28.267Z"
+    },
+    {
+      "id": "SIM-013",
+      "title": "Complete marketplace catalogue and purchase-cycle test fixtures",
+      "objective": "Provide isolated synthetic data for product, inventory, order, provider-service and analytics screen testing while preserving public catalogue isolation and the Beta-only simulated-payment gate.",
+      "status": "paused",
+      "currentStage": "verify",
+      "scope": [
+        "tasks/register.json",
+        "database/migrations",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "scripts/check-architecture.js",
+        "netlify/functions/marketplace-categories.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "src/systems/homepage/discover",
+        "src",
+        "tests",
+        "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+        "netlify/functions/marketplace-orders.mjs",
+        "src/features/admin/types/admin.types.ts",
+        "src/features/admin/components/OrderDetailsModal.tsx",
+        "src/features/admin/components/orders/components/OrderListMobile.tsx",
+        "src/features/admin/components/orders/components/OrderListTable.tsx",
+        "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+        "src/features/admin/components/product-form/types.ts",
+        "src/features/admin/components/products/components/ProductTableRow.tsx",
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
+        "tests/unit/OrderDetailsModal.test.tsx",
+        "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+        "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+        "tests/unit/pharmaceutical-eligibility.test.ts",
+        "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+        "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+        "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
+        "src/systems/homepage/discover/discovery-engine.ts",
+        "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "tests/unit/discovery-engine.test.ts",
+        "netlify/functions/_shared/marketplace-order-email.mjs",
+        "docs/operations",
+        "database/fixtures",
+        "database/fixtures/simatu-screen-test-data.sql",
+        "tests/unit/marketplace-checkout-payment.test.ts",
+        "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+        "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+        "netlify/functions/marketplace-inventory.mjs",
+        "netlify/functions/provider-services.mjs",
+        "netlify/functions/provider-category-participation.mjs",
+        "netlify/functions/marketplace-category-assignments.mjs",
+        "tests/unit/marketplace-products-api.test.ts",
+        "tests/unit/marketplace-inventory-api.test.ts",
+        "tests/unit/marketplace-test-fixtures.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+        "netlify/functions/provider-bookings.mjs",
+        "netlify/functions/marketplace-customers.mjs",
+        "tests/unit/provider-bookings-api.test.ts",
+        "tests/unit/marketplace-customers-api.test.ts",
+        "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+        "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+        "src/features/admin/components/AdminBottomNavigation.tsx",
+        "src/pages/admin/components/AdminDashboardContent.tsx",
+        "tests/unit/netlify-database-tls.test.ts",
+        ".env.example",
+        ".gitignore",
+        "package.json",
+        "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx",
+        ".github/workflows/simatu-build-verification.yml"
+      ],
+      "acceptanceCriteria": [
+        "Inspect current category, subcategory, product, variant, attribute-value, discovery-tile schemas, RLS policies, constraints, triggers, seed conventions and all relevant consumers before writing migrations.",
+        "Add Pharmaceuticals as the 19th marketplace category using the established category model, slug and publication/audience policy conventions.",
+        "Preserve the Moodboard grid at exactly 64 tiles; add no 65th tile and do not remove or silently repurpose existing category tiles.",
+        "Define at least five broad, non-overlapping pharmacy subcategories that cover the supplied invoice products and a scalable range of pharmacy product families.",
+        "Define reusable typed attribute definitions and validation/filtering behavior at category and subcategory level; include product identity, brand, package size, dosage/strength/form only when applicable, ingredients only when verified, regulatory/schedule classification and sale eligibility.",
+        "Seed products represented by the supplied invoice using only facts visible in the source; do not invent prices, active ingredients, strengths, claims, GTINs, pack quantities or regulatory schedules.",
+        "Ensure scheduled medicines, prescription-only products, nicotine replacement and regulated medical devices cannot become publicly purchasable merely because they are seeded; enforce applicable South African eligibility and dispensing controls.",
+        "Use idempotent migrations/seeds, preserve existing category and product data, and avoid destructive changes or changes to main/beta.",
+        "Add migration/schema/seed regression tests and update architecture documentation.",
+        "Run task validation, architecture checks, relevant tests, TypeScript, production build and unit tests; review the final diff.",
+        "Expose Pharmaceuticals as a visible category tile on the public 64-tile Moodboard, with stable category navigation and no change to the 8×8 capacity.",
+        "Load public products from the marketplace products API into the same dataset used by category sections and predictive search; rely on server-side publication and pharmaceutical eligibility filters, and never synthesize pharmaceutical products.",
+        "Remove all synthetic product catalogues and fallback product data from public moodboard/category discovery; use only rows returned by the public marketplace products API, scoped by database category/subcategory slugs.",
+        "Rank predictive product search against live database product names, brands, categories and subcategories; require all query terms to match and prioritize stronger field relevance.",
+        "Make predictive product results actionable by opening the matching database-backed category and subcategory.",
+        "Rank Recommended, Popular, New Arrivals, Trending and Featured sections from their corresponding publication, sales, engagement, trend and editorial signals; do not display empty tracks as populated sections.",
+        "Render explicit loading, error and no-eligible-products states in moodboard category sections and subcategory View all pages.",
+        "Remove persisted synthetic marketplace product, order, refund and inventory fixture rows from the active database; keep unit-test fixtures isolated to automated tests.",
+        "Exclude test orders from marketplace sales and product-ranking aggregates as well as excluding test products from public discovery.",
+        "Do not render hard-coded or synthetic product/service offers on the public Moodboard; only database-backed marketplace products and published provider services may appear.",
+        "Checkout creates database-backed order and item snapshots, reserves and commits stock transactionally after payment, supports an explicitly guarded non-production simulated payment provider, and sends a Resend order confirmation/receipt with delivery outcome recorded.",
+        "Create a separate synthetic customer directory that never inserts fake identities into auth.users or customer_accounts; use reserved example.invalid email addresses and a fixed test batch.",
+        "Add provider-owned service booking persistence with a composite service/store foreign key, customer snapshots, appointment interval, timezone, lifecycle states, and strict test-versus-live identity constraints.",
+        "Add authenticated customer-directory and provider-booking admin APIs; enforce super-admin-only global customer access, provider store scoping, forward-only booking transitions, and Beta-only visibility for synthetic rows.",
+        "Extend the idempotent screen fixture with synthetic customer records and provider bookings across lifecycle states; do not trigger real email, payment, customer authentication or public discovery.",
+        "Keep public booking creation, availability collision/capacity enforcement, payment, refunds and notifications explicitly out of scope until separately implemented and tested.",
+        "Add an admin provider-bookings workspace and platform customer directory screen; expose them through role-appropriate navigation and preserve responsive loading, empty and error states.",
+        "Allow platform administrators to review all provider bookings without mutating provider booking state; provider administrators may update only their own provider bookings through permitted lifecycle transitions.",
+        "Populate every currently published Pharmaceuticals subcategory with at least 15 distinct product records; enforce globally unique product names/SKUs and unique product images across the generated batch.",
+        "Generate attributable product photography with a distinct source photo per product and retain photographer/source credits.",
+        "Generate historical order and inventory movement history across pending, confirmed, processing, shipped, delivered and cancelled states; only paid, non-cancelled orders may create purchase discovery events.",
+        "Ensure generated pharmacy rows and their historical activity are visible only in explicitly enabled non-production Beta simulation and remain excluded from production discovery and checkout."
+      ],
+      "stageRecords": {
+        "implement": {
+          "evidence": "Restricted the simulated full-refund action to paid, delivered test orders and added UI regression coverage for permitted and denied cases. Added a backend regression assertion that simulated refunds never write inventory balances or movements. Refund attempts remain append-only and test-order-only; real refunds still require administrator verification. Database migration application and live Beta verification remain pending until the Beta database/environment is confirmed.",
+          "completedAt": "2026-12-09T20:30:00.000Z"
+        },
+        "verify": {
+          "evidence": "Latest GitHub Actions run 48582292416 passed: task register validation, changed-file scope guard, task-controller tests, Node syntax check for the generator, TypeScript, production build and 450 unit tests across 50 files. Supabase Read-Only Audit run 48582292147 also passed. Read-only database inspection confirms 13 published Pharmaceuticals subcategories, 50 tagged but misflagged seed products, one repeated image per subcategory, no linked orders/discovery events, zero net stock, 12 reserved synthetic customers, and no image-credit table. No fixture SQL has been generated/applied and no database writes were performed.",
+          "completedAt": "2026-12-10T00:00:00.000Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Added first Pharmaceuticals taxonomy and reusable attribute migration to the implementation change set; no database execution performed",
+          "stage": "implement",
+          "createdAt": "2026-12-08T15:36:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation commit pending; local working tree unavailable",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added isolated Pharmaceuticals test history migration and admin/public API isolation; implementation and verification pending",
+          "stage": "implement",
+          "createdAt": "2026-12-08T18:50:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote change set being prepared",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json",
+            "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs"
+          ]
+        },
+        {
+          "note": "Added visible test-order markers and simulated refund history to admin order detail; frontend verification pending",
+          "stage": "implement",
+          "createdAt": "2026-12-08T19:05:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "implementation committed remotely; build not yet run",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json",
+            "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/types/admin.types.ts",
+            "src/features/admin/components/OrderDetailsModal.tsx",
+            "src/features/admin/components/orders/components/OrderListMobile.tsx",
+            "src/features/admin/components/orders/components/OrderListTable.tsx"
+          ]
+        },
+        {
+          "note": "Added test-data labels to Pharmaceuticals admin product rows and corrected active task stage/scope",
+          "stage": "implement",
+          "createdAt": "2026-12-08T19:15:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation change set; frontend build still required",
+          "changedFiles": [
+            "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+            "tasks/register.json",
+            "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/types/admin.types.ts",
+            "src/features/admin/components/OrderDetailsModal.tsx",
+            "src/features/admin/components/orders/components/OrderListMobile.tsx",
+            "src/features/admin/components/orders/components/OrderListTable.tsx",
+            "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/products/components/ProductTableRow.tsx",
+            "src/features/admin/components/products/components/ProductListMobile.tsx"
+          ]
+        },
+        {
+          "note": "Added an idempotent Pharmaceuticals-only historical fixture migration: 12 admin-only test products, 36 dated test orders and order items, and initial stock history. No live payment/refund verification rows are fabricated; refund outcomes are represented only as clearly marked synthetic order history.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T19:50:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed to codex/simatu-work; no Beta DB execution",
+          "changedFiles": [
+            "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql"
+          ]
+        },
+        {
+          "note": "Applied the historical fixture migration to the confirmed Netlify Beta Supabase project. Verification returned 12 test products, 36 orders and order items, 12 stock balances and movements; 18 delivered/paid, 3 each pending, confirmed, processing, shipped, failed and refunded/cancelled outcomes. Added an explicit checkout guard for test products.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T20:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "changes committed to codex/simatu-work; Beta DB migration applied",
+          "changedFiles": [
+            "database/migrations/20261208_002_pharmaceuticals_historical_test_fixtures.sql",
+            "netlify/functions/marketplace-orders.mjs"
+          ]
+        },
+        {
+          "note": "Admin order API now loads simulated refund rows only for test orders with an exact matching test_batch_id; added focused regression coverage for refund attachment, ordinary orders, missing refunds and empty results. Opening-stock movement history and analytics source-range verification remain in progress.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T21:05:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed to codex/simatu-work; local build and unit verification pending",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-admin-test-refunds.test.ts",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Inserted and verified one append-only opening_stock movement for each retained Pharmaceuticals v1 fixture product. Each of the 12 balances has 50 units and exactly one matching synthetic opening movement; no archived product or production database was changed. Confirmed admin order loader retains API fields through normalization and overview analytics consume the full loaded order set before applying the selected date range.",
+          "stage": "implement",
+          "createdAt": "2026-12-08T21:12:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Beta disposable development data verified; code commits on codex/simatu-work; local build/unit verification pending",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added focused OrderDetailsModal regression coverage for six simulated refunds, refund fields and ZAR formatting; hardened the UI so simulated refund history is rendered only for explicitly marked test orders. Local test/build verification remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T07:10:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote commits recorded on codex/simatu-work; local verification pending",
+          "changedFiles": [
+            "src/features/admin/components/OrderDetailsModal.tsx",
+            "tests/unit/OrderDetailsModal.test.tsx",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Refined the simulated refund UI test to assert the status/date metadata paragraph, avoiding a false ambiguity when the reason contains the same status word. Local focused test rerun and CI verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T07:58:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "test assertion fix committed remotely; local verification pending",
+          "changedFiles": [
+            "tests/unit/OrderDetailsModal.test.tsx",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added fail-closed pharmaceutical sale eligibility shared by public discovery, admin publication and checkout; integrated shared system attribute definitions and required category/subcategory rules into product save/read paths; added pharmacy classification controls to the admin product form; added focused policy and checkout tests; moved the second fixture SQL file to a unique 005 filename without changing its contents. Remote implementation only; local verification and database migration-state confirmation remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote commits on codex/simatu-work; no local verification or database migration execution in this step",
+          "changedFiles": [
+            "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/pharmaceutical-eligibility.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+            "tests/unit/marketplace-products-api.test.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+            "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Hardened the shared eligibility predicate to require canonical system definitions; implemented system-attribute type/allowed-value checks and rejection of verified-only values until evidence verification exists; ensured stale product-scoped values cannot override canonical pharmacy attributes; exposed and hydrated pharmacy attributes in admin product editing; kept unreviewed products hidden; added a forward migration making device classification optional for admin-only drafts while medical devices remain non-saleable. Added focused tests. No database SQL was executed; local verification remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation commits on codex/simatu-work; no local verification or migration execution",
+          "changedFiles": [
+            "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/pharmaceutical-eligibility.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+            "tests/unit/marketplace-products-api.test.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+            "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+            "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added Pharmaceuticals to the public static discovery taxonomy and 64-tile manifest, including its 13 database-aligned subcategories. Reduced the allocated subcategory tile count dynamically so all 19 category tiles remain present within the fixed 64 positions; added taxonomy regression coverage. Local verification and public browser confirmation pending. Excluded Pharmaceuticals from the generic mock-product generator so the new category cannot display fabricated medicine catalogue items.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tasks/register.json",
+            "src/systems/homepage/discover/KineticMoodboard.tsx"
+          ]
+        },
+        {
+          "note": "Connected public discovery to the published marketplace product API. Category product sections and predictive search now share live product data; category/subcategory labels are searchable even before products exist. The API remains the source of truth for public visibility, test-data exclusion and pharmaceutical sale eligibility. Local verification is pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Removed the generated public moodboard catalogue and hard-coded Kids product catalogue; the moodboard now starts empty and is populated only by the public marketplace products API. Removed the Fashion mock fallback from category View all and deleted its mock catalogue module. Category product filtering now uses category_slug/subcategory_slug returned by the API rather than a separate taxonomy-cache ID lookup. Added a regression assertion that public API SQL excludes is_test_data rows. Historical test fixtures remain admin-only and excluded from public discovery.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; no main/beta operations and no database migration execution; local verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "src/systems/homepage/discover/marketplace-fashion-mock.ts",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Connected category product sections to database-backed editorial, sales, engagement, trend and publication signals; added weighted multi-field predictive search ranking and actionable product results; corrected trending empty-track rendering and added loading/error/empty states to the subcategory and View all product surfaces. Extended the separate subcategory product page to show only qualifying recommended, new-arrival and sold products with explicit empty states. No mock products were introduced and pharmaceutical API eligibility/test-data filters were not changed. Local verification of this batch remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:26:00.075Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; latest build and unit verification pending; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/discovery-engine.ts",
+            "tests/unit/discovery-engine.test.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx"
+          ]
+        },
+        {
+          "note": "Corrected the predictive search callback's optional-field typing after CI identified a TypeScript mismatch. The corrected commit passed task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, full application unit tests and Supabase Read-Only Audit. Local Termux verification and browser behavior checks remain outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:28:28.315Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "GitHub Actions build and audit passed on d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e; local focused tests and browser verification pending; no main/beta operations and no database migration execution",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Unified category and View all product ranking through a database-signal section ranker; corrected category/subcategory scoping to use canonical database slugs, included previous-period sales in the client model, and ensured the separate subcategory Recommended rail includes newly published eligible database products even before engagement history exists. Added focused ranking regression coverage. No synthetic products, SQL migrations, main/beta operations, or database changes.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T12:45:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; latest local verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/discovery-engine.ts",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+            "tests/unit/discovery-engine.test.ts"
+          ]
+        },
+        {
+          "note": "Audited the active Simatu database and public Moodboard request path. Found 24 test-only marketplace products, 36 test orders/order items, 6 simulated refunds, 12 test stock balances and 24 test stock movements; no genuine marketplace product or provider-service rows. Added a scoped cleanup migration, removed hard-coded Kids service offers, and excluded test orders from sales ranking. Database cleanup and local verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:48:10.250Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "prepared for a single remote commit; no main/beta operations and no database mutation performed",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tasks/register.json",
+            "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql"
+          ]
+        },
+        {
+          "note": "Updated discovery architecture, request-census and performance-audit documentation to reflect the current live-product API fetch, static public taxonomy, removed Kids service mocks, current database inventory and Netlify/Vercel routing gap.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T13:51:53.899Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "documentation correction prepared on codex/simatu-work; no main/beta operations",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Hardened the purchase path: removed legacy MARKETPLACE_TEST_MODE/test-batch checkout access, made checkout categorically exclude is_test_data products, expanded the Resend confirmation with a structured payment receipt, and corrected customer-facing email-delivery status messaging. Added checkout-isolation and receipt-content regression tests. GitHub Actions passed task validation, changed-file scope guard, controller tests, TypeScript, production build, unit tests and the Supabase read-only audit on commit a794452216cf32096f6b528fb7d7cd094e90d1d5. Read-only inspection confirmed the customer_email/confirmation_email columns, marketplace_payment_attempts table, immutable-attempt trigger and payment-verification guard exist in the connected Supabase project; no database mutation or live Resend delivery was performed.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T19:41:16.495Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; latest GitHub build and read-only audit passed; no main/beta operations",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/_shared/marketplace-order-email.mjs",
+            "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+            "tests/unit/marketplace-checkout-payment.test.ts",
+            "tests/unit/marketplace-order-email.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
+          ]
+        },
+        {
+          "note": "Hardened simulated refunds at both API and admin mutation layers: the server now independently requires the persisted order status and requested status to be delivered, in addition to test-order and non-production provider gates. Added a backend regression test that rejects an attempt to claim delivery before the order is actually delivered. CI is running for this change. Read-only Supabase inspection confirmed project tudcfupmilawoakmsrum is the only active project visible to the connected account, but its deployment role (Beta versus Vercel Production) is not identified; therefore the simulated-refund migration was not applied and no live transaction/email test was attempted.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T21:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation on codex/simatu-work; main and beta branches untouched; database migration not applied due unresolved environment identity",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "src/features/admin/hooks/admin-orders/useAdminOrderMutations.ts",
+            "tests/unit/marketplace-simulated-refund.test.ts",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Applied database/migrations/20261209_002_marketplace_simulated_refunds.sql to the connected shared Supabase project after verifying the existing order/refund verification guards and immutable-attempt function. Confirmed refund attempts table RLS enabled, no anon/authenticated policies, append-only trigger and order refund guard. The server simulated-payment gate requires MARKETPLACE_ENVIRONMENT=beta, simulated provider, explicit allow flag and VERCEL_ENV !== production, so Vercel Production cannot use simulation even when sharing this database. GitHub Actions run 48401339144 passed task validation, scope guard, task-controller tests, TypeScript, production build and unit tests. Live checkout/refund was not attempted: database has 50 active seeded catalogue products but all 50 inventory balances are uninitialized with zero stock; no orders exist. Do not invent stock or orders—supplier-confirmed stock initialization and Resend configuration remain prerequisites.",
+          "stage": "implement",
+          "createdAt": "2026-12-09T21:17:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "refund schema applied and verified on shared Supabase project; CI passed; no main/beta branch operations; purchase transaction tests blocked by uninitialized zero stock",
+          "changedFiles": [
+            "database/migrations/20261209_002_marketplace_simulated_refunds.sql",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Aligned marketplace order confirmation and receipt HTML with the established Simatu Cooperative store-administration email design: cooperative masthead, warm neutral canvas, 560px white panel, charcoal rule/footer and structured information panels. Preserved order/payment content, simulated-payment disclosure, plain-text alternative and shared Resend environment variables. Added template-design assertions to the marketplace email unit test. Changes committed on codex/simatu-work; CI verification pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes committed on codex/simatu-work; main and beta untouched; verification pending",
+          "changedFiles": [
+            "netlify/functions/_shared/marketplace-order-email.mjs",
+            "tests/unit/marketplace-order-email.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Prepared repeatable synthetic catalogue, inventory, provider-service, order, simulated-payment/refund and analytics fixtures. Test products remain hidden from public discovery and are checkout-eligible only under the explicit Beta simulated-payment gate with an exact batch match. Provider services remain drafts with fixture-labelled category approvals. No real customer accounts, emails, funds or bookings are created.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes prepared on codex/simatu-work; shared Supabase fixture execution pending; main and beta untouched",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-checkout-payment.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Executed and verified the synthetic screen fixture batch in the shared Supabase project. Added 12 hidden test products with initialized synthetic inventory, 24 test orders across delivered/shipped/processing/confirmed/pending/cancelled/refunded states, 16 successful simulated payment attempts, one successful simulated refund attempt, seven draft provider services and 35 weekday availability rules. All rows carry the test batch or explicit TEST labels; zero test products are publicly visible and zero test emails are marked sent. Checkout test-product access is limited to the explicit Beta simulation gate and exact MARKETPLACE_PAYMENT_TEST_BATCH_ID.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic fixture batch applied and read-only counts verified on shared Supabase project; build verification and Supabase audit passed; main and beta untouched",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-checkout-payment.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Isolated shared-database fixture visibility by deployment environment. Beta admin APIs can view test products, orders, inventory, provider services and fixture-only category approvals; Vercel Production admin APIs filter those records out. Public discovery remains test-product-free. Added a shared visibility helper and regression coverage for Beta versus Production.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic fixture dataset populated and verified; Beta-only admin visibility isolation committed; CI verification pending; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-inventory.mjs",
+            "netlify/functions/provider-services.mjs",
+            "netlify/functions/provider-category-participation.mjs",
+            "netlify/functions/marketplace-category-assignments.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/marketplace-inventory-api.test.ts",
+            "tests/unit/marketplace-test-fixtures.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Extended the Beta-only test visibility gate to public product discovery, but only while the simulated-payment provider and explicit allow flag are enabled and the batch ID matches. Updated the provider service catalogue regression expectation for the Beta visibility parameter. Production and non-Beta product discovery remain test-fixture-free.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "fixture batch populated; Beta-only public/admin test visibility gated; Production filtering committed on codex branch and awaits authorized rollout; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/provider-service-catalogue-api.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Completed Beta public discovery fixture path: matching synthetic products are discoverable only while the Beta simulated-payment provider and allow flag are enabled, and Beta product popularity metrics use only the same test batch. Production/non-Beta APIs continue to exclude test products and synthetic order metrics.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic screen fixtures populated; Beta-only public product discovery and analytics metrics gated; CI verification pending; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Completed the Beta public product projection for synthetic listings: the public API marks only gated matching test-batch products as visible in its response, satisfying the existing client-side marketplace_visible guard while the database flag remains false and Production/non-Beta APIs never return those rows.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "synthetic catalogue, inventory, orders and provider-service fixtures populated; Beta discovery, checkout, admin and analytics test paths gated; GitHub build verification and Supabase read-only audit passed; main and beta untouched",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Added a provider booking schema, a synthetic-only customer directory, authenticated provider-scoped booking and platform customer APIs, regression tests, and fixture rows for customer/booking screens. No database migration or fixture execution performed; shared Supabase environment identity remains unverified. CI verification pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed only to codex/simatu-work; database changes not applied; main and beta untouched",
+          "changedFiles": [
+            "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/provider-bookings.mjs",
+            "netlify/functions/marketplace-customers.mjs",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/marketplace-customers-api.test.ts",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md"
+          ]
+        },
+        {
+          "note": "Connected the customer directory and provider booking APIs to new admin workspaces and role-aware navigation. Platform admins can review all provider bookings and access the global customer directory; provider admins can manage only their own bookings. CI and local verification remain pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; no database migration/fixture execution; main and beta untouched",
+          "changedFiles": [
+            "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "src/features/admin/components/AdminBottomNavigation.tsx",
+            "src/features/admin/types/admin.types.ts",
+            "src/pages/admin/components/AdminDashboardContent.tsx",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/marketplace-customers-api.test.ts"
+          ]
+        },
+        {
+          "note": "Documented the synthetic-only customer identity and provider booking boundaries, Beta visibility behavior, and unapplied migration/fixture status in operations guidance.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote implementation committed on codex/simatu-work; migration and fixtures not applied to shared Supabase; main and beta untouched",
+          "changedFiles": [
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md"
+          ]
+        },
+        {
+          "note": "Applied migration provider_service_bookings_and_test_customers_20261210_001 to the connected Simatu Supabase project and executed the re-runnable screen fixture. Read-only verification confirmed 12 synthetic test customers, 24 synthetic provider bookings across all seven lifecycle states, zero live booking rows, zero authenticated customer accounts/profiles, zero public-visible test products, and RLS enabled with anon/authenticated SELECT denied on both new tables. Application build/unit/CI verification remains pending; no deployment or beta merge performed.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "migration and synthetic fixtures applied to connected Supabase project; application code committed only to codex/simatu-work; main and beta untouched; deployment not performed",
+          "changedFiles": [
+            "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+            "database/fixtures/simatu-screen-test-data.sql"
+          ]
+        },
+        {
+          "note": "Updated the finite PostgreSQL pool audit's expected file count from 42 to 44 to account for the two new authenticated admin API pools; retained the per-file runtime URL and finite timeout assertions. The first CI run had TypeScript/build/task checks pass and all new endpoint tests pass; the full unit run reported 440 passing and one count-only failure. Re-run pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "audit expectation corrected on codex/simatu-work; first CI identified only stale pool count; main and beta untouched",
+          "changedFiles": [
+            "tests/unit/netlify-database-tls.test.ts"
+          ]
+        },
+        {
+          "note": "Verification passed after correcting the existing PostgreSQL pool audit count to 44 for the two new API pools. CI run 1287 passed all 441 tests across 49 files, TypeScript and production build; Supabase Read-Only Audit run 795 passed. Database integrity checks found zero invalid booking intervals, missing synthetic customer links, cross-provider references or non-reserved test emails. Final branch diff reviewed. Beta preview/browser smoke test remains pending; no deployment or beta merge performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI and Supabase audit passed; isolated fixtures applied; code committed only to codex/simatu-work; main and beta untouched; no deployment",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+            "netlify/functions/marketplace-customers.mjs",
+            "netlify/functions/provider-bookings.mjs",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+            "src/features/admin/components/AdminBottomNavigation.tsx",
+            "src/pages/admin/components/AdminDashboardContent.tsx",
+            "tests/unit/marketplace-customers-api.test.ts",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/netlify-database-tls.test.ts"
+          ]
+        },
+        {
+          "note": "Extended the customer directory to aggregate order count, paid order count, lifetime value and service booking count using separate lateral aggregates to avoid row multiplication. Updated the fixture to link each synthetic customer's reserved example.invalid identity to two test orders and two test bookings; re-applied the idempotent fixture and verified each customer rollup. Focused test assertions and full CI verification pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "customer order/booking history extension committed to codex/simatu-work; idempotent fixture reapplied; main and beta untouched",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-customers.mjs",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "tests/unit/marketplace-customers-api.test.ts"
+          ]
+        },
+        {
+          "note": "Final verification passed after linking each synthetic customer to two test product orders and two provider bookings and extending the customer directory with order count, paid order count, lifetime value and booking count. CI run 1294 passed TypeScript, production build and 441 tests across 49 files; Supabase Read-Only Audit run 802 passed. The exact customer directory SQL was executed read-only and returned correct per-customer rollups. No deployment or beta merge performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI and Supabase read-only audit passed; synthetic customers/bookings applied and verified; code committed only to codex/simatu-work; main and beta untouched; deployment not performed",
+          "changedFiles": [
+            "database/fixtures/simatu-screen-test-data.sql",
+            "netlify/functions/marketplace-customers.mjs",
+            "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+            "tests/unit/marketplace-customers-api.test.ts",
+            "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Corrected the Beta Pharmaceuticals dataset generator after inspection found only 12 candidates in most subcategories despite a 15-product target. Expanded all 15 subcategories to at least 15 globally unique products, changed the default Unsplash fetch to three pages, added lifecycle-diverse synthetic order history and restricted purchase events to paid non-cancelled orders. Updated section allocation so eligible new arrivals are not consumed by trending/popular rails first. Focused/full re-verification and fixture generation/application remain pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote corrective commits on codex/simatu-work; local working tree verification pending; main and beta untouched; no database writes or deployment performed",
+          "changedFiles": [
+            ".env.example",
+            ".gitignore",
+            "package.json",
+            "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+            "src/systems/homepage/discover/discovery-engine.ts",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx",
+            "tests/unit/discovery-engine.test.ts"
+          ]
+        },
+        {
+          "note": "Read-only inspection of the connected Beta database showed the live Pharmaceuticals taxonomy has 13 published subcategories (not 15), 50 existing seeded products across those subcategories, all 50 currently share one image per subcategory, all carry pharmacy-live-test batch IDs while is_test_data=false, and there are no linked orders or discovery events; inventory balances are zero after opening-stock reversals. Aligned the generator to the actual 13 slugs and 15 products per subcategory (195 total), while preserving existing product names/prices and converting the tagged rows to test data in the generated SQL. The image-credit migration is not applied yet; no database writes were performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "read-only Supabase inspection completed; generator and regression fixes committed on codex/simatu-work; CI re-verification pending; main and beta branches untouched; no database writes or deployment",
+          "changedFiles": [
+            "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+            "tasks/register.json",
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/marketplace-order-state.test.ts",
+            "tests/unit/marketplace-simulated-refund.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts"
+          ]
+        },
+        {
+          "note": "Hardened public product discovery, checkout, marketplace order admin and inventory reads so a row with any test_batch_id cannot pass as live merely because is_test_data was incorrectly false. Added regression assertions and a CI node --check step for the Beta dataset generator. Historical pharmacy order snapshots now link to the 12 reserved example.invalid synthetic customers so their order counts and lifetime value appear in the customer directory.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "latest changes committed on codex/simatu-work; CI re-verification pending; Supabase remains read-only; main and beta untouched",
+          "changedFiles": [
+            ".github/workflows/simatu-build-verification.yml",
+            "netlify/functions/marketplace-inventory.mjs",
+            "netlify/functions/marketplace-products.mjs",
+            "netlify/functions/marketplace-orders.mjs",
+            "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/marketplace-inventory-api.test.ts",
+            "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+            "tests/unit/marketplace-order-state.test.ts",
+            "tests/unit/marketplace-simulated-refund.test.ts"
+          ]
+        },
+        {
+          "note": "Completed the fixture-generator refinement and CI verification. The generated target now includes 195 products across the 13 live subcategories, including 12 invoice-derived items with source supplier unit prices/costs and supplied quantities; all other demo products are explicitly synthetic. Each product receives a distinct product-specific Unsplash photo with source credits. Historical orders are linked to 12 reserved example.invalid customers, receive simulated payment attempts, and are marked email-not-configured so no email is sent. The generator creates historical inventory, order and discovery activity, and its SQL is guarded against non-fixture SKU conflicts. CI passed Node syntax, task guards, TypeScript, production build and 450 unit tests; Supabase read-only audit passed. SQL generation/application and Beta database confirmation remain outstanding.",
+          "stage": "verify",
+          "createdAt": "2026-12-10T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI green on codex/simatu-work; Supabase read-only audit green; fixture SQL not yet generated or applied; main and beta untouched; no database writes",
+          "changedFiles": [
+            "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Repaired verification regressions: aligned predictive-search callback typing with the component's optional-price product contract; supplied MemoryRouter to product moodboard tests; made provider fixture-gate tests independent of shell environment and added Beta/production gate coverage. GitHub Actions verification is running; no database or deployment changes.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T11:16:51.952Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote GitHub commits recorded on authorized work branch; local Termux working-tree state unavailable",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx",
+            "tests/unit/provider-service-catalogue-api.test.ts"
+          ]
+        },
+        {
+          "note": "Aligned both Moodboard and category predictive-search result panels with the Discover menu's translucent grey surface, backdrop blur and inset highlight/shadow treatment. Existing panel geometry, borders, result layout and responsive positioning remain unchanged. User-reported local verification immediately before this CSS-only refinement: TypeScript passed, production build passed, 50 unit files / 452 tests passed. Re-run visual/browser verification after pulling this commit.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T11:42:26.397Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote CSS refinement committed on codex/simatu-work; latest CSS-only change awaits local visual confirmation; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard-search.css"
+          ]
+        },
+        {
+          "note": "Updated predictive-search product thumbnails to fill their fixed image containers using object-fit: cover, preserving the existing 54×62 sizing, rounded corners and result-row layout. This crops excess image area rather than letterboxing product photography.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T11:55:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CSS refinement committed on codex/simatu-work; visual confirmation and local build/unit verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard-search.css"
+          ]
+        },
+        {
+          "note": "Implemented product detail as a retained-background route overlay: product-card and moodboard-search navigation preserve the originating location; the product detail module is eagerly imported so the click does not wait for a lazy route chunk; cached product data renders immediately while catalogue revalidation runs in the background. The overlay uses the search/menu translucent grey glass surface, blur, matching highlight/shadow, responsive floating insets, reduced-motion support and dialog semantics. Added regression tests for immediate cached rendering and retained category background. Local build/unit verification and visual confirmation are pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T12:15:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote implementation committed on codex/simatu-work; local Termux verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/app/App.tsx",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tests/unit/MarketplaceProductDetailPage.test.tsx",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx"
+          ]
+        },
+        {
+          "note": "GitHub Actions on the first implementation commit passed task validation, task scope guard, controller tests and TypeScript, then correctly rejected a direct internal-page import in src/app/App.tsx under the architecture boundary rule. Corrected the detail-page import to use the public src/systems/homepage entry point. The new commit is awaiting a fresh build/unit run; no code changes were made to main or beta.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T12:25:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Architecture-boundary correction committed on codex/simatu-work; fresh CI verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/app/App.tsx"
+          ]
+        },
+        {
+          "note": "Reworked the product detail view into an edge-to-edge 100vw × 100dvh overlay. The product image now spans the full top hero with category/title/price anchored at its lower edge; product details, variants, quantity and specifications scroll in the middle; Cancel and Add to cart remain in a safe-area-aware fixed bottom action bar. Removed overlay insets, outer radius and frame so it is no longer clipped. Local build, focused/full tests and desktop/mobile visual confirmation remain pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:25:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Full-viewport product detail redesign committed on codex/simatu-work; CI and local Termux verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx"
+          ]
+        },
+        {
+          "note": "Refined product detail hierarchy: removed redundant hero back control and hero price; category/subcategory breadcrumb and product title remain in the image-to-detail fade; moved price into the solid dark details section; removed translucent overlay treatment from the details section; transferred the translucent grey 26px glass surface to the fixed footer; removed Cancel button fill and border. CI and local/browser verification pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:35:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Visual hierarchy refinement committed on codex/simatu-work; verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx"
+          ]
+        },
+        {
+          "note": "Matched the hero category/subcategory tag font size to the product price scale (clamp(22px, 3vw, 30px)); visual confirmation remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Corrected product-detail hierarchy: category/subcategory breadcrumb reduced to 10px extra-small text; product title moved into the solid details section and aligned left on the same row as the price aligned right; title and price share the same responsive font-size scale.",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:10:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Pause checkpoint: prioritise marketplace product attribute governance and public/admin data separation",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:17:07.349Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at inspected HEAD",
+          "changedFiles": []
+        }
+      ],
+      "changedFiles": [
+        ".env.example",
+        ".github/workflows/simatu-build-verification.yml",
+        ".gitignore",
+        "database/fixtures/simatu-screen-test-data.sql",
+        "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+        "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+        "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+        "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
+        "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+        "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
+        "database/migrations/20261209_001_marketplace_order_email_and_simulated_payment.sql",
+        "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql",
+        "database/migrations/20261209_002_marketplace_simulated_refunds.sql",
+        "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+        "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+        "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+        "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+        "netlify/functions/_shared/marketplace-order-email.mjs",
+        "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+        "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+        "netlify/functions/marketplace-category-assignments.mjs",
+        "netlify/functions/marketplace-customers.mjs",
+        "netlify/functions/marketplace-inventory.mjs",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "netlify/functions/provider-bookings.mjs",
+        "netlify/functions/provider-category-participation.mjs",
+        "netlify/functions/provider-services.mjs",
+        "package.json",
+        "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+        "src/features/admin/components/AdminBottomNavigation.tsx",
+        "src/features/admin/components/OrderDetailsModal.tsx",
+        "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+        "src/features/admin/components/orders/components/OrderListMobile.tsx",
+        "src/features/admin/components/orders/components/OrderListTable.tsx",
+        "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+        "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+        "src/features/admin/components/product-form/constants.ts",
+        "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+        "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+        "src/features/admin/components/product-form/types.ts",
+        "src/features/admin/components/products/components/ProductListMobile.tsx",
+        "src/features/admin/components/products/components/ProductTableRow.tsx",
+        "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+        "src/features/admin/hooks/admin-orders/useAdminOrderMutations.ts",
+        "src/features/admin/hooks/useAdminOrders.ts",
+        "src/features/admin/types/admin.types.ts",
+        "src/pages/admin/components/AdminDashboardContent.tsx",
+        "src/pages/admin/components/AdminOrderModals.tsx",
+        "src/pages/admin/hooks/useAdminPageActions.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
+        "src/systems/homepage/discover/discovery-engine.ts",
+        "src/systems/homepage/discover/discovery-taxonomy.ts",
+        "src/systems/homepage/discover/marketplace-fashion-mock.ts",
+        "src/systems/homepage/discover/moodboard-search.css",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+        "tasks/register.json",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx",
+        "tests/unit/OrderDetailsModal.test.tsx",
+        "tests/unit/discovery-engine.test.ts",
+        "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/marketplace-admin-test-refunds.test.ts",
+        "tests/unit/marketplace-checkout-payment.test.ts",
+        "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+        "tests/unit/marketplace-checkout-throttle.test.ts",
+        "tests/unit/marketplace-customers-api.test.ts",
+        "tests/unit/marketplace-inventory-api.test.ts",
+        "tests/unit/marketplace-order-email.test.ts",
+        "tests/unit/marketplace-order-state.test.ts",
+        "tests/unit/marketplace-products-api.test.ts",
+        "tests/unit/marketplace-simulated-refund.test.ts",
+        "tests/unit/marketplace-test-fixtures.test.ts",
+        "tests/unit/netlify-database-tls.test.ts",
+        "tests/unit/pharmaceutical-eligibility.test.ts",
+        "tests/unit/provider-bookings-api.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "src/app/App.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "tests/unit/MarketplaceProductDetailPage.test.tsx"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "GitHub Actions task register validation",
+            "status": "passed",
+            "details": "Passed on corrected discovery-intelligence commit d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e."
+          },
+          {
+            "name": "GitHub Actions changed-file task scope guard",
+            "status": "passed",
+            "details": "All discovery intelligence and empty-state paths were included in SIM-013 scope; guard passed on the corrected commit."
+          },
+          {
+            "name": "GitHub Actions task-controller tests",
+            "status": "passed",
+            "details": "Task-controller test step passed on the corrected discovery-intelligence commit."
+          },
+          {
+            "name": "GitHub Actions TypeScript check",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed on corrected commit d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e."
+          },
+          {
+            "name": "GitHub Actions production build",
+            "status": "passed",
+            "details": "Production build passed on corrected discovery-intelligence commit."
+          },
+          {
+            "name": "GitHub Actions application unit tests",
+            "status": "passed",
+            "details": "Full application unit-test step passed on corrected discovery-intelligence commit."
+          },
+          {
+            "name": "Supabase Read-Only Audit",
+            "status": "passed",
+            "details": "Read-only audit workflow passed on corrected discovery-intelligence commit."
+          },
+          {
+            "name": "GitHub Actions build verification run 1287",
+            "status": "passed",
+            "details": "Task validation, changed-file scope guard, task-controller tests, TypeScript, production build and 441 unit tests across 49 files passed."
+          },
+          {
+            "name": "Supabase Read-Only Audit run 795",
+            "status": "passed",
+            "details": "Metadata-only and extended read-only security inventory passed after migration and fixture application."
+          },
+          {
+            "name": "Synthetic customer and booking integrity",
+            "status": "passed",
+            "details": "12 synthetic customers, 24 test bookings, all seven statuses; zero invalid intervals, missing customer links, cross-provider references or non-reserved test emails."
+          },
+          {
+            "name": "Test table access controls",
+            "status": "passed",
+            "details": "RLS enabled on both new tables; anon and authenticated roles have no SELECT privileges."
+          },
+          {
+            "name": "GitHub Actions build verification run 1294",
+            "status": "passed",
+            "details": "Task governance, TypeScript, production build and 441 unit tests across 49 test files passed."
+          },
+          {
+            "name": "Supabase Read-Only Audit run 802",
+            "status": "passed",
+            "details": "Metadata-only and extended read-only security inventory passed."
+          },
+          {
+            "name": "Customer order and booking rollups",
+            "status": "passed",
+            "details": "Read-only execution of the exact customer directory SQL returned 12 synthetic customers with two orders and two bookings each, correct paid order counts and lifetime value without join multiplication."
+          },
+          {
+            "name": "Pharmaceutical fixture generator coverage",
+            "status": "pending",
+            "details": "Aligned to the live 13 published Pharmaceuticals subcategories; 15 unique products per subcategory (195 total). Includes all 12 invoice-derived products with source unit price recorded as supplier_cost and a clearly disclosed Beta-only QA display price; invoice-supplied quantities are represented as a dated test replenishment. No active ingredients, regulatory schedules or retail prices are inferred. Node syntax check passed; SQL generation/application remains pending."
+          },
+          {
+            "name": "Historical order and discovery signal coverage",
+            "status": "pending",
+            "details": "Generator defines 273 historical orders across six lifecycle states, links snapshots to 12 reserved example.invalid customers, creates 273 simulated payment attempts, 1,338+ stock movement records including invoice-derived receipts, and purchase events only for paid non-cancelled orders. Confirmation email state is not_configured and no emails/payments are dispatched. SQL generation/application and post-apply verification remain pending."
+          },
+          {
+            "name": "Discovery section allocation regression",
+            "status": "passed",
+            "details": "New-arrivals priority regression and single-empty-state/hidden-empty-section component tests passed in CI; discovery-engine test suite passed."
+          },
+          {
+            "name": "Legacy pharmacy fixture isolation",
+            "status": "passed",
+            "details": "Public product discovery, checkout, order admin and inventory reads now require a null test_batch_id for live records. Regression tests passed in CI; existing 50 misflagged pharmacy rows remain hidden until the generated SQL reclassifies them."
+          },
+          {
+            "name": "Beta fixture generator syntax check",
+            "status": "passed",
+            "details": "node --check scripts/generate-pharmaceuticals-beta-fixtures.mjs passed in GitHub Actions after invoice, payment-attempt, customer-linkage and image-deduplication changes."
+          },
+          {
+            "name": "Latest GitHub Actions build verification",
+            "status": "passed",
+            "details": "Run 48579415798 passed task register validation, changed-file scope guard, task-controller tests, TypeScript check, production build and 450 unit tests across 50 files."
+          },
+          {
+            "name": "Latest Supabase Read-Only Audit",
+            "status": "passed",
+            "details": "Read-only audit workflow passed for the same codex/simatu-work commit; no database writes were performed."
+          },
+          {
+            "name": "Latest regression repair verification",
+            "status": "pending",
+            "details": "GitHub Actions build verification is running for commit 719c3ce59c47873a9c176760009d8bf502cbeaa4; targeted and full results not yet confirmed."
+          },
+          {
+            "name": "Search results/menu surface parity",
+            "status": "pending",
+            "details": "CSS updated on codex/simatu-work; awaiting post-pull visual confirmation and build/unit rerun."
+          },
+          {
+            "name": "Product detail instant-open regression",
+            "status": "pending",
+            "details": "Added a test that the cached product renders before the background fetch resolves; awaiting GitHub Actions and local test execution."
+          },
+          {
+            "name": "Product detail retained-background overlay",
+            "status": "pending",
+            "details": "Navigation-state and overlay implementation are committed; first CI run exposed and led to correction of an architecture-boundary import. Fresh verification and browser confirmation remain pending."
+          },
+          {
+            "name": "Product detail glass surface parity",
+            "status": "pending",
+            "details": "Overlay uses the same rgba(128,128,128,.35), 26px backdrop blur and matching inset highlight/shadow as predictive search/menu; awaiting visual confirmation."
+          },
+          {
+            "name": "Product detail full-screen layout and fixed actions",
+            "status": "pending",
+            "details": "Updated to a full-viewport hero/detail/fixed-action layout: full-width image hero with title and price at its lower edge, independently scrollable product information, and persistent Cancel/Add to cart actions at the bottom. Verify safe-area behavior and scrolling on mobile and desktop."
+          },
+          {
+            "name": "Product detail hierarchy and footer glass refinement",
+            "status": "pending",
+            "details": "The category/subcategory breadcrumb and product title/price now form one grouped overlay at the bottom of the hero image; the breadcrumb remains extra-small and the title/price share one row (title left, price right). Product details begin below the hero in a solid dark section; fixed glass footer and borderless Cancel are retained. Await CI and visual confirmation."
+          },
+          {
+            "name": "Product detail hero tag and price typography parity",
+            "status": "pending",
+            "details": "Breadcrumb is extra-small (10px). Product title and price are grouped with it at the lower edge of the hero image, sharing one responsive font-size and horizontal row. Await CI and visual confirmation."
+          },
+          {
+            "name": "Product title and price row hierarchy",
+            "status": "pending",
+            "details": "Product name and price render together at the bottom of the hero image, directly beneath the extra-small category/subcategory breadcrumb. Name is left-aligned and price right-aligned on the same row. Product information starts below the hero. Await CI and visual confirmation."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "Pull the latest product-section/search commits and run focused discovery-engine, marketplace-products API, taxonomy, pharmaceutical eligibility and checkout tests.",
+        "Run TypeScript and the production build against the latest commits; then run the full unit suite and architecture/task guards.",
+        "Verify the live moodboard and subcategory pages in the browser: search by product name, brand, category and subcategory; open a product suggestion; confirm recommendation/popularity/new-arrival/trending/featured sections only show eligible database products and display correct empty/loading/error states.",
+        "Confirm genuine published pharmacy catalogue rows appear only when eligible; historical test fixtures must remain excluded from public discovery and checkout.",
+        "Verify the admin product response and form preserve canonical system attribute values through load, edit and save; confirm category/subcategory eligibility rules for each pharmacy family.",
+        "Review the complete final diff and record verification evidence before moving SIM-013 to verify.",
+        "Pull and apply database/migrations/20261209_001_purge_marketplace_test_fixtures.sql on the intended Simatu database; verify zero flagged marketplace products/orders, test refunds, and test-linked inventory rows.",
+        "Verify the public product endpoint and moodboard fetch against the same Supabase project configured by SUPABASE_DB_RUNTIME_URL; the inspected database currently contains no genuine marketplace_products rows.",
+        "Seed verified platform-owned marketplace products before expecting public product sections to populate; do not import the three legacy store-owned products automatically.",
+        "Replace code-owned public taxonomy with database-backed category/subcategory reads and wire published provider services through provider-discovery; current public moodboard still uses static taxonomy and has no live provider-service fetch.",
+        "Resolve Vercel production API routing: vercel.json currently sends /api/* to the SPA entry point, while Netlify Beta and local dev:local provide the Netlify function routes.",
+        "Verify Netlify Beta has MARKETPLACE_PAYMENT_PROVIDER=simulated and MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true only in the non-production context.",
+        "Verify RESEND_API_KEY and RESEND_FROM_EMAIL are configured with a verified sender domain; perform an end-to-end test order and confirm the email arrives.",
+        "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
+        "Keep all synthetic Pharmaceuticals fixtures marked not_reviewed and non-saleable outside Beta simulation; complete real regulatory review only before any real-world listing.",
+        "Perform a live Netlify Beta checkout after confirming the Beta database and Resend configuration; verify the created order, simulated payment attempt, inventory commitment, delivered confirmation email and admin fulfilment status progression.",
+        "After the fixture SQL is applied, run a local Beta checkout/refund smoke test and verify email delivery, order state progression, inventory commitment and refund behavior.",
+        "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification.",
+        "Deploy a permitted Beta preview and perform browser-level smoke tests of Customers and Service Bookings; do not merge into protected beta without explicit authorization.",
+        "Confirm SUPABASE_DB_URL points to the intended Beta database (not production), then apply database/migrations/20261210_002_marketplace_product_image_credits.sql manually before running the fixture generator.",
+        "Run npm run fixtures:pharmaceuticals:generate with the explicit Beta fixture gate and Unsplash access key; inspect the generated SQL before applying it with psql -v marketplace_fixture_mode=true.",
+        "Verify the generated dataset against the live taxonomy: 13 published Pharmaceuticals subcategories, at least 15 unique products per subcategory, unique image URLs/photo IDs, approximately 195 products and 273 synthetic historical orders, valid inventory balances/movements and purchase events only for paid non-cancelled orders.",
+        "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock.",
+        "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence.",
+        "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change.",
+        "Pull the predictive-search thumbnail crop refinement and visually confirm product images fill their 54×62 result containers without distortion or unintended subject cropping on desktop and mobile.",
+        "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
+      ],
+      "createdAt": "2026-12-08T14:51:31.766Z",
+      "updatedAt": "2026-12-11T14:17:07.349Z",
+      "activatedAt": "2026-12-08T14:51:31.766Z",
+      "diffReviewedAt": "2026-12-10T00:00:00.000Z",
+      "pausedState": {
+        "currentStage": "verify",
+        "stageRecords": {
+          "implement": {
+            "evidence": "Restricted the simulated full-refund action to paid, delivered test orders and added UI regression coverage for permitted and denied cases. Added a backend regression assertion that simulated refunds never write inventory balances or movements. Refund attempts remain append-only and test-order-only; real refunds still require administrator verification. Database migration application and live Beta verification remain pending until the Beta database/environment is confirmed.",
+            "completedAt": "2026-12-09T20:30:00.000Z"
+          },
+          "verify": {
+            "evidence": "Latest GitHub Actions run 48582292416 passed: task register validation, changed-file scope guard, task-controller tests, Node syntax check for the generator, TypeScript, production build and 450 unit tests across 50 files. Supabase Read-Only Audit run 48582292147 also passed. Read-only database inspection confirms 13 published Pharmaceuticals subcategories, 50 tagged but misflagged seed products, one repeated image per subcategory, no linked orders/discovery events, zero net stock, 12 reserved synthetic customers, and no image-credit table. No fixture SQL has been generated/applied and no database writes were performed.",
+            "completedAt": "2026-12-10T00:00:00.000Z"
+          }
+        },
+        "verification": {
+          "checks": [
+            {
+              "name": "GitHub Actions task register validation",
+              "status": "passed",
+              "details": "Passed on corrected discovery-intelligence commit d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e."
+            },
+            {
+              "name": "GitHub Actions changed-file task scope guard",
+              "status": "passed",
+              "details": "All discovery intelligence and empty-state paths were included in SIM-013 scope; guard passed on the corrected commit."
+            },
+            {
+              "name": "GitHub Actions task-controller tests",
+              "status": "passed",
+              "details": "Task-controller test step passed on the corrected discovery-intelligence commit."
+            },
+            {
+              "name": "GitHub Actions TypeScript check",
+              "status": "passed",
+              "details": "npx tsc --noEmit passed on corrected commit d8d3c7cfc03d9c53dec7e5dbe3e868ccb4fba15e."
+            },
+            {
+              "name": "GitHub Actions production build",
+              "status": "passed",
+              "details": "Production build passed on corrected discovery-intelligence commit."
+            },
+            {
+              "name": "GitHub Actions application unit tests",
+              "status": "passed",
+              "details": "Full application unit-test step passed on corrected discovery-intelligence commit."
+            },
+            {
+              "name": "Supabase Read-Only Audit",
+              "status": "passed",
+              "details": "Read-only audit workflow passed on corrected discovery-intelligence commit."
+            },
+            {
+              "name": "GitHub Actions build verification run 1287",
+              "status": "passed",
+              "details": "Task validation, changed-file scope guard, task-controller tests, TypeScript, production build and 441 unit tests across 49 files passed."
+            },
+            {
+              "name": "Supabase Read-Only Audit run 795",
+              "status": "passed",
+              "details": "Metadata-only and extended read-only security inventory passed after migration and fixture application."
+            },
+            {
+              "name": "Synthetic customer and booking integrity",
+              "status": "passed",
+              "details": "12 synthetic customers, 24 test bookings, all seven statuses; zero invalid intervals, missing customer links, cross-provider references or non-reserved test emails."
+            },
+            {
+              "name": "Test table access controls",
+              "status": "passed",
+              "details": "RLS enabled on both new tables; anon and authenticated roles have no SELECT privileges."
+            },
+            {
+              "name": "GitHub Actions build verification run 1294",
+              "status": "passed",
+              "details": "Task governance, TypeScript, production build and 441 unit tests across 49 test files passed."
+            },
+            {
+              "name": "Supabase Read-Only Audit run 802",
+              "status": "passed",
+              "details": "Metadata-only and extended read-only security inventory passed."
+            },
+            {
+              "name": "Customer order and booking rollups",
+              "status": "passed",
+              "details": "Read-only execution of the exact customer directory SQL returned 12 synthetic customers with two orders and two bookings each, correct paid order counts and lifetime value without join multiplication."
+            },
+            {
+              "name": "Pharmaceutical fixture generator coverage",
+              "status": "pending",
+              "details": "Aligned to the live 13 published Pharmaceuticals subcategories; 15 unique products per subcategory (195 total). Includes all 12 invoice-derived products with source unit price recorded as supplier_cost and a clearly disclosed Beta-only QA display price; invoice-supplied quantities are represented as a dated test replenishment. No active ingredients, regulatory schedules or retail prices are inferred. Node syntax check passed; SQL generation/application remains pending."
+            },
+            {
+              "name": "Historical order and discovery signal coverage",
+              "status": "pending",
+              "details": "Generator defines 273 historical orders across six lifecycle states, links snapshots to 12 reserved example.invalid customers, creates 273 simulated payment attempts, 1,338+ stock movement records including invoice-derived receipts, and purchase events only for paid non-cancelled orders. Confirmation email state is not_configured and no emails/payments are dispatched. SQL generation/application and post-apply verification remain pending."
+            },
+            {
+              "name": "Discovery section allocation regression",
+              "status": "passed",
+              "details": "New-arrivals priority regression and single-empty-state/hidden-empty-section component tests passed in CI; discovery-engine test suite passed."
+            },
+            {
+              "name": "Legacy pharmacy fixture isolation",
+              "status": "passed",
+              "details": "Public product discovery, checkout, order admin and inventory reads now require a null test_batch_id for live records. Regression tests passed in CI; existing 50 misflagged pharmacy rows remain hidden until the generated SQL reclassifies them."
+            },
+            {
+              "name": "Beta fixture generator syntax check",
+              "status": "passed",
+              "details": "node --check scripts/generate-pharmaceuticals-beta-fixtures.mjs passed in GitHub Actions after invoice, payment-attempt, customer-linkage and image-deduplication changes."
+            },
+            {
+              "name": "Latest GitHub Actions build verification",
+              "status": "passed",
+              "details": "Run 48579415798 passed task register validation, changed-file scope guard, task-controller tests, TypeScript check, production build and 450 unit tests across 50 files."
+            },
+            {
+              "name": "Latest Supabase Read-Only Audit",
+              "status": "passed",
+              "details": "Read-only audit workflow passed for the same codex/simatu-work commit; no database writes were performed."
+            },
+            {
+              "name": "Latest regression repair verification",
+              "status": "pending",
+              "details": "GitHub Actions build verification is running for commit 719c3ce59c47873a9c176760009d8bf502cbeaa4; targeted and full results not yet confirmed."
+            },
+            {
+              "name": "Search results/menu surface parity",
+              "status": "pending",
+              "details": "CSS updated on codex/simatu-work; awaiting post-pull visual confirmation and build/unit rerun."
+            },
+            {
+              "name": "Product detail instant-open regression",
+              "status": "pending",
+              "details": "Added a test that the cached product renders before the background fetch resolves; awaiting GitHub Actions and local test execution."
+            },
+            {
+              "name": "Product detail retained-background overlay",
+              "status": "pending",
+              "details": "Navigation-state and overlay implementation are committed; first CI run exposed and led to correction of an architecture-boundary import. Fresh verification and browser confirmation remain pending."
+            },
+            {
+              "name": "Product detail glass surface parity",
+              "status": "pending",
+              "details": "Overlay uses the same rgba(128,128,128,.35), 26px backdrop blur and matching inset highlight/shadow as predictive search/menu; awaiting visual confirmation."
+            },
+            {
+              "name": "Product detail full-screen layout and fixed actions",
+              "status": "pending",
+              "details": "Updated to a full-viewport hero/detail/fixed-action layout: full-width image hero with title and price at its lower edge, independently scrollable product information, and persistent Cancel/Add to cart actions at the bottom. Verify safe-area behavior and scrolling on mobile and desktop."
+            },
+            {
+              "name": "Product detail hierarchy and footer glass refinement",
+              "status": "pending",
+              "details": "The category/subcategory breadcrumb and product title/price now form one grouped overlay at the bottom of the hero image; the breadcrumb remains extra-small and the title/price share one row (title left, price right). Product details begin below the hero in a solid dark section; fixed glass footer and borderless Cancel are retained. Await CI and visual confirmation."
+            },
+            {
+              "name": "Product detail hero tag and price typography parity",
+              "status": "pending",
+              "details": "Breadcrumb is extra-small (10px). Product title and price are grouped with it at the lower edge of the hero image, sharing one responsive font-size and horizontal row. Await CI and visual confirmation."
+            },
+            {
+              "name": "Product title and price row hierarchy",
+              "status": "pending",
+              "details": "Product name and price render together at the bottom of the hero image, directly beneath the extra-small category/subcategory breadcrumb. Name is left-aligned and price right-aligned on the same row. Product information starts below the hero. Await CI and visual confirmation."
+            }
+          ]
+        },
+        "changedFiles": [
+          ".env.example",
+          ".github/workflows/simatu-build-verification.yml",
+          ".gitignore",
+          "database/fixtures/simatu-screen-test-data.sql",
+          "database/migrations/20261208_001_pharmaceuticals_taxonomy_and_attributes.sql",
+          "database/migrations/20261208_002_pharmaceuticals_test_history.sql",
+          "database/migrations/20261208_003_pharmaceuticals_test_history_timeline.sql",
+          "database/migrations/20261208_004_pharmaceuticals_test_refunds.sql",
+          "database/migrations/20261208_005_pharmaceuticals_historical_test_fixtures.sql",
+          "database/migrations/20261208_006_pharmaceuticals_device_draft_policy.sql",
+          "database/migrations/20261209_001_marketplace_order_email_and_simulated_payment.sql",
+          "database/migrations/20261209_001_purge_marketplace_test_fixtures.sql",
+          "database/migrations/20261209_002_marketplace_simulated_refunds.sql",
+          "database/migrations/20261210_001_provider_service_bookings_and_test_customers.sql",
+          "docs/architecture/MARKETPLACE_DISCOVERY_DATA_ARCHITECTURE.md",
+          "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+          "docs/architecture/MARKETPLACE_DISCOVERY_REQUEST_CENSUS.md",
+          "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+          "docs/operations/MARKETPLACE_CHECKOUT_AND_EMAIL.md",
+          "netlify/functions/_shared/marketplace-order-email.mjs",
+          "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+          "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+          "netlify/functions/marketplace-category-assignments.mjs",
+          "netlify/functions/marketplace-customers.mjs",
+          "netlify/functions/marketplace-inventory.mjs",
+          "netlify/functions/marketplace-orders.mjs",
+          "netlify/functions/marketplace-products.mjs",
+          "netlify/functions/provider-bookings.mjs",
+          "netlify/functions/provider-category-participation.mjs",
+          "netlify/functions/provider-services.mjs",
+          "package.json",
+          "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+          "src/features/admin/components/AdminBottomNavigation.tsx",
+          "src/features/admin/components/OrderDetailsModal.tsx",
+          "src/features/admin/components/customers/AdminMarketplaceCustomers.tsx",
+          "src/features/admin/components/orders/components/OrderListMobile.tsx",
+          "src/features/admin/components/orders/components/OrderListTable.tsx",
+          "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+          "src/features/admin/components/product-form/components/fields/PharmaceuticalAttributesFields.tsx",
+          "src/features/admin/components/product-form/constants.ts",
+          "src/features/admin/components/product-form/hooks/useProductDraft.ts",
+          "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+          "src/features/admin/components/product-form/types.ts",
+          "src/features/admin/components/products/components/ProductListMobile.tsx",
+          "src/features/admin/components/products/components/ProductTableRow.tsx",
+          "src/features/admin/components/provider-bookings/AdminProviderBookings.tsx",
+          "src/features/admin/hooks/admin-orders/useAdminOrderMutations.ts",
+          "src/features/admin/hooks/useAdminOrders.ts",
+          "src/features/admin/types/admin.types.ts",
+          "src/pages/admin/components/AdminDashboardContent.tsx",
+          "src/pages/admin/components/AdminOrderModals.tsx",
+          "src/pages/admin/hooks/useAdminPageActions.ts",
+          "src/systems/homepage/discover/KineticMoodboard.tsx",
+          "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+          "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
+          "src/systems/homepage/discover/discovery-engine.ts",
+          "src/systems/homepage/discover/discovery-taxonomy.ts",
+          "src/systems/homepage/discover/marketplace-fashion-mock.ts",
+          "src/systems/homepage/discover/moodboard-search.css",
+          "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+          "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+          "tasks/register.json",
+          "tests/unit/MarketplaceProductMoodboard.test.tsx",
+          "tests/unit/OrderDetailsModal.test.tsx",
+          "tests/unit/discovery-engine.test.ts",
+          "tests/unit/discovery-taxonomy.test.ts",
+          "tests/unit/marketplace-admin-test-refunds.test.ts",
+          "tests/unit/marketplace-checkout-payment.test.ts",
+          "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+          "tests/unit/marketplace-checkout-throttle.test.ts",
+          "tests/unit/marketplace-customers-api.test.ts",
+          "tests/unit/marketplace-inventory-api.test.ts",
+          "tests/unit/marketplace-order-email.test.ts",
+          "tests/unit/marketplace-order-state.test.ts",
+          "tests/unit/marketplace-products-api.test.ts",
+          "tests/unit/marketplace-simulated-refund.test.ts",
+          "tests/unit/marketplace-test-fixtures.test.ts",
+          "tests/unit/netlify-database-tls.test.ts",
+          "tests/unit/pharmaceutical-eligibility.test.ts",
+          "tests/unit/provider-bookings-api.test.ts",
+          "tests/unit/provider-service-catalogue-api.test.ts",
+          "src/app/App.tsx",
+          "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+          "tests/unit/MarketplaceProductDetailPage.test.tsx"
+        ],
+        "outstanding": [
+          "Pull the latest product-section/search commits and run focused discovery-engine, marketplace-products API, taxonomy, pharmaceutical eligibility and checkout tests.",
+          "Run TypeScript and the production build against the latest commits; then run the full unit suite and architecture/task guards.",
+          "Verify the live moodboard and subcategory pages in the browser: search by product name, brand, category and subcategory; open a product suggestion; confirm recommendation/popularity/new-arrival/trending/featured sections only show eligible database products and display correct empty/loading/error states.",
+          "Confirm genuine published pharmacy catalogue rows appear only when eligible; historical test fixtures must remain excluded from public discovery and checkout.",
+          "Verify the admin product response and form preserve canonical system attribute values through load, edit and save; confirm category/subcategory eligibility rules for each pharmacy family.",
+          "Review the complete final diff and record verification evidence before moving SIM-013 to verify.",
+          "Pull and apply database/migrations/20261209_001_purge_marketplace_test_fixtures.sql on the intended Simatu database; verify zero flagged marketplace products/orders, test refunds, and test-linked inventory rows.",
+          "Verify the public product endpoint and moodboard fetch against the same Supabase project configured by SUPABASE_DB_RUNTIME_URL; the inspected database currently contains no genuine marketplace_products rows.",
+          "Seed verified platform-owned marketplace products before expecting public product sections to populate; do not import the three legacy store-owned products automatically.",
+          "Replace code-owned public taxonomy with database-backed category/subcategory reads and wire published provider services through provider-discovery; current public moodboard still uses static taxonomy and has no live provider-service fetch.",
+          "Resolve Vercel production API routing: vercel.json currently sends /api/* to the SPA entry point, while Netlify Beta and local dev:local provide the Netlify function routes.",
+          "Verify Netlify Beta has MARKETPLACE_PAYMENT_PROVIDER=simulated and MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true only in the non-production context.",
+          "Verify RESEND_API_KEY and RESEND_FROM_EMAIL are configured with a verified sender domain; perform an end-to-end test order and confirm the email arrives.",
+          "Replace the current simulated opening stock quantities with supplier-confirmed stock before treating the seeded catalogue as physically available.",
+          "Keep all synthetic Pharmaceuticals fixtures marked not_reviewed and non-saleable outside Beta simulation; complete real regulatory review only before any real-world listing.",
+          "Perform a live Netlify Beta checkout after confirming the Beta database and Resend configuration; verify the created order, simulated payment attempt, inventory commitment, delivered confirmation email and admin fulfilment status progression.",
+          "After the fixture SQL is applied, run a local Beta checkout/refund smoke test and verify email delivery, order state progression, inventory commitment and refund behavior.",
+          "Verify a paid test order can be refunded from Admin after delivery, with an immutable simulated refund attempt and no inventory restock; verify real paid orders still require authoritative refund verification.",
+          "Deploy a permitted Beta preview and perform browser-level smoke tests of Customers and Service Bookings; do not merge into protected beta without explicit authorization.",
+          "Confirm SUPABASE_DB_URL points to the intended Beta database (not production), then apply database/migrations/20261210_002_marketplace_product_image_credits.sql manually before running the fixture generator.",
+          "Run npm run fixtures:pharmaceuticals:generate with the explicit Beta fixture gate and Unsplash access key; inspect the generated SQL before applying it with psql -v marketplace_fixture_mode=true.",
+          "Verify the generated dataset against the live taxonomy: 13 published Pharmaceuticals subcategories, at least 15 unique products per subcategory, unique image URLs/photo IDs, approximately 195 products and 273 synthetic historical orders, valid inventory balances/movements and purchase events only for paid non-cancelled orders.",
+          "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock.",
+          "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence.",
+          "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change.",
+          "Pull the predictive-search thumbnail crop refinement and visually confirm product images fill their 54×62 result containers without distortion or unintended subject cropping on desktop and mobile.",
+          "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
+        ],
+        "checkpointCount": 52,
+        "pausedAt": "2026-12-11T14:17:07.349Z",
+        "reason": "Paused to prioritise the separate marketplace product attribute governance and exposure remediation task.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "remote working tree clean at inspected HEAD"
+      },
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-11T14:17:07.349Z",
+          "stage": "verify",
+          "reason": "Paused to prioritise the separate marketplace product attribute governance and exposure remediation task.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at inspected HEAD",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-11T14:17:07.349Z"
+    },
+    {
+      "id": "SIM-014",
+      "title": "Correct marketplace product attribute governance and public/admin projections",
+      "objective": "Make marketplace product attributes coherent, validated, correctly scoped to products or variants, and securely projected to customer discovery versus administrator workflows without exposing supplier, cost, procurement, or unverified regulatory data.",
+      "status": "active",
+      "currentStage": "verify",
+      "scope": [
+        "database/fixtures",
+        "database/migrations",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "docs/qa",
+        "netlify/functions/_shared",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "src/domain/marketplace",
+        "src/features/admin/components/AdminProductForm.tsx",
+        "src/features/admin/components/product-form",
+        "src/features/admin/types",
+        "src/systems/homepage",
+        "tasks/register.json",
+        "tests/integration",
+        "tests/unit"
+      ],
+      "acceptanceCriteria": [
+        "Inspect the live schema, attribute definitions, category/subcategory rules, values, API reads/writes, admin form, customer UI, cart persistence and all consumers before changing the model.",
+        "Define a single coherent attribute contract distinguishing product-level identity, variant-defining values, customer-facing discovery attributes, and admin-only commercial/procurement/regulatory review data.",
+        "Enforce category/subcategory applicability, required values, type validation, verified-only rules, visibility flags and variant-defining semantics server-side; do not trust client-supplied labels or data types.",
+        "Ensure variant-specific attributes are stored and read against stable variant IDs where required; retain shared product attributes at the parent product.",
+        "Prevent supplier cost, margins, invoices, internal notes, procurement history, QC and unverified regulatory facts from public API responses, customer UI, search indexes, analytics payloads, or cart/local storage.",
+        "Provide a curated public description separate from administrator-only internal notes; preserve existing records and avoid destructive data migration.",
+        "Make the admin product editor load, edit and persist the governed attributes without duplicating definitions or silently dropping existing values.",
+        "Add regression tests for public non-disclosure, category visibility, verified-only values, invalid attributes, variant scoping, admin access and cart persistence.",
+        "Run task validation, architecture checks, targeted tests, TypeScript, production build and unit tests; review final diff.",
+        "Do not apply database migrations to any hosted database without explicit approval; do not merge into beta or touch main."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected marketplace attribute foundation and ownership migrations, category/subcategory rule schema, product and variant tables, public/admin GET projections, mutation validation and persistence, pharmaceutical form serialization, product-detail rendering, cart persistence, and existing API/domain tests. Confirmed public reads ignore category attribute rules and expose all system/marketplace attribute values; admin editing is hard-coded for pharmaceutical fields and legacy sizes are serialized as product attributes.",
+          "completedAt": "2026-12-11T14:18:19.514Z"
+        },
+        "assess": {
+          "evidence": "The immediate security/correctness defect is the public attribute query: it filters by definition scope only and never resolves active category/subcategory rules or show_in_detail. verifiedOnly definitions must remain unpublished until a verification workflow exists. The mutation path also accepts product-scoped custom definitions outside category governance. Plan a narrow first batch to enforce public rule projection and reject unbound system attributes, with regression tests; then extend the reusable admin attribute editor and verification metadata in subsequent batches.",
+          "completedAt": "2026-12-11T14:18:19.514Z"
+        },
+        "plan": {
+          "evidence": "Implement server-side attribute rule resolution for public detail attributes, exclude verified-only definitions until verified, enforce category/subcategory applicability for submitted reusable system attributes, preserve non-system admin-only definitions, and add tests proving public query and payload follow visibility rules. Do not apply database migrations or change hosted data in this batch.",
+          "completedAt": "2026-12-11T14:18:19.514Z",
+          "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Completed governed parent-product attributes, stable-ID variant attributes, customer-safe public descriptions, public/admin allowlisted projections, typed server validation, stale-value cleanup, verified-only snapshot audit events, and duplicate active variant-option prevention. Admin form now edits and records verification decisions with evidence for parent and variant values. Three ordered migrations were created but intentionally not applied. Verification is pending final CI and browser-level journey checks.",
+          "completedAt": "2026-12-11T14:48:00.000Z"
+        },
+        "verify": {
+          "evidence": "Latest implementation head 617681f2b3c4bd236b6ebd4b23234ff8698a8bc0 passed GitHub Actions run 48808940435: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 462 unit tests across 51 files. Supabase read-only audit run 48808940618 passed. Final diff review confirms parent/variant projections both resolve the most-specific active category/subcategory rule; customer responses use public_description only, omit SKU, supplier cost and raw variant options, and publish verified-only values only when the latest decision and immutable snapshot match. Product detail and cart consume only customer-approved variant attributes. Discovery impression/analytics/layout endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed. Current branch head 1e59cb2b50bcd2aacc7d7503706c8f62ee7d4c2d also passed the complete GitHub Actions build workflow run 48809269185 and Supabase read-only audit run 48809269157; task validation, scope guard, controller tests, TypeScript, production build and unit tests all succeeded.",
+          "startedAt": "2026-12-11T14:48:00.000Z",
+          "verification": {
+            "buildRunId": 48808940435,
+            "buildConclusion": "success",
+            "readOnlyAuditRunId": 48808940618,
+            "readOnlyAuditConclusion": "success",
+            "checks": [
+              "task register validation",
+              "changed-file scope guard",
+              "task-controller tests",
+              "TypeScript",
+              "production build",
+              "462 unit tests across 51 files",
+              "most-specific rule precedence regression tests",
+              "final source diff review"
+            ],
+            "latestHead": "1e59cb2b50bcd2aacc7d7503706c8f62ee7d4c2d",
+            "latestBuildRunId": 48809269185,
+            "latestReadOnlyAuditRunId": 48809269157,
+            "latestBuildConclusion": "success",
+            "latestReadOnlyAuditConclusion": "success",
+            "pendingItems": [
+              "Browser-level admin/customer journey after migrations are applied to an explicitly approved environment",
+              "Post-migration verification of stable variant IDs, stock, reservations, historical order references and checkout"
+            ]
+          }
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Task activated after pausing SIM-013 to prioritise product attribute governance",
+          "stage": "inspect",
+          "createdAt": "2026-12-11T14:17:07.349Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at inspected HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Inspection complete: confirmed rule-bypass in public attribute projection and hard-coded admin attribute editing",
+          "stage": "inspect",
+          "createdAt": "2026-12-11T14:18:19.514Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at task inspection HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Assessment complete: narrow first batch is public rule-based attribute projection and regression coverage",
+          "stage": "assess",
+          "createdAt": "2026-12-11T14:18:19.514Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at task assessment HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Implementation plan approved by owner instruction to fix product attributes",
+          "stage": "plan",
+          "createdAt": "2026-12-11T14:18:19.514Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at task plan HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "First implementation batch: enforce category-rule-based public attribute projection and governed system attribute writes",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:19:29.919Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean after two source commits",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
+        },
+        {
+          "note": "Implemented governed public attribute projections and category-driven admin attribute editing",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:25:33.057Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean after remote source updates",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductForm.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/hooks/index.ts",
+            "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
+        },
+        {
+          "note": "Attribute persistence hardening complete: strict typed validation, applicable-definition allowlist, stale-value synchronization, and required-definition enforcement. GitHub Actions verification passed.",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:30:15.622Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean after commits",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts"
+          ],
+          "verification": {
+            "runId": 48802728465,
+            "conclusion": "success",
+            "checks": [
+              "task register validation",
+              "changed-file scope guard",
+              "task-controller tests",
+              "TypeScript",
+              "production build",
+              "unit tests"
+            ]
+          }
+        },
+        {
+          "note": "Integrated variant attribute editor and recorded migration/verification work still outstanding",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:38:21.245Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch includes concurrent variant-attribute implementation",
+          "changedFiles": [
+            "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+            "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductForm.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/hooks/index.ts",
+            "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
+        },
+        {
+          "note": "Completed parent/variant attribute editor and verification controls; created audit/uniqueness migration and regression coverage. Awaiting current-head CI and browser journey verification; hosted migrations remain unapplied.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:48:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch updated; current-head CI running",
+          "changedFiles": [
+            "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+            "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+            "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductForm.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+            "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/hooks/index.ts",
+            "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
+        },
+        {
+          "note": "Final implementation batch: wired auditable verification controls into parent and variant editors, made verified variant draft updates safe, and added API regression coverage for evidence-backed verification. Waiting for current-head CI.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:51:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes confined to codex/simatu-work; no hosted migrations applied",
+          "changedFiles": [
+            "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts",
+            "tests/unit/MarketplaceProductDetailPage.test.tsx"
+          ]
+        },
+        {
+          "note": "Applied SIM-014 schema migrations to the designated Supabase test database; package size is now a pharmaceutical variant attribute. Corrected save-response hydration and typed verified attribute inputs; added control regression tests.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:33:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes recorded; current-head CI exposed task register changed-file tracking gaps",
+          "changedFiles": [
+            "database/migrations/20261211_004_marketplace_package_size_variants.sql",
+            "tests/unit/VerifiedAttributeControl.test.tsx"
+          ]
+        },
+        {
+          "note": "Current-head CI and Supabase read-only audit passed; SIM-014 schema and package-size variant rule verified on the connected test database.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:36:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work current head ff7621acd8088857700ea113712b61c7a4b15f50; GitHub Actions build and Supabase audit passed",
+          "changedFiles": []
+        },
+        {
+          "note": "Hardened variant-to-cart and checkout snapshots: cart labels fall back to governed attributes, order lines snapshot option labels, and localStorage regression coverage preserves stable variant IDs.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:38:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes recorded; checkout continuity covered by unit regression tests",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/MarketplaceCartVariantPersistence.test.tsx"
+          ]
+        },
+        {
+          "note": "Latest current-head CI passed task governance, task-controller tests, TypeScript, production build and all unit tests; Supabase read-only audit also passed.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:39:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work head bdd80e94bbb593c246709f5b10f494347d353eb8; build and audit workflows passed",
+          "changedFiles": []
+        },
+        {
+          "note": "Completed a transaction-only Supabase integrity test for two pack-size variants, duplicate-option rejection and product-vs-variant attribute ownership; temporary rows were removed and cleanup verified.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:42:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch and test database verified; no temporary test rows remain",
+          "changedFiles": []
+        },
+        {
+          "note": "Added a full mocked checkout regression covering variant ID validation, order-item option snapshots, variant-specific stock lookup, reservation, simulated payment, inventory commitment and fulfilment movement.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:45:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "new checkout inventory regression committed on codex/simatu-work; CI pending",
+          "changedFiles": [
+            "tests/unit/marketplace-checkout-variant-integrity.test.ts"
+          ]
+        },
+        {
+          "note": "Variant-specific stock reservation and fulfilment passed a rolled-back Supabase transaction test for two package sizes; cleanup verified zero retained test rows. New end-to-end checkout unit regression passed CI.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:48:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Supabase transactional verification passed with all test fixtures rolled back; GitHub Actions build and read-only audit passed on f6c62d7",
+          "changedFiles": []
+        },
+        {
+          "note": "Current branch-head GitHub Actions build passed task governance, task-controller tests, TypeScript, production build and all unit tests; Supabase read-only audit passed. Browser journey awaits a current-head preview deployment.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:51:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work head 86e438f79e74cc19ee39cfc7ab5ec9e84602786b; build and Supabase audit workflows passed",
+          "changedFiles": []
+        },
+        {
+          "note": "Found a package-size validation gap: the system definition allowed volume/weight/units but rejected count-based packs such as tablets and capsules. Added a test-database migration extending allowed units and regression tests for valid and invalid count units.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:55:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "package-size count-unit migration applied successfully to the designated Supabase test database; CI pending",
+          "changedFiles": [
+            "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
+        },
+        {
+          "note": "Seeded isolated SIM-014 variant QA data: one synthetic parent product, 20-tablet and 50-tablet variants, governed parent/variant attributes, separate inventory balances, and pending plus paid test orders. Verified variant-specific stock reservation and fulfilment state.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:03:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Supabase test database fixture batch sim-014-variant-model-qa verified; no production database exists; latest CI build and Supabase audit passed on 991f88c",
+          "changedFiles": []
+        },
+        {
+          "note": "Added a repeatable, idempotent SQL fixture for the SIM-014 parent product, two package-size variants, separate stock balances, and pending/paid variant orders. Re-ran it against the Supabase test database successfully and verified balances/reservations were not duplicated. The seeder skips existing variant SKUs before the BEFORE INSERT uniqueness trigger.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:12:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "fixture script committed and rerun successfully on the connected Supabase test database; variant stock remained 100/2 reserved and 99/0 reserved",
+          "changedFiles": [
+            "database/fixtures/sim-014-variant-model-qa.sql"
+          ]
+        },
+        {
+          "note": "Documented the separate SIM-014 variant QA fixture workflow, its isolated batch, test-only/non-saleable status, package-size migration, and repeatable psql seed command.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:16:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "fixture documentation and SQL seeder committed on codex/simatu-work; current-head CI pending",
+          "changedFiles": [
+            "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md"
+          ]
+        },
+        {
+          "note": "Hardened migration 005 for re-runs by grouping allowed units before JSON aggregation, preventing duplicate tablet/capsule entries if the migration is replayed on a fresh or manually reset test database.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "migration idempotency refinement committed; current-head CI pending",
+          "changedFiles": [
+            "database/migrations/20261211_005_marketplace_package_size_count_units.sql"
+          ]
+        },
+        {
+          "note": "Final SIM-014 verification batch passed current-head GitHub Actions and Supabase read-only audit. Replayed the count-unit migration and dedicated variant fixture successfully; verified no duplicate units, stock balances or reservations.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:28:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work head f762948253c50d4f93bfa33f3fcc12ba1d5883dc; build run 48820360326 and Supabase audit run 48820359019 passed",
+          "changedFiles": []
+        }
+      ],
+      "changedFiles": [
+        "database/fixtures/sim-014-variant-model-qa.sql",
+        "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+        "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+        "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
+        "database/migrations/20261211_004_marketplace_package_size_variants.sql",
+        "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
+        "netlify/functions/marketplace-orders.mjs",
+        "netlify/functions/marketplace-products.mjs",
+        "src/features/admin/components/AdminProductForm.tsx",
+        "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+        "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+        "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+        "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+        "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
+        "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+        "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
+        "src/features/admin/components/product-form/constants.ts",
+        "src/features/admin/components/product-form/hooks/index.ts",
+        "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+        "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+        "src/features/admin/components/product-form/types.ts",
+        "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
+        "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "tests/unit/MarketplaceCartVariantPersistence.test.tsx",
+        "tests/unit/MarketplaceProductDetailPage.test.tsx",
+        "tests/unit/VerifiedAttributeControl.test.tsx",
+        "tests/unit/marketplace-checkout-variant-integrity.test.ts",
+        "tests/unit/marketplace-products-api.test.ts"
+      ],
+      "verification": {
+        "checks": [
+          {
+            "name": "Hosted schema migration verification",
+            "status": "passed",
+            "details": "Four SIM-014 migrations are recorded in the Supabase migration history; public_description, variant-owned attribute values, append-only verification events, RLS, and all three triggers were confirmed. Existing composite variant key was reused."
+          },
+          {
+            "name": "Pharmaceutical variant rule",
+            "status": "passed",
+            "details": "Live rule check confirms pharmaceuticals.package_size is active, filterable, visible on card/detail, and variant-defining."
+          },
+          {
+            "name": "Variant-to-cart handoff",
+            "status": "passed",
+            "details": "MarketplaceProductDetailPage regression test confirms the selected stable variant ID, variant label and governed package_size attribute are carried into the cart."
+          },
+          {
+            "name": "Cart variant persistence",
+            "status": "passed",
+            "details": "MarketplaceCartVariantPersistence regression test confirms variant ID, variant name, option snapshot and quantity survive localStorage serialization and provider remount."
+          },
+          {
+            "name": "Variant checkout snapshot",
+            "status": "passed",
+            "details": "Checkout now falls back to the variant option snapshot when the stored variant display name is blank; TypeScript, production build and unit tests passed."
+          },
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions run 48815826439 passed npm run task:validate on the current code head."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "GitHub Actions run 48815826439 passed npm run task:guard; all changed files are within SIM-014 scope and recorded."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 48815826439 passed npm run task:test."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions run 48815826439."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed in GitHub Actions run 48815826439."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "npm run test:unit passed in GitHub Actions run 48815826439, including the new verified-attribute, variant-to-cart and cart persistence regressions."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit workflow run 48815826456 passed."
+          },
+          {
+            "name": "Database variant integrity transaction",
+            "status": "passed",
+            "details": "A transaction-only test inserted two package-size variants and their stable-ID attribute values, confirmed duplicate active option combinations are rejected, confirmed parent-owned strength cannot be stored as a variant attribute, then removed all temporary rows. Post-check confirmed zero temporary records remain."
+          },
+          {
+            "name": "Variant checkout inventory regression",
+            "status": "passed",
+            "details": "Current-head unit test covers a variant-specific checkout through order-item persistence, variant stock lookup, reservation creation, simulated payment, reservation commitment and fulfilment movement; stable variant ID and package-size snapshot are asserted."
+          },
+          {
+            "name": "Supabase transactional variant stock test",
+            "status": "passed",
+            "details": "A rolled-back PL/pgSQL subtransaction created two package-size variants, reserved 2 and 3 units against separate balances, committed fulfilment, asserted remaining stock of 5 and 6 with zero reserved and two committed reservations, then rolled back all temporary rows. A follow-up query confirmed zero temporary products, orders, reservations or movements."
+          },
+          {
+            "name": "Count-based package-size validation",
+            "status": "passed",
+            "details": "Migration 20261211_005 applied to the Supabase test database. package_size now accepts tablets, capsules, sachets, pieces, packs and doses in addition to existing volume/weight units. Unit tests cover 20 tablets and reject unsupported units."
+          },
+          {
+            "name": "Variant catalogue fixture",
+            "status": "passed",
+            "details": "Created isolated test batch sim-014-variant-model-qa with one parent product, two stable variant IDs (20 tablets and 50 tablets), eight parent attributes, two variant package_size attributes, and independently initialized stock balances."
+          },
+          {
+            "name": "Variant order and inventory continuity",
+            "status": "passed",
+            "details": "Created one pending/unpaid order with a two-unit reservation for the 20-tablet variant and one confirmed/paid order with a committed one-unit reservation for the 50-tablet variant. Verified each order item references its stable variant ID and option snapshot. Stock balances reconcile: 20-pack 100 on-hand/2 reserved; 50-pack 99 on-hand/0 reserved."
+          },
+          {
+            "name": "SIM-014 fixture repeatability",
+            "status": "passed",
+            "details": "The dedicated SQL fixture was re-run successfully against the Supabase test database. The script skips existing variant SKUs before the BEFORE INSERT uniqueness trigger and does not duplicate stock, reservations, orders or payment attempts."
+          },
+          {
+            "name": "Package-size migration idempotency",
+            "status": "passed",
+            "details": "Re-executed the corrected package-size unit migration against the test database. The allowUnits array remained exactly 13 unique values, including tablets, capsules, sachets, pieces, packs and doses."
+          },
+          {
+            "name": "Current-head CI",
+            "status": "passed",
+            "details": "GitHub Actions run 48820360326 passed task validation, scope guard, task-controller tests, TypeScript, production build and all unit tests. Supabase read-only audit run 48820359019 passed."
+          }
+        ],
+        "latestHead": "f762948253c50d4f93bfa33f3fcc12ba1d5883dc",
+        "buildRunId": 48820360326,
+        "buildConclusion": "success",
+        "readOnlyAuditRunId": 48820359019,
+        "readOnlyAuditConclusion": "success",
+        "pendingItems": [
+          "Authenticated browser-level admin/customer journeys on the Netlify Beta app for product/variant editing, verification/rejection, variant selection and cart checkout.",
+          "Payment-status transition and reservation release/commit through the deployed marketplace-orders API. The current Vercel preview is a static SPA deployment; its /api/marketplace-* paths return the SPA shell, so it cannot exercise Netlify Functions."
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "Run authenticated browser-level admin/customer journeys on the Netlify Beta app for product/variant editing, verification/rejection, variant selection and cart checkout.",
+        "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API."
+      ],
+      "createdAt": "2026-12-11T14:17:07.349Z",
+      "updatedAt": "2026-12-11T16:28:00.000Z",
+      "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
 }

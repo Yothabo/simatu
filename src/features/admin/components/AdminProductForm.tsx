@@ -10,6 +10,7 @@ import {
   useProductFormSubmit,
 } from './product-form/hooks';
 import { useMarketplaceTaxonomy } from './product-form/hooks/useMarketplaceTaxonomy';
+import { useMarketplaceAttributes } from './product-form/hooks/useMarketplaceAttributes';
 import type {
   AdminProduct,
   AdminProductFormProps,
@@ -29,7 +30,6 @@ export default function AdminProductForm({
   const [form, setForm] = useState<AdminProduct>(EMPTY_PRODUCT);
   const [statusValue, setStatusValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
-  const [sizeInput, setSizeInput] = useState('');
 
   const { isDraftHydrated, clearDraft } = useProductDraft({
     isOpen,
@@ -42,6 +42,15 @@ export default function AdminProductForm({
   });
 
   const { marketplaceCategoryOptions, marketplaceSubcategoryOptions, isLoadingMarketplaceTaxonomy, marketplaceTaxonomyError, selectedSubcategoryCategorySlug } = useMarketplaceTaxonomy(isOpen && isDraftHydrated, form.marketplace_category_slug ?? null, form.marketplace_subcategory_id ?? null);
+  const {
+    attributes: marketplaceAttributeDefinitions,
+    isLoadingAttributes: isLoadingMarketplaceAttributes,
+    attributesError: marketplaceAttributesError,
+  } = useMarketplaceAttributes(
+    isOpen && isDraftHydrated && !isLoadingMarketplaceTaxonomy,
+    form.marketplace_category_slug ?? null,
+    form.marketplace_subcategory_id ?? null,
+  );
 
   useEffect(() => {
     if (form.marketplace_subcategory_id && !form.marketplace_category_slug && selectedSubcategoryCategorySlug) {
@@ -55,7 +64,6 @@ export default function AdminProductForm({
 
   const handleClose = useCallback(() => {
     clearDraft();
-    setSizeInput('');
     onClose();
   }, [clearDraft, onClose]);
 
@@ -71,40 +79,14 @@ export default function AdminProductForm({
     [],
   );
 
-  const addSize = useCallback(() => {
-    const enteredSizes = sizeInput
-      .split(/[,;\n\r]+/)
-      .map((size) => size.trim())
-      .filter(Boolean);
-
-    if (enteredSizes.length === 0) return;
-
-    setForm((prev) => {
-      const existing = new Set(prev.sizes.map((size) => size.toLocaleLowerCase()));
-      const additions = enteredSizes.filter((size) => {
-        const key = size.toLocaleLowerCase();
-        if (existing.has(key)) return false;
-        existing.add(key);
-        return true;
-      });
-
-      return { ...prev, sizes: [...prev.sizes, ...additions] };
-    });
-    setSizeInput('');
-  }, [sizeInput]);
-
-  const removeSize = useCallback((size: string) => {
-    setForm((prev) => ({
-      ...prev,
-      sizes: prev.sizes.filter((s) => s !== size),
-    }));
-  }, []);
-
   const handleSubmit = useProductFormSubmit({
     form,
     statusValue,
     isLoadingMarketplaceTaxonomy,
     marketplaceTaxonomyError,
+    marketplaceAttributeDefinitions,
+    isLoadingMarketplaceAttributes,
+    marketplaceAttributesError,
     productToEdit,
     onSaved,
     handleClose,
@@ -127,17 +109,16 @@ export default function AdminProductForm({
         form={form}
         statusValue={statusValue}
         setStatusValue={setStatusValue}
-        sizeInput={sizeInput}
-        setSizeInput={setSizeInput}
         marketplaceCategoryOptions={marketplaceCategoryOptions}
         marketplaceSubcategoryOptions={marketplaceSubcategoryOptions}
         isLoadingMarketplaceTaxonomy={isLoadingMarketplaceTaxonomy}
         marketplaceTaxonomyError={marketplaceTaxonomyError}
+        marketplaceAttributeDefinitions={marketplaceAttributeDefinitions}
+        isLoadingMarketplaceAttributes={isLoadingMarketplaceAttributes}
+        marketplaceAttributesError={marketplaceAttributesError}
         isUploading={isUploading}
         onChange={handleChange}
         onImageUpload={handleImageUpload}
-        onAddSize={addSize}
-        onRemoveSize={removeSize}
       />
     </AdminFormModal>
   );

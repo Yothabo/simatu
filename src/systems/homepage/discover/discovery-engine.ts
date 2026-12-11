@@ -98,3 +98,189 @@ export function rotateByDay<T>(items: T[], key: string, date = new Date()): T[] 
   const offset = ((day + (hash >>> 0)) % items.length + items.length) % items.length;
   return items.slice(offset).concat(items.slice(0,offset));
 }
+
+export type MarketplaceSearchProduct = {
+  id: string;
+  name: string;
+  category?: string;
+  categorySlug?: string;
+  subcategory?: string;
+  subcategorySlug?: string;
+  brand?: string;
+  createdAt?: string;
+  salesCount?: number;
+  recentSalesCount?: number;
+  recentEngagementCount?: number;
+  trendScore?: number;
+  isRecommended?: boolean;
+};
+
+export type MarketplaceProductSection = 'recommended' | 'popular' | 'trending' | 'new-arrivals' | 'featured' | 'all';
+
+export type MarketplaceSectionProduct = MarketplaceSearchProduct & {
+  isFeatured?: boolean;
+  sortOrder?: number;
+  previousSalesCount?: number;
+  previousEngagementCount?: number;
+  previousTrendScore?: number;
+  newArrivalsWindowDays?: number;
+};
+
+export function rankMarketplaceProductSection<T extends MarketplaceSectionProduct>(
+  products: T[],
+  section: MarketplaceProductSection,
+  limit = 8,
+  now = Date.now(),
+): T[] {
+  const newestFirst = (a: T, b: T) =>
+    (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0);
+  const relevance = (a: T, b: T) =>
+    recommendationSignal(b) - recommendationSignal(a)
+    || (b.recentSalesCount || 0) - (a.recentSalesCount || 0)
+    || (b.recentEngagementCount || 0) - (a.recentEngagementCount || 0)
+    || newestFirst(a, b)
+    || a.name.localeCompare(b.name);
+
+  let eligible = [...products];
+  if (section === 'popular') {
+    eligible = eligible.filter((product) => (product.salesCount || 0) > 0);
+    eligible.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0) || relevance(a, b));
+  } else if (section === 'trending') {
+    eligible = eligible.filter((product) =>
+      (product.trendScore || 0) > 0
+      && (product.trendScore || 0) > (product.previousTrendScore || 0));
+    eligible.sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0) || relevance(a, b));
+  } else if (section === 'new-arrivals') {
+    eligible = eligible.filter((product) => {
+      const createdAt = Date.parse(product.createdAt || '');
+      const windowDays = Math.max(1, product.newArrivalsWindowDays || 30);
+      return Number.isFinite(createdAt) && createdAt > 0
+        && createdAt <= now && createdAt >= now - windowDays * 86400000;
+    });
+    eligible.sort(newestFirst);
+  } else if (section === 'featured') {
+    eligible = eligible.filter((product) => product.isFeatured === true);
+    eligible.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || relevance(a, b));
+  } else if (section === 'all') {
+    eligible.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || newestFirst(a, b) || a.name.localeCompare(b.name));
+  } else {
+    // Recommendations need an explicit editorial decision or observed customer
+    // activity. A catalogue row by itself is not a recommendation signal.
+    eligible = eligible.filter((product) =>
+      product.isRecommended === true
+      || (product.salesCount || 0) > 0
+      || (product.recentEngagementCount || 0) > 0
+      || (product.trendScore || 0) > 0);
+    eligible.sort((a, b) =>
+      (Number(b.isRecommended === true) - Number(a.isRecommended === true))
+      || relevance(a, b));
+  }
+  return eligible.slice(0, Math.max(0, limit));
+}
+
+export type RankedMarketplaceProductSections<T extends MarketplaceSectionProduct> =
+  Record<MarketplaceProductSection, T[]>;
+
+/**
+ * Assigns each product to at most one curated section. "All" is intentionally
+ * exhaustive and therefore includes products already shown in curated rails.
+ */
+export function rankMarketplaceProductSections<T extends MarketplaceSectionProduct>(
+  products: T[],
+  limit = 8,
+  now = Date.now(),
+): RankedMarketplaceProductSections<T> {
+  const claimed = new Set<string>();
+  const sections = {} as RankedMarketplaceProductSections<T>;
+  // Reserve newly published inventory before activity-based rails claim it.
+  // A new product may also be trending or popular, but each curated product
+  // appears in only one rail; the exhaustive All products rail remains separate.
+  const priority: MarketplaceProductSection[] = [
+    'featured',
+    'new-arrivals',
+    'trending',
+    'popular',
+    'recommended',
+  ];
+
+  for (const section of priority) {
+    const ranked = rankMarketplaceProductSection(products, section, products.length, now);
+    sections[section] = ranked
+      .filter((product) => !claimed.has(product.id))
+      .slice(0, Math.max(0, limit));
+    sections[section].forEach((product) => claimed.add(product.id));
+  }
+
+  sections.all = rankMarketplaceProductSection(products, 'all', products.length, now);
+  return sections;
+}
+
+const normalizeSearchText = (value: unknown) => String(value ?? '')
+  .normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ')
+  .trim();
+
+export function rankMarketplaceSearchProducts<T extends MarketplaceSearchProduct>(
+  products: T[],
+  query: string,
+  limit = 8,
+): T[] {
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) {
+    return [...products]
+      .sort((a, b) => recommendationSignal(b) - recommendationSignal(a)
+        || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')
+        || a.name.localeCompare(b.name))
+      .slice(0, limit);
+  }
+
+  const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+  return products
+    .map((product) => {
+      const name = normalizeSearchText(product.name);
+      const brand = normalizeSearchText(product.brand);
+      const category = normalizeSearchText(product.category);
+      const categorySlug = normalizeSearchText(product.categorySlug);
+      const subcategory = normalizeSearchText(product.subcategory);
+      const subcategorySlug = normalizeSearchText(product.subcategorySlug);
+      const fields = [
+        { value: name, exact: 120, prefix: 90, contains: 65 },
+        { value: brand, exact: 75, prefix: 60, contains: 45 },
+        { value: subcategory, exact: 65, prefix: 52, contains: 38 },
+        { value: subcategorySlug, exact: 55, prefix: 42, contains: 30 },
+        { value: category, exact: 50, prefix: 38, contains: 26 },
+        { value: categorySlug, exact: 45, prefix: 34, contains: 22 },
+      ];
+      let score = 0;
+      for (const field of fields) {
+        if (!field.value) continue;
+        if (field.value === normalizedQuery) score = Math.max(score, field.exact);
+        else if (field.value.startsWith(normalizedQuery)) score = Math.max(score, field.prefix);
+        else if (field.value.includes(normalizedQuery)) score = Math.max(score, field.contains);
+      }
+      const matchedTerms = terms.filter((term) => fields.some((field) => field.value.includes(term))).length;
+      if (matchedTerms !== terms.length) score = 0;
+      else score += matchedTerms * 8;
+      return { product, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score
+      || recommendationSignal(b.product) - recommendationSignal(a.product)
+      || Date.parse(b.product.createdAt || '') - Date.parse(a.product.createdAt || '')
+      || a.product.name.localeCompare(b.product.name))
+    .slice(0, limit)
+    .map((entry) => entry.product);
+}
+
+function recommendationSignal(product: MarketplaceSearchProduct): number {
+  const recency = Math.max(0, 30 - Math.max(0, (Date.now() - (Date.parse(product.createdAt || '') || 0)) / 86400000));
+  return (product.isRecommended ? 1000 : 0)
+    + Math.max(0, Number(product.trendScore) || 0) * 3
+    + Math.max(0, Number(product.recentSalesCount) || 0) * 4
+    + Math.max(0, Number(product.recentEngagementCount) || 0) * 2
+    + Math.max(0, Number(product.salesCount) || 0)
+    + recency / 30;
+}
+

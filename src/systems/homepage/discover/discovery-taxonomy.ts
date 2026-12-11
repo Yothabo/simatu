@@ -8,6 +8,7 @@ export const DISCOVERY_MARKETS: MoodboardItem[] = [
   { id: 'technology', image: image('photo-1779949294758-f2728920623c'), alt: 'Technology and electronics', category: 'Technology', title: 'Discover technology for life and work' },
   { id: 'culture', image: image('photo-1758030306457-e54f25fe4384'), alt: 'African culture and heritage', category: 'African Culture & Heritage', title: 'Explore stories, identity and cultural expression' },
   { id: 'beauty', image: image('photo-1650389402998-038af7f77af0'), alt: 'Beauty and personal care', category: 'Beauty & Care', title: 'Explore your own approach to beauty and care' },
+  { id: 'pharmaceuticals', image: image('photo-1576602976047-174e57a47881'), alt: 'Pharmacy and healthcare products', category: 'Pharmaceuticals', title: 'Discover pharmacy, healthcare and medical essentials' },
   { id: 'sports', image: image('photo-1636662978233-bbaf957292c9'), alt: 'Sport and fitness', category: 'Sport & Fitness', title: 'Find your way to an active lifestyle' },
   { id: 'food', image: image('photo-1761506389871-5f33c25d8057'), alt: 'Food and drink', category: 'Food & Drink', title: 'Discover tastes, traditions and everyday enjoyment' },
   { id: 'automotive', image: image('photo-1639983220402-d8539e8d50a9'), alt: 'Automotive', category: 'Automotive', title: 'Everything for life on the road' },
@@ -56,6 +57,21 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     tile('fragrance', 'Fragrance', 'photo-1514348871858-1d3c20902571', 'Perfumes, scents and fragrance collections', ['fragrance','perfume']),
     tile('nails', 'Nails', 'photo-1632345031435-8727f6897d53', 'Nail products, tools and nail artistry', ['nail']),
     tile('beauty-treatments', 'Beauty Treatments', 'photo-1626379501846-0df4067b8bb9', 'Beauty appointments, lashes, brows and treatments', ['beauty','lash','brow']),
+  ],
+  pharmaceuticals: [
+    tile('skin-care-dermatology', 'Skin Care & Dermatology', 'photo-1608248543803-ba4f8c70ae0b', 'Skincare, dermatology and topical care products', ['skincare','dermatology','topical']),
+    tile('pain-fever-relief', 'Pain & Fever Relief', 'photo-1584308666744-24d5c474f2ae', 'Products for pain and fever management', ['pain','fever','relief']),
+    tile('cold-flu-allergy', 'Cold, Flu & Allergy', 'photo-1584362917165-526a968579e8', 'Cold, flu, respiratory and allergy care products', ['cold','flu','allergy']),
+    tile('digestive-gut-health', 'Digestive & Gut Health', 'photo-1607619056574-7b8d3ee536b2', 'Digestive, bowel and gut health products', ['digestive','gut','stomach']),
+    tile('vitamins-supplements', 'Vitamins & Supplements', 'photo-1571781926291-c477ebfd024b', 'Vitamins, minerals and nutritional supplements', ['vitamins','supplements','minerals']),
+    tile('oral-dental-care', 'Oral & Dental Care', 'photo-1609840114035-3c981b782dfe', 'Oral hygiene and dental care products', ['oral','dental','tooth']),
+    tile('ear-eye-care', 'Ear & Eye Care', 'photo-1576091160399-112ba8d25d1d', 'Ear and eye care products', ['ear','eye']),
+    tile('hair-scalp-treatments', 'Hair & Scalp Treatments', 'photo-1527799820374-dcf8d9d4a388', 'Medicated hair and scalp care products', ['hair','scalp']),
+    tile('first-aid-wound-care', 'First Aid & Wound Care', 'photo-1603398938378-e54eab446dde', 'First aid, dressings and wound care supplies', ['first aid','wound','dressing']),
+    tile('womens-reproductive-health', "Women's & Reproductive Health", 'photo-1559757175-0eb30cd8c063', "Women's health and reproductive care products", ['women','reproductive']),
+    tile('baby-childrens-health', "Baby & Children's Health", 'photo-1519689680058-324335c77eba', 'Health and care products for babies and children', ['baby','children','paediatric']),
+    tile('smoking-cessation', 'Smoking Cessation', 'photo-1527613426441-4da17471b66d', 'Smoking cessation and nicotine replacement products', ['smoking cessation','nicotine replacement']),
+    tile('medical-devices-diagnostics', 'Medical Devices & Diagnostics', 'photo-1584982751601-97dcc096659c', 'Medical devices, diagnostics and monitoring supplies', ['medical device','diagnostics','monitoring']),
   ],
   sports: [
     tile('fitness', 'Gym & Fitness', 'photo-1623874514711-0f321325f318', 'Gym equipment, fitness gear and training essentials', ['fitness','gym','training']),
@@ -166,22 +182,27 @@ type MoodboardManifestSourceEntry = Omit<MoodboardManifestEntry, 'position' | 's
 export const DISCOVERY_CATEGORY_SLUG_BY_ID: Readonly<Record<string, string>> = { spaces: 'home-living' };
 export const getDiscoveryCategorySlug = (marketId: string) => DISCOVERY_CATEGORY_SLUG_BY_ID[marketId] || marketId;
 
+export const MOODBOARD_TILE_COUNT = 64;
+
 const moodboardCategoryEntries: MoodboardManifestSourceEntry[] = DISCOVERY_MARKETS.map((market) => ({
   key: getDiscoveryCategorySlug(market.id),
   categorySlug: getDiscoveryCategorySlug(market.id),
   item: market,
 }));
 
+
 const moodboardSubcategoryEntries: MoodboardManifestSourceEntry[] = [];
 const moodboardSeenImages = new Set(moodboardCategoryEntries.map((entry) => entry.item.image.trim()));
 const maximumSubcategoryCount = Math.max(0, ...DISCOVERY_MARKETS.map((market) => (DISCOVERY_SUBCATEGORIES[market.id] || []).length));
 
-for (let round = 0; round < maximumSubcategoryCount && moodboardSubcategoryEntries.length < 46; round += 1) {
+const maximumMoodboardSubcategoryCount = Math.max(0, MOODBOARD_TILE_COUNT - moodboardCategoryEntries.length);
+
+for (let round = 0; round < maximumSubcategoryCount && moodboardSubcategoryEntries.length < maximumMoodboardSubcategoryCount; round += 1) {
   const roundMarkets = round < 3
     ? DISCOVERY_MARKETS
     : [...DISCOVERY_MARKETS].sort((left, right) => (DISCOVERY_SUBCATEGORIES[right.id]?.length || 0) - (DISCOVERY_SUBCATEGORIES[left.id]?.length || 0));
   for (const market of roundMarkets) {
-    if (moodboardSubcategoryEntries.length >= 46) break;
+    if (moodboardSubcategoryEntries.length >= maximumMoodboardSubcategoryCount) break;
     const subcategory = DISCOVERY_SUBCATEGORIES[market.id]?.[round];
     if (!subcategory || !subcategory.image.trim() || moodboardSeenImages.has(subcategory.image.trim())) continue;
     moodboardSeenImages.add(subcategory.image.trim());
@@ -231,4 +252,3 @@ export const MOODBOARD_TILE_MANIFEST: ReadonlyArray<MoodboardManifestEntry> = mo
     item: { ...entry.item, position, shape, destination },
   };
 });
-export const MOODBOARD_TILE_COUNT = 64;

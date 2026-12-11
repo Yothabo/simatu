@@ -32,10 +32,33 @@ export function useProductDraft({
     setIsDraftHydrated(false);
     const storageKey = getProductDraftStorageKey(adminUserId);
 
+    const buildInitialForm = () => {
+      const storedAttributes = new Map(
+        (productToEdit?.attributes ?? []).map((attribute): [string, unknown] => [attribute.attribute_key, attribute.value]),
+      );
+      const attributeText = (key: string) => {
+        const value = storedAttributes.get(key);
+        return typeof value === 'string' ? value : '';
+      };
+      const attributeBoolean = (key: string, fallback: boolean) => {
+        const value = storedAttributes.get(key);
+        return typeof value === 'boolean' ? value : fallback;
+      };
+      return productToEdit
+        ? {
+            ...EMPTY_PRODUCT,
+            ...productToEdit,
+            pharmaceutical_brand: attributeText('brand'),
+            pharmaceutical_dosage_form: attributeText('dosage_form'),
+            pharmaceutical_regulatory_classification: attributeText('regulatory_classification') || 'not_assessed',
+            pharmaceutical_medicine_schedule: attributeText('medicine_schedule') || 'not_assessed',
+            pharmaceutical_prescription_required: attributeBoolean('prescription_required', true),
+            pharmaceutical_sale_eligibility: attributeText('sale_eligibility') || 'not_reviewed',
+          }
+        : { ...EMPTY_PRODUCT };
+    };
     const initializeForm = () => {
-      setForm(() => productToEdit
-        ? { ...EMPTY_PRODUCT, ...productToEdit }
-        : { ...EMPTY_PRODUCT });
+      setForm(() => buildInitialForm());
       setStatusValue(
         productToEdit ? (productToEdit.is_active ? 'active' : 'hidden') : '',
       );
@@ -70,7 +93,7 @@ export function useProductDraft({
         saved.form &&
         typeof saved.form === 'object'
       ) {
-        setForm(() => ({ ...EMPTY_PRODUCT, ...saved.form }));
+        setForm(() => ({ ...buildInitialForm(), ...saved.form }));
         setStatusValue(saved.statusValue ?? '');
       } else {
         initializeForm();

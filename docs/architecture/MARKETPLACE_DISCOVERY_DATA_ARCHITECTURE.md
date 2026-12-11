@@ -54,3 +54,25 @@ The four discovery zones are fixed 4×4 quadrants on the 8×8 grid: Recommended 
 At the read-only inspection on 7 December 2026, the production taxonomy contained 18 categories and 87 subcategories. No marketplace products, provider services, category/subcategory media or discovery-tile records were present at that time. Relevant marketplace tables had RLS enabled without direct browser read policies, so public reads must remain behind the existing API functions.
 
 The discovery layout function previously issued five database queries per request (settings, categories, subcategories, daily metrics and recent products). The normal Moodboard no longer calls that layout function. `pg_stat_statements` provided database execution evidence, but production HTTP duration and response-size logs were not available during this inspection; no end-to-end latency improvement is claimed until measured after deployment. No schema migration, production data write, production configuration change or deployment is part of this implementation.
+
+
+## Current public Moodboard data flow — 9 December 2026
+
+This section supersedes earlier SIM-005-era statements in this document that the normal Moodboard does not fetch products or that its public product sections use a mock catalogue.
+
+- The root discovery route is `DiscoveryPage`, which renders `KineticMoodboard`.
+- A normal interactive public Moodboard mount requests `GET /api/marketplace-discovery-tiles` for administrator-managed category artwork and `GET /api/marketplace-products` for the live central marketplace catalogue. The product response is the shared source for category sections and predictive product search.
+- Public category and subcategory labels still come from `DISCOVERY_MARKETS`, `DISCOVERY_SUBCATEGORIES` and the fixed 64-entry `MOODBOARD_TILE_MANIFEST`. The category/subcategory endpoints are fetched by the Moodboard only in `adminMode`; normal public mode does not yet treat database taxonomy as its runtime source of truth.
+- Discovery-tile rows overlay category artwork on the fixed manifest. When no managed tile exists, the component retains code-owned artwork. The category and subcategory image-media tables and the `marketplace-media` bucket were empty at the 9 December inspection.
+- The public products function uses a server-side PostgreSQL pool configured by `SUPABASE_DB_RUNTIME_URL`; browser code does not query protected marketplace tables directly. The public product query excludes test products and requires active, marketplace-visible products under active, published, general-audience categories and active, published subcategories. Pharmaceutical eligibility remains an additional server-side gate. Sales aggregation also excludes test orders.
+- The Moodboard does not currently call `/api/provider-discovery`. The seven hard-coded Kids service offers have been removed; service-focused sections now show an empty state until published provider listings are wired to the provider-discovery endpoint.
+
+### Live database inventory at inspection
+
+The active Simatu Supabase project contained 19 active/published categories and 100 active/published subcategories; 24 marketplace product rows, all explicitly marked as test data; 36 test orders and 36 order items; 6 simulated test refunds; 12 test inventory balances; and 24 test inventory movements. There were no genuine `marketplace_products` rows, no provider-service rows, no managed discovery tiles, and no `marketplace_content_media` rows. The `marketplace-media` bucket contained zero objects.
+
+Three legacy records remain in `public.products`, associated with the Yotaabo/Poshies stores, and 25 objects exist in the legacy `products` Storage bucket. These are not platform-owned marketplace products and must not be exposed by the central marketplace API without an explicit, governed migration. The repository's Pharmaceuticals product inserts are historical test-fixture migrations, not a genuine public catalogue seed.
+
+### Runtime routing
+
+Netlify Beta maps `/api/*` to Netlify Functions through `netlify.toml`; local `npm run dev:local` starts the function server and Vite proxy. Plain `npm run dev` starts Vite only. The current `vercel.json` configures a static build and routes unmatched paths to `index.html`; it does not define API functions or an API rewrite, so Vercel production does not currently route these `/api/*` requests to the Netlify handlers.

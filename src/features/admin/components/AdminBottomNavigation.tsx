@@ -6,6 +6,8 @@ import {
   FiBriefcase,
   FiShoppingBag,
   FiMoreHorizontal,
+  FiCalendar,
+  FiUsers,
 } from 'react-icons/fi';
 import { VscPackage } from 'react-icons/vsc';
 import { FaOpencart } from 'react-icons/fa';
@@ -56,8 +58,10 @@ export default function AdminBottomNavigation({
   ];
 
   const moreTabs: { tab: Tab; label: string; Icon: typeof FiGrid }[] = [
+    { tab: 'bookings', label: 'Bookings', Icon: FiCalendar },
     ...(isSuperAdmin
       ? [
+          { tab: 'customers' as Tab, label: 'Customers', Icon: FiUsers },
           { tab: 'inventory' as Tab, label: 'Inventory', Icon: FiPackage },
           { tab: 'marketplace' as Tab, label: 'Discovery', Icon: FiShoppingBag },
         ]

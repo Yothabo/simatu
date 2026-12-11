@@ -33,7 +33,8 @@
     "task:test": "node --test tests/task-controller.test.mjs tests/unit/task-controller-lifecycle.test.mjs",
     "task:guard": "node scripts/task-controller.mjs guard",
     "task:pause": "node scripts/task-controller.mjs pause",
-    "task:resume": "node scripts/task-controller.mjs resume"
+    "task:resume": "node scripts/task-controller.mjs resume",
+    "fixtures:pharmaceuticals:generate": "node scripts/generate-pharmaceuticals-beta-fixtures.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",

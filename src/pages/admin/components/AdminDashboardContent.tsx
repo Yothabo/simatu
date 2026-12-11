@@ -6,6 +6,8 @@ import AdminActivities from '../../../features/admin/components/AdminActivities'
 import AdminBusinessCenter from '../../../features/admin/components/business-center/AdminBusinessCenter';
 import AdminSettingsTab from '../../../features/admin/components/AdminSettingsTab';
 import SimatuMarketplaceAdmin from '../../../features/admin/components/SimatuMarketplaceAdmin';
+import AdminProviderBookings from '../../../features/admin/components/provider-bookings/AdminProviderBookings';
+import AdminMarketplaceCustomers from '../../../features/admin/components/customers/AdminMarketplaceCustomers';
 import type { AdminDashboardContentProps } from './AdminDashboardContent.types';
 
 export default function AdminDashboardContent({
@@ -139,6 +141,10 @@ export default function AdminDashboardContent({
       )}
 
       {activeTab === 'business' && <AdminBusinessCenter />}
+
+      {activeTab === 'bookings' && <AdminProviderBookings accessToken={accessToken} adminRole={adminRole} />}
+
+      {activeTab === 'customers' && isPlatformAdmin && <AdminMarketplaceCustomers accessToken={accessToken} />}
 
       {activeTab === 'marketplace' && isPlatformAdmin && (
         <SimatuMarketplaceAdmin accessToken={accessToken} onReturn={() => setActiveTab('overview')} />

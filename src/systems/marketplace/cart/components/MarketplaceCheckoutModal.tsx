@@ -6,11 +6,12 @@ import toast from 'react-hot-toast';
 import type { CartItem } from '../../../../shared/cart/CartContext';
 
 type Props = { isOpen: boolean; onClose: () => void; items: CartItem[]; onSuccess: () => void };
-type CreatedOrder = { order_number: string; subtotal: number; status: string; payment_status: string };
+type CreatedOrder = { order_number: string; subtotal: number; status: string; payment_status: string; payment_provider?: string | null; payment_reference?: string | null; confirmation_email_status?: 'pending' | 'sent' | 'failed' | 'not_configured' };
 
 export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuccess }: Props) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -22,8 +23,8 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
 
   async function submit() {
     if (loading) return;
-    if (name.trim().length < 2 || !phone || !address.trim() || address.trim().length < 8) {
-      setError('Complete your name, contact number and delivery address.');
+    if (name.trim().length < 2 || !phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !address.trim() || address.trim().length < 8) {
+      setError('Complete your name, valid email address, contact number and delivery address.');
       return;
     }
     setLoading(true); setError('');
@@ -31,7 +32,7 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
       const response = await fetch('/api/marketplace-orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          customer_name: name.trim(), customer_phone: phone,
+          customer_name: name.trim(), customer_phone: phone, customer_email: email.trim(),
           delivery_address: address.trim(),
           items: items.map((item) => ({ product_id: item.id, variant_id: item.variantId || null, quantity: item.quantity })),
         }),
@@ -90,15 +91,26 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
       <div className="p-6 text-gray-900 sm:p-8">
         {order ? (
           <div className="space-y-4">
-            <h2 className="text-2xl font-semibold">Order received</h2>
-            <p>Your marketplace order has been created.</p>
+            <h2 className="text-2xl font-semibold">{order.payment_status === 'paid' ? 'Order confirmed' : 'Order received'}</h2>
+            <p>{order.payment_status === 'paid' ? 'Your payment was recorded and the order is confirmed.' : 'Your marketplace order has been created.'}</p>
             <div className="space-y-2 border p-4">
               <p><strong>Order:</strong> {order.order_number}</p>
               <p><strong>Subtotal:</strong> R{Number(order.subtotal).toFixed(2)}</p>
               <p><strong>Status:</strong> {order.status}</p>
               <p><strong>Payment:</strong> {order.payment_status}</p>
+              {order.payment_reference && <p><strong>Payment reference:</strong> {order.payment_reference}</p>}
+              <p><strong>Confirmation email:</strong> {order.confirmation_email_status || 'pending'}</p>
             </div>
-            <p className="text-sm opacity-70">You can continue as a guest. Your order reference is saved for this transaction.</p>
+            <p className="text-sm opacity-70" role={order.confirmation_email_status === 'failed' ? 'alert' : 'status'}>
+              {order.confirmation_email_status === 'sent'
+                ? `Your ${order.payment_status === 'paid' ? 'order confirmation and payment receipt' : 'order confirmation'} was sent to ${email}.`
+                : order.confirmation_email_status === 'failed'
+                  ? `Your order is saved, but we could not send the confirmation email to ${email}. Please keep your order reference.`
+                  : order.confirmation_email_status === 'not_configured'
+                    ? 'Your order is saved, but email delivery is not configured yet. Please keep your order reference.'
+                    : 'Your order is saved. Email delivery is being checked; keep your order reference.'}
+            </p>
+            {order.payment_provider === 'simulated' && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Test payment only: no money was collected. This receipt is not proof of a bank or card transaction.</p>}
             {activationStatus === 'done' ? (
               <div className="rounded-lg border p-4" role="status">
                 <p className="font-semibold">Your profile is ready</p>
@@ -147,6 +159,9 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
             </div>
             <label className="block text-sm">Full name
               <input className="mt-1 w-full border p-3" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
+            </label>
+            <label className="block text-sm">Email address
+              <input type="email" required autoComplete="email" className="mt-1 w-full border p-3" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
             </label>
             <label className="block text-sm">Contact number
               <PhoneInput defaultCountry="ZA" international countryCallingCodeEditable={false}

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
@@ -34,10 +34,13 @@ const makeRequest = (method = 'GET', body?: unknown) => new Request(
 );
 
 beforeEach(() => {
+  vi.unstubAllEnvs();
   vi.clearAllMocks();
   vi.stubEnv('SUPABASE_DB_URL', 'postgres://test');
   mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('marketplace inventory API', () => {
   it('requires authentication', async () => {
@@ -74,6 +77,28 @@ describe('marketplace inventory API', () => {
     }));
     expect(response.status).toBe(400);
     expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('includes synthetic inventory in Beta and excludes it from Production', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
+    await handler(makeRequest());
+    expect(mocks.poolQuery.mock.calls[0][0]).toContain('p.is_test_data IS NOT TRUE');
+    expect(mocks.poolQuery.mock.calls[0][1]).toEqual([true]);
+
+    vi.clearAllMocks();
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin', role: 'super_admin' });
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
+    mocks.poolQuery.mockResolvedValue({ rowCount: 0, rows: [] });
+    await handler(makeRequest());
+    expect(mocks.poolQuery.mock.calls[0][1]).toEqual([false]);
+    for (const [query] of mocks.poolQuery.mock.calls) {
+      expect(String(query)).toContain('test_batch_id IS NULL');
+    }
   });
 
   it('lists central product and variant balances without a legacy store scope', async () => {

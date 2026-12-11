@@ -15,7 +15,8 @@ describe('marketplace discovery taxonomy governance', () => {
 
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(names).size).toBe(names.length);
-    expect(DISCOVERY_MARKETS).toHaveLength(18);
+    expect(DISCOVERY_MARKETS).toHaveLength(19);
+    expect(DISCOVERY_MARKETS.map((market) => market.id)).toContain('pharmaceuticals');
   });
 
   it('uses unique subcategory IDs and display titles across markets', () => {
@@ -50,8 +51,10 @@ describe('marketplace discovery taxonomy governance', () => {
   });
   it('keeps a fixed 64-tile Moodboard manifest with balanced, unique imagery', () => {
     expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
-    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => !entry.subcategorySlug)).toHaveLength(18);
-    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => entry.subcategorySlug)).toHaveLength(46);
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => !entry.subcategorySlug)).toHaveLength(19);
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => entry.subcategorySlug)).toHaveLength(45);
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => entry.categorySlug === 'pharmaceuticals' && !entry.subcategorySlug)).toHaveLength(1);
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => entry.categorySlug === 'pharmaceuticals' && entry.subcategorySlug)).toHaveLength(3);
     expect(new Set(MOODBOARD_TILE_MANIFEST.map((entry) => entry.key)).size).toBe(64);
     expect(new Set(MOODBOARD_TILE_MANIFEST.map((entry) => entry.item.image)).size).toBe(64);
 
@@ -62,17 +65,18 @@ describe('marketplace discovery taxonomy governance', () => {
         return counts;
       }, {});
 
-    expect(subcategoryCounts['home-living']).toBe(4);
-    expect(Object.entries(subcategoryCounts).filter(([slug]) => slug !== 'home-living').every(([, count]) => count === 3)).toBe(true);
+    expect(subcategoryCounts['home-living']).toBe(3);
+    expect(subcategoryCounts.pharmaceuticals).toBe(3);
+    expect(Object.values(subcategoryCounts).every((count) => count >= 2 && count <= 3)).toBe(true);
   });
 
-  it('uses the same stable category and subcategory order on every render', () => {
-    expect(MOODBOARD_TILE_MANIFEST.slice(0, 12).map((entry) => entry.key)).toEqual([
-      'fashion', 'fashion-clothing', 'home-living-furniture', 'beauty-skincare',
-      'home-living', 'sports-fitness', 'food-bakery', 'automotive-mobile-detailing',
-      'technology', 'pets-pet-food', 'kids-baby', 'culture',
+  it('keeps every category in the stable public moodboard category order', () => {
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => !entry.subcategorySlug).map((entry) => entry.key)).toEqual([
+      'fashion', 'home-living', 'technology', 'culture', 'beauty', 'pharmaceuticals',
+      'sports', 'food', 'automotive', 'pets', 'kids', 'creative', 'events', 'hobbies',
+      'services', 'travel', 'business', 'digital', 'age-restricted',
     ]);
-    expect(MOODBOARD_TILE_MANIFEST[63].key).toBe('home-living-rugs-textiles');
+    expect(MOODBOARD_TILE_MANIFEST[63].position).toEqual({ row: 7, column: 7 });
   });
 
   it('assigns every manifest entry a fixed 8×8 position, shape and navigation destination', () => {

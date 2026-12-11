@@ -1,92 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
+import { rankMarketplaceProductSection, rankMarketplaceSearchProducts } from './discovery-engine';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; subcategory?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
-type MockServiceOffering = { id: string; name: string; subcategoryId: string; priceLabel: string; image_url: string };
+type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; previousSalesCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
+type MoodboardSearchProduct = NonNullable<React.ComponentProps<typeof MoodboardPredictiveSearch>['products']>[number];
 const SERVICE_SUBCATEGORY_IDS = new Set([
-  'interior-services', 'beauty-treatments', 'sports-services', 'catering', 'restaurants',
+  'interior-services', 'beauty-treatments', 'sports-services', 'learning', 'nursery', 'catering', 'restaurants',
   'mobile-detailing', 'car-wash', 'repairs', 'customisation', 'auto-electrical',
   'pet-care', 'pet-services', 'creative-services', 'weddings', 'event-decor', 'venues', 'event-services',
   'home-services', 'personal-beauty-services', 'professional', 'photography',
   'education-services', 'fitness-services', 'it-technical-services',
   'stays', 'tours', 'experiences', 'business-support', 'marketing', 'finance', 'legal', 'property',
 ]);
-const MOCK_PRODUCT_IMAGE_IDS = [
-  'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=640&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=640&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=640&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=640&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=640&auto=format&fit=crop&q=80',
-];
-const KIDS_PRODUCT_CATALOGUE: NetworkProduct[] = [
-  { id: 'kids-baby-bottle-125', name: 'Baby Feeding Bottle 125ml', price: 60, category: 'kids', subcategory: 'baby', brand: 'Little Beginnings', image_url: 'https://images.unsplash.com/photo-1604917877934-07d8d248d396?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-baby-bottle-240', name: 'Baby Feeding Bottle 240ml', price: 69, category: 'kids', subcategory: 'baby', brand: 'Little Beginnings', image_url: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-baby-wrap', name: 'Soft Baby Wrap Carrier', price: 180, category: 'kids', subcategory: 'baby', brand: 'SnugNest', image_url: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-baby-nappy-bag', name: 'Multi-pocket Nappy Backpack', price: 208, category: 'kids', subcategory: 'baby', brand: 'Little Beginnings', image_url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-baby-bath-set', name: 'Baby Bath & Care Set', price: 249, category: 'kids', subcategory: 'baby', brand: 'TenderCare', image_url: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-baby-breast-pump', name: 'Manual Breast Pump', price: 359, category: 'kids', subcategory: 'baby', brand: 'Nurture', image_url: 'https://images.unsplash.com/photo-1584515933487-779824d29309?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-clothing-tee', name: 'Kids Cotton T-shirt', price: 120, category: 'kids', subcategory: 'kids-clothing', brand: 'Little Street', image_url: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-clothing-set', name: 'Kids Everyday Outfit Set', price: 250, category: 'kids', subcategory: 'kids-clothing', brand: 'Little Street', image_url: 'https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-clothing-dress', name: 'Girls Casual Dress', price: 299, category: 'kids', subcategory: 'kids-clothing', brand: 'Little Street', image_url: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-clothing-sneakers', name: 'Kids Everyday Sneakers', price: 399, category: 'kids', subcategory: 'kids-clothing', brand: 'PlaySteps', image_url: 'https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-clothing-school-shoes', name: 'Kids School Shoes', price: 349, category: 'kids', subcategory: 'kids-clothing', brand: 'PlaySteps', image_url: 'https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-clothing-leggings', name: 'Kids Leggings 2-pack', price: 199, category: 'kids', subcategory: 'kids-clothing', brand: 'Little Street', image_url: 'https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-toys-building', name: 'Colourful Building Blocks Set', price: 249, category: 'kids', subcategory: 'toys', brand: 'PlayLab', image_url: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-toys-puzzle', name: 'Wooden Learning Puzzle', price: 159, category: 'kids', subcategory: 'toys', brand: 'BrightMinds', image_url: 'https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-toys-boardgame', name: 'Family Board Game', price: 275, category: 'kids', subcategory: 'toys', brand: 'PlayLab', image_url: 'https://images.unsplash.com/photo-1606503153255-59d8b8b821d8?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-toys-stacking', name: 'Stacking Cups Activity Set', price: 129, category: 'kids', subcategory: 'toys', brand: 'BrightMinds', image_url: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-toys-outdoor', name: 'Outdoor Play Ball', price: 99, category: 'kids', subcategory: 'toys', brand: 'PlayActive', image_url: 'https://images.unsplash.com/photo-1519861531473-9200262188bf?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-toys-doll', name: 'Everyday Play Doll', price: 229, category: 'kids', subcategory: 'toys', brand: 'PlayLab', image_url: 'https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-learning-workbook', name: 'Early Numeracy Workbook', price: 85, category: 'kids', subcategory: 'learning', brand: 'BrightStart Learning', image_url: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-learning-handwriting', name: 'Handwriting Practice Workbook', price: 95, category: 'kids', subcategory: 'learning', brand: 'BrightStart Learning', image_url: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-learning-flashcards', name: 'Alphabet & Number Flashcards', price: 69, category: 'kids', subcategory: 'learning', brand: 'Little Learners', image_url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-learning-stationery', name: 'Grade R Stationery Pack', price: 349, category: 'kids', subcategory: 'learning', brand: 'SchoolReady', image_url: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-learning-counting', name: 'Counting & Shapes Learning Kit', price: 189, category: 'kids', subcategory: 'learning', brand: 'Little Learners', image_url: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-learning-reader', name: 'Early Reader Storybook Set', price: 220, category: 'kids', subcategory: 'learning', brand: 'BrightStart Learning', image_url: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-nursery-cot', name: 'Compact Baby Cot', price: 1899, category: 'kids', subcategory: 'nursery', brand: 'Little Nest', image_url: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-nursery-bedding', name: 'Cot Bedding Set', price: 399, category: 'kids', subcategory: 'nursery', brand: 'Little Nest', image_url: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-nursery-blanket', name: 'Soft Baby Blanket', price: 179, category: 'kids', subcategory: 'nursery', brand: 'TenderCare', image_url: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-nursery-monitor', name: 'Baby Monitor', price: 799, category: 'kids', subcategory: 'nursery', brand: 'SafeNest', image_url: 'https://images.unsplash.com/photo-1558008258-3256797b43f3?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-nursery-storage', name: 'Nursery Storage Basket', price: 249, category: 'kids', subcategory: 'nursery', brand: 'Little Nest', image_url: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-nursery-nightlight', name: 'Nursery Night Light', price: 229, category: 'kids', subcategory: 'nursery', brand: 'SafeNest', image_url: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=640&auto=format&fit=crop&q=80' },
-];
-const KIDS_SERVICE_OFFERINGS: MockServiceOffering[] = [
-  { id: 'kids-service-creche', name: 'Creche & Daycare', subcategoryId: 'nursery', priceLabel: 'From R300/month', image_url: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-service-preschool', name: 'Preschool Programme', subcategoryId: 'nursery', priceLabel: 'From R300/month', image_url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-service-ecd', name: 'Early Childhood Development', subcategoryId: 'nursery', priceLabel: 'From R300/month', image_url: 'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-service-aftercare', name: 'Aftercare Programme', subcategoryId: 'nursery', priceLabel: 'From R400/month', image_url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-service-tutoring', name: 'Private Tutoring', subcategoryId: 'learning', priceLabel: 'From R150/hour', image_url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-service-online-tutoring', name: 'Online Tutoring', subcategoryId: 'learning', priceLabel: 'From R120/hour', image_url: 'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?w=640&auto=format&fit=crop&q=80' },
-  { id: 'kids-service-learning-support', name: 'Learning Support', subcategoryId: 'learning', priceLabel: 'From R180/hour', image_url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=640&auto=format&fit=crop&q=80' },
-];
-const MOCK_NETWORK_PRODUCTS: NetworkProduct[] = [...Object.entries(DISCOVERY_SUBCATEGORIES).flatMap(([category, subcategories]) =>
-  subcategories
-    .filter((subcategory) => !SERVICE_SUBCATEGORY_IDS.has(subcategory.id) && !(category === 'kids' && ['baby', 'kids-clothing', 'toys', 'learning', 'nursery'].includes(subcategory.id)))
-    .flatMap((subcategory, subcategoryIndex) =>
-      Array.from({ length: 3 }, (_, productIndex) => ({
-        id: `mock-${category}-${subcategory.id}-${productIndex + 1}`,
-        name: [`Everyday ${subcategory.title}`, `Essential ${subcategory.title}`, `Signature ${subcategory.title}`][productIndex],
-        price: [349, 599, 899][productIndex],
-        category,
-        subcategory: subcategory.id,
-        brand: 'Simatu Edit',
-        image_url: MOCK_PRODUCT_IMAGE_IDS[(subcategoryIndex + productIndex) % MOCK_PRODUCT_IMAGE_IDS.length],
-        createdAt: new Date(Date.UTC(2026, 11, 1 + productIndex)).toISOString(),
-        isFeatured: productIndex === 0,
-      }))
-    )
-), ...KIDS_PRODUCT_CATALOGUE.map((product, index) => ({
-  ...product,
-  createdAt: new Date(Date.UTC(2026, 11, 1 + (index % 3))).toISOString(),
-  isFeatured: index % 5 === 0,
-}))];
-
 export interface MoodboardItem {
   id: string;
   image: string;
@@ -128,6 +59,27 @@ const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: st
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const normalizeDiscoveryKey = (value?: string) => String(value || '')
+  .normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .trim()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+
+const productsForDiscoveryScope = (products: NetworkProduct[], categoryId: string, categoryName: string, subcategoryId?: string, subcategoryTitle?: string) => {
+  const categorySlug = categoryId === 'spaces' ? 'home-living' : categoryId;
+  const categoryKeys = new Set([normalizeDiscoveryKey(categorySlug), normalizeDiscoveryKey(categoryName)]);
+  const subcategoryKeys = new Set([normalizeDiscoveryKey(subcategoryId), normalizeDiscoveryKey(subcategoryTitle)].filter(Boolean));
+  return products.filter((product) => {
+    const categoryMatches = categoryKeys.has(normalizeDiscoveryKey(product.categorySlug))
+      || categoryKeys.has(normalizeDiscoveryKey(product.category));
+    const subcategoryMatches = !subcategoryId
+      || subcategoryKeys.has(normalizeDiscoveryKey(product.subcategorySlug))
+      || subcategoryKeys.has(normalizeDiscoveryKey(product.subcategory));
+    return categoryMatches && subcategoryMatches;
+  });
+};
 const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
@@ -153,6 +105,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   onItemClick,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const viewportRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -423,9 +376,62 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
     return () => { cancelled = true; };
   }, [decorativeOnly, items]);
-  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>(MOCK_NETWORK_PRODUCTS);
-  const [networkLoading, setNetworkLoading] = useState(false);
+  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>([]);
+  const [networkLoading, setNetworkLoading] = useState(!adminMode && !decorativeOnly);
   const [networkError, setNetworkError] = useState('');
+  useEffect(() => {
+    if (adminMode || decorativeOnly) return;
+    let cancelled = false;
+    setNetworkLoading(true);
+    setNetworkError('');
+    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.products)) {
+          throw new Error('Marketplace products are temporarily unavailable.');
+        }
+        const liveProducts: NetworkProduct[] = data.products.map((product: {
+          id: string; name: string; price: number | string; image_url?: string | null;
+          category_slug?: string; category_name?: string; subcategory_slug?: string;
+          subcategory_name?: string; created_at?: string; is_featured?: boolean;
+          is_recommended?: boolean; sort_order?: number; sales_count?: number;
+          recent_sales_count?: number; previous_sales_count?: number; recent_engagement_count?: number;
+          previous_engagement_count?: number; trend_score?: number;
+          previous_trend_score?: number; new_arrivals_window_days?: number;
+          attributes?: Array<{ attribute_key?: string; value?: unknown }>;
+        }) => ({
+          id: product.id,
+          name: product.name,
+          price: Number(product.price) || 0,
+          image_url: product.image_url || null,
+          category: product.category_name || product.category_slug || '',
+          categorySlug: product.category_slug || '',
+          subcategory: product.subcategory_name || product.subcategory_slug || '',
+          subcategorySlug: product.subcategory_slug || '',
+          brand: String(product.attributes?.find((attribute) => attribute.attribute_key === 'brand')?.value || ''),
+          createdAt: product.created_at,
+          isFeatured: product.is_featured === true,
+          isRecommended: product.is_recommended === true,
+          sortOrder: Number(product.sort_order) || 0,
+          salesCount: Number(product.sales_count) || 0,
+          recentSalesCount: Number(product.recent_sales_count) || 0,
+          previousSalesCount: Number(product.previous_sales_count) || 0,
+          recentEngagementCount: Number(product.recent_engagement_count) || 0,
+          previousEngagementCount: Number(product.previous_engagement_count) || 0,
+          trendScore: Number(product.trend_score) || 0,
+          previousTrendScore: Number(product.previous_trend_score) || 0,
+          newArrivalsWindowDays: Number(product.new_arrivals_window_days) || 30,
+        }));
+        if (!cancelled) {
+          setNetworkProducts(liveProducts);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Marketplace products are temporarily unavailable.');
+      })
+      .finally(() => { if (!cancelled) setNetworkLoading(false); });
+    return () => { cancelled = true; };
+  }, [adminMode, decorativeOnly]);
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
 
 
@@ -489,15 +495,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   );
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
-  const searchMatches = (value: string) => value.toLowerCase().includes(normalizedSearch);
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
-  const searchCategories = normalizedSearch.length ? Array.from(new Set(networkProducts.flatMap((product) => [product.category, product.subcategory || '']).filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 6) : [];
-  const matchingProducts = normalizedSearch.length ? networkProducts
-    .filter((product) => searchMatches(product.name + ' ' + product.category + ' ' + (product.subcategory || '') + ' ' + (product.brand || '')))
-    .sort((a, b) => {
-      const score = (product: NetworkProduct) => startsWithSearch(product.name) ? 0 : startsWithSearch(product.category) || startsWithSearch(product.subcategory || '') ? 1 : 2;
-      return score(a) - score(b) || a.name.localeCompare(b.name);
-    }).slice(0, 8) : [];
+  const searchCategories = normalizedSearch.length ? Array.from(new Set([...marketItems.flatMap((market) => [market.category, ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)]), ...networkProducts.flatMap((product) => [product.category, product.subcategory || ''])].filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 8) : [];
+  const matchingProducts = normalizedSearch.length
+    ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
+    : [];
+  const selectSearchProduct = (product: MoodboardSearchProduct) => {
+    setSearchQuery('');
+    setSearchDismissed(true);
+    navigate('/product/' + encodeURIComponent(product.id), {
+      state: { product, categoryLabel: product.category, subcategoryLabel: product.subcategory, backgroundLocation: location },
+    });
+  };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
   const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
@@ -970,16 +979,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
-            const products = networkProducts.filter((product) =>
-              normalize(product.category) === normalize(selectedCategoryItem?.id)
-              || normalize(product.category) === normalize(selectedCategoryItem?.category)
-            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
-            const mixedKidsSubcategory = selectedCategoryItem?.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
-            const serviceOfferings = selectedCategoryItem?.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
-            const trendingProducts = products
-              .filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0))
-              .sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
+            const products = productsForDiscoveryScope(
+              networkProducts,
+              selectedCategoryItem?.id || '',
+              selectedCategoryItem?.category || '',
+              activeSubcategory?.id,
+              activeSubcategory?.title,
+            );
+            const trendingProducts = rankMarketplaceProductSection(products, 'trending', 12);
             const visible = trendingProducts.slice(0, 12);
             const title = serviceFocused ? 'Trending services' : 'Trending products';
             return (
@@ -988,7 +995,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                   <h2>{title}</h2>
                   {trendingProducts.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll('trending')} aria-expanded={showAllSubcategoryProducts}>{showAllSubcategoryProducts ? 'Show less' : 'View all'}</button>}
                 </div>
-                {products.length ? (
+                {trendingProducts.length ? (
                   <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
                     {(showAllSubcategoryProducts ? trendingProducts : visible).map((entry) => (
                       <article className="kinetic-moodboard__product-card" key={entry.id}>
@@ -1001,21 +1008,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here as they are added to the marketplace.' : 'Products will appear here as they become available.'}</p>
-                )}
-                {mixedKidsSubcategory && serviceOfferings.length > 0 && (
-                  <div className="kinetic-moodboard__subcategory-service-list">
-                    <div className="kinetic-moodboard__section-heading"><h2>Available services</h2><button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll('services')} aria-expanded={Boolean(expandedSubcategorySections.services)}>{expandedSubcategorySections.services ? 'Show less' : 'View all'}</button></div>
-                    <div className={`kinetic-moodboard__product-track${expandedSubcategorySections.services ? ' is-expanded' : ''}`}>
-                      {serviceOfferings.map((offering) => (
-                        <article className="kinetic-moodboard__product-card" key={offering.id}>
-                          <div className="kinetic-moodboard__product-image"><SharedImage src={offering.image_url} alt={offering.name} loading="lazy" decoding="async" /></div>
-                          <h3>{offering.name}</h3>
-                          <p>{offering.priceLabel}</p>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
+                  <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products are trending in this subcategory yet.' : serviceFocused ? 'Services will appear here as they are added to the marketplace.' : 'No published products are available in this subcategory yet.')}</p>
                 )}
               </section>
             );
@@ -1024,11 +1017,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
               || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
-            const products = networkProducts.filter((product) =>
-              normalize(product.category) === normalize(selectedCategoryItem?.id)
-              || normalize(product.category) === normalize(selectedCategoryItem?.category)
-            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
+            const products = productsForDiscoveryScope(
+              networkProducts,
+              selectedCategoryItem?.id || '',
+              selectedCategoryItem?.category || '',
+              activeSubcategory?.id,
+              activeSubcategory?.title,
+            );
             const renderSection = (title: string, entries: NetworkProduct[], sectionKey: string) => (
               <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
                 <div className="kinetic-moodboard__section-heading is-sticky"><h2>{title}</h2>{entries.length > 0 && <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll(sectionKey)} aria-expanded={Boolean(expandedSubcategorySections[sectionKey])}>{expandedSubcategorySections[sectionKey] ? 'Show less' : 'View all'}</button>}</div>
@@ -1044,17 +1039,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                       </article>
                     ))}
                   </div>
-                ) : <p className="kinetic-moodboard__subcategory-empty">{serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here as products become available.'}</p>}
+                ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here when published products are available.')}</p>}
               </section>
             );
-            const recommendedProducts = products.filter((product) => product.isRecommended).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
-            const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 8);
-            const newArrivals = products.filter((product) => {
-              const createdAt = Date.parse(product.createdAt || '');
-              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
-            }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || '')).slice(0, 8);
-            const featuredProducts = products.filter((product) => product.isFeatured).slice(0, 8);
-            const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0)).slice(0, 8);
+            const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', 8);
+            const popularProducts = rankMarketplaceProductSection(products, 'popular', 8);
+            const newArrivals = rankMarketplaceProductSection(products, 'new-arrivals', 8);
+            const featuredProducts = rankMarketplaceProductSection(products, 'featured', 8);
+            const trendingProducts = rankMarketplaceProductSection(products, 'trending', 8);
             return <>{renderSection('Recommended', recommendedProducts, 'recommended')}{renderSection('Popular', popularProducts, 'popular')}{renderSection('New arrivals', newArrivals, 'new-arrivals')}{renderSection('Featured', featuredProducts, 'featured')}{renderSection('All products', products, 'all-products')}</>;
           })()}
         </div>
@@ -1076,13 +1068,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           {(() => {
             const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory) || selectedCategorySubcategories[0];
             const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const normalize = (value: unknown) => String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
-            const products = networkProducts.filter((product) =>
-              normalize(product.category) === normalize(selectedCategoryItem.id)
-              || normalize(product.category) === normalize(selectedCategoryItem.category)
-            ).filter((product) => !activeSubcategory || normalize(product.subcategory) === normalize(activeSubcategory.id));
-            const mixedKidsSubcategory = selectedCategoryItem.id === 'kids' && ['learning', 'nursery'].includes(activeSubcategory?.id || '');
-            const serviceOfferings = selectedCategoryItem.id === 'kids' ? KIDS_SERVICE_OFFERINGS.filter((offering) => offering.subcategoryId === activeSubcategory?.id) : [];
+            const products = productsForDiscoveryScope(
+              networkProducts,
+              selectedCategoryItem.id,
+              selectedCategoryItem.category,
+              activeSubcategory?.id,
+              activeSubcategory?.title,
+            );
             const money = (price: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(price) || 0);
             const renderProducts = (entries: NetworkProduct[]) => entries.length ? (
               <div className="kinetic-moodboard__view-all-grid">
@@ -1095,26 +1087,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                   </article>
                 ))}
               </div>
-            ) : <p className="kinetic-moodboard__subcategory-empty">Products will appear here as they become available.</p>;
-            const renderServices = () => serviceOfferings.length ? (
-              <div className="kinetic-moodboard__view-all-grid">
-                {serviceOfferings.map((offering) => (
-                  <article className="kinetic-moodboard__product-card" key={offering.id}>
-                    <div className="kinetic-moodboard__product-image"><SharedImage src={offering.image_url} alt={offering.name} loading="lazy" decoding="async" /></div>
-                    <h3>{offering.name}</h3><p>{offering.priceLabel}</p>
-                  </article>
-                ))}
-              </div>
-            ) : <p className="kinetic-moodboard__subcategory-empty">Services will appear here as they are added to the marketplace.</p>;
-            const recommendedProducts = products.filter((product) => product.isRecommended).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
-            const popularProducts = products.filter((product) => (product.salesCount || 0) > 0).sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
-            const trendingProducts = products.filter((product) => (product.trendScore || 0) > 0 && (product.trendScore || 0) > (product.previousTrendScore || 0)).sort((a, b) => (b.trendScore || 0) - (a.trendScore || 0));
-            const newArrivals = products.filter((product) => {
-              const createdAt = Date.parse(product.createdAt || '');
-              return createdAt > 0 && createdAt <= Date.now() && createdAt >= Date.now() - (product.newArrivalsWindowDays || 30) * 24 * 60 * 60 * 1000;
-            }).sort((a, b) => Date.parse(b.createdAt || '') - Date.parse(a.createdAt || ''));
-            const featuredProducts = products.filter((product) => product.isFeatured);
-            const allSectionProducts = products;
+            ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : 'No published products are available in this subcategory yet.')}</p>;
+            const renderServices = () => <p className="kinetic-moodboard__subcategory-empty">Services will appear here when published provider listings are available.</p>;
+            const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', products.length);
+            const popularProducts = rankMarketplaceProductSection(products, 'popular', products.length);
+            const trendingProducts = rankMarketplaceProductSection(products, 'trending', products.length);
+            const newArrivals = rankMarketplaceProductSection(products, 'new-arrivals', products.length);
+            const featuredProducts = rankMarketplaceProductSection(products, 'featured', products.length);
+            const allSectionProducts = rankMarketplaceProductSection(products, 'all', products.length);
             const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
               : viewAllSection === 'trending' ? (serviceFocused ? 'Trending services' : 'Trending products')
               : viewAllSection === 'popular' ? (serviceFocused ? 'Popular services' : 'Popular products')
@@ -1123,7 +1103,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               : viewAllSection === 'services' ? 'Available services'
               : 'All products';
             const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(recommendedProducts))
-              : viewAllSection === 'trending' ? renderProducts(trendingProducts)
+              : viewAllSection === 'trending' ? (serviceFocused ? renderServices() : renderProducts(trendingProducts))
               : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(popularProducts))
               : viewAllSection === 'new-arrivals' ? renderProducts(newArrivals)
               : viewAllSection === 'featured' ? renderProducts(featuredProducts)
@@ -1141,7 +1121,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         </div>
       )}
 
-      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} />}
+      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} onProductSelect={selectSearchProduct} />}
 
     </section>
   );

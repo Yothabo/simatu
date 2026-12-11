@@ -93,6 +93,7 @@ export default function ProductTableRow({
           }}
         >
           {product.name}
+          {product.is_test_data && <span style={{ marginLeft: '8px', padding: '2px 5px', borderRadius: '4px', background: '#fef3c7', color: '#92400e', fontSize: '10px', fontWeight: 700 }}>TEST</span>}
         </div>
       </td>
       <td

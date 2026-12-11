@@ -1,12 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { useGlobalCart } from '../../../shared/cart/CartContext';
 import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
-import { getMarketplaceTaxonomy, subscribeMarketplaceTaxonomyAuthChanges } from '../../../shared/api/marketplace-taxonomy-cache';
-import { supabase } from '../../../utils/supabase';
-import { getFashionMockProducts } from '../discover/marketplace-fashion-mock';
 
 type Product = {
   id: string;
@@ -29,16 +24,26 @@ type Product = {
     unit?: string | null;
     value: unknown;
   }>;
-  marketplace_subcategory_id?: string | null;
-  category?: string;
-  subcategory?: string;
+  category_slug?: string;
+  category_name?: string;
+  subcategory_slug?: string;
+  subcategory_name?: string;
+  created_at?: string | null;
+  is_recommended?: boolean;
+  is_featured?: boolean;
+  sort_order?: number;
+  sales_count?: number;
+  recent_sales_count?: number;
+  recent_engagement_count?: number;
+  trend_score?: number;
+  previous_trend_score?: number;
+  new_arrivals_window_days?: number;
 };
 
 export default function MarketplaceProductDiscoveryPage() {
   const { categoryId = '', subcategoryId = '' } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { addToCart } = useGlobalCart();
   const market = getMarketById(categoryId);
   const subcategory = getSubcategories(categoryId).find(
     (item) => item.id === subcategoryId,
@@ -56,26 +61,6 @@ export default function MarketplaceProductDiscoveryPage() {
   const [error, setError] = useState('');
   const marketplaceCategorySlug =
     categoryId === 'spaces' ? 'home-living' : categoryId;
-  const [taxonomy, setTaxonomy] = useState<
-    Array<{ id: string; slug: string; category_slug: string }>
-  >([]);
-
-  useEffect(() => subscribeMarketplaceTaxonomyAuthChanges(supabase.auth), []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    getMarketplaceTaxonomy()
-      .then(({ subcategories }) => {
-        if (!cancelled) setTaxonomy(subcategories);
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -129,27 +114,27 @@ export default function MarketplaceProductDiscoveryPage() {
     };
   }, []);
 
-  const taxonomyId = useMemo(
-    () =>
-      taxonomy.find(
-        (item) =>
-          item.category_slug === marketplaceCategorySlug &&
-          item.slug === subcategoryId,
-      )?.id || null,
-    [taxonomy, marketplaceCategorySlug, subcategoryId],
+  const normalizeCatalogueKey = (value?: string | null) =>
+    String(value || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+  const scoped = useMemo(
+    () => products.filter((product) => {
+      const categoryMatches =
+        normalizeCatalogueKey(product.category_slug) === normalizeCatalogueKey(marketplaceCategorySlug)
+        || normalizeCatalogueKey(product.category_name) === normalizeCatalogueKey(categoryLabel);
+      const subcategoryMatches =
+        normalizeCatalogueKey(product.subcategory_slug) === normalizeCatalogueKey(subcategoryId)
+        || normalizeCatalogueKey(product.subcategory_name) === normalizeCatalogueKey(subcategoryLabel);
+      return categoryMatches && subcategoryMatches;
+    }),
+    [products, marketplaceCategorySlug, subcategoryId, categoryLabel, subcategoryLabel],
   );
-
-  const scoped = useMemo(() => {
-    const apiProducts = taxonomyId
-      ? products.filter(
-          (product) => product.marketplace_subcategory_id === taxonomyId,
-        )
-      : [];
-
-    if (apiProducts.length) return apiProducts;
-    if (categoryId !== 'fashion') return [];
-    return getFashionMockProducts(subcategoryId);
-  }, [products, taxonomyId, categoryId, subcategoryId]);
 
   return (
     <main
@@ -227,31 +212,10 @@ export default function MarketplaceProductDiscoveryPage() {
       <div style={{ position: 'absolute', inset: '0', paddingTop: 70 }}>
         <MarketplaceProductMoodboard
           products={scoped}
+          loading={loading}
+          error={error}
           categoryLabel={categoryLabel}
           subcategoryLabel={subcategoryLabel}
-          onAddToCart={(product, variant, quantity) => {
-            const price = variant?.price ?? product.price;
-            if (typeof price !== 'number') {
-              toast.error('Price unavailable');
-              return;
-            }
-
-            addToCart({
-              id: product.id,
-              variantId: variant?.id,
-              variantName: variant?.name,
-              variantOptions: variant?.options || null,
-              name: product.name + (variant?.name ? ' · ' + variant.name : ''),
-              price: 'R ' + price.toFixed(2),
-              placeholderColor: 'bg-[var(--sf-surface-soft)]',
-              image_url: product.image_url ?? null,
-              description: product.description ?? null,
-              category: categoryLabel,
-              size: null,
-              quantity,
-            });
-            toast.success(quantity + ' × ' + product.name + ' added to cart');
-          }}
         />
       </div>
 
