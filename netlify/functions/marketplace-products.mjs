@@ -227,7 +227,7 @@ async function list(request) {
     JOIN public.marketplace_products mp
       ON mp.id = v.marketplace_product_id
     JOIN LATERAL (
-      SELECT r.show_on_card, r.show_in_detail
+      SELECT r.show_on_card, r.show_in_detail, r.is_variant_defining
       FROM public.marketplace_attribute_rules r
       WHERE r.definition_id = d.id
         AND r.marketplace_category_id = mp.marketplace_category_id
@@ -237,6 +237,7 @@ async function list(request) {
       ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC
       LIMIT 1
     ) visibility ON (visibility.show_in_detail IS TRUE OR visibility.show_on_card IS TRUE)
+      AND visibility.is_variant_defining IS NOT TRUE
     WHERE v.marketplace_product_id = ANY($1::uuid[])
       AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'
   `;
@@ -248,18 +249,44 @@ async function list(request) {
     WHERE v.marketplace_product_id = ANY($1::uuid[])
       AND d.scope IN ('marketplace', 'system')
   `;
-  const [vr, ar] = await Promise.all([
+  const [vr, ar, varr] = await Promise.all([
     pool.query('SELECT ' + variantColumns + ' FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
-    pool.query(adminScope ? adminAttributeSql : publicAttributeSql, [ids])
+    pool.query(adminScope ? adminAttributeSql : publicAttributeSql, [ids]),
+    pool.query(
+      adminScope
+        ? `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, d.validation, v.value
+           FROM public.marketplace_variant_attribute_values v
+           JOIN public.product_attribute_definitions d ON d.id = v.definition_id
+           WHERE v.marketplace_product_id = ANY($1::uuid[])
+             AND d.scope = 'system' AND d.is_active IS TRUE`
+        : `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, v.value
+           FROM public.marketplace_variant_attribute_values v
+           JOIN public.product_attribute_definitions d ON d.id = v.definition_id
+             AND d.scope = 'system' AND d.is_active IS TRUE
+           JOIN public.marketplace_products mp ON mp.id = v.marketplace_product_id
+           JOIN public.marketplace_attribute_rules r
+             ON r.definition_id = d.id
+            AND r.marketplace_category_id = mp.marketplace_category_id
+            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id = mp.marketplace_subcategory_id)
+            AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+           WHERE v.marketplace_product_id = ANY($1::uuid[])
+             AND r.show_in_detail IS TRUE
+             AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'`,
+      [ids],
+    )
   ]);
-  const vm = new Map(), am = new Map();
+  const vm = new Map(), am = new Map(), vam = new Map();
   for (const v of vr.rows) { const a=vm.get(v.marketplace_product_id)||[]; a.push(v); vm.set(v.marketplace_product_id,a); }
   for (const a of ar.rows) { const b=am.get(a.marketplace_product_id)||[]; b.push(a); am.set(a.marketplace_product_id,b); }
+  for (const a of varr.rows) { const b=vam.get(a.marketplace_variant_id)||[]; b.push(a); vam.set(a.marketplace_variant_id,b); }
   return json({ products: result.rows.map(p => {
     const resolvedAttributes = am.get(p.id) || [];
     return {
       ...p,
-      variants: vm.get(p.id) || [],
+      variants: (vm.get(p.id) || []).map(variant => ({
+        ...variant,
+        attributes: (vam.get(variant.id) || []).map(({ marketplace_product_id, marketplace_variant_id, ...attribute }) => attribute),
+      })),
       attributes: adminScope
         ? resolvedAttributes
         : resolvedAttributes.filter(attribute => attribute.show_in_detail === true),
@@ -290,32 +317,90 @@ async function save(body, update) {
     // An omitted variants field means the caller is editing product-level
     // details only. Preserve existing variant IDs and inventory references.
     if (Array.isArray(body.variants)) {
-      // Preserve variant identities because order lines and inventory records may
-      // reference them. Omitted variants are retired, never physically deleted.
+      // Retire omitted variants only after the supplied IDs have been reconciled.
+      const suppliedVariantIds = p.variants.map(v => v.id).filter(id => uuidPattern.test(String(id || '')));
       await client.query(
-        'UPDATE public.marketplace_product_variants SET is_active=FALSE, updated_at=now() WHERE marketplace_product_id=$1',
-        [productId],
+        'UPDATE public.marketplace_product_variants SET is_active=FALSE, updated_at=now() WHERE marketplace_product_id=$1 AND NOT (id = ANY($2::uuid[]))',
+        [productId, suppliedVariantIds],
       );
       for (const [i,v] of p.variants.entries()) {
-        const variant = await client.query(
-          `INSERT INTO public.marketplace_product_variants AS existing
-             (marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active)
-           VALUES($1,$2,$3,$4,$5,$6,$7,$8)
-           ON CONFLICT (sku) DO UPDATE SET
-             name=EXCLUDED.name,
-             price=EXCLUDED.price,
-             supplier_cost=EXCLUDED.supplier_cost,
-             options=EXCLUDED.options,
-             sort_order=EXCLUDED.sort_order,
-             is_active=EXCLUDED.is_active,
-             updated_at=now()
-           WHERE existing.marketplace_product_id=EXCLUDED.marketplace_product_id
-           RETURNING id`,
-          [productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false],
-        );
+        const variant = v.id && uuidPattern.test(String(v.id))
+          ? await client.query(
+              `UPDATE public.marketplace_product_variants
+               SET sku=$1,name=$2,price=$3,supplier_cost=$4,options=$5,sort_order=$6,is_active=$7,updated_at=now()
+               WHERE id=$8 AND marketplace_product_id=$9 RETURNING id`,
+              [v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false,v.id,productId],
+            )
+          : await client.query(
+              `INSERT INTO public.marketplace_product_variants
+                 (marketplace_product_id,sku,name,price,supplier_cost,options,sort_order,is_active)
+               VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+               ON CONFLICT (sku) DO UPDATE SET
+                 name=EXCLUDED.name, price=EXCLUDED.price, supplier_cost=EXCLUDED.supplier_cost,
+                 options=EXCLUDED.options, sort_order=EXCLUDED.sort_order,
+                 is_active=EXCLUDED.is_active, updated_at=now()
+               WHERE marketplace_product_variants.marketplace_product_id=EXCLUDED.marketplace_product_id
+               RETURNING id`,
+              [productId,v.sku.trim().toUpperCase(),typeof v.name==='string'?v.name.trim():'',Number(v.price),v.supplier_cost==null?null:Number(v.supplier_cost),JSON.stringify(v.options),i,v.is_active!==false],
+            );
         if (!variant.rowCount) {
-          throw Object.assign(new Error('Variant SKU is already assigned to another product.'), { code: '23505' });
+          throw Object.assign(new Error('Variant ID or SKU is invalid or belongs to another product.'), { code: '23505' });
         }
+        const variantId = variant.rows[0].id;
+        if (Array.isArray(v.attributes)) {
+          await client.query(
+            'DELETE FROM public.marketplace_variant_attribute_values WHERE marketplace_variant_id=$1',
+            [variantId],
+          );
+          for (const attribute of v.attributes) {
+            const definition = await client.query(
+              `SELECT d.id, d.data_type, d.validation, r.validation_override
+               FROM public.product_attribute_definitions d
+               JOIN public.marketplace_attribute_rules r
+                 ON r.definition_id=d.id AND r.marketplace_category_id=$2
+                AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+                AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+               WHERE d.attribute_key=$1 AND d.scope='system' AND d.is_active IS TRUE
+               ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC LIMIT 1`,
+              [attribute.key,t.category_id,t.subcategory_id],
+            );
+            if (!definition.rowCount || definition.rows[0].data_type !== attribute.data_type
+              || !isValidSystemAttributeValue({
+                data_type: definition.rows[0].data_type,
+                validation: { ...(definition.rows[0].validation || {}), ...(definition.rows[0].validation_override || {}) },
+              }, attribute.value)) {
+              await client.query('ROLLBACK');
+              return json({ error: `Variant attribute is invalid or not allowed: ${attribute.key}.` }, 400);
+            }
+            await client.query(
+              `INSERT INTO public.marketplace_variant_attribute_values
+               (marketplace_product_id,marketplace_variant_id,definition_id,value)
+               VALUES($1,$2,$3,$4)`,
+              [productId,variantId,definition.rows[0].id,JSON.stringify(attribute.value)],
+            );
+          }
+        }
+      }
+      const missingVariantRequired = await client.query(
+        `SELECT v.id, v.sku, d.attribute_key
+         FROM public.marketplace_product_variants v
+         JOIN public.marketplace_attribute_rules r
+           ON r.marketplace_category_id=$2
+          AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+          AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+         JOIN public.product_attribute_definitions d ON d.id=r.definition_id
+         LEFT JOIN public.marketplace_variant_attribute_values av
+           ON av.marketplace_variant_id=v.id AND av.definition_id=d.id
+         WHERE v.marketplace_product_id=$1 AND v.is_active IS TRUE
+           AND (r.is_required IS TRUE OR d.is_required IS TRUE)
+           AND (av.id IS NULL OR av.value IS NULL OR av.value='null'::jsonb
+             OR av.value='\"\"'::jsonb
+             OR (jsonb_typeof(av.value)='string' AND btrim(av.value #>> '{}')=''))`,
+        [productId,t.category_id,t.subcategory_id],
+      );
+      if (missingVariantRequired.rowCount) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Required variant attributes are missing: ' + missingVariantRequired.rows.map(row => row.sku + ':' + row.attribute_key).join(', ') + '.' }, 400);
       }
     }
     if (Array.isArray(body.attributes)) {
@@ -396,7 +481,7 @@ async function save(body, update) {
            ON v.definition_id=d.id AND v.marketplace_product_id=$1
          WHERE r.marketplace_category_id=$2
            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
-           AND r.is_active IS TRUE AND (r.is_required IS TRUE OR d.is_required IS TRUE)
+           AND r.is_active IS TRUE AND r.is_variant_defining IS NOT TRUE AND (r.is_required IS TRUE OR d.is_required IS TRUE)
            AND (v.id IS NULL OR v.value IS NULL OR v.value='null'::jsonb OR v.value='""'::jsonb OR (jsonb_typeof(v.value)='string' AND btrim(v.value #>> '{}')=''))
          ORDER BY r.sort_order
         `,
@@ -430,7 +515,7 @@ async function save(body, update) {
        WHERE mp.id=$1`,
       [productId],
     );
-    const [variantRows, attributeRows] = await Promise.all([
+    const [variantRows, attributeRows, variantAttributeRows] = await Promise.all([
       client.query(
         'SELECT id, marketplace_product_id, sku, name, price, options, is_active, sort_order FROM public.marketplace_product_variants WHERE marketplace_product_id=$1 ORDER BY sort_order',
         [productId],
@@ -440,7 +525,21 @@ async function save(body, update) {
                 d.is_required, d.sort_order, d.is_active, v.value
          FROM public.marketplace_product_attribute_values v
          JOIN public.product_attribute_definitions d ON d.id=v.definition_id
-         WHERE v.marketplace_product_id=$1 AND d.scope IN ('marketplace','system')`,
+         WHERE v.marketplace_product_id=$1 AND d.scope IN ('marketplace','system')
+           AND NOT EXISTS (
+             SELECT 1 FROM public.marketplace_attribute_rules r
+             WHERE r.definition_id=d.id AND r.marketplace_category_id=$2
+               AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+               AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+           )`,
+        [productId,t.category_id,t.subcategory_id],
+      ),
+      client.query(
+        `SELECT v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit,
+                d.validation, v.value
+         FROM public.marketplace_variant_attribute_values v
+         JOIN public.product_attribute_definitions d ON d.id=v.definition_id
+         WHERE v.marketplace_product_id=$1 AND d.scope='system'`,
         [productId],
       ),
     ]);
@@ -448,7 +547,7 @@ async function save(body, update) {
     return json({
       product: {
         ...hydrated.rows[0],
-        variants: variantRows.rows,
+        variants: variantRows.rows.map(variant => ({ ...variant, attributes: variantAttributeRows.rows.filter(attribute => attribute.marketplace_variant_id === variant.id).map(({ marketplace_variant_id, ...attribute }) => attribute) })),
         attributes: attributeRows.rows,
       },
     }, update ? 200 : 201);
