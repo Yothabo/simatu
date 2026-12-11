@@ -114,8 +114,13 @@ async function listAttributeDefinitions(request) {
      JOIN public.product_attribute_definitions d
        ON d.id = r.definition_id
      WHERE mc.slug = $1
+       AND mc.is_active IS TRUE
+       AND mc.publication_status = 'published'
+       AND mc.audience_policy = 'general'
        AND msc.id = $2
        AND msc.marketplace_category_id = mc.id
+       AND msc.is_active IS TRUE
+       AND msc.publication_status = 'published'
        AND r.is_active IS TRUE
        AND d.is_active IS TRUE
        AND d.scope = 'system'
