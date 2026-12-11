@@ -111,6 +111,8 @@ export default function MarketplaceVariantsFields({ form, definitions, onChange 
                             variantId={variant.id}
                             variantOwned
                             attributeKey={definition.attribute_key}
+                            dataType={definition.data_type}
+                            options={options}
                             value={value}
                             onValueChange={(nextValue) => updateAttribute(index, definition, nextValue)}
                             decision={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verification_decision}
