@@ -88,7 +88,7 @@ Important current gaps:
 
 - The marketplace product API writes directly to `marketplace_products`; it stores per-product attribute definitions under `scope='marketplace'`.
 - The existing marketplace scope means an attribute definition belongs to one marketplace product. It does not mean that the attribute applies to a category or subcategory.
-- No category/subcategory attribute applicability rule tables were found in the audited migrations.
+- `marketplace_attribute_rules` now provides reusable category-level and subcategory-level bindings for system attribute definitions. Public and admin API consumers must resolve these rules; definition scope alone is not a visibility or applicability policy.
 - The SQL and TypeScript attribute type contracts differ: SQL/API use `select`, while the domain model uses `single_select`.
 - The public marketplace business discovery query currently derives business eligibility through store category assignments and legacy `public.products` listings. This prevents service-only providers from being independently discoverable.
 - Product checkout currently validates and snapshots product/variant lines only.
@@ -392,6 +392,28 @@ Use attributes for descriptive/filterable characteristics. Use dedicated tables 
 - geographic service coverage where spatial queries are required.
 
 JSON is appropriate for bounded, typed attribute values or extensible metadata. It is not a substitute for relational operational state.
+
+### 6.6 Implemented marketplace product attribute governance
+
+The current marketplace product API now uses the following enforced boundary:
+
+- \`product_attribute_definitions\` with \`scope='system'\` contains reusable typed definitions.
+- \`marketplace_attribute_rules\` binds definitions to a category and optionally a subcategory. The most-specific active subcategory rule takes precedence over the category rule.
+- The admin product editor loads applicable definitions from a super-admin-only endpoint and renders fields from their stored data type and validation metadata.
+- Product writes for system definitions require an active matching category/subcategory rule. The server validates against the definition and rule-level validation override; client-provided labels and data types do not establish applicability.
+- Public product detail attributes are returned only when the resolved rule enables \`show_in_detail\`. Card attributes are returned separately when \`show_on_card\` is enabled.
+- Definitions marked \`verifiedOnly\` are withheld from public projections. The admin editor identifies these as verification-gated and does not allow ordinary product editing to publish them.
+- Product-specific definitions under \`scope='marketplace'\` remain administrator-only; they do not become public merely because they are attached to a marketplace product.
+- Package sizes are not stored as a generic product attribute editor field. Purchasable size/volume options belong to the product-variant model and require variant-specific price and inventory.
+
+Customer-facing copy is stored separately in \`marketplace_products.public_description\`. The legacy \`description\` column is retained as administrator-only internal notes and must never be selected by public catalogue projections. The migration introducing \`public_description\` must be applied to each intended environment before deploying API code that reads or writes the new column.
+
+Still outstanding:
+- a formal verification workflow for verified-only values, including verifier identity and audit history;
+- normalized variant attribute values and the use of \`is_variant_defining\` in variant creation and selection;
+- migration of existing product descriptions into curated public copy, based only on reviewed source material;
+- convergence of SQL/API \`select\` and TypeScript \`single_select\` value types;
+- regression coverage for every public consumer, search index and persisted cart payload.
 
 ## 7. Taxonomy audit and offering-type classification
 
