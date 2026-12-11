@@ -3704,6 +3704,16 @@
           "changedFiles": [
             "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md"
           ]
+        },
+        {
+          "note": "Hardened migration 005 for re-runs by grouping allowed units before JSON aggregation, preventing duplicate tablet/capsule entries if the migration is replayed on a fresh or manually reset test database.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "migration idempotency refinement committed; current-head CI pending",
+          "changedFiles": [
+            "database/migrations/20261211_005_marketplace_package_size_count_units.sql"
+          ]
         }
       ],
       "changedFiles": [
@@ -3847,7 +3857,7 @@
         "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API on the Netlify Beta function deployment."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T16:16:00.000Z",
+      "updatedAt": "2026-12-11T16:20:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
