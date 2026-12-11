@@ -101,6 +101,7 @@ export function useProductFormSubmit({
       supplier_cost: form.supplier_cost ?? null,
       sku: form.sku?.trim().toUpperCase() || null,
       description: form.description?.trim() || null,
+      public_description: form.public_description?.trim() || '',
       image_url: form.image_url?.trim() || null,
       is_active: form.is_active,
       marketplace_visible: marketplaceVisible,
