@@ -16,7 +16,6 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
       <ProductIdentityFields form={props.form} statusValue={props.statusValue} setStatusValue={props.setStatusValue} onChange={props.onChange} />
       <ProductPricingFields form={props.form} onChange={props.onChange} />
       <MarketplaceAttributesFields form={props.form} definitions={props.marketplaceAttributeDefinitions} loading={props.isLoadingMarketplaceAttributes} error={props.marketplaceAttributesError} onChange={props.onChange} />
-      <MarketplaceVariantsFields form={props.form} definitions={props.marketplaceAttributeDefinitions} onChange={props.onChange} />
 
       <section style={SECTION_STYLE}>
         <label style={{ display: 'grid', gap: 6, color: 'var(--admin-text-primary)', fontSize: 'var(--admin-size-body)' }}>Marketplace category
@@ -27,6 +26,8 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
         </label>
         {props.marketplaceTaxonomyError && <span role="status" style={{ color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>{props.marketplaceTaxonomyError}</span>}
       </section>
+
+      <MarketplaceVariantsFields form={props.form} definitions={props.marketplaceAttributeDefinitions} onChange={props.onChange} />
 
       <section style={{ display: 'grid', gap: 'var(--admin-space-md)' }}>
         <ProductDescriptionField form={props.form} onChange={props.onChange} />
