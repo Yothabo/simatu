@@ -30,7 +30,6 @@ export default function AdminProductForm({
   const [form, setForm] = useState<AdminProduct>(EMPTY_PRODUCT);
   const [statusValue, setStatusValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
-  const [sizeInput, setSizeInput] = useState('');
 
   const { isDraftHydrated, clearDraft } = useProductDraft({
     isOpen,
@@ -65,7 +64,6 @@ export default function AdminProductForm({
 
   const handleClose = useCallback(() => {
     clearDraft();
-    setSizeInput('');
     onClose();
   }, [clearDraft, onClose]);
 
@@ -140,8 +138,6 @@ export default function AdminProductForm({
         form={form}
         statusValue={statusValue}
         setStatusValue={setStatusValue}
-        sizeInput={sizeInput}
-        setSizeInput={setSizeInput}
         marketplaceCategoryOptions={marketplaceCategoryOptions}
         marketplaceSubcategoryOptions={marketplaceSubcategoryOptions}
         isLoadingMarketplaceTaxonomy={isLoadingMarketplaceTaxonomy}
@@ -152,8 +148,6 @@ export default function AdminProductForm({
         isUploading={isUploading}
         onChange={handleChange}
         onImageUpload={handleImageUpload}
-        onAddSize={addSize}
-        onRemoveSize={removeSize}
       />
     </AdminFormModal>
   );
