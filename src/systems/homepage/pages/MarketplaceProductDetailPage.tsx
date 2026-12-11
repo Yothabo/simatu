@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 
-type ProductVariant = { id: string; name?: string; price: number; options?: Record<string, unknown>; attributes?: ProductAttribute[] };
+type ProductVariant = { id: string; name?: string; price: number; attributes?: ProductAttribute[] };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
 type Product = {
   id: string; name: string; description?: string | null; price?: number; image_url?: string | null;
@@ -23,6 +23,10 @@ const displayValue = (value: unknown) => {
   if (typeof value === 'object') return Object.values(value as Record<string, unknown>).join(' · ');
   return String(value);
 };
+
+const variantLabel = (variant: ProductVariant) => variant.name?.trim()
+  || (variant.attributes || []).map((attribute) => displayValue(attribute.value) + (attribute.unit ? ' ' + attribute.unit : '')).filter(Boolean).join(' · ')
+  || 'Option';
 
 type MarketplaceProductDetailPageProps = { overlay?: boolean };
 
@@ -90,7 +94,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       id: product.id,
       variantId: selectedVariant?.id,
       variantName: selectedVariant?.name,
-      variantOptions: selectedVariant?.options || (selectedVariant?.attributes?.length ? Object.fromEntries(selectedVariant.attributes.map((attribute) => [attribute.attribute_key || attribute.label || 'specification', attribute.value])) : null),
+      variantOptions: selectedVariant?.attributes?.length ? Object.fromEntries(selectedVariant.attributes.map((attribute) => [attribute.attribute_key || attribute.label || 'specification', attribute.value])) : null,
       name: product.name + (selectedVariant?.name ? ' · ' + selectedVariant.name : ''),
       price: 'R ' + price.toFixed(2),
       placeholderColor: 'bg-[var(--sf-surface-soft)]',
@@ -147,7 +151,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                   <select value={variantId} onChange={(event) => setVariantId(event.target.value)}>
                     {product.variants?.map((variant) => (
                       <option key={variant.id} value={variant.id}>
-                        {variant.name || displayValue(variant.options) || 'Option'} · {money(variant.price)}
+                        {variantLabel(variant)} · {money(variant.price)}
                       </option>
                     ))}
                   </select>
