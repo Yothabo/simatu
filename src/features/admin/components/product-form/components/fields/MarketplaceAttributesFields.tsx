@@ -113,6 +113,8 @@ export default function MarketplaceAttributesFields({
                 <VerifiedAttributeControl
                   productId={form.id}
                   attributeKey={definition.attribute_key}
+                  dataType={definition.data_type}
+                  options={options}
                   value={value}
                   onValueChange={(nextValue) => updateValue(definition, nextValue)}
                   decision={current.get(definition.attribute_key)?.verification_decision}
