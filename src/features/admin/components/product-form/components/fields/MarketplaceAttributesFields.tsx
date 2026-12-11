@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import VerifiedAttributeControl from './VerifiedAttributeControl';
 import type {
   AdminProductAttribute,
   AdminProduct,
@@ -109,9 +110,16 @@ export default function MarketplaceAttributesFields({
             <label key={definition.id} style={LABEL_STYLE} htmlFor={common.id}>
               <span>{definition.label}{definition.is_required ? ' *' : ''}</span>
               {verifiedOnly ? (
-                <div style={{ ...FIELD_STYLE, display: 'flex', alignItems: 'center', color: 'var(--admin-text-secondary)' }}>
-                  {value == null || value === '' ? 'Requires verification before entry' : String(value)}
-                </div>
+                <VerifiedAttributeControl
+                  productId={form.id}
+                  attributeKey={definition.attribute_key}
+                  value={value}
+                  decision={current.get(definition.attribute_key)?.verification_decision}
+                  verifierEmail={current.get(definition.attribute_key)?.verifier_email}
+                  verifiedAt={current.get(definition.attribute_key)?.verification_created_at}
+                  evidenceReference={current.get(definition.attribute_key)?.evidence_reference}
+                  notes={current.get(definition.attribute_key)?.verification_notes}
+                />
               ) : definition.data_type === 'boolean' ? (
                 <select {...common} value={typeof value === 'boolean' ? String(value) : ''} onChange={(event) => updateValue(definition, event.target.value === 'true')}>
                   <option value="">Not specified</option>
