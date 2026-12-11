@@ -101,7 +101,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   };
 
   return (
-    <main className={overlay ? 'marketplace-product-detail marketplace-product-detail--overlay' : 'marketplace-product-detail'} style={overlay ? undefined : { minHeight: '100dvh', background: '#111', color: '#f4f1ec', padding: 'max(18px, env(safe-area-inset-top)) 20px 48px' }}>
+    <main className={overlay ? 'marketplace-product-detail marketplace-product-detail--overlay' : 'marketplace-product-detail'} role={overlay ? 'dialog' : undefined} aria-modal={overlay ? true : undefined} aria-label={overlay ? 'Product details' : undefined} style={overlay ? undefined : { minHeight: '100dvh', background: '#111', color: '#f4f1ec', padding: 'max(18px, env(safe-area-inset-top)) 20px 48px' }}>
       <header style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', alignItems: 'center', minHeight: 48 }}>
         <button type="button" onClick={() => navigate(-1)} aria-label="Go back" style={{ border: 0, background: 'transparent', color: 'inherit', fontSize: 26, padding: '4px 12px 4px 0', cursor: 'pointer' }}>←</button>
         <span style={{ fontSize: 12, opacity: .62 }}>Marketplace</span>
