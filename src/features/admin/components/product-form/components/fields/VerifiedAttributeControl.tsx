@@ -4,6 +4,7 @@ import { verifyMarketplaceAttribute } from '../../utils/verifyMarketplaceAttribu
 type Props = {
   productId?: string;
   variantId?: string;
+  variantOwned?: boolean;
   attributeKey: string;
   value: unknown;
   onValueChange: (value: unknown) => void;
@@ -26,7 +27,7 @@ export default function VerifiedAttributeControl(props: Props) {
   const [notes, setNotes] = useState(props.notes || '');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const canVerify = Boolean(props.productId && props.value != null && props.value !== '');
+  const canVerify = Boolean(props.productId && props.value != null && props.value !== '' && (!props.variantOwned || props.variantId));
   const submit = async (decision: 'verified' | 'rejected') => {
     if (!props.productId || !evidence.trim()) {
       setMessage('A saved product and evidence reference are required.');
