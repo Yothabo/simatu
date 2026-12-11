@@ -2702,6 +2702,21 @@
           "changedFiles": [
             "src/systems/homepage/discover/moodboard-search.css"
           ]
+        },
+        {
+          "note": "Implemented product detail as a retained-background route overlay: product-card and moodboard-search navigation preserve the originating location; the product detail module is eagerly imported so the click does not wait for a lazy route chunk; cached product data renders immediately while catalogue revalidation runs in the background. The overlay uses the search/menu translucent grey glass surface, blur, matching highlight/shadow, responsive floating insets, reduced-motion support and dialog semantics. Added regression tests for immediate cached rendering and retained category background. Local build/unit verification and visual confirmation are pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T12:15:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote implementation committed on codex/simatu-work; local Termux verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/app/App.tsx",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tests/unit/MarketplaceProductDetailPage.test.tsx",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2785,7 +2800,10 @@
         "tests/unit/netlify-database-tls.test.ts",
         "tests/unit/pharmaceutical-eligibility.test.ts",
         "tests/unit/provider-bookings-api.test.ts",
-        "tests/unit/provider-service-catalogue-api.test.ts"
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "src/app/App.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "tests/unit/MarketplaceProductDetailPage.test.tsx"
       ],
       "verification": {
         "checks": [
@@ -2903,6 +2921,21 @@
             "name": "Search results/menu surface parity",
             "status": "pending",
             "details": "CSS updated on codex/simatu-work; awaiting post-pull visual confirmation and build/unit rerun."
+          },
+          {
+            "name": "Product detail instant-open regression",
+            "status": "pending",
+            "details": "Added a test that the cached product renders before the background fetch resolves; awaiting GitHub Actions and local test execution."
+          },
+          {
+            "name": "Product detail retained-background overlay",
+            "status": "pending",
+            "details": "Added navigation-state coverage and route overlay implementation; awaiting browser verification at desktop and mobile widths."
+          },
+          {
+            "name": "Product detail glass surface parity",
+            "status": "pending",
+            "details": "Overlay uses the same rgba(128,128,128,.35), 26px backdrop blur and matching inset highlight/shadow as predictive search/menu; awaiting visual confirmation."
           }
         ]
       },
@@ -2933,10 +2966,11 @@
         "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock.",
         "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence.",
         "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change.",
-        "Pull the predictive-search thumbnail crop refinement and visually confirm product images fill their 54×62 result containers without distortion or unintended subject cropping on desktop and mobile."
+        "Pull the predictive-search thumbnail crop refinement and visually confirm product images fill their 54×62 result containers without distortion or unintended subject cropping on desktop and mobile.",
+        "Pull the product-detail overlay changes and verify product clicks from both category product lists and moodboard search: instant cached render, category/moodboard retained behind the floating glass panel, back navigation restores scroll position, and direct product URLs still work. Run the focused product detail and moodboard tests, npm run build, and npm run test:unit; inspect desktop and mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T11:55:00.000Z",
+      "updatedAt": "2026-12-11T12:15:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
