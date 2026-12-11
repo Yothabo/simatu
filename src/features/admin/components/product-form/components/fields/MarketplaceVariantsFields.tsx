@@ -111,6 +111,7 @@ export default function MarketplaceVariantsFields({ form, definitions, onChange 
                             variantId={variant.id}
                             attributeKey={definition.attribute_key}
                             value={value}
+                            onValueChange={(nextValue) => updateAttribute(index, definition, nextValue)}
                             decision={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verification_decision}
                             verifierEmail={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verifier_email}
                             verifiedAt={variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.verification_created_at}
