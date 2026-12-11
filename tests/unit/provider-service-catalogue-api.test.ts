@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
@@ -36,7 +36,13 @@ function makeRequest(path: string, method = 'GET', body?: unknown) {
   });
 }
 
+afterEach(() => vi.unstubAllEnvs());
+
 beforeEach(() => {
+  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'test');
+  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'false');
+  vi.stubEnv('VERCEL_ENV', 'preview');
+  vi.stubEnv('CONTEXT', 'deploy-preview');
   vi.clearAllMocks();
   mocks.requireAdmin.mockResolvedValue({
     id: '423e4567-e89b-42d3-a456-426614174000',
@@ -60,6 +66,33 @@ describe('provider service catalogue API', () => {
     expect(response.status).toBe(200);
     expect(mocks.query.mock.calls[0][1]).toEqual([storeId, false]);
     expect(mocks.query.mock.calls[0][0]).toContain("s.slug NOT LIKE 'test-%'");
+  });
+
+  it('exposes test services only when the explicit non-production Beta fixture gate is enabled', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+
+    const response = await providerServices(new Request(
+      'https://example.test/.netlify/functions/provider-services',
+    ));
+
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][1]).toEqual([storeId, true]);
+  });
+
+  it('hides Beta fixtures in production even when the explicit fixture gate is enabled', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+    vi.stubEnv('CONTEXT', 'production');
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+
+    const response = await providerServices(new Request(
+      'https://example.test/.netlify/functions/provider-services',
+    ));
+
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][1]).toEqual([storeId, false]);
   });
 
   it('rejects platform admins attempting provider service writes', async () => {
