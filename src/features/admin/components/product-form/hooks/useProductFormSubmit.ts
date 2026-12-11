@@ -4,6 +4,10 @@ import toast from 'react-hot-toast';
 import { supabase } from '../../../../../utils/supabase';
 import { getProductStoragePath } from '../utils';
 import type { AdminProduct, MarketplaceAttributeDefinition } from '../types';
+
+function mergedAttributeValidation(definition: MarketplaceAttributeDefinition) {
+  return { ...(definition.validation || {}), ...(definition.validation_override || {}) };
+}
 import type { AdminRow } from '../../../types/admin.types';
 
 type UseProductFormSubmitArgs = {
@@ -59,6 +63,7 @@ export function useProductFormSubmit({
       value == null || value === '' || (Array.isArray(value) && value.length === 0);
     const requiredMissing = marketplaceAttributeDefinitions.find((definition) =>
       definition.is_required
+      && !definition.is_variant_defining
       && !definition.validation?.verifiedOnly
       && !definition.validation_override?.verifiedOnly
       && isEmptyAttribute(
@@ -70,7 +75,7 @@ export function useProductFormSubmit({
     if (requiredMissing) return toast.error(requiredMissing.label + ' is required');
 
     setIsSaving(true);
-    const attributes = marketplaceAttributeDefinitions.flatMap((definition) => {
+    const attributes = marketplaceAttributeDefinitions.filter((definition) => !definition.is_variant_defining).flatMap((definition) => {
       const validation = {
         ...(definition.validation || {}),
         ...(definition.validation_override || {}),
@@ -88,6 +93,49 @@ export function useProductFormSubmit({
         value,
       }];
     });
+    const variants = (form.variants || []).map((variant) => {
+      const variantAttributes = marketplaceAttributeDefinitions
+        .filter((definition) => definition.is_variant_defining && mergedAttributeValidation(definition).verifiedOnly !== true)
+        .flatMap((definition) => {
+          const value = variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.value;
+          return isEmptyAttribute(value) ? [] : [{ key: definition.attribute_key, data_type: definition.data_type, value }];
+        });
+      const options = Object.fromEntries(variantAttributes.map((attribute) => [attribute.key, attribute.value]));
+      const displayName = variant.name?.trim() || Object.values(options)
+        .map((value) => Array.isArray(value) ? value.join(', ') : String(value))
+        .join(' · ');
+      return {
+        ...(variant.id ? { id: variant.id } : {}),
+        sku: variant.sku.trim().toUpperCase(),
+        name: displayName,
+        price: variant.price,
+        supplier_cost: variant.supplier_cost ?? null,
+        options,
+        is_active: variant.is_active !== false,
+        attributes: variantAttributes,
+      };
+    });
+    if (variants.some((variant) => !variant.sku || !Number.isFinite(Number(variant.price)) || Number(variant.price) < 0)) {
+      setIsSaving(false);
+      return toast.error('Every variant needs a unique SKU and a valid price');
+    }
+    const duplicateVariantSkus = variants.map((variant) => variant.sku);
+    if (new Set(duplicateVariantSkus).size !== duplicateVariantSkus.length) {
+      setIsSaving(false);
+      return toast.error('Variant SKUs must be unique within this product');
+    }
+    const requiredVariantMissing = variants.some((variant) =>
+      marketplaceAttributeDefinitions.some((definition) =>
+        definition.is_variant_defining && definition.is_required
+        && mergedAttributeValidation(definition).verifiedOnly !== true
+        && isEmptyAttribute(variant.attributes.find((attribute) => attribute.key === definition.attribute_key)?.value),
+      ),
+    );
+    if (requiredVariantMissing) {
+      setIsSaving(false);
+      return toast.error('Complete all required variant specifications');
+    }
+
     const marketplaceVisible = form.marketplace_category_slug === 'pharmaceuticals'
       ? attributeValue('sale_eligibility') === 'eligible'
         && attributeValue('prescription_required') === false
@@ -107,6 +155,7 @@ export function useProductFormSubmit({
       marketplace_visible: marketplaceVisible,
       sort_order: form.sort_order,
       attributes,
+      variants,
       category_slug: form.marketplace_category_slug,
       subcategory_id: form.marketplace_subcategory_id,
     };
