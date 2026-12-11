@@ -2692,6 +2692,16 @@
           "changedFiles": [
             "src/systems/homepage/discover/moodboard-search.css"
           ]
+        },
+        {
+          "note": "Updated predictive-search product thumbnails to fill their fixed image containers using object-fit: cover, preserving the existing 54×62 sizing, rounded corners and result-row layout. This crops excess image area rather than letterboxing product photography.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T11:55:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CSS refinement committed on codex/simatu-work; visual confirmation and local build/unit verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard-search.css"
+          ]
         }
       ],
       "changedFiles": [
@@ -2922,10 +2932,11 @@
         "Verify the generated dataset against the live taxonomy: 13 published Pharmaceuticals subcategories, at least 15 unique products per subcategory, unique image URLs/photo IDs, approximately 195 products and 273 synthetic historical orders, valid inventory balances/movements and purchase events only for paid non-cancelled orders.",
         "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock.",
         "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence.",
-        "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change."
+        "Pull the search-panel surface refinement and visually confirm the Moodboard and category search result panels use the same translucent grey background as the Discover menu at desktop and mobile widths. Re-run npm run build and npm run test:unit after the CSS-only change.",
+        "Pull the predictive-search thumbnail crop refinement and visually confirm product images fill their 54×62 result containers without distortion or unintended subject cropping on desktop and mobile."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T11:42:26.402Z",
+      "updatedAt": "2026-12-11T11:55:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
