@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { useGlobalCart } from '../../../shared/cart/CartContext';
 import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
 
@@ -46,7 +44,6 @@ export default function MarketplaceProductDiscoveryPage() {
   const { categoryId = '', subcategoryId = '' } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { addToCart } = useGlobalCart();
   const market = getMarketById(categoryId);
   const subcategory = getSubcategories(categoryId).find(
     (item) => item.id === subcategoryId,
@@ -219,29 +216,6 @@ export default function MarketplaceProductDiscoveryPage() {
           error={error}
           categoryLabel={categoryLabel}
           subcategoryLabel={subcategoryLabel}
-          onAddToCart={(product, variant, quantity) => {
-            const price = variant?.price ?? product.price;
-            if (typeof price !== 'number') {
-              toast.error('Price unavailable');
-              return;
-            }
-
-            addToCart({
-              id: product.id,
-              variantId: variant?.id,
-              variantName: variant?.name,
-              variantOptions: variant?.options || null,
-              name: product.name + (variant?.name ? ' · ' + variant.name : ''),
-              price: 'R ' + price.toFixed(2),
-              placeholderColor: 'bg-[var(--sf-surface-soft)]',
-              image_url: product.image_url ?? null,
-              description: product.description ?? null,
-              category: categoryLabel,
-              size: null,
-              quantity,
-            });
-            toast.success(quantity + ' × ' + product.name + ' added to cart');
-          }}
         />
       </div>
 
