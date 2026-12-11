@@ -3674,6 +3674,14 @@
             "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
             "tests/unit/marketplace-products-api.test.ts"
           ]
+        },
+        {
+          "note": "Seeded isolated SIM-014 variant QA data: one synthetic parent product, 20-tablet and 50-tablet variants, governed parent/variant attributes, separate inventory balances, and pending plus paid test orders. Verified variant-specific stock reservation and fulfilment state.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:03:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Supabase test database fixture batch sim-014-variant-model-qa verified; no production database exists; latest CI build and Supabase audit passed on 991f88c",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3782,24 +3790,40 @@
             "name": "Supabase transactional variant stock test",
             "status": "passed",
             "details": "A rolled-back PL/pgSQL subtransaction created two package-size variants, reserved 2 and 3 units against separate balances, committed fulfilment, asserted remaining stock of 5 and 6 with zero reserved and two committed reservations, then rolled back all temporary rows. A follow-up query confirmed zero temporary products, orders, reservations or movements."
+          },
+          {
+            "name": "Count-based package-size validation",
+            "status": "passed",
+            "details": "Migration 20261211_005 applied to the Supabase test database. package_size now accepts tablets, capsules, sachets, pieces, packs and doses in addition to existing volume/weight units. Unit tests cover 20 tablets and reject unsupported units."
+          },
+          {
+            "name": "Variant catalogue fixture",
+            "status": "passed",
+            "details": "Created isolated test batch sim-014-variant-model-qa with one parent product, two stable variant IDs (20 tablets and 50 tablets), eight parent attributes, two variant package_size attributes, and independently initialized stock balances."
+          },
+          {
+            "name": "Variant order and inventory continuity",
+            "status": "passed",
+            "details": "Created one pending/unpaid order with a two-unit reservation for the 20-tablet variant and one confirmed/paid order with a committed one-unit reservation for the 50-tablet variant. Verified each order item references its stable variant ID and option snapshot. Stock balances reconcile: 20-pack 100 on-hand/2 reserved; 50-pack 99 on-hand/0 reserved."
           }
         ],
-        "latestHead": "86e438f79e74cc19ee39cfc7ab5ec9e84602786b",
+        "latestHead": "991f88ce8fbc7940aed228bf5e8c85d670ce2dfc",
         "buildRunId": 48817279701,
         "buildConclusion": "success",
         "readOnlyAuditRunId": 48817279626,
         "readOnlyAuditConclusion": "success",
         "pendingItems": [
-          "Browser-level admin/customer journey for product creation, package-size variant editing, verification/rejection and checkout. The latest available Vercel preview is behind the current branch head; a new preview deployment would be required to exercise the latest code in a browser."
+          "Run authenticated browser-level admin/customer journeys on the Beta app for editing product and variant attributes, verification/rejection, variant selection and cart checkout.",
+          "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API; the current Vercel preview serves the SPA shell but its /api/marketplace-* paths fall back to index.html, so the Netlify Beta function deployment is required for that API-level browser test."
         ]
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout.",
-        "Run a live test-database checkout using the existing synthetic product batch after selecting a safe fixture product; validate stock reservation and order continuity without retaining temporary orders."
+        "Run authenticated browser-level admin/customer journeys on the Beta app for editing product and variant attributes, verification/rejection, variant selection and cart checkout.",
+        "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API on the Netlify Beta function deployment."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:55:00.000Z",
+      "updatedAt": "2026-12-11T16:03:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
