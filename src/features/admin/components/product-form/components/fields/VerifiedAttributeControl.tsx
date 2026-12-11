@@ -90,7 +90,7 @@ export default function VerifiedAttributeControl(props: Props) {
         <textarea
           style={{ ...inputStyle, minHeight: 72, resize: 'vertical' }}
           value={Array.isArray(props.value) ? props.value.join(', ') : ''}
-          onChange={(event) => props.onValueChange(event.target.value.split(/[\\n,]+/).map((item) => item.trim()).filter(Boolean))}
+          onChange={(event) => props.onValueChange(event.target.value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean))}
           placeholder="Enter values separated by commas"
           aria-label="Attribute values requiring verification"
         />
