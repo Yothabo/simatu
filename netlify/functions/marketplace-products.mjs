@@ -648,6 +648,114 @@ async function save(body, update) {
   } catch(e) { await client.query('ROLLBACK').catch(()=>{}); if(e?.code==='23505') return json({ error:'Product or variant SKU is already in use.' },409); throw e; } finally { client.release(); }
 }
 
+async function verifyAttribute(body, admin) {
+  const productId = String(body?.product_id || '');
+  const variantId = body?.variant_id == null ? null : String(body.variant_id);
+  const attributeKey = String(body?.attribute_key || '');
+  const decision = body?.decision;
+  const evidenceReference = typeof body?.evidence_reference === 'string' ? body.evidence_reference.trim() : '';
+  const notes = typeof body?.notes === 'string' ? body.notes.trim() : '';
+
+  if (!uuidPattern.test(productId) || (variantId && !uuidPattern.test(variantId))
+    || !/^[a-z][a-z0-9_]{0,79}$/.test(attributeKey)
+    || !['verified', 'rejected'].includes(decision)
+    || evidenceReference.length < 3 || evidenceReference.length > 2048
+    || notes.length > 2000) {
+    return json({ error: 'A valid product, attribute, decision and evidence reference are required.' }, 400, {
+      'Cache-Control': 'private, no-store',
+    });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const product = await client.query(
+      'SELECT marketplace_category_id, marketplace_subcategory_id FROM public.marketplace_products WHERE id=$1 FOR UPDATE',
+      [productId],
+    );
+    if (!product.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Product not found.' }, 404, { 'Cache-Control': 'private, no-store' });
+    }
+    const taxonomy = product.rows[0];
+    const definition = await client.query(
+      `SELECT d.id, d.validation, r.validation_override, r.is_variant_defining
+       FROM public.product_attribute_definitions d
+       JOIN public.marketplace_attribute_rules r
+         ON r.definition_id=d.id AND r.marketplace_category_id=$2
+        AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+        AND r.is_active IS TRUE
+       WHERE d.attribute_key=$1 AND d.scope='system' AND d.is_active IS TRUE
+       ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC LIMIT 1`,
+      [attributeKey, taxonomy.marketplace_category_id, taxonomy.marketplace_subcategory_id],
+    );
+    if (!definition.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'This attribute is not applicable to the product taxonomy.' }, 400, {
+        'Cache-Control': 'private, no-store',
+      });
+    }
+    const rule = definition.rows[0];
+    const validation = { ...(rule.validation || {}), ...(rule.validation_override || {}) };
+    if (validation.verifiedOnly !== true) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Only attributes marked as requiring independent verification can be verified here.' }, 400, {
+        'Cache-Control': 'private, no-store',
+      });
+    }
+    let valueResult;
+    if (variantId) {
+      if (rule.is_variant_defining !== true) {
+        await client.query('ROLLBACK');
+        return json({ error: 'This attribute belongs to the parent product, not a variant.' }, 400, {
+          'Cache-Control': 'private, no-store',
+        });
+      }
+      valueResult = await client.query(
+        'SELECT value FROM public.marketplace_variant_attribute_values WHERE marketplace_product_id=$1 AND marketplace_variant_id=$2 AND definition_id=$3',
+        [productId, variantId, rule.id],
+      );
+    } else {
+      if (rule.is_variant_defining === true) {
+        await client.query('ROLLBACK');
+        return json({ error: 'This attribute must be verified against a specific variant.' }, 400, {
+          'Cache-Control': 'private, no-store',
+        });
+      }
+      valueResult = await client.query(
+        'SELECT value FROM public.marketplace_product_attribute_values WHERE marketplace_product_id=$1 AND definition_id=$2',
+        [productId, rule.id],
+      );
+    }
+    if (!valueResult.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Enter an attribute value before recording its verification.' }, 400, {
+        'Cache-Control': 'private, no-store',
+      });
+    }
+    const verifierId = uuidPattern.test(String(admin?.id || '')) ? admin.id : null;
+    const verifierEmail = typeof admin?.email === 'string' ? admin.email : null;
+    const inserted = await client.query(
+      `INSERT INTO public.marketplace_attribute_verification_events
+       (marketplace_product_id, marketplace_variant_id, definition_id, owner_scope,
+        value_snapshot, decision, verifier_id, verifier_email, evidence_reference, notes)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       RETURNING decision, verifier_id, verifier_email, created_at,
+                 evidence_reference, value_snapshot`,
+      [productId, variantId, rule.id, variantId ? 'variant' : 'product',
+        JSON.stringify(valueResult.rows[0].value), decision, verifierId, verifierEmail,
+        evidenceReference, notes || null],
+    );
+    await client.query('COMMIT');
+    return json({ verification: inserted.rows[0] }, 200, { 'Cache-Control': 'private, no-store' });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function remove(body) {
   if (!uuidPattern.test(String(body?.id||''))) return json({ error:'Valid product ID required.' },400);
   // Products can be referenced by historical order lines, analytics and inventory.
@@ -670,6 +778,9 @@ export default async (request) => {
     const auth=await superAdmin(request); if(auth.response) return auth.response;
     let body; try { body=await request.json(); } catch { return json({error:'Malformed JSON.'},400); }
     if(request.method==='DELETE') return await remove(body);
+    if (request.method === 'PATCH' && body?.action === 'verify-attribute') {
+      return await verifyAttribute(body, auth.admin);
+    }
     if (request.method === 'PATCH' && body?.action === 'set-status') {
       if (!uuidPattern.test(String(body.id || '')) || typeof body.is_active !== 'boolean') {
         return json({ error: 'Valid product ID and status are required.' }, 400);
