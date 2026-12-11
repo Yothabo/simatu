@@ -125,15 +125,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 ? <img className="marketplace-product-detail__hero-image" src={product.image_url} alt={product.name} />
                 : <div className="marketplace-product-detail__image-fallback">No product image</div>}
               <div className="marketplace-product-detail__hero-shade" />
-              <button className="marketplace-product-detail__back" type="button" onClick={() => navigate(-1)} aria-label="Cancel and go back">←</button>
               <div className="marketplace-product-detail__hero-copy">
                 <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
                 <h1>{product.name}</h1>
-                <strong>{typeof price === 'number' ? money(price) : 'Price unavailable'}</strong>
               </div>
             </section>
 
             <section className="marketplace-product-detail__information">
+              <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>
               <div className="marketplace-product-detail__section-heading">
                 <span>Product details</span>
                 {product.sku && <small>SKU · {product.sku}</small>}
@@ -211,10 +210,8 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           height: 100dvh;
           border: 0;
           border-radius: 0;
-          background: rgba(128,128,128,.35);
-          backdrop-filter: blur(26px) saturate(185%);
-          -webkit-backdrop-filter: blur(26px) saturate(185%);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+          background: #111;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
           animation: marketplace-product-detail-enter .24s cubic-bezier(.2,.65,.25,1) both;
         }
         .marketplace-product-detail__scroll {
@@ -259,24 +256,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           position: absolute;
           inset: 0;
           z-index: -1;
-          background: linear-gradient(180deg,rgba(0,0,0,.12) 25%,rgba(0,0,0,.18) 48%,rgba(0,0,0,.82) 100%);
-        }
-        .marketplace-product-detail__back {
-          position: absolute;
-          top: max(16px,env(safe-area-inset-top));
-          left: var(--product-detail-gutter);
-          display: grid;
-          place-items: center;
-          width: 42px;
-          height: 42px;
-          border: 1px solid rgba(255,255,255,.28);
-          border-radius: 50%;
-          background: rgba(18,18,18,.35);
-          color: #fff;
-          font-size: 25px;
-          cursor: pointer;
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
+          background: linear-gradient(180deg,rgba(0,0,0,.04) 18%,rgba(0,0,0,.16) 48%,#111 100%);
         }
         .marketplace-product-detail__hero-copy {
           width: 100%;
@@ -297,17 +277,18 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           font-weight: 500;
           text-wrap: balance;
         }
-        .marketplace-product-detail__hero-copy strong {
-          display: block;
-          margin-top: 12px;
-          font-size: clamp(18px,2.5vw,24px);
+        .marketplace-product-detail__price {
+          margin: 0 0 22px;
+          font-size: clamp(22px,3vw,30px);
+          line-height: 1.2;
           font-weight: 600;
         }
         .marketplace-product-detail__information {
-          width: min(100%, 1040px);
+          width: 100%;
           box-sizing: border-box;
           margin: 0 auto;
           padding: 28px var(--product-detail-gutter) 42px;
+          background: #111;
         }
         .marketplace-product-detail__section-heading {
           display: flex;
@@ -399,9 +380,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           flex: 0 0 auto;
           padding: 12px var(--product-detail-gutter) max(12px,env(safe-area-inset-bottom));
           border-top: 1px solid rgba(255,255,255,.14);
-          background: rgba(25,25,25,.72);
-          backdrop-filter: blur(24px) saturate(170%);
-          -webkit-backdrop-filter: blur(24px) saturate(170%);
+          background: rgba(128,128,128,.35);
+          backdrop-filter: blur(26px) saturate(185%);
+          -webkit-backdrop-filter: blur(26px) saturate(185%);
         }
         .marketplace-product-detail__actions button {
           min-height: 52px;
@@ -411,10 +392,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           cursor: pointer;
         }
         .marketplace-product-detail__cancel {
-          border: 1px solid rgba(244,241,236,.42);
+          border: 0;
           background: transparent;
           color: #f4f1ec;
         }
+        .marketplace-product-detail__cancel:hover { color: rgba(244,241,236,.72); }
         .marketplace-product-detail__add {
           border: 0;
           background: #f4f1ec;
