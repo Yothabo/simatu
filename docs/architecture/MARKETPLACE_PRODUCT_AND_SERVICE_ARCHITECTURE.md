@@ -1,3 +1,9 @@
+
+- Parent-product values and purchasable-variant values have separate owners. Rules marked `is_variant_defining` are edited and persisted against stable `marketplace_variant_id` values in `marketplace_variant_attribute_values`; they must not be duplicated in `marketplace_product_attribute_values`.
+- Public variant projections expose the active variant ID, display name and price plus only attributes allowed by the resolved `show_in_detail` rule. Raw `options`, SKU, supplier cost and internal variant metadata remain administrative.
+- Variant edits update rows by stable ID, preserve existing IDs, and retire omitted rows. The composite foreign key binds each variant attribute to the same parent product as its variant.
+- Verified-only values remain unpublished unless the latest verification event is `verified` and its value snapshot matches the current value. Ordinary product edits preserve verified-only variant values and their audit events.
+- The admin product form separates customer-facing `public_description` from administrator-only `description` notes. Public API projections select only `public_description`; they never fall back to legacy internal notes.
 # Simatu Marketplace Product & Service Architecture
 
 **Status:** Owner-approved current-phase architecture — schema implementation remains gated  
@@ -92,7 +98,7 @@ Important current gaps:
 - The SQL and TypeScript attribute type contracts differ: SQL/API use `select`, while the domain model uses `single_select`.
 - The public marketplace business discovery query currently derives business eligibility through store category assignments and legacy `public.products` listings. This prevents service-only providers from being independently discoverable.
 - Product checkout currently validates and snapshots product/variant lines only.
-- The product update API deletes and recreates variants. Historical order-item foreign keys can prevent deletion of variants already referenced by orders.
+- Product edits must reconcile variants by stable IDs and retire omitted variants; historical order-item and inventory references must remain attached.
 - The service domain TypeScript interfaces are not evidence of a persisted service catalogue or operational booking system.
 - `simatu_platform_services` represents services Simatu provides to stores. It is not a marketplace seller-service catalogue.
 - Taxonomy governance says restricted category access is not production-ready. A frontend age acknowledgement is not age verification.
