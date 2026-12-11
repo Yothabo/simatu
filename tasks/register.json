@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T05:25:00.000Z",
+  "updatedAt": "2026-12-12T06:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3745,6 +3745,7 @@
         "database/migrations/20261212_010_pharmaceutical_medical_device_attributes.sql",
         "database/migrations/20261212_011_pharmaceutical_oral_dental_attributes.sql",
         "database/migrations/20261212_012_pharmaceutical_smoking_cessation_attributes.sql",
+        "database/migrations/20261212_013_pharmaceutical_supplement_attributes.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
         "netlify/functions/marketplace-orders.mjs",
@@ -3783,6 +3784,7 @@
         "tests/unit/pharmaceutical-skincare-catalogue-content.test.ts",
         "tests/unit/pharmaceutical-skincare-public-content.test.ts",
         "tests/unit/pharmaceutical-smoking-cessation-attributes.test.ts",
+        "tests/unit/pharmaceutical-supplement-attributes.test.ts",
         "tests/unit/pharmaceutical-support-device-attributes.test.ts"
       ],
       "verification": {
