@@ -181,7 +181,7 @@ async function list(request) {
         AND r.is_active IS TRUE
       ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC
       LIMIT 1
-    ) visibility ON visibility.show_in_detail IS TRUE
+    ) visibility ON (visibility.show_in_detail IS TRUE OR visibility.show_on_card IS TRUE)
     WHERE v.marketplace_product_id = ANY($1::uuid[])
       AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'
   `;
@@ -200,7 +200,19 @@ async function list(request) {
   const vm = new Map(), am = new Map();
   for (const v of vr.rows) { const a=vm.get(v.marketplace_product_id)||[]; a.push(v); vm.set(v.marketplace_product_id,a); }
   for (const a of ar.rows) { const b=am.get(a.marketplace_product_id)||[]; b.push(a); am.set(a.marketplace_product_id,b); }
-  return json({ products: result.rows.map(p => ({ ...p, variants: vm.get(p.id)||[], attributes: am.get(p.id)||[] })) }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
+  return json({ products: result.rows.map(p => {
+    const resolvedAttributes = am.get(p.id) || [];
+    return {
+      ...p,
+      variants: vm.get(p.id) || [],
+      attributes: adminScope
+        ? resolvedAttributes
+        : resolvedAttributes.filter(attribute => attribute.show_in_detail === true),
+      ...(!adminScope ? {
+        cardAttributes: resolvedAttributes.filter(attribute => attribute.show_on_card === true),
+      } : {}),
+    };
+  }) }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
 }
 
 async function save(body, update) {
@@ -304,7 +316,7 @@ async function save(body, update) {
         [productId,definitionId,JSON.stringify(a.value)],
       );
     }
-    if (p.category_slug === 'pharmaceuticals') {
+    {
       const missingRequired = await client.query(
         `SELECT d.attribute_key
          FROM public.marketplace_attribute_rules r
@@ -321,7 +333,7 @@ async function save(body, update) {
       );
       if (missingRequired.rowCount) {
         await client.query('ROLLBACK');
-        return json({ error: `Required pharmaceutical attributes are missing: ${missingRequired.rows.map((row) => row.attribute_key).join(', ')}.` }, 400);
+        return json({ error: `Required product attributes are missing: ${missingRequired.rows.map((row) => row.attribute_key).join(', ')}.` }, 400);
       }
     }
     const eligibility = await client.query(
