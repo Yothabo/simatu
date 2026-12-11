@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:19:29.919Z",
+  "updatedAt": "2026-12-11T14:25:33.057Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3398,8 +3398,8 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Updated the marketplace product API so public attribute reads resolve the most-specific active category/subcategory rule, return only system-scoped attributes explicitly enabled for product detail, and suppress verified-only values until a verification workflow exists. System attribute writes now require an active matching category/subcategory rule and apply its validation override. Added API regression assertions for rule joins and visibility/verified-only filtering.",
-          "completedAt": "2026-12-11T14:19:29.919Z"
+          "evidence": "Implemented the first attribute-governance and admin-editor batches: public attribute projection now uses most-specific active published category/subcategory rules and separate card/detail visibility; verified-only fields remain withheld; system writes require an applicable rule; required attributes are enforced across categories. Added a super-admin-only category/subcategory attribute-definition endpoint, a reusable admin editor driven by those definitions, typed form state, category-aware attribute loading and saving, and removed the legacy Sizes-as-attribute editor so package sizes are not misrepresented as purchasable variants. Added API tests for public rule projection and admin definition access.",
+          "completedAt": "2026-12-11T14:25:33.057Z"
         }
       },
       "checkpoints": [
@@ -3445,10 +3445,37 @@
             "netlify/functions/marketplace-products.mjs",
             "tests/unit/marketplace-products-api.test.ts"
           ]
+        },
+        {
+          "note": "Implemented governed public attribute projections and category-driven admin attribute editing",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:25:33.057Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean after remote source updates",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductForm.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/hooks/index.ts",
+            "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
         "netlify/functions/marketplace-products.mjs",
+        "src/features/admin/components/AdminProductForm.tsx",
+        "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+        "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+        "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+        "src/features/admin/components/product-form/hooks/index.ts",
+        "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+        "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+        "src/features/admin/components/product-form/types.ts",
         "tests/unit/marketplace-products-api.test.ts"
       ],
       "verification": {
