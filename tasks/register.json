@@ -3357,7 +3357,7 @@
       "title": "Correct marketplace product attribute governance and public/admin projections",
       "objective": "Make marketplace product attributes coherent, validated, correctly scoped to products or variants, and securely projected to customer discovery versus administrator workflows without exposing supplier, cost, procurement, or unverified regulatory data.",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "scope": [
         "database/migrations",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
@@ -3399,8 +3399,12 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Implemented governed product-level attribute loading, editing and server validation; separated variant-defining attributes into a dedicated variant editor backed by the variant-owned attribute table and API persistence/projection; split public descriptions from admin-only internal notes; removed public product/variant SKUs and legacy product-size attributes; added public card/detail visibility filtering and verified-only suppression. Concurrent branch updates added the variant attribute migration/API projection and connected the variant editor. Hosted migrations remain unapplied.",
-          "completedAt": "2026-12-11T14:38:21.244Z"
+          "evidence": "Completed governed parent-product attributes, stable-ID variant attributes, customer-safe public descriptions, public/admin allowlisted projections, typed server validation, stale-value cleanup, verified-only snapshot audit events, and duplicate active variant-option prevention. Admin form now edits and records verification decisions with evidence for parent and variant values. Three ordered migrations were created but intentionally not applied. Verification is pending final CI and browser-level journey checks.",
+          "completedAt": "2026-12-11T14:48:00.000Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions production build and unit-test workflow is running against the current branch head. The Supabase read-only audit is also running. Browser-level admin/customer journey checks and hosted migration application remain gated; no database changes, deployment, or merge were performed.",
+          "startedAt": "2026-12-11T14:48:00.000Z"
         }
       },
       "checkpoints": [
@@ -3515,11 +3519,42 @@
             "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
             "tests/unit/marketplace-products-api.test.ts"
           ]
+        },
+        {
+          "note": "Completed parent/variant attribute editor and verification controls; created audit/uniqueness migration and regression coverage. Awaiting current-head CI and browser journey verification; hosted migrations remain unapplied.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:48:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch updated; current-head CI running",
+          "changedFiles": [
+            "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+            "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+            "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductForm.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+            "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/hooks/index.ts",
+            "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
         "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
         "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+        "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/marketplace-products.mjs",
         "src/features/admin/components/AdminProductForm.tsx",
@@ -3529,11 +3564,13 @@
         "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
         "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
         "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+        "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
         "src/features/admin/components/product-form/constants.ts",
         "src/features/admin/components/product-form/hooks/index.ts",
         "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
         "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
         "src/features/admin/components/product-form/types.ts",
+        "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
         "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
         "tests/unit/marketplace-products-api.test.ts"
       ],
@@ -3542,14 +3579,14 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Apply database/migrations/20261211_001_marketplace_public_product_descriptions.sql and database/migrations/20261211_002_marketplace_variant_attribute_values.sql only after explicit approval of the target environment; neither migration has been applied by this task.",
-        "Implement an auditable verification workflow for verified-only attributes, including verifier identity, timestamps, evidence and safe re-verification when values change.",
-        "Prevent duplicate variant option combinations independently of SKU and verify stable variant IDs, inventory balances, reservations and historical order-item references when variants are edited or retired.",
-        "Review all public search, recommendation, analytics, product-detail and cart projections for internal attributes, raw variant options, supplier/procurement data and other operational metadata.",
-        "Run browser-level admin and customer journey verification, add remaining regression coverage for rule precedence, stale-value synchronization and variant lifecycle, and complete final diff review."
+        "Review remaining public search, recommendation, analytics, product-detail and cart projections for internal attributes, raw variant options, supplier/procurement data and operational metadata; add targeted tests where a consumer still uses a broader projection.",
+        "Run browser-level admin and customer journeys for parent attributes, variant attributes, verification/rejection, product selection and cart/order continuity.",
+        "Review stable variant IDs, stock balances, reservations and historical order-item references against the live schema after migrations are explicitly approved and applied.",
+        "Apply database/migrations/20261211_001_marketplace_public_product_descriptions.sql, 20261211_002_marketplace_variant_attribute_values.sql and 20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql only after explicit approval of the target environment; none has been applied by this task.",
+        "Complete final diff review and record successful current-head CI verification."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T14:30:15.622Z",
+      "updatedAt": "2026-12-11T14:48:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
