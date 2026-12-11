@@ -265,7 +265,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__hero-copy p {
           margin: 0 0 10px;
           color: rgba(255,255,255,.78);
-          font-size: 11px;
+          font-size: clamp(22px,3vw,30px);
           letter-spacing: .13em;
           text-transform: uppercase;
         }
