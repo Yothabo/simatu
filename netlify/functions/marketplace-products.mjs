@@ -445,13 +445,20 @@ async function save(body, update) {
             `DELETE FROM public.marketplace_variant_attribute_values av
              USING public.product_attribute_definitions d
              WHERE av.definition_id=d.id AND av.marketplace_variant_id=$1
-               AND EXISTS (
-                 SELECT 1 FROM public.marketplace_attribute_rules r
-                 WHERE r.definition_id=d.id
-                   AND r.marketplace_category_id=$2
-                   AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
-                   AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
-                   AND COALESCE((d.validation || r.validation_override)->>'verifiedOnly','false') <> 'true'
+               AND NOT EXISTS (
+                 SELECT 1
+                 FROM LATERAL (
+                   SELECT r.is_variant_defining, r.validation_override
+                   FROM public.marketplace_attribute_rules r
+                   WHERE r.definition_id=d.id
+                     AND r.marketplace_category_id=$2
+                     AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+                     AND r.is_active IS TRUE
+                   ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC
+                   LIMIT 1
+                 ) applicable
+                 WHERE applicable.is_variant_defining IS TRUE
+                   AND COALESCE((d.validation || applicable.validation_override)->>'verifiedOnly','false') = 'true'
                )`,
             [variantId,t.category_id,t.subcategory_id],
           );
