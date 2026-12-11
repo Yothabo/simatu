@@ -87,6 +87,44 @@ async function superAdmin(request) {
   return { admin };
 }
 
+async function listAttributeDefinitions(request) {
+  const auth = await superAdmin(request);
+  if (auth.response) return auth.response;
+  const url = new URL(request.url);
+  const categorySlug = url.searchParams.get('category') || '';
+  const subcategoryId = url.searchParams.get('subcategory_id') || '';
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug) || !uuidPattern.test(subcategoryId)) {
+    return json({ error: 'A valid marketplace category and subcategory are required.' }, 400, {
+      'Cache-Control': 'private, no-store',
+    });
+  }
+  const result = await pool.query(
+    `SELECT DISTINCT ON (d.id)
+       d.id, d.attribute_key, d.label, d.data_type, d.unit, d.validation,
+       (r.is_required OR d.is_required) AS is_required,
+       r.is_filterable, r.show_on_card, r.show_in_detail,
+       r.is_variant_defining, r.validation_override, r.sort_order
+     FROM public.marketplace_attribute_rules r
+     JOIN public.marketplace_categories mc
+       ON mc.id = r.marketplace_category_id
+     JOIN public.marketplace_subcategories msc
+       ON msc.id = r.marketplace_subcategory_id
+       OR (r.marketplace_subcategory_id IS NULL
+         AND msc.marketplace_category_id = r.marketplace_category_id)
+     JOIN public.product_attribute_definitions d
+       ON d.id = r.definition_id
+     WHERE mc.slug = $1
+       AND msc.id = $2
+       AND msc.marketplace_category_id = mc.id
+       AND r.is_active IS TRUE
+       AND d.is_active IS TRUE
+       AND d.scope = 'system'
+     ORDER BY d.id, (r.marketplace_subcategory_id IS NOT NULL) DESC, r.sort_order`,
+    [categorySlug, subcategoryId],
+  );
+  return json({ attributes: result.rows }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
 async function list(request) {
   const url = new URL(request.url);
   const adminScope = url.searchParams.get('scope') === 'admin';
@@ -397,7 +435,11 @@ async function remove(body) {
 
 export default async (request) => {
   try {
-    if (request.method==='GET') return await list(request);
+    if (request.method === 'GET') {
+      const url = new URL(request.url);
+      if (url.searchParams.get('scope') === 'attributes') return await listAttributeDefinitions(request);
+      return await list(request);
+    }
     if (!['POST','PATCH','DELETE'].includes(request.method)) return json({error:'Method not allowed.'},405,{Allow:'GET, POST, PATCH, DELETE'});
     const auth=await superAdmin(request); if(auth.response) return auth.response;
     let body; try { body=await request.json(); } catch { return json({error:'Malformed JSON.'},400); }
