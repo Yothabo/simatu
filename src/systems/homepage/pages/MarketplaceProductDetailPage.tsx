@@ -127,12 +127,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
               <div className="marketplace-product-detail__hero-shade" />
               <div className="marketplace-product-detail__hero-copy">
                 <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
-                <h1>{product.name}</h1>
               </div>
             </section>
 
             <section className="marketplace-product-detail__information">
-              <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>
+              <div className="marketplace-product-detail__product-heading">
+                <h1>{product.name}</h1>
+                <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>
+              </div>
               <div className="marketplace-product-detail__section-heading">
                 <span>Product details</span>
                 {product.sku && <small>SKU · {product.sku}</small>}
@@ -263,25 +265,37 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           padding: 0 var(--product-detail-gutter) clamp(24px,5vh,48px);
         }
         .marketplace-product-detail__hero-copy p {
-          margin: 0 0 10px;
-          color: rgba(255,255,255,.78);
-          font-size: clamp(22px,3vw,30px);
-          letter-spacing: .13em;
+          margin: 0;
+          color: rgba(255,255,255,.72);
+          font-size: 10px;
+          line-height: 1.3;
+          letter-spacing: .12em;
           text-transform: uppercase;
         }
-        .marketplace-product-detail__hero-copy h1 {
-          max-width: 900px;
+        .marketplace-product-detail__product-heading {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 18px;
+          width: 100%;
+          margin: 0 0 26px;
+        }
+        .marketplace-product-detail__product-heading h1 {
+          flex: 1 1 auto;
+          min-width: 0;
           margin: 0;
-          font-size: clamp(28px,5vw,52px);
-          line-height: 1.06;
+          font-size: clamp(22px,3vw,30px);
+          line-height: 1.2;
           font-weight: 500;
-          text-wrap: balance;
+          overflow-wrap: anywhere;
         }
         .marketplace-product-detail__price {
-          margin: 0 0 22px;
+          flex: 0 0 auto;
+          margin: 0;
           font-size: clamp(22px,3vw,30px);
           line-height: 1.2;
           font-weight: 600;
+          white-space: nowrap;
         }
         .marketplace-product-detail__information {
           width: 100%;
