@@ -2717,6 +2717,16 @@
             "tests/unit/MarketplaceProductDetailPage.test.tsx",
             "tests/unit/MarketplaceProductMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "GitHub Actions on the first implementation commit passed task validation, task scope guard, controller tests and TypeScript, then correctly rejected a direct internal-page import in src/app/App.tsx under the architecture boundary rule. Corrected the detail-page import to use the public src/systems/homepage entry point. The new commit is awaiting a fresh build/unit run; no code changes were made to main or beta.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T12:25:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Architecture-boundary correction committed on codex/simatu-work; fresh CI verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/app/App.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2930,7 +2940,7 @@
           {
             "name": "Product detail retained-background overlay",
             "status": "pending",
-            "details": "Added navigation-state coverage and route overlay implementation; awaiting browser verification at desktop and mobile widths."
+            "details": "Navigation-state and overlay implementation are committed; first CI run exposed and led to correction of an architecture-boundary import. Fresh verification and browser confirmation remain pending."
           },
           {
             "name": "Product detail glass surface parity",
@@ -2970,7 +2980,7 @@
         "Pull the product-detail overlay changes and verify product clicks from both category product lists and moodboard search: instant cached render, category/moodboard retained behind the floating glass panel, back navigation restores scroll position, and direct product URLs still work. Run the focused product detail and moodboard tests, npm run build, and npm run test:unit; inspect desktop and mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T12:15:00.000Z",
+      "updatedAt": "2026-12-11T12:25:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
