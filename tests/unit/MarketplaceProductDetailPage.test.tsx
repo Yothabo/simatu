@@ -29,6 +29,52 @@ function CartStateProbe() {
 }
 
 describe('MarketplaceProductDetailPage', () => {
+  it('renders a complete customer-facing pharmaceutical skincare detail page', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const oxyProduct = {
+      ...product,
+      id: 'oxy-daily',
+      name: 'OXY DAILY MOIST SPF15 100ML',
+      description: 'OXY Daily Moisturiser SPF 15 is a daily facial moisturiser in a 100 ml pack.',
+      price: 79,
+      variants: [{
+        id: 'oxy-100ml',
+        name: '100 ml',
+        price: 79,
+        attributes: [{ attribute_key: 'package_size', label: 'Package size', data_type: 'measurement', value: '100 ml' }],
+      }],
+      attributes: [
+        { attribute_key: 'brand', label: 'Brand', data_type: 'text', value: 'OXY' },
+        { attribute_key: 'dosage_form', label: 'Dosage form', data_type: 'select', value: 'lotion' },
+        { attribute_key: 'skin_formulation', label: 'Skin formulation', data_type: 'select', value: 'sunscreen' },
+        { attribute_key: 'sun_protection_factor', label: 'Sun protection factor (SPF)', data_type: 'number', value: 15 },
+      ],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/oxy-daily',
+          state: { product: oxyProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'OXY DAILY MOIST SPF15 100ML' })).toBeInTheDocument();
+    expect(screen.getByText(oxyProduct.description)).toBeInTheDocument();
+    expect(screen.getByText('Brand')).toBeInTheDocument();
+    expect(screen.getByText('OXY')).toBeInTheDocument();
+    expect(screen.getByText('Dosage form')).toBeInTheDocument();
+    expect(screen.getByText('lotion')).toBeInTheDocument();
+    expect(screen.getByText('Sun protection factor (SPF)')).toBeInTheDocument();
+    expect(screen.getByText('15')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /100 ml/ })).toBeInTheDocument();
+  });
+
   it('labels purchasable variants from approved attributes rather than raw option objects', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const variantProduct = {
