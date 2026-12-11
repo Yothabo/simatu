@@ -48,8 +48,13 @@ export default function MarketplaceProductDetailPage() {
         if (cancelled) return;
         const found = items.find((item) => item.id === productId && item.is_active === true && item.marketplace_visible === true);
         if (!found) throw new Error('This product is no longer available.');
-        setProduct(found);
-        setVariantId((current) => found.variants?.some((variant) => variant.id === current) ? current : found.variants?.[0]?.id || '');
+        const normalized: Product = {
+          ...found,
+          price: Number(found.price),
+          variants: (found.variants || []).map((variant) => ({ ...variant, price: Number(variant.price) })),
+        };
+        setProduct(normalized);
+        setVariantId((current) => normalized.variants?.some((variant) => variant.id === current) ? current : normalized.variants?.[0]?.id || '');
         setError('');
       })
       .catch((reason) => { if (!cancelled) setError(reason instanceof Error ? reason.message : 'Unable to load this product.'); })
