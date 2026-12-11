@@ -35,7 +35,6 @@ export type MarketplaceProductVariant = {
   options?: Record<string, unknown>;
   is_active?: boolean;
   attributes?: AdminProductAttribute[];
-  variants?: MarketplaceProductVariant[];
 };
 
 export type AdminProduct = {
@@ -66,6 +65,7 @@ export type AdminProduct = {
   pharmaceutical_prescription_required?: boolean;
   pharmaceutical_sale_eligibility?: string;
   attributes?: AdminProductAttribute[];
+  variants?: MarketplaceProductVariant[];
 };
 
 export type AdminProductFormProps = {
