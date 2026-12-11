@@ -1,10 +1,7 @@
 BEGIN;
 
--- PostgreSQL requires a unique key matching the referenced composite FK.
--- The primary key on id alone is not sufficient for this cross-product guard.
-ALTER TABLE public.marketplace_product_variants
-  ADD CONSTRAINT marketplace_product_variants_id_product_unique
-  UNIQUE (id, marketplace_product_id);
+-- The composite unique key (id, marketplace_product_id) is already present
+-- on marketplace_product_variants and is reused by the cross-product guard.
 
 -- Variant-defining specifications belong to the purchasable variant, not the
 -- parent product. Keep the reusable system definition and category rule as the
