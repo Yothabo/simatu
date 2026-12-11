@@ -3590,12 +3590,24 @@
             "tests/unit/marketplace-products-api.test.ts",
             "tests/unit/MarketplaceProductDetailPage.test.tsx"
           ]
+        },
+        {
+          "note": "Applied SIM-014 schema migrations to the designated Supabase test database; package size is now a pharmaceutical variant attribute. Corrected save-response hydration and typed verified attribute inputs; added control regression tests.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:33:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes recorded; current-head CI exposed task register changed-file tracking gaps",
+          "changedFiles": [
+            "database/migrations/20261211_004_marketplace_package_size_variants.sql",
+            "tests/unit/VerifiedAttributeControl.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
         "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
         "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
         "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
+        "database/migrations/20261211_004_marketplace_package_size_variants.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/marketplace-products.mjs",
         "src/features/admin/components/AdminProductForm.tsx",
@@ -3613,20 +3625,21 @@
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
         "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
-        "tests/unit/marketplace-products-api.test.ts",
-        "tests/unit/MarketplaceProductDetailPage.test.tsx"
+        "tests/unit/MarketplaceProductDetailPage.test.tsx",
+        "tests/unit/VerifiedAttributeControl.test.tsx",
+        "tests/unit/marketplace-products-api.test.ts"
       ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Run browser-level admin and customer journeys for parent attributes, variant attributes, verification/rejection, product selection, cart and order continuity after the required migrations are applied to an explicitly approved environment.",
-        "Apply database/migrations/20261211_001_marketplace_public_product_descriptions.sql, 20261211_002_marketplace_variant_attribute_values.sql and 20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql only after explicit approval of the target environment; none has been applied by this task.",
-        "After migration, verify stable variant IDs, stock balances, reservations and historical order-item references against the live schema and run end-to-end checkout validation."
+        "Complete current-head GitHub Actions verification after the task register records every changed path.",
+        "Run browser-level admin/customer journeys for parent attributes, package-size variants, verification/rejection, product selection, cart, stock reservations and order continuity.",
+        "Confirm runtime deployment configuration and execute the end-to-end checkout journey against the test database."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:04:00.000Z",
+      "updatedAt": "2026-12-11T15:33:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
