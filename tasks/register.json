@@ -3403,8 +3403,23 @@
           "completedAt": "2026-12-11T14:48:00.000Z"
         },
         "verify": {
-          "evidence": "GitHub Actions production build and unit-test workflow is running against the current branch head. The Supabase read-only audit is also running. Browser-level admin/customer journey checks and hosted migration application remain gated; no database changes, deployment, or merge were performed.",
-          "startedAt": "2026-12-11T14:48:00.000Z"
+          "evidence": "Current branch head a5192acdc863bc07456db743e5e0ddebcdf6697f passed GitHub Actions run 48808292473: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 461 unit tests across 51 files. Supabase read-only audit run 48808292401 also passed. Final source diff reviewed: public product API uses public_description only; excludes SKU, supplier cost, raw variant options and operational variant fields; category/subcategory rules and latest verified value snapshots govern customer-facing attributes; cart persists only public description and approved selected-variant attributes. Discovery event and layout/analytics endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed.",
+          "startedAt": "2026-12-11T14:48:00.000Z",
+          "verification": {
+            "buildRunId": 48808292473,
+            "buildConclusion": "success",
+            "readOnlyAuditRunId": 48808292401,
+            "readOnlyAuditConclusion": "success",
+            "checks": [
+              "task register validation",
+              "changed-file scope guard",
+              "task-controller tests",
+              "TypeScript",
+              "production build",
+              "461 unit tests across 51 files",
+              "final source diff review"
+            ]
+          }
         }
       },
       "checkpoints": [
@@ -3594,16 +3609,14 @@
       "verification": {
         "checks": []
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
-        "Review remaining public search, recommendation, analytics, product-detail and cart projections for internal attributes, raw variant options, supplier/procurement data and operational metadata; add targeted tests where a consumer still uses a broader projection.",
-        "Run browser-level admin and customer journeys for parent attributes, variant attributes, verification/rejection, product selection and cart/order continuity.",
-        "Review stable variant IDs, stock balances, reservations and historical order-item references against the live schema after migrations are explicitly approved and applied.",
+        "Run browser-level admin and customer journeys for parent attributes, variant attributes, verification/rejection, product selection, cart and order continuity after the required migrations are applied to an explicitly approved environment.",
         "Apply database/migrations/20261211_001_marketplace_public_product_descriptions.sql, 20261211_002_marketplace_variant_attribute_values.sql and 20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql only after explicit approval of the target environment; none has been applied by this task.",
-        "Complete final diff review and record successful current-head CI verification."
+        "After migration, verify stable variant IDs, stock balances, reservations and historical order-item references against the live schema and run end-to-end checkout validation."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T14:58:00.000Z",
+      "updatedAt": "2026-12-11T15:01:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
