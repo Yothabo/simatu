@@ -54,7 +54,7 @@ beforeEach(() => {
         rows: [{
           id: productId,
           name: 'Marketplace product',
-          sku: 'SIM-001',
+          description: 'Customer-facing product copy',
           price: '199.00',
           image_url: 'https://example.test/product.jpg',
           marketplace_category_id: 'category-id',
@@ -96,6 +96,8 @@ describe('marketplace products API: public field projection', () => {
     expect(response.status).toBe(200);
     expect(payload.products).toHaveLength(1);
     expect(payload.products[0]).not.toHaveProperty('supplier_cost');
+    expect(payload.products[0]).not.toHaveProperty('sku');
+    expect(payload.products[0].description).toBe('Customer-facing product copy');
 
     const productQuery = mocks.poolQuery.mock.calls[0][0] as string;
     const variantQuery = mocks.poolQuery.mock.calls[1][0] as string;
