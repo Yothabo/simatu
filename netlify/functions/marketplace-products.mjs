@@ -161,9 +161,41 @@ async function list(request) {
     WHERE ` + filters.join(' AND ') + ' ORDER BY mc.sort_order,msc.sort_order,mp.sort_order,mp.created_at DESC', vals);
   const ids = result.rows.map(x => x.id);
   if (!ids.length) return json({ products: [] }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
+  const publicAttributeSql = `
+    SELECT v.marketplace_product_id, d.attribute_key, d.label, d.data_type,
+           d.unit, v.value, visibility.show_on_card, visibility.show_in_detail
+    FROM public.marketplace_product_attribute_values v
+    JOIN public.product_attribute_definitions d
+      ON d.id = v.definition_id
+     AND d.scope = 'system'
+     AND d.is_active IS TRUE
+    JOIN public.marketplace_products mp
+      ON mp.id = v.marketplace_product_id
+    JOIN LATERAL (
+      SELECT r.show_on_card, r.show_in_detail
+      FROM public.marketplace_attribute_rules r
+      WHERE r.definition_id = d.id
+        AND r.marketplace_category_id = mp.marketplace_category_id
+        AND (r.marketplace_subcategory_id IS NULL
+          OR r.marketplace_subcategory_id = mp.marketplace_subcategory_id)
+        AND r.is_active IS TRUE
+      ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC
+      LIMIT 1
+    ) visibility ON visibility.show_in_detail IS TRUE
+    WHERE v.marketplace_product_id = ANY($1::uuid[])
+      AND COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'
+  `;
+  const adminAttributeSql = `
+    SELECT v.marketplace_product_id, d.attribute_key, d.label, d.data_type,
+           d.unit, d.validation, d.is_required, d.sort_order, d.is_active, v.value
+    FROM public.marketplace_product_attribute_values v
+    JOIN public.product_attribute_definitions d ON d.id = v.definition_id
+    WHERE v.marketplace_product_id = ANY($1::uuid[])
+      AND d.scope IN ('marketplace', 'system')
+  `;
   const [vr, ar] = await Promise.all([
     pool.query('SELECT ' + variantColumns + ' FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
-    pool.query("SELECT v.marketplace_product_id,d.attribute_key,d.label,d.data_type,d.unit,d.validation,d.is_required,d.sort_order,d.is_active,v.value FROM public.marketplace_product_attribute_values v JOIN public.product_attribute_definitions d ON d.id=v.definition_id AND d.scope IN ('marketplace','system')" + (adminScope ? '' : ' AND d.is_active IS TRUE') + " WHERE v.marketplace_product_id=ANY($1::uuid[])", [ids])
+    pool.query(adminScope ? adminAttributeSql : publicAttributeSql, [ids])
   ]);
   const vm = new Map(), am = new Map();
   for (const v of vr.rows) { const a=vm.get(v.marketplace_product_id)||[]; a.push(v); vm.set(v.marketplace_product_id,a); }
@@ -226,10 +258,29 @@ async function save(body, update) {
       );
       let definitionId;
       if (systemDefinition.rowCount) {
-        if (systemDefinition.rows[0].data_type !== a.data_type
-          || !isValidSystemAttributeValue(systemDefinition.rows[0], a.value)) {
+        const applicableRule = await client.query(
+          `SELECT validation_override
+           FROM public.marketplace_attribute_rules
+           WHERE definition_id = $1
+             AND marketplace_category_id = $2
+             AND (marketplace_subcategory_id IS NULL OR marketplace_subcategory_id = $3)
+             AND is_active IS TRUE
+           ORDER BY (marketplace_subcategory_id IS NOT NULL) DESC
+           LIMIT 1`,
+          [systemDefinition.rows[0].id, t.category_id, t.subcategory_id],
+        );
+        const definition = {
+          ...systemDefinition.rows[0],
+          validation: {
+            ...(systemDefinition.rows[0].validation || {}),
+            ...(applicableRule.rows[0]?.validation_override || {}),
+          },
+        };
+        if (!applicableRule.rowCount
+          || systemDefinition.rows[0].data_type !== a.data_type
+          || !isValidSystemAttributeValue(definition, a.value)) {
           await client.query('ROLLBACK');
-          return json({ error: `Attribute value is invalid for ${a.key}.` }, 400);
+          return json({ error: `Attribute value is invalid or not allowed for this category: ${a.key}.` }, 400);
         }
         await client.query(
           `DELETE FROM public.marketplace_product_attribute_values pav
