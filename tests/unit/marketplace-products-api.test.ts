@@ -141,6 +141,21 @@ describe('marketplace products API: public field projection', () => {
     expect(variantAttributeQuery).not.toContain('supplier_cost');
   });
 
+  it('uses the most-specific active category rule for administrator attribute ownership', async () => {
+    mocks.requireAdmin.mockResolvedValue({ id: 'admin-id', role: 'super_admin', is_active: true });
+    const response = await handler(makeRequest('?scope=admin'));
+
+    expect(response.status).toBe(200);
+    const parentAttributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
+    const variantAttributeQuery = mocks.poolQuery.mock.calls[3][0] as string;
+    expect(parentAttributeQuery).toContain('applicable.id');
+    expect(parentAttributeQuery).toContain('ORDER BY (applicable.marketplace_subcategory_id IS NOT NULL) DESC');
+    expect(parentAttributeQuery).toContain('r.is_variant_defining IS NOT TRUE');
+    expect(variantAttributeQuery).toContain('applicable.id');
+    expect(variantAttributeQuery).toContain('ORDER BY (applicable.marketplace_subcategory_id IS NOT NULL) DESC');
+    expect(variantAttributeQuery).toContain('r.is_variant_defining IS TRUE');
+  });
+
   it('keeps variant-defining attributes out of the parent product projection', async () => {
     const response = await handler(makeRequest());
     expect(response.status).toBe(200);
