@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import MarketplaceAttributesFields from '../src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields';
-import type { AdminProduct, MarketplaceAttributeDefinition } from '../src/features/admin/components/product-form/types';
+import MarketplaceAttributesFields from '../../src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields';
+import type { AdminProduct, MarketplaceAttributeDefinition } from '../../src/features/admin/components/product-form/types';
 
 const definitions: MarketplaceAttributeDefinition[] = [
   {

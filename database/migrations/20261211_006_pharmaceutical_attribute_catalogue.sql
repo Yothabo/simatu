@@ -107,7 +107,6 @@ common_keys(attribute_key,required,filterable,card,detail,variant,sort_order) AS
     ('supplier_invoice_reference',false,false,false,false,false,520),
     ('supplier_unit_cost',false,false,false,false,false,530),
     ('supplier_licence_number',false,false,false,false,false,540),
-    ('product_identity',false,false,false,false,false,495),
     ('manufacturer_legal_name',false,false,false,false,false,550),
     ('registration_status',false,false,false,false,false,580),
     ('advertising_eligibility',false,false,false,false,false,590),

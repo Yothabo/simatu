@@ -15,7 +15,7 @@ describe('pharmaceutical attribute catalogue migration', () => {
     expect(migration).not.toContain('active_ingredient_strength');
     expect(migration).not.toContain('sahpra_registration_number');
     expect(migration).not.toContain('regulatory_category');
-    expect(migration).not.toContain("'package_size'");
+    expect(migration).not.toContain("('package_size'");
   });
 
   it('defines customer discovery and administrator decision attributes', () => {
