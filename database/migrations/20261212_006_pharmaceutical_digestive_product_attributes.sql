@@ -43,7 +43,7 @@ WHERE p.sku=x.sku AND p.is_test_data IS TRUE;
 WITH product_content(sku,package_size) AS (
   VALUES
     ('SIM-PHARM-INVOICE-XP100102','25 g'),
-    ('SIM-PHARM-INVOICE-XP100103','12 suppositories'),
+    ('SIM-PHARM-INVOICE-XP100103','12 units'),
     ('SIM-PHARM-20261209-013','10 sachets'),
     ('SIM-PHARM-20261209-012','100 g'),
     ('SIM-PHARM-20261209-014','500 g'),
@@ -69,7 +69,7 @@ WHERE v.marketplace_product_id=p.id AND p.is_test_data IS TRUE;
 WITH product_content(sku,package_size) AS (
   VALUES
     ('SIM-PHARM-INVOICE-XP100102','25 g'),
-    ('SIM-PHARM-INVOICE-XP100103','12 suppositories'),
+    ('SIM-PHARM-INVOICE-XP100103','12 units'),
     ('SIM-PHARM-20261209-013','10 sachets'),
     ('SIM-PHARM-20261209-012','100 g'),
     ('SIM-PHARM-20261209-014','500 g'),
