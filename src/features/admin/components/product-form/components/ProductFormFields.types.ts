@@ -1,4 +1,4 @@
-import type { AdminProduct, CategoryOption } from '../types';
+import type { AdminProduct, CategoryOption, MarketplaceAttributeDefinition } from '../types';
 
 export type ProductFormFieldsProps = {
   form: AdminProduct;
@@ -10,6 +10,9 @@ export type ProductFormFieldsProps = {
   marketplaceSubcategoryOptions: CategoryOption[];
   isLoadingMarketplaceTaxonomy: boolean;
   marketplaceTaxonomyError: string | null;
+  marketplaceAttributeDefinitions: MarketplaceAttributeDefinition[];
+  isLoadingMarketplaceAttributes: boolean;
+  marketplaceAttributesError: string | null;
   isUploading: boolean;
   onChange: (field: keyof AdminProduct, value: unknown) => void;
   onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
