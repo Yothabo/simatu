@@ -98,6 +98,33 @@ describe('MarketplaceProductDetailPage', () => {
     });
   });
 
+
+  it('fetches the requested product directly and renders its public description', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+      products: [{
+        ...product,
+        description: 'Public product description from the API.',
+        variants: [{ id: 'variant-api', price: '129.50', name: 'Standard' }],
+      }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={['/product/product-1']}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(await screen.findByText('Public product description from the API.')).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith('/api/marketplace-products?id=product-1', {
+      headers: { Accept: 'application/json' },
+    });
+    expect(screen.getByText('R 129,50')).toBeInTheDocument();
+  });
+
   it('renders the catalogue product immediately while background revalidation is pending', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
 
