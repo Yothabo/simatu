@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MetaTags from './components/MetaTags';
 import './MarketplaceCartOverlay.css';
@@ -7,6 +7,7 @@ import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
 import { GlobalCartProvider } from '../shared/cart/CartContext';
+import MarketplaceProductDetailPage from '../systems/homepage/pages/MarketplaceProductDetailPage';
 
 const DiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
@@ -14,9 +15,6 @@ const DiscoveryPage = React.lazy(
 const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
-const MarketplaceProductDetailPage = React.lazy(
-  () => import('../systems/homepage').then(({ MarketplaceProductDetailPage }) => ({ default: MarketplaceProductDetailPage }))
-);
 const MarketplaceProductDiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ MarketplaceProductDiscoveryPage }) => ({ default: MarketplaceProductDiscoveryPage }))
 );
@@ -90,9 +88,41 @@ function RouteLoadingFallback() {
 function MarketplaceCartOverlayRoute() { return <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section>; }
 function MarketplaceLayout() {
   return (
-    <GlobalCartProvider>
+    <>
       <DiscoveryPage />
       <Outlet />
+    </>
+  );
+}
+
+function AppRoutes() {
+  const location = useLocation();
+  const backgroundLocation = (location.state as { backgroundLocation?: typeof location } | null)?.backgroundLocation;
+
+  return (
+    <GlobalCartProvider>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes location={backgroundLocation || location}>
+          <Route element={<MarketplaceLayout />}>
+            <Route path="/" element={null} />
+            <Route path="/discover/:categoryId/products/:subcategoryId" element={<MarketplaceProductDiscoveryPage />} />
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+            <Route path="/cart" element={<MarketplaceCartOverlayRoute />} />
+            <Route path="/checkout" element={<MarketplaceCartOverlayRoute />} />
+          </Route>
+          <Route path="/join-network" element={<NetworkApplicationPage />} />
+          <Route path="/update-password" element={<UpdatePassword />} />
+          <Route path="/admin" element={<AdminErrorBoundary><Suspense fallback={<div style={{ color: 'white', padding: 30 }}>Loading admin module...</div>}><AdminPage /></Suspense></AdminErrorBoundary>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+
+        {backgroundLocation && (
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage overlay />} />
+          </Routes>
+        )}
+      </Suspense>
+      <Toaster position="top-right" containerStyle={{ top: 90, right: 20 }} />
     </GlobalCartProvider>
   );
 }
@@ -104,29 +134,7 @@ function App() {
     <BrowserRouter>
       <ScrollToHash />
       <MetaTags />
-
-      <Suspense fallback={<RouteLoadingFallback />}>
-        <Routes>
-          <Route element={<MarketplaceLayout />}>
-            <Route path="/" element={null} />
-            <Route path="/discover/:categoryId/products/:subcategoryId" element={<MarketplaceProductDiscoveryPage />} />
-            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
-            <Route path="/cart" element={<MarketplaceCartOverlayRoute />} />
-            <Route path="/checkout" element={<MarketplaceCartOverlayRoute />} />
-          </Route>
-          <Route path="/join-network" element={<NetworkApplicationPage />} />
-
-
-          <Route path="/update-password" element={<UpdatePassword />} />
-          <Route path="/admin" element={<AdminErrorBoundary><Suspense fallback={<div style={{ color: 'white', padding: 30 }}>Loading admin module...</div>}><AdminPage /></Suspense></AdminErrorBoundary>} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-
-      <Toaster
-        position="top-right"
-        containerStyle={{ top: 90, right: 20 }}
-      />
+      <AppRoutes />
     </BrowserRouter>
   );
 }
