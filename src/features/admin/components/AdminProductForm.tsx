@@ -79,35 +79,6 @@ export default function AdminProductForm({
     [],
   );
 
-  const addSize = useCallback(() => {
-    const enteredSizes = sizeInput
-      .split(/[,;\n\r]+/)
-      .map((size) => size.trim())
-      .filter(Boolean);
-
-    if (enteredSizes.length === 0) return;
-
-    setForm((prev) => {
-      const existing = new Set(prev.sizes.map((size) => size.toLocaleLowerCase()));
-      const additions = enteredSizes.filter((size) => {
-        const key = size.toLocaleLowerCase();
-        if (existing.has(key)) return false;
-        existing.add(key);
-        return true;
-      });
-
-      return { ...prev, sizes: [...prev.sizes, ...additions] };
-    });
-    setSizeInput('');
-  }, [sizeInput]);
-
-  const removeSize = useCallback((size: string) => {
-    setForm((prev) => ({
-      ...prev,
-      sizes: prev.sizes.filter((s) => s !== size),
-    }));
-  }, []);
-
   const handleSubmit = useProductFormSubmit({
     form,
     statusValue,
