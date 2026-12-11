@@ -60,6 +60,7 @@ function validate(body) {
     name: typeof body?.name === 'string' ? body.name.trim() : '',
     sku: typeof body?.sku === 'string' ? body.sku.trim().toUpperCase() : '',
     description: typeof body?.description === 'string' ? body.description.trim() : '',
+    public_description: typeof body?.public_description === 'string' ? body.public_description.trim() : '',
     image_url: typeof body?.image_url === 'string' ? body.image_url.trim() : '',
     price: Number(body?.price),
     supplier_cost: body?.supplier_cost == null ? null : Number(body.supplier_cost),
@@ -80,7 +81,8 @@ function validate(body) {
   if (!p.image_url || p.image_url.length > 2048 || !imageUrlValid(p.image_url)) return 'A valid HTTP(S) product image URL is required.';
   if (!p.category_slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.category_slug)) return 'A marketplace category is required.';
   if (!uuidPattern.test(p.subcategory_id)) return 'A valid marketplace subcategory is required.';
-  if (p.description.length > 10000) return 'Description is too long.';
+  if (p.description.length > 20000) return 'Internal notes are too long.';
+  if (p.public_description.length > 10000) return 'Public description is too long.';
   if (!Array.isArray(p.variants) || p.variants.length > 100) return 'Variants must be a list of up to 100 entries.';
   if (!Array.isArray(p.attributes) || p.attributes.length > 100) return 'Attributes must be a list of up to 100 entries.';
   for (const v of p.variants) if (!v || typeof v.sku !== 'string' || !v.sku.trim() || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 || !v.options || typeof v.options !== 'object' || Array.isArray(v.options)) return 'Each variant requires SKU, price, and an options object.';
@@ -168,14 +170,14 @@ async function list(request) {
   if (sub && uuidPattern.test(sub)) { vals.push(sub); filters.push('mp.marketplace_subcategory_id = $' + vals.length); }
   const productColumns = adminScope
     ? 'mp.*'
-    : `mp.id, mp.name, mp.sku, mp.description, mp.price, mp.image_url,
+    : `mp.id, mp.name, mp.public_description AS description, mp.price, mp.image_url,
        mp.marketplace_category_id, mp.marketplace_subcategory_id,
        mp.is_active,
        CASE WHEN mp.is_test_data IS TRUE THEN TRUE ELSE mp.marketplace_visible END AS marketplace_visible,
        mp.sort_order, mp.is_featured, mp.is_recommended, mp.created_at, mp.updated_at`;
   const variantColumns = adminScope
     ? '*'
-    : 'id, marketplace_product_id, sku, name, price, options, is_active, sort_order, created_at, updated_at';
+    : 'id, marketplace_product_id, name, price, options, is_active, sort_order';
 
   const result = await pool.query(`
     WITH sales AS (
@@ -281,9 +283,9 @@ async function save(body, update) {
     const params=[p.name,p.sku,p.description,p.price,p.supplier_cost,p.image_url,t.category_id,t.subcategory_id,p.is_active,p.marketplace_visible,p.sort_order];
     let saved;
     if (update) {
-      saved=await client.query('UPDATE public.marketplace_products SET name=$1,sku=$2,description=$3,price=$4,supplier_cost=$5,image_url=$6,marketplace_category_id=$7,marketplace_subcategory_id=$8,is_active=$9,marketplace_visible=$10,sort_order=$11,is_featured=$12,is_recommended=$13,updated_at=now() WHERE id=$14 RETURNING *',params.concat([p.is_featured,p.is_recommended,body.id]));
+      saved=await client.query('UPDATE public.marketplace_products SET name=$1,sku=$2,description=$3,price=$4,supplier_cost=$5,image_url=$6,marketplace_category_id=$7,marketplace_subcategory_id=$8,is_active=$9,marketplace_visible=$10,sort_order=$11,is_featured=$12,is_recommended=$13,public_description=$14,updated_at=now() WHERE id=$15 RETURNING *',params.concat([p.is_featured,p.is_recommended,p.public_description,body.id]));
       if (!saved.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Product not found.' }, 404); }
-    } else saved=await client.query("INSERT INTO public.marketplace_products(name,sku,description,price,supplier_cost,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,is_featured,is_recommended,product_source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'platform') RETURNING *",params.concat([p.is_featured,p.is_recommended]));
+    } else saved=await client.query("INSERT INTO public.marketplace_products(name,sku,description,price,supplier_cost,image_url,marketplace_category_id,marketplace_subcategory_id,is_active,marketplace_visible,sort_order,is_featured,is_recommended,product_source,public_description) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'platform',$14) RETURNING *",params.concat([p.is_featured,p.is_recommended,p.public_description]));
     const productId=saved.rows[0].id;
     // An omitted variants field means the caller is editing product-level
     // details only. Preserve existing variant IDs and inventory references.
