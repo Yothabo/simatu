@@ -248,7 +248,7 @@ async function createOrder(body) {
       if (item.variantId) {
         const vr=await client.query('SELECT id,name,sku,price,options FROM public.marketplace_product_variants WHERE id=$1 AND marketplace_product_id=$2 AND is_active IS TRUE FOR UPDATE',[item.variantId,item.productId]);
         if (!vr.rowCount) { await client.query('ROLLBACK'); return error('A selected variant is no longer available.',409); }
-        const variant=vr.rows[0]; unitPrice=Number(variant.price); variantName=variant.name||''; variantSku=variant.sku; options=variant.options||{};
+        const variant=vr.rows[0]; unitPrice=Number(variant.price); options=variant.options||{}; variantName=variant.name?.trim() || Object.values(options).map(value => Array.isArray(value) ? value.join(', ') : String(value)).join(' · '); variantSku=variant.sku;
       } else {
         const count=await client.query('SELECT COUNT(*)::int count FROM public.marketplace_product_variants WHERE marketplace_product_id=$1 AND is_active IS TRUE',[item.productId]);
         if (count.rows[0].count>0) { await client.query('ROLLBACK'); return error('Choose a variant for this product.'); }
