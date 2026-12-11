@@ -104,7 +104,18 @@ export function useProductFormSubmit({
           if (verifiedOnly && !changedVerifiedValue) return [];
           return isEmptyAttribute(value) ? [] : [{ key: definition.attribute_key, data_type: definition.data_type, value }];
         });
-      const options = Object.fromEntries(variantAttributes.map((attribute) => [attribute.key, attribute.value]));
+      // Keep the complete option snapshot, including unchanged verified-only
+      // values that are deliberately omitted from the editable attribute payload.
+      const options = Object.fromEntries(
+        marketplaceAttributeDefinitions
+          .filter((definition) => definition.is_variant_defining)
+          .flatMap((definition) => {
+            const value = variant.attributes?.find(
+              (attribute) => attribute.attribute_key === definition.attribute_key,
+            )?.value;
+            return isEmptyAttribute(value) ? [] : [[definition.attribute_key, value] as const];
+          }),
+      );
       const displayName = variant.name?.trim() || Object.values(options)
         .map((value) => Array.isArray(value) ? value.join(', ') : String(value))
         .join(' · ');
