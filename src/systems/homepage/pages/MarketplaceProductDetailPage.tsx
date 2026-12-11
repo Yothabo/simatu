@@ -93,9 +93,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
     addToCart({
       id: product.id,
       variantId: selectedVariant?.id,
-      variantName: selectedVariant?.name,
+      variantName: selectedVariant ? variantLabel(selectedVariant) : null,
       variantOptions: selectedVariant?.attributes?.length ? Object.fromEntries(selectedVariant.attributes.map((attribute) => [attribute.attribute_key || attribute.label || 'specification', attribute.value])) : null,
-      name: product.name + (selectedVariant?.name ? ' · ' + selectedVariant.name : ''),
+      name: product.name + (selectedVariant ? ' · ' + variantLabel(selectedVariant) : ''),
       price: 'R ' + price.toFixed(2),
       placeholderColor: 'bg-[var(--sf-surface-soft)]',
       image_url: product.image_url ?? null,
