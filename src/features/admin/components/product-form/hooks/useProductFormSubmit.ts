@@ -94,7 +94,7 @@ export function useProductFormSubmit({
     });
     const variants = (form.variants || []).map((variant) => {
       const variantAttributes = marketplaceAttributeDefinitions
-        .filter((definition) => definition.is_variant_defining)
+        .filter((definition) => definition.is_variant_defining && mergedAttributeValidation(definition).verifiedOnly !== true)
         .flatMap((definition) => {
           const value = variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.value;
           return isEmptyAttribute(value) ? [] : [{ key: definition.attribute_key, data_type: definition.data_type, value }];
