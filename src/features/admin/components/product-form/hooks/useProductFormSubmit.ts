@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../../../../utils/supabase';
 import { getProductStoragePath } from '../utils';
-import type { AdminProduct } from '../types';
+import type { AdminProduct, MarketplaceAttributeDefinition } from '../types';
 import type { AdminRow } from '../../../types/admin.types';
 
 type UseProductFormSubmitArgs = {
@@ -11,6 +11,9 @@ type UseProductFormSubmitArgs = {
   statusValue: string;
   isLoadingMarketplaceTaxonomy: boolean;
   marketplaceTaxonomyError: string | null;
+  marketplaceAttributeDefinitions: MarketplaceAttributeDefinition[];
+  isLoadingMarketplaceAttributes: boolean;
+  marketplaceAttributesError: string | null;
   productToEdit?: AdminProduct | null;
   onSaved: (product: AdminRow) => void;
   handleClose: () => void;
@@ -22,6 +25,9 @@ export function useProductFormSubmit({
   statusValue,
   isLoadingMarketplaceTaxonomy,
   marketplaceTaxonomyError,
+  marketplaceAttributeDefinitions,
+  isLoadingMarketplaceAttributes,
+  marketplaceAttributesError,
   productToEdit,
   onSaved,
   handleClose,
@@ -40,10 +46,55 @@ export function useProductFormSubmit({
     if (!statusValue) return toast.error('Status is required');
     if (isLoadingMarketplaceTaxonomy) return toast.error('Marketplace categories are still loading');
     if (marketplaceTaxonomyError) return toast.error('Marketplace categories could not be loaded');
+    if (isLoadingMarketplaceAttributes) return toast.error('Product attributes are still loading');
+    if (marketplaceAttributesError) return toast.error('Product attributes could not be loaded');
     if (!form.marketplace_category_slug || !form.marketplace_subcategory_id) {
       return toast.error('Select a marketplace category and subcategory');
     }
     setIsSaving(true);
+
+    const currentAttributes = new Map(
+      (form.attributes || []).map((attribute) => [attribute.attribute_key, attribute.value]),
+    );
+    const attributeValue = (key: string) => currentAttributes.get(key);
+    const isEmptyAttribute = (value: unknown) =>
+      value == null || value === '' || (Array.isArray(value) && value.length === 0);
+    const requiredMissing = marketplaceAttributeDefinitions.find((definition) =>
+      definition.is_required
+      && !definition.validation?.verifiedOnly
+      && !definition.validation_override?.verifiedOnly
+      && isEmptyAttribute(
+        definition.attribute_key === 'product_identity'
+          ? attributeValue(definition.attribute_key) ?? form.name.trim()
+          : attributeValue(definition.attribute_key),
+      ),
+    );
+    if (requiredMissing) return toast.error(requiredMissing.label + ' is required');
+
+    const attributes = marketplaceAttributeDefinitions.flatMap((definition) => {
+      const validation = {
+        ...(definition.validation || {}),
+        ...(definition.validation_override || {}),
+      };
+      if (validation.verifiedOnly === true) return [];
+      const value = definition.attribute_key === 'product_identity'
+        ? attributeValue(definition.attribute_key) ?? form.name.trim()
+        : attributeValue(definition.attribute_key);
+      if (isEmptyAttribute(value)) return [];
+      return [{
+        key: definition.attribute_key,
+        label: definition.label,
+        data_type: definition.data_type,
+        unit: definition.unit,
+        value,
+      }];
+    });
+    const marketplaceVisible = form.marketplace_category_slug === 'pharmaceuticals'
+      ? attributeValue('sale_eligibility') === 'eligible'
+        && attributeValue('prescription_required') === false
+        && ['unscheduled', 'schedule_0'].includes(String(attributeValue('medicine_schedule') ?? ''))
+        && ['general_sale', 'cosmetic'].includes(String(attributeValue('regulatory_classification') ?? ''))
+      : form.marketplace_visible;
 
     const payload = {
       name: form.name.trim(),
@@ -53,36 +104,9 @@ export function useProductFormSubmit({
       description: form.description?.trim() || null,
       image_url: form.image_url?.trim() || null,
       is_active: form.is_active,
-      marketplace_visible: form.marketplace_category_slug === 'pharmaceuticals'
-        ? form.pharmaceutical_sale_eligibility === 'eligible'
-          && form.pharmaceutical_prescription_required === false
-          && ['unscheduled', 'schedule_0'].includes(form.pharmaceutical_medicine_schedule ?? '')
-          && ['general_sale', 'cosmetic'].includes(form.pharmaceutical_regulatory_classification ?? '')
-        : form.marketplace_visible,
+      marketplace_visible: marketplaceVisible,
       sort_order: form.sort_order,
-      attributes: [
-        ...(form.sizes.length
-          ? [{
-              key: 'sizes',
-              label: 'Available sizes',
-              data_type: 'multi_select',
-              value: form.sizes,
-            }]
-          : []),
-        ...(form.marketplace_category_slug === 'pharmaceuticals'
-          ? [
-              { key: 'brand', label: 'Brand', data_type: 'text', value: form.pharmaceutical_brand?.trim() ?? '' },
-              { key: 'product_identity', label: 'Product identity', data_type: 'text', value: form.name.trim() },
-              ...(form.pharmaceutical_dosage_form
-                ? [{ key: 'dosage_form', label: 'Dosage form', data_type: 'select', value: form.pharmaceutical_dosage_form }]
-                : []),
-              { key: 'regulatory_classification', label: 'Regulatory classification', data_type: 'select', value: form.pharmaceutical_regulatory_classification ?? 'not_assessed' },
-              { key: 'medicine_schedule', label: 'Medicine schedule', data_type: 'select', value: form.pharmaceutical_medicine_schedule ?? 'not_assessed' },
-              { key: 'prescription_required', label: 'Prescription required', data_type: 'boolean', value: form.pharmaceutical_prescription_required !== false },
-              { key: 'sale_eligibility', label: 'Sale eligibility', data_type: 'select', value: form.pharmaceutical_sale_eligibility ?? 'not_reviewed' },
-            ]
-          : []),
-      ],
+      attributes,
       category_slug: form.marketplace_category_slug,
       subcategory_id: form.marketplace_subcategory_id,
     };
@@ -169,6 +193,9 @@ export function useProductFormSubmit({
     form,
     isLoadingMarketplaceTaxonomy,
     marketplaceTaxonomyError,
+    marketplaceAttributeDefinitions,
+    isLoadingMarketplaceAttributes,
+    marketplaceAttributesError,
     handleClose,
     onSaved,
     productToEdit,
