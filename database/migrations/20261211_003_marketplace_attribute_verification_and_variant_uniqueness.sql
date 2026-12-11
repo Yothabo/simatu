@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS public.marketplace_attribute_verification_events (
   value_snapshot JSONB NOT NULL,
   decision TEXT NOT NULL CHECK (decision IN ('verified', 'rejected')),
   verifier_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  verifier_email TEXT,
   evidence_reference TEXT NOT NULL CHECK (length(trim(evidence_reference)) BETWEEN 3 AND 2048),
   notes TEXT CHECK (notes IS NULL OR length(notes) <= 2000),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -65,6 +66,26 @@ CREATE TRIGGER marketplace_variant_option_combination_unique
   ON public.marketplace_product_variants
   FOR EACH ROW
   EXECUTE FUNCTION public.prevent_marketplace_variant_option_duplicates();
+
+
+CREATE OR REPLACE FUNCTION public.reject_marketplace_attribute_verification_mutation()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'Marketplace attribute verification events are append-only.'
+    USING ERRCODE = '23514';
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS marketplace_attribute_verification_events_append_only
+  ON public.marketplace_attribute_verification_events;
+CREATE TRIGGER marketplace_attribute_verification_events_append_only
+  BEFORE UPDATE OR DELETE ON public.marketplace_attribute_verification_events
+  FOR EACH ROW
+  EXECUTE FUNCTION public.reject_marketplace_attribute_verification_mutation();
+
+REVOKE ALL ON FUNCTION public.reject_marketplace_attribute_verification_mutation() FROM PUBLIC, anon, authenticated;
 
 ALTER TABLE public.marketplace_attribute_verification_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.marketplace_attribute_verification_events FROM PUBLIC, anon, authenticated;
