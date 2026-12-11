@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:32:37.694Z",
+  "updatedAt": "2026-12-11T14:38:21.245Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3399,8 +3399,8 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Implemented the first attribute-governance and admin-editor batches: public attribute projection now uses most-specific active published category/subcategory rules and separate card/detail visibility; verified-only fields remain withheld; system writes require an applicable rule; required attributes are enforced across categories. Added a super-admin-only category/subcategory attribute-definition endpoint, a reusable admin editor driven by those definitions, typed form state, category-aware attribute loading and saving, and removed the legacy Sizes-as-attribute editor so package sizes are not misrepresented as purchasable variants. Added API tests for public rule projection and admin definition access. Additional hardening validates integer/range constraints, select and multi-select options, measurement units and date format; rejects unregistered/inactive attribute keys instead of creating ad-hoc marketplace definitions; replaces stale values for currently applicable system attributes; and enforces required flags from both reusable definitions and category rules. Regression tests cover the additional type constraints.",
-          "completedAt": "2026-12-11T14:30:15.622Z"
+          "evidence": "Implemented governed product-level attribute loading, editing and server validation; separated variant-defining attributes into a dedicated variant editor backed by the variant-owned attribute table and API persistence/projection; split public descriptions from admin-only internal notes; removed public product/variant SKUs and legacy product-size attributes; added public card/detail visibility filtering and verified-only suppression. Concurrent branch updates added the variant attribute migration/API projection and connected the variant editor. Hosted migrations remain unapplied.",
+          "completedAt": "2026-12-11T14:38:21.244Z"
         }
       },
       "checkpoints": [
@@ -3488,16 +3488,45 @@
               "unit tests"
             ]
           }
+        },
+        {
+          "note": "Integrated variant attribute editor and recorded migration/verification work still outstanding",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:38:21.245Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch includes concurrent variant-attribute implementation",
+          "changedFiles": [
+            "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+            "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+            "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductForm.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+            "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
+            "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+            "src/features/admin/components/product-form/constants.ts",
+            "src/features/admin/components/product-form/hooks/index.ts",
+            "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "src/features/admin/components/product-form/types.ts",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
         "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+        "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/marketplace-products.mjs",
         "src/features/admin/components/AdminProductForm.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
         "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+        "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
         "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
         "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
         "src/features/admin/components/product-form/constants.ts",
@@ -3513,11 +3542,11 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Implement explicit public_description versus internal/admin notes separation and remove raw internal description exposure from public catalogue responses.",
-        "Complete variant-defining attribute persistence and editor integration against stable variant IDs; do not store variant-defining values on the parent product.",
-        "Add regression coverage for category/subcategory visibility precedence, attribute clearing and stale-value synchronization, invalid/unregistered keys, and verified-only data.",
-        "Review all public search, recommendation, product-detail, analytics and cart projections for attribute leakage.",
-        "Complete admin workflow verification and final diff review."
+        "Apply database/migrations/20261211_001_marketplace_public_product_descriptions.sql and database/migrations/20261211_002_marketplace_variant_attribute_values.sql only after explicit approval of the target environment; neither migration has been applied by this task.",
+        "Implement an auditable verification workflow for verified-only attributes, including verifier identity, timestamps, evidence and safe re-verification when values change.",
+        "Prevent duplicate variant option combinations independently of SKU and verify stable variant IDs, inventory balances, reservations and historical order-item references when variants are edited or retired.",
+        "Review all public search, recommendation, analytics, product-detail and cart projections for internal attributes, raw variant options, supplier/procurement data and other operational metadata.",
+        "Run browser-level admin and customer journey verification, add remaining regression coverage for rule precedence, stale-value synchronization and variant lifecycle, and complete final diff review."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
       "updatedAt": "2026-12-11T14:30:15.622Z",
