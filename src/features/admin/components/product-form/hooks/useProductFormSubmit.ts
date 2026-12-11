@@ -94,9 +94,14 @@ export function useProductFormSubmit({
     });
     const variants = (form.variants || []).map((variant) => {
       const variantAttributes = marketplaceAttributeDefinitions
-        .filter((definition) => definition.is_variant_defining && mergedAttributeValidation(definition).verifiedOnly !== true)
+        .filter((definition) => definition.is_variant_defining)
         .flatMap((definition) => {
-          const value = variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.value;
+          const existing = variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key);
+          const value = existing?.value;
+          const verifiedOnly = mergedAttributeValidation(definition).verifiedOnly === true;
+          const changedVerifiedValue = verifiedOnly
+            && JSON.stringify(value) !== JSON.stringify(existing?.verification_value_snapshot);
+          if (verifiedOnly && !changedVerifiedValue) return [];
           return isEmptyAttribute(value) ? [] : [{ key: definition.attribute_key, data_type: definition.data_type, value }];
         });
       const options = Object.fromEntries(variantAttributes.map((attribute) => [attribute.key, attribute.value]));
