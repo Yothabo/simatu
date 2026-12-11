@@ -267,12 +267,15 @@ async function list(request) {
     JOIN public.marketplace_products mp ON mp.id = v.marketplace_product_id
     WHERE v.marketplace_product_id = ANY($1::uuid[])
       AND d.scope IN ('marketplace', 'system')
-      AND NOT EXISTS (
-        SELECT 1 FROM public.marketplace_attribute_rules r
-        WHERE r.definition_id=d.id
-          AND r.marketplace_category_id=mp.marketplace_category_id
-          AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
-          AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+      AND (
+        d.scope = 'marketplace'
+        OR EXISTS (
+          SELECT 1 FROM public.marketplace_attribute_rules r
+          WHERE r.definition_id=d.id
+            AND r.marketplace_category_id=mp.marketplace_category_id
+            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+            AND r.is_active IS TRUE AND r.is_variant_defining IS NOT TRUE
+        )
       )
   `;
   const [vr, ar, varr] = await Promise.all([
@@ -283,8 +286,16 @@ async function list(request) {
         ? `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, d.validation, v.value
            FROM public.marketplace_variant_attribute_values v
            JOIN public.product_attribute_definitions d ON d.id = v.definition_id
+           JOIN public.marketplace_products mp ON mp.id=v.marketplace_product_id
            WHERE v.marketplace_product_id = ANY($1::uuid[])
-             AND d.scope = 'system' AND d.is_active IS TRUE`
+             AND d.scope = 'system' AND d.is_active IS TRUE
+             AND EXISTS (
+               SELECT 1 FROM public.marketplace_attribute_rules r
+               WHERE r.definition_id=d.id
+                 AND r.marketplace_category_id=mp.marketplace_category_id
+                 AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+                 AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+             )`
         : `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, v.value
            FROM public.marketplace_variant_attribute_values v
            JOIN public.product_attribute_definitions d ON d.id = v.definition_id
