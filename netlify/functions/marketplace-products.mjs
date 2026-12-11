@@ -105,6 +105,8 @@ function validate(body) {
   }
   const variantSkus = p.variants.map((v) => typeof v?.sku === 'string' ? v.sku.trim().toUpperCase() : '');
   if (new Set(variantSkus).size !== variantSkus.length) return 'Variant SKUs must be unique within a product.';
+  const variantIds = p.variants.map((v) => v.id).filter(Boolean);
+  if (new Set(variantIds).size !== variantIds.length) return 'A variant cannot be submitted more than once.';
   for (const a of p.attributes) if (!a || typeof a.key !== 'string' || !/^[a-z][a-z0-9_]{0,79}$/.test(a.key) || typeof a.label !== 'string' || !a.label.trim() || !['text','number','boolean','date','measurement','select','multi_select'].includes(a.data_type) || !Object.hasOwn(a,'value')) return 'Invalid product attribute.';
   return p;
 }
@@ -194,7 +196,7 @@ async function list(request) {
        mp.sort_order, mp.is_featured, mp.is_recommended, mp.created_at, mp.updated_at`;
   const variantColumns = adminScope
     ? '*'
-    : 'id, marketplace_product_id, name, price, options, is_active, sort_order';
+    : 'id, marketplace_product_id, name, price, is_active, sort_order';
 
   const result = await pool.query(`
     WITH sales AS (
