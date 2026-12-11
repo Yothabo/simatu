@@ -151,7 +151,6 @@ async function listAttributeDefinitions(request) {
        AND msc.is_active IS TRUE
        AND msc.publication_status = 'published'
        AND r.is_active IS TRUE
-       AND r.is_variant_defining IS NOT TRUE
        AND d.is_active IS TRUE
        AND d.scope = 'system'
      ORDER BY d.id, (r.marketplace_subcategory_id IS NOT NULL) DESC, r.sort_order`,
