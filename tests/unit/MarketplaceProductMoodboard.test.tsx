@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import MarketplaceProductMoodboard from '../../src/systems/homepage/discover/MarketplaceProductMoodboard';
 
 describe('MarketplaceProductMoodboard section visibility', () => {
@@ -48,5 +48,39 @@ describe('MarketplaceProductMoodboard section visibility', () => {
       expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
     }
     expect(screen.queryByText('No products are available in this subcategory yet.')).not.toBeInTheDocument();
+  });
+});
+
+describe('MarketplaceProductMoodboard product navigation', () => {
+  function BackgroundLocationProbe() {
+    const location = useLocation();
+    const state = location.state as { backgroundLocation?: { pathname?: string } } | null;
+    return <output data-testid="background-location">{state?.backgroundLocation?.pathname || 'none'}</output>;
+  }
+
+  it('keeps the current category route as the product detail background', () => {
+    render(
+      <MemoryRouter initialEntries={['/discover/pharmaceuticals/products/skin-care']}>
+        <Routes>
+          <Route
+            path="/discover/:categoryId/products/:subcategoryId"
+            element={(
+              <>
+                <MarketplaceProductMoodboard
+                  products={[{ id: 'product-1', name: 'Demo product', price: 129.5 }]}
+                  categoryLabel="Pharmaceuticals"
+                  subcategoryLabel="Skin Care & Dermatology"
+                />
+                <BackgroundLocationProbe />
+              </>
+            )}
+          />
+          <Route path="/product/:productId" element={<BackgroundLocationProbe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'View Demo product' }));
+    expect(screen.getByTestId('background-location')).toHaveTextContent('/discover/pharmaceuticals/products/skin-care');
   });
 });
