@@ -3655,6 +3655,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "Supabase transactional verification passed with all test fixtures rolled back; GitHub Actions build and read-only audit passed on f6c62d7",
           "changedFiles": []
+        },
+        {
+          "note": "Current branch-head GitHub Actions build passed task governance, task-controller tests, TypeScript, production build and all unit tests; Supabase read-only audit passed. Browser journey awaits a current-head preview deployment.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:51:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work head 86e438f79e74cc19ee39cfc7ab5ec9e84602786b; build and Supabase audit workflows passed",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3764,21 +3772,21 @@
             "details": "A rolled-back PL/pgSQL subtransaction created two package-size variants, reserved 2 and 3 units against separate balances, committed fulfilment, asserted remaining stock of 5 and 6 with zero reserved and two committed reservations, then rolled back all temporary rows. A follow-up query confirmed zero temporary products, orders, reservations or movements."
           }
         ],
-        "latestHead": "f6c62d765a8a781952ea4b5828fb996eb8f5e430",
-        "buildRunId": 48816894405,
+        "latestHead": "86e438f79e74cc19ee39cfc7ab5ec9e84602786b",
+        "buildRunId": 48817279701,
         "buildConclusion": "success",
-        "readOnlyAuditRunId": 48816894227,
+        "readOnlyAuditRunId": 48817279626,
         "readOnlyAuditConclusion": "success",
         "pendingItems": [
-          "Browser-level admin/customer journey for product creation, package-size variant editing, verification/rejection and checkout. The available remote repository/database connections do not provide a browser session for this journey."
+          "Browser-level admin/customer journey for product creation, package-size variant editing, verification/rejection and checkout. The latest available Vercel preview is behind the current branch head; a new preview deployment would be required to exercise the latest code in a browser."
         ]
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout."
+        "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout using a preview of the current branch head."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:48:00.000Z",
+      "updatedAt": "2026-12-11T15:51:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
