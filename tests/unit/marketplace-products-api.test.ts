@@ -340,4 +340,38 @@ describe('marketplace system attribute validation', () => {
       validation: { values: ['general_sale', 'cosmetic'] },
     }, 'schedule_8')).toBe(false);
   });
+
+  it('enforces integer, range, unit, and multi-select constraints from definitions', () => {
+    expect(isValidSystemAttributeValue({
+      data_type: 'number',
+      validation: { integer: true, minimum: 0, maximum: 120 },
+    }, 18)).toBe(true);
+    expect(isValidSystemAttributeValue({
+      data_type: 'number',
+      validation: { integer: true, minimum: 0, maximum: 120 },
+    }, 18.5)).toBe(false);
+    expect(isValidSystemAttributeValue({
+      data_type: 'measurement',
+      validation: { allowUnits: ['ml', 'g'] },
+    }, '400 ml')).toBe(true);
+    expect(isValidSystemAttributeValue({
+      data_type: 'measurement',
+      validation: { allowUnits: ['ml', 'g'] },
+    }, '400 pieces')).toBe(false);
+    expect(isValidSystemAttributeValue({
+      data_type: 'multi_select',
+      validation: { values: ['dry', 'oily'] },
+    }, ['dry', 'oily'])).toBe(true);
+    expect(isValidSystemAttributeValue({
+      data_type: 'multi_select',
+      validation: { values: ['dry', 'oily'] },
+    }, ['dry', 'unknown'])).toBe(false);
+  });
+
+  it('rejects empty and duplicate multi-select values', () => {
+    const definition = { data_type: 'multi_select', validation: {} };
+    expect(isValidSystemAttributeValue(definition, [])).toBe(true);
+    expect(isValidSystemAttributeValue(definition, ['dry', 'dry'])).toBe(false);
+    expect(isValidSystemAttributeValue(definition, [''])).toBe(false);
+  });
 });
