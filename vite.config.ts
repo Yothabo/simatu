@@ -36,6 +36,13 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Give jsdom a real origin so its native Storage implementation is available.
+    // The cart persistence tests must exercise browser storage, not a mock.
+    environmentOptions: {
+      jsdom: {
+        url: 'http://localhost/',
+      },
+    },
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     clearMocks: true,
