@@ -6,6 +6,7 @@ type Props = {
   variantId?: string;
   attributeKey: string;
   value: unknown;
+  onValueChange: (value: unknown) => void;
   decision?: 'verified' | 'rejected' | null;
   verifierEmail?: string | null;
   verifiedAt?: string | null;
@@ -25,7 +26,7 @@ export default function VerifiedAttributeControl(props: Props) {
   const [notes, setNotes] = useState(props.notes || '');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const canVerify = Boolean(props.productId && (props.variantId || props.value != null && props.value !== ''));
+  const canVerify = Boolean(props.productId && props.value != null && props.value !== '');
   const submit = async (decision: 'verified' | 'rejected') => {
     if (!props.productId || !evidence.trim()) {
       setMessage('A saved product and evidence reference are required.');
@@ -51,9 +52,7 @@ export default function VerifiedAttributeControl(props: Props) {
   };
   return (
     <div style={{ display: 'grid', gap: 7, padding: 9, border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-md)' }}>
-      <small style={{ color: 'var(--admin-text-secondary)' }}>
-        Current value: {props.value == null ? 'Not entered' : Array.isArray(props.value) ? props.value.join(', ') : String(props.value)}
-      </small>
+      <input style={inputStyle} value={props.value == null ? '' : String(props.value)} onChange={(event) => props.onValueChange(event.target.value)} placeholder="Enter value to verify" aria-label="Attribute value requiring verification" />
       {props.decision && <small style={{ color: 'var(--admin-text-secondary)' }}>Latest decision: {props.decision}{props.verifierEmail ? ' · ' + props.verifierEmail : ''}{props.verifiedAt ? ' · ' + new Date(props.verifiedAt).toLocaleString() : ''}</small>}
       <input style={inputStyle} value={evidence} onChange={(event) => setEvidence(event.target.value)} placeholder="Evidence reference / document URL" aria-label="Verification evidence reference" />
       <textarea style={{ ...inputStyle, minHeight: 64, resize: 'vertical' }} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Verification notes (optional)" aria-label="Verification notes" />
