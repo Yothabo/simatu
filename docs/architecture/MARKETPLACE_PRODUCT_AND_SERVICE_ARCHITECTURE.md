@@ -786,3 +786,17 @@ The platform customer directory combines real authenticated customer accounts wi
 
 The migration revokes direct table access from PUBLIC, anon and authenticated, enables RLS without adding public policies, and relies on the existing server-side administrator authentication and tenant-scoped APIs.
 
+
+
+## Pharmaceutical category attribute catalogue
+
+The first category-specific implementation uses the reusable attribute engine exclusively for the Pharmaceuticals category. It does not add pharmaceutical fields to the shared product table or hard-code them into product form components.
+
+- System definitions describe typed values; category/subcategory rules determine applicability, requiredness, filtering, customer card/detail visibility and variant ownership.
+- Shared pharmaceutical rules provide manufacturer, country of origin, route, intended use, warnings, storage, leaflet, product type and internal supplier/compliance/quality fields to the pharmaceutical admin editor.
+- Admin-only supplier, invoice, cost, registration evidence, review and quality fields are assigned rules with both customer visibility flags disabled. They remain available to authenticated super-admin workflows only.
+- Customer-facing fields marked `verifiedOnly` (including intended use, warnings, storage, route, concentration, age suitability and sterility) must not be published until the existing verification event workflow confirms the current value snapshot.
+- Subcategory rules add only relevant discovery attributes: skin concerns/formulation/concentration for Skin Care & Dermatology; active-ingredient strength for selected medicine subcategories; sterility for eye/ear and wound-care products; age suitability for Baby & Children's Health.
+- Package size remains a variant-defining attribute. Shared strength and product identity remain parent-product attributes unless a future category contract explicitly establishes otherwise.
+- These definitions and rules are seeded by `20261211_006_pharmaceutical_attribute_catalogue.sql`. The migration is idempotent and is not automatically applied to hosted databases by code changes.
+- Attribute values are product-specific facts, not medical advice. Do not invent ingredients, indications, regulatory status, registration numbers or safety claims to complete a product record.
