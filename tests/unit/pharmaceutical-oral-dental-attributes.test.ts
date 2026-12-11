@@ -26,7 +26,8 @@ describe('pharmaceutical oral and dental catalogue migration', () => {
   it('labels synthetic oral-care fixtures and assigns pack sizes to variants', () => {
     expect(migration).toContain('Sample catalogue item for SIM-014 interface testing.');
     expect(migration).toContain('marketplace_variant_attribute_values');
-    expect(migration).toContain("'SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','50 m'");
+    expect(migration).toContain("'SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','1 pack'");
+    expect(migration).toContain("'floss_length'");
   });
 
   it('keeps medicine directions and warnings verification-gated', () => {

@@ -6,7 +6,8 @@ WITH definitions(attribute_key,label,data_type,unit,validation,is_required,sort_
     ('mouthwash_flavour','Mouthwash flavour','text',NULL,'{"maxLength":120,"audience":"public"}'::jsonb,false,470),
     ('fluoride_concentration','Fluoride concentration','text',NULL,'{"maxLength":240,"audience":"public"}'::jsonb,false,480),
     ('alcohol_free','Alcohol-free formula','boolean',NULL,'{"audience":"public"}'::jsonb,false,490),
-    ('oral_application','Oral application format','select',NULL,'{"options":["rinse","topical_gel","brush_on","other"],"audience":"public"}'::jsonb,false,500)
+    ('oral_application','Oral application format','select',NULL,'{"options":["rinse","topical_gel","brush_on","other"],"audience":"public"}'::jsonb,false,500),
+    ('floss_length','Dental floss length','text',NULL,'{"maxLength":120,"audience":"public"}'::jsonb,false,510)
 )
 INSERT INTO public.product_attribute_definitions
   (attribute_key,label,data_type,scope,unit,validation,is_required,sort_order,is_active)
@@ -28,7 +29,7 @@ JOIN public.marketplace_subcategories s
 JOIN public.product_attribute_definitions d
   ON d.scope='system'
  AND d.attribute_key IN ('oral_care_product_type','mouthwash_flavour','fluoride_concentration',
-                         'alcohol_free','oral_application','dosage_form')
+                         'alcohol_free','oral_application','floss_length','dosage_form')
 WHERE c.slug='pharmaceuticals'
 ON CONFLICT (marketplace_subcategory_id,definition_id) WHERE marketplace_subcategory_id IS NOT NULL
 DO UPDATE SET is_required=EXCLUDED.is_required,is_filterable=EXCLUDED.is_filterable,
@@ -73,7 +74,7 @@ WITH product_content(sku,package_size) AS (
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-02','100 ml'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-04','1 pack'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-08','2 pieces'),
-    ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','50 m'),
+    ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','1 pack'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-09','1 unit'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-01','1 unit'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-05','1 unit'),
@@ -99,7 +100,7 @@ WITH product_content(sku,package_size) AS (
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-02','100 ml'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-04','1 pack'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-08','2 pieces'),
-    ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','50 m'),
+    ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','1 pack'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-09','1 unit'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-01','1 unit'),
     ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-05','1 unit'),
@@ -136,6 +137,7 @@ WITH product_values(sku,attribute_key,value) AS (
     ('SIM-PHARM-20261209-020','alcohol_free','true'::jsonb),
     ('SIM-PHARM-20261209-021','alcohol_free','true'::jsonb),
     ('SIM-PHARM-20261209-022','oral_application','"rinse"'::jsonb),
+    ('SIM-PHARM-BETA-ORAL-DENTAL-CARE-03','floss_length','"50 m"'::jsonb),
     ('SIM-PHARM-20261209-020','oral_application','"rinse"'::jsonb),
     ('SIM-PHARM-20261209-021','oral_application','"rinse"'::jsonb),
     ('SIM-PHARM-INVOICE-145693','oral_application','"topical_gel"'::jsonb),
@@ -143,6 +145,14 @@ WITH product_values(sku,attribute_key,value) AS (
     ('SIM-PHARM-20261209-020','active_ingredients','["Cetylpyridinium chloride","Sodium fluoride"]'::jsonb),
     ('SIM-PHARM-20261209-021','active_ingredients','["Cetylpyridinium chloride","Sodium fluoride"]'::jsonb),
     ('SIM-PHARM-INVOICE-145693','active_ingredients','["Choline salicylate"]'::jsonb),
+    ('SIM-PHARM-INVOICE-145693','product_type','"medicine"'::jsonb),
+    ('SIM-PHARM-20261209-022','directions_for_use','"Use twice daily after brushing. Adults: 20 ml; children aged 6–12: 10 ml. Rinse for 30 seconds and spit out."'::jsonb),
+    ('SIM-PHARM-20261209-020','directions_for_use','"Use twice daily after brushing. Measure 10 ml, rinse for 60 seconds and spit out. Supervise children during use."'::jsonb),
+    ('SIM-PHARM-20261209-021','directions_for_use','"Use twice daily after brushing. Measure 10 ml, rinse for 60 seconds and spit out. Supervise children during use."'::jsonb),
+    ('SIM-PHARM-20261209-020','warnings','"Not suitable for children under 6 years. Do not swallow. Keep out of reach of children."'::jsonb),
+    ('SIM-PHARM-20261209-021','warnings','"Not suitable for children under 6 years. Do not swallow. Keep out of reach of children."'::jsonb),
+    ('SIM-PHARM-INVOICE-145693','directions_for_use','"Apply a small amount to the affected oral or nasal mucosa using a clean finger. Follow the approved leaflet for application size and frequency."'::jsonb),
+    ('SIM-PHARM-INVOICE-145693','warnings','"Contains 38.2% m/m ethanol. Do not use in the third trimester of pregnancy. Salicylate precautions apply; read the approved patient information leaflet."'::jsonb),
     ('SIM-PHARM-INVOICE-145693','strength','"87.1 mg choline salicylate per 1 g gel"'::jsonb),
     ('SIM-PHARM-INVOICE-145693','medicine_schedule','"schedule_0"'::jsonb),
     ('SIM-PHARM-INVOICE-145693','prescription_required','false'::jsonb),
