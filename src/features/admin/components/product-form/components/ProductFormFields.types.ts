@@ -4,8 +4,6 @@ export type ProductFormFieldsProps = {
   form: AdminProduct;
   statusValue: string;
   setStatusValue: (value: string) => void;
-  sizeInput: string;
-  setSizeInput: (value: string) => void;
   marketplaceCategoryOptions: CategoryOption[];
   marketplaceSubcategoryOptions: CategoryOption[];
   isLoadingMarketplaceTaxonomy: boolean;
@@ -16,6 +14,4 @@ export type ProductFormFieldsProps = {
   isUploading: boolean;
   onChange: (field: keyof AdminProduct, value: unknown) => void;
   onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
-  onAddSize: () => void;
-  onRemoveSize: (size: string) => void;
 };
