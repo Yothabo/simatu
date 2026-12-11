@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T06:45:00.000Z",
+  "updatedAt": "2026-12-12T07:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3748,6 +3748,7 @@
         "database/migrations/20261212_013_pharmaceutical_supplement_attributes.sql",
         "database/migrations/20261212_014_correct_pharmaceutical_supplement_product_mapping.sql",
         "database/migrations/20261212_015_pharmaceutical_womens_reproductive_attributes.sql",
+        "database/migrations/20261212_016_pharmaceutical_support_demo_variant_pack_sizes.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
         "netlify/functions/marketplace-orders.mjs",
@@ -3788,6 +3789,7 @@
         "tests/unit/pharmaceutical-smoking-cessation-attributes.test.ts",
         "tests/unit/pharmaceutical-supplement-attributes.test.ts",
         "tests/unit/pharmaceutical-supplement-product-mapping.test.ts",
+        "tests/unit/pharmaceutical-support-demo-variant-pack-sizes.test.ts",
         "tests/unit/pharmaceutical-support-device-attributes.test.ts",
         "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts"
       ],
