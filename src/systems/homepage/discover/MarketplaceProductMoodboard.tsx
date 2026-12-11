@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { rankMarketplaceProductSections } from './discovery-engine';
 
 export type MarketplaceMoodboardProduct = {
@@ -198,6 +198,7 @@ export default function MarketplaceProductMoodboard({
   subcategoryLabel,
 }: Props) {
   const navigate = useNavigate();
+  const location = useLocation();
   const discoveryRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState(0);
 
@@ -252,7 +253,7 @@ export default function MarketplaceProductMoodboard({
 
   const openProduct = (product: MarketplaceMoodboardProduct) => {
     navigate('/product/' + encodeURIComponent(product.id), {
-      state: { product, categoryLabel, subcategoryLabel },
+      state: { product, categoryLabel, subcategoryLabel, backgroundLocation: location },
     });
   };
 
