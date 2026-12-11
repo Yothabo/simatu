@@ -80,7 +80,6 @@ export function useProductFormSubmit({
         ...(definition.validation || {}),
         ...(definition.validation_override || {}),
       };
-      if (validation.verifiedOnly === true) return [];
       const value = definition.attribute_key === 'product_identity'
         ? attributeValue(definition.attribute_key) ?? form.name.trim()
         : attributeValue(definition.attribute_key);
@@ -95,7 +94,7 @@ export function useProductFormSubmit({
     });
     const variants = (form.variants || []).map((variant) => {
       const variantAttributes = marketplaceAttributeDefinitions
-        .filter((definition) => definition.is_variant_defining && mergedAttributeValidation(definition).verifiedOnly !== true)
+        .filter((definition) => definition.is_variant_defining)
         .flatMap((definition) => {
           const value = variant.attributes?.find((attribute) => attribute.attribute_key === definition.attribute_key)?.value;
           return isEmptyAttribute(value) ? [] : [{ key: definition.attribute_key, data_type: definition.data_type, value }];
