@@ -335,7 +335,7 @@ async function save(body, update) {
         [productId, t.category_id, t.subcategory_id],
       );
     }
-    for (const [i,a] of p.attributes.entries()) {
+    for (const a of p.attributes) {
       const systemDefinition = await client.query(
         "SELECT id,data_type,validation FROM public.product_attribute_definitions WHERE attribute_key=$1 AND scope='system' AND is_active IS TRUE",
         [a.key],
