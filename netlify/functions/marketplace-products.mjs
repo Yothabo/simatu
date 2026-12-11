@@ -279,6 +279,11 @@ async function list(request) {
       LIMIT 1
     ) verification ON TRUE
     WHERE v.marketplace_product_id = ANY($1::uuid[])
+      AND COALESCE((d.validation || visibility.validation_override)->>'audience', 'public') <> 'admin'
+      AND LOWER(BTRIM(v.value #>> '{}')) NOT IN (
+        'not_assessed', 'not_reviewed', 'not_verified', 'not_assessable',
+        'pending_review', 'pending_verification', 'unknown', 'unavailable', 'null'
+      )
       AND (
         COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'
         OR (verification.decision='verified' AND verification.value_snapshot=v.value)
@@ -361,7 +366,7 @@ async function list(request) {
                  )
                  AND r.is_variant_defining IS TRUE
              )`
-        : `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, v.value
+        : `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, d.validation, v.value
            FROM public.marketplace_variant_attribute_values v
            JOIN public.product_attribute_definitions d ON d.id = v.definition_id
              AND d.scope = 'system' AND d.is_active IS TRUE
@@ -386,6 +391,11 @@ async function list(request) {
              LIMIT 1
            ) verification ON TRUE
            WHERE v.marketplace_product_id = ANY($1::uuid[])
+             AND COALESCE((d.validation || visibility.validation_override)->>'audience', 'public') <> 'admin'
+             AND LOWER(BTRIM(v.value #>> '{}')) NOT IN (
+               'not_assessed', 'not_reviewed', 'not_verified', 'not_assessable',
+               'pending_review', 'pending_verification', 'unknown', 'unavailable', 'null'
+             )
              AND (
                COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'
                OR (verification.decision='verified' AND verification.value_snapshot=v.value)
