@@ -3359,6 +3359,7 @@
       "status": "active",
       "currentStage": "verify",
       "scope": [
+        "database/fixtures",
         "database/migrations",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/_shared",
@@ -3682,9 +3683,20 @@
           "branch": "codex/simatu-work",
           "gitStatus": "Supabase test database fixture batch sim-014-variant-model-qa verified; no production database exists; latest CI build and Supabase audit passed on 991f88c",
           "changedFiles": []
+        },
+        {
+          "note": "Added a repeatable, idempotent SQL fixture for the SIM-014 parent product, two package-size variants, separate stock balances, and pending/paid variant orders. Re-ran it against the Supabase test database successfully and verified balances/reservations were not duplicated. The seeder skips existing variant SKUs before the BEFORE INSERT uniqueness trigger.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:12:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "fixture script committed and rerun successfully on the connected Supabase test database; variant stock remained 100/2 reserved and 99/0 reserved",
+          "changedFiles": [
+            "database/fixtures/sim-014-variant-model-qa.sql"
+          ]
         }
       ],
       "changedFiles": [
+        "database/fixtures/sim-014-variant-model-qa.sql",
         "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
         "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
         "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
@@ -3823,7 +3835,7 @@
         "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API on the Netlify Beta function deployment."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T16:03:00.000Z",
+      "updatedAt": "2026-12-11T16:12:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
