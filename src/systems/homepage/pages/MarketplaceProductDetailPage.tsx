@@ -104,76 +104,348 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   };
 
   return (
-    <main className={overlay ? 'marketplace-product-detail marketplace-product-detail--overlay' : 'marketplace-product-detail'} role={overlay ? 'dialog' : undefined} aria-modal={overlay ? true : undefined} aria-label={overlay ? 'Product details' : undefined} style={overlay ? undefined : { minHeight: '100dvh', background: '#111', color: '#f4f1ec', padding: 'max(18px, env(safe-area-inset-top)) 20px 48px' }}>
-      <header style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', alignItems: 'center', minHeight: 48 }}>
-        <button type="button" onClick={() => navigate(-1)} aria-label="Go back" style={{ border: 0, background: 'transparent', color: 'inherit', fontSize: 26, padding: '4px 12px 4px 0', cursor: 'pointer' }}>←</button>
-        <span style={{ fontSize: 12, opacity: .62 }}>Marketplace</span>
-      </header>
+    <main
+      className={overlay ? 'marketplace-product-detail marketplace-product-detail--overlay' : 'marketplace-product-detail'}
+      role={overlay ? 'dialog' : undefined}
+      aria-modal={overlay ? true : undefined}
+      aria-label={overlay ? 'Product details' : undefined}
+    >
+      <div className="marketplace-product-detail__scroll">
+        {loading && <p role="status" className="marketplace-product-detail__status">Loading product…</p>}
+        {!loading && error && (
+          <section role="alert" className="marketplace-product-detail__error">
+            <h1>{error}</h1>
+            <button type="button" onClick={() => navigate(-1)}>Go back</button>
+          </section>
+        )}
+        {!loading && !error && product && (
+          <>
+            <section className="marketplace-product-detail__hero" aria-label={product.name}>
+              {product.image_url
+                ? <img className="marketplace-product-detail__hero-image" src={product.image_url} alt={product.name} />
+                : <div className="marketplace-product-detail__image-fallback">No product image</div>}
+              <div className="marketplace-product-detail__hero-shade" />
+              <button className="marketplace-product-detail__back" type="button" onClick={() => navigate(-1)} aria-label="Cancel and go back">←</button>
+              <div className="marketplace-product-detail__hero-copy">
+                <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
+                <h1>{product.name}</h1>
+                <strong>{typeof price === 'number' ? money(price) : 'Price unavailable'}</strong>
+              </div>
+            </section>
 
-      {loading && <p role="status" style={{ maxWidth: 1120, margin: '48px auto', opacity: .7 }}>Loading product…</p>}
-      {!loading && error && (
-        <section role="alert" style={{ maxWidth: 1120, margin: '48px auto', padding: 24, border: '1px solid rgba(255,255,255,.12)', borderRadius: 16 }}>
-          <h1 style={{ fontSize: 20, fontWeight: 500 }}>{error}</h1>
-          <button type="button" onClick={() => navigate('/')} style={{ marginTop: 18, borderBottom: '1px solid currentColor', paddingBottom: 4 }}>Return to discovery</button>
-        </section>
-      )}
+            <section className="marketplace-product-detail__information">
+              <div className="marketplace-product-detail__section-heading">
+                <span>Product details</span>
+                {product.sku && <small>SKU · {product.sku}</small>}
+              </div>
+              <p className="marketplace-product-detail__description">{product.description || 'Product information will be added soon.'}</p>
+
+              {Boolean(product.variants?.length) && (
+                <label className="marketplace-product-detail__field">
+                  <span>Option</span>
+                  <select value={variantId} onChange={(event) => setVariantId(event.target.value)}>
+                    {product.variants?.map((variant) => (
+                      <option key={variant.id} value={variant.id}>
+                        {variant.name || displayValue(variant.options) || variant.sku || 'Option'} · {money(variant.price)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <div className="marketplace-product-detail__quantity">
+                <span>Quantity</span>
+                <div className="marketplace-product-detail__stepper">
+                  <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
+                  <output aria-live="polite">{quantity}</output>
+                  <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
+                </div>
+              </div>
+
+              {Boolean(product.attributes?.length) && (
+                <section className="marketplace-product-detail__attributes">
+                  <h2>Specifications</h2>
+                  <dl>
+                    {product.attributes?.map((attribute, index) => (
+                      <div key={(attribute.attribute_key || attribute.label || 'attribute') + index}>
+                        <dt>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
+                        <dd>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+            </section>
+          </>
+        )}
+      </div>
 
       {!loading && !error && product && (
-        <div className="marketplace-product-detail-layout" style={{ maxWidth: 1120, margin: '28px auto 0', display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(280px, .9fr)', gap: 'clamp(28px, 6vw, 76px)', alignItems: 'start' }}>
-          <div style={{ minHeight: 'min(68vh, 680px)', display: 'grid', placeItems: 'center', background: '#191919', borderRadius: 18, overflow: 'hidden' }}>
-            {product.image_url
-              ? <img src={product.image_url} alt={product.name} style={{ width: '100%', height: '100%', maxHeight: 680, objectFit: 'contain' }} />
-              : <span style={{ opacity: .45, fontSize: 13 }}>No product image</span>}
-          </div>
-
-          <section style={{ paddingTop: 8 }}>
-            <p style={{ fontSize: 11, letterSpacing: '.13em', textTransform: 'uppercase', opacity: .58 }}>
-              {[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}
-            </p>
-            <h1 style={{ fontSize: 'clamp(26px, 4vw, 38px)', lineHeight: 1.12, fontWeight: 500, margin: '16px 0 12px' }}>{product.name}</h1>
-            <p style={{ fontSize: 22, fontWeight: 500, margin: '20px 0 24px' }}>{typeof price === 'number' ? money(price) : 'Price unavailable'}</p>
-            <p style={{ fontSize: 14, lineHeight: 1.8, color: 'rgba(244,241,236,.72)', whiteSpace: 'pre-wrap' }}>{product.description || 'Product information will be added soon.'}</p>
-
-            {Boolean(product.variants?.length) && (
-              <label style={{ display: 'grid', gap: 10, marginTop: 28, fontSize: 13 }}>
-                Option
-                <select value={variantId} onChange={(event) => setVariantId(event.target.value)} style={{ width: '100%', minHeight: 48, padding: '0 14px', borderRadius: 10, border: '1px solid rgba(255,255,255,.2)', background: '#191919', color: 'inherit' }}>
-                  {product.variants?.map((variant) => <option key={variant.id} value={variant.id}>{variant.name || displayValue(variant.options) || variant.sku || 'Option'} · {money(variant.price)}</option>)}
-                </select>
-              </label>
-            )}
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, marginTop: 28 }}>
-              <span style={{ fontSize: 13, opacity: .75 }}>Quantity</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 20, border: '1px solid rgba(255,255,255,.2)', borderRadius: 999, padding: '7px 12px' }}>
-                <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
-                <output aria-live="polite" style={{ minWidth: 16, textAlign: 'center', fontSize: 13 }}>{quantity}</output>
-                <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
-              </div>
-            </div>
-
-            <button type="button" onClick={addProductToCart} disabled={typeof price !== 'number'} style={{ width: '100%', minHeight: 52, marginTop: 22, border: 0, borderRadius: 999, background: '#f4f1ec', color: '#111', fontSize: 14, fontWeight: 600, cursor: 'pointer', opacity: typeof price === 'number' ? 1 : .5 }}>
-              Add to cart
-            </button>
-
-            {Boolean(product.attributes?.length || product.sku) && (
-              <section style={{ marginTop: 42 }}>
-                <h2 style={{ fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', opacity: .6, fontWeight: 600 }}>Product information</h2>
-                <dl style={{ marginTop: 14, borderTop: '1px solid rgba(255,255,255,.13)' }}>
-                  {product.attributes?.map((attribute, index) => (
-                    <div key={(attribute.attribute_key || attribute.label || 'attribute') + index} style={{ display: 'flex', justifyContent: 'space-between', gap: 20, padding: '13px 0', borderBottom: '1px solid rgba(255,255,255,.1)', fontSize: 13 }}>
-                      <dt style={{ opacity: .62 }}>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
-                      <dd style={{ textAlign: 'right', margin: 0 }}>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
-                    </div>
-                  ))}
-                  {product.sku && <div style={{ display: 'flex', justifyContent: 'space-between', padding: '13px 0', fontSize: 13 }}><dt style={{ opacity: .62 }}>SKU</dt><dd style={{ margin: 0 }}>{product.sku}</dd></div>}
-                </dl>
-              </section>
-            )}
-          </section>
-        </div>
+        <footer className="marketplace-product-detail__actions">
+          <button className="marketplace-product-detail__cancel" type="button" onClick={() => navigate(-1)}>Cancel</button>
+          <button className="marketplace-product-detail__add" type="button" onClick={addProductToCart} disabled={typeof price !== 'number'}>
+            Add to cart
+          </button>
+        </footer>
       )}
-      <style>{'.marketplace-product-detail--overlay{position:fixed;inset:12px;z-index:160;min-height:0;height:calc(100dvh - 24px);padding:max(18px,env(safe-area-inset-top)) 20px 48px;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(128,128,128,.35);backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);box-shadow:0 12px 36px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06);color:#f4f1ec;animation:marketplace-product-detail-enter .24s cubic-bezier(.2,.65,.25,1) both}.marketplace-product-detail--overlay>header{position:sticky;top:0;z-index:20;background:rgba(128,128,128,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}@keyframes marketplace-product-detail-enter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:720px){.marketplace-product-detail--overlay{inset:8px;height:calc(100dvh - 16px);border-radius:18px;padding:max(12px,env(safe-area-inset-top)) 14px 36px}.marketplace-product-detail-layout{grid-template-columns:1fr!important}.marketplace-product-detail-layout>div:first-child{min-height:42vh!important;max-height:52vh!important}}@media(prefers-reduced-motion:reduce){.marketplace-product-detail--overlay{animation:none}}'}</style>
+
+      <style>{`
+        .marketplace-product-detail {
+          --product-detail-gutter: clamp(16px, 4vw, 36px);
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          height: 100dvh;
+          min-height: 0;
+          overflow: hidden;
+          box-sizing: border-box;
+          color: #f4f1ec;
+          background: #111;
+        }
+        .marketplace-product-detail--overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 160;
+          width: 100vw;
+          height: 100dvh;
+          border: 0;
+          border-radius: 0;
+          background: rgba(128,128,128,.35);
+          backdrop-filter: blur(26px) saturate(185%);
+          -webkit-backdrop-filter: blur(26px) saturate(185%);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+          animation: marketplace-product-detail-enter .24s cubic-bezier(.2,.65,.25,1) both;
+        }
+        .marketplace-product-detail__scroll {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+        .marketplace-product-detail__scroll::-webkit-scrollbar { display: none; }
+        .marketplace-product-detail__hero {
+          position: relative;
+          display: flex;
+          align-items: flex-end;
+          width: 100%;
+          height: clamp(340px, 58dvh, 720px);
+          min-height: 340px;
+          overflow: hidden;
+          background: #191919;
+          isolation: isolate;
+        }
+        .marketplace-product-detail__hero-image {
+          position: absolute;
+          inset: 0;
+          z-index: -2;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+        }
+        .marketplace-product-detail__image-fallback {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          color: rgba(244,241,236,.5);
+          font-size: 13px;
+        }
+        .marketplace-product-detail__hero-shade {
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: linear-gradient(180deg,rgba(0,0,0,.12) 25%,rgba(0,0,0,.18) 48%,rgba(0,0,0,.82) 100%);
+        }
+        .marketplace-product-detail__back {
+          position: absolute;
+          top: max(16px,env(safe-area-inset-top));
+          left: var(--product-detail-gutter);
+          display: grid;
+          place-items: center;
+          width: 42px;
+          height: 42px;
+          border: 1px solid rgba(255,255,255,.28);
+          border-radius: 50%;
+          background: rgba(18,18,18,.35);
+          color: #fff;
+          font-size: 25px;
+          cursor: pointer;
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+        }
+        .marketplace-product-detail__hero-copy {
+          width: 100%;
+          padding: 0 var(--product-detail-gutter) clamp(24px,5vh,48px);
+        }
+        .marketplace-product-detail__hero-copy p {
+          margin: 0 0 10px;
+          color: rgba(255,255,255,.78);
+          font-size: 11px;
+          letter-spacing: .13em;
+          text-transform: uppercase;
+        }
+        .marketplace-product-detail__hero-copy h1 {
+          max-width: 900px;
+          margin: 0;
+          font-size: clamp(28px,5vw,52px);
+          line-height: 1.06;
+          font-weight: 500;
+          text-wrap: balance;
+        }
+        .marketplace-product-detail__hero-copy strong {
+          display: block;
+          margin-top: 12px;
+          font-size: clamp(18px,2.5vw,24px);
+          font-weight: 600;
+        }
+        .marketplace-product-detail__information {
+          width: min(100%, 1040px);
+          box-sizing: border-box;
+          margin: 0 auto;
+          padding: 28px var(--product-detail-gutter) 42px;
+        }
+        .marketplace-product-detail__section-heading {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 16px;
+          font-size: 12px;
+          letter-spacing: .12em;
+          text-transform: uppercase;
+        }
+        .marketplace-product-detail__section-heading small {
+          color: rgba(244,241,236,.52);
+          font-size: 10px;
+          letter-spacing: .04em;
+        }
+        .marketplace-product-detail__description {
+          max-width: 760px;
+          margin: 18px 0 0;
+          color: rgba(244,241,236,.74);
+          font-size: 14px;
+          line-height: 1.85;
+          white-space: pre-wrap;
+        }
+        .marketplace-product-detail__field {
+          display: grid;
+          gap: 10px;
+          margin-top: 28px;
+          font-size: 13px;
+        }
+        .marketplace-product-detail__field select {
+          width: 100%;
+          min-height: 48px;
+          padding: 0 14px;
+          border: 1px solid rgba(255,255,255,.2);
+          border-radius: 10px;
+          background: rgba(25,25,25,.72);
+          color: inherit;
+        }
+        .marketplace-product-detail__quantity {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-top: 28px;
+          font-size: 13px;
+        }
+        .marketplace-product-detail__stepper {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          padding: 7px 12px;
+          border: 1px solid rgba(255,255,255,.2);
+          border-radius: 999px;
+        }
+        .marketplace-product-detail__stepper button {
+          min-width: 24px;
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font-size: 19px;
+          cursor: pointer;
+        }
+        .marketplace-product-detail__stepper output { min-width: 16px; text-align: center; }
+        .marketplace-product-detail__attributes { margin-top: 38px; }
+        .marketplace-product-detail__attributes h2 {
+          margin: 0 0 14px;
+          font-size: 12px;
+          letter-spacing: .12em;
+          text-transform: uppercase;
+          font-weight: 600;
+        }
+        .marketplace-product-detail__attributes dl { margin: 0; border-top: 1px solid rgba(255,255,255,.13); }
+        .marketplace-product-detail__attributes dl > div {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+          padding: 13px 0;
+          border-bottom: 1px solid rgba(255,255,255,.1);
+          font-size: 13px;
+        }
+        .marketplace-product-detail__attributes dt { color: rgba(244,241,236,.62); }
+        .marketplace-product-detail__attributes dd { margin: 0; text-align: right; }
+        .marketplace-product-detail__actions {
+          position: relative;
+          z-index: 5;
+          display: grid;
+          grid-template-columns: minmax(110px,.72fr) minmax(0,1.28fr);
+          gap: 10px;
+          flex: 0 0 auto;
+          padding: 12px var(--product-detail-gutter) max(12px,env(safe-area-inset-bottom));
+          border-top: 1px solid rgba(255,255,255,.14);
+          background: rgba(25,25,25,.72);
+          backdrop-filter: blur(24px) saturate(170%);
+          -webkit-backdrop-filter: blur(24px) saturate(170%);
+        }
+        .marketplace-product-detail__actions button {
+          min-height: 52px;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .marketplace-product-detail__cancel {
+          border: 1px solid rgba(244,241,236,.42);
+          background: transparent;
+          color: #f4f1ec;
+        }
+        .marketplace-product-detail__add {
+          border: 0;
+          background: #f4f1ec;
+          color: #111;
+        }
+        .marketplace-product-detail__add:disabled { opacity: .48; cursor: not-allowed; }
+        .marketplace-product-detail__status,
+        .marketplace-product-detail__error { margin: 48px auto; padding: 24px; }
+        .marketplace-product-detail__error { max-width: 680px; }
+        .marketplace-product-detail__error button {
+          margin-top: 18px;
+          border: 0;
+          border-bottom: 1px solid currentColor;
+          background: transparent;
+          color: inherit;
+          padding: 0 0 4px;
+        }
+        @keyframes marketplace-product-detail-enter {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @media(max-width:640px) {
+          .marketplace-product-detail__hero { height: 54dvh; min-height: 320px; }
+          .marketplace-product-detail__information { padding-top: 24px; }
+          .marketplace-product-detail__actions { gap: 8px; padding-inline: 12px; }
+          .marketplace-product-detail__actions button { min-height: 50px; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+          .marketplace-product-detail--overlay { animation: none; }
+        }
+      `}</style>
     </main>
   );
 }
