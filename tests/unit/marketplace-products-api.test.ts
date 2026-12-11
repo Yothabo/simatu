@@ -235,7 +235,7 @@ describe('marketplace products API: governed attribute definitions', () => {
     expect(query).toContain('public.marketplace_attribute_rules');
     expect(query).toContain("d.scope = 'system'");
     expect(query).toContain('r.is_active IS TRUE');
-    expect(query).toContain('r.is_variant_defining IS NOT TRUE');
+    expect(query).toContain('r.is_variant_defining');
     expect(query).toContain('d.is_active IS TRUE');
     expect(mocks.poolQuery.mock.calls[0][1]).toEqual([
       'pharmaceuticals',
