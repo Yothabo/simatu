@@ -74,8 +74,12 @@ CROSS JOIN (VALUES
 ) AS v(sku,name,price,options,sort_order)
 WHERE p.sku='SIM014-QA-EXAMPLE500'
   AND p.test_batch_id='sim-014-variant-model-qa'
--- Existing variants are immutable fixture identities; avoid an upsert UPDATE
--- because the duplicate-option trigger intentionally sees the pre-conflict NEW.id.
+  AND NOT EXISTS (
+    SELECT 1 FROM public.marketplace_product_variants existing
+    WHERE existing.sku=v.sku
+  )
+-- Existing variants are immutable fixture identities; the NOT EXISTS guard
+-- avoids firing the BEFORE INSERT duplicate-option trigger for existing SKUs.
 ON CONFLICT (sku) DO NOTHING;
 
 INSERT INTO public.marketplace_variant_attribute_values (
