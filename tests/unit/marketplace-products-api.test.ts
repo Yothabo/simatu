@@ -189,6 +189,54 @@ describe('marketplace products API: public field projection', () => {
 });
 
 
+describe('marketplace products API: governed attribute definitions', () => {
+  it('returns only active system attributes assigned to the selected category and subcategory', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'admin-id',
+      role: 'super_admin',
+      is_active: true,
+    });
+    mocks.poolQuery.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{ attribute_key: 'brand', label: 'Brand', data_type: 'text', is_required: true }],
+    });
+
+    const response = await handler(makeRequest(
+      '?scope=attributes&category=pharmaceuticals&subcategory_id=123e4567-e89b-42d3-a456-426614174000',
+    ));
+    const payload = await response.json();
+    const query = mocks.poolQuery.mock.calls[0][0] as string;
+
+    expect(response.status).toBe(200);
+    expect(payload.attributes).toEqual([
+      expect.objectContaining({ attribute_key: 'brand', data_type: 'text' }),
+    ]);
+    expect(query).toContain('public.marketplace_attribute_rules');
+    expect(query).toContain("d.scope = 'system'");
+    expect(query).toContain('r.is_active IS TRUE');
+    expect(query).toContain('d.is_active IS TRUE');
+    expect(mocks.poolQuery.mock.calls[0][1]).toEqual([
+      'pharmaceuticals',
+      '123e4567-e89b-42d3-a456-426614174000',
+    ]);
+  });
+
+  it('requires super-admin access to read attribute definitions', async () => {
+    mocks.requireAdmin.mockResolvedValue({
+      id: 'store-admin-id',
+      role: 'store_admin',
+      is_active: true,
+    });
+
+    const response = await handler(makeRequest(
+      '?scope=attributes&category=pharmaceuticals&subcategory_id=123e4567-e89b-42d3-a456-426614174000',
+    ));
+
+    expect(response.status).toBe(403);
+    expect(mocks.poolQuery).not.toHaveBeenCalled();
+  });
+});
+
 describe('marketplace products API: administrative mutations', () => {
   it('allows only super admins to update product visibility status', async () => {
     mocks.requireAdmin.mockResolvedValue({
