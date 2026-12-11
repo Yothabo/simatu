@@ -498,16 +498,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const matchingProducts = normalizedSearch.length
     ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
     : [];
-  const selectSearchProduct = (product: { category?: string; categorySlug?: string; subcategorySlug?: string }) => {
-    const market = marketItems.find((item) =>
-      (item.id === 'spaces' ? 'home-living' : item.id) === product.categorySlug
-      || item.category === product.category
-    );
-    if (!market) return;
-    recordVisitedCategory(market.category);
-    selectCategory(market.category);
-    setSelectedSubcategory(product.subcategorySlug || null);
+  const selectSearchProduct = (product: NetworkProduct) => {
     setSearchQuery('');
+    setSearchDismissed(true);
+    navigate('/product/' + encodeURIComponent(product.id), {
+      state: { product, categoryLabel: product.category, subcategoryLabel: product.subcategory },
+    });
   };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
