@@ -3601,6 +3601,14 @@
             "database/migrations/20261211_004_marketplace_package_size_variants.sql",
             "tests/unit/VerifiedAttributeControl.test.tsx"
           ]
+        },
+        {
+          "note": "Current-head CI and Supabase read-only audit passed; SIM-014 schema and package-size variant rule verified on the connected test database.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:36:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work current head ff7621acd8088857700ea113712b61c7a4b15f50; GitHub Actions build and Supabase audit passed",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3630,16 +3638,70 @@
         "tests/unit/marketplace-products-api.test.ts"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions build run 48814834008 passed npm run task:validate."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "All changed paths are within SIM-014 scope and recorded in tasks/register.json; GitHub Actions run 48814834008 passed npm run task:guard."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 48814834008 passed npm run task:test."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions run 48814834008."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed in GitHub Actions run 48814834008."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "npm run test:unit passed in GitHub Actions run 48814834008."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit workflow run 48814833839 passed."
+          },
+          {
+            "name": "Hosted schema migration verification",
+            "status": "passed",
+            "details": "Four SIM-014 migrations are recorded in the Supabase migration history; public_description, variant-owned attribute values, append-only verification events, RLS, and all three triggers were confirmed. Existing composite variant key was reused."
+          },
+          {
+            "name": "Pharmaceutical variant rule",
+            "status": "passed",
+            "details": "Live rule check confirms pharmaceuticals.package_size is active, filterable, visible on card/detail, and variant-defining."
+          }
+        ],
+        "latestHead": "ff7621acd8088857700ea113712b61c7a4b15f50",
+        "buildRunId": 48814834008,
+        "buildConclusion": "success",
+        "readOnlyAuditRunId": 48814833839,
+        "readOnlyAuditConclusion": "success",
+        "pendingItems": [
+          "Browser-level admin/customer journey for editing parent attributes, package-size variants, verification/rejection, product selection and cart continuity.",
+          "End-to-end stock reservation, order-item and checkout validation using a test product with multiple package-size variants."
+        ]
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Complete current-head GitHub Actions verification after the task register records every changed path.",
-        "Run browser-level admin/customer journeys for parent attributes, package-size variants, verification/rejection, product selection, cart, stock reservations and order continuity.",
-        "Confirm runtime deployment configuration and execute the end-to-end checkout journey against the test database."
+        "Complete browser-level admin/customer journeys for parent attributes, package-size variants, verification/rejection, product selection and cart continuity.",
+        "Create a controlled test product with multiple package-size variants and validate stock balances, reservations, order-item variant references and checkout continuity."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:33:00.000Z",
+      "updatedAt": "2026-12-11T15:36:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
