@@ -43,12 +43,12 @@ export function isValidSystemAttributeValue(definition, value) {
         || (typeof validation.maxLength === 'number' && value.length > validation.maxLength)) return false;
       const allowedUnits = Array.isArray(validation.allowUnits) ? validation.allowUnits : null;
       if (!allowedUnits) return true;
-      const match = value.trim().match(/^\\d+(?:\\.\\d+)?\\s*([a-zA-Z]+)$/);
+      const match = value.trim().match(/^\d+(?:\.\d+)?\s*([a-zA-Z]+)$/);
       return Boolean(match && allowedUnits.includes(match[1].toLowerCase()));
     }
     case 'date':
       return typeof value === 'string'
-        && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+        && /^\d{4}-\d{2}-\d{2}$/.test(value)
         && !Number.isNaN(Date.parse(value));
     default:
       return false;
