@@ -800,3 +800,31 @@ The first category-specific implementation uses the reusable attribute engine ex
 - Package size remains a variant-defining attribute. Shared strength and product identity remain parent-product attributes unless a future category contract explicitly establishes otherwise.
 - These definitions and rules are seeded by `20261211_006_pharmaceutical_attribute_catalogue.sql`. The migration is idempotent and is not automatically applied to hosted databases by code changes.
 - Attribute values are product-specific facts, not medical advice. Do not invent ingredients, indications, regulatory status, registration numbers or safety claims to complete a product record.
+
+
+## Marketplace-wide product intelligence contract
+
+This contract applies to every product category. Category-specific attribute catalogues are the source of truth for which structured facts are collected; Pharmaceuticals is the first configured category, not a separate product engine.
+
+### Customer decision standard
+
+A published product must give a customer enough trustworthy information to understand the offer, assess suitability, compare available options and take a meaningful next step. The minimum information varies by category and must be expressed through category/subcategory rules rather than a universal hard-coded field list.
+
+- Every product has a clear customer-facing name, category, subcategory, price, usable media and a substantive public description.
+- The public description explains what the item is, its purpose, what is included, relevant use or compatibility context, key differentiators and material limitations. It must be based on captured, supportable facts.
+- Structured attributes carry comparable facts such as material, dimensions, capacity, ingredients, compatibility, care, warranty or other category-relevant specifications. Only applicable facts are requested and displayed.
+- A product with customer-selectable options remains one parent product. Each real purchasable option is a stable variant with its own SKU, price, active state and inventory association. Variant-defining attributes (for example size, pack quantity, colour, capacity or configuration) belong to the variant, not duplicated parent rows.
+- The product detail experience presents the description, useful specifications, variant choices and selected-variant price together. It must not imply that a product has options, facts, stock or claims that are absent from the source data.
+- Product enquiries and conversion actions should preserve the selected product and variant context so a lead identifies exactly what the customer is interested in.
+
+### Attribute catalogue contract
+
+Each category/subcategory catalogue must define field label, data type, applicability, requiredness, allowed values, validation, customer visibility, filter/card/detail usage, verification requirements and whether the field belongs to the parent or variant. Admin-only supplier, cost, compliance, evidence and review fields must remain outside public projections. Requiredness and publication readiness are category-specific; do not force pharmaceutical fields onto other categories.
+
+### Publication readiness
+
+Product completeness is evaluated against the selected category/subcategory contract. Missing required public facts or missing required variants must be surfaced to administrators before publication. Optional facts remain optional; the system must never fabricate a value to satisfy completeness. A draft can be incomplete while it is being prepared, but an incomplete draft must not be presented as a decision-ready published listing.
+
+### Public projection security
+
+The public API is the security boundary, not the detail-page component. Product and variant attribute projections must enforce active category rules, show_on_card / show_in_detail, public audience, and verified-only snapshot matching. Internal audience fields and placeholder workflow states (including not-assessed, not-reviewed, pending-review, unknown and unavailable values) are never customer data. Supplier costs, internal notes, evidence, reviewer identity and raw variant options/SKUs remain administrative.
