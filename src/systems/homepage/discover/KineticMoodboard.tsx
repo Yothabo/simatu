@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
@@ -105,6 +105,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   onItemClick,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const viewportRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -503,7 +504,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     setSearchQuery('');
     setSearchDismissed(true);
     navigate('/product/' + encodeURIComponent(product.id), {
-      state: { product, categoryLabel: product.category, subcategoryLabel: product.subcategory },
+      state: { product, categoryLabel: product.category, subcategoryLabel: product.subcategory, backgroundLocation: location },
     });
   };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
