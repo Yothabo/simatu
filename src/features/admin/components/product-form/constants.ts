@@ -19,6 +19,7 @@ export const EMPTY_PRODUCT: AdminProduct = {
   subcategory: '',
   subcategory_id: null,
   description: '',
+  public_description: '',
   image_url: '',
   is_active: true,
   marketplace_visible: true,
