@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:30:15.622Z",
+  "updatedAt": "2026-12-11T14:32:37.694Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3491,16 +3491,21 @@
         }
       ],
       "changedFiles": [
+        "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/marketplace-products.mjs",
         "src/features/admin/components/AdminProductForm.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
         "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+        "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
         "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+        "src/features/admin/components/product-form/constants.ts",
         "src/features/admin/components/product-form/hooks/index.ts",
         "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
         "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
         "src/features/admin/components/product-form/types.ts",
+        "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
         "tests/unit/marketplace-products-api.test.ts"
       ],
       "verification": {
