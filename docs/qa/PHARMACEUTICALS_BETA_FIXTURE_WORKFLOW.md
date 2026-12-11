@@ -92,6 +92,30 @@ Each published Pharmaceuticals subcategory has at least 15 fixture products, wit
 
 Curated rails do not repeat a product across sections. The All products rail is intentionally exhaustive and includes products already shown in curated rails. Empty rails are hidden; a subcategory with no products shows one shared empty state.
 
+## SIM-014 parent/variant QA fixture
+
+The SIM-014 variant model has a separate, deliberately non-saleable QA fixture. It is not part of the 207-product `marketplace-payment-simulation` batch and uses its own `sim-014-variant-model-qa` batch ID.
+
+The fixture creates:
+
+- One synthetic parent product with product-level brand, strength, dosage form, identity and regulatory review attributes.
+- Two stable purchasable variants: 20 tablets and 50 tablets. Package size is variant-defining; strength remains on the parent.
+- Independent initialized stock balances for each variant.
+- A pending/unpaid order with a two-unit reservation for the 20-tablet variant.
+- A confirmed/paid order with a committed one-unit reservation for the 50-tablet variant.
+- Simulated payment attempts and inventory movement history. No real payment, medicine or sale is involved.
+
+Count-based package units are governed by migration `20261211_005_marketplace_package_size_count_units.sql`; the definition continues to allow existing volume and weight units.
+
+After the base screen fixtures are applied, seed the SIM-014 fixture separately:
+
+```bash
+set -a && . ./.env && set +a
+psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f database/fixtures/sim-014-variant-model-qa.sql
+```
+
+The script is re-runnable. It skips existing variant SKUs before the duplicate-option trigger, preserves existing stock/order history, and uses the isolated batch ID. The parent is explicitly marked as a test fixture and `not_for_sale`; do not change that review state to make it publicly purchasable.
+
 ## Local verification
 
 After applying the fixtures, start the local app with the Beta environment flags and verify product discovery, simulated checkout, order history, inventory movements, and admin analytics. Run the focused unit tests and then the full build/test workflow before considering the dataset ready.
