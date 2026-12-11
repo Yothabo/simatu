@@ -3362,6 +3362,7 @@
         "database/migrations",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "netlify/functions/_shared",
+        "netlify/functions/marketplace-orders.mjs",
         "netlify/functions/marketplace-products.mjs",
         "src/domain/marketplace",
         "src/features/admin/components/AdminProductForm.tsx",
@@ -3609,6 +3610,17 @@
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work current head ff7621acd8088857700ea113712b61c7a4b15f50; GitHub Actions build and Supabase audit passed",
           "changedFiles": []
+        },
+        {
+          "note": "Hardened variant-to-cart and checkout snapshots: cart labels fall back to governed attributes, order lines snapshot option labels, and localStorage regression coverage preserves stable variant IDs.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:38:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes recorded; checkout continuity covered by unit regression tests",
+          "changedFiles": [
+            "netlify/functions/marketplace-orders.mjs",
+            "tests/unit/MarketplaceCartVariantPersistence.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -3617,6 +3629,7 @@
         "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
         "database/migrations/20261211_004_marketplace_package_size_variants.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "netlify/functions/marketplace-orders.mjs",
         "netlify/functions/marketplace-products.mjs",
         "src/features/admin/components/AdminProductForm.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.tsx",
@@ -3633,6 +3646,7 @@
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
         "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "tests/unit/MarketplaceCartVariantPersistence.test.tsx",
         "tests/unit/MarketplaceProductDetailPage.test.tsx",
         "tests/unit/VerifiedAttributeControl.test.tsx",
         "tests/unit/marketplace-products-api.test.ts"
@@ -3701,7 +3715,7 @@
         "Create a controlled test product with multiple package-size variants and validate stock balances, reservations, order-item variant references and checkout continuity."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:36:00.000Z",
+      "updatedAt": "2026-12-11T15:38:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
