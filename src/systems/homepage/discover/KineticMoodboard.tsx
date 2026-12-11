@@ -9,6 +9,7 @@ import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './d
 import { rankMarketplaceProductSection, rankMarketplaceSearchProducts } from './discovery-engine';
 
 type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; previousSalesCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
+type MoodboardSearchProduct = NonNullable<React.ComponentProps<typeof MoodboardPredictiveSearch>['products']>[number];
 const SERVICE_SUBCATEGORY_IDS = new Set([
   'interior-services', 'beauty-treatments', 'sports-services', 'learning', 'nursery', 'catering', 'restaurants',
   'mobile-detailing', 'car-wash', 'repairs', 'customisation', 'auto-electrical',
@@ -498,7 +499,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const matchingProducts = normalizedSearch.length
     ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
     : [];
-  const selectSearchProduct = (product: NetworkProduct) => {
+  const selectSearchProduct = (product: MoodboardSearchProduct) => {
     setSearchQuery('');
     setSearchDismissed(true);
     navigate('/product/' + encodeURIComponent(product.id), {
