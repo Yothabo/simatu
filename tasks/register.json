@@ -3662,41 +3662,6 @@
       "verification": {
         "checks": [
           {
-            "name": "Task register validation",
-            "status": "passed",
-            "details": "GitHub Actions build run 48814834008 passed npm run task:validate."
-          },
-          {
-            "name": "Changed-file task scope guard",
-            "status": "passed",
-            "details": "All changed paths are within SIM-014 scope and recorded in tasks/register.json; GitHub Actions run 48814834008 passed npm run task:guard."
-          },
-          {
-            "name": "Task controller tests",
-            "status": "passed",
-            "details": "GitHub Actions run 48814834008 passed npm run task:test."
-          },
-          {
-            "name": "TypeScript",
-            "status": "passed",
-            "details": "npx tsc --noEmit passed in GitHub Actions run 48814834008."
-          },
-          {
-            "name": "Production build",
-            "status": "passed",
-            "details": "npm run build passed in GitHub Actions run 48814834008."
-          },
-          {
-            "name": "Application unit tests",
-            "status": "passed",
-            "details": "npm run test:unit passed in GitHub Actions run 48814834008."
-          },
-          {
-            "name": "Supabase read-only audit",
-            "status": "passed",
-            "details": "Supabase Read-Only Audit workflow run 48814833839 passed."
-          },
-          {
             "name": "Hosted schema migration verification",
             "status": "passed",
             "details": "Four SIM-014 migrations are recorded in the Supabase migration history; public_description, variant-owned attribute values, append-only verification events, RLS, and all three triggers were confirmed. Existing composite variant key was reused."
@@ -3720,12 +3685,47 @@
             "name": "Variant checkout snapshot",
             "status": "passed",
             "details": "Checkout now falls back to the variant option snapshot when the stored variant display name is blank; TypeScript, production build and unit tests passed."
+          },
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions run 48815826439 passed npm run task:validate on the current code head."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "GitHub Actions run 48815826439 passed npm run task:guard; all changed files are within SIM-014 scope and recorded."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 48815826439 passed npm run task:test."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions run 48815826439."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed in GitHub Actions run 48815826439."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "npm run test:unit passed in GitHub Actions run 48815826439, including the new verified-attribute, variant-to-cart and cart persistence regressions."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit workflow run 48815826456 passed."
           }
         ],
-        "latestHead": "bdd80e94bbb593c246709f5b10f494347d353eb8",
-        "buildRunId": 48815502621,
+        "latestHead": "98a15f20dad2504bb9a120dd7760fb7ac139f8ea",
+        "buildRunId": 48815826439,
         "buildConclusion": "success",
-        "readOnlyAuditRunId": 48815502615,
+        "readOnlyAuditRunId": 48815826456,
         "readOnlyAuditConclusion": "success",
         "pendingItems": [
           "Browser-level admin/customer journey for product creation, package-size variant editing, verification/rejection and checkout.",
@@ -3738,7 +3738,7 @@
         "Create a controlled test product with multiple package-size variants and validate stock balances, reservations, order-item variant references and checkout continuity."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:39:00.000Z",
+      "updatedAt": "2026-12-11T15:40:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
