@@ -410,7 +410,7 @@ Customer-facing copy is stored separately in \`marketplace_products.public_descr
 
 Still outstanding:
 - a formal verification workflow for verified-only values, including verifier identity and audit history;
-- normalized variant attribute values and the use of \`is_variant_defining\` in variant creation and selection;
+- a complete admin variant editor for variant-defining attributes. The variant-owned value table and API persistence/read projection now exist, but the admin workflow must be added and verified before these fields are operationally editable;
 - migration of existing product descriptions into curated public copy, based only on reviewed source material;
 - convergence of SQL/API \`select\` and TypeScript \`single_select\` value types;
 - regression coverage for every public consumer, search index and persisted cart payload.
