@@ -90,7 +90,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       id: product.id,
       variantId: selectedVariant?.id,
       variantName: selectedVariant?.name,
-      variantOptions: selectedVariant?.options || null,
+      variantOptions: selectedVariant?.options || (selectedVariant?.attributes?.length ? Object.fromEntries(selectedVariant.attributes.map((attribute) => [attribute.attribute_key || attribute.label || 'specification', attribute.value])) : null),
       name: product.name + (selectedVariant?.name ? ' · ' + selectedVariant.name : ''),
       price: 'R ' + price.toFixed(2),
       placeholderColor: 'bg-[var(--sf-surface-soft)]',
