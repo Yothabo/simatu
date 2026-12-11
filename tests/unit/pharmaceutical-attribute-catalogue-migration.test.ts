@@ -8,40 +8,41 @@ const migration = readFileSync(
 );
 
 describe('pharmaceutical attribute catalogue migration', () => {
-  it('defines separate public discovery and internal administration attributes', () => {
+  it('reuses existing canonical product attributes instead of creating overlapping keys', () => {
+    expect(migration).toContain("'strength','Active ingredient strength'");
+    expect(migration).toContain("'regulatory_classification'");
+    expect(migration).toContain("'regulatory_registration'");
+    expect(migration).not.toContain('active_ingredient_strength');
+    expect(migration).not.toContain('sahpra_registration_number');
+    expect(migration).not.toContain('regulatory_category');
+    expect(migration).not.toContain("'package_size'");
+  });
+
+  it('defines customer discovery and administrator decision attributes', () => {
     for (const key of [
+      'brand',
       'manufacturer',
       'country_of_origin',
       'route_of_administration',
       'intended_use',
       'warnings',
+      'storage_conditions',
       'patient_leaflet_url',
+      'product_type',
+      'strength',
+      'active_ingredients',
       'skin_concerns',
       'skin_formulation',
       'concentration',
-      'supplier_name',
-      'supplier_product_code',
-      'supplier_invoice_reference',
-      'supplier_unit_cost',
-      'sahpra_registration_number',
-      'registration_status',
-      'quality_status',
-      'compliance_status',
-    ]) {
-      expect(migration).toContain(`'${key}'`);
-    }
-  });
-
-  it('keeps all admin-only attributes out of customer cards and details', () => {
-    const adminKeys = [
+      'sterile',
+      'age_suitability',
       'supplier_name',
       'supplier_product_code',
       'supplier_invoice_reference',
       'supplier_unit_cost',
       'supplier_licence_number',
       'manufacturer_legal_name',
-      'sahpra_registration_number',
-      'regulatory_category',
+      'regulatory_classification',
       'registration_status',
       'advertising_eligibility',
       'label_verification',
@@ -53,28 +54,36 @@ describe('pharmaceutical attribute catalogue migration', () => {
       'storage_compliance',
       'quality_status',
       'compliance_status',
-    ];
-
-    for (const key of adminKeys) {
-      expect(migration).toContain(`('${key}'`);
+    ]) {
+      expect(migration).toContain(`'${key}'`);
     }
-    expect(migration).toContain('k.card,k.detail');
-    expect(migration).toContain("'supplier_unit_cost',false,false,false,false,false,530");
   });
 
-  it('configures subcategory-specific discovery attributes and preserves package size as a variant', () => {
+  it('marks internal compliance and commercial fields admin-only', () => {
+    expect(migration).toContain("'product_identity','regulatory_classification','sale_eligibility'");
+    expect(migration).toContain('"audience":"admin"');
+    expect(migration).toContain("('supplier_unit_cost',false,false,false,false,false,530)");
+    expect(migration).toContain("('regulatory_classification',false,false,false,false,false,91)");
+  });
+
+  it('withholds customer safety and regulatory claims until independently verified', () => {
+    expect(migration).toContain('"audience":"public","verifiedOnly":true');
+    expect(migration).toContain("'strength','active_ingredients','medicine_schedule','prescription_required'");
+    expect(migration).toContain("'minimum_purchase_age','regulatory_registration','device_classification'");
+  });
+
+  it('keeps package size on purchasable variants and adds subcategory-specific attributes', () => {
     expect(migration).toContain("SELECT 'skin-care-dermatology'::text AS subcategory_slug,'skin_concerns'::text AS attribute_key");
-    expect(migration).toContain("UNION ALL SELECT 'pain-fever-relief','active_ingredient_strength',true,true,120");
+    expect(migration).toContain("UNION ALL SELECT 'pain-fever-relief','strength',true,true,120");
     expect(migration).toContain("UNION ALL SELECT 'ear-eye-care','sterile',false,true,120");
     expect(migration).toContain("UNION ALL SELECT 'baby-childrens-health','age_suitability',true,true,120");
-    expect(migration).not.toContain("'package_size'");
-    expect(migration).toContain('ON CONFLICT (marketplace_subcategory_id,definition_id)');
+    expect(migration).toContain('is_variant_defining');
   });
 
   it('is transactional and safe to re-run', () => {
     expect(migration.trimStart().startsWith('BEGIN;')).toBe(true);
     expect(migration.trimEnd().endsWith('COMMIT;')).toBe(true);
-    expect(migration).toContain('ON CONFLICT (attribute_key) WHERE scope=\'system\'');
+    expect(migration).toContain("ON CONFLICT (attribute_key) WHERE scope='system'");
     expect(migration).toContain('DO UPDATE SET');
   });
 });
