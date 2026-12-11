@@ -131,12 +131,18 @@ describe('marketplace products API: public field projection', () => {
     expect(attributeQuery).toContain('public.marketplace_attribute_rules');
     expect(attributeQuery).toContain('visibility.show_in_detail IS TRUE');
     expect(attributeQuery).toContain('visibility.show_on_card');
+    expect(attributeQuery).toContain("COALESCE((d.validation || visibility.validation_override)->>'audience', 'public') <> 'admin'");
+    expect(attributeQuery).toContain("LOWER(BTRIM(v.value #>> '{}')) NOT IN");
+    expect(attributeQuery).toContain("'not_assessed'");
     expect(attributeQuery).toContain("COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'");
     expect(attributeQuery).toContain('marketplace_subcategory_id IS NULL');
     expect(attributeQuery).toContain('visibility.is_variant_defining IS NOT TRUE');
     expect(variantAttributeQuery).toContain('public.marketplace_variant_attribute_values');
     expect(variantAttributeQuery).toContain('r.is_variant_defining IS TRUE');
     expect(variantAttributeQuery).toContain('visibility.show_in_detail IS TRUE');
+    expect(variantAttributeQuery).toContain("COALESCE((d.validation || visibility.validation_override)->>'audience', 'public') <> 'admin'");
+    expect(variantAttributeQuery).toContain("LOWER(BTRIM(v.value #>> '{}')) NOT IN");
+    expect(variantAttributeQuery).toContain("'not_reviewed'");
     expect(variantAttributeQuery).toContain("COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'");
     expect(variantAttributeQuery).not.toContain('supplier_cost');
   });
