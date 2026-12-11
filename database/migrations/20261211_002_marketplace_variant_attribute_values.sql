@@ -19,6 +19,12 @@ CREATE TABLE IF NOT EXISTS public.marketplace_variant_attribute_values (
     ON DELETE CASCADE
 );
 
+-- PostgreSQL requires a unique key matching the referenced composite FK.
+-- The primary key on id alone is not sufficient for this cross-product guard.
+ALTER TABLE public.marketplace_product_variants
+  ADD CONSTRAINT marketplace_product_variants_id_product_unique
+  UNIQUE (id, marketplace_product_id);
+
 CREATE INDEX IF NOT EXISTS marketplace_variant_attribute_values_product_idx
   ON public.marketplace_variant_attribute_values(marketplace_product_id, marketplace_variant_id);
 
