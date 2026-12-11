@@ -208,14 +208,16 @@ try {
     }));
     for (const item of missingInvoiceProducts) {
       const supplierCost = item.unitPrice;
+      const demoCandidate = CATALOGUE[subcategory.slug].products.find((candidate) => Number.isFinite(Number(candidate[1])) && Number(candidate[1]) > 0);
+      if (!demoCandidate) throw new Error('No synthetic QA display price is available for invoice product ' + item.code + '.');
       rows.push({
         sku: invoiceSku(item.code),
         name: item.name,
         brand: item.brand,
-        description: 'Supplier invoice code ' + item.code + '; unit price R' + supplierCost.toFixed(2)
+        description: 'Supplier invoice code ' + item.code + '; supplier unit cost R' + supplierCost.toFixed(2)
           + '; quantity supplied ' + item.quantitySupplied + '; invoice ' + INVOICE_NUMBER
-          + ' dated ' + INVOICE_DATE + '. Retail selling price is not confirmed. ' + DISCLAIMER,
-        price: supplierCost,
+          + ' dated ' + INVOICE_DATE + '. Display price is synthetic QA data, not a verified retail price. ' + DISCLAIMER,
+        price: Number(demoCandidate[1]),
         supplierCost,
         invoiceQuantity: item.quantitySupplied,
         isNew: true,
@@ -404,9 +406,12 @@ function buildSql(productRows, orderRows, eventRows, batchId, expectedProducts) 
     'INSERT INTO public.marketplace_orders (order_number,customer_name,customer_phone,customer_email,delivery_address,subtotal,status,payment_status,created_at,updated_at,is_test_data,test_batch_id,confirmation_email_status,confirmation_email_error)',
     "SELECT seed.order_number,seed.customer_name,seed.customer_phone,seed.customer_email,'Synthetic Beta QA address; not for fulfilment.',ROUND(p.price*seed.quantity,2),seed.status,seed.payment_status,NOW()-make_interval(days=>seed.days_ago),NOW()-make_interval(days=>seed.days_ago),TRUE," + qBatch + ",'not_configured','Beta QA fixture; no email dispatched.'",
     'FROM _pharma_fixture_orders seed JOIN public.marketplace_products p ON p.sku=seed.sku',
+    'DO $ BEGIN',
+    "IF EXISTS (SELECT 1 FROM _pharma_fixture_orders seed JOIN public.marketplace_orders existing ON existing.order_number=seed.order_number WHERE existing.test_batch_id IS DISTINCT FROM " + qBatch + " OR existing.is_test_data IS NOT TRUE) THEN RAISE EXCEPTION 'Fixture order number collides with a non-fixture order or another batch.'; END IF;",
+    'END $;',
     'ON CONFLICT (order_number) DO NOTHING;',
     "INSERT INTO public.marketplace_payment_attempts(order_id,provider,provider_reference,amount,currency,status,is_test_data,metadata,created_at) SELECT o.id,'simulated','SIM-PHARM-QA-PAY-'||o.order_number,o.subtotal,'ZAR',CASE o.payment_status WHEN 'paid' THEN 'succeeded' WHEN 'failed' THEN 'failed' ELSE 'pending' END,TRUE,jsonb_build_object('fixture_batch',o.test_batch_id,'mode','beta_simulated','no_funds_collected',TRUE),o.created_at FROM public.marketplace_orders o WHERE o.test_batch_id=" + qBatch + " AND o.is_test_data IS TRUE AND NOT EXISTS (SELECT 1 FROM public.marketplace_payment_attempts pa WHERE pa.provider_reference='SIM-PHARM-QA-PAY-'||o.order_number);",
-    "INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options,created_at) SELECT o.id,p.id,NULL,p.name,'',p.sku,p.price,seed.quantity,ROUND(p.price*seed.quantity,2),'{}'::jsonb,o.created_at FROM _pharma_fixture_orders seed JOIN public.marketplace_orders o ON o.order_number=seed.order_number JOIN public.marketplace_products p ON p.sku=seed.sku WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_order_items oi WHERE oi.order_id=o.id AND oi.marketplace_product_id=p.id);",
+    "INSERT INTO public.marketplace_order_items(order_id,marketplace_product_id,marketplace_variant_id,product_name,variant_name,sku,unit_price,quantity,line_total,options,created_at) SELECT o.id,p.id,NULL,p.name,'',p.sku,p.price,seed.quantity,ROUND(p.price*seed.quantity,2),'{}'::jsonb,o.created_at FROM _pharma_fixture_orders seed JOIN public.marketplace_orders o ON o.order_number=seed.order_number AND o.test_batch_id= + qBatch +  AND o.is_test_data IS TRUE JOIN public.marketplace_products p ON p.sku=seed.sku AND p.test_batch_id= + qBatch +  AND p.is_test_data IS TRUE WHERE NOT EXISTS (SELECT 1 FROM public.marketplace_order_items oi WHERE oi.order_id=o.id AND oi.marketplace_product_id=p.id);",
     '',
     "INSERT INTO public.marketplace_inventory_reservations(order_id,order_item_id,marketplace_product_id,marketplace_variant_id,quantity,status,created_at,updated_at) SELECT o.id,oi.id,oi.marketplace_product_id,oi.marketplace_variant_id,oi.quantity,CASE WHEN o.status IN ('confirmed','processing','shipped','delivered') AND o.payment_status='paid' THEN 'committed' ELSE 'released' END,o.created_at,o.updated_at FROM public.marketplace_order_items oi JOIN public.marketplace_orders o ON o.id=oi.order_id JOIN public.marketplace_products p ON p.id=oi.marketplace_product_id WHERE p.test_batch_id=" + qBatch + ' AND o.is_test_data IS TRUE AND o.test_batch_id=' + qBatch + ' ON CONFLICT (order_item_id) DO NOTHING;',
     '',
