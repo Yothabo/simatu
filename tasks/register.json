@@ -3714,6 +3714,14 @@
           "changedFiles": [
             "database/migrations/20261211_005_marketplace_package_size_count_units.sql"
           ]
+        },
+        {
+          "note": "Final SIM-014 verification batch passed current-head GitHub Actions and Supabase read-only audit. Replayed the count-unit migration and dedicated variant fixture successfully; verified no duplicate units, stock balances or reservations.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:28:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work head f762948253c50d4f93bfa33f3fcc12ba1d5883dc; build run 48820360326 and Supabase audit run 48820359019 passed",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3839,25 +3847,40 @@
             "name": "Variant order and inventory continuity",
             "status": "passed",
             "details": "Created one pending/unpaid order with a two-unit reservation for the 20-tablet variant and one confirmed/paid order with a committed one-unit reservation for the 50-tablet variant. Verified each order item references its stable variant ID and option snapshot. Stock balances reconcile: 20-pack 100 on-hand/2 reserved; 50-pack 99 on-hand/0 reserved."
+          },
+          {
+            "name": "SIM-014 fixture repeatability",
+            "status": "passed",
+            "details": "The dedicated SQL fixture was re-run successfully against the Supabase test database. The script skips existing variant SKUs before the BEFORE INSERT uniqueness trigger and does not duplicate stock, reservations, orders or payment attempts."
+          },
+          {
+            "name": "Package-size migration idempotency",
+            "status": "passed",
+            "details": "Re-executed the corrected package-size unit migration against the test database. The allowUnits array remained exactly 13 unique values, including tablets, capsules, sachets, pieces, packs and doses."
+          },
+          {
+            "name": "Current-head CI",
+            "status": "passed",
+            "details": "GitHub Actions run 48820360326 passed task validation, scope guard, task-controller tests, TypeScript, production build and all unit tests. Supabase read-only audit run 48820359019 passed."
           }
         ],
-        "latestHead": "991f88ce8fbc7940aed228bf5e8c85d670ce2dfc",
-        "buildRunId": 48817279701,
+        "latestHead": "f762948253c50d4f93bfa33f3fcc12ba1d5883dc",
+        "buildRunId": 48820360326,
         "buildConclusion": "success",
-        "readOnlyAuditRunId": 48817279626,
+        "readOnlyAuditRunId": 48820359019,
         "readOnlyAuditConclusion": "success",
         "pendingItems": [
-          "Run authenticated browser-level admin/customer journeys on the Beta app for editing product and variant attributes, verification/rejection, variant selection and cart checkout.",
-          "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API; the current Vercel preview serves the SPA shell but its /api/marketplace-* paths fall back to index.html, so the Netlify Beta function deployment is required for that API-level browser test."
+          "Authenticated browser-level admin/customer journeys on the Netlify Beta app for product/variant editing, verification/rejection, variant selection and cart checkout.",
+          "Payment-status transition and reservation release/commit through the deployed marketplace-orders API. The current Vercel preview is a static SPA deployment; its /api/marketplace-* paths return the SPA shell, so it cannot exercise Netlify Functions."
         ]
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Run authenticated browser-level admin/customer journeys on the Beta app for editing product and variant attributes, verification/rejection, variant selection and cart checkout.",
-        "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API on the Netlify Beta function deployment."
+        "Run authenticated browser-level admin/customer journeys on the Netlify Beta app for product/variant editing, verification/rejection, variant selection and cart checkout.",
+        "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T16:20:00.000Z",
+      "updatedAt": "2026-12-11T16:28:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
