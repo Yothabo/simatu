@@ -14,6 +14,9 @@ const DiscoveryPage = React.lazy(
 const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
+const MarketplaceProductDetailPage = React.lazy(
+  () => import('../systems/homepage').then(({ MarketplaceProductDetailPage }) => ({ default: MarketplaceProductDetailPage }))
+);
 const MarketplaceProductDiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ MarketplaceProductDiscoveryPage }) => ({ default: MarketplaceProductDiscoveryPage }))
 );
@@ -107,6 +110,7 @@ function App() {
           <Route element={<MarketplaceLayout />}>
             <Route path="/" element={null} />
             <Route path="/discover/:categoryId/products/:subcategoryId" element={<MarketplaceProductDiscoveryPage />} />
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
             <Route path="/cart" element={<MarketplaceCartOverlayRoute />} />
             <Route path="/checkout" element={<MarketplaceCartOverlayRoute />} />
           </Route>
