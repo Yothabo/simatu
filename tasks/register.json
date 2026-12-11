@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:18:19.514Z",
+  "updatedAt": "2026-12-11T14:19:29.919Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3396,6 +3396,10 @@
           "evidence": "Implement server-side attribute rule resolution for public detail attributes, exclude verified-only definitions until verified, enforce category/subcategory applicability for submitted reusable system attributes, preserve non-system admin-only definitions, and add tests proving public query and payload follow visibility rules. Do not apply database migrations or change hosted data in this batch.",
           "completedAt": "2026-12-11T14:18:19.514Z",
           "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Updated the marketplace product API so public attribute reads resolve the most-specific active category/subcategory rule, return only system-scoped attributes explicitly enabled for product detail, and suppress verified-only values until a verification workflow exists. System attribute writes now require an active matching category/subcategory rule and apply its validation override. Added API regression assertions for rule joins and visibility/verified-only filtering.",
+          "completedAt": "2026-12-11T14:19:29.919Z"
         }
       },
       "checkpoints": [
@@ -3430,9 +3434,23 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote working tree clean at task plan HEAD",
           "changedFiles": []
+        },
+        {
+          "note": "First implementation batch: enforce category-rule-based public attribute projection and governed system attribute writes",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:19:29.919Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean after two source commits",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "netlify/functions/marketplace-products.mjs",
+        "tests/unit/marketplace-products-api.test.ts"
+      ],
       "verification": {
         "checks": []
       },
