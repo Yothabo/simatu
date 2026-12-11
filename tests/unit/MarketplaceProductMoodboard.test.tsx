@@ -1,16 +1,19 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import MarketplaceProductMoodboard from '../../src/systems/homepage/discover/MarketplaceProductMoodboard';
 
 describe('MarketplaceProductMoodboard section visibility', () => {
   it('renders one shared empty state instead of six empty section messages', () => {
     render(
-      <MarketplaceProductMoodboard
+      <MemoryRouter>
+        <MarketplaceProductMoodboard
         products={[]}
         categoryLabel="Pharmaceuticals"
         subcategoryLabel="Skin Care & Dermatology"
-      />,
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('No products are available in this subcategory yet.')).toBeInTheDocument();
@@ -22,7 +25,8 @@ describe('MarketplaceProductMoodboard section visibility', () => {
 
   it('hides empty sections while keeping populated New arrivals and All products visible', () => {
     render(
-      <MarketplaceProductMoodboard
+      <MemoryRouter>
+        <MarketplaceProductMoodboard
         products={[
           {
             id: 'new-product',
@@ -34,7 +38,8 @@ describe('MarketplaceProductMoodboard section visibility', () => {
         ]}
         categoryLabel="Pharmaceuticals"
         subcategoryLabel="Skin Care & Dermatology"
-      />,
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByRole('heading', { name: 'New arrivals' })).toBeInTheDocument();
