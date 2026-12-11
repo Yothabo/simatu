@@ -485,7 +485,9 @@ async function save(body, update) {
             await client.query(
               `INSERT INTO public.marketplace_variant_attribute_values
                (marketplace_product_id,marketplace_variant_id,definition_id,value)
-               VALUES($1,$2,$3,$4)`,
+               VALUES($1,$2,$3,$4)
+               ON CONFLICT (marketplace_variant_id,definition_id)
+               DO UPDATE SET value=EXCLUDED.value,updated_at=now()`,
               [productId,variantId,definition.rows[0].id,JSON.stringify(attribute.value)],
             );
           }
