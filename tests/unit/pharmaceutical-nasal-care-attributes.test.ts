@@ -27,7 +27,7 @@ describe('pharmaceutical nasal-care catalogue migration', () => {
   it('moves all nasal pack sizes to purchasable variants', () => {
     expect(migration).toContain('marketplace_variant_attribute_values');
     expect(migration).toContain("'SIM-PHARM-20261209-008','30 ml'");
-    expect(migration).toContain("'SIM-PHARM-BETA-COLD-FLU-ALLERGY-08','10 packs'");
+    expect(migration).toContain("'SIM-PHARM-BETA-COLD-FLU-ALLERGY-08','10 pieces'");
   });
 
   it('is transactional and repeatable', () => {

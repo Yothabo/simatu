@@ -27,20 +27,16 @@ DO UPDATE SET is_required=EXCLUDED.is_required,is_filterable=EXCLUDED.is_filtera
               show_on_card=EXCLUDED.show_on_card,show_in_detail=EXCLUDED.show_in_detail,
               is_variant_defining=EXCLUDED.is_variant_defining,is_active=TRUE,updated_at=NOW();
 
-WITH product_content(sku,public_description,package_size,nasal_delivery) AS (
+WITH product_content(sku,public_description) AS (
   VALUES
     ('SIM-PHARM-20261209-008',
-     'Salex Metered Saline Spray is a fine-mist nasal moisturiser for everyday nasal hygiene. The manufacturer describes it as a buffered, isotonic 0.72% saline solution designed to moisturise the nasal passages. It is non-addictive and intended for regular nasal hygiene. This listing is for the 30 ml metered-spray bottle.',
-     '30 ml','metered_spray'),
+     'Salex Metered Saline Spray is a fine-mist nasal moisturiser for everyday nasal hygiene. The manufacturer describes it as a buffered, isotonic 0.72% saline solution designed to moisturise the nasal passages. It is non-addictive and intended for regular nasal hygiene. This listing is for the 30 ml metered-spray bottle.'),
     ('SIM-PHARM-20261209-011',
-     'Salex Paediatric Metered Saline Spray is a fine-mist nasal moisturiser designed for babies and children. The manufacturer describes it as a buffered, isotonic 0.72% saline solution for everyday nasal hygiene. Use the age-appropriate directions on the packaging or as advised by a healthcare professional. This listing is for the 30 ml paediatric spray.',
-     '30 ml','metered_spray'),
+     'Salex Paediatric Metered Saline Spray is a fine-mist nasal moisturiser designed for babies and children. The manufacturer describes it as a buffered, isotonic 0.72% saline solution for everyday nasal hygiene. Use the age-appropriate directions on the packaging or as advised by a healthcare professional. This listing is for the 30 ml paediatric spray.'),
     ('SIM-PHARM-20261209-009',
-     'Salex Saline DropSpray is a buffered, isotonic saline solution for everyday nasal hygiene for adults, children and infants. Its bottle can be used upright as a spray or inverted to dispense drops. The manufacturer states that the solution contains 0.72% saline. Follow the age-appropriate directions on the packaging and do not share the bottle.',
-     '30 ml','drop_spray'),
+     'Salex Saline DropSpray is a buffered, isotonic saline solution for everyday nasal hygiene for adults, children and infants. Its bottle can be used upright as a spray or inverted to dispense drops. The manufacturer states that the solution contains 0.72% saline. Follow the age-appropriate directions on the packaging and do not share the bottle.'),
     ('SIM-PHARM-20261209-010',
-     'Salex SF Metered Spray is a buffered, isotonic 0.72% saline nasal spray with an added surfactant blend. The manufacturer describes it as a fine-mist nasal moisturiser for everyday nasal hygiene. Follow the age-appropriate directions and precautions on the product packaging. This listing is for the 30 ml metered-spray bottle.',
-     '30 ml','surfactant_metered_spray'),
+     'Salex SF Metered Spray is a buffered, isotonic 0.72% saline nasal spray with an added surfactant blend. The manufacturer describes it as a fine-mist nasal moisturiser for everyday nasal hygiene. Follow the age-appropriate directions and precautions on the product packaging. This listing is for the 30 ml metered-spray bottle.'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-05','Sample catalogue item for SIM-014 interface testing. This is synthetic demonstration data; product specifications, suitability and regulatory status have not been verified. It is not a real product listing and is not for real-world sale or fulfilment.'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-04','Sample catalogue item for SIM-014 interface testing. This is synthetic demonstration data; product specifications, suitability and regulatory status have not been verified. It is not a real product listing and is not for real-world sale or fulfilment.'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-02','Sample catalogue item for SIM-014 interface testing. This is synthetic demonstration data; product specifications, suitability and regulatory status have not been verified. It is not a real product listing and is not for real-world sale or fulfilment.'),
@@ -58,23 +54,23 @@ SET public_description=x.public_description,updated_at=NOW()
 FROM product_content x
 WHERE p.sku=x.sku AND p.is_test_data IS TRUE;
 
-WITH product_content(sku,package_size,nasal_delivery) AS (
+WITH product_content(sku,package_size) AS (
   VALUES
-    ('SIM-PHARM-20261209-008','30 ml','metered_spray'),
-    ('SIM-PHARM-20261209-011','30 ml','metered_spray'),
-    ('SIM-PHARM-20261209-009','30 ml','drop_spray'),
-    ('SIM-PHARM-20261209-010','30 ml','surfactant_metered_spray'),
+    ('SIM-PHARM-20261209-008','30 ml'),
+    ('SIM-PHARM-20261209-011','30 ml'),
+    ('SIM-PHARM-20261209-009','30 ml'),
+    ('SIM-PHARM-20261209-010','30 ml'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-05','1 unit',NULL::text),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-04','1 unit',NULL::text),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-02','1 unit',NULL::text),
-    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-08','10 packs',NULL::text),
+    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-08','10 pieces'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-11','1 unit',NULL::text),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-07','1 pack',NULL::text),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-03','1 unit',NULL::text),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-09','6 packs',NULL::text),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-06','1 unit',NULL::text),
-    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-01','1 kit',NULL::text),
-    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-10','20 covers',NULL::text)
+    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-01','1 pack'),
+    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-10','20 pieces')
 )
 UPDATE public.marketplace_product_variants v
 SET name=x.package_size,
@@ -93,14 +89,14 @@ WITH product_content(sku,package_size) AS (
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-05','1 unit'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-04','1 unit'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-02','1 unit'),
-    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-08','10 packs'),
+    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-08','10 pieces'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-11','1 unit'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-07','1 pack'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-03','1 unit'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-09','6 packs'),
     ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-06','1 unit'),
-    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-01','1 kit'),
-    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-10','20 covers')
+    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-01','1 pack'),
+    ('SIM-PHARM-BETA-COLD-FLU-ALLERGY-10','20 pieces')
 )
 INSERT INTO public.marketplace_variant_attribute_values
   (marketplace_product_id,marketplace_variant_id,definition_id,value)
