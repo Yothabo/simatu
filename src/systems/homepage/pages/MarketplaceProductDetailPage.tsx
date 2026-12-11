@@ -102,7 +102,7 @@ export default function MarketplaceProductDetailPage() {
       )}
 
       {!loading && !error && product && (
-        <div style={{ maxWidth: 1120, margin: '28px auto 0', display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(280px, .9fr)', gap: 'clamp(28px, 6vw, 76px)', alignItems: 'start' }}>
+        <div className="marketplace-product-detail-layout" style={{ maxWidth: 1120, margin: '28px auto 0', display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(280px, .9fr)', gap: 'clamp(28px, 6vw, 76px)', alignItems: 'start' }}>
           <div style={{ minHeight: 'min(68vh, 680px)', display: 'grid', placeItems: 'center', background: '#191919', borderRadius: 18, overflow: 'hidden' }}>
             {product.image_url
               ? <img src={product.image_url} alt={product.name} style={{ width: '100%', height: '100%', maxHeight: 680, objectFit: 'contain' }} />
@@ -156,7 +156,7 @@ export default function MarketplaceProductDetailPage() {
           </section>
         </div>
       )}
-      <style>{'@media(max-width:720px){.marketplace-product-detail-layout{grid-template-columns:1fr!important}}'}</style>
+      <style>{'@media(max-width:720px){.marketplace-product-detail-layout{grid-template-columns:1fr!important}.marketplace-product-detail-layout>div:first-child{min-height:42vh!important;max-height:52vh!important}}'}</style>
     </main>
   );
 }
