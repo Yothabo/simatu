@@ -2670,6 +2670,18 @@
             "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Repaired verification regressions: aligned predictive-search callback typing with the component's optional-price product contract; supplied MemoryRouter to product moodboard tests; made provider fixture-gate tests independent of shell environment and added Beta/production gate coverage. GitHub Actions verification is running; no database or deployment changes.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T11:16:51.952Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote GitHub commits recorded on authorized work branch; local Termux working-tree state unavailable",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx",
+            "tests/unit/provider-service-catalogue-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -2860,6 +2872,11 @@
             "name": "Latest Supabase Read-Only Audit",
             "status": "passed",
             "details": "Read-only audit workflow passed for the same codex/simatu-work commit; no database writes were performed."
+          },
+          {
+            "name": "Latest regression repair verification",
+            "status": "pending",
+            "details": "GitHub Actions build verification is running for commit 719c3ce59c47873a9c176760009d8bf502cbeaa4; targeted and full results not yet confirmed."
           }
         ]
       },
@@ -2887,10 +2904,11 @@
         "Confirm SUPABASE_DB_URL points to the intended Beta database (not production), then apply database/migrations/20261210_002_marketplace_product_image_credits.sql manually before running the fixture generator.",
         "Run npm run fixtures:pharmaceuticals:generate with the explicit Beta fixture gate and Unsplash access key; inspect the generated SQL before applying it with psql -v marketplace_fixture_mode=true.",
         "Verify the generated dataset against the live taxonomy: 13 published Pharmaceuticals subcategories, at least 15 unique products per subcategory, unique image URLs/photo IDs, approximately 195 products and 273 synthetic historical orders, valid inventory balances/movements and purchase events only for paid non-cancelled orders.",
-        "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock."
+        "Verify the existing 50 pharmacy-live-test rows are converted to is_test_data=true by the generated SQL; they currently carry a pharmacy-live-test batch ID but is_test_data=false, and currently have no orders/events and zero net stock.",
+        "Run targeted MarketplaceProductMoodboard and provider-service-catalogue-api tests plus full TypeScript/build/unit verification after the latest regression fixes; review final diff and update verification evidence."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "updatedAt": "2026-12-11T11:16:51.953Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
