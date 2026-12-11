@@ -5,7 +5,6 @@ import ProductIdentityFields from './fields/ProductIdentityFields';
 import ProductImageField from './fields/ProductImageField';
 import ProductPricingFields from './fields/ProductPricingFields';
 import MarketplaceAttributesFields from './fields/MarketplaceAttributesFields';
-import ProductSizesField from './fields/ProductSizesField';
 
 const SELECT_STYLE: CSSProperties = { width: '100%', minHeight: 42, border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-md)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', padding: '8px 12px', font: 'inherit' };
 const SECTION_STYLE: CSSProperties = { display: 'grid', gap: 'var(--admin-space-sm)', padding: 'var(--admin-space-md)', border: '1px solid var(--admin-border)', borderRadius: 'var(--ds-radius-lg)' };
@@ -29,7 +28,6 @@ export default function ProductFormFields(props: ProductFormFieldsProps) {
 
       <section style={{ display: 'grid', gap: 'var(--admin-space-md)' }}>
         <ProductDescriptionField form={props.form} onChange={props.onChange} />
-        <ProductSizesField form={props.form} sizeInput={props.sizeInput} setSizeInput={props.setSizeInput} onAddSize={props.onAddSize} onRemoveSize={props.onRemoveSize} />
         <ProductImageField form={props.form} isUploading={props.isUploading} onChange={props.onChange} onImageUpload={props.onImageUpload} />
       </section>
     </>
