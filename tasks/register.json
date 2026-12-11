@@ -3637,6 +3637,16 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote branch and test database verified; no temporary test rows remain",
           "changedFiles": []
+        },
+        {
+          "note": "Added a full mocked checkout regression covering variant ID validation, order-item option snapshots, variant-specific stock lookup, reservation, simulated payment, inventory commitment and fulfilment movement.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:45:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "new checkout inventory regression committed on codex/simatu-work; CI pending",
+          "changedFiles": [
+            "tests/unit/marketplace-checkout-variant-integrity.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -3665,6 +3675,7 @@
         "tests/unit/MarketplaceCartVariantPersistence.test.tsx",
         "tests/unit/MarketplaceProductDetailPage.test.tsx",
         "tests/unit/VerifiedAttributeControl.test.tsx",
+        "tests/unit/marketplace-checkout-variant-integrity.test.ts",
         "tests/unit/marketplace-products-api.test.ts"
       ],
       "verification": {
@@ -3748,10 +3759,10 @@
       "finalDiffReviewed": true,
       "outstanding": [
         "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout.",
-        "Create a controlled test product with multiple package-size variants and validate stock balances, reservations, order-item variant references and checkout continuity."
+        "Run a live transaction-only inventory test against the Supabase test database for variant-specific reservation, fulfilment and rollback; verify no temporary records remain."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:42:00.000Z",
+      "updatedAt": "2026-12-11T15:45:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
