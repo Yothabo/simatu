@@ -63,10 +63,10 @@ describe('pharmaceutical attribute catalogue migration', () => {
   });
 
   it('configures subcategory-specific discovery attributes and preserves package size as a variant', () => {
-    expect(migration).toContain("'skin-care-dermatology','skin_concerns'");
-    expect(migration).toContain("'pain-fever-relief','active_ingredient_strength'");
-    expect(migration).toContain("'ear-eye-care','sterile'");
-    expect(migration).toContain("'baby-childrens-health','age_suitability'");
+    expect(migration).toContain("SELECT 'skin-care-dermatology'::text AS subcategory_slug,'skin_concerns'::text AS attribute_key");
+    expect(migration).toContain("UNION ALL SELECT 'pain-fever-relief','active_ingredient_strength',true,true,120");
+    expect(migration).toContain("UNION ALL SELECT 'ear-eye-care','sterile',false,true,120");
+    expect(migration).toContain("UNION ALL SELECT 'baby-childrens-health','age_suitability',true,true,120");
     expect(migration).not.toContain("'package_size'");
     expect(migration).toContain('ON CONFLICT (marketplace_subcategory_id,definition_id)');
   });
