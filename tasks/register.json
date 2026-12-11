@@ -3621,6 +3621,14 @@
             "netlify/functions/marketplace-orders.mjs",
             "tests/unit/MarketplaceCartVariantPersistence.test.tsx"
           ]
+        },
+        {
+          "note": "Latest current-head CI passed task governance, task-controller tests, TypeScript, production build and all unit tests; Supabase read-only audit also passed.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T15:39:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work head bdd80e94bbb593c246709f5b10f494347d353eb8; build and audit workflows passed",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3697,25 +3705,40 @@
             "name": "Pharmaceutical variant rule",
             "status": "passed",
             "details": "Live rule check confirms pharmaceuticals.package_size is active, filterable, visible on card/detail, and variant-defining."
+          },
+          {
+            "name": "Variant-to-cart handoff",
+            "status": "passed",
+            "details": "MarketplaceProductDetailPage regression test confirms the selected stable variant ID, variant label and governed package_size attribute are carried into the cart."
+          },
+          {
+            "name": "Cart variant persistence",
+            "status": "passed",
+            "details": "MarketplaceCartVariantPersistence regression test confirms variant ID, variant name, option snapshot and quantity survive localStorage serialization and provider remount."
+          },
+          {
+            "name": "Variant checkout snapshot",
+            "status": "passed",
+            "details": "Checkout now falls back to the variant option snapshot when the stored variant display name is blank; TypeScript, production build and unit tests passed."
           }
         ],
-        "latestHead": "ff7621acd8088857700ea113712b61c7a4b15f50",
-        "buildRunId": 48814834008,
+        "latestHead": "bdd80e94bbb593c246709f5b10f494347d353eb8",
+        "buildRunId": 48815502621,
         "buildConclusion": "success",
-        "readOnlyAuditRunId": 48814833839,
+        "readOnlyAuditRunId": 48815502615,
         "readOnlyAuditConclusion": "success",
         "pendingItems": [
-          "Browser-level admin/customer journey for editing parent attributes, package-size variants, verification/rejection, product selection and cart continuity.",
-          "End-to-end stock reservation, order-item and checkout validation using a test product with multiple package-size variants."
+          "Browser-level admin/customer journey for product creation, package-size variant editing, verification/rejection and checkout.",
+          "End-to-end stock reservation and order-item continuity using a test product with multiple package-size variants."
         ]
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Complete browser-level admin/customer journeys for parent attributes, package-size variants, verification/rejection, product selection and cart continuity.",
+        "Complete browser-level admin/customer journeys for product creation, parent attributes, package-size variants, verification/rejection and checkout.",
         "Create a controlled test product with multiple package-size variants and validate stock balances, reservations, order-item variant references and checkout continuity."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T15:38:00.000Z",
+      "updatedAt": "2026-12-11T15:39:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
