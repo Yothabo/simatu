@@ -345,11 +345,11 @@ describe('marketplace products API: historical record preservation', () => {
 
 
 describe('marketplace system attribute validation', () => {
-  it('rejects values marked verified-only until a verification workflow exists', () => {
+  it('validates verified-only values while leaving publication to the verification audit', () => {
     expect(isValidSystemAttributeValue({
       data_type: 'text',
       validation: { verifiedOnly: true, maxLength: 120 },
-    }, 'unverified supplier text')).toBe(false);
+    }, 'unverified supplier text')).toBe(true);
   });
 
   it('validates select values against the reusable definition options', () => {
