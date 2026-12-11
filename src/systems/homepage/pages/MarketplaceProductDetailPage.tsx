@@ -16,6 +16,38 @@ const money = (value: number) => new Intl.NumberFormat('en-ZA', {
   style: 'currency', currency: 'ZAR', minimumFractionDigits: 2, maximumFractionDigits: 2,
 }).format(value);
 
+const INTERNAL_ATTRIBUTE_KEYS = new Set([
+  'product_identity',
+  'regulatory_classification',
+  'sale_eligibility',
+]);
+
+const NON_CUSTOMER_VALUES = new Set([
+  'not_assessed',
+  'not_reviewed',
+  'not_verified',
+  'not_assessable',
+  'pending_review',
+  'pending_verification',
+  'unknown',
+  'unavailable',
+  'null',
+]);
+
+function isCustomerFacingAttribute(attribute: ProductAttribute): boolean {
+  const key = (attribute.attribute_key || '').trim().toLowerCase();
+  if (INTERNAL_ATTRIBUTE_KEYS.has(key)) return false;
+
+  const validation = (attribute as ProductAttribute & { validation?: Record<string, unknown> }).validation;
+  if (validation?.audience === 'admin') return false;
+
+  const value = attribute.value;
+  if (value == null || value === '') return false;
+  if (typeof value === 'string' && NON_CUSTOMER_VALUES.has(value.trim().toLowerCase())) return false;
+  if (Array.isArray(value) && value.length === 0) return false;
+  return true;
+}
+
 const displayValue = (value: unknown) => {
   if (value == null || value === '') return '—';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
@@ -83,7 +115,8 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
     [product, variantId],
   );
   const price = selectedVariant?.price ?? product?.price;
-  const displayedAttributes = [...(product?.attributes || []), ...(selectedVariant?.attributes || [])];
+  const displayedAttributes = [...(product?.attributes || []), ...(selectedVariant?.attributes || [])]
+    .filter(isCustomerFacingAttribute);
 
   const addProductToCart = () => {
     if (!product || typeof price !== 'number' || !Number.isFinite(price)) {
@@ -143,7 +176,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
               <div className="marketplace-product-detail__section-heading">
                 <span>Product details</span>
               </div>
-              <p className="marketplace-product-detail__description">{product.description || 'Product information will be added soon.'}</p>
+              {product.description?.trim() && (
+                <p className="marketplace-product-detail__description">{product.description}</p>
+              )}
 
               {Boolean(product.variants?.length) && (
                 <label className="marketplace-product-detail__field">
