@@ -31,7 +31,10 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const navigate = useNavigate();
   const location = useLocation();
   const { addToCart } = useGlobalCart();
-  const initial = (location.state as { product?: Product } | null)?.product;
+  const routeState = location.state as { product?: Product; categoryLabel?: string; subcategoryLabel?: string } | null;
+  const initial = routeState?.product;
+  const categoryLabel = routeState?.categoryLabel || initial?.category_name || 'Marketplace';
+  const subcategoryLabel = routeState?.subcategoryLabel || initial?.subcategory_name || '';
   const initialProduct = initial?.id === productId ? initial : null;
   const [product, setProduct] = useState<Product | null>(initialProduct);
   const [loading, setLoading] = useState(!initialProduct);
@@ -125,7 +128,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
 
           <section style={{ paddingTop: 8 }}>
             <p style={{ fontSize: 11, letterSpacing: '.13em', textTransform: 'uppercase', opacity: .58 }}>
-              {[product.category_name, product.subcategory_name].filter(Boolean).join(' / ')}
+              {[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}
             </p>
             <h1 style={{ fontSize: 'clamp(26px, 4vw, 38px)', lineHeight: 1.12, fontWeight: 500, margin: '16px 0 12px' }}>{product.name}</h1>
             <p style={{ fontSize: 22, fontWeight: 500, margin: '20px 0 24px' }}>{typeof price === 'number' ? money(price) : 'Price unavailable'}</p>
