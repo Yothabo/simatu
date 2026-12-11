@@ -122,7 +122,8 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).toContain("pad.attribute_key = 'medicine_schedule'");
     expect(productQuery).toContain("pharma_sub.slug = 'smoking-cessation'");
 
-    expect(variantQuery).toContain('SELECT id, marketplace_product_id, name, price, options');
+    expect(variantQuery).toContain('SELECT id, marketplace_product_id, name, price, is_active, sort_order');
+    expect(variantQuery).not.toContain('options');
     expect(variantQuery).not.toContain('sku');
     expect(variantQuery).not.toContain('SELECT *');
     expect(variantQuery).not.toContain('supplier_cost');
@@ -130,13 +131,13 @@ describe('marketplace products API: public field projection', () => {
     expect(attributeQuery).toContain('public.marketplace_attribute_rules');
     expect(attributeQuery).toContain('visibility.show_in_detail IS TRUE');
     expect(attributeQuery).toContain('visibility.show_on_card');
-    expect(attributeQuery).toContain("COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'");
+    expect(attributeQuery).toContain("COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'");
     expect(attributeQuery).toContain('marketplace_subcategory_id IS NULL');
     expect(attributeQuery).toContain('visibility.is_variant_defining IS NOT TRUE');
     expect(variantAttributeQuery).toContain('public.marketplace_variant_attribute_values');
     expect(variantAttributeQuery).toContain('r.is_variant_defining IS TRUE');
     expect(variantAttributeQuery).toContain('visibility.show_in_detail IS TRUE');
-    expect(variantAttributeQuery).toContain("COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'");
+    expect(variantAttributeQuery).toContain("COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'");
     expect(variantAttributeQuery).not.toContain('supplier_cost');
   });
 
