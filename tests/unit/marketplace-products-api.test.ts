@@ -397,6 +397,14 @@ describe('marketplace system attribute validation', () => {
       validation: { allowUnits: ['ml', 'g'] },
     }, '400 pieces')).toBe(false);
     expect(isValidSystemAttributeValue({
+      data_type: 'measurement',
+      validation: { allowUnits: ['tablets', 'capsules', 'packs'] },
+    }, '20 tablets')).toBe(true);
+    expect(isValidSystemAttributeValue({
+      data_type: 'measurement',
+      validation: { allowUnits: ['tablets', 'capsules', 'packs'] },
+    }, '20 bananas')).toBe(false);
+    expect(isValidSystemAttributeValue({
       data_type: 'multi_select',
       validation: { values: ['dry', 'oily'] },
     }, ['dry', 'oily'])).toBe(true);
