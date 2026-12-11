@@ -407,7 +407,7 @@ describe('marketplace products API: verified attribute audit', () => {
       role: 'super_admin',
       is_active: true,
     });
-    const query = vi.fn(async (sql: string, params?: unknown[]) => {
+    const query = vi.fn(async (sql: string, _params?: unknown[]) => {
       if (sql === 'BEGIN' || sql === 'COMMIT') return { rowCount: 0, rows: [] };
       if (sql.includes('SELECT marketplace_category_id')) {
         return { rowCount: 1, rows: [{ marketplace_category_id: 'category-id', marketplace_subcategory_id: 'subcategory-id' }] };
