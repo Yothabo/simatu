@@ -14,7 +14,7 @@ export function isValidSystemAttributeValue(definition, value) {
   const validation = definition.validation && typeof definition.validation === 'object'
     ? definition.validation
     : {};
-  if (validation.verifiedOnly === true || value == null) return false;
+  if (value == null) return false;
   const allowedValues = Array.isArray(validation.options)
     ? validation.options.map((option) => typeof option === 'string' ? option : option?.value)
     : Array.isArray(validation.values) ? validation.values : null;
@@ -255,15 +255,40 @@ async function list(request) {
       LIMIT 1
     ) visibility ON (visibility.show_in_detail IS TRUE OR visibility.show_on_card IS TRUE)
       AND visibility.is_variant_defining IS NOT TRUE
+    LEFT JOIN LATERAL (
+      SELECT e.decision, e.value_snapshot
+      FROM public.marketplace_attribute_verification_events e
+      WHERE e.marketplace_product_id=v.marketplace_product_id
+        AND e.marketplace_variant_id IS NULL
+        AND e.definition_id=d.id
+      ORDER BY e.created_at DESC, e.id DESC
+      LIMIT 1
+    ) verification ON TRUE
     WHERE v.marketplace_product_id = ANY($1::uuid[])
-      AND COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'
+      AND (
+        COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'
+        OR (verification.decision='verified' AND verification.value_snapshot=v.value)
+      )
   `;
   const adminAttributeSql = `
     SELECT v.marketplace_product_id, d.attribute_key, d.label, d.data_type,
-           d.unit, d.validation, d.is_required, d.sort_order, d.is_active, v.value
+           d.unit, d.validation, d.is_required, d.sort_order, d.is_active, v.value,
+           verification.decision AS verification_decision,
+           verification.verifier_id, verification.verifier_email,
+           verification.created_at AS verification_created_at,
+           verification.evidence_reference, verification.notes AS verification_notes,
+           verification.value_snapshot AS verification_value_snapshot
     FROM public.marketplace_product_attribute_values v
     JOIN public.product_attribute_definitions d ON d.id = v.definition_id
     JOIN public.marketplace_products mp ON mp.id = v.marketplace_product_id
+    LEFT JOIN LATERAL (
+      SELECT e.decision, e.verifier_id, e.verifier_email, e.created_at,
+             e.evidence_reference, e.notes, e.value_snapshot
+      FROM public.marketplace_attribute_verification_events e
+      WHERE e.marketplace_product_id=v.marketplace_product_id
+        AND e.marketplace_variant_id IS NULL AND e.definition_id=d.id
+      ORDER BY e.created_at DESC, e.id DESC LIMIT 1
+    ) verification ON TRUE
     WHERE v.marketplace_product_id = ANY($1::uuid[])
       AND d.scope IN ('marketplace', 'system')
       AND (
@@ -282,9 +307,22 @@ async function list(request) {
     pool.query(adminScope ? adminAttributeSql : publicAttributeSql, [ids]),
     pool.query(
       adminScope
-        ? `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, d.validation, v.value
+        ? `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, d.validation, v.value,
+                  verification.decision AS verification_decision,
+                  verification.verifier_id, verification.verifier_email,
+                  verification.created_at AS verification_created_at,
+                  verification.evidence_reference, verification.notes AS verification_notes,
+                  verification.value_snapshot AS verification_value_snapshot
            FROM public.marketplace_variant_attribute_values v
            JOIN public.product_attribute_definitions d ON d.id = v.definition_id
+           LEFT JOIN LATERAL (
+             SELECT e.decision, e.verifier_id, e.verifier_email, e.created_at,
+                    e.evidence_reference, e.notes, e.value_snapshot
+             FROM public.marketplace_attribute_verification_events e
+             WHERE e.marketplace_product_id=v.marketplace_product_id
+               AND e.marketplace_variant_id=v.marketplace_variant_id AND e.definition_id=d.id
+             ORDER BY e.created_at DESC, e.id DESC LIMIT 1
+           ) verification ON TRUE
            JOIN public.marketplace_products mp ON mp.id=v.marketplace_product_id
            WHERE v.marketplace_product_id = ANY($1::uuid[])
              AND d.scope = 'system' AND d.is_active IS TRUE
@@ -310,8 +348,20 @@ async function list(request) {
              ORDER BY (r.marketplace_subcategory_id IS NOT NULL) DESC
              LIMIT 1
            ) visibility ON visibility.show_in_detail IS TRUE
+           LEFT JOIN LATERAL (
+             SELECT e.decision, e.value_snapshot
+             FROM public.marketplace_attribute_verification_events e
+             WHERE e.marketplace_product_id=v.marketplace_product_id
+               AND e.marketplace_variant_id=v.marketplace_variant_id
+               AND e.definition_id=d.id
+             ORDER BY e.created_at DESC, e.id DESC
+             LIMIT 1
+           ) verification ON TRUE
            WHERE v.marketplace_product_id = ANY($1::uuid[])
-             AND COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'`,
+             AND (
+               COALESCE((d.validation || visibility.validation_override)->>'verifiedOnly', 'false') <> 'true'
+               OR (verification.decision='verified' AND verification.value_snapshot=v.value)
+             )`,
       [ids],
     )
   ]);
@@ -358,10 +408,9 @@ async function save(body, update) {
     // details only. Preserve existing variant IDs and inventory references.
     if (Array.isArray(body.variants)) {
       // Retire omitted variants only after the supplied IDs have been reconciled.
-      const suppliedVariantIds = p.variants.map(v => v.id).filter(id => uuidPattern.test(String(id || '')));
       await client.query(
-        'UPDATE public.marketplace_product_variants SET is_active=FALSE, updated_at=now() WHERE marketplace_product_id=$1 AND NOT (id = ANY($2::uuid[]))',
-        [productId, suppliedVariantIds],
+        'UPDATE public.marketplace_product_variants SET is_active=FALSE, updated_at=now() WHERE marketplace_product_id=$1',
+        [productId],
       );
       for (const [i,v] of p.variants.entries()) {
         const variant = v.id && uuidPattern.test(String(v.id))
