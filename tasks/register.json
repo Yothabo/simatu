@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-10T00:00:00.000Z",
+  "updatedAt": "2026-12-11T14:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2747,6 +2747,17 @@
           "changedFiles": [
             "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx"
           ]
+        },
+        {
+          "note": "Matched the hero category/subcategory tag font size to the product price scale (clamp(22px, 3vw, 30px)); visual confirmation remains pending.",
+          "stage": "implement",
+          "createdAt": "2026-12-11T14:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch changes recorded",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -2976,6 +2987,11 @@
             "name": "Product detail hierarchy and footer glass refinement",
             "status": "pending",
             "details": "Removed redundant hero back button; category/subcategory and product title stay in the image fade; price moved to details; details use solid dark background; translucent glass treatment moved to fixed footer; Cancel is borderless and transparent. Await CI and visual checks."
+          },
+          {
+            "name": "Product detail hero tag and price typography parity",
+            "status": "pending",
+            "details": "Hero category/subcategory tag now uses the same responsive font-size scale as the product price; awaiting CI and visual confirmation."
           }
         ]
       },
@@ -3010,7 +3026,7 @@
         "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T14:35:00.000Z",
+      "updatedAt": "2026-12-11T14:00:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
