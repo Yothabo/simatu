@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS public.marketplace_attribute_verification_events (
   owner_scope TEXT NOT NULL CHECK (owner_scope IN ('product', 'variant')),
   value_snapshot JSONB NOT NULL,
   decision TEXT NOT NULL CHECK (decision IN ('verified', 'rejected')),
-  verifier_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  -- Retain the actor ID as an immutable audit snapshot, even if the auth user is later removed.
+  verifier_id UUID,
   verifier_email TEXT,
   evidence_reference TEXT NOT NULL CHECK (length(trim(evidence_reference)) BETWEEN 3 AND 2048),
   notes TEXT CHECK (notes IS NULL OR length(notes) <= 2000),
