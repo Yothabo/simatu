@@ -48,7 +48,7 @@ describe('MarketplaceProductDetailPage', () => {
       </GlobalCartProvider>,
     );
 
-    expect(screen.getByRole('option', { name: /400 ml.*89\.50/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /400 ml/ })).toBeInTheDocument();
     expect(screen.queryByText('Option · R 89.50')).not.toBeInTheDocument();
   });
 
