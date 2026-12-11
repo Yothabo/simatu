@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 
-type ProductVariant = { id: string; name?: string; price: number; options?: Record<string, unknown> };
+type ProductVariant = { id: string; name?: string; price: number; options?: Record<string, unknown>; attributes?: ProductAttribute[] };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
 type Product = {
   id: string; name: string; description?: string | null; price?: number; image_url?: string | null;
@@ -79,6 +79,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
     [product, variantId],
   );
   const price = selectedVariant?.price ?? product?.price;
+  const displayedAttributes = [...(product?.attributes || []), ...(selectedVariant?.attributes || [])];
 
   const addProductToCart = () => {
     if (!product || typeof price !== 'number' || !Number.isFinite(price)) {
@@ -162,11 +163,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 </div>
               </div>
 
-              {Boolean(product.attributes?.length) && (
+              {Boolean(displayedAttributes.length) && (
                 <section className="marketplace-product-detail__attributes">
                   <h2>Specifications</h2>
                   <dl>
-                    {product.attributes?.map((attribute, index) => (
+                    {displayedAttributes.map((attribute, index) => (
                       <div key={(attribute.attribute_key || attribute.label || 'attribute') + index}>
                         <dt>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
                         <dd>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
