@@ -102,6 +102,7 @@ describe('marketplace products API: public field projection', () => {
     const productQuery = mocks.poolQuery.mock.calls[0][0] as string;
     const variantQuery = mocks.poolQuery.mock.calls[1][0] as string;
     const attributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
+    const variantAttributeQuery = mocks.poolQuery.mock.calls[3][0] as string;
 
     expect(productQuery).toContain('mp.id, mp.name, mp.public_description AS description, mp.price, mp.image_url');
     expect(productQuery).not.toContain('mp.sku');
@@ -131,6 +132,21 @@ describe('marketplace products API: public field projection', () => {
     expect(attributeQuery).toContain('visibility.show_on_card');
     expect(attributeQuery).toContain("COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'");
     expect(attributeQuery).toContain('marketplace_subcategory_id IS NULL');
+    expect(attributeQuery).toContain('visibility.is_variant_defining IS NOT TRUE');
+    expect(variantAttributeQuery).toContain('public.marketplace_variant_attribute_values');
+    expect(variantAttributeQuery).toContain('r.is_variant_defining IS TRUE');
+    expect(variantAttributeQuery).toContain('visibility.show_in_detail IS TRUE');
+    expect(variantAttributeQuery).toContain("COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'");
+    expect(variantAttributeQuery).not.toContain('supplier_cost');
+  });
+
+  it('keeps variant-defining attributes out of the parent product projection', async () => {
+    const response = await handler(makeRequest());
+    expect(response.status).toBe(200);
+    const parentAttributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
+    const variantAttributeQuery = mocks.poolQuery.mock.calls[3][0] as string;
+    expect(parentAttributeQuery).toContain('visibility.is_variant_defining IS NOT TRUE');
+    expect(variantAttributeQuery).toContain('r.is_variant_defining IS TRUE');
   });
 
   it('shows synthetic products to Beta admins only', async () => {
