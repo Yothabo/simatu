@@ -437,9 +437,21 @@ async function save(body, update) {
         }
         const variantId = variant.rows[0].id;
         if (Array.isArray(v.attributes)) {
+          // Replace only editable values. Verified-only values and their audit
+          // snapshots remain intact until the dedicated verification workflow changes them.
           await client.query(
-            'DELETE FROM public.marketplace_variant_attribute_values WHERE marketplace_variant_id=$1',
-            [variantId],
+            `DELETE FROM public.marketplace_variant_attribute_values av
+             USING public.product_attribute_definitions d
+             WHERE av.definition_id=d.id AND av.marketplace_variant_id=$1
+               AND EXISTS (
+                 SELECT 1 FROM public.marketplace_attribute_rules r
+                 WHERE r.definition_id=d.id
+                   AND r.marketplace_category_id=$2
+                   AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
+                   AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+                   AND COALESCE((d.validation || r.validation_override)->>'verifiedOnly','false') <> 'true'
+               )`,
+            [variantId,t.category_id,t.subcategory_id],
           );
           for (const attribute of v.attributes) {
             const definition = await client.query(
