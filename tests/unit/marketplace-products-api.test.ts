@@ -450,8 +450,8 @@ describe('marketplace products API: verified attribute audit', () => {
       verifier_email: 'reviewer@example.test',
       value_snapshot: 'Registration-123',
     });
-    expect(insert?.[1]).toContain('Registration-123');
-    expect(insert?.[1]).toContain('https://evidence.example.test/registration');
+    expect(insert?.[1]?.[4]).toBe('"Registration-123"');
+    expect(insert?.[1]?.[8]).toBe('https://evidence.example.test/registration');
     expect(query).toHaveBeenCalledWith('COMMIT');
   });
 });
