@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { rankMarketplaceProductSections } from './discovery-engine';
 
 export type MarketplaceMoodboardProduct = {
@@ -36,11 +37,6 @@ type Props = {
   error?: string;
   categoryLabel: string;
   subcategoryLabel: string;
-  onAddToCart?: (
-    product: MarketplaceMoodboardProduct,
-    variant: NonNullable<MarketplaceMoodboardProduct['variants']>[number] | undefined,
-    quantity: number,
-  ) => void;
 };
 
 type SectionKey = 'recommended' | 'trending' | 'popular' | 'new-arrivals' | 'featured' | 'all';
@@ -200,11 +196,8 @@ export default function MarketplaceProductMoodboard({
   error = '',
   categoryLabel,
   subcategoryLabel,
-  onAddToCart,
 }: Props) {
-  const [activeProduct, setActiveProduct] = useState<MarketplaceMoodboardProduct | null>(null);
-  const [selectedVariant, setSelectedVariant] = useState('');
-  const [quantity, setQuantity] = useState(1);
+  const navigate = useNavigate();
   const discoveryRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState(0);
 
@@ -258,13 +251,10 @@ export default function MarketplaceProductMoodboard({
   };
 
   const openProduct = (product: MarketplaceMoodboardProduct) => {
-    setActiveProduct(product);
-    setSelectedVariant(product.variants?.[0]?.id || '');
-    setQuantity(1);
+    navigate('/product/' + encodeURIComponent(product.id), {
+      state: { product, categoryLabel, subcategoryLabel },
+    });
   };
-
-  const selected = activeProduct?.variants?.find((variant) => variant.id === selectedVariant);
-  const price = selected?.price ?? activeProduct?.price;
 
   return (
     <>
@@ -302,94 +292,7 @@ export default function MarketplaceProductMoodboard({
         )}
       </section>
 
-      {activeProduct && (
-        <div className="marketplace-product-detail__backdrop" onClick={() => setActiveProduct(null)}>
-          <section
-            className="marketplace-product-detail"
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeProduct.name}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="marketplace-product-detail__close"
-              aria-label="Close details"
-              onClick={() => setActiveProduct(null)}
-            >
-              ×
-            </button>
-            <div className="marketplace-product-detail__gallery">
-              {activeProduct.image_url ? (
-                <img
-                  src={activeProduct.image_url}
-                  alt={activeProduct.name}
-                  onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                />
-              ) : (
-                <div className="marketplace-product-tile__placeholder" />
-              )}
-            </div>
-            <div className="marketplace-product-detail__body">
-              <p className="marketplace-product-detail__eyebrow">{categoryLabel} / {subcategoryLabel}</p>
-              <h1>{activeProduct.name}</h1>
-              {activeProduct.brand && <p className="marketplace-product-detail__brand">{activeProduct.brand}</p>}
-              <p className="marketplace-product-detail__price">{formatPrice(price)}</p>
-              <p className="marketplace-product-detail__description">
-                {activeProduct.description || 'No description available.'}
-              </p>
-              {activeProduct.variants?.length ? (
-                <label className="marketplace-product-detail__field">
-                  Options
-                  <select value={selectedVariant} onChange={(event) => setSelectedVariant(event.target.value)}>
-                    {activeProduct.variants.map((variant) => (
-                      <option key={variant.id} value={variant.id}>
-                        {variant.name || Object.values(variant.options || {}).join(' · ') || variant.sku}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-              <div className="marketplace-product-detail__quantity">
-                <span>Quantity</span>
-                <div>
-                  <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
-                  <output>{quantity}</output>
-                  <button type="button" onClick={() => setQuantity((value) => value + 1)}>+</button>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="marketplace-product-detail__cart"
-                onClick={() => {
-                  onAddToCart?.(activeProduct, selected, quantity);
-                  setActiveProduct(null);
-                }}
-              >
-                Add to cart
-              </button>
-              <div className="marketplace-product-detail__specs">
-                <h3>Product details</h3>
-                {activeProduct.attributes?.map((attribute, index) => (
-                  <div key={index}>
-                    <span>{attribute.label}</span>
-                    <strong>{String(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</strong>
-                  </div>
-                ))}
-                <div><span>SKU</span><strong>{activeProduct.sku || 'Pending'}</strong></div>
-                <div>
-                  <span>Availability</span>
-                  <strong>
-                    {activeProduct.stock_status === 'out_of_stock' || activeProduct.is_available === false
-                      ? 'Sold out'
-                      : 'Available'}
-                  </strong>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
+
     </>
   );
 }
