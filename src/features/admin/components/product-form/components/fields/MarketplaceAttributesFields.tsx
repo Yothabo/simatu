@@ -57,7 +57,6 @@ export default function MarketplaceAttributesFields({
   onChange,
 }: Props) {
   const productDefinitions = definitions.filter((definition) => !definition.is_variant_defining);
-  const productDefinitions = definitions.filter((definition) => !definition.is_variant_defining);
   const current = new Map((form.attributes || []).map((attribute) => [attribute.attribute_key, attribute]));
 
   const updateValue = (definition: MarketplaceAttributeDefinition, value: unknown) => {
