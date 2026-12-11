@@ -1,5 +1,5 @@
 const LISTING_TABLE = /\bstore_product_listings\b/i;
-const CREATE_LISTING_TABLE = /\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\s*\\.\s*)?store_product_listings\b/i;
+const CREATE_LISTING_TABLE = /\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\s*\.\s*)?store_product_listings\b/i;
 
 /**
  * Enforce the current ownership boundary without treating the preserved,
