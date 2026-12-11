@@ -56,6 +56,7 @@ export default function MarketplaceAttributesFields({
   error,
   onChange,
 }: Props) {
+  const productDefinitions = definitions.filter((definition) => !definition.is_variant_defining);
   const current = new Map((form.attributes || []).map((attribute) => [attribute.attribute_key, attribute]));
 
   const updateValue = (definition: MarketplaceAttributeDefinition, value: unknown) => {
@@ -87,13 +88,13 @@ export default function MarketplaceAttributesFields({
       </div>
       {loading && <p role="status">Loading applicable attributes…</p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && definitions.length === 0 && (
+      {!loading && !error && productDefinitions.length === 0 && (
         <p style={{ margin: 0, color: 'var(--admin-text-secondary)', fontSize: 'var(--admin-size-caption)' }}>
           No additional attributes are configured for this subcategory.
         </p>
       )}
       <div style={GRID_STYLE}>
-        {definitions.filter((definition) => !definition.is_variant_defining).map((definition) => {
+        {productDefinitions.map((definition) => {
           const value = current.get(definition.attribute_key)?.value;
           const validation = mergedValidation(definition);
           const verifiedOnly = validation.verifiedOnly === true;
