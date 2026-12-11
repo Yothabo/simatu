@@ -28,7 +28,7 @@ describe('pharmaceutical skincare public content migration', () => {
   it('assigns the 100 ml pack size to the existing stable variant', () => {
     expect(migration).toContain("SET name='100 ml'");
     expect(migration).toContain('marketplace_variant_attribute_values');
-    expect(migration).toContain("'100 ml'::jsonb");
+    expect(migration).toContain("'\"100 ml\"'::jsonb");
   });
 
   it('is transactional and repeatable', () => {
