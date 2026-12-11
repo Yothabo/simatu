@@ -26,6 +26,18 @@ export type MarketplaceAttributeDefinition = {
   sort_order: number;
 };
 
+export type MarketplaceProductVariant = {
+  id?: string;
+  sku: string;
+  name: string;
+  price: number;
+  supplier_cost?: number | null;
+  options?: Record<string, unknown>;
+  is_active?: boolean;
+  attributes?: AdminProductAttribute[];
+  variants?: MarketplaceProductVariant[];
+};
+
 export type AdminProduct = {
   id?: string;
   name: string;
