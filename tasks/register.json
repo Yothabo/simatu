@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T20:31:16.000Z",
+  "updatedAt": "2026-12-12T00:58:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3733,6 +3733,7 @@
         "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
         "database/migrations/20261211_006_pharmaceutical_attribute_catalogue.sql",
         "database/migrations/20261211_007_pharmaceutical_single_sku_variant_backfill.sql",
+        "database/migrations/20261212_001_pharmaceutical_skincare_public_content.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
         "netlify/functions/marketplace-orders.mjs",
@@ -3759,7 +3760,8 @@
         "tests/unit/marketplace-checkout-variant-integrity.test.ts",
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/pharmaceutical-attribute-catalogue-migration.test.ts",
-        "tests/unit/pharmaceutical-single-sku-variant-backfill.test.ts"
+        "tests/unit/pharmaceutical-single-sku-variant-backfill.test.ts",
+        "tests/unit/pharmaceutical-skincare-public-content.test.ts"
       ],
       "verification": {
         "checks": [
