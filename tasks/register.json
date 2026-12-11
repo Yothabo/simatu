@@ -2737,6 +2737,16 @@
           "changedFiles": [
             "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx"
           ]
+        },
+        {
+          "note": "Refined product detail hierarchy: removed redundant hero back control and hero price; category/subcategory breadcrumb and product title remain in the image-to-detail fade; moved price into the solid dark details section; removed translucent overlay treatment from the details section; transferred the translucent grey 26px glass surface to the fixed footer; removed Cancel button fill and border. CI and local/browser verification pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:35:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Visual hierarchy refinement committed on codex/simatu-work; verification pending; main and beta untouched",
+          "changedFiles": [
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2961,6 +2971,11 @@
             "name": "Product detail full-screen layout and fixed actions",
             "status": "pending",
             "details": "Updated to a full-viewport hero/detail/fixed-action layout: full-width image hero with title and price at its lower edge, independently scrollable product information, and persistent Cancel/Add to cart actions at the bottom. Verify safe-area behavior and scrolling on mobile and desktop."
+          },
+          {
+            "name": "Product detail hierarchy and footer glass refinement",
+            "status": "pending",
+            "details": "Removed redundant hero back button; category/subcategory and product title stay in the image fade; price moved to details; details use solid dark background; translucent glass treatment moved to fixed footer; Cancel is borderless and transparent. Await CI and visual checks."
           }
         ]
       },
@@ -2995,7 +3010,7 @@
         "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T14:25:00.000Z",
+      "updatedAt": "2026-12-11T14:35:00.000Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
