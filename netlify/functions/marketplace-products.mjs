@@ -648,14 +648,30 @@ async function save(body, update) {
     );
     const [variantRows, attributeRows, variantAttributeRows] = await Promise.all([
       client.query(
-        'SELECT id, marketplace_product_id, sku, name, price, options, is_active, sort_order FROM public.marketplace_product_variants WHERE marketplace_product_id=$1 ORDER BY sort_order',
+        'SELECT id, marketplace_product_id, sku, name, price, supplier_cost, options, is_active, sort_order FROM public.marketplace_product_variants WHERE marketplace_product_id=$1 ORDER BY sort_order',
         [productId],
       ),
       client.query(
         `SELECT d.attribute_key, d.label, d.data_type, d.unit, d.validation,
-                d.is_required, d.sort_order, d.is_active, v.value
+                d.is_required, d.sort_order, d.is_active, v.value,
+                verification.decision AS verification_decision,
+                verification.verifier_id, verification.verifier_email,
+                verification.created_at AS verification_created_at,
+                verification.evidence_reference,
+                verification.notes AS verification_notes,
+                verification.value_snapshot AS verification_value_snapshot
          FROM public.marketplace_product_attribute_values v
          JOIN public.product_attribute_definitions d ON d.id=v.definition_id
+         LEFT JOIN LATERAL (
+           SELECT e.decision, e.verifier_id, e.verifier_email, e.created_at,
+                  e.evidence_reference, e.notes, e.value_snapshot
+           FROM public.marketplace_attribute_verification_events e
+           WHERE e.marketplace_product_id=v.marketplace_product_id
+             AND e.marketplace_variant_id IS NULL
+             AND e.definition_id=v.definition_id
+           ORDER BY e.created_at DESC, e.id DESC
+           LIMIT 1
+         ) verification ON TRUE
          WHERE v.marketplace_product_id=$1 AND (
            d.scope='marketplace'
            OR EXISTS (
@@ -677,9 +693,25 @@ async function save(body, update) {
       ),
       client.query(
         `SELECT v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit,
-                d.validation, v.value
+                d.validation, v.value,
+                verification.decision AS verification_decision,
+                verification.verifier_id, verification.verifier_email,
+                verification.created_at AS verification_created_at,
+                verification.evidence_reference,
+                verification.notes AS verification_notes,
+                verification.value_snapshot AS verification_value_snapshot
          FROM public.marketplace_variant_attribute_values v
          JOIN public.product_attribute_definitions d ON d.id=v.definition_id
+         LEFT JOIN LATERAL (
+           SELECT e.decision, e.verifier_id, e.verifier_email, e.created_at,
+                  e.evidence_reference, e.notes, e.value_snapshot
+           FROM public.marketplace_attribute_verification_events e
+           WHERE e.marketplace_product_id=v.marketplace_product_id
+             AND e.marketplace_variant_id=v.marketplace_variant_id
+             AND e.definition_id=v.definition_id
+           ORDER BY e.created_at DESC, e.id DESC
+           LIMIT 1
+         ) verification ON TRUE
          JOIN public.marketplace_products mp ON mp.id=v.marketplace_product_id
          WHERE v.marketplace_product_id=$1 AND d.scope='system'
            AND EXISTS (
