@@ -297,10 +297,17 @@ async function list(request) {
         d.scope = 'marketplace'
         OR EXISTS (
           SELECT 1 FROM public.marketplace_attribute_rules r
-          WHERE r.definition_id=d.id
-            AND r.marketplace_category_id=mp.marketplace_category_id
-            AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
-            AND r.is_active IS TRUE AND r.is_variant_defining IS NOT TRUE
+          WHERE r.id = (
+              SELECT applicable.id
+              FROM public.marketplace_attribute_rules applicable
+              WHERE applicable.definition_id=d.id
+                AND applicable.marketplace_category_id=mp.marketplace_category_id
+                AND (applicable.marketplace_subcategory_id IS NULL OR applicable.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+                AND applicable.is_active IS TRUE
+              ORDER BY (applicable.marketplace_subcategory_id IS NOT NULL) DESC
+              LIMIT 1
+            )
+            AND r.is_variant_defining IS NOT TRUE
         )
       )
   `;
@@ -330,10 +337,17 @@ async function list(request) {
              AND d.scope = 'system' AND d.is_active IS TRUE
              AND EXISTS (
                SELECT 1 FROM public.marketplace_attribute_rules r
-               WHERE r.definition_id=d.id
-                 AND r.marketplace_category_id=mp.marketplace_category_id
-                 AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=mp.marketplace_subcategory_id)
-                 AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
+               WHERE r.id = (
+                   SELECT applicable.id
+                   FROM public.marketplace_attribute_rules applicable
+                   WHERE applicable.definition_id=d.id
+                     AND applicable.marketplace_category_id=mp.marketplace_category_id
+                     AND (applicable.marketplace_subcategory_id IS NULL OR applicable.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+                     AND applicable.is_active IS TRUE
+                   ORDER BY (applicable.marketplace_subcategory_id IS NOT NULL) DESC
+                   LIMIT 1
+                 )
+                 AND r.is_variant_defining IS TRUE
              )`
         : `SELECT v.marketplace_product_id, v.marketplace_variant_id, d.attribute_key, d.label, d.data_type, d.unit, v.value
            FROM public.marketplace_variant_attribute_values v
@@ -642,13 +656,23 @@ async function save(body, update) {
                 d.is_required, d.sort_order, d.is_active, v.value
          FROM public.marketplace_product_attribute_values v
          JOIN public.product_attribute_definitions d ON d.id=v.definition_id
-         WHERE v.marketplace_product_id=$1 AND d.scope IN ('marketplace','system')
-           AND NOT EXISTS (
+         WHERE v.marketplace_product_id=$1 AND (
+           d.scope='marketplace'
+           OR EXISTS (
              SELECT 1 FROM public.marketplace_attribute_rules r
-             WHERE r.definition_id=d.id AND r.marketplace_category_id=$2
-               AND (r.marketplace_subcategory_id IS NULL OR r.marketplace_subcategory_id=$3)
-               AND r.is_active IS TRUE AND r.is_variant_defining IS TRUE
-           )`,
+             WHERE r.id=(
+               SELECT applicable.id
+               FROM public.marketplace_attribute_rules applicable
+               WHERE applicable.definition_id=d.id
+                 AND applicable.marketplace_category_id=$2
+                 AND (applicable.marketplace_subcategory_id IS NULL OR applicable.marketplace_subcategory_id=$3)
+                 AND applicable.is_active IS TRUE
+               ORDER BY (applicable.marketplace_subcategory_id IS NOT NULL) DESC
+               LIMIT 1
+             )
+             AND r.is_variant_defining IS NOT TRUE
+           )
+         )`,
         [productId,t.category_id,t.subcategory_id],
       ),
       client.query(
@@ -656,7 +680,22 @@ async function save(body, update) {
                 d.validation, v.value
          FROM public.marketplace_variant_attribute_values v
          JOIN public.product_attribute_definitions d ON d.id=v.definition_id
-         WHERE v.marketplace_product_id=$1 AND d.scope='system'`,
+         JOIN public.marketplace_products mp ON mp.id=v.marketplace_product_id
+         WHERE v.marketplace_product_id=$1 AND d.scope='system'
+           AND EXISTS (
+             SELECT 1 FROM public.marketplace_attribute_rules r
+             WHERE r.id=(
+               SELECT applicable.id
+               FROM public.marketplace_attribute_rules applicable
+               WHERE applicable.definition_id=d.id
+                 AND applicable.marketplace_category_id=mp.marketplace_category_id
+                 AND (applicable.marketplace_subcategory_id IS NULL OR applicable.marketplace_subcategory_id=mp.marketplace_subcategory_id)
+                 AND applicable.is_active IS TRUE
+               ORDER BY (applicable.marketplace_subcategory_id IS NOT NULL) DESC
+               LIMIT 1
+             )
+             AND r.is_variant_defining IS TRUE
+           )`,
         [productId],
       ),
     ]);
