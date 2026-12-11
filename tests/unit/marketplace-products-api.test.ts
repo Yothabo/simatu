@@ -101,7 +101,9 @@ describe('marketplace products API: public field projection', () => {
     const variantQuery = mocks.poolQuery.mock.calls[1][0] as string;
     const attributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
 
-    expect(productQuery).toContain('mp.id, mp.name, mp.sku, mp.description, mp.price, mp.image_url');
+    expect(productQuery).toContain('mp.id, mp.name, mp.public_description AS description, mp.price, mp.image_url');
+    expect(productQuery).not.toContain('mp.sku');
+    expect(productQuery).not.toContain('mp.description');
     expect(productQuery).not.toContain('mp.*');
     expect(productQuery).not.toContain('mp.supplier_cost');
     expect(productQuery).toContain('mp.is_test_data IS NOT TRUE');
@@ -117,7 +119,8 @@ describe('marketplace products API: public field projection', () => {
     expect(productQuery).toContain("pad.attribute_key = 'medicine_schedule'");
     expect(productQuery).toContain("pharma_sub.slug = 'smoking-cessation'");
 
-    expect(variantQuery).toContain('SELECT id, marketplace_product_id, sku, name, price, options');
+    expect(variantQuery).toContain('SELECT id, marketplace_product_id, name, price, options');
+    expect(variantQuery).not.toContain('sku');
     expect(variantQuery).not.toContain('SELECT *');
     expect(variantQuery).not.toContain('supplier_cost');
     expect(attributeQuery).toContain("d.scope = 'system'");
