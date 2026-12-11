@@ -3362,6 +3362,7 @@
         "database/fixtures",
         "database/migrations",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "docs/qa",
         "netlify/functions/_shared",
         "netlify/functions/marketplace-orders.mjs",
         "netlify/functions/marketplace-products.mjs",
@@ -3693,6 +3694,16 @@
           "changedFiles": [
             "database/fixtures/sim-014-variant-model-qa.sql"
           ]
+        },
+        {
+          "note": "Documented the separate SIM-014 variant QA fixture workflow, its isolated batch, test-only/non-saleable status, package-size migration, and repeatable psql seed command.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T16:16:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "fixture documentation and SQL seeder committed on codex/simatu-work; current-head CI pending",
+          "changedFiles": [
+            "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -3703,6 +3714,7 @@
         "database/migrations/20261211_004_marketplace_package_size_variants.sql",
         "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+        "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
         "netlify/functions/marketplace-orders.mjs",
         "netlify/functions/marketplace-products.mjs",
         "src/features/admin/components/AdminProductForm.tsx",
@@ -3835,7 +3847,7 @@
         "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API on the Netlify Beta function deployment."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T16:12:00.000Z",
+      "updatedAt": "2026-12-11T16:16:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
