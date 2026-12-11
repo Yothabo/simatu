@@ -120,7 +120,12 @@ describe('marketplace products API: public field projection', () => {
     expect(variantQuery).toContain('SELECT id, marketplace_product_id, sku, name, price, options');
     expect(variantQuery).not.toContain('SELECT *');
     expect(variantQuery).not.toContain('supplier_cost');
-    expect(attributeQuery).toContain("d.scope IN ('marketplace','system')");
+    expect(attributeQuery).toContain("d.scope = 'system'");
+    expect(attributeQuery).toContain('public.marketplace_attribute_rules');
+    expect(attributeQuery).toContain('visibility.show_in_detail IS TRUE');
+    expect(attributeQuery).toContain('visibility.show_on_card');
+    expect(attributeQuery).toContain("COALESCE(d.validation->>'verifiedOnly', 'false') <> 'true'");
+    expect(attributeQuery).toContain('marketplace_subcategory_id IS NULL');
   });
 
   it('shows synthetic products to Beta admins only', async () => {
