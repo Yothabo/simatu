@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-013",
   "nextTaskId": null,
-  "updatedAt": "2026-12-11T14:10:00.000Z",
+  "updatedAt": "2026-12-11T13:03:46.530Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -2997,17 +2997,17 @@
           {
             "name": "Product detail hierarchy and footer glass refinement",
             "status": "pending",
-            "details": "Removed redundant hero back button; category/subcategory and product title stay in the image fade; price moved to details; details use solid dark background; translucent glass treatment moved to fixed footer; Cancel is borderless and transparent. Await CI and visual checks."
+            "details": "The category/subcategory breadcrumb and product title/price now form one grouped overlay at the bottom of the hero image; the breadcrumb remains extra-small and the title/price share one row (title left, price right). Product details begin below the hero in a solid dark section; fixed glass footer and borderless Cancel are retained. Await CI and visual confirmation."
           },
           {
             "name": "Product detail hero tag and price typography parity",
             "status": "pending",
-            "details": "Hero category/subcategory tag now uses the same responsive font-size scale as the product price; awaiting CI and visual confirmation."
+            "details": "Breadcrumb is extra-small (10px). Product title and price are grouped with it at the lower edge of the hero image, sharing one responsive font-size and horizontal row. Await CI and visual confirmation."
           },
           {
             "name": "Product title and price row hierarchy",
             "status": "pending",
-            "details": "Breadcrumb is extra-small; product title and price share a responsive font-size and single horizontal heading row (title left, price right). Awaiting CI and visual confirmation."
+            "details": "Product name and price render together at the bottom of the hero image, directly beneath the extra-small category/subcategory breadcrumb. Name is left-aligned and price right-aligned on the same row. Product information starts below the hero. Await CI and visual confirmation."
           }
         ]
       },
@@ -3042,7 +3042,7 @@
         "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T14:10:00.000Z",
+      "updatedAt": "2026-12-11T13:03:46.530Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z"
     }
