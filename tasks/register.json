@@ -3403,7 +3403,7 @@
           "completedAt": "2026-12-11T14:48:00.000Z"
         },
         "verify": {
-          "evidence": "Latest implementation head 617681f2b3c4bd236b6ebd4b23234ff8698a8bc0 passed GitHub Actions run 48808940435: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 462 unit tests across 51 files. Supabase read-only audit run 48808940618 passed. Final diff review confirms parent/variant projections both resolve the most-specific active category/subcategory rule; customer responses use public_description only, omit SKU, supplier cost and raw variant options, and publish verified-only values only when the latest decision and immutable snapshot match. Product detail and cart consume only customer-approved variant attributes. Discovery impression/analytics/layout endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed.",
+          "evidence": "Latest implementation head 617681f2b3c4bd236b6ebd4b23234ff8698a8bc0 passed GitHub Actions run 48808940435: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 462 unit tests across 51 files. Supabase read-only audit run 48808940618 passed. Final diff review confirms parent/variant projections both resolve the most-specific active category/subcategory rule; customer responses use public_description only, omit SKU, supplier cost and raw variant options, and publish verified-only values only when the latest decision and immutable snapshot match. Product detail and cart consume only customer-approved variant attributes. Discovery impression/analytics/layout endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed. Current branch head 1e59cb2b50bcd2aacc7d7503706c8f62ee7d4c2d also passed the complete GitHub Actions build workflow run 48809269185 and Supabase read-only audit run 48809269157; task validation, scope guard, controller tests, TypeScript, production build and unit tests all succeeded.",
           "startedAt": "2026-12-11T14:48:00.000Z",
           "verification": {
             "buildRunId": 48808940435,
@@ -3419,6 +3419,15 @@
               "462 unit tests across 51 files",
               "most-specific rule precedence regression tests",
               "final source diff review"
+            ],
+            "latestHead": "1e59cb2b50bcd2aacc7d7503706c8f62ee7d4c2d",
+            "latestBuildRunId": 48809269185,
+            "latestReadOnlyAuditRunId": 48809269157,
+            "latestBuildConclusion": "success",
+            "latestReadOnlyAuditConclusion": "success",
+            "pendingItems": [
+              "Browser-level admin/customer journey after migrations are applied to an explicitly approved environment",
+              "Post-migration verification of stable variant IDs, stock, reservations, historical order references and checkout"
             ]
           }
         }
