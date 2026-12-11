@@ -3549,6 +3549,21 @@
             "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
             "tests/unit/marketplace-products-api.test.ts"
           ]
+        },
+        {
+          "note": "Final implementation batch: wired auditable verification controls into parent and variant editors, made verified variant draft updates safe, and added API regression coverage for evidence-backed verification. Waiting for current-head CI.",
+          "stage": "verify",
+          "createdAt": "2026-12-11T14:51:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote changes confined to codex/simatu-work; no hosted migrations applied",
+          "changedFiles": [
+            "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+            "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+            "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+            "netlify/functions/marketplace-products.mjs",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -3586,7 +3601,7 @@
         "Complete final diff review and record successful current-head CI verification."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T14:48:00.000Z",
+      "updatedAt": "2026-12-11T14:51:00.000Z",
       "activatedAt": "2026-12-11T14:17:07.349Z"
     }
   ]
