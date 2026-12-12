@@ -80,7 +80,9 @@ afterEach(() => {
     );
 
     expect(await screen.findByRole('region', { name: 'Discover more products' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Related skincare product/ })).toBeInTheDocument();
+    const relatedCard = screen.getByRole('button', { name: /Related skincare product/ });
+    expect(relatedCard).toHaveClass('marketplace-product-detail__related-card');
+    expect(relatedCard.parentElement).toHaveClass('marketplace-product-detail__related-grid');
   });
 
   it('does not show related discovery products when detail was opened from a subcategory', () => {
