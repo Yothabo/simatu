@@ -21,7 +21,9 @@ const product = {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
 
+describe('MarketplaceProductDetailPage origin-specific related items', () => {
   it('returns product detail to the exact originating subcategory route', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
 
@@ -31,6 +33,7 @@ afterEach(() => {
           pathname: '/product/product-1',
           state: {
             product,
+            entryOrigin: 'subcategory',
             backgroundLocation: { pathname: '/discover/pharmaceuticals/products/skin-care', search: '?sort=popular', hash: '#all-products' },
           },
         }]}>
@@ -46,8 +49,7 @@ afterEach(() => {
     expect(screen.getByTestId('current-path')).toHaveTextContent('/discover/pharmaceuticals/products/skin-care');
   });
 
-
-  it('shows related discovery products only when detail was opened from search', async () => {
+  it('shows related items when detail was opened from predictive search', async () => {
     const related = {
       ...product,
       id: 'product-2',
@@ -79,11 +81,11 @@ afterEach(() => {
       </GlobalCartProvider>,
     );
 
-    expect(await screen.findByRole('region', { name: 'Discover more products' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Related items' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Related skincare product/ })).toBeInTheDocument();
   });
 
-  it('does not show related discovery products when detail was opened from a subcategory', () => {
+  it('does not show related items when detail was opened from a subcategory', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     render(
       <GlobalCartProvider>
@@ -95,9 +97,8 @@ afterEach(() => {
         </MemoryRouter>
       </GlobalCartProvider>,
     );
-    expect(screen.queryByRole('region', { name: 'Discover more products' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Related items' })).not.toBeInTheDocument();
   });
-
 });
 
 function CartStateProbe() {
