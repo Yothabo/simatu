@@ -76,6 +76,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const [loading, setLoading] = useState(!initialProduct);
   const [error, setError] = useState('');
   const [variantId, setVariantId] = useState(initialProduct?.variants?.[0]?.id || '');
+  const [variantQuantities, setVariantQuantities] = useState<Record<string, number>>({});
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
@@ -122,9 +123,45 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const displayedAttributes = [...(product?.attributes || []), ...(selectedVariant?.attributes || [])]
     .filter(isCustomerFacingAttribute);
   const publicDescription = product?.public_description?.trim() || product?.description?.trim() || '';
+  const hasVariants = Boolean(product?.variants?.length);
+  const selectedVariantCount = (product?.variants || []).reduce((total, variant) => total + (variantQuantities[variant.id] || 0), 0);
 
   const addProductToCart = () => {
-    if (!product || typeof price !== 'number' || !Number.isFinite(price)) {
+    if (!product) return;
+    if (hasVariants) {
+      const selected = (product.variants || []).filter((variant) => (variantQuantities[variant.id] || 0) > 0);
+      if (!selected.length) {
+        toast.error('Choose at least one option');
+        return;
+      }
+      for (const variant of selected) {
+        if (!Number.isFinite(variant.price)) {
+          toast.error('An option has an unavailable price');
+          return;
+        }
+      }
+      selected.forEach((variant) => {
+        const variantName = variantLabel(variant);
+        addToCart({
+          id: product.id,
+          variantId: variant.id,
+          variantName,
+          variantOptions: variant.attributes?.length ? Object.fromEntries(variant.attributes.map((attribute) => [attribute.attribute_key || attribute.label || 'specification', attribute.value])) : null,
+          name: product.name + ' · ' + variantName,
+          price: 'R ' + variant.price.toFixed(2),
+          placeholderColor: 'bg-[var(--sf-surface-soft)]',
+          image_url: product.image_url ?? null,
+          description: product.description ?? null,
+          category: product.category_name || 'Marketplace',
+          size: null,
+          quantity: variantQuantities[variant.id],
+        });
+      });
+      toast.success(selectedVariantCount + ' item' + (selectedVariantCount === 1 ? '' : 's') + ' added to cart');
+      navigate('/cart');
+      return;
+    }
+    if (typeof price !== 'number' || !Number.isFinite(price)) {
       toast.error('Price unavailable');
       return;
     }
@@ -172,7 +209,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
                 <div className="marketplace-product-detail__product-heading">
                   <h1>{product.name}</h1>
-                  <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>
+                  {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
                 </div>
               </div>
             </section>
@@ -185,27 +222,37 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 <p className="marketplace-product-detail__description">{publicDescription}</p>
               )}
 
-              {Boolean(product.variants?.length) && (
-                <label className="marketplace-product-detail__field">
-                  <span>Option</span>
-                  <select value={variantId} onChange={(event) => setVariantId(event.target.value)}>
-                    {product.variants?.map((variant) => (
-                      <option key={variant.id} value={variant.id}>
-                        {variantLabel(variant)} · {money(variant.price)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-
-              <div className="marketplace-product-detail__quantity">
-                <span>Quantity</span>
-                <div className="marketplace-product-detail__stepper">
-                  <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
-                  <output aria-live="polite">{quantity}</output>
-                  <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
+              {hasVariants ? (
+                <section className="marketplace-product-detail__options" aria-label="Product options">
+                  <h2>Options</h2>
+                  <div className="marketplace-product-detail__option-list">
+                    {product.variants?.map((variant) => {
+                      const optionQuantity = variantQuantities[variant.id] || 0;
+                      const label = variantLabel(variant);
+                      return (
+                        <div className="marketplace-product-detail__option-row" key={variant.id}>
+                          <span className="marketplace-product-detail__option-name">{label}</span>
+                          <span className="marketplace-product-detail__option-price">{money(variant.price)}</span>
+                          <div className="marketplace-product-detail__option-stepper" aria-label={`${label} quantity`}>
+                            <button type="button" aria-label={`Decrease ${label} quantity`} disabled={optionQuantity === 0} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.max(0, optionQuantity - 1) }))}>−</button>
+                            <output aria-live="polite" aria-label={`${label} selected quantity`}>{optionQuantity}</output>
+                            <button type="button" aria-label={`Increase ${label} quantity`} disabled={optionQuantity >= 99} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.min(99, optionQuantity + 1) }))}>+</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ) : (
+                <div className="marketplace-product-detail__quantity">
+                  <span>Quantity</span>
+                  <div className="marketplace-product-detail__stepper">
+                    <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
+                    <output aria-live="polite">{quantity}</output>
+                    <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {Boolean(displayedAttributes.length) && (
                 <section className="marketplace-product-detail__attributes">
@@ -388,6 +435,45 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           background: rgba(25,25,25,.72);
           color: inherit;
         }
+        .marketplace-product-detail__options { margin-top: 28px; }
+        .marketplace-product-detail__options h2 {
+          margin: 0 0 10px;
+          font-size: 13px;
+          font-weight: 500;
+        }
+        .marketplace-product-detail__option-list { border-top: 1px solid rgba(255,255,255,.14); }
+        .marketplace-product-detail__option-row {
+          display: grid;
+          grid-template-columns: minmax(0,1fr) auto auto;
+          align-items: center;
+          gap: 16px;
+          min-height: 64px;
+          border-bottom: 1px solid rgba(255,255,255,.1);
+          font-size: 14px;
+        }
+        .marketplace-product-detail__option-name { min-width: 0; }
+        .marketplace-product-detail__option-price { color: rgba(244,241,236,.78); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .marketplace-product-detail__option-stepper {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 92px;
+          justify-content: flex-end;
+        }
+        .marketplace-product-detail__option-stepper button {
+          display: grid;
+          place-items: center;
+          width: 30px;
+          height: 30px;
+          border: 1px solid rgba(255,255,255,.24);
+          border-radius: 50%;
+          background: transparent;
+          color: inherit;
+          font-size: 17px;
+          cursor: pointer;
+        }
+        .marketplace-product-detail__option-stepper button:disabled { opacity: .35; cursor: not-allowed; }
+        .marketplace-product-detail__option-stepper output { min-width: 12px; text-align: center; font-variant-numeric: tabular-nums; }
         .marketplace-product-detail__quantity {
           display: flex;
           align-items: center;
@@ -482,6 +568,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         @media(max-width:640px) {
           .marketplace-product-detail__hero { height: 54dvh; min-height: 320px; }
           .marketplace-product-detail__information { padding-top: 24px; }
+          .marketplace-product-detail__option-row { grid-template-columns: minmax(0,1fr) auto auto; gap: 10px; font-size: 13px; }
+          .marketplace-product-detail__option-stepper { gap: 8px; min-width: 82px; }
+          .marketplace-product-detail__option-stepper button { width: 28px; height: 28px; }
           .marketplace-product-detail__actions { gap: 8px; padding-inline: 12px; }
           .marketplace-product-detail__actions button { min-height: 50px; }
         }
