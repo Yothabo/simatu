@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T07:28:00.000Z",
+  "updatedAt": "2026-12-12T07:30:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3738,6 +3738,16 @@
             "tests/unit/AdminProductDetailsModal.test.tsx",
             "tests/unit/MarketplaceProductDetailPage.test.tsx",
             "tests/unit/marketplace-products-api.test.ts"
+          ]
+        },
+        {
+          "note": "Current-head CI found a pre-existing unescaped apostrophe in the women's reproductive-health migration test title; corrected the test string. All newly added public-detail, admin-detail and marketplace API tests passed in the preceding run. Re-running full CI on the corrected head.",
+          "stage": "verify",
+          "createdAt": "2026-12-12T07:30:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Syntax-only test fix committed on codex/simatu-work; current-head build and unit tests re-running; Supabase read-only audit previously passed.",
+          "changedFiles": [
+            "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts"
           ]
         }
       ],
