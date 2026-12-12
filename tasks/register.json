@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-015",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T11:00:37.797Z",
+  "updatedAt": "2026-12-12T11:01:09.307Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4226,7 +4226,7 @@
       "title": "Preserve product-detail navigation origin and discovery state",
       "objective": "Ensure opening a product from a marketplace subcategory or predictive-search result preserves the exact originating route and UI state, so closing product details returns to the same subcategory/list/scroll position or the same search results and query.",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "scope": [
         "src/app/App.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
@@ -4248,8 +4248,50 @@
         "Run targeted tests, TypeScript, task validation/scope guard and production build; record any browser-level checks that cannot be run.",
         "Do not alter storefront behavior, database state, deployments, main or beta."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected AppRoutes backgroundLocation handling, the persistent MarketplaceLayout/DiscoveryPage composition, KineticMoodboard predictive-search state and product-selection handler, MarketplaceProductMoodboard subcategory product navigation and scroll container, MarketplaceProductDiscoveryPage route lifecycle, canonical product-detail back actions, MoodboardPredictiveSearch rendering, and existing product-navigation tests. Confirmed subcategory route navigation already passes backgroundLocation and React Router renders the originating route beneath the product overlay; search selection alone clears searchQuery and sets searchDismissed before navigation, removing the return context. Existing subcategory list/scroll components remain mounted beneath the overlay, so additional storage persistence is not indicated.",
+          "completedAt": "2026-12-12T11:01:09.307Z"
+        },
+        "assess": {
+          "evidence": "Root cause is isolated to KineticMoodboard.selectSearchProduct: clearing searchQuery empties the query and removes matchingProducts; setting searchDismissed hides the search bar/results. AppRoutes already overlays canonical product details over backgroundLocation, and subcategory navigation already preserves its originating route. Keep the current search query/dismissal state unchanged on product selection; retain the existing route-state/backgroundLocation pattern. Add regression coverage proving the search query/results remain visible when returning from product details and keep subcategory-origin navigation/scroll state mounted. Direct product URLs must continue to render without backgroundLocation.",
+          "completedAt": "2026-12-12T11:01:09.307Z"
+        },
+        "plan": {
+          "evidence": "Make the narrow functional fix in KineticMoodboard by removing only the two search-reset state updates from selectSearchProduct. Add focused component/navigation regression coverage for predictive search and strengthen subcategory route-return coverage. Do not change AppRoutes or detail-page back behavior unless tests expose a concrete defect; no storage layer, DB, storefront or visual redesign. Verification: targeted Vitest tests, TypeScript, task validation/scope guard and production build. Owner's instruction “Now proceed” explicitly authorizes implementation.",
+          "completedAt": "2026-12-12T11:01:09.307Z",
+          "approvedToImplement": true
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-12T11:01:09.307Z",
+          "branch": "codex/simatu-work",
+          "status": "remote source inspection; local working-tree status unavailable",
+          "files": [],
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-12T11:01:09.307Z",
+          "branch": "codex/simatu-work",
+          "status": "remote source inspection; local working-tree status unavailable",
+          "files": [],
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-12T11:01:09.307Z",
+          "branch": "codex/simatu-work",
+          "status": "remote source inspection; local working-tree status unavailable",
+          "files": [],
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -4257,7 +4299,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T11:00:37.797Z",
-      "updatedAt": "2026-12-12T11:00:37.797Z",
+      "updatedAt": "2026-12-12T11:01:09.307Z",
       "activatedAt": "2026-12-12T11:00:37.797Z"
     }
   ]
