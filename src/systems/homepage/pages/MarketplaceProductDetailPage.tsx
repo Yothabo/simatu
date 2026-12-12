@@ -441,9 +441,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           flex: 0 0 auto;
           padding: 12px var(--product-detail-gutter) max(12px,env(safe-area-inset-bottom));
           border-top: 1px solid rgba(255,255,255,.14);
-          background: rgba(128,128,128,.35);
-          backdrop-filter: blur(26px) saturate(185%);
-          -webkit-backdrop-filter: blur(26px) saturate(185%);
+          background: var(--hp-color-background, #171717);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
         }
         .marketplace-product-detail__actions button {
           min-height: 52px;
