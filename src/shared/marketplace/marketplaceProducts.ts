@@ -18,7 +18,8 @@ const catalogueCache = new Map<string, CacheEntry>();
 const requests = new Map<string, Promise<MarketplaceProductRecord[]>>();
 
 function requestKey(url: string) {
-  return new URL(url, window.location.origin).pathname + new URL(url, window.location.origin).search;
+  const parsed = new URL(url, 'https://simatu.local');
+  return parsed.pathname + parsed.search;
 }
 
 function requestProducts(url: string): Promise<MarketplaceProductRecord[]> {
