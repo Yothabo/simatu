@@ -182,6 +182,28 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.queryByRole('heading', { name: 'Specifications' })).toBeInTheDocument();
   });
 
+  it('renders the explicit public_description field when description is absent', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const publicOnlyProduct = {
+      ...product,
+      description: null,
+      public_description: 'A customer-ready description from the public product field.',
+    };
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: publicOnlyProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+    expect(screen.getByText(publicOnlyProduct.public_description)).toBeInTheDocument();
+  });
+
   it('fetches the requested product directly and renders its public description', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
       products: [{
