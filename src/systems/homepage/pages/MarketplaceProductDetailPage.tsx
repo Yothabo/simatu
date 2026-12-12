@@ -363,7 +363,12 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                     {relatedProducts.map((related) => (
                       <MarketplaceProductCard
                         key={related.id}
-                        product={related}
+                        product={{
+                          id: related.id,
+                          name: related.name,
+                          price: Number.isFinite(Number(related.price)) ? Number(related.price) : null,
+                          image_url: related.image_url,
+                        }}
                         className="marketplace-product-detail__related-card"
                         onClick={() => openRelatedProduct(related)}
                       />
