@@ -441,7 +441,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           flex: 0 0 auto;
           padding: 12px var(--product-detail-gutter) max(12px,env(safe-area-inset-bottom));
           border-top: 1px solid rgba(255,255,255,.14);
-          background: var(--hp-color-background, #171717);
+          background: #111;
           backdrop-filter: none;
           -webkit-backdrop-filter: none;
         }
