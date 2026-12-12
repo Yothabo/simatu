@@ -12,9 +12,13 @@ function isStandingTask(task) { return task?.taskType === 'standing'; }
 
 export function isUiMaintenancePath(file) {
   const normalized = String(file || '').replace(/\\/g, '/');
-  const sourcePresentation = /^src\\/.+\\.(tsx|jsx|css|scss|sass|less|svg|png|jpe?g|webp|jxl|avif|woff2?|ttf|otf)$/i.test(normalized);
-  const publicAsset = /^public\\/.+\\.(html|css|svg|png|jpe?g|webp|jxl|avif|woff2?|ttf|otf|ico)$/i.test(normalized);
-  const componentTest = /^tests\\/unit\\/.+\\.test\\.(tsx|jsx)$/i.test(normalized);
+  const extension = normalized.toLowerCase().split('.').pop();
+  const sourcePresentation = normalized.startsWith('src/')
+    && ['tsx', 'jsx', 'css', 'scss', 'sass', 'less', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'jxl', 'avif', 'woff', 'woff2', 'ttf', 'otf'].includes(extension);
+  const publicAsset = normalized.startsWith('public/')
+    && ['html', 'css', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'jxl', 'avif', 'woff', 'woff2', 'ttf', 'otf', 'ico'].includes(extension);
+  const componentTest = normalized.startsWith('tests/unit/') && normalized.includes('.test.')
+    && ['tsx', 'jsx'].includes(extension);
   return sourcePresentation || publicAsset || componentTest;
 }
 
@@ -22,7 +26,7 @@ function isUiMaintenanceMode() {
   if (['1', 'true'].includes(String(process.env.TASK_UI_MAINTENANCE || '').toLowerCase())) return true;
   try {
     const subject = execFileSync('git', ['log', '-1', '--format=%s'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    return /^\\[ui-maintenance\\]/i.test(subject);
+    return subject.toLowerCase().startsWith('[ui-maintenance]');
   } catch { return false; }
 }
 
