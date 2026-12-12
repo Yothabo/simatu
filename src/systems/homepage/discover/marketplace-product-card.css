@@ -36,9 +36,14 @@
   background: var(--hp-color-surface, #292929);
 }
 .kinetic-moodboard__product-card h3 {
+  display: block;
+  width: 100%;
+  overflow: hidden;
   margin: var(--hp-size-10, 10px) 0 0;
   padding: 0;
   font: var(--hp-font-weight-medium, 500) var(--hp-font-size-xs, 12px)/1.35 var(--hp-font-family, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kinetic-moodboard__product-card p {
   margin: 0;
@@ -107,11 +112,7 @@
   flex: none;
 }
 .marketplace-product-detail__related-card h3 {
-  display: -webkit-box;
-  min-height: 2.7em;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  min-height: 1.35em;
 }
 .marketplace-product-detail__related-card p {
   align-self: end;
