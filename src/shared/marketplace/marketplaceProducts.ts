@@ -25,6 +25,7 @@ type CacheEntry = { products: MarketplaceProductRecord[]; expiresAt: number };
 const CACHE_TTL_MS = 30_000;
 const catalogueCache = new Map<string, CacheEntry>();
 const requests = new Map<string, Promise<MarketplaceProductRecord[]>>();
+let cacheGeneration = 0;
 
 function requestKey(url: string) {
   const parsed = new URL(url, 'https://simatu.local');
@@ -35,6 +36,7 @@ function requestProducts(url: string): Promise<MarketplaceProductRecord[]> {
   const key = requestKey(url);
   const pending = requests.get(key);
   if (pending) return pending;
+  const generation = cacheGeneration;
 
   const request = fetch(url, { headers: { Accept: 'application/json' } })
     .then(async (response) => {
@@ -43,7 +45,9 @@ function requestProducts(url: string): Promise<MarketplaceProductRecord[]> {
         throw new Error(data.error || 'Marketplace catalogue unavailable.');
       }
       const products = data.products;
-      catalogueCache.set(key, { products, expiresAt: Date.now() + CACHE_TTL_MS });
+      if (generation === cacheGeneration) {
+        catalogueCache.set(key, { products, expiresAt: Date.now() + CACHE_TTL_MS });
+      }
       return products;
     })
     .finally(() => requests.delete(key));
@@ -82,13 +86,8 @@ export async function getMarketplaceProduct(productId: string): Promise<Marketpl
 }
 
 /** Call after a successful public product mutation so stale catalogue data is never reused. */
-export function invalidateMarketplaceProductCache(productId?: string) {
-  if (!productId) {
-    catalogueCache.clear();
-    return;
-  }
-  for (const [key, entry] of catalogueCache) {
-    const filtered = entry.products.filter((product) => product.id !== productId);
-    if (filtered.length !== entry.products.length) catalogueCache.set(key, { ...entry, products: filtered });
-  }
+export function invalidateMarketplaceProductCache() {
+  cacheGeneration += 1;
+  catalogueCache.clear();
+  requests.clear();
 }
