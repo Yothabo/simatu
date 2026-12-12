@@ -30,7 +30,7 @@ The branch-governance workflow rejects main, permits only codex/simatu-work as a
 ## 3. Mandatory task lifecycle
 Every engineering task, including documentation and infrastructure tasks, must be registered in tasks/register.json and managed through scripts/task-controller.mjs. Do not use chat history as the authoritative task record.
 
-Only one task may be active. Work proceeds through these stages in order:
+Only one **normal task** may be active. The permanent `SIM-UI` standing task is not an active task, does not occupy the active slot and is never paused or completed. It may remain open while any normal task is active. Normal tasks still cannot be activated or resumed while another normal task is active. Work proceeds through these stages in order:
 
 1. **INSPECT** — read relevant files, dependencies, tests and architecture. No implementation changes.
 2. **ASSESS** — document findings, defects, risks and constraints. No implementation changes.
@@ -43,7 +43,9 @@ Use the controller to record evidence and advance exactly one stage at a time. E
 Moving from PLAN to IMPLEMENT requires explicit owner approval. Pass --approved to task:advance only after that approval has been given. A general instruction to investigate does not authorize implementation.
 
 ### Task scope and findings
-- One active task at a time.
+- One active normal task at a time; `SIM-UI` is the sole standing-task exception and never occupies that slot.
+- `SIM-UI` is permanently open and receives presentation-only UI maintenance without lifecycle transitions, checkpoints, `changedFiles` updates or task-register edits.
+- UI-only commits must use a `[ui-maintenance]` commit subject prefix, or local verification may opt in with `TASK_UI_MAINTENANCE=1`. The guard then attributes changes to `SIM-UI` only when every changed path is within its scope and matches the presentation allowlist: React view files (`.tsx`/`.jsx`), stylesheets, static UI assets, and component tests (`tests/unit/**/*.test.tsx`/`.jsx`). Backend functions, database files, business logic modules, configuration, dependencies and unrelated tests remain under normal task governance. Do not mix UI maintenance and normal task changes in the same commit.
 - Do not expand scope silently.
 - Record unrelated discoveries as queued follow-up tasks; do not implement them in the current task.
 - Split oversized tasks into bounded tasks before implementation.
@@ -81,7 +83,8 @@ The task register update is part of the task deliverable and must be included in
 - npm run task:complete -- --evidence "..." — close a verified task.
 - npm run task:block -- --reason "..." — preserve and block a task.
 - npm run task:validate — validate register structure and invariants.
-- npm run task:guard — compare actual changed paths with the active task's approved scope and changedFiles record.
+- npm run task:guard — compare actual changed paths with the active normal task's approved scope and changedFiles record.
+- npm run task:guard:ui — explicitly validate a presentation-only batch against the permanent SIM-UI allowlist without modifying the standing task record.
 - npm run task:test — run controller tests.
 
 The controller records state locally; it does not create/switch branches, commit, push, merge, deploy or alter GitHub settings. It cannot independently establish whether an AI genuinely understood inspected files: stage evidence is an explicit accountability record. Build and CI validation detect malformed register state and controller regressions, not the truth of an agent's claims.
@@ -134,7 +137,7 @@ Work only within the active task's approved scope. Cross-subsystem changes requi
 Customer name and phone number collected during checkout are used strictly for order processing and fulfilment. Do not introduce customer profiles, segmentation, customer analytics, comparisons, lifetime-value tracking, repeat-customer reporting or marketing analytics unless the owner explicitly changes this policy.
 
 ## 9. Verification and reporting
-Run checks proportionate to the change. The task guard is part of npm run build and CI: every changed file (except the register file itself) must be within the active task scope and listed in its changedFiles record. Stage transitions and manual checkpoints capture the changed paths; do not bypass this guard. Depending on scope, use TypeScript, targeted tests, unit tests, architecture checks, lint, production build, runtime checks and Git diff review.
+Run checks proportionate to the change. The task guard is part of npm run build and CI. Normal changes must be within the active normal task scope and listed in its `changedFiles` record. A separate UI-only batch may use the SIM-UI standing path only when explicitly marked and every changed file passes the presentation allowlist; this does not exempt backend, data, business logic, dependency or configuration changes. Normal-task stage transitions and checkpoints continue to capture changed paths. Depending on scope, use TypeScript, targeted tests, unit tests, architecture checks, lint, production build, runtime checks and Git diff review.
 
 Distinguish between checks executed, passed, failed, not run and manual behaviour not verified. Never claim success without executing the check.
 

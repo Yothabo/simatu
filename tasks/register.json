@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-015",
+  "activeTaskId": "SIM-017",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T11:09:09.618Z",
+  "updatedAt": "2026-12-12T18:22:41.406Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4225,7 +4225,7 @@
       "id": "SIM-015",
       "title": "Preserve product-detail navigation origin and discovery state",
       "objective": "Ensure opening a product from a marketplace subcategory or predictive-search result preserves the exact originating route and UI state, so closing product details returns to the same subcategory/list/scroll position or the same search results and query.",
-      "status": "active",
+      "status": "paused",
       "currentStage": "verify",
       "scope": [
         "src/app/App.tsx",
@@ -4318,6 +4318,14 @@
             "tests/unit/KineticMoodboard.test.tsx",
             "tests/unit/MarketplaceProductMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Pause SIM-015 while implementing permanent standing UI-maintenance governance; preserve its VERIFY evidence and outstanding unit-test issue.",
+          "stage": "verify",
+          "createdAt": "2026-12-12T18:22:41.406Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch clean at 92e62bb80c67272e9b86bab55c09091846af1ece; local working-tree status unavailable.",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -4392,9 +4400,226 @@
         "Full unit suite has one unrelated MarketplaceProductDetailPage variant-option failure: expected 2 cart items but received 3 (unexpected variant-400). Do not expand SIM-015 to fix it without owner direction."
       ],
       "createdAt": "2026-12-12T11:00:37.797Z",
-      "updatedAt": "2026-12-12T11:09:09.618Z",
+      "updatedAt": "2026-12-12T18:22:41.406Z",
       "activatedAt": "2026-12-12T11:00:37.797Z",
-      "diffReviewedAt": "2026-12-12T11:05:58.737Z"
+      "diffReviewedAt": "2026-12-12T11:05:58.737Z",
+      "pausedState": {
+        "currentStage": "verify",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "Inspected AppRoutes backgroundLocation handling, the persistent MarketplaceLayout/DiscoveryPage composition, KineticMoodboard predictive-search state and product-selection handler, MarketplaceProductMoodboard subcategory product navigation and scroll container, MarketplaceProductDiscoveryPage route lifecycle, canonical product-detail back actions, MoodboardPredictiveSearch rendering, and existing product-navigation tests. Confirmed subcategory route navigation already passes backgroundLocation and React Router renders the originating route beneath the product overlay; search selection alone clears searchQuery and sets searchDismissed before navigation, removing the return context. Existing subcategory list/scroll components remain mounted beneath the overlay, so additional storage persistence is not indicated.",
+            "completedAt": "2026-12-12T11:01:09.307Z"
+          },
+          "assess": {
+            "evidence": "Root cause is isolated to KineticMoodboard.selectSearchProduct: clearing searchQuery empties the query and removes matchingProducts; setting searchDismissed hides the search bar/results. AppRoutes already overlays canonical product details over backgroundLocation, and subcategory navigation already preserves its originating route. Keep the current search query/dismissal state unchanged on product selection; retain the existing route-state/backgroundLocation pattern. Add regression coverage proving the search query/results remain visible when returning from product details and keep subcategory-origin navigation/scroll state mounted. Direct product URLs must continue to render without backgroundLocation.",
+            "completedAt": "2026-12-12T11:01:09.307Z"
+          },
+          "plan": {
+            "evidence": "Make the narrow functional fix in KineticMoodboard by removing only the two search-reset state updates from selectSearchProduct. Add focused component/navigation regression coverage for predictive search and strengthen subcategory route-return coverage. Do not change AppRoutes or detail-page back behavior unless tests expose a concrete defect; no storage layer, DB, storefront or visual redesign. Verification: targeted Vitest tests, TypeScript, task validation/scope guard and production build. Owner's instruction “Now proceed” explicitly authorizes implementation.",
+            "completedAt": "2026-12-12T11:01:09.307Z",
+            "approvedToImplement": true
+          },
+          "implement": {
+            "evidence": "Removed the search-selection state reset so predictive search query/results remain mounted under the canonical product overlay. Added a KineticMoodboard integration regression that searches, opens a result and returns to the same query/results; strengthened subcategory navigation regression to verify the same route and scroll container survive opening and returning from product details. Existing React Router backgroundLocation overlay and direct product route behavior remain unchanged.",
+            "completedAt": "2026-12-12T11:05:58.737Z"
+          }
+        },
+        "verification": {
+          "buildRunId": 48966784310,
+          "buildConclusion": "failure",
+          "latestHead": "801cd07605d924cc57a64c47ac9a0f9f7f6ddf94",
+          "readOnlyAuditRunId": 48966784257,
+          "readOnlyAuditConclusion": "success",
+          "checks": [
+            {
+              "name": "Task register validation",
+              "status": "passed",
+              "details": "GitHub Actions run 48966784310 passed npm run task:validate."
+            },
+            {
+              "name": "Changed-file task scope guard",
+              "status": "passed",
+              "details": "GitHub Actions run 48966784310 passed npm run task:guard."
+            },
+            {
+              "name": "Task controller tests",
+              "status": "passed",
+              "details": "GitHub Actions run 48966784310 passed npm run task:test."
+            },
+            {
+              "name": "TypeScript",
+              "status": "passed",
+              "details": "npx tsc --noEmit passed in GitHub Actions run 48966784310."
+            },
+            {
+              "name": "Production build",
+              "status": "passed",
+              "details": "npm run build passed in GitHub Actions run 48966784310."
+            },
+            {
+              "name": "Predictive-search return-state regression",
+              "status": "passed",
+              "details": "tests/unit/KineticMoodboard.test.tsx passed: 1 test. The same search query and product result remain available after returning from the product overlay."
+            },
+            {
+              "name": "Subcategory route and scroll restoration regression",
+              "status": "passed",
+              "details": "tests/unit/MarketplaceProductMoodboard.test.tsx passed: 3 tests, including preservation of the exact subcategory route and scroll position after product overlay return."
+            },
+            {
+              "name": "Application unit suite",
+              "status": "failed",
+              "details": "570 of 571 tests passed across 76 files. One unrelated existing failure remains in MarketplaceProductDetailPage.test.tsx: 'adds multiple independently selected package options to the cart with their own quantities' expected 2 cart items but received 3 (unexpected variant-400). This is outside SIM-015 scope and was not changed."
+            },
+            {
+              "name": "Supabase read-only audit",
+              "status": "passed",
+              "details": "GitHub Actions Supabase Read-Only Audit run 48966784257 completed successfully; no database changes were made."
+            },
+            {
+              "name": "Final source diff review",
+              "status": "passed",
+              "details": "Reviewed SIM-015 changes from base 5e3f79c7504be4ed69f0e0faf47491f36b1efa94 through head 801cd07605d924cc57a64c47ac9a0f9f7f6ddf94. Only the search handler, two scoped regression test files and task register changed."
+            }
+          ],
+          "pendingItems": [
+            "Resolve or explicitly accept the unrelated pre-existing MarketplaceProductDetailPage package-option test failure before closing SIM-015."
+          ]
+        },
+        "changedFiles": [
+          "src/systems/homepage/discover/KineticMoodboard.tsx",
+          "tests/unit/KineticMoodboard.test.tsx",
+          "tests/unit/MarketplaceProductMoodboard.test.tsx"
+        ],
+        "outstanding": [
+          "Full unit suite has one unrelated MarketplaceProductDetailPage variant-option failure: expected 2 cart items but received 3 (unexpected variant-400). Do not expand SIM-015 to fix it without owner direction."
+        ],
+        "checkpointCount": 6,
+        "pausedAt": "2026-12-12T18:22:41.406Z",
+        "reason": "Pause SIM-015 while implementing permanent standing UI-maintenance governance; preserve its VERIFY evidence and outstanding unit-test issue.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "Remote branch clean at 92e62bb80c67272e9b86bab55c09091846af1ece; local working-tree status unavailable."
+      },
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-12T18:22:41.406Z",
+          "stage": "verify",
+          "reason": "Pause SIM-015 while implementing permanent standing UI-maintenance governance; preserve its VERIFY evidence and outstanding unit-test issue.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch clean at 92e62bb80c67272e9b86bab55c09091846af1ece; local working-tree status unavailable.",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-12T18:22:41.406Z"
+    },
+    {
+      "id": "SIM-UI",
+      "taskType": "standing",
+      "title": "Continuous UI Maintenance",
+      "objective": "Provide a permanently open governance lane for isolated presentation-only UI maintenance without requiring a new normal task or lifecycle transitions for each visual refinement.",
+      "status": "standing",
+      "currentStage": null,
+      "scope": [
+        "src",
+        "public",
+        "tests/unit"
+      ],
+      "acceptanceCriteria": [
+        "Presentation-only React view, stylesheet, static UI asset and component-test changes can be made while a normal task is active.",
+        "The standing task never occupies the normal active slot and is never activated, paused or completed.",
+        "UI-only changes are explicitly marked and pass the presentation allowlist.",
+        "No backend, database, business logic, auth, dependency, infrastructure or configuration work is admitted through this standing task.",
+        "No task-register update, checkpoint or changedFiles entry is required for each UI maintenance batch."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-12T18:22:41.406Z",
+      "updatedAt": "2026-12-12T18:22:41.406Z"
+    },
+    {
+      "id": "SIM-017",
+      "taskType": "standard",
+      "title": "Introduce permanent standing UI maintenance governance",
+      "objective": "Add a permanent SIM-UI standing task that can accept isolated presentation-only maintenance without occupying or blocking the single active normal-task slot, while preserving strict governance for all other engineering work.",
+      "status": "active",
+      "currentStage": "implement",
+      "scope": [
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs",
+        "package.json",
+        "AGENTS.md",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [
+        "SIM-UI is a validated standing task with no lifecycle stage and does not count as active.",
+        "SIM-UI remains open while a normal task is active, paused or completed; normal tasks retain one-active-task exclusivity.",
+        "Explicitly marked UI-only changes can be validated against SIM-UI without updating its task record or checkpoints.",
+        "UI maintenance mode is restricted to presentation files and component tests; backend, database, business logic, dependency and configuration changes remain governed by a normal task.",
+        "Normal task scope and changedFiles enforcement remains unchanged when UI maintenance mode is not explicitly selected.",
+        "Task status, documentation, package scripts and automated tests explain and enforce the standing-task exception."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected AGENTS.md, the complete task controller, package scripts, task register and controller/lifecycle tests. Confirmed the existing controller has one activeTaskId, counts all active records and requires every changed path to be in the active task scope and changedFiles list.",
+          "completedAt": "2026-12-12T18:22:41.406Z"
+        },
+        "assess": {
+          "evidence": "A permanent task must be represented by a distinct standing task type/status outside the normal active slot. UI maintenance needs a separately opted-in guard path with a narrow presentation-file allowlist; normal scope enforcement must remain the default and mixed/backend changes must not be exempted.",
+          "completedAt": "2026-12-12T18:22:41.406Z"
+        },
+        "plan": {
+          "evidence": "Pause SIM-015 without discarding its VERIFY evidence; register SIM-UI as permanently standing and SIM-017 as the active governance task; update controller validation, UI-only guard routing, npm command, regression tests and AGENTS.md; verify through controller tests and CI.",
+          "approvedToImplement": true,
+          "completedAt": "2026-12-12T18:22:41.406Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "INSPECT completed: task controller, register, package scripts, governance and tests reviewed.",
+          "stage": "inspect",
+          "createdAt": "2026-12-12T18:22:41.406Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch clean before governance implementation.",
+          "changedFiles": []
+        },
+        {
+          "note": "ASSESS completed: standing task separated from normal active lifecycle; explicit UI-only guard mode selected.",
+          "stage": "assess",
+          "createdAt": "2026-12-12T18:22:41.406Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch clean before governance implementation.",
+          "changedFiles": []
+        },
+        {
+          "note": "PLAN completed with owner approval to implement.",
+          "stage": "plan",
+          "createdAt": "2026-12-12T18:22:41.406Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch clean before governance implementation.",
+          "changedFiles": []
+        }
+      ],
+      "changedFiles": [
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs",
+        "package.json",
+        "AGENTS.md",
+        "tasks/register.json"
+      ],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-12T18:22:41.406Z",
+      "updatedAt": "2026-12-12T18:22:41.406Z",
+      "activatedAt": "2026-12-12T18:22:41.406Z"
     }
   ]
 }

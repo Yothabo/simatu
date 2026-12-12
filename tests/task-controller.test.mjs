@@ -78,3 +78,42 @@ test('allows task-register-only commits when no task is active', () => {
   const data = { version: 1, activeTaskId: null, tasks: [] };
   assert.deepEqual(validateTaskChanges(data, ['tasks/register.json']), []);
 });
+
+
+function makeStandingUiTask() {
+  return { id: 'SIM-UI', taskType: 'standing', title: 'Continuous UI Maintenance', status: 'standing', currentStage: null,
+    scope: ['src', 'public', 'tests/unit'], stageRecords: {}, checkpoints: [], changedFiles: [], outstanding: [],
+    verification: { checks: [] }, finalDiffReviewed: false };
+}
+
+test('allows the permanent standing UI task alongside one active normal task', () => {
+  const active = makeTask();
+  assert.deepEqual(validateRegister({ version: 1, activeTaskId: active.id, tasks: [active, makeStandingUiTask()] }), []);
+});
+
+test('rejects a standing task that enters the normal lifecycle', () => {
+  const standing = { ...makeStandingUiTask(), status: 'active', currentStage: 'inspect' };
+  assert.ok(validateRegister({ version: 1, activeTaskId: standing.id, tasks: [standing] }).some(error => error.includes('Standing task')));
+});
+
+test('routes explicitly marked UI-only presentation changes through SIM-UI without task checkpoints', () => {
+  const active = { ...makeTask(), scope: ['netlify/functions'], changedFiles: [] };
+  const data = { version: 1, activeTaskId: active.id, tasks: [active, makeStandingUiTask()] };
+  assert.deepEqual(validateTaskChanges(data, ['src/systems/homepage/pages/MarketplaceProductDetailPage.tsx',
+    'src/systems/homepage/discover/marketplace-product-card.css', 'tests/unit/MarketplaceProductDetailPage.test.tsx'], { uiMaintenance: true }), []);
+});
+
+test('prevents UI maintenance mode from bypassing backend, data or configuration task scope', () => {
+  const active = makeTask();
+  const data = { version: 1, activeTaskId: active.id, tasks: [active, makeStandingUiTask()] };
+  const errors = validateTaskChanges(data, ['netlify/functions/marketplace-products.mjs',
+    'database/migrations/20261212_017_example.sql', 'package.json'], { uiMaintenance: true });
+  assert.equal(errors.length, 3);
+  assert.ok(errors.every(error => error.includes('non-presentation')));
+});
+
+test('normal task guard remains mandatory when UI maintenance mode is not explicitly selected', () => {
+  const active = { ...makeTask(), scope: ['netlify/functions'], changedFiles: [] };
+  const data = { version: 1, activeTaskId: active.id, tasks: [active, makeStandingUiTask()] };
+  assert.ok(validateTaskChanges(data, ['src/pages/Admin.tsx']).some(error => error.includes('outside active task scope')));
+});

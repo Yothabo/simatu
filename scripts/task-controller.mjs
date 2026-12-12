@@ -6,6 +6,25 @@ import { fileURLToPath } from 'node:url';
 const ROOT = process.cwd();
 const REGISTER = path.join(ROOT, 'tasks', 'register.json');
 export const STAGES = ['inspect', 'assess', 'plan', 'implement', 'verify'];
+const STANDING_TASK_ID = 'SIM-UI';
+
+function isStandingTask(task) { return task?.taskType === 'standing'; }
+
+export function isUiMaintenancePath(file) {
+  const normalized = String(file || '').replace(/\\/g, '/');
+  const sourcePresentation = /^src\\/.+\\.(tsx|jsx|css|scss|sass|less|svg|png|jpe?g|webp|jxl|avif|woff2?|ttf|otf)$/i.test(normalized);
+  const publicAsset = /^public\\/.+\\.(html|css|svg|png|jpe?g|webp|jxl|avif|woff2?|ttf|otf|ico)$/i.test(normalized);
+  const componentTest = /^tests\\/unit\\/.+\\.test\\.(tsx|jsx)$/i.test(normalized);
+  return sourcePresentation || publicAsset || componentTest;
+}
+
+function isUiMaintenanceMode() {
+  if (['1', 'true'].includes(String(process.env.TASK_UI_MAINTENANCE || '').toLowerCase())) return true;
+  try {
+    const subject = execFileSync('git', ['log', '-1', '--format=%s'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return /^\\[ui-maintenance\\]/i.test(subject);
+  } catch { return false; }
+}
 
 export function pauseTask(task, reason, snapshot = {}) {
   if (task.status !== 'active' || !STAGES.includes(task.currentStage)) {
@@ -83,6 +102,7 @@ export function validateRegister(data) {
   }
   const ids = new Set();
   let activeCount = 0;
+  let standingCount = 0;
   for (const task of data.tasks) {
     if (!task || typeof task.id !== 'string' || !task.id.trim()) {
       errors.push('Every task requires an ID.');
@@ -90,10 +110,15 @@ export function validateRegister(data) {
     }
     if (ids.has(task.id)) errors.push('Duplicate task ID: ' + task.id);
     ids.add(task.id);
-    if (!['queued', 'active', 'paused', 'complete', 'blocked'].includes(task.status)) {
-      errors.push('Invalid status for ' + task.id + '.');
+    if (!['queued', 'active', 'paused', 'complete', 'blocked', 'standing'].includes(task.status)) errors.push('Invalid status for ' + task.id + '.');
+    if (task.taskType && !['standard', 'standing'].includes(task.taskType)) errors.push('Invalid taskType for ' + task.id + '.');
+    if (isStandingTask(task)) {
+      standingCount += 1;
+      if (task.id !== STANDING_TASK_ID || task.status !== 'standing' || task.currentStage !== null || task.pausedState) errors.push('Standing task ' + task.id + ' must remain SIM-UI with standing status and no lifecycle stage.');
+    } else {
+      if (task.status === 'standing') errors.push('Only a standing task may use standing status: ' + task.id + '.');
+      if (task.status === 'active') activeCount += 1;
     }
-    if (task.status === 'active') activeCount += 1;
     if (['active', 'paused'].includes(task.status) && !STAGES.includes(task.currentStage)) {
       errors.push('Invalid current stage for ' + task.id + '.');
     }
@@ -121,7 +146,8 @@ export function validateRegister(data) {
       errors.push('Malformed verification checks for ' + task.id + '.');
     }
   }
-  if (activeCount > 1) errors.push('Only one task may be active at a time.');
+  if (activeCount > 1) errors.push('Only one normal task may be active at a time.');
+  if (standingCount > 1) errors.push('Only one standing task may be registered.');
   if (data.activeTaskId && !data.tasks.some(task => task.id === data.activeTaskId && task.status === 'active')) {
     errors.push('activeTaskId must reference the active task.');
   }
@@ -130,11 +156,17 @@ export function validateRegister(data) {
 }
 
 
-export function validateTaskChanges(data, paths) {
+export function validateTaskChanges(data, paths, options = {}) {
   const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json');
   if (changedPaths.length === 0) return [];
-
-  const task = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active');
+  if (options.uiMaintenance === true) {
+    const standing = data.tasks.find(item => isStandingTask(item) && item.status === 'standing');
+    if (!standing) return ['UI maintenance requires the permanent SIM-UI standing task.'];
+    const scope = Array.isArray(standing.scope) ? standing.scope : [];
+    return changedPaths.filter(file => !scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/')) || !isUiMaintenancePath(file))
+      .map(file => 'UI maintenance mode cannot change non-presentation or out-of-scope file: ' + file);
+  }
+  const task = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active' && !isStandingTask(item));
   if (!task) return ['Changed repository files require an active task in tasks/register.json.'];
 
   const scope = Array.isArray(task.scope) ? task.scope : [];
@@ -329,6 +361,7 @@ function execute(command, args) {
   if (command === 'status') {
     const task = data.tasks.find(item => item.id === data.activeTaskId);
     console.log('Active: ' + (task ? task.id + ' — ' + task.title + ' [' + task.currentStage.toUpperCase() + ']' : 'none'));
+    for (const item of data.tasks.filter(isStandingTask)) console.log('Standing: ' + item.id + ' — ' + item.title + ' [always open]');
     for (const item of data.tasks) {
       if (item.status !== 'active') {
         const stage = item.status === 'paused' ? ' [' + item.currentStage.toUpperCase() + ']' : '';
@@ -340,7 +373,7 @@ function execute(command, args) {
   }
   if (command === 'guard') {
     const changed = changedPaths();
-    const changeErrors = validateTaskChanges(data, changed);
+    const changeErrors = validateTaskChanges(data, changed, { uiMaintenance: isUiMaintenanceMode() });
     if (changeErrors.length) throw new Error(changeErrors.join('\\n'));
     console.log('Task scope guard passed for ' + changed.filter(file => file !== 'tasks/register.json').length + ' changed files.');
     return;
@@ -359,6 +392,7 @@ function execute(command, args) {
     data.tasks.push({
       id,
       title,
+      taskType: 'standard',
       status: 'queued',
       currentStage: null,
       scope: (values.scope || '').split(';').map(item => item.trim()).filter(Boolean),

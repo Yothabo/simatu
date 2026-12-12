@@ -34,7 +34,8 @@
     "task:guard": "node scripts/task-controller.mjs guard",
     "task:pause": "node scripts/task-controller.mjs pause",
     "task:resume": "node scripts/task-controller.mjs resume",
-    "fixtures:pharmaceuticals:generate": "node scripts/generate-pharmaceuticals-beta-fixtures.mjs"
+    "fixtures:pharmaceuticals:generate": "node scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+    "task:guard:ui": "TASK_UI_MAINTENANCE=1 node scripts/task-controller.mjs guard"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",
