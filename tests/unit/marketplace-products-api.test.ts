@@ -55,6 +55,7 @@ beforeEach(() => {
           id: productId,
           name: 'Marketplace product',
           description: 'Customer-facing product copy',
+          public_description: 'Customer-facing product copy',
           price: '199.00',
           image_url: 'https://example.test/product.jpg',
           marketplace_category_id: 'category-id',
@@ -98,13 +99,14 @@ describe('marketplace products API: public field projection', () => {
     expect(payload.products[0]).not.toHaveProperty('supplier_cost');
     expect(payload.products[0]).not.toHaveProperty('sku');
     expect(payload.products[0].description).toBe('Customer-facing product copy');
+    expect(payload.products[0].public_description).toBe('Customer-facing product copy');
 
     const productQuery = mocks.poolQuery.mock.calls[0][0] as string;
     const variantQuery = mocks.poolQuery.mock.calls[1][0] as string;
     const attributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
     const variantAttributeQuery = mocks.poolQuery.mock.calls[3][0] as string;
 
-    expect(productQuery).toContain('mp.id, mp.name, mp.public_description AS description, mp.price, mp.image_url');
+    expect(productQuery).toContain('mp.id, mp.name, mp.public_description, mp.public_description AS description, mp.price, mp.image_url');
     expect(productQuery).not.toContain('mp.sku');
     expect(productQuery).not.toContain('mp.description');
     expect(productQuery).not.toContain('mp.*');
