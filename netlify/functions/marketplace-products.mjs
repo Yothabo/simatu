@@ -211,23 +211,32 @@ async function list(request) {
     : 'id, marketplace_product_id, name, price, is_active, sort_order';
 
   const result = await pool.query(`
-    WITH sales AS (
+    WITH filtered_product_ids AS MATERIALIZED (
+      SELECT mp.id
+      FROM public.marketplace_products mp
+      JOIN public.marketplace_categories mc ON mc.id=mp.marketplace_category_id
+      JOIN public.marketplace_subcategories msc ON msc.id=mp.marketplace_subcategory_id AND msc.marketplace_category_id=mc.id
+      WHERE ${filters.join(' AND ')}
+    ),
+    sales AS (
       SELECT oi.marketplace_product_id,
         COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled'),0)::int AS sales_count,
         COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '7 days'),0)::int AS recent_sales_count,
         COALESCE(SUM(oi.quantity) FILTER (WHERE o.payment_status='paid' AND o.status <> 'cancelled' AND o.created_at >= NOW()-INTERVAL '14 days' AND o.created_at < NOW()-INTERVAL '7 days'),0)::int AS previous_sales_count
       FROM public.marketplace_order_items oi
+      JOIN filtered_product_ids fp ON fp.id=oi.marketplace_product_id
       JOIN public.marketplace_orders o ON o.id=oi.order_id
       WHERE (o.is_test_data IS NOT TRUE AND o.test_batch_id IS NULL) OR (o.is_test_data IS TRUE AND $1::boolean IS TRUE AND o.test_batch_id = $2)
       GROUP BY oi.marketplace_product_id
     ),
     engagement AS (
-      SELECT product_id,
-        COUNT(*) FILTER (WHERE event_type IN ('click','save') AND created_at >= NOW()-INTERVAL '7 days')::int AS recent_engagement_count,
-        COUNT(*) FILTER (WHERE event_type IN ('click','save') AND created_at >= NOW()-INTERVAL '14 days' AND created_at < NOW()-INTERVAL '7 days')::int AS previous_engagement_count
-      FROM public.marketplace_discovery_events
-      WHERE product_id IS NOT NULL AND created_at >= NOW()-INTERVAL '14 days'
-      GROUP BY product_id
+      SELECT e.product_id,
+        COUNT(*) FILTER (WHERE e.event_type IN ('click','save') AND e.created_at >= NOW()-INTERVAL '7 days')::int AS recent_engagement_count,
+        COUNT(*) FILTER (WHERE e.event_type IN ('click','save') AND e.created_at >= NOW()-INTERVAL '14 days' AND e.created_at < NOW()-INTERVAL '7 days')::int AS previous_engagement_count
+      FROM public.marketplace_discovery_events e
+      JOIN filtered_product_ids fp ON fp.id=e.product_id
+      WHERE e.product_id IS NOT NULL AND e.created_at >= NOW()-INTERVAL '14 days'
+      GROUP BY e.product_id
     )
     SELECT ${productColumns}, mc.slug AS category_slug, mc.name AS category_name,
       msc.slug AS subcategory_slug, msc.name AS subcategory_name,
