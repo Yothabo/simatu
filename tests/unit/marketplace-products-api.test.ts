@@ -48,7 +48,7 @@ beforeEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
   mocks.poolQuery.mockImplementation(async (sql: string) => {
-    if (sql.includes('WITH sales AS')) {
+    if (sql.includes('WITH filtered_product_ids AS MATERIALIZED')) {
       return {
         rowCount: 1,
         rows: [{
@@ -106,6 +106,9 @@ describe('marketplace products API: public field projection', () => {
     const attributeQuery = mocks.poolQuery.mock.calls[2][0] as string;
     const variantAttributeQuery = mocks.poolQuery.mock.calls[3][0] as string;
 
+    expect(productQuery).toContain('WITH filtered_product_ids AS MATERIALIZED');
+    expect(productQuery).toContain('JOIN filtered_product_ids fp ON fp.id=oi.marketplace_product_id');
+    expect(productQuery).toContain('JOIN filtered_product_ids fp ON fp.id=e.product_id');
     expect(productQuery).toContain('mp.id, mp.name, mp.public_description, mp.public_description AS description, mp.price, mp.image_url');
     expect(productQuery).not.toContain('mp.sku');
     expect(productQuery).not.toContain('mp.description');
@@ -151,7 +154,7 @@ describe('marketplace products API: public field projection', () => {
 
   it('returns public product specifications alongside the customer description', async () => {
     mocks.poolQuery.mockImplementation(async (sql: string) => {
-      if (sql.includes('WITH sales AS')) {
+      if (sql.includes('WITH filtered_product_ids AS MATERIALIZED')) {
         return {
           rowCount: 1,
           rows: [{
