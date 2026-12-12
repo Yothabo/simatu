@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-015",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T11:02:34.389Z",
+  "updatedAt": "2026-12-12T11:05:58.737Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4226,7 +4226,7 @@
       "title": "Preserve product-detail navigation origin and discovery state",
       "objective": "Ensure opening a product from a marketplace subcategory or predictive-search result preserves the exact originating route and UI state, so closing product details returns to the same subcategory/list/scroll position or the same search results and query.",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "scope": [
         "src/app/App.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
@@ -4261,6 +4261,10 @@
           "evidence": "Make the narrow functional fix in KineticMoodboard by removing only the two search-reset state updates from selectSearchProduct. Add focused component/navigation regression coverage for predictive search and strengthen subcategory route-return coverage. Do not change AppRoutes or detail-page back behavior unless tests expose a concrete defect; no storage layer, DB, storefront or visual redesign. Verification: targeted Vitest tests, TypeScript, task validation/scope guard and production build. Owner's instruction “Now proceed” explicitly authorizes implementation.",
           "completedAt": "2026-12-12T11:01:09.307Z",
           "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Removed the search-selection state reset so predictive search query/results remain mounted under the canonical product overlay. Added a KineticMoodboard integration regression that searches, opens a result and returns to the same query/results; strengthened subcategory navigation regression to verify the same route and scroll container survive opening and returning from product details. Existing React Router backgroundLocation overlay and direct product route behavior remain unchanged.",
+          "completedAt": "2026-12-12T11:05:58.737Z"
         }
       },
       "checkpoints": [
@@ -4302,6 +4306,18 @@
             "tests/unit/KineticMoodboard.test.tsx",
             "tests/unit/MarketplaceProductMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-12T11:05:58.737Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote changes committed; local working-tree status unavailable.",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tests/unit/KineticMoodboard.test.tsx",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -4310,13 +4326,40 @@
         "tests/unit/MarketplaceProductMoodboard.test.tsx"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Predictive-search return-state regression",
+            "status": "not-run",
+            "details": "Regression test added in tests/unit/KineticMoodboard.test.tsx; awaiting GitHub Actions build workflow, which is still pending with no jobs started."
+          },
+          {
+            "name": "Subcategory route and scroll restoration regression",
+            "status": "not-run",
+            "details": "Regression test added in tests/unit/MarketplaceProductMoodboard.test.tsx; awaiting GitHub Actions build workflow, which is still pending with no jobs started."
+          },
+          {
+            "name": "TypeScript, production build and full unit suite",
+            "status": "not-run",
+            "details": "GitHub Actions Simatu Build Verification run 48966406724 remains pending; no jobs are exposed yet. Local runtime verification is unavailable in this remote-only session."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "GitHub Actions Supabase Read-Only Audit run 48966406759 completed successfully; this task does not modify database state."
+          },
+          {
+            "name": "Final source diff review",
+            "status": "passed",
+            "details": "Compared SIM-015 base 5e3f79c7504be4ed69f0e0faf47491f36b1efa94 with head 3c600ae824da884a45561adc43d47147b1b36f25. Only KineticMoodboard.tsx, the two scoped navigation tests and tasks/register.json changed; source change is limited to preserving search state."
+          }
+        ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-12T11:00:37.797Z",
-      "updatedAt": "2026-12-12T11:02:34.389Z",
-      "activatedAt": "2026-12-12T11:00:37.797Z"
+      "updatedAt": "2026-12-12T11:05:58.737Z",
+      "activatedAt": "2026-12-12T11:00:37.797Z",
+      "diffReviewedAt": "2026-12-12T11:05:58.737Z"
     }
   ]
 }
