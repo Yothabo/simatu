@@ -7,7 +7,7 @@ const migration = readFileSync(
   'utf8',
 );
 
-describe('pharmaceutical women's reproductive-health catalogue migration', () => {
+describe("pharmaceutical women's reproductive-health catalogue migration", () => {
   it('adds pregnancy-test and intimate-lubricant customer attributes', () => {
     for (const key of ['reproductive_product_type','test_format','hcg_sensitivity','test_result_time','lubricant_flavour','lubricant_compatibility']) {
       expect(migration).toContain(`'${key}'`);
