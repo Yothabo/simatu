@@ -3,8 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import MarketplaceProductCard, { getMarketplaceCardName } from '../../src/systems/homepage/discover/MarketplaceProductCard';
 
-describe('MarketplaceProductCard', () => {\n  it('removes pack size and redundant product-form wording from card titles', () => {\n    expect(getMarketplaceCardName('Epi-max Baby & Junior Sunscreen Lotion 200ml')).toBe('Epi-max Baby & Junior Sunscreen');\n    expect(getMarketplaceCardName('Himalaya Nourishing Baby Oil 200ml')).toBe('Himalaya Nourishing Baby Oil');\n  });\n
-  it('renders the shared discovery image, product name and rounded ZAR price', () => {
+describe('MarketplaceProductCard', () => {
+  it('removes pack size and redundant product-form wording from card titles', () => {
+    expect(getMarketplaceCardName('Epi-max Baby & Junior Sunscreen Lotion 200ml')).toBe('Epi-max Baby & Junior Sunscreen');
+    expect(getMarketplaceCardName('Himalaya Nourishing Baby Oil 200ml')).toBe('Himalaya Nourishing Baby Oil');
+  });
+
+  it('renders the shared discovery image, concise product name and rounded ZAR price', () => {
     render(
       <MarketplaceProductCard
         product={{
