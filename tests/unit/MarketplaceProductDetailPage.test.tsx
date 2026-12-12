@@ -150,6 +150,52 @@ describe('MarketplaceProductDetailPage', () => {
   });
 
 
+  it('adds multiple independently selected package options to the cart with their own quantities', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const multiOptionProduct = {
+      ...product,
+      variants: [
+        { id: 'variant-500', name: '500 ml', price: 500, attributes: [{ attribute_key: 'package_size', label: 'Package size', value: '500 ml' }] },
+        { id: 'variant-400', name: '400 ml', price: 350, attributes: [{ attribute_key: 'package_size', label: 'Package size', value: '400 ml' }] },
+        { id: 'variant-200', name: '200 ml', price: 120, attributes: [{ attribute_key: 'package_size', label: 'Package size', value: '200 ml' }] },
+      ],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: multiOptionProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+        <CartStateProbe />
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Demo product' })).toBeInTheDocument();
+    expect(screen.getByText('500 ml')).toBeInTheDocument();
+    expect(screen.getByText('400 ml')).toBeInTheDocument();
+    expect(screen.getByText('200 ml')).toBeInTheDocument();
+    expect(screen.queryByText('R 129,50')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase 500 ml quantity' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase 500 ml quantity' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase 200 ml quantity' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+
+    await waitFor(() => {
+      const items = JSON.parse(screen.getByTestId('cart-state').textContent || '[]');
+      expect(items).toHaveLength(2);
+      expect(items).toEqual(expect.arrayContaining([
+        expect.objectContaining({ variantId: 'variant-500', price: 'R 500.00', quantity: 2 }),
+        expect.objectContaining({ variantId: 'variant-200', price: 'R 120.00', quantity: 1 }),
+      ]));
+    });
+  });
+
   it('hides internal regulatory states and duplicate identity fields from customers', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const internalProduct = {
