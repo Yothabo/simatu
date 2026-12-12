@@ -359,11 +359,12 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                   <div className="marketplace-product-detail__section-heading">
                     <span>Related items</span>
                   </div>
-                  <div className="kinetic-moodboard__view-all-grid">
+                  <div className="marketplace-product-detail__related-grid">
                     {relatedProducts.map((related) => (
                       <MarketplaceProductCard
                         key={related.id}
                         product={related}
+                        className="marketplace-product-detail__related-card"
                         onClick={() => openRelatedProduct(related)}
                       />
                     ))}
