@@ -1,15 +1,15 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import MarketplaceProductCard from '../../src/systems/homepage/discover/MarketplaceProductCard';
+import MarketplaceProductCard, { getMarketplaceCardName } from '../../src/systems/homepage/discover/MarketplaceProductCard';
 
-describe('MarketplaceProductCard', () => {
+describe('MarketplaceProductCard', () => {\n  it('removes pack size and redundant product-form wording from card titles', () => {\n    expect(getMarketplaceCardName('Epi-max Baby & Junior Sunscreen Lotion 200ml')).toBe('Epi-max Baby & Junior Sunscreen');\n    expect(getMarketplaceCardName('Himalaya Nourishing Baby Oil 200ml')).toBe('Himalaya Nourishing Baby Oil');\n  });\n
   it('renders the shared discovery image, product name and rounded ZAR price', () => {
     render(
       <MarketplaceProductCard
         product={{
           id: 'product-1',
-          name: 'Daily Moisturiser',
+          name: 'Daily Moisturiser 200ml',
           price: 129.5,
           image_url: 'https://example.test/moisturiser.jpg',
         }}
