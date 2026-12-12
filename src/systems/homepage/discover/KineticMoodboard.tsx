@@ -511,8 +511,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     });
   };
   const selectSearchProduct = (product: MoodboardSearchProduct) => {
-    setSearchQuery('');
-    setSearchDismissed(true);
+    // Keep the originating search mounted beneath the product overlay so Back restores its query and results.
     openProductDetails(product as NetworkProduct);
   };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
