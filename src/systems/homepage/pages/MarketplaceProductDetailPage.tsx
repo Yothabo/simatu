@@ -6,7 +6,7 @@ import { useGlobalCart } from '../../../shared/cart/CartContext';
 type ProductVariant = { id: string; name?: string; price: number; attributes?: ProductAttribute[] };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
 type Product = {
-  id: string; name: string; description?: string | null; price?: number; image_url?: string | null;
+  id: string; name: string; description?: string | null; public_description?: string | null; price?: number; image_url?: string | null;
   is_active?: boolean; marketplace_visible?: boolean;
   category_slug?: string; category_name?: string; subcategory_slug?: string; subcategory_name?: string;
   variants?: ProductVariant[]; attributes?: ProductAttribute[];
@@ -117,6 +117,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const price = selectedVariant?.price ?? product?.price;
   const displayedAttributes = [...(product?.attributes || []), ...(selectedVariant?.attributes || [])]
     .filter(isCustomerFacingAttribute);
+  const publicDescription = product?.public_description?.trim() || product?.description?.trim() || '';
 
   const addProductToCart = () => {
     if (!product || typeof price !== 'number' || !Number.isFinite(price)) {
@@ -176,8 +177,8 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
               <div className="marketplace-product-detail__section-heading">
                 <span>Product details</span>
               </div>
-              {product.description?.trim() && (
-                <p className="marketplace-product-detail__description">{product.description}</p>
+              {publicDescription && (
+                <p className="marketplace-product-detail__description">{publicDescription}</p>
               )}
 
               {Boolean(product.variants?.length) && (
