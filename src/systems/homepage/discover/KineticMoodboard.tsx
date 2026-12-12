@@ -490,6 +490,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     navigate('/product/' + encodeURIComponent(product.id), {
       state: {
         product,
+        entryOrigin: 'search',
+        searchQuery,
         categoryLabel: product.category,
         subcategoryLabel: product.subcategory,
         backgroundLocation: location,
