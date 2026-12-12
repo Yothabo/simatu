@@ -72,7 +72,9 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.getByText('lotion')).toBeInTheDocument();
     expect(screen.getByText('Sun protection factor (SPF)')).toBeInTheDocument();
     expect(screen.getByText('15')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: /100 ml/ })).toBeInTheDocument();
+    expect(screen.getByText('100 ml')).toBeInTheDocument();
+    expect(screen.getByText('R 79,00')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Increase 100 ml quantity' })).toBeInTheDocument();
   });
 
   it('labels purchasable variants from approved attributes rather than raw option objects', () => {
@@ -99,8 +101,10 @@ describe('MarketplaceProductDetailPage', () => {
       </GlobalCartProvider>,
     );
 
-    expect(screen.getByRole('option', { name: /400 ml/ })).toBeInTheDocument();
-    expect(screen.queryByText('Option · R 89.50')).not.toBeInTheDocument();
+    expect(screen.getByText('400 ml')).toBeInTheDocument();
+    expect(screen.getByText('R 89,50')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByText('R 89,50', { selector: '.marketplace-product-detail__price' })).not.toBeInTheDocument();
   });
 
 
@@ -129,6 +133,7 @@ describe('MarketplaceProductDetailPage', () => {
       </GlobalCartProvider>,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Increase 400 ml quantity' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
 
     await waitFor(() => {
