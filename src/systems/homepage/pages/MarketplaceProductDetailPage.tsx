@@ -121,7 +121,19 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   );
   const price = selectedVariant?.price ?? product?.price;
   const displayedAttributes = [...(product?.attributes || []), ...(!product?.variants?.length ? (selectedVariant?.attributes || []) : [])]
-    .filter(isCustomerFacingAttribute);
+    .filter(isCustomerFacingAttribute)
+    .filter((attribute) => {
+      if (!product?.variants?.length) return true;
+      const key = (attribute.attribute_key || '').toLowerCase();
+      const label = (attribute.label || '').toLowerCase();
+      if (!['items_per_pack', 'units_per_pack', 'pack_quantity'].includes(key)
+        && !['items per pack', 'units per pack', 'pack quantity'].includes(label)) return true;
+      const value = String(attribute.value).trim().toLowerCase();
+      return !(product.variants || []).some((variant) => {
+        const option = variantLabel(variant).toLowerCase();
+        return option.includes(value) && /piece|pieces|pack|unit|units|count/.test(option);
+      });
+    });
   const publicDescription = product?.public_description?.trim() || product?.description?.trim() || '';
   const hasVariants = Boolean(product?.variants?.length);
   const selectedVariantCount = (product?.variants || []).reduce((total, variant) => total + (variantQuantities[variant.id] || 0), 0);
@@ -231,9 +243,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                       const label = variantLabel(variant);
                       return (
                         <div className="marketplace-product-detail__option-row" key={variant.id}>
-                          <span className="marketplace-product-detail__option-name">{label}</span>
-                          <span className="marketplace-product-detail__option-price">{money(variant.price)}</span>
-                          <div className="marketplace-product-detail__option-stepper" aria-label={`${label} quantity`}>
+                          <div className="marketplace-product-detail__option-copy">
+                            <span className="marketplace-product-detail__option-name">{label}</span>
+                            <span className="marketplace-product-detail__option-price">{money(variant.price)}</span>
+                          </div>
+                          <div className="marketplace-product-detail__stepper marketplace-product-detail__option-stepper" aria-label={`${label} quantity`}>
                             <button type="button" aria-label={`Decrease ${label} quantity`} disabled={optionQuantity === 0} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.max(0, optionQuantity - 1) }))}>−</button>
                             <output aria-live="polite" aria-label={`${label} selected quantity`}>{optionQuantity}</output>
                             <button type="button" aria-label={`Increase ${label} quantity`} disabled={optionQuantity >= 99} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.min(99, optionQuantity + 1) }))}>+</button>
@@ -443,37 +457,28 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         .marketplace-product-detail__option-list { border-top: 1px solid rgba(255,255,255,.14); }
         .marketplace-product-detail__option-row {
-          display: grid;
-          grid-template-columns: minmax(0,1fr) auto auto;
+          display: flex;
           align-items: center;
-          gap: 16px;
-          min-height: 64px;
+          justify-content: space-between;
+          gap: 20px;
+          min-height: 76px;
           border-bottom: 1px solid rgba(255,255,255,.1);
           font-size: 14px;
         }
-        .marketplace-product-detail__option-name { min-width: 0; }
-        .marketplace-product-detail__option-price { color: rgba(244,241,236,.78); font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .marketplace-product-detail__option-stepper {
+        .marketplace-product-detail__option-copy {
           display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 92px;
-          justify-content: flex-end;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 5px;
+          min-width: 0;
         }
-        .marketplace-product-detail__option-stepper button {
-          display: grid;
-          place-items: center;
-          width: 30px;
-          height: 30px;
-          border: 1px solid rgba(255,255,255,.24);
-          border-radius: 50%;
-          background: transparent;
-          color: inherit;
-          font-size: 17px;
-          cursor: pointer;
+        .marketplace-product-detail__option-name { min-width: 0; }
+        .marketplace-product-detail__option-price { color: rgba(244,241,236,.78); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .marketplace-product-detail__option-stepper {
+          flex: 0 0 auto;
+          margin: 0;
         }
         .marketplace-product-detail__option-stepper button:disabled { opacity: .35; cursor: not-allowed; }
-        .marketplace-product-detail__option-stepper output { min-width: 12px; text-align: center; font-variant-numeric: tabular-nums; }
         .marketplace-product-detail__quantity {
           display: flex;
           align-items: center;
@@ -568,9 +573,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         @media(max-width:640px) {
           .marketplace-product-detail__hero { height: 54dvh; min-height: 320px; }
           .marketplace-product-detail__information { padding-top: 24px; }
-          .marketplace-product-detail__option-row { grid-template-columns: minmax(0,1fr) auto auto; gap: 10px; font-size: 13px; }
-          .marketplace-product-detail__option-stepper { gap: 8px; min-width: 82px; }
-          .marketplace-product-detail__option-stepper button { width: 28px; height: 28px; }
+          .marketplace-product-detail__option-row { gap: 12px; font-size: 13px; }
+          .marketplace-product-detail__option-stepper { gap: 12px; padding: 7px 10px; }
+          .marketplace-product-detail__option-stepper button { min-width: 24px; }
           .marketplace-product-detail__actions { gap: 8px; padding-inline: 12px; }
           .marketplace-product-detail__actions button { min-height: 50px; }
         }
