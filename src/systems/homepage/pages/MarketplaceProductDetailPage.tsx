@@ -339,6 +339,20 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 </div>
               )}
 
+              {Boolean(displayedAttributes.length) && (
+                <section className="marketplace-product-detail__attributes">
+                  <h2>Specifications</h2>
+                  <dl>
+                    {displayedAttributes.map((attribute, index) => (
+                      <div key={(attribute.attribute_key || attribute.label || 'attribute') + index}>
+                        <dt>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
+                        <dd>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
               {routeState?.entryOrigin === 'search' && relatedProducts.length > 0 && (
                 <section className="marketplace-product-detail__related" aria-label="Discover more products">
                   <div className="marketplace-product-detail__section-heading">
@@ -357,19 +371,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 </section>
               )}
 
-              {Boolean(displayedAttributes.length) && (
-                <section className="marketplace-product-detail__attributes">
-                  <h2>Specifications</h2>
-                  <dl>
-                    {displayedAttributes.map((attribute, index) => (
-                      <div key={(attribute.attribute_key || attribute.label || 'attribute') + index}>
-                        <dt>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
-                        <dd>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              )}
             </section>
           </>
         )}
