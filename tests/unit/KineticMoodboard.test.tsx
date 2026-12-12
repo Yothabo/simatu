@@ -59,7 +59,10 @@ describe('KineticMoodboard predictive-search navigation', () => {
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
 
   it('restores the same query and predictive product results after returning from product details', async () => {
     render(
