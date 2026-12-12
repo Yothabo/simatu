@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-017",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-12T18:22:41.406Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-011",
+  "updatedAt": "2026-12-12T18:27:14.388Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4547,8 +4547,8 @@
       "taskType": "standard",
       "title": "Introduce permanent standing UI maintenance governance",
       "objective": "Add a permanent SIM-UI standing task that can accept isolated presentation-only maintenance without occupying or blocking the single active normal-task slot, while preserving strict governance for all other engineering work.",
-      "status": "active",
-      "currentStage": "implement",
+      "status": "paused",
+      "currentStage": "verify",
       "scope": [
         "scripts/task-controller.mjs",
         "tests/task-controller.test.mjs",
@@ -4577,6 +4577,10 @@
           "evidence": "Pause SIM-015 without discarding its VERIFY evidence; register SIM-UI as permanently standing and SIM-017 as the active governance task; update controller validation, UI-only guard routing, npm command, regression tests and AGENTS.md; verify through controller tests and CI.",
           "approvedToImplement": true,
           "completedAt": "2026-12-12T18:22:41.406Z"
+        },
+        "implement": {
+          "evidence": "Implemented the SIM-UI standing task type and register entry; excluded standing tasks from normal active-task counting; added explicit UI-only guard mode with presentation-file allowlist and commit marker; added task:guard:ui; updated AGENTS.md; added regression coverage for standing-task coexistence, lifecycle isolation and strict normal-task scope.",
+          "completedAt": "2026-12-12T18:27:14.388Z"
         }
       },
       "checkpoints": [
@@ -4603,6 +4607,28 @@
           "branch": "codex/simatu-work",
           "gitStatus": "Remote branch clean before governance implementation.",
           "changedFiles": []
+        },
+        {
+          "note": "IMPLEMENT completed: standing UI task and independent presentation-only scope guard implemented.",
+          "stage": "implement",
+          "createdAt": "2026-12-12T18:27:14.388Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote changes committed; local working-tree status unavailable.",
+          "changedFiles": [
+            "scripts/task-controller.mjs",
+            "tests/task-controller.test.mjs",
+            "package.json",
+            "AGENTS.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Pause checkpoint: Standing UI governance implementation and controller tests are complete; pause at VERIFY because the global TypeScript gate is blocked by an unrelated MarketplaceProductDetailPage product-card type mismatch outside SIM-017 scope.",
+          "stage": "verify",
+          "createdAt": "2026-12-12T18:27:14.388Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch at 632c11f14b50862ad59ff72ed93a2f3bbd9b82f8; local working-tree status unavailable.",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -4613,13 +4639,128 @@
         "tasks/register.json"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions run 49009861828 passed npm run task:validate."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "GitHub Actions run 49009861828 passed npm run task:guard for the governance commit."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 49009861828 passed all 17 tests across tests/task-controller.test.mjs and tests/unit/task-controller-lifecycle.test.mjs."
+          },
+          {
+            "name": "TypeScript",
+            "status": "failed",
+            "details": "GitHub Actions run 49009861828 failed on unrelated existing src/systems/homepage/pages/MarketplaceProductDetailPage.tsx:366:25; MarketplaceProductRecord.price is string | number but MarketplaceProductCardRecord.price expects number | null | undefined."
+          },
+          {
+            "name": "Production build",
+            "status": "not-run",
+            "details": "Not reached because the preceding TypeScript check failed."
+          },
+          {
+            "name": "Application unit suite",
+            "status": "not-run",
+            "details": "Not reached because the preceding TypeScript check failed."
+          }
+        ]
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Resolve the unrelated MarketplaceProductDetailPage.tsx:366 product-card price type mismatch under its own UI/product-card work before claiming a clean global TypeScript/build verification."
+      ],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2026-12-12T18:22:41.406Z",
-      "activatedAt": "2026-12-12T18:22:41.406Z"
+      "updatedAt": "2026-12-12T18:27:14.388Z",
+      "activatedAt": "2026-12-12T18:22:41.406Z",
+      "pausedState": {
+        "currentStage": "verify",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "Inspected AGENTS.md, the complete task controller, package scripts, task register and controller/lifecycle tests. Confirmed the existing controller has one activeTaskId, counts all active records and requires every changed path to be in the active task scope and changedFiles list.",
+            "completedAt": "2026-12-12T18:22:41.406Z"
+          },
+          "assess": {
+            "evidence": "A permanent task must be represented by a distinct standing task type/status outside the normal active slot. UI maintenance needs a separately opted-in guard path with a narrow presentation-file allowlist; normal scope enforcement must remain the default and mixed/backend changes must not be exempted.",
+            "completedAt": "2026-12-12T18:22:41.406Z"
+          },
+          "plan": {
+            "evidence": "Pause SIM-015 without discarding its VERIFY evidence; register SIM-UI as permanently standing and SIM-017 as the active governance task; update controller validation, UI-only guard routing, npm command, regression tests and AGENTS.md; verify through controller tests and CI.",
+            "approvedToImplement": true,
+            "completedAt": "2026-12-12T18:22:41.406Z"
+          },
+          "implement": {
+            "evidence": "Implemented the SIM-UI standing task type and register entry; excluded standing tasks from normal active-task counting; added explicit UI-only guard mode with presentation-file allowlist and commit marker; added task:guard:ui; updated AGENTS.md; added regression coverage for standing-task coexistence, lifecycle isolation and strict normal-task scope.",
+            "completedAt": "2026-12-12T18:27:14.388Z"
+          }
+        },
+        "verification": {
+          "checks": [
+            {
+              "name": "Task register validation",
+              "status": "passed",
+              "details": "GitHub Actions run 49009861828 passed npm run task:validate."
+            },
+            {
+              "name": "Changed-file task scope guard",
+              "status": "passed",
+              "details": "GitHub Actions run 49009861828 passed npm run task:guard for the governance commit."
+            },
+            {
+              "name": "Task controller tests",
+              "status": "passed",
+              "details": "GitHub Actions run 49009861828 passed all 17 tests across tests/task-controller.test.mjs and tests/unit/task-controller-lifecycle.test.mjs."
+            },
+            {
+              "name": "TypeScript",
+              "status": "failed",
+              "details": "GitHub Actions run 49009861828 failed on unrelated existing src/systems/homepage/pages/MarketplaceProductDetailPage.tsx:366:25; MarketplaceProductRecord.price is string | number but MarketplaceProductCardRecord.price expects number | null | undefined."
+            },
+            {
+              "name": "Production build",
+              "status": "not-run",
+              "details": "Not reached because the preceding TypeScript check failed."
+            },
+            {
+              "name": "Application unit suite",
+              "status": "not-run",
+              "details": "Not reached because the preceding TypeScript check failed."
+            }
+          ]
+        },
+        "changedFiles": [
+          "scripts/task-controller.mjs",
+          "tests/task-controller.test.mjs",
+          "package.json",
+          "AGENTS.md",
+          "tasks/register.json"
+        ],
+        "outstanding": [
+          "Resolve the unrelated MarketplaceProductDetailPage.tsx:366 product-card price type mismatch under its own UI/product-card work before claiming a clean global TypeScript/build verification."
+        ],
+        "checkpointCount": 5,
+        "pausedAt": "2026-12-12T18:27:14.388Z",
+        "reason": "Standing UI governance implementation and controller tests are complete; pause at VERIFY because the global TypeScript gate is blocked by an unrelated MarketplaceProductDetailPage product-card type mismatch outside SIM-017 scope.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "Remote branch at 632c11f14b50862ad59ff72ed93a2f3bbd9b82f8; local working-tree status unavailable."
+      },
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-12T18:27:14.388Z",
+          "stage": "verify",
+          "reason": "Standing UI governance implementation and controller tests are complete; pause at VERIFY because the global TypeScript gate is blocked by an unrelated MarketplaceProductDetailPage product-card type mismatch outside SIM-017 scope.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch at 632c11f14b50862ad59ff72ed93a2f3bbd9b82f8; local working-tree status unavailable.",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-12T18:27:14.388Z"
     }
   ]
 }
