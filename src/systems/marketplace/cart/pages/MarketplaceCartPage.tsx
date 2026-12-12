@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { useGlobalCart } from '../../../../shared/cart/CartContext';
 import { FiTrash2, FiPlus, FiMinus } from 'react-icons/fi';
@@ -7,12 +7,12 @@ import { FaOpencart } from 'react-icons/fa';
 import RippleButton from '../components/RippleButton';
 import toast from 'react-hot-toast';
 import ConfirmModal from '../../../../shared/components/ConfirmModal';
-import ProductModal from '../components/ProductModal';
 import MarketplaceCheckoutModal from '../components/MarketplaceCheckoutModal';
 import './MarketplaceCartPage.css';
 
 export default function MarketplaceCartPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const isCheckoutView = location.pathname === '/checkout';
   const { cartItems, removeFromCart, increaseQuantity, decreaseQuantity } = useGlobalCart();
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -23,7 +23,6 @@ export default function MarketplaceCartPage() {
     size?: string | null;
   } | null>(null);
   const [showMarketplaceCheckout, setShowMarketplaceCheckout] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<typeof cartItems[number] | null>(null);
 
   const handleRemoveClick = (
     id: string,
@@ -36,7 +35,6 @@ export default function MarketplaceCartPage() {
     if (!itemToDelete) return;
     const { id, name, variantId, size } = itemToDelete;
     setItemToDelete(null);
-    setSelectedProduct(null);
     setRemovingId(id);
 
     setTimeout(() => {
@@ -96,7 +94,7 @@ export default function MarketplaceCartPage() {
                   >
                     <button
                       type="button"
-                      onClick={() => setSelectedProduct(item)}
+                      onClick={() => navigate('/product/' + encodeURIComponent(item.id), { state: { product: item, categoryLabel: item.category, backgroundLocation: location } })}
                       aria-label={`View ${item.name} details`}
                       className={`marketplace-cart__product-image ${item.placeholderColor}`}
                     >
@@ -173,42 +171,6 @@ export default function MarketplaceCartPage() {
           )}
         </div>
       </main>
-
-      <ProductModal
-        product={selectedProduct}
-        bgColor="bg-white"
-        placeholderColor={selectedProduct?.placeholderColor ?? ''}
-        accentColor="text-[var(--hp-color-primary)]"
-        isDark={false}
-        mode="cart"
-        cartQuantity={selectedProduct?.quantity ?? 1}
-        onQuantityChange={(nextQuantity) => {
-          if (!selectedProduct) return;
-          const currentItem = cartItems.find((item) =>
-            item.id === selectedProduct.id &&
-            (item.variantId || null) === (selectedProduct.variantId || null) &&
-            (item.size || null) === (selectedProduct.size || null),
-          );
-          if (!currentItem) return;
-
-          const difference = nextQuantity - currentItem.quantity;
-          if (difference > 0) {
-            for (let i = 0; i < difference; i++) increaseQuantity(selectedProduct.id, selectedProduct.variantId ?? null, selectedProduct.size ?? null);
-          } else if (difference < 0) {
-            for (let i = 0; i < Math.abs(difference); i++) decreaseQuantity(selectedProduct.id, selectedProduct.variantId ?? null, selectedProduct.size ?? null);
-          }
-        }}
-        onRemoveFromCart={() => {
-          if (!selectedProduct) return;
-          setItemToDelete({
-            id: selectedProduct.id,
-            name: selectedProduct.name,
-            variantId: selectedProduct.variantId ?? null,
-            size: selectedProduct.size ?? null,
-          });
-        }}
-        onClose={() => setSelectedProduct(null)}
-      />
 
       <ConfirmModal
         isOpen={!!itemToDelete}
