@@ -149,6 +149,53 @@ describe('marketplace products API: public field projection', () => {
     expect(variantAttributeQuery).not.toContain('supplier_cost');
   });
 
+  it('returns public product specifications alongside the customer description', async () => {
+    mocks.poolQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes('WITH sales AS')) {
+        return {
+          rowCount: 1,
+          rows: [{
+            id: productId,
+            name: 'OXY DAILY MOIST SPF15 100ML',
+            description: 'Daily facial moisturiser in a 100 ml pack.',
+            public_description: 'Daily facial moisturiser in a 100 ml pack.',
+            price: '79.00',
+            image_url: 'https://example.test/oxy.jpg',
+            is_active: true,
+            marketplace_visible: true,
+            category_name: 'Pharmaceuticals',
+            subcategory_name: 'Skin Care & Dermatology',
+          }],
+        };
+      }
+      if (sql.includes('SELECT v.marketplace_product_id, d.attribute_key, d.label, d.data_type')) {
+        return {
+          rowCount: 3,
+          rows: [
+            { marketplace_product_id: productId, attribute_key: 'brand', label: 'Brand', data_type: 'text', value: 'OXY', show_in_detail: true, show_on_card: true },
+            { marketplace_product_id: productId, attribute_key: 'dosage_form', label: 'Dosage form', data_type: 'select', value: 'lotion', show_in_detail: true, show_on_card: false },
+            { marketplace_product_id: productId, attribute_key: 'sun_protection_factor', label: 'Sun protection factor (SPF)', data_type: 'number', value: 15, show_in_detail: true, show_on_card: false },
+          ],
+        };
+      }
+      return { rowCount: 0, rows: [] };
+    });
+
+    const response = await handler(makeRequest());
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.products[0]).toMatchObject({
+      description: 'Daily facial moisturiser in a 100 ml pack.',
+      public_description: 'Daily facial moisturiser in a 100 ml pack.',
+    });
+    expect(payload.products[0].attributes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ attribute_key: 'brand', value: 'OXY' }),
+      expect.objectContaining({ attribute_key: 'dosage_form', value: 'lotion' }),
+      expect.objectContaining({ attribute_key: 'sun_protection_factor', value: 15 }),
+    ]));
+  });
+
   it('uses the most-specific active category rule for administrator attribute ownership', async () => {
     mocks.requireAdmin.mockResolvedValue({ id: 'admin-id', role: 'super_admin', is_active: true });
     const response = await handler(makeRequest('?scope=admin'));
