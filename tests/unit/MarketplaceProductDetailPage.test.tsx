@@ -64,7 +64,7 @@ describe('MarketplaceProductDetailPage', () => {
       </GlobalCartProvider>,
     );
 
-    expect(screen.getByRole('heading', { name: 'OXY DAILY MOIST SPF15 100ML' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'OXY DAILY MOIST SPF15' })).toBeInTheDocument();
     expect(screen.getByText(oxyProduct.description)).toBeInTheDocument();
     expect(screen.getByText('Brand')).toBeInTheDocument();
     expect(screen.getByText('OXY')).toBeInTheDocument();
@@ -107,6 +107,28 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.queryByText('R 89,50', { selector: '.marketplace-product-detail__price' })).not.toBeInTheDocument();
   });
 
+
+  it('removes a package count from the product title when the option already defines it', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const firstAidProduct = {
+      ...product,
+      name: 'First-aid plasters 20 pieces',
+      variants: [{ id: 'pack-20', name: '20 pieces', price: 19.99 }],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product: firstAidProduct } }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'First-aid plasters' })).toBeInTheDocument();
+    expect(screen.getByText('20 pieces')).toBeInTheDocument();
+  });
 
   it('does not repeat pack quantity in specifications when the option already states the count', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
