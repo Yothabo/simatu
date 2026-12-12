@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-015",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T11:05:58.737Z",
+  "updatedAt": "2026-12-12T11:09:09.618Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4326,38 +4326,73 @@
         "tests/unit/MarketplaceProductMoodboard.test.tsx"
       ],
       "verification": {
+        "buildRunId": 48966784310,
+        "buildConclusion": "failure",
+        "latestHead": "801cd07605d924cc57a64c47ac9a0f9f7f6ddf94",
+        "readOnlyAuditRunId": 48966784257,
+        "readOnlyAuditConclusion": "success",
         "checks": [
           {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions run 48966784310 passed npm run task:validate."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "GitHub Actions run 48966784310 passed npm run task:guard."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 48966784310 passed npm run task:test."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions run 48966784310."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed in GitHub Actions run 48966784310."
+          },
+          {
             "name": "Predictive-search return-state regression",
-            "status": "not-run",
-            "details": "Regression test added in tests/unit/KineticMoodboard.test.tsx; awaiting GitHub Actions build workflow, which is still pending with no jobs started."
+            "status": "passed",
+            "details": "tests/unit/KineticMoodboard.test.tsx passed: 1 test. The same search query and product result remain available after returning from the product overlay."
           },
           {
             "name": "Subcategory route and scroll restoration regression",
-            "status": "not-run",
-            "details": "Regression test added in tests/unit/MarketplaceProductMoodboard.test.tsx; awaiting GitHub Actions build workflow, which is still pending with no jobs started."
+            "status": "passed",
+            "details": "tests/unit/MarketplaceProductMoodboard.test.tsx passed: 3 tests, including preservation of the exact subcategory route and scroll position after product overlay return."
           },
           {
-            "name": "TypeScript, production build and full unit suite",
-            "status": "not-run",
-            "details": "GitHub Actions Simatu Build Verification run 48966406724 remains pending; no jobs are exposed yet. Local runtime verification is unavailable in this remote-only session."
+            "name": "Application unit suite",
+            "status": "failed",
+            "details": "570 of 571 tests passed across 76 files. One unrelated existing failure remains in MarketplaceProductDetailPage.test.tsx: 'adds multiple independently selected package options to the cart with their own quantities' expected 2 cart items but received 3 (unexpected variant-400). This is outside SIM-015 scope and was not changed."
           },
           {
             "name": "Supabase read-only audit",
             "status": "passed",
-            "details": "GitHub Actions Supabase Read-Only Audit run 48966406759 completed successfully; this task does not modify database state."
+            "details": "GitHub Actions Supabase Read-Only Audit run 48966784257 completed successfully; no database changes were made."
           },
           {
             "name": "Final source diff review",
             "status": "passed",
-            "details": "Compared SIM-015 base 5e3f79c7504be4ed69f0e0faf47491f36b1efa94 with head 3c600ae824da884a45561adc43d47147b1b36f25. Only KineticMoodboard.tsx, the two scoped navigation tests and tasks/register.json changed; source change is limited to preserving search state."
+            "details": "Reviewed SIM-015 changes from base 5e3f79c7504be4ed69f0e0faf47491f36b1efa94 through head 801cd07605d924cc57a64c47ac9a0f9f7f6ddf94. Only the search handler, two scoped regression test files and task register changed."
           }
+        ],
+        "pendingItems": [
+          "Resolve or explicitly accept the unrelated pre-existing MarketplaceProductDetailPage package-option test failure before closing SIM-015."
         ]
       },
       "finalDiffReviewed": true,
-      "outstanding": [],
+      "outstanding": [
+        "Full unit suite has one unrelated MarketplaceProductDetailPage variant-option failure: expected 2 cart items but received 3 (unexpected variant-400). Do not expand SIM-015 to fix it without owner direction."
+      ],
       "createdAt": "2026-12-12T11:00:37.797Z",
-      "updatedAt": "2026-12-12T11:05:58.737Z",
+      "updatedAt": "2026-12-12T11:09:09.618Z",
       "activatedAt": "2026-12-12T11:00:37.797Z",
       "diffReviewedAt": "2026-12-12T11:05:58.737Z"
     }
