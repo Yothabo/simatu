@@ -66,16 +66,17 @@ export function getMarketplaceProducts(url = '/api/marketplace-products'): Promi
 
 /** Reuse the already-loaded full catalogue for instant detail hydration; fetch by ID on direct entry. */
 export async function getMarketplaceProduct(productId: string): Promise<MarketplaceProductRecord | null> {
-  const cachedCatalogue = [...catalogueCache.values()]
-    .map((entry) => entry.products.find((product) => product.id === productId))
-    .find((product) => Boolean(product));
+  const cachedEntry = [...catalogueCache.values()]
+    .find((entry) => entry.products.some((product) => product.id === productId));
 
-  const detailUrl = '/api/marketplace-products?id=' + encodeURIComponent(productId);
-  if (cachedCatalogue) {
-    void requestProducts(detailUrl).catch(() => undefined);
-    return cachedCatalogue || null;
+  if (cachedEntry) {
+    if (cachedEntry.expiresAt <= Date.now()) {
+      void requestProducts('/api/marketplace-products').catch(() => undefined);
+    }
+    return cachedEntry.products.find((product) => product.id === productId) || null;
   }
 
+  const detailUrl = '/api/marketplace-products?id=' + encodeURIComponent(productId);
   const products = await requestProducts(detailUrl);
   return products.find((product) => product.id === productId) || null;
 }
