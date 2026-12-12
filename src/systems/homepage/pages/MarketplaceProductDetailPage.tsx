@@ -69,13 +69,14 @@ function customerProductName(product: Product): string {
     variant.name,
     ...(variant.attributes || []).map((attribute) => String(attribute.value ?? '') + (attribute.unit ? ' ' + attribute.unit : '')),
   ]).filter((value): value is string => Boolean(value?.trim()));
-  const uniqueDescriptors = [...new Set(descriptors)].sort((a, b) => b.length - a.length);
-  for (const descriptor of uniqueDescriptors) {
-    const escaped = descriptor.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\const variantLabel = (variant: ProductVariant) => variant.name?.trim()
-  || (variant.attributes || []).map((attribute) => displayValue(attribute.value) + (attribute.unit ? ' ' + attribute.unit : '')).filter(Boolean).join(' · ')
-  || 'Option';').replace(/\\s+/g, '\\\\s*');
-    name = name.replace(new RegExp('(?:\\\\s*[-–—,|/]?\\\\s*)' + escaped + '\\\\s*
-
+  for (const descriptor of [...new Set(descriptors)].sort((a, b) => b.length - a.length)) {
+    const suffix = descriptor.trim();
+    if (name.toLowerCase().endsWith(suffix.toLowerCase())) {
+      name = name.slice(0, -suffix.length).trim().replace(/[\\s,|/–—-]+$/, '').trim();
+    }
+  }
+  return name || product.name.trim();
+}
 type MarketplaceProductDetailPageProps = { overlay?: boolean };
 
 export default function MarketplaceProductDetailPage({ overlay = false }: MarketplaceProductDetailPageProps) {
