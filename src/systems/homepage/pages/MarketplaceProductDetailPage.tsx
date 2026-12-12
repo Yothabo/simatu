@@ -541,13 +541,17 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           text-transform: uppercase;
           font-weight: 600;
         }
-        .marketplace-product-detail__attributes dl { margin: 0; border-top: 1px solid rgba(255,255,255,.13); }
+        .marketplace-product-detail__attributes dl {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin: 0;
+        }
         .marketplace-product-detail__attributes dl > div {
           display: flex;
           justify-content: space-between;
           gap: 20px;
-          padding: 13px 0;
-          border-bottom: 1px solid rgba(255,255,255,.1);
+          padding: 8px 0 8px 14px;
           font-size: 13px;
         }
         .marketplace-product-detail__attributes dt { color: rgba(244,241,236,.62); }
