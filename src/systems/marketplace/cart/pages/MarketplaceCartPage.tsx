@@ -107,7 +107,7 @@ export default function MarketplaceCartPage() {
                       <div className="flex w-full items-start justify-between gap-4">
                         <button
                           type="button"
-                          onClick={() => setSelectedProduct(item)}
+                          onClick={() => navigate('/product/' + encodeURIComponent(item.id), { state: { product: item, categoryLabel: item.category, backgroundLocation: location } })}
                           className="marketplace-cart__product-name"
                           aria-label={`View ${item.name} details`}
                         >
