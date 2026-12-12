@@ -70,10 +70,16 @@ function customerProductName(product: Product): string {
     ...(variant.attributes || []).map((attribute) => String(attribute.value ?? '') + (attribute.unit ? ' ' + attribute.unit : '')),
   ]).filter((value): value is string => Boolean(value?.trim()));
   for (const descriptor of [...new Set(descriptors)].sort((a, b) => b.length - a.length)) {
-    const suffix = descriptor.trim();
-    if (name.toLowerCase().endsWith(suffix.toLowerCase())) {
-      name = name.slice(0, -suffix.length).trim().replace(/[\\s,|/–—-]+$/, '').trim();
+    const compactSuffix = descriptor.toLowerCase().replace(/\\s+/g, '');
+    const compactName = name.toLowerCase().replace(/\\s+/g, '');
+    if (!compactSuffix || !compactName.endsWith(compactSuffix)) continue;
+    let index = name.length;
+    let matched = 0;
+    while (index > 0 && matched < compactSuffix.length) {
+      index -= 1;
+      if (!/\\s/.test(name[index])) matched += 1;
     }
+    name = name.slice(0, index).trim().replace(/[\\s,|/–—-]+$/, '').trim();
   }
   return name || product.name.trim();
 }
