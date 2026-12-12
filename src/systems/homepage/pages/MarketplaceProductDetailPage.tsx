@@ -262,15 +262,18 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 <section className="marketplace-product-detail__options" aria-label="Product options">
                   <h2>Options</h2>
                   <div className="marketplace-product-detail__option-list">
+                    <div className="marketplace-product-detail__option-header" aria-hidden="true">
+                      <span>Size</span>
+                      <span>Price</span>
+                      <span>Quantity</span>
+                    </div>
                     {product.variants?.map((variant) => {
                       const optionQuantity = variantQuantities[variant.id] || 0;
                       const label = variantLabel(variant);
                       return (
                         <div className="marketplace-product-detail__option-row" key={variant.id}>
-                          <div className="marketplace-product-detail__option-copy">
-                            <span className="marketplace-product-detail__option-name">{label}</span>
-                            <span className="marketplace-product-detail__option-price">{money(variant.price)}</span>
-                          </div>
+                          <span className="marketplace-product-detail__option-name">{label}</span>
+                          <span className="marketplace-product-detail__option-price">{money(variant.price)}</span>
                           <div className="marketplace-product-detail__stepper marketplace-product-detail__option-stepper" aria-label={`${label} quantity`}>
                             <button type="button" aria-label={`Decrease ${label} quantity`} disabled={optionQuantity === 0} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.max(0, optionQuantity - 1) }))}>−</button>
                             <output aria-live="polite" aria-label={`${label} selected quantity`}>{optionQuantity}</output>
@@ -480,25 +483,39 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           font-weight: 500;
         }
         .marketplace-product-detail__option-list { border-top: 1px solid rgba(255,255,255,.14); }
+        .marketplace-product-detail__option-header,
         .marketplace-product-detail__option-row {
-          display: flex;
+          display: grid;
+          grid-template-columns: minmax(0,1fr) minmax(88px,auto) minmax(112px,auto);
           align-items: center;
-          justify-content: space-between;
-          gap: 20px;
-          min-height: 76px;
-          border-bottom: 1px solid rgba(255,255,255,.1);
+          column-gap: 16px;
+        }
+        .marketplace-product-detail__option-header {
+          min-height: 38px;
+          color: rgba(244,241,236,.52);
+          font-size: 10px;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+        }
+        .marketplace-product-detail__option-header span:nth-child(n+2) { text-align: right; }
+        .marketplace-product-detail__option-row {
+          min-height: 68px;
+          border-top: 1px solid rgba(255,255,255,.1);
           font-size: 14px;
         }
-        .marketplace-product-detail__option-copy {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 5px;
+        .marketplace-product-detail__option-name {
           min-width: 0;
+          overflow-wrap: anywhere;
         }
-        .marketplace-product-detail__option-name { min-width: 0; }
-        .marketplace-product-detail__option-price { color: rgba(244,241,236,.78); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .marketplace-product-detail__option-price {
+          color: rgba(244,241,236,.78);
+          font-size: 13px;
+          font-variant-numeric: tabular-nums;
+          text-align: right;
+          white-space: nowrap;
+        }
         .marketplace-product-detail__option-stepper {
+          justify-self: end;
           flex: 0 0 auto;
           margin: 0;
         }
@@ -597,7 +614,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         @media(max-width:640px) {
           .marketplace-product-detail__hero { height: 54dvh; min-height: 320px; }
           .marketplace-product-detail__information { padding-top: 24px; }
-          .marketplace-product-detail__option-row { gap: 12px; font-size: 13px; }
+          .marketplace-product-detail__option-header,
+          .marketplace-product-detail__option-row { grid-template-columns: minmax(0,1fr) minmax(76px,auto) minmax(104px,auto); column-gap: 8px; }
+          .marketplace-product-detail__option-row { font-size: 13px; }
           .marketplace-product-detail__option-stepper { gap: 12px; padding: 7px 10px; }
           .marketplace-product-detail__option-stepper button { min-width: 24px; }
           .marketplace-product-detail__actions { gap: 8px; padding-inline: 12px; }
