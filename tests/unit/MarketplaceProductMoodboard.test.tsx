@@ -60,7 +60,12 @@ describe('MarketplaceProductMoodboard product navigation', () => {
 
   function ProductOverlayReturn() {
     const navigate = useNavigate();
-    return <button type="button" onClick={() => navigate(-1)}>Return to subcategory</button>;
+    return (
+      <>
+        <BackgroundLocationProbe />
+        <button type="button" onClick={() => navigate(-1)}>Return to subcategory</button>
+      </>
+    );
   }
 
   function BackgroundRouteHarness() {
@@ -79,7 +84,6 @@ describe('MarketplaceProductMoodboard product navigation', () => {
                   categoryLabel="Pharmaceuticals"
                   subcategoryLabel="Skin Care & Dermatology"
                 />
-                <BackgroundLocationProbe />
               </>
             )}
           />
