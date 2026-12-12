@@ -66,7 +66,10 @@ export default function MarketplaceProductDiscoveryPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getMarketplaceProducts()
+    const catalogueUrl = '/api/marketplace-products?category='
+      + encodeURIComponent(marketplaceCategorySlug)
+      + '&subcategory=' + encodeURIComponent(subcategoryId);
+    getMarketplaceProducts(catalogueUrl)
       .then((items) => {
         if (cancelled) return;
         // Physical products are centrally owned by Simatu Marketplace.
