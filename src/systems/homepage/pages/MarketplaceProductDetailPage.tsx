@@ -104,7 +104,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         setError('');
       })
       .catch((reason) => {
-        if (!cancelled && !initialProduct) setError(reason instanceof Error ? reason.message : 'Unable to load this product.');
+        if (!cancelled) {
+          // A discovery-card object is only a preview. Never silently present it
+          // as a complete product page when the authoritative detail request fails.
+          setError(reason instanceof Error ? reason.message : 'Unable to load complete product details.');
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

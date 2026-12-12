@@ -204,6 +204,71 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.getByText(publicOnlyProduct.public_description)).toBeInTheDocument();
   });
 
+  it('does not silently present a partial discovery card when detail loading fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Product details are temporarily unavailable.'));
+    const partialProduct = {
+      ...product,
+      description: '',
+      public_description: '',
+      attributes: [{ label: 'Brand', attribute_key: 'brand', value: 'OXY' }],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: partialProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Product details are temporarily unavailable.');
+    expect(screen.queryByRole('button', { name: 'Add to cart' })).not.toBeInTheDocument();
+  });
+
+  it('replaces a partial discovery card with the authoritative public description and specifications', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+      products: [{
+        ...product,
+        public_description: 'A complete customer description from the product record.',
+        attributes: [
+          { attribute_key: 'brand', label: 'Brand', value: 'OXY' },
+          { attribute_key: 'dosage_form', label: 'Dosage form', value: 'lotion' },
+          { attribute_key: 'sun_protection_factor', label: 'Sun protection factor (SPF)', value: 15 },
+        ],
+      }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const partialProduct = {
+      ...product,
+      description: '',
+      public_description: '',
+      attributes: [{ attribute_key: 'brand', label: 'Brand', value: 'OXY' }],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: partialProduct },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(await screen.findByText('A complete customer description from the product record.')).toBeInTheDocument();
+    expect(screen.getByText('Dosage form')).toBeInTheDocument();
+    expect(screen.getByText('lotion')).toBeInTheDocument();
+    expect(screen.getByText('Sun protection factor (SPF)')).toBeInTheDocument();
+    expect(screen.getByText('15')).toBeInTheDocument();
+  });
+
   it('fetches the requested product directly and renders its public description', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
       products: [{
