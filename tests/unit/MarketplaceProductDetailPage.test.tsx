@@ -46,6 +46,58 @@ afterEach(() => {
     expect(screen.getByTestId('current-path')).toHaveTextContent('/discover/pharmaceuticals/products/skin-care');
   });
 
+
+  it('shows related discovery products only when detail was opened from search', async () => {
+    const related = {
+      ...product,
+      id: 'product-2',
+      name: 'Related skincare product',
+      price: 89,
+      category_slug: 'pharmaceuticals',
+      subcategory_slug: 'skin-care-dermatology',
+    };
+    const searched = {
+      ...product,
+      category_slug: 'pharmaceuticals',
+      subcategory_slug: 'skin-care-dermatology',
+    };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      return new Response(JSON.stringify({
+        products: url.includes('?id=') ? [searched] : [searched, related],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product: searched, entryOrigin: 'search', searchQuery: 'skin' },
+        }]}>
+          <Routes><Route path="/product/:productId" element={<MarketplaceProductDetailPage />} /></Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(await screen.findByRole('region', { name: 'Discover more products' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Related skincare product/ })).toBeInTheDocument();
+  });
+
+  it('does not show related discovery products when detail was opened from a subcategory', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product, entryOrigin: 'subcategory', categoryLabel: 'Pharmaceuticals', subcategoryLabel: 'Skin Care' },
+        }]}>
+          <Routes><Route path="/product/:productId" element={<MarketplaceProductDetailPage />} /></Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+    expect(screen.queryByRole('region', { name: 'Discover more products' })).not.toBeInTheDocument();
+  });
+
 });
 
 function CartStateProbe() {
