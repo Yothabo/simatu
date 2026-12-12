@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import MarketplaceProductMoodboard from '../discover/MarketplaceProductMoodboard';
 import { getMarketById, getSubcategories } from '../discover/discovery-taxonomy';
+import { getMarketplaceProducts } from '../../../shared/marketplace/marketplaceProducts';
 
 type Product = {
   id: string;
@@ -65,59 +66,38 @@ export default function MarketplaceProductDiscoveryPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-
-    const query = new URLSearchParams({
-      category: marketplaceCategorySlug,
-      subcategory: subcategoryId,
-    });
-    fetch('/api/marketplace-products?' + query.toString(), {
-      headers: { Accept: 'application/json' },
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Marketplace catalogue unavailable');
-        }
-        return Array.isArray(data.products) ? data.products : [];
-      })
+    getMarketplaceProducts()
       .then((items) => {
         if (cancelled) return;
-
         // Physical products are centrally owned by Simatu Marketplace.
         // Provider storefront products must never enter this catalogue.
         const marketplaceProducts = items
-          .filter(
-            (product: any) =>
-              product &&
-              product.is_active === true &&
-              product.marketplace_visible === true &&
-              typeof product.id === 'string',
+          .filter((product) =>
+            product
+            && product.is_active === true
+            && product.marketplace_visible === true
+            && product.category_slug === marketplaceCategorySlug
+            && product.subcategory_slug === subcategoryId
+            && typeof product.id === 'string',
           )
-          .map((product: any) => ({
+          .map((product) => ({
             ...product,
             price: Number(product.price),
-          }));
+          })) as Product[];
 
         setProducts(marketplaceProducts);
         setError('');
       })
       .catch((fetchError) => {
         if (!cancelled) {
-          setError(
-            fetchError instanceof Error
-              ? fetchError.message
-              : 'Unable to load marketplace products',
-          );
+          setError(fetchError instanceof Error ? fetchError.message : 'Unable to load marketplace products');
         }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    return () => { cancelled = true; };
+  }, [marketplaceCategorySlug, subcategoryId]);
 
   const normalizeCatalogueKey = (value?: string | null) =>
     String(value || '')
