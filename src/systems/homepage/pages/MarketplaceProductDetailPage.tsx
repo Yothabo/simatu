@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
+import { getMarketplaceProduct } from '../../../shared/marketplace/marketplaceProducts';
 
 type ProductVariant = { id: string; name?: string; price: number; attributes?: ProductAttribute[] };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
@@ -104,16 +105,10 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/marketplace-products?id=' + encodeURIComponent(productId), { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Marketplace catalogue unavailable.');
-        return Array.isArray(data.products) ? data.products as Product[] : [];
-      })
-      .then((items) => {
+    getMarketplaceProduct(productId)
+      .then((found) => {
         if (cancelled) return;
-        const found = items.find((item) => item.id === productId && item.is_active === true && item.marketplace_visible === true);
-        if (!found) {
+        if (!found || found.is_active !== true || found.marketplace_visible !== true) {
           setProduct(null);
           setError('This product is no longer available.');
           return;
@@ -128,11 +123,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         setError('');
       })
       .catch((reason) => {
-        if (!cancelled) {
-          // A discovery-card object is only a preview. Never silently present it
-          // as a complete product page when the authoritative detail request fails.
-          setError(reason instanceof Error ? reason.message : 'Unable to load complete product details.');
-        }
+        if (!cancelled) setError(reason instanceof Error ? reason.message : 'Unable to load complete product details.');
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
