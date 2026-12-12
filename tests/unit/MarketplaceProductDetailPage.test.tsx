@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { GlobalCartProvider, useGlobalCart } from '../../src/shared/cart/CartContext';
 import MarketplaceProductDetailPage from '../../src/systems/homepage/pages/MarketplaceProductDetailPage';
 
@@ -21,11 +21,41 @@ const product = {
 
 afterEach(() => {
   vi.restoreAllMocks();
+
+  it('returns product detail to the exact originating subcategory route', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: {
+            product,
+            backgroundLocation: { pathname: '/discover/pharmaceuticals/products/skin-care', search: '?sort=popular', hash: '#all-products' },
+          },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage overlay />} />
+            <Route path="/discover/:categoryId/products/:subcategoryId" element={<CurrentPathProbe />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/discover/pharmaceuticals/products/skin-care');
+  });
+
 });
 
 function CartStateProbe() {
   const { cartItems } = useGlobalCart();
   return <output data-testid="cart-state">{JSON.stringify(cartItems)}</output>;
+}
+
+function CurrentPathProbe() {
+  const location = useLocation();
+  return <output data-testid="current-path">{location.pathname}</output>;
 }
 
 describe('MarketplaceProductDetailPage', () => {
