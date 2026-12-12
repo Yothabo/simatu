@@ -1,3 +1,12 @@
+export type MarketplaceProductAttribute = {
+  label?: string;
+  attribute_key?: string;
+  data_type?: string;
+  unit?: string | null;
+  value: unknown;
+  validation?: Record<string, unknown>;
+};
+
 export type MarketplaceProductRecord = {
   id: string;
   name: string;
@@ -5,8 +14,8 @@ export type MarketplaceProductRecord = {
   image_url?: string | null;
   is_active?: boolean;
   marketplace_visible?: boolean;
-  variants?: Array<{ id: string; price: number | string; [key: string]: unknown }>;
-  attributes?: Array<{ [key: string]: unknown }>;
+  variants?: Array<{ id: string; name?: string; price: number | string; attributes?: MarketplaceProductAttribute[]; [key: string]: unknown }>;
+  attributes?: MarketplaceProductAttribute[];
   [key: string]: unknown;
 };
 
