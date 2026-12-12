@@ -275,7 +275,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       {!loading && !error && product && (
         <footer className="marketplace-product-detail__actions" style={{ background: "#111", backgroundColor: "#111" }}>
           <button className="marketplace-product-detail__cancel" type="button" onClick={() => navigate(-1)}>Cancel</button>
-          <button className="marketplace-product-detail__add" type="button" onClick={addProductToCart} disabled={typeof price !== 'number'}>
+          <button className="marketplace-product-detail__add" type="button" onClick={addProductToCart} disabled={hasVariants ? !product.variants?.some((variant) => Number.isFinite(variant.price)) : typeof price !== 'number'}>
             Add to cart
           </button>
         </footer>
