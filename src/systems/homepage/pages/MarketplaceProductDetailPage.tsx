@@ -451,6 +451,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__description {
           max-width: 760px;
           margin: 18px 0 0;
+          padding-left: 14px;
           color: rgba(244,241,236,.74);
           font-size: 14px;
           line-height: 1.85;
