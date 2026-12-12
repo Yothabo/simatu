@@ -477,14 +477,18 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           font-size: 13px;
           font-weight: 500;
         }
-        .marketplace-product-detail__option-list { border-top: 1px solid rgba(255,255,255,.14); }
+        .marketplace-product-detail__option-list {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
         .marketplace-product-detail__option-row {
           display: grid;
           grid-template-columns: minmax(0,1fr) minmax(88px,auto) minmax(112px,auto);
           align-items: center;
           column-gap: 16px;
-          min-height: 68px;
-          border-top: 1px solid rgba(255,255,255,.1);
+          min-height: 60px;
+          padding: 8px 0 8px 14px;
           font-size: 14px;
         }
         .marketplace-product-detail__option-name {
