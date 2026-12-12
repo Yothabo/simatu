@@ -91,8 +91,24 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const navigate = useNavigate();
   const location = useLocation();
   const { addToCart } = useGlobalCart();
-  const routeState = location.state as { product?: Product; categoryLabel?: string; subcategoryLabel?: string } | null;
+  const routeState = location.state as {
+    product?: Product;
+    categoryLabel?: string;
+    subcategoryLabel?: string;
+    backgroundLocation?: { pathname: string; search?: string; hash?: string; state?: unknown };
+  } | null;
   const initial = routeState?.product;
+  const returnToDiscovery = () => {
+    const background = routeState?.backgroundLocation;
+    if (background?.pathname) {
+      navigate(
+        { pathname: background.pathname, search: background.search || '', hash: background.hash || '' },
+        { replace: true, state: background.state },
+      );
+      return;
+    }
+    navigate(-1);
+  };
   const categoryLabel = routeState?.categoryLabel || initial?.category_name || 'Marketplace';
   const subcategoryLabel = routeState?.subcategoryLabel || initial?.subcategory_name || '';
   const initialProduct = initial?.id === productId ? initial : null;
@@ -222,7 +238,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         {!loading && error && (
           <section role="alert" className="marketplace-product-detail__error">
             <h1>{error}</h1>
-            <button type="button" onClick={() => navigate(-1)}>Go back</button>
+            <button type="button" onClick={returnToDiscovery}>Go back</button>
           </section>
         )}
         {!loading && !error && product && (
@@ -301,7 +317,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
 
       {!loading && !error && product && (
         <footer className="marketplace-product-detail__actions" style={{ background: "#111", backgroundColor: "#111" }}>
-          <button className="marketplace-product-detail__cancel" type="button" onClick={() => navigate(-1)}>Cancel</button>
+          <button className="marketplace-product-detail__cancel" type="button" onClick={returnToDiscovery}>Cancel</button>
           <button className="marketplace-product-detail__add" type="button" onClick={addProductToCart} disabled={hasVariants ? !product.variants?.some((variant) => Number.isFinite(variant.price)) : typeof price !== 'number'}>
             Add to cart
           </button>
