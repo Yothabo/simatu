@@ -7,6 +7,7 @@ import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
 import { rankMarketplaceProductSection, rankMarketplaceSearchProducts } from './discovery-engine';
+import { getMarketplaceProducts } from '../../../shared/marketplace/marketplaceProducts';
 
 type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; previousSalesCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
 type MoodboardSearchProduct = NonNullable<React.ComponentProps<typeof MoodboardPredictiveSearch>['products']>[number];
@@ -384,32 +385,19 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     let cancelled = false;
     setNetworkLoading(true);
     setNetworkError('');
-    fetch('/api/marketplace-products', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.products)) {
-          throw new Error('Marketplace products are temporarily unavailable.');
-        }
-        const liveProducts: NetworkProduct[] = data.products.map((product: {
-          id: string; name: string; price: number | string; image_url?: string | null;
-          category_slug?: string; category_name?: string; subcategory_slug?: string;
-          subcategory_name?: string; created_at?: string; is_featured?: boolean;
-          is_recommended?: boolean; sort_order?: number; sales_count?: number;
-          recent_sales_count?: number; previous_sales_count?: number; recent_engagement_count?: number;
-          previous_engagement_count?: number; trend_score?: number;
-          previous_trend_score?: number; new_arrivals_window_days?: number;
-          attributes?: Array<{ attribute_key?: string; value?: unknown }>;
-        }) => ({
+    getMarketplaceProducts()
+      .then((products) => {
+        const liveProducts: NetworkProduct[] = products.map((product) => ({
           id: product.id,
           name: product.name,
           price: Number(product.price) || 0,
           image_url: product.image_url || null,
-          category: product.category_name || product.category_slug || '',
-          categorySlug: product.category_slug || '',
-          subcategory: product.subcategory_name || product.subcategory_slug || '',
-          subcategorySlug: product.subcategory_slug || '',
-          brand: String(product.attributes?.find((attribute) => attribute.attribute_key === 'brand')?.value || ''),
-          createdAt: product.created_at,
+          category: String(product.category_name || product.category_slug || ''),
+          categorySlug: String(product.category_slug || ''),
+          subcategory: String(product.subcategory_name || product.subcategory_slug || ''),
+          subcategorySlug: String(product.subcategory_slug || ''),
+          brand: String((product.attributes || []).find((attribute) => attribute.attribute_key === 'brand')?.value || ''),
+          createdAt: String(product.created_at || ''),
           isFeatured: product.is_featured === true,
           isRecommended: product.is_recommended === true,
           sortOrder: Number(product.sort_order) || 0,
@@ -422,9 +410,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           previousTrendScore: Number(product.previous_trend_score) || 0,
           newArrivalsWindowDays: Number(product.new_arrivals_window_days) || 30,
         }));
-        if (!cancelled) {
-          setNetworkProducts(liveProducts);
-        }
+        if (!cancelled) setNetworkProducts(liveProducts);
       })
       .catch((error) => {
         if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Marketplace products are temporarily unavailable.');
