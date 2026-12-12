@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
 import { getMarketplaceProduct, getMarketplaceProducts, type MarketplaceProductRecord } from '../../../shared/marketplace/marketplaceProducts';
+import MarketplaceProductCard from '../discover/MarketplaceProductCard';
 
 type ProductVariant = { id: string; name?: string; price: number; attributes?: ProductAttribute[] };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
@@ -358,13 +359,13 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                   <div className="marketplace-product-detail__section-heading">
                     <span>Related items</span>
                   </div>
-                  <div className="marketplace-product-detail__related-grid">
+                  <div className="kinetic-moodboard__view-all-grid">
                     {relatedProducts.map((related) => (
-                      <button className="marketplace-product-detail__related-card" type="button" key={related.id} onClick={() => openRelatedProduct(related)}>
-                        {related.image_url ? <img src={related.image_url} alt="" loading="lazy" /> : <span className="marketplace-product-detail__related-placeholder" />}
-                        <span className="marketplace-product-detail__related-name">{related.name}</span>
-                        <span className="marketplace-product-detail__related-price">{money(Number(related.price))}</span>
-                      </button>
+                      <MarketplaceProductCard
+                        key={related.id}
+                        product={related}
+                        onClick={() => openRelatedProduct(related)}
+                      />
                     ))}
                   </div>
                 </section>
@@ -445,11 +446,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__attributes,
         .marketplace-product-detail__related { margin-top: 30px; }
         .marketplace-product-detail__related .marketplace-product-detail__section-heading { margin-bottom: 14px; }
-        .marketplace-product-detail__related-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-        .marketplace-product-detail__related-card { min-width: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #1b1b1b; color: #f4f1ec; text-align: left; display: flex; flex-direction: column; cursor: pointer; }
-        .marketplace-product-detail__related-card img, .marketplace-product-detail__related-placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #292929; }
-        .marketplace-product-detail__related-name { padding: 10px 10px 3px; font-size: 13px; line-height: 1.35; }
-        .marketplace-product-detail__related-price { padding: 0 10px 11px; font-size: 12px; color: rgba(255,255,255,.7); }
         .marketplace-product-detail__image-fallback {
           position: absolute;
           inset: 0;
