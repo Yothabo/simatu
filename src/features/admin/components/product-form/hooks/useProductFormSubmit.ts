@@ -3,6 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../../../../utils/supabase';
 import { getProductStoragePath } from '../utils';
+import { invalidateMarketplaceProductCache } from '../../../../../shared/marketplace/marketplaceProducts';
 import type { AdminProduct, MarketplaceAttributeDefinition } from '../types';
 
 function mergedAttributeValidation(definition: MarketplaceAttributeDefinition) {
@@ -241,6 +242,7 @@ export function useProductFormSubmit({
         }
       }
 
+      invalidateMarketplaceProductCache();
       toast.success(productToEdit ? 'Product updated' : 'Product added');
       onSaved(data.product);
       handleClose();
