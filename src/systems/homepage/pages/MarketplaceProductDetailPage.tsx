@@ -354,11 +354,10 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
               )}
 
               {routeState?.entryOrigin === 'search' && relatedProducts.length > 0 && (
-                <section className="marketplace-product-detail__related" aria-label="Discover more products">
+                <section className="marketplace-product-detail__related" aria-label="Related items">
                   <div className="marketplace-product-detail__section-heading">
-                    <span>Discover more</span>
+                    <span>Related items</span>
                   </div>
-                  <p className="marketplace-product-detail__related-intro">Explore more products related to your search.</p>
                   <div className="marketplace-product-detail__related-grid">
                     {relatedProducts.map((related) => (
                       <button className="marketplace-product-detail__related-card" type="button" key={related.id} onClick={() => openRelatedProduct(related)}>
@@ -442,7 +441,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           object-position: center;
         }
         .marketplace-product-detail__related { margin-top: 30px; }
-        .marketplace-product-detail__related-intro { margin: 8px 0 14px; color: rgba(255,255,255,.62); font-size: 13px; }
         .marketplace-product-detail__related-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
         .marketplace-product-detail__related-card { min-width: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #1b1b1b; color: #f4f1ec; text-align: left; display: flex; flex-direction: column; cursor: pointer; }
         .marketplace-product-detail__related-card img, .marketplace-product-detail__related-placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #292929; }
