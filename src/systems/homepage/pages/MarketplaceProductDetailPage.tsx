@@ -120,7 +120,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
     [product, variantId],
   );
   const price = selectedVariant?.price ?? product?.price;
-  const displayedAttributes = [...(product?.attributes || []), ...(selectedVariant?.attributes || [])]
+  const displayedAttributes = [...(product?.attributes || []), ...(!product?.variants?.length ? (selectedVariant?.attributes || []) : [])]
     .filter(isCustomerFacingAttribute);
   const publicDescription = product?.public_description?.trim() || product?.description?.trim() || '';
   const hasVariants = Boolean(product?.variants?.length);
