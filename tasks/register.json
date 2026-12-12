@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T07:30:00.000Z",
+  "updatedAt": "2026-12-12T07:40:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3741,11 +3741,11 @@
           ]
         },
         {
-          "note": "Current-head CI found a pre-existing unescaped apostrophe in the women's reproductive-health migration test title; corrected the test string. All newly added public-detail, admin-detail and marketplace API tests passed in the preceding run. Re-running full CI on the corrected head.",
+          "note": "Corrected the women's reproductive-health migration test quoting issue. Current-head GitHub Actions passed task governance, changed-file scope, task-controller tests, TypeScript, production build and all unit tests (run 48947986236); Supabase read-only audit passed (run 48947986170).",
           "stage": "verify",
           "createdAt": "2026-12-12T07:30:00.000Z",
           "branch": "codex/simatu-work",
-          "gitStatus": "Syntax-only test fix committed on codex/simatu-work; current-head build and unit tests re-running; Supabase read-only audit previously passed.",
+          "gitStatus": "codex/simatu-work head 1f44dc33e3b2a67ff98b813df297c44b2fd797bc passed build and all unit tests; Supabase read-only audit passed; no Vercel, main, beta or production operations.",
           "changedFiles": [
             "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts"
           ]
