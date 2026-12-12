@@ -162,6 +162,7 @@ async function listAttributeDefinitions(request) {
 }
 
 async function list(request) {
+  const handlerStartedAt = performance.now();
   const url = new URL(request.url);
   const adminScope = url.searchParams.get('scope') === 'admin';
   if (adminScope) { const auth = await superAdmin(request); if (auth.response) return auth.response; }
@@ -210,6 +211,7 @@ async function list(request) {
     ? '*'
     : 'id, marketplace_product_id, name, price, is_active, sort_order';
 
+  const productQueryStartedAt = performance.now();
   const result = await pool.query(`
     WITH filtered_product_ids AS MATERIALIZED (
       SELECT mp.id
@@ -254,8 +256,12 @@ async function list(request) {
     LEFT JOIN sales s ON s.marketplace_product_id=mp.id
     LEFT JOIN engagement e ON e.product_id=mp.id
     WHERE ` + filters.join(' AND ') + ' ORDER BY mc.sort_order,msc.sort_order,mp.sort_order,mp.created_at DESC', vals);
+  const productQueryDurationMs = Math.round(performance.now() - productQueryStartedAt);
   const ids = result.rows.map(x => x.id);
-  if (!ids.length) return json({ products: [] }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
+  if (!ids.length) return json({ products: [] }, 200, {
+    'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60',
+    'Server-Timing': `product-db;dur=${productQueryDurationMs}, handler;dur=${Math.round(performance.now() - handlerStartedAt)}`,
+  });
   const publicAttributeSql = `
     SELECT v.marketplace_product_id, d.attribute_key, d.label, d.data_type,
            d.unit, v.value, visibility.show_on_card, visibility.show_in_detail
@@ -337,6 +343,7 @@ async function list(request) {
         )
       )
   `;
+  const enrichmentQueryStartedAt = performance.now();
   const [vr, ar, varr] = await Promise.all([
     pool.query('SELECT ' + variantColumns + ' FROM public.marketplace_product_variants WHERE marketplace_product_id=ANY($1::uuid[])' + (adminScope ? '' : ' AND is_active IS TRUE') + ' ORDER BY sort_order', [ids]),
     pool.query(adminScope ? adminAttributeSql : publicAttributeSql, [ids]),
@@ -412,6 +419,7 @@ async function list(request) {
       [ids],
     )
   ]);
+  const enrichmentQueryDurationMs = Math.round(performance.now() - enrichmentQueryStartedAt);
   const vm = new Map(), am = new Map(), vam = new Map();
   for (const v of vr.rows) { const a=vm.get(v.marketplace_product_id)||[]; a.push(v); vm.set(v.marketplace_product_id,a); }
   for (const a of ar.rows) { const b=am.get(a.marketplace_product_id)||[]; b.push(a); am.set(a.marketplace_product_id,b); }
@@ -431,7 +439,10 @@ async function list(request) {
         cardAttributes: resolvedAttributes.filter(attribute => attribute.show_on_card === true),
       } : {}),
     };
-  }) }, 200, { 'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60' });
+  }) }, 200, {
+    'Cache-Control': adminScope ? 'private, no-store' : 'public, max-age=15, s-maxage=60',
+    'Server-Timing': `product-db;dur=${productQueryDurationMs}, enrichment-db;dur=${enrichmentQueryDurationMs}, handler;dur=${Math.round(performance.now() - handlerStartedAt)}`,
+  });
 }
 
 async function save(body, update) {
