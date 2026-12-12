@@ -108,6 +108,60 @@ describe('MarketplaceProductDetailPage', () => {
   });
 
 
+  it('does not repeat pack quantity in specifications when the option already states the count', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const firstAidProduct = {
+      ...product,
+      name: 'First-aid plasters',
+      variants: [{
+        id: 'pack-20',
+        name: '20 pieces',
+        price: 19.99,
+        attributes: [{ attribute_key: 'items_per_pack', label: 'Items per pack', value: 20 }],
+      }],
+      attributes: [
+        { attribute_key: 'brand', label: 'Brand', value: 'Clicks' },
+        { attribute_key: 'items_per_pack', label: 'Items per pack', value: 20 },
+        { attribute_key: 'product_dimensions', label: 'Product dimensions', value: '7.6 cm x 1.9 cm' },
+      ],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product: firstAidProduct } }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByText('20 pieces')).toBeInTheDocument();
+    expect(screen.getByText('Brand')).toBeInTheDocument();
+    expect(screen.getByText('Clicks')).toBeInTheDocument();
+    expect(screen.queryByText('Items per pack')).not.toBeInTheDocument();
+    expect(screen.getByText('Product dimensions')).toBeInTheDocument();
+  });
+
+  it('keeps the product price beside the name and uses the original quantity control when there are no variants', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const simpleProduct = { ...product, variants: [] };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product: simpleProduct } }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByText('R 129,50', { selector: '.marketplace-product-detail__price' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Options' })).not.toBeInTheDocument();
+  });
+
   it('adds the selected stable variant and its governed attributes to the cart', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const variantProduct = {
