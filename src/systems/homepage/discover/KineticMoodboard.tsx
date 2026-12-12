@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
+import MarketplaceProductCard from './MarketplaceProductCard';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
@@ -994,13 +995,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 {trendingProducts.length ? (
                   <div className={`kinetic-moodboard__product-track${showAllSubcategoryProducts ? ' is-expanded' : ''}`}>
                     {(showAllSubcategoryProducts ? trendingProducts : visible).map((entry) => (
-                      <button type="button" className="kinetic-moodboard__product-card" key={entry.id} onClick={() => openProductDetails(entry)} aria-label={'View ' + entry.name}>
-                        <div className="kinetic-moodboard__product-image">
-                          {entry.image_url ? <SharedImage src={entry.image_url} alt={entry.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
-                        </div>
-                        <h3>{entry.name}</h3>
-                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(entry.price) || 0)}</p>
-                      </button>
+                      <MarketplaceProductCard key={entry.id} product={entry} onClick={() => openProductDetails(entry)} />
                     ))}
                   </div>
                 ) : (
@@ -1026,13 +1021,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 {entries.length ? (
                   <div className={`kinetic-moodboard__product-track${expandedSubcategorySections[sectionKey] ? ' is-expanded' : ''}`}>
                     {entries.map((entry) => (
-                      <button type="button" className="kinetic-moodboard__product-card" key={title + '-' + entry.id} onClick={() => openProductDetails(entry)} aria-label={'View ' + entry.name}>
-                        <div className="kinetic-moodboard__product-image">
-                          {entry.image_url ? <SharedImage src={entry.image_url} alt={entry.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
-                        </div>
-                        <h3>{entry.name}</h3>
-                        <p>{new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(entry.price) || 0)}</p>
-                      </button>
+                      <MarketplaceProductCard key={title + '-' + entry.id} product={entry} onClick={() => openProductDetails(entry)} />
                     ))}
                   </div>
                 ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : serviceFocused ? 'Services will appear here as they are added to the marketplace.' : title + ' will appear here when published products are available.')}</p>}
@@ -1071,16 +1060,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               activeSubcategory?.id,
               activeSubcategory?.title,
             );
-            const money = (price: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(Number(price) || 0);
             const renderProducts = (entries: NetworkProduct[]) => entries.length ? (
               <div className="kinetic-moodboard__view-all-grid">
                 {entries.map((entry) => (
-                  <button type="button" className="kinetic-moodboard__product-card" key={entry.id} onClick={() => openProductDetails(entry)} aria-label={'View ' + entry.name}>
-                    <div className="kinetic-moodboard__product-image">
-                      {entry.image_url ? <SharedImage src={entry.image_url} alt={entry.name} loading="lazy" decoding="async" /> : <div className="kinetic-moodboard__product-image-fallback" aria-hidden="true" />}
-                    </div>
-                    <h3>{entry.name}</h3><p>{money(entry.price)}</p>
-                  </button>
+                  <MarketplaceProductCard key={entry.id} product={entry} onClick={() => openProductDetails(entry)} />
                 ))}
               </div>
             ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : 'No published products are available in this subcategory yet.')}</p>;
