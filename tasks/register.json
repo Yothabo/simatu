@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-015",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T11:01:09.307Z",
+  "updatedAt": "2026-12-12T11:02:34.389Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4290,16 +4290,32 @@
           "status": "remote source inspection; local working-tree status unavailable",
           "files": [],
           "changedFiles": []
+        },
+        {
+          "note": "Implemented search-origin state retention and added search/subcategory return-state regression coverage.",
+          "stage": "implement",
+          "createdAt": "2026-12-12T11:02:34.389Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote commits recorded on codex/simatu-work; local working-tree status unavailable.",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tests/unit/KineticMoodboard.test.tsx",
+            "tests/unit/MarketplaceProductMoodboard.test.tsx"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T11:00:37.797Z",
-      "updatedAt": "2026-12-12T11:01:09.307Z",
+      "updatedAt": "2026-12-12T11:02:34.389Z",
       "activatedAt": "2026-12-12T11:00:37.797Z"
     }
   ]
