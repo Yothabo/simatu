@@ -486,12 +486,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const matchingProducts = normalizedSearch.length
     ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
     : [];
-  const openProductDetails = (product: NetworkProduct) => {
+  const openProductDetails = (product: NetworkProduct, entryOrigin: 'search' | 'subcategory' = 'subcategory') => {
     navigate('/product/' + encodeURIComponent(product.id), {
       state: {
         product,
-        entryOrigin: 'search',
-        searchQuery,
+        entryOrigin,
+        ...(entryOrigin === 'search' ? { searchQuery } : {}),
         categoryLabel: product.category,
         subcategoryLabel: product.subcategory,
         backgroundLocation: location,
@@ -499,8 +499,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     });
   };
   const selectSearchProduct = (product: MoodboardSearchProduct) => {
+    // Only predictive-search selections qualify for related-item recommendations.
     // Keep the originating search mounted beneath the product overlay so Back restores its query and results.
-    openProductDetails(product as NetworkProduct);
+    openProductDetails(product as NetworkProduct, 'search');
   };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
