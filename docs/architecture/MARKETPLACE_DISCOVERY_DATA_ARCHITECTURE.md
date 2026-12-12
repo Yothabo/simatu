@@ -76,3 +76,22 @@ Three legacy records remain in `public.products`, associated with the Yotaabo/Po
 ### Runtime routing
 
 Netlify Beta maps `/api/*` to Netlify Functions through `netlify.toml`; local `npm run dev:local` starts the function server and Vite proxy. Plain `npm run dev` starts Vite only. The current `vercel.json` configures a static build and routes unmatched paths to `index.html`; it does not define API functions or an API rewrite, so Vercel production does not currently route these `/api/*` requests to the Netlify handlers.
+
+
+## Shared product loading and Beta fixture visibility — 12 December 2026
+
+The public Moodboard, subcategory discovery page and product-detail page now share `src/shared/marketplace/marketplaceProducts.ts`:
+
+- One in-flight request per catalogue URL; a 30-second in-memory cache avoids repeat catalogue requests during route transitions.
+- The Moodboard and subcategory page consume the same unfiltered public catalogue response and apply category/subcategory filtering in memory.
+- Product detail reuses the complete product record (including public variants and governed public attributes) from the loaded catalogue. A direct product URL without a cached catalogue still requests the product by ID.
+- Stale catalogue data is returned immediately while a background refresh runs. Admin/private projections and customer/order data are not stored by this public cache.
+- The API remains authoritative; checkout must continue validating current price, variant and stock server-side. The cache is not a checkout source of truth.
+
+### Beta test fixture gate
+
+The live database inventory on 12 December 2026 contains 208 marketplace product rows: 207 in the `marketplace-payment-simulation` test batch and one in the `sim-014-variant-model-qa` batch. There are zero non-test product rows. Of the payment-simulation batch, 195 are active and marketplace-visible in their stored records; they remain hidden from public discovery unless the explicit Beta fixture and simulated-payment gates are enabled.
+
+Netlify may label the dedicated Beta deployment as `CONTEXT=production`. The fixture gate now permits that context only when `MARKETPLACE_ENVIRONMENT=beta` and `MARKETPLACE_BETA_FIXTURES_ENABLED=true` are explicitly configured; `VERCEL_ENV=production` remains blocked. Public test-product inclusion additionally requires `MARKETPLACE_PAYMENT_PROVIDER=simulated` and `MARKETPLACE_ALLOW_SIMULATED_PAYMENTS=true`. The batch defaults to `marketplace-payment-simulation` unless `MARKETPLACE_PAYMENT_TEST_BATCH_ID` is configured.
+
+These flags must be set only on the dedicated Beta deployment. Do not enable them on the real production environment. This code change does not modify Netlify environment variables, database rows or deployments.
