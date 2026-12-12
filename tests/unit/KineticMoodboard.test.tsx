@@ -22,7 +22,14 @@ class TestResizeObserver {
 
 function ProductOverlay() {
   const navigate = useNavigate();
-  return <button type="button" onClick={() => navigate(-1)}>Return to search</button>;
+  const location = useLocation();
+  const entryOrigin = (location.state as { entryOrigin?: string } | null)?.entryOrigin || 'direct';
+  return (
+    <>
+      <output data-testid="product-entry-origin">{entryOrigin}</output>
+      <button type="button" onClick={() => navigate(-1)}>Return to search</button>
+    </>
+  );
 }
 
 function NavigationHarness() {
@@ -77,6 +84,7 @@ describe('KineticMoodboard predictive-search navigation', () => {
     const result = await screen.findByRole('button', { name: 'Open Demo product' });
     fireEvent.click(result);
     expect(screen.getByRole('button', { name: 'Return to search' })).toBeInTheDocument();
+    expect(screen.getByTestId('product-entry-origin')).toHaveTextContent('search');
 
     fireEvent.click(screen.getByRole('button', { name: 'Return to search' }));
 
