@@ -26,11 +26,12 @@ describe('marketplace test fixture visibility', () => {
     expect(canViewMarketplaceTestFixtures()).toBe(false);
   });
 
-  it('hides fixtures on Netlify Production even if explicitly enabled', () => {
+  it('allows the explicitly marked Beta site when Netlify labels its deploy context as production', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
     vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+    vi.stubEnv('VERCEL_ENV', '');
     vi.stubEnv('CONTEXT', 'production');
-    expect(canViewMarketplaceTestFixtures()).toBe(false);
+    expect(canViewMarketplaceTestFixtures()).toBe(true);
   });
 
   it('defaults to hiding fixtures when environment is not explicitly Beta', () => {
