@@ -150,7 +150,7 @@ export function validateRegister(data) {
       errors.push('Malformed verification checks for ' + task.id + '.');
     }
   }
-  if (activeCount > 1) errors.push('Only one normal task may be active at a time.');
+  if (activeCount > 1) errors.push('Only one task may be active at a time (standing tasks are excluded).');
   if (standingCount > 1) errors.push('Only one standing task may be registered.');
   if (data.activeTaskId && !data.tasks.some(task => task.id === data.activeTaskId && task.status === 'active')) {
     errors.push('activeTaskId must reference the active task.');
