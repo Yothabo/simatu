@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-014",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-12T17:00:00+02:00",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-011",
+  "updatedAt": "2026-12-12T10:42:21.389Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3356,7 +3356,7 @@
       "id": "SIM-014",
       "title": "Correct marketplace product attribute governance and public/admin projections",
       "objective": "Make marketplace product attributes coherent, validated, correctly scoped to products or variants, and securely projected to customer discovery versus administrator workflows without exposing supplier, cost, procurement, or unverified regulatory data.",
-      "status": "active",
+      "status": "paused",
       "currentStage": "verify",
       "scope": [
         "database/fixtures",
@@ -3749,6 +3749,14 @@
           "changedFiles": [
             "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Owner instructed to pause SIM-014 so the separate product-detail origin persistence task can be registered and worked without mixing scopes.",
+          "stage": "verify",
+          "createdAt": "2026-12-12T10:42:21.389Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch state recorded; local working-tree status unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3948,8 +3956,270 @@
         "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-11T16:28:00.000Z",
-      "activatedAt": "2026-12-11T14:17:07.349Z"
+      "updatedAt": "2026-12-12T10:42:21.389Z",
+      "activatedAt": "2026-12-11T14:17:07.349Z",
+      "pausedState": {
+        "currentStage": "verify",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "Inspected marketplace attribute foundation and ownership migrations, category/subcategory rule schema, product and variant tables, public/admin GET projections, mutation validation and persistence, pharmaceutical form serialization, product-detail rendering, cart persistence, and existing API/domain tests. Confirmed public reads ignore category attribute rules and expose all system/marketplace attribute values; admin editing is hard-coded for pharmaceutical fields and legacy sizes are serialized as product attributes.",
+            "completedAt": "2026-12-11T14:18:19.514Z"
+          },
+          "assess": {
+            "evidence": "The immediate security/correctness defect is the public attribute query: it filters by definition scope only and never resolves active category/subcategory rules or show_in_detail. verifiedOnly definitions must remain unpublished until a verification workflow exists. The mutation path also accepts product-scoped custom definitions outside category governance. Plan a narrow first batch to enforce public rule projection and reject unbound system attributes, with regression tests; then extend the reusable admin attribute editor and verification metadata in subsequent batches.",
+            "completedAt": "2026-12-11T14:18:19.514Z"
+          },
+          "plan": {
+            "evidence": "Implement server-side attribute rule resolution for public detail attributes, exclude verified-only definitions until verified, enforce category/subcategory applicability for submitted reusable system attributes, preserve non-system admin-only definitions, and add tests proving public query and payload follow visibility rules. Do not apply database migrations or change hosted data in this batch.",
+            "completedAt": "2026-12-11T14:18:19.514Z",
+            "approvedToImplement": true
+          },
+          "implement": {
+            "evidence": "Completed governed parent-product attributes, stable-ID variant attributes, customer-safe public descriptions, public/admin allowlisted projections, typed server validation, stale-value cleanup, verified-only snapshot audit events, and duplicate active variant-option prevention. Admin form now edits and records verification decisions with evidence for parent and variant values. Three ordered migrations were created but intentionally not applied. Verification is pending final CI and browser-level journey checks.",
+            "completedAt": "2026-12-11T14:48:00.000Z"
+          },
+          "verify": {
+            "evidence": "Latest implementation head 617681f2b3c4bd236b6ebd4b23234ff8698a8bc0 passed GitHub Actions run 48808940435: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and all 462 unit tests across 51 files. Supabase read-only audit run 48808940618 passed. Final diff review confirms parent/variant projections both resolve the most-specific active category/subcategory rule; customer responses use public_description only, omit SKU, supplier cost and raw variant options, and publish verified-only values only when the latest decision and immutable snapshot match. Product detail and cart consume only customer-approved variant attributes. Discovery impression/analytics/layout endpoints were reviewed and do not project product attribute values. No hosted migration, database write, deployment, or merge was performed. Current branch head 1e59cb2b50bcd2aacc7d7503706c8f62ee7d4c2d also passed the complete GitHub Actions build workflow run 48809269185 and Supabase read-only audit run 48809269157; task validation, scope guard, controller tests, TypeScript, production build and unit tests all succeeded.",
+            "startedAt": "2026-12-11T14:48:00.000Z",
+            "verification": {
+              "buildRunId": 48808940435,
+              "buildConclusion": "success",
+              "readOnlyAuditRunId": 48808940618,
+              "readOnlyAuditConclusion": "success",
+              "checks": [
+                "task register validation",
+                "changed-file scope guard",
+                "task-controller tests",
+                "TypeScript",
+                "production build",
+                "462 unit tests across 51 files",
+                "most-specific rule precedence regression tests",
+                "final source diff review"
+              ],
+              "latestHead": "1e59cb2b50bcd2aacc7d7503706c8f62ee7d4c2d",
+              "latestBuildRunId": 48809269185,
+              "latestReadOnlyAuditRunId": 48809269157,
+              "latestBuildConclusion": "success",
+              "latestReadOnlyAuditConclusion": "success",
+              "pendingItems": [
+                "Browser-level admin/customer journey after migrations are applied to an explicitly approved environment",
+                "Post-migration verification of stable variant IDs, stock, reservations, historical order references and checkout"
+              ]
+            }
+          }
+        },
+        "verification": {
+          "checks": [
+            {
+              "name": "Hosted schema migration verification",
+              "status": "passed",
+              "details": "Four SIM-014 migrations are recorded in the Supabase migration history; public_description, variant-owned attribute values, append-only verification events, RLS, and all three triggers were confirmed. Existing composite variant key was reused."
+            },
+            {
+              "name": "Pharmaceutical variant rule",
+              "status": "passed",
+              "details": "Live rule check confirms pharmaceuticals.package_size is active, filterable, visible on card/detail, and variant-defining."
+            },
+            {
+              "name": "Variant-to-cart handoff",
+              "status": "passed",
+              "details": "MarketplaceProductDetailPage regression test confirms the selected stable variant ID, variant label and governed package_size attribute are carried into the cart."
+            },
+            {
+              "name": "Cart variant persistence",
+              "status": "passed",
+              "details": "MarketplaceCartVariantPersistence regression test confirms variant ID, variant name, option snapshot and quantity survive localStorage serialization and provider remount."
+            },
+            {
+              "name": "Variant checkout snapshot",
+              "status": "passed",
+              "details": "Checkout now falls back to the variant option snapshot when the stored variant display name is blank; TypeScript, production build and unit tests passed."
+            },
+            {
+              "name": "Task register validation",
+              "status": "passed",
+              "details": "GitHub Actions run 48815826439 passed npm run task:validate on the current code head."
+            },
+            {
+              "name": "Changed-file task scope guard",
+              "status": "passed",
+              "details": "GitHub Actions run 48815826439 passed npm run task:guard; all changed files are within SIM-014 scope and recorded."
+            },
+            {
+              "name": "Task controller tests",
+              "status": "passed",
+              "details": "GitHub Actions run 48815826439 passed npm run task:test."
+            },
+            {
+              "name": "TypeScript",
+              "status": "passed",
+              "details": "npx tsc --noEmit passed in GitHub Actions run 48815826439."
+            },
+            {
+              "name": "Production build",
+              "status": "passed",
+              "details": "npm run build passed in GitHub Actions run 48815826439."
+            },
+            {
+              "name": "Application unit tests",
+              "status": "passed",
+              "details": "npm run test:unit passed in GitHub Actions run 48815826439, including the new verified-attribute, variant-to-cart and cart persistence regressions."
+            },
+            {
+              "name": "Supabase read-only audit",
+              "status": "passed",
+              "details": "Supabase Read-Only Audit workflow run 48815826456 passed."
+            },
+            {
+              "name": "Database variant integrity transaction",
+              "status": "passed",
+              "details": "A transaction-only test inserted two package-size variants and their stable-ID attribute values, confirmed duplicate active option combinations are rejected, confirmed parent-owned strength cannot be stored as a variant attribute, then removed all temporary rows. Post-check confirmed zero temporary records remain."
+            },
+            {
+              "name": "Variant checkout inventory regression",
+              "status": "passed",
+              "details": "Current-head unit test covers a variant-specific checkout through order-item persistence, variant stock lookup, reservation creation, simulated payment, reservation commitment and fulfilment movement; stable variant ID and package-size snapshot are asserted."
+            },
+            {
+              "name": "Supabase transactional variant stock test",
+              "status": "passed",
+              "details": "A rolled-back PL/pgSQL subtransaction created two package-size variants, reserved 2 and 3 units against separate balances, committed fulfilment, asserted remaining stock of 5 and 6 with zero reserved and two committed reservations, then rolled back all temporary rows. A follow-up query confirmed zero temporary products, orders, reservations or movements."
+            },
+            {
+              "name": "Count-based package-size validation",
+              "status": "passed",
+              "details": "Migration 20261211_005 applied to the Supabase test database. package_size now accepts tablets, capsules, sachets, pieces, packs and doses in addition to existing volume/weight units. Unit tests cover 20 tablets and reject unsupported units."
+            },
+            {
+              "name": "Variant catalogue fixture",
+              "status": "passed",
+              "details": "Created isolated test batch sim-014-variant-model-qa with one parent product, two stable variant IDs (20 tablets and 50 tablets), eight parent attributes, two variant package_size attributes, and independently initialized stock balances."
+            },
+            {
+              "name": "Variant order and inventory continuity",
+              "status": "passed",
+              "details": "Created one pending/unpaid order with a two-unit reservation for the 20-tablet variant and one confirmed/paid order with a committed one-unit reservation for the 50-tablet variant. Verified each order item references its stable variant ID and option snapshot. Stock balances reconcile: 20-pack 100 on-hand/2 reserved; 50-pack 99 on-hand/0 reserved."
+            },
+            {
+              "name": "SIM-014 fixture repeatability",
+              "status": "passed",
+              "details": "The dedicated SQL fixture was re-run successfully against the Supabase test database. The script skips existing variant SKUs before the BEFORE INSERT uniqueness trigger and does not duplicate stock, reservations, orders or payment attempts."
+            },
+            {
+              "name": "Package-size migration idempotency",
+              "status": "passed",
+              "details": "Re-executed the corrected package-size unit migration against the test database. The allowUnits array remained exactly 13 unique values, including tablets, capsules, sachets, pieces, packs and doses."
+            },
+            {
+              "name": "Current-head CI",
+              "status": "passed",
+              "details": "GitHub Actions run 48820360326 passed task validation, scope guard, task-controller tests, TypeScript, production build and all unit tests. Supabase read-only audit run 48820359019 passed."
+            }
+          ],
+          "latestHead": "f762948253c50d4f93bfa33f3fcc12ba1d5883dc",
+          "buildRunId": 48820360326,
+          "buildConclusion": "success",
+          "readOnlyAuditRunId": 48820359019,
+          "readOnlyAuditConclusion": "success",
+          "pendingItems": [
+            "Authenticated browser-level admin/customer journeys on the Netlify Beta app for product/variant editing, verification/rejection, variant selection and cart checkout.",
+            "Payment-status transition and reservation release/commit through the deployed marketplace-orders API. The current Vercel preview is a static SPA deployment; its /api/marketplace-* paths return the SPA shell, so it cannot exercise Netlify Functions."
+          ]
+        },
+        "changedFiles": [
+          "database/fixtures/sim-014-variant-model-qa.sql",
+          "database/migrations/20261211_001_marketplace_public_product_descriptions.sql",
+          "database/migrations/20261211_002_marketplace_variant_attribute_values.sql",
+          "database/migrations/20261211_003_marketplace_attribute_verification_and_variant_uniqueness.sql",
+          "database/migrations/20261211_004_marketplace_package_size_variants.sql",
+          "database/migrations/20261211_005_marketplace_package_size_count_units.sql",
+          "database/migrations/20261211_006_pharmaceutical_attribute_catalogue.sql",
+          "database/migrations/20261211_007_pharmaceutical_single_sku_variant_backfill.sql",
+          "database/migrations/20261212_001_pharmaceutical_skincare_public_content.sql",
+          "database/migrations/20261212_002_pharmaceutical_skincare_catalogue_content.sql",
+          "database/migrations/20261212_003_pharmaceutical_support_device_attributes.sql",
+          "database/migrations/20261212_004_pharmaceutical_nasal_care_attributes.sql",
+          "database/migrations/20261212_005_pharmaceutical_baby_care_attributes.sql",
+          "database/migrations/20261212_006_pharmaceutical_digestive_product_attributes.sql",
+          "database/migrations/20261212_007_pharmaceutical_ear_eye_attributes.sql",
+          "database/migrations/20261212_008_pharmaceutical_first_aid_attributes.sql",
+          "database/migrations/20261212_009_pharmaceutical_hair_scalp_attributes.sql",
+          "database/migrations/20261212_010_pharmaceutical_medical_device_attributes.sql",
+          "database/migrations/20261212_011_pharmaceutical_oral_dental_attributes.sql",
+          "database/migrations/20261212_012_pharmaceutical_smoking_cessation_attributes.sql",
+          "database/migrations/20261212_013_pharmaceutical_supplement_attributes.sql",
+          "database/migrations/20261212_014_correct_pharmaceutical_supplement_product_mapping.sql",
+          "database/migrations/20261212_015_pharmaceutical_womens_reproductive_attributes.sql",
+          "database/migrations/20261212_016_pharmaceutical_support_demo_variant_pack_sizes.sql",
+          "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
+          "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
+          "netlify/functions/marketplace-orders.mjs",
+          "netlify/functions/marketplace-products.mjs",
+          "src/features/admin/components/AdminProductDetailsModal.tsx",
+          "src/features/admin/components/AdminProductForm.tsx",
+          "src/features/admin/components/product-form/components/ProductFormFields.tsx",
+          "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
+          "src/features/admin/components/product-form/components/fields/MarketplaceAttributesFields.tsx",
+          "src/features/admin/components/product-form/components/fields/MarketplaceVariantsFields.tsx",
+          "src/features/admin/components/product-form/components/fields/ProductDescriptionField.tsx",
+          "src/features/admin/components/product-form/components/fields/ProductSizesField.tsx",
+          "src/features/admin/components/product-form/components/fields/VerifiedAttributeControl.tsx",
+          "src/features/admin/components/product-form/constants.ts",
+          "src/features/admin/components/product-form/hooks/index.ts",
+          "src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts",
+          "src/features/admin/components/product-form/hooks/useProductFormSubmit.ts",
+          "src/features/admin/components/product-form/types.ts",
+          "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
+          "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+          "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+          "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+          "tests/unit/AdminProductDetailsModal.test.tsx",
+          "tests/unit/MarketplaceAttributesFields.test.tsx",
+          "tests/unit/MarketplaceCartVariantPersistence.test.tsx",
+          "tests/unit/MarketplaceProductDetailPage.test.tsx",
+          "tests/unit/VerifiedAttributeControl.test.tsx",
+          "tests/unit/marketplace-checkout-variant-integrity.test.ts",
+          "tests/unit/marketplace-products-api.test.ts",
+          "tests/unit/pharmaceutical-attribute-catalogue-migration.test.ts",
+          "tests/unit/pharmaceutical-baby-care-attributes.test.ts",
+          "tests/unit/pharmaceutical-digestive-product-attributes.test.ts",
+          "tests/unit/pharmaceutical-ear-eye-attributes.test.ts",
+          "tests/unit/pharmaceutical-first-aid-attributes.test.ts",
+          "tests/unit/pharmaceutical-hair-scalp-attributes.test.ts",
+          "tests/unit/pharmaceutical-medical-device-attributes.test.ts",
+          "tests/unit/pharmaceutical-nasal-care-attributes.test.ts",
+          "tests/unit/pharmaceutical-oral-dental-attributes.test.ts",
+          "tests/unit/pharmaceutical-single-sku-variant-backfill.test.ts",
+          "tests/unit/pharmaceutical-skincare-catalogue-content.test.ts",
+          "tests/unit/pharmaceutical-skincare-public-content.test.ts",
+          "tests/unit/pharmaceutical-smoking-cessation-attributes.test.ts",
+          "tests/unit/pharmaceutical-supplement-attributes.test.ts",
+          "tests/unit/pharmaceutical-supplement-product-mapping.test.ts",
+          "tests/unit/pharmaceutical-support-demo-variant-pack-sizes.test.ts",
+          "tests/unit/pharmaceutical-support-device-attributes.test.ts",
+          "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts"
+        ],
+        "outstanding": [
+          "Run authenticated browser-level admin/customer journeys on the Netlify Beta app for product/variant editing, verification/rejection, variant selection and cart checkout.",
+          "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API."
+        ],
+        "checkpointCount": 27,
+        "pausedAt": "2026-12-12T10:42:21.389Z",
+        "reason": "Owner instructed to pause SIM-014 so the separate product-detail origin persistence task can be registered and worked without mixing scopes.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "remote branch state recorded; local working-tree status unavailable"
+      },
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-12T10:42:21.389Z",
+          "stage": "verify",
+          "reason": "Owner instructed to pause SIM-014 so the separate product-detail origin persistence task can be registered and worked without mixing scopes.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch state recorded; local working-tree status unavailable",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-12T10:42:21.389Z"
     }
   ]
 }
