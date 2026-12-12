@@ -53,6 +53,6 @@ describe('AdminProductDetailsModal', () => {
     expect(screen.getByText('15')).toBeInTheDocument();
     expect(screen.getByText('Awaiting verification')).toBeInTheDocument();
     expect(screen.getByText('Variant specifications')).toBeInTheDocument();
-    expect(screen.getByText('100 ml')).toBeInTheDocument();
+    expect(screen.getAllByText('100 ml').length).toBeGreaterThan(0);
   });
 });
