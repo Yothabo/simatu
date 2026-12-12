@@ -19,7 +19,7 @@ type Props = {
 export function getMarketplaceCardName(name: string): string {
   return name
     .trim()
-    .replace(/\s+\d+(?:[.,]\d+)?\s*(?:ml|l|g|kg|mg|mcg|oz|fl\s*oz|pieces?|pcs?|tablets?|capsules?|count)\\.?$/i, '')
+    .replace(/\s+\d+(?:[.,]\d+)?\s*(?:ml|l|g|kg|mg|mcg|oz|fl\s*oz|pieces?|pcs?|tablets?|capsules?|count)\.?$/i, '')
     .replace(/\s+(?:lotion|cream|gel|serum|ointment|solution|suspension)\s*$/i, '')
     .replace(/[\s,|/–—-]+$/, '')
     .trim();
