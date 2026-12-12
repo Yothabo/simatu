@@ -201,7 +201,7 @@ async function list(request) {
   }
   const productColumns = adminScope
     ? 'mp.*'
-    : `mp.id, mp.name, mp.public_description AS description, mp.price, mp.image_url,
+    : `mp.id, mp.name, mp.public_description, mp.public_description AS description, mp.price, mp.image_url,
        mp.marketplace_category_id, mp.marketplace_subcategory_id,
        mp.is_active,
        CASE WHEN mp.is_test_data IS TRUE THEN TRUE ELSE mp.marketplace_visible END AS marketplace_visible,
