@@ -20,7 +20,7 @@
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: var(--hp-radius-md, 12px);
+  border-radius: 3px;
   background: var(--hp-color-surface, #292929);
 }
 .kinetic-moodboard__product-image img {
