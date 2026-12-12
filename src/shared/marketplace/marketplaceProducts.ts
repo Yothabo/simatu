@@ -50,7 +50,9 @@ function requestProducts(url: string): Promise<MarketplaceProductRecord[]> {
       }
       return products;
     })
-    .finally(() => requests.delete(key));
+    .finally(() => {
+      if (requests.get(key) === request) requests.delete(key);
+    });
 
   requests.set(key, request);
   return request;
