@@ -37,9 +37,7 @@ describe('shared marketplace product cache', () => {
       variants: [{ id: 'variant-1', price: 10 }],
       attributes: [{ attribute_key: 'brand', value: 'Simatu' }],
     }];
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(response(rows))
-      .mockResolvedValueOnce(response(rows));
+    const fetchMock = vi.fn().mockResolvedValue(response(rows));
     vi.stubGlobal('fetch', fetchMock);
     const { getMarketplaceProducts, getMarketplaceProduct } = await import('../../src/shared/marketplace/marketplaceProducts');
 
@@ -48,7 +46,17 @@ describe('shared marketplace product cache', () => {
 
     expect(detail).toEqual(rows[0]);
     expect(detail?.variants).toHaveLength(1);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads product detail by ID when the catalogue has not been loaded', async () => {
+    const rows = [{ id: 'product-3', name: 'Direct entry', price: 30, is_active: true, marketplace_visible: true }];
+    const fetchMock = vi.fn().mockResolvedValue(response(rows));
+    vi.stubGlobal('fetch', fetchMock);
+    const { getMarketplaceProduct } = await import('../../src/shared/marketplace/marketplaceProducts');
+
+    await expect(getMarketplaceProduct('product-3')).resolves.toEqual(rows[0]);
+    expect(fetchMock).toHaveBeenCalledWith('/api/marketplace-products?id=product-3', { headers: { Accept: 'application/json' } });
   });
 
   it('does not cache failed catalogue responses', async () => {
