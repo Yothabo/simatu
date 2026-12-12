@@ -262,11 +262,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 <section className="marketplace-product-detail__options" aria-label="Product options">
                   <h2>Options</h2>
                   <div className="marketplace-product-detail__option-list">
-                    <div className="marketplace-product-detail__option-header" aria-hidden="true">
-                      <span>Size</span>
-                      <span>Price</span>
-                      <span>Quantity</span>
-                    </div>
                     {product.variants?.map((variant) => {
                       const optionQuantity = variantQuantities[variant.id] || 0;
                       const label = variantLabel(variant);
@@ -483,22 +478,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           font-weight: 500;
         }
         .marketplace-product-detail__option-list { border-top: 1px solid rgba(255,255,255,.14); }
-        .marketplace-product-detail__option-header,
         .marketplace-product-detail__option-row {
           display: grid;
           grid-template-columns: minmax(0,1fr) minmax(88px,auto) minmax(112px,auto);
           align-items: center;
           column-gap: 16px;
-        }
-        .marketplace-product-detail__option-header {
-          min-height: 38px;
-          color: rgba(244,241,236,.52);
-          font-size: 10px;
-          letter-spacing: .08em;
-          text-transform: uppercase;
-        }
-        .marketplace-product-detail__option-header span:nth-child(n+2) { text-align: right; }
-        .marketplace-product-detail__option-row {
           min-height: 68px;
           border-top: 1px solid rgba(255,255,255,.1);
           font-size: 14px;
@@ -614,7 +598,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         @media(max-width:640px) {
           .marketplace-product-detail__hero { height: 54dvh; min-height: 320px; }
           .marketplace-product-detail__information { padding-top: 24px; }
-          .marketplace-product-detail__option-header,
           .marketplace-product-detail__option-row { grid-template-columns: minmax(0,1fr) minmax(76px,auto) minmax(104px,auto); column-gap: 8px; }
           .marketplace-product-detail__option-row { font-size: 13px; }
           .marketplace-product-detail__option-stepper { gap: 12px; padding: 7px 10px; }
