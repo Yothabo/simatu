@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T07:00:00.000Z",
+  "updatedAt": "2026-12-12T09:55:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3753,6 +3753,7 @@
         "docs/qa/PHARMACEUTICALS_BETA_FIXTURE_WORKFLOW.md",
         "netlify/functions/marketplace-orders.mjs",
         "netlify/functions/marketplace-products.mjs",
+        "src/features/admin/components/AdminProductDetailsModal.tsx",
         "src/features/admin/components/AdminProductForm.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.tsx",
         "src/features/admin/components/product-form/components/ProductFormFields.types.ts",
@@ -3768,6 +3769,7 @@
         "src/features/admin/components/product-form/types.ts",
         "src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts",
         "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "tests/unit/AdminProductDetailsModal.test.tsx",
         "tests/unit/MarketplaceAttributesFields.test.tsx",
         "tests/unit/MarketplaceCartVariantPersistence.test.tsx",
         "tests/unit/MarketplaceProductDetailPage.test.tsx",
