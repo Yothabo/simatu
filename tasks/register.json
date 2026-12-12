@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-011",
-  "updatedAt": "2026-12-12T10:42:21.389Z",
+  "activeTaskId": "SIM-015",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-12T11:00:37.797Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4220,6 +4220,45 @@
         }
       ],
       "pausedAt": "2026-12-12T10:42:21.389Z"
+    },
+    {
+      "id": "SIM-015",
+      "title": "Preserve product-detail navigation origin and discovery state",
+      "objective": "Ensure opening a product from a marketplace subcategory or predictive-search result preserves the exact originating route and UI state, so closing product details returns to the same subcategory/list/scroll position or the same search results and query.",
+      "status": "active",
+      "currentStage": "inspect",
+      "scope": [
+        "src/app/App.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx",
+        "tests/unit/MarketplaceProductDetailPage.test.tsx",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [
+        "Inspect route composition, background-location overlay behavior, product-card navigation, predictive-search state lifecycle, subcategory scroll state and existing tests before editing.",
+        "Opening a product from a subcategory preserves the exact subcategory route and underlying list/scroll position; closing or browser-back returns to that origin.",
+        "Opening a product from predictive search preserves the query and visible result list; returning restores the same search context without resetting or dismissing it.",
+        "Product details opened from a direct URL continue to work without requiring background route state.",
+        "Avoid unnecessary localStorage/sessionStorage persistence when the mounted background route already preserves state.",
+        "Add regression tests for subcategory-origin and search-origin navigation, including return behavior where practical.",
+        "Run targeted tests, TypeScript, task validation/scope guard and production build; record any browser-level checks that cannot be run.",
+        "Do not alter storefront behavior, database state, deployments, main or beta."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-12T11:00:37.797Z",
+      "updatedAt": "2026-12-12T11:00:37.797Z",
+      "activatedAt": "2026-12-12T11:00:37.797Z"
     }
   ]
 }
