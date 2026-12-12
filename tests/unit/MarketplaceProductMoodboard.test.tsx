@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import MarketplaceProductMoodboard from '../../src/systems/homepage/discover/MarketplaceProductMoodboard';
 
 describe('MarketplaceProductMoodboard section visibility', () => {
@@ -58,10 +58,18 @@ describe('MarketplaceProductMoodboard product navigation', () => {
     return <output data-testid="background-location">{state?.backgroundLocation?.pathname || 'none'}</output>;
   }
 
-  it('keeps the current category route as the product detail background', () => {
-    render(
-      <MemoryRouter initialEntries={['/discover/pharmaceuticals/products/skin-care']}>
-        <Routes>
+  function ProductOverlayReturn() {
+    const navigate = useNavigate();
+    return <button type="button" onClick={() => navigate(-1)}>Return to subcategory</button>;
+  }
+
+  function BackgroundRouteHarness() {
+    const location = useLocation();
+    const state = location.state as { backgroundLocation?: typeof location } | null;
+    const backgroundLocation = state?.backgroundLocation;
+    return (
+      <>
+        <Routes location={backgroundLocation || location}>
           <Route
             path="/discover/:categoryId/products/:subcategoryId"
             element={(
@@ -75,12 +83,32 @@ describe('MarketplaceProductMoodboard product navigation', () => {
               </>
             )}
           />
-          <Route path="/product/:productId" element={<BackgroundLocationProbe />} />
         </Routes>
+        {backgroundLocation && (
+          <Routes>
+            <Route path="/product/:productId" element={<ProductOverlayReturn />} />
+          </Routes>
+        )}
+      </>
+    );
+  }
+
+  it('returns to the same subcategory route and preserves its scroll position', () => {
+    render(
+      <MemoryRouter initialEntries={['/discover/pharmaceuticals/products/skin-care']}>
+        <BackgroundRouteHarness />
       </MemoryRouter>,
     );
 
+    const subcategory = screen.getByRole('region', { name: 'Skin Care & Dermatology products' });
+    subcategory.scrollTop = 360;
     fireEvent.click(screen.getByRole('button', { name: 'View Demo product' }));
+
     expect(screen.getByTestId('background-location')).toHaveTextContent('/discover/pharmaceuticals/products/skin-care');
+    expect(subcategory.scrollTop).toBe(360);
+    fireEvent.click(screen.getByRole('button', { name: 'Return to subcategory' }));
+
+    expect(screen.getByRole('region', { name: 'Skin Care & Dermatology products' })).toBe(subcategory);
+    expect(subcategory.scrollTop).toBe(360);
   });
 });
