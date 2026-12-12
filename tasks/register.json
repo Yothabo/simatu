@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-014",
   "nextTaskId": null,
-  "updatedAt": "2026-12-12T10:15:00.000Z",
+  "updatedAt": "2026-12-12T10:22:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -3722,6 +3722,23 @@
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work head f762948253c50d4f93bfa33f3fcc12ba1d5883dc; build run 48820360326 and Supabase audit run 48820359019 passed",
           "changedFiles": []
+        },
+        {
+          "note": "Closed the public-detail data path gap: the product API now returns the explicit public_description field as well as its compatibility alias, discovery preserves it, and the detail page renders it as customer copy. Admin product details now separate public description from internal notes and display parent/variant attributes with verification state. Added customer API, public detail and admin detail regression tests; current-head CI is pending.",
+          "stage": "verify",
+          "createdAt": "2026-12-12T10:22:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "All changes committed on codex/simatu-work; current-head GitHub Actions build and Supabase audit pending; no Vercel, main, beta or production operations.",
+          "changedFiles": [
+            "netlify/functions/marketplace-products.mjs",
+            "src/features/admin/components/AdminProductDetailsModal.tsx",
+            "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+            "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+            "tests/unit/AdminProductDetailsModal.test.tsx",
+            "tests/unit/MarketplaceProductDetailPage.test.tsx",
+            "tests/unit/marketplace-products-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
