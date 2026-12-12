@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useGlobalCart } from '../../../shared/cart/CartContext';
-import { getMarketplaceProduct } from '../../../shared/marketplace/marketplaceProducts';
+import { getMarketplaceProduct, getMarketplaceProducts, type MarketplaceProductRecord } from '../../../shared/marketplace/marketplaceProducts';
 
 type ProductVariant = { id: string; name?: string; price: number; attributes?: ProductAttribute[] };
 type ProductAttribute = { label?: string; attribute_key?: string; data_type?: string; unit?: string | null; value: unknown };
@@ -93,6 +93,8 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const { addToCart } = useGlobalCart();
   const routeState = location.state as {
     product?: Product;
+    entryOrigin?: 'search' | 'subcategory';
+    searchQuery?: string;
     categoryLabel?: string;
     subcategoryLabel?: string;
     backgroundLocation?: { pathname: string; search?: string; hash?: string; state?: unknown };
@@ -118,6 +120,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const [variantId, setVariantId] = useState(initialProduct?.variants?.[0]?.id || '');
   const [variantQuantities, setVariantQuantities] = useState<Record<string, number>>({});
   const [quantity, setQuantity] = useState(1);
+  const [relatedProducts, setRelatedProducts] = useState<MarketplaceProductRecord[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -144,6 +147,45 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [productId]);
+
+
+  useEffect(() => {
+    if (routeState?.entryOrigin !== 'search') {
+      setRelatedProducts([]);
+      return;
+    }
+    let cancelled = false;
+    getMarketplaceProducts()
+      .then((items) => {
+        if (cancelled || !product) return;
+        const currentCategory = String(product.category_slug || '').toLowerCase();
+        const currentSubcategory = String(product.subcategory_slug || '').toLowerCase();
+        const related = items.filter((item) => {
+          if (!item || item.id === productId || item.is_active !== true || item.marketplace_visible !== true) return false;
+          const category = String(item.category_slug || '').toLowerCase();
+          const subcategory = String(item.subcategory_slug || '').toLowerCase();
+          return currentSubcategory
+            ? category === currentCategory && subcategory === currentSubcategory
+            : Boolean(currentCategory && category === currentCategory);
+        }).slice(0, 8);
+        setRelatedProducts(related);
+      })
+      .catch(() => { if (!cancelled) setRelatedProducts([]); });
+    return () => { cancelled = true; };
+  }, [product, productId, routeState?.entryOrigin]);
+
+  const openRelatedProduct = (related: MarketplaceProductRecord) => {
+    navigate('/product/' + encodeURIComponent(related.id), {
+      state: {
+        product: related,
+        entryOrigin: 'search',
+        searchQuery: routeState?.searchQuery,
+        categoryLabel: String(related.category_name || categoryLabel),
+        subcategoryLabel: String(related.subcategory_name || subcategoryLabel),
+        backgroundLocation: routeState?.backgroundLocation,
+      },
+    });
+  };
 
   const selectedVariant = useMemo(
     () => product?.variants?.find((variant) => variant.id === variantId),
@@ -297,6 +339,24 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 </div>
               )}
 
+              {routeState?.entryOrigin === 'search' && relatedProducts.length > 0 && (
+                <section className="marketplace-product-detail__related" aria-label="Discover more products">
+                  <div className="marketplace-product-detail__section-heading">
+                    <span>Discover more</span>
+                  </div>
+                  <p className="marketplace-product-detail__related-intro">Explore more products related to your search.</p>
+                  <div className="marketplace-product-detail__related-grid">
+                    {relatedProducts.map((related) => (
+                      <button className="marketplace-product-detail__related-card" type="button" key={related.id} onClick={() => openRelatedProduct(related)}>
+                        {related.image_url ? <img src={related.image_url} alt="" loading="lazy" /> : <span className="marketplace-product-detail__related-placeholder" />}
+                        <span className="marketplace-product-detail__related-name">{related.name}</span>
+                        <span className="marketplace-product-detail__related-price">{money(Number(related.price))}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {Boolean(displayedAttributes.length) && (
                 <section className="marketplace-product-detail__attributes">
                   <h2>Specifications</h2>
@@ -380,6 +440,13 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           object-fit: cover;
           object-position: center;
         }
+        .marketplace-product-detail__related { margin-top: 30px; }
+        .marketplace-product-detail__related-intro { margin: 8px 0 14px; color: rgba(255,255,255,.62); font-size: 13px; }
+        .marketplace-product-detail__related-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+        .marketplace-product-detail__related-card { min-width: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #1b1b1b; color: #f4f1ec; text-align: left; display: flex; flex-direction: column; cursor: pointer; }
+        .marketplace-product-detail__related-card img, .marketplace-product-detail__related-placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #292929; }
+        .marketplace-product-detail__related-name { padding: 10px 10px 3px; font-size: 13px; line-height: 1.35; }
+        .marketplace-product-detail__related-price { padding: 0 10px 11px; font-size: 12px; color: rgba(255,255,255,.7); }
         .marketplace-product-detail__image-fallback {
           position: absolute;
           inset: 0;
