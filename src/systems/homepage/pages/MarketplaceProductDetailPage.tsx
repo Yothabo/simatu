@@ -439,7 +439,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           align-items: baseline;
           justify-content: space-between;
           gap: 16px;
+        }
+        .marketplace-product-detail__section-heading,
+        .marketplace-product-detail__options h2,
+        .marketplace-product-detail__attributes h2 {
+          color: #f4f1ec;
           font-size: 12px;
+          font-weight: 600;
+          line-height: 1.4;
           letter-spacing: .12em;
           text-transform: uppercase;
         }
@@ -473,9 +480,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         .marketplace-product-detail__options { margin-top: 28px; }
         .marketplace-product-detail__options h2 {
-          margin: 0 0 10px;
-          font-size: 13px;
-          font-weight: 500;
+          margin: 0 0 14px;
         }
         .marketplace-product-detail__option-list {
           display: flex;
@@ -489,14 +494,16 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           column-gap: 16px;
           min-height: 60px;
           padding: 8px 0 8px 14px;
-          font-size: 14px;
+          color: #f4f1ec;
+          font-size: 13px;
+          line-height: 1.5;
         }
         .marketplace-product-detail__option-name {
           min-width: 0;
           overflow-wrap: anywhere;
         }
         .marketplace-product-detail__option-price {
-          color: rgba(244,241,236,.78);
+          color: #f4f1ec;
           font-size: 13px;
           font-variant-numeric: tabular-nums;
           text-align: right;
@@ -536,10 +543,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__attributes { margin-top: 38px; }
         .marketplace-product-detail__attributes h2 {
           margin: 0 0 14px;
-          font-size: 12px;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-          font-weight: 600;
         }
         .marketplace-product-detail__attributes dl {
           display: flex;
