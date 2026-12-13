@@ -1093,3 +1093,39 @@ Changes affecting hosting, deployment, environment separation, database migratio
 Material changes must be documented and reviewed for their impact on security, data integrity, store operations and existing production services.
 
 Approval of this document does not mean every deployment capability has already been implemented. Implementation and operational readiness must be verified separately.
+
+
+---
+
+## 28. Current Pre-Pilot Operating Baseline
+
+**This section records the owner's current operating decision and takes precedence over any future-state environment separation, hosting migration, release topology or production-domain assumptions elsewhere in this document until the pilot has been completed and reviewed.**
+
+### 28.1 Integrated system
+For the pre-pilot period, Simatu operates as one integrated application:
+- One frontend codebase.
+- One backend/API system, retaining the existing Netlify Functions and API routing where practical.
+- One shared non-production Supabase testing database used by local development and deployed pilot testing.
+- One integrated testing configuration across the existing development surfaces.
+
+Vercel, Netlify and local development are development/testing surfaces only during this period. None is to be treated as a production environment.
+
+### 28.2 Hosting and release
+Retain the current hosting arrangement where practical. Do not undertake a Vercel migration, introduce a second release track, create additional Beta/Production branches, purchase domains or add hosting services as part of pre-pilot work. Use the existing deployment URL(s) for authorised pilot testing.
+
+A deployment for pilot testing is not a production release. Deployment and hosted configuration changes still require explicit owner authorisation.
+
+### 28.3 Database and test data
+The shared Supabase project is non-production. It must not contain live production customer or payment data. Test fixtures must be explicitly identifiable and must not leak into ordinary public discovery or be mistaken for genuine transactions.
+
+Before any hosted schema or data mutation, verify the target project and obtain the required owner approval. Preserve backups or a recoverable export where available before high-impact changes. No migration or destructive data operation is authorised by this baseline.
+
+### 28.4 Communications and payments
+Use one stable, verified Resend sender-domain configuration across development and pilot. Keep provider credentials server-side. Do not purchase or rotate domains for deployment convenience.
+
+Payment flows remain simulated/test-only for the pilot until a real provider integration and live-payment operation are separately approved. Do not collect real customer payments in the pre-pilot system.
+
+### 28.5 Pilot sequence
+The delivery sequence is application completion, automated and manual verification, integrated pilot deployment, end-to-end pilot testing, and stabilisation. Production environment separation, dedicated production databases, domain strategy, hosting migration, formal production backup/recovery targets and release topology are deferred until after successful pilot completion.
+
+Scalability and resilience remain architectural considerations, but infrastructure must not be expanded prematurely. Prefer the simplest architecture that safely supports the pilot and can be evolved when actual requirements are known.
