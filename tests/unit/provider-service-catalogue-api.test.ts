@@ -40,7 +40,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 beforeEach(() => {
   vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'test');
-  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'false');
+  vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'false');
   vi.stubEnv('VERCEL_ENV', 'preview');
   vi.stubEnv('CONTEXT', 'deploy-preview');
   vi.clearAllMocks();
@@ -68,9 +68,9 @@ describe('provider service catalogue API', () => {
     expect(mocks.query.mock.calls[0][0]).toContain("s.slug NOT LIKE 'test-%'");
   });
 
-  it('exposes test services only when the explicit non-production Beta fixture gate is enabled', async () => {
-    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+  it('exposes test services only when the explicit non-production testing fixture gate is enabled', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+    vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
     const response = await providerServices(new Request(
@@ -81,9 +81,9 @@ describe('provider service catalogue API', () => {
     expect(mocks.query.mock.calls[0][1]).toEqual([storeId, true]);
   });
 
-  it('hides Beta fixtures in production even when the explicit fixture gate is enabled', async () => {
-    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+  it('hides test fixtures in production even when the explicit fixture gate is enabled', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+    vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
     vi.stubEnv('CONTEXT', 'production');
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
