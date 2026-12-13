@@ -446,15 +446,18 @@ function execute(command, args) {
     const id = args[0];
     const title = args[1];
     if (!id || !title || title.startsWith('--')) {
-      throw new Error('Usage: npm run task:create -- ID "task title" [--scope "item;item"]');
+      throw new Error('Usage: npm run task:create -- ID "task title" --priority P0|P1|P2 [--depends-on "SIM-001;SIM-002"] [--scope "item;item"]');
     }
     if (data.tasks.some(item => item.id === id)) throw new Error('Task already exists: ' + id);
+    if (!TASK_PRIORITIES.has(values.priority)) throw new Error('Task creation requires --priority P0, P1 or P2.');
     data.tasks.push({
       id,
       title,
       taskType: 'standard',
       status: 'queued',
       currentStage: null,
+      priority: values.priority,
+      dependsOn: (values['depends-on'] || '').split(';').map(item => item.trim()).filter(Boolean),
       scope: (values.scope || '').split(';').map(item => item.trim()).filter(Boolean),
       acceptanceCriteria: [],
       stageRecords: {},
