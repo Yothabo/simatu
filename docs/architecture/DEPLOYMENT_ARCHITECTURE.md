@@ -1118,6 +1118,8 @@ A deployment for pilot testing is not a production release. Deployment and hoste
 ### 28.3 Database and test data
 The shared Supabase project is non-production. It must not contain live production customer or payment data. Test fixtures must be explicitly identifiable and must not leak into ordinary public discovery or be mistaken for genuine transactions.
 
+Synthetic fixture visibility requires both `MARKETPLACE_ENVIRONMENT=testing` and `MARKETPLACE_TEST_FIXTURES_ENABLED=true`. A hosting production context (`VERCEL_ENV=production` or `CONTEXT=production`) always denies fixture visibility, regardless of application flags. Simulated payment processing additionally requires its explicit provider and opt-in controls and the same non-production fixture gate. Do not create a Beta-specific production-context exception.
+
 Before any hosted schema or data mutation, verify the target project and obtain the required owner approval. Preserve backups or a recoverable export where available before high-impact changes. No migration or destructive data operation is authorised by this baseline.
 
 ### 28.4 Communications and payments
