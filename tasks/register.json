@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-13T22:08:58.456Z",
+  "updatedAt": "2026-12-13T22:11:45.152Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5011,7 +5011,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Completed current-state route/ownership tracing for platform products, store discovery, variants/attributes, inventory, checkout/orders, simulated payment/refund, provider services/pricing/availability/bookings and transactional notifications. Recorded exact Supabase aggregate/status counts and security posture. Shared Resend regression test now matches the generic error contract. CI run 49170249053 passed task validation, scope guard, task-controller tests, TypeScript and production build; unit tests 580 passed, five unrelated marketplace UI tests failed. Supabase read-only audit run 49170249057 passed. Verification remains open for the full 44-route caller/permission matrix, Vercel/Netlify path validation and SIM-016 local register reconciliation."
+          "evidence": "Completed current-state source/data audit and all-44-function method/access inventory, plus core frontend caller and product/store/variant/attribute/stock/order/payment/refund/booking/notification ownership mapping. Recorded Netlify/Vercel routing discrepancy, per-function pool sizing, Resend delivery semantics, 62-table Supabase schema posture, RLS/grants, exact aggregate counts, fixture classification, legacy storefront/JXL gaps and SIM-016 history. CI run 49170557829 passed task validation, scope guard, task-controller tests, TypeScript and production build; 580 tests passed and five unrelated marketplace UI tests failed. Supabase read-only audit run 49170558238 passed. Verification remains open for remaining UI caller/error-contract coverage, deployed API-origin validation and SIM-016 local register reconciliation."
         }
       },
       "checkpoints": [
@@ -5077,6 +5077,17 @@
             "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Completed all-44-function method/access inventory and core commerce ownership matrix; remaining UI caller and deployment-origin checks are recorded.",
+          "stage": "implement",
+          "createdAt": "2026-12-13T22:11:45.152Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch update prepared",
+          "changedFiles": [
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -5121,11 +5132,12 @@
       "finalDiffReviewed": false,
       "outstanding": [
         "Five marketplace UI tests remain failing: four in MarketplaceProductDetailPage.test.tsx and one in MarketplaceProductCard.test.tsx. They are outside SIM-018's approved scope; do not weaken assertions or silently expand this task.",
-        "Complete the endpoint-to-frontend caller, HTTP method, role/permission, store-context and error-contract matrix; verify the active Vercel/Netlify /api routing path before pilot.",
-        "The remote task register has no SIM-016 record. Historical local work indicates SIM-016 was created for shared marketplace data loading/caching and paused at INSPECT; preserve its commits/evidence and reconcile the local register before closing SIM-018. Do not recreate or activate SIM-016 automatically."
+        "Complete remaining frontend caller and request/response/error-contract coverage for non-core admin/discovery routes; verify the active Vercel/Netlify /api routing path before pilot.",
+        "The remote task register has no SIM-016 record. Historical local work indicates SIM-016 was created for shared marketplace data loading/caching and paused at INSPECT; preserve its commits/evidence and reconcile the local register before closing SIM-018. Do not recreate or activate SIM-016 automatically.",
+        "Confirm whether provider booking confirmation/status notifications are required in the January pilot; no provider-booking notification dispatch currently exists."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T22:08:58.456Z",
+      "updatedAt": "2026-12-13T22:11:45.152Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],

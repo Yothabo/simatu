@@ -63,6 +63,59 @@ The 12 shared modules cover administrator invitation email, administrator/custom
 
 Customer identity also uses Supabase Auth directly. The old `/api/products` store-owned product client path is absent. This is a sampled map, not a complete contract matrix. Sampled server code uses `requireAdmin` for administrator operations; marketplace product/order handlers combine public/customer and administrator paths; provider booking management is admin-authenticated. Complete per-route method, permission, store-context, request/response and error contracts remain outstanding.
 
+### Complete function method and access inventory
+
+| Function | Methods / trigger | Access boundary |
+|---|---|---|
+| `activity` | GET | Authenticated admin; store-admin activity is store-scoped |
+| `admin-context` | GET | Authenticated administrator context |
+| `admin-delete` | POST | `super_admin` |
+| `admin-invitations-accept` | POST | One-time invitation token; no pre-existing admin session |
+| `admin-invitations-resend` | POST | `super_admin` |
+| `admin-invitations-revoke` | POST | `super_admin` |
+| `admin-marketplace-discovery-intelligence` | GET, PUT | `super_admin` |
+| `admin-marketplace-discovery-tiles` | GET, POST, PATCH, DELETE | `super_admin` |
+| `admin-marketplace-media-audit` | GET | `super_admin` |
+| `admin-marketplace-media` | POST | `super_admin` |
+| `admin-marketplace-taxonomy` | GET, POST, PATCH, DELETE | `super_admin` |
+| `admin-provider-category-reviews` | GET, PATCH | `super_admin` |
+| `admin-provider-network` | GET | `super_admin` |
+| `admin-provider-profile-reviews` | GET, PATCH | `super_admin` |
+| `admin-provider-service-reviews` | GET, PATCH | `super_admin` |
+| `admin-session` | POST | Authenticated administrator |
+| `admin-store-marketplace-taxonomy` | GET | Authenticated admin; `store_admin` bound to own store |
+| `admins` | GET, POST | `super_admin` |
+| `business-center` | GET, POST | `store_admin` own store; `super_admin` platform scope |
+| `customer-account` | GET, POST, PATCH | Authenticated customer account |
+| `marketplace-businesses` | GET | Public read |
+| `marketplace-categories` | GET | Public read; general-audience categories |
+| `marketplace-category-assignments` | GET, POST | `super_admin` |
+| `marketplace-customers` | GET | `super_admin` |
+| `marketplace-discovery-event` | POST | Public event ingestion; 60 requests per IP per 60 seconds |
+| `marketplace-discovery-layout` | GET | Public read |
+| `marketplace-discovery-tiles` | GET | Public read |
+| `marketplace-inventory` | GET, POST | `super_admin` |
+| `marketplace-orders` | POST, GET, PATCH | Guest checkout POST; `super_admin` GET/PATCH |
+| `marketplace-products` | GET, POST, PATCH, DELETE | Public GET; `super_admin` writes/archive |
+| `marketplace-reservation-expiry` | Scheduled every 5 minutes | Internal scheduled invocation |
+| `marketplace-subcategories` | GET | Public read; general-audience taxonomy |
+| `provider-bookings` | GET, PATCH | `store_admin` own store; `super_admin` GET only |
+| `provider-category-participation` | GET, POST | `store_admin` own store |
+| `provider-delivery-config` | GET, POST, PATCH | Authenticated admin read; `store_admin` writes |
+| `provider-discovery` | GET | Public read |
+| `provider-profile` | GET, POST, PATCH | `store_admin` own store |
+| `provider-service-availability` | GET, POST, PATCH | `store_admin` own store |
+| `provider-service-media` | GET, POST, DELETE | `store_admin` own store |
+| `provider-service-prices` | GET, POST, PATCH | `store_admin` own store |
+| `provider-services` | GET, POST, PATCH | `store_admin` own store |
+| `simatu-platform-ads` | GET, POST, PATCH | `super_admin` |
+| `simatu-platform-campaigns` | GET, POST, PATCH | `super_admin` |
+| `simatu-platform-services` | GET, POST, PATCH | `super_admin` |
+
+The method/access inventory is based on each current handler's method guards and auth/role checks. Store-scoped handlers resolve `store_id` from the authenticated administrator rather than trusting an arbitrary client store ID for store-admin writes. Super-admin access is platform-wide where explicitly allowed. Invitation acceptance is token-bound, guest checkout is rate-limited, and the reservation expiry handler is scheduled rather than a customer-facing API.
+
+**Caching and request controls:** public category/subcategory responses use short browser/shared-cache lifetimes with stale-while-revalidate; business discovery has a shorter cache lifetime. Admin responses use private/no-store. Discovery-event ingestion is limited to 60 requests per IP per minute; guest order creation is limited to 10 requests per IP per minute and has an additional phone-based hourly throttle. These controls do not replace idempotency keys for safe client retries.
+
 ### Core commerce ownership and route contracts
 
 | Flow | API and access boundary | Authoritative records | Observed ownership/behaviour |
