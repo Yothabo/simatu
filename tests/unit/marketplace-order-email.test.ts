@@ -86,7 +86,7 @@ describe('marketplace order confirmation email', () => {
     expect(JSON.parse(options.body).to).toEqual([order.customer_email]);
   });
 
-  it('returns a delivery failure without hiding the created order', async () => {
+  it('returns a generic delivery failure when Resend rejects the message', async () => {
     vi.stubEnv('RESEND_API_KEY', 're_test_key');
     vi.stubEnv('RESEND_FROM_EMAIL', 'Simatu <orders@example.com>');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
@@ -96,6 +96,6 @@ describe('marketplace order confirmation email', () => {
     }));
 
     await expect(sendMarketplaceOrderEmail({ order, items, payment: null }))
-      .resolves.toEqual({ status: 'failed', error: 'Recipient is not allowed.' });
+      .resolves.toEqual({ status: 'failed', error: 'Resend email delivery failed.' });
   });
 });

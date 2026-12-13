@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-13T21:27:46.169Z",
+  "updatedAt": "2026-12-13T22:06:03.364Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4969,6 +4969,7 @@
         "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
         "tests/unit/marketplace-checkout-variant-integrity.test.ts",
         "tests/unit/marketplace-inventory-api.test.ts",
+        "tests/unit/marketplace-order-email.test.ts",
         "tests/unit/marketplace-order-state.test.ts",
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/marketplace-simulated-refund.test.ts",
@@ -5008,6 +5009,9 @@
           "evidence": "Owner approved implementation of the unified pre-pilot architecture. Use one frontend, one backend/API system and one shared non-production testing database. Preserve the current hosting arrangement where practical; no production environment split, release branches, domain purchases or hosting migration. Establish a stable Resend sending configuration, retain payment simulation for pilot testing, and prioritize application, database, API, security and pilot readiness. Defer production infrastructure decisions until after successful pilot testing.",
           "completedAt": "2026-12-13T21:19:03.819Z",
           "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Completed current-state audit of 44 Netlify function entry points and 12 shared modules, representative frontend callers, Netlify/Vercel API routing, serverless PostgreSQL pool sizing, Resend/notification ownership, 62-table Supabase schema posture, RLS/grants, indexes/constraints/triggers, 29 migration records, exact aggregate counts, fixture classification, dual product ownership, missing storefront routes, dormant listing migration, JXL gap and data-preservation risks. Recorded SIM-016 history and local/remote register discrepancy. Hardened Resend delivery with a 10-second timeout, recipient/subject validation, generic errors and no automatic retries; aligned the order-email regression test. Read-only database inspection only. Latest CI before this commit passed task validation, scope guard, controller tests, TypeScript and production build; 579 tests passed and six failed (five out-of-scope UI failures and one email expectation now corrected). Verification remains open."
         }
       },
       "checkpoints": [
@@ -5050,6 +5054,18 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "SIM-018 current-state API/data/communications audit recorded and in-scope Resend regression expectation aligned; verification remains open.",
+          "stage": "implement",
+          "createdAt": "2026-12-13T22:06:03.364Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch update prepared",
+          "changedFiles": [
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tests/unit/marketplace-order-email.test.ts",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -5063,6 +5079,7 @@
         "docs/architecture/INTEGRATION_ARCHITECTURE.md",
         "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
+        "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
         "docs/architecture/SIMATU_PRODUCT_CORE_AND_STORE_ADAPTER_ARCHITECTURE.md",
         "docs/architecture/SYSTEM_ARCHITECTURE.md",
         "netlify/functions/_shared/marketplace-order-email.mjs",
@@ -5078,6 +5095,7 @@
         "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
         "tests/unit/marketplace-checkout-variant-integrity.test.ts",
         "tests/unit/marketplace-inventory-api.test.ts",
+        "tests/unit/marketplace-order-email.test.ts",
         "tests/unit/marketplace-order-state.test.ts",
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/marketplace-simulated-refund.test.ts",
@@ -5090,9 +5108,13 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Five marketplace UI tests remain failing: four in MarketplaceProductDetailPage.test.tsx and one in MarketplaceProductCard.test.tsx. They are outside SIM-018's approved scope; do not weaken assertions or silently expand this task.",
+        "Complete the endpoint-to-frontend caller, HTTP method, role/permission, store-context and error-contract matrix; verify the active Vercel/Netlify /api routing path before pilot.",
+        "The remote task register has no SIM-016 record. Historical local work indicates SIM-016 was created for shared marketplace data loading/caching and paused at INSPECT; preserve its commits/evidence and reconcile the local register before closing SIM-018. Do not recreate or activate SIM-016 automatically."
+      ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T21:46:55.737Z",
+      "updatedAt": "2026-12-13T22:06:03.364Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
