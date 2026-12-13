@@ -1024,3 +1024,16 @@ Material deviations require documented review and approval.
 Provider-specific implementation details may be maintained in separate technical specifications without weakening the platform-wide integration requirements.
 
 This document must be reviewed when material changes occur to the platform architecture, business model, security requirements or external provider strategy.
+
+ 
+---
+
+## 16. Current Pre-Pilot Integration Baseline
+
+For the pre-pilot and January 2027 pilot, the existing Netlify Functions are the single logical backend integration boundary. They authenticate and authorise requests, execute server-side business operations and integrate with Supabase and approved external providers.
+
+Retain the existing Netlify Function endpoints and their request/response contracts. The current Vercel static frontend and Netlify API hosting arrangement may remain in place as one integrated application. Local development uses the same API contracts through the existing Netlify Functions emulator and Vite proxy.
+
+The NestJS modular-monolith description in this document is a future-state option only. Do not migrate runtimes, add a second backend or introduce duplicate provider integrations before the pilot. Refactor current integrations incrementally where a demonstrated pilot-readiness, security or reliability requirement warrants it.
+
+The shared non-production Supabase database is the sole pre-pilot data system. Provider credentials remain server-side. Production integration separation and provider migrations are deferred until after the pilot has been completed and evaluated.
