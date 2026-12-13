@@ -190,6 +190,7 @@ Until the January 2027 pilot has been completed and evaluated, Simatu is one int
 - Keep the current hosting arrangement where it works. Do not add hosting providers, deployment targets, release branches, custom domains or domain purchases for the pilot.
 - Use the existing deployment URL(s) for internal testing and pilot access. Do not create parallel Beta and Production release tracks.
 - Keep one stable, verified Resend sender-domain configuration across development and pilot. Do not rotate domains per deployment; keep credentials server-side and verify sender configuration before enabling transactional delivery.
+- Route administrator invitations and marketplace order receipts through `netlify/functions/_shared/resend-email.mjs` so both use the same verified sender identity. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
 - Keep payment processing in an explicitly simulated/test mode until a real payment provider and live-payment operation are separately approved. Never collect or process real customer payments as part of pre-pilot testing.
 
 ### Data and access safeguards
