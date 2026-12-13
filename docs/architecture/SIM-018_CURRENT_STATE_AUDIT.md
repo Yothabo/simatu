@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-13  
 **Branch:** `codex/simatu-work`  
-**Source baseline:** `d7b88e8354ac14dbf14aa85285df99a77719f29c`  
+**Source baseline:** `ec631e9746af19bf95cf285a42fd91b13f4bb074`  
 **Status:** Implementation evidence; endpoint-to-client verification remains open.
 
 ## Executive findings
@@ -246,3 +246,27 @@ Remaining SIM-018 sequence:
 7. Deliver JXL through a verified end-to-end media pipeline.
 
 This audit records current state and risks. It does not authorise feature rewrites, schema changes, migration execution, fixture seeding, live payment activation, deployment or protected-branch operations.
+
+
+## 8. Latest branch verification snapshot
+
+**Checked:** 2026-12-14  
+**Branch head:** `ec631e9746af19bf95cf285a42fd91b13f4bb074`
+
+The branch ref resolves to the expected `codex/simatu-work` head. GitHub reports the latest check suite as follows:
+
+| Check | Result |
+|---|---|
+| Vercel Preview Comments | Passed; no unresolved feedback |
+| Inspect Supabase schema safely | Passed |
+| Task governance, tests and production build | Failed |
+
+The failed workflow is not a deployment failure and does not change the earlier recorded test breakdown: 580 tests passed and five marketplace UI tests failed. The four product-detail failures overlap the paused SIM-016 data-loading/detail-hydration work; the remaining product-card failure is a separate presentation assertion. They remain visible and are not suppressed or reclassified as passing.
+
+The current source confirms the runtime database URL is deliberately separate from the migration URL: Netlify handlers use `SUPABASE_DB_RUNTIME_URL`, require a PostgreSQL host, explicit port and database, and enforce TLS certificate verification. The inspected `activity` and `admin-context` pools each set `max: 2`, a 10-second idle timeout and a 10-second connection timeout. The previously inventoried `provider-discovery` pool is max 3 and scheduled reservation expiry is max 1. These are per-process pool caps, not a global connection ceiling. An aggregate connection budget cannot be calculated responsibly without the deployed function concurrency/instance ceiling and Supavisor limits.
+
+The shared admin request helper obtains the current Supabase session before sending the bearer token, attaches request/flow correlation IDs, parses JSON responses and logs request timing. The sampled helper is currently typed for the products and orders resources; this is not evidence that every admin/discovery caller has been migrated to the common contract. The sampled caller map above therefore remains explicitly partial.
+
+The active pilot origin and API destination remain unverified. Do not infer that Vercel is the active pilot host from the preview check, and do not infer that the Netlify route is reachable merely because its redirect is configured. Verify the actual customer-facing origin and the corresponding `/api/*` response before changing routing.
+
+No repository deployment, protected-branch operation, database mutation or migration execution was performed during this verification snapshot.
