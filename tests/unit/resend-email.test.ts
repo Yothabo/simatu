@@ -24,7 +24,7 @@ describe('shared Resend email delivery', () => {
     expect(getResendConfiguration({ RESEND_FROM_EMAIL: 'Simatu <orders@example.com>' })).toBeNull();
   });
 
-  it('sends all transactional messages through the same sender configuration', async () => {
+  it('sends all transactional messages through the same sender configuration with a bounded request', async () => {
     vi.stubEnv('RESEND_API_KEY', 're_test_key');
     vi.stubEnv('RESEND_FROM_EMAIL', 'Simatu <orders@example.com>');
     vi.stubEnv('RESEND_REPLY_TO_EMAIL', 'support@example.com');
@@ -35,8 +35,8 @@ describe('shared Resend email delivery', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(sendResendEmail({
-      to: ['customer@example.com'],
-      subject: 'Order received',
+      to: [' customer@example.com '],
+      subject: ' Order received ',
       html: '<p>Order received</p>',
       text: 'Order received',
     })).resolves.toEqual({ status: 'sent', id: 'resend-shared-123' });
@@ -48,17 +48,23 @@ describe('shared Resend email delivery', () => {
     expect(payload.from).toBe('Simatu <orders@example.com>');
     expect(payload.reply_to).toBe('support@example.com');
     expect(payload.to).toEqual(['customer@example.com']);
+    expect(payload.subject).toBe('Order received');
+    expect(options.signal).toBeInstanceOf(AbortSignal);
+    expect(options.signal.aborted).toBe(false);
   });
 
-  it('rejects invalid recipients before making a network request', async () => {
+  it('rejects malformed recipients and header-injection subjects before making a request', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    await expect(sendResendEmail({
-      to: [],
+    const message = {
       subject: 'Order received',
       html: '<p>Order received</p>',
       configuration: { apiKey: 're_test_key', from: 'Simatu <orders@example.com>' },
-    })).resolves.toMatchObject({ status: 'failed' });
+    };
+
+    await expect(sendResendEmail({ ...message, to: [] })).resolves.toMatchObject({ status: 'failed' });
+    await expect(sendResendEmail({ ...message, to: ['not-an-email'] })).resolves.toMatchObject({ status: 'failed' });
+    await expect(sendResendEmail({ ...message, to: ['customer@example.com'], subject: 'Order\\nBcc: attacker@example.com' })).resolves.toMatchObject({ status: 'failed' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -73,5 +79,32 @@ describe('shared Resend email delivery', () => {
       html: '<p>Order received</p>',
     })).resolves.toEqual({ status: 'not_configured' });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('does not expose provider response details when delivery is rejected', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ message: 'Private recipient and provider diagnostic details' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(sendResendEmail({
+      to: ['customer@example.com'],
+      subject: 'Order received',
+      html: '<p>Order received</p>',
+      configuration: { apiKey: 're_test_key', from: 'Simatu <orders@example.com>' },
+    })).resolves.toEqual({ status: 'failed', error: 'Resend email delivery failed.' });
+  });
+
+  it('does not expose network exception details', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('request failed with private diagnostic data'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(sendResendEmail({
+      to: ['customer@example.com'],
+      subject: 'Order received',
+      html: '<p>Order received</p>',
+      configuration: { apiKey: 're_test_key', from: 'Simatu <orders@example.com>' },
+    })).resolves.toEqual({ status: 'failed', error: 'Resend email delivery failed.' });
   });
 });
