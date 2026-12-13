@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-018",
-  "updatedAt": "2026-12-13T20:15:38.953Z",
+  "activeTaskId": "SIM-018",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-13T21:27:46.169Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4949,9 +4949,15 @@
       "id": "SIM-018",
       "title": "Rebaseline the full Simatu codebase, data model and commerce architecture",
       "objective": "Inventory routes, admin roles, product/storefront/provider modules, discovery and commerce flows.",
-      "status": "queued",
-      "currentStage": null,
-      "scope": "Evidence-backed current and target state baseline restoring platform-owned products, store-owned storefront products and independent provider services.",
+      "status": "active",
+      "currentStage": "implement",
+      "scope": [
+        "AGENTS.md",
+        "docs/architecture",
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs",
+        "tasks/register.json"
+      ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
         "Inspect intended Beta Supabase schema read-only: tables, columns, constraints, FKs, indexes, RLS, grants, migration ledger and aggregate counts; classify fixtures separately.",
@@ -4965,16 +4971,79 @@
         "Specifically audit storefront route/module removal, the missing legacy /api/products and storefront client paths, the dormant store_product_listings migration, current product-media bucket restrictions and JXL delivery compatibility.",
         "Reconcile existing canonical-product/store-adapter architecture documents with the owner's renewed requirement to restore store product selling; record the explicit product identity versus store listing/ownership decision before implementation."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected Vercel and Netlify deployment configuration, API routing, existing Request/Response handlers, Supabase runtime database configuration, frontend environment bindings, deployment architecture documentation, AGENTS.md conflicts, and task dependency enforcement. Identified Vercel migration and environment isolation as critical-path priorities. No implementation or hosted configuration changes.",
+          "completedAt": "2026-12-13T20:56:26.980Z"
+        },
+        "assess": {
+          "evidence": "SIM-018 assessment complete. Confirmed Vercel Node.js Fetch API compatibility with existing Request/Response handlers, identified required API route migration and Netlify-specific configuration replacement, assessed function payload/runtime constraints, and evaluated commercial hosting and Supabase isolation costs. Recommended Vercel Pro, separate persistent Beta and Production Supabase projects, local disposable development database, environment-specific secrets, application-level Beta tester access, staged Netlify coexistence, and schema-only release promotion. No implementation, deployment, hosted configuration or database changes.",
+          "completedAt": "2026-12-13T21:00:15.870Z"
+        },
+        "plan": {
+          "evidence": "Owner approved implementation of the unified pre-pilot architecture. Use one frontend, one backend/API system and one shared non-production testing database. Preserve the current hosting arrangement where practical; no production environment split, release branches, domain purchases or hosting migration. Establish a stable Resend sending configuration, retain payment simulation for pilot testing, and prioritize application, database, API, security and pilot readiness. Defer production infrastructure decisions until after successful pilot testing.",
+          "completedAt": "2026-12-13T21:19:03.819Z",
+          "approvedToImplement": true
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-13T20:56:26.980Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-13T21:00:15.870Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-13T21:19:03.819Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "SIM-018 pre-pilot baseline and task governance implementation recorded",
+          "stage": "implement",
+          "createdAt": "2026-12-13T21:27:46.166Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "AGENTS.md",
+        "docs/architecture/API_ARCHITECTURE.md",
+        "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
+        "docs/architecture/SYSTEM_ARCHITECTURE.md",
+        "scripts/task-controller.mjs",
+        "tasks/register.json",
+        "tests/task-controller.test.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:15:38.953Z",
+      "updatedAt": "2026-12-13T21:19:03.819Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
@@ -4993,7 +5062,8 @@
         "vercel.json"
       ],
       "queueSequence": 1,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-13T20:32:34.898Z"
     },
     {
       "id": "SIM-019",
