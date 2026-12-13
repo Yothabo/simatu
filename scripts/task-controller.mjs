@@ -10,6 +10,17 @@ const STANDING_TASK_ID = 'SIM-UI';
 
 function isStandingTask(task) { return task?.taskType === 'standing'; }
 
+const TASK_PRIORITIES = new Set(['P0', 'P1', 'P2']);
+
+export function getUnmetDependencies(data, task) {
+  return (Array.isArray(task?.dependsOn) ? task.dependsOn : [])
+    .map(id => data.tasks.find(candidate => candidate.id === id))
+    .filter(dependency => !dependency || dependency.status !== 'complete')
+    .map(dependency => dependency
+      ? dependency.id + ' (' + dependency.status + ')'
+      : 'unknown dependency');
+}
+
 export function isUiMaintenancePath(file) {
   const normalized = String(file || '').replace(/\\/g, '/');
   const extension = normalized.toLowerCase().split('.').pop();
@@ -150,6 +161,51 @@ export function validateRegister(data) {
       errors.push('Malformed verification checks for ' + task.id + '.');
     }
   }
+
+  const taskById = new Map(data.tasks.map(task => [task.id, task]));
+  for (const task of data.tasks) {
+    if (task.priority !== undefined && !TASK_PRIORITIES.has(task.priority)) {
+      errors.push('Invalid priority for ' + task.id + ': expected P0, P1 or P2.');
+    }
+    if (task.status === 'queued' && !isStandingTask(task) && !TASK_PRIORITIES.has(task.priority)) {
+      errors.push('Queued task ' + task.id + ' requires priority P0, P1 or P2.');
+    }
+    if (task.dependsOn !== undefined && !Array.isArray(task.dependsOn)) {
+      errors.push('Dependencies for ' + task.id + ' must be an array.');
+      continue;
+    }
+    const dependencies = Array.isArray(task.dependsOn) ? task.dependsOn : [];
+    if (new Set(dependencies).size !== dependencies.length) {
+      errors.push('Duplicate dependencies declared for ' + task.id + '.');
+    }
+    for (const dependencyId of dependencies) {
+      if (typeof dependencyId !== 'string' || !dependencyId.trim()) {
+        errors.push('Invalid dependency identifier for ' + task.id + '.');
+      } else if (dependencyId === task.id) {
+        errors.push('Task ' + task.id + ' cannot depend on itself.');
+      } else if (!taskById.has(dependencyId)) {
+        errors.push('Unknown dependency ' + dependencyId + ' declared for ' + task.id + '.');
+      }
+    }
+  }
+
+  const visitState = new Map();
+  const visitDependency = (taskId, trail = []) => {
+    const state = visitState.get(taskId);
+    if (state === 'visiting') {
+      errors.push('Dependency cycle detected: ' + [...trail, taskId].join(' -> ') + '.');
+      return;
+    }
+    if (state === 'visited') return;
+    visitState.set(taskId, 'visiting');
+    const task = taskById.get(taskId);
+    for (const dependencyId of Array.isArray(task?.dependsOn) ? task.dependsOn : []) {
+      if (taskById.has(dependencyId)) visitDependency(dependencyId, [...trail, taskId]);
+    }
+    visitState.set(taskId, 'visited');
+  };
+  for (const task of data.tasks) visitDependency(task.id);
+
   if (activeCount > 1) errors.push('Only one task may be active at a time (standing tasks are excluded).');
   if (standingCount > 1) errors.push('Only one standing task may be registered.');
   if (data.activeTaskId && !data.tasks.some(task => task.id === data.activeTaskId && task.status === 'active')) {
@@ -426,6 +482,10 @@ function execute(command, args) {
     if (data.activeTaskId) throw new Error('Task ' + data.activeTaskId + ' is already active.');
     const task = data.tasks.find(item => item.id === args[0] && item.status === 'queued');
     if (!task) throw new Error('Queued task not found: ' + args[0]);
+    const unmetDependencies = getUnmetDependencies(data, task);
+    if (unmetDependencies.length) {
+      throw new Error('Cannot activate ' + task.id + '; unmet dependencies: ' + unmetDependencies.join(', ') + '.');
+    }
     task.status = 'active';
     task.currentStage = 'inspect';
     task.activatedAt = new Date().toISOString();
