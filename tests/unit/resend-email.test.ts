@@ -64,7 +64,7 @@ describe('shared Resend email delivery', () => {
 
     await expect(sendResendEmail({ ...message, to: [] })).resolves.toMatchObject({ status: 'failed' });
     await expect(sendResendEmail({ ...message, to: ['not-an-email'] })).resolves.toMatchObject({ status: 'failed' });
-    await expect(sendResendEmail({ ...message, to: ['customer@example.com'], subject: 'Order\\nBcc: attacker@example.com' })).resolves.toMatchObject({ status: 'failed' });
+    await expect(sendResendEmail({ ...message, to: ['customer@example.com'], subject: 'Order\nBcc: attacker@example.com' })).resolves.toMatchObject({ status: 'failed' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
