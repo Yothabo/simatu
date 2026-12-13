@@ -125,15 +125,15 @@ if (INVOICE_PRODUCTS.length !== 12
 }
 
 for (const [key, expected] of Object.entries({
-  MARKETPLACE_ENVIRONMENT: 'beta',
-  MARKETPLACE_BETA_FIXTURES_ENABLED: 'true',
+  MARKETPLACE_ENVIRONMENT: 'testing',
+  MARKETPLACE_TEST_FIXTURES_ENABLED: 'true',
   MARKETPLACE_PAYMENT_PROVIDER: 'simulated',
   MARKETPLACE_ALLOW_SIMULATED_PAYMENTS: 'true',
 })) {
   if (readEnv(key) !== expected) throw new Error(key + ' must be ' + expected + '.');
 }
 if (readEnv('VERCEL_ENV') === 'production' || readEnv('CONTEXT') === 'production') {
-  throw new Error('Refusing to generate Beta fixtures from a production runtime.');
+  throw new Error('Refusing to generate test fixtures from a production runtime.');
 }
 const databaseUrl = readEnv('SUPABASE_DB_URL');
 const unsplashKey = readEnv('UNSPLASH_ACCESS_KEY') || readEnv('VITE_UNSPLASH_ACCESS_KEY');
