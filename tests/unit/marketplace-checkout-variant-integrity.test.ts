@@ -37,8 +37,8 @@ beforeEach(() => {
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
   vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
   vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
-  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+  vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
   vi.stubEnv('VERCEL_ENV', 'preview');
   vi.stubEnv('MARKETPLACE_PAYMENT_TEST_BATCH_ID', 'sim-014-variant-checkout');
   mocks.sendEmail.mockResolvedValue({ status: 'not_configured' });
