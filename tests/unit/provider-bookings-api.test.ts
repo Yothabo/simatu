@@ -60,7 +60,7 @@ describe('provider booking administration API', () => {
     expect(payload.statuses).toContain('requested');
   });
 
-  it('includes isolated test bookings only when the Beta fixture gate is enabled', async () => {
+  it('includes isolated test bookings only when the explicit testing fixture gate is enabled', async () => {
     mocks.canViewFixtures.mockReturnValue(true);
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
     const response = await providerBookings(request());
