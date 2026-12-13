@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-13T22:06:03.364Z",
+  "updatedAt": "2026-12-13T22:08:58.456Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5011,7 +5011,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Completed current-state audit of 44 Netlify function entry points and 12 shared modules, representative frontend callers, Netlify/Vercel API routing, serverless PostgreSQL pool sizing, Resend/notification ownership, 62-table Supabase schema posture, RLS/grants, indexes/constraints/triggers, 29 migration records, exact aggregate counts, fixture classification, dual product ownership, missing storefront routes, dormant listing migration, JXL gap and data-preservation risks. Recorded SIM-016 history and local/remote register discrepancy. Hardened Resend delivery with a 10-second timeout, recipient/subject validation, generic errors and no automatic retries; aligned the order-email regression test. Read-only database inspection only. Latest CI before this commit passed task validation, scope guard, controller tests, TypeScript and production build; 579 tests passed and six failed (five out-of-scope UI failures and one email expectation now corrected). Verification remains open."
+          "evidence": "Completed current-state route/ownership tracing for platform products, store discovery, variants/attributes, inventory, checkout/orders, simulated payment/refund, provider services/pricing/availability/bookings and transactional notifications. Recorded exact Supabase aggregate/status counts and security posture. Shared Resend regression test now matches the generic error contract. CI run 49170249053 passed task validation, scope guard, task-controller tests, TypeScript and production build; unit tests 580 passed, five unrelated marketplace UI tests failed. Supabase read-only audit run 49170249057 passed. Verification remains open for the full 44-route caller/permission matrix, Vercel/Netlify path validation and SIM-016 local register reconciliation."
         }
       },
       "checkpoints": [
@@ -5066,6 +5066,17 @@
             "tests/unit/marketplace-order-email.test.ts",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Core product/store/stock/order/payment/refund/booking/notification ownership paths traced; latest CI records five remaining out-of-scope UI failures.",
+          "stage": "implement",
+          "createdAt": "2026-12-13T22:08:58.456Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch update prepared",
+          "changedFiles": [
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -5114,7 +5125,7 @@
         "The remote task register has no SIM-016 record. Historical local work indicates SIM-016 was created for shared marketplace data loading/caching and paused at INSPECT; preserve its commits/evidence and reconcile the local register before closing SIM-018. Do not recreate or activate SIM-016 automatically."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T22:06:03.364Z",
+      "updatedAt": "2026-12-13T22:08:58.456Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
