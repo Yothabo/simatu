@@ -1,3 +1,5 @@
+import { sendResendEmail } from './resend-email.mjs';
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -148,39 +150,17 @@ export function buildMarketplaceOrderEmail({ order, items, payment }) {
 }
 
 export async function sendMarketplaceOrderEmail({ order, items, payment }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return { status: 'not_configured' };
   const message = buildMarketplaceOrderEmail({ order, items, payment });
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from,
-        to: [order.customer_email],
-        ...message,
-        tags: [
-          { name: 'type', value: 'marketplace-order-confirmation' },
-          { name: 'order', value: order.order_number },
-        ],
-      }),
-    });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || !result?.id) {
-      return {
-        status: 'failed',
-        error: String(result?.message || result?.name || `Resend returned HTTP ${response.status}`).slice(0, 500),
-      };
-    }
-    return { status: 'sent', id: result.id };
-  } catch (error) {
-    return {
-      status: 'failed',
-      error: String(error?.message || 'Email delivery failed.').slice(0, 500),
-    };
-  }
+  const result = await sendResendEmail({
+    to: [order.customer_email],
+    ...message,
+    tags: [
+      { name: 'type', value: 'marketplace-order-confirmation' },
+      { name: 'order', value: order.order_number },
+    ],
+  });
+  if (result.status === 'sent') return result;
+  return result.status === 'not_configured'
+    ? { status: 'not_configured' }
+    : { status: 'failed', error: result.error || 'Email delivery failed.' };
 }
