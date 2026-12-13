@@ -690,3 +690,18 @@ Changes to the approved target architecture must be documented and reviewed befo
 Architecture decisions must include their rationale, consequences and affected components.
 
 The architecture must evolve with the platform while preserving the approved business and operating principles.
+
+
+---
+
+## 13. Pre-Pilot Integrated System Baseline
+
+For pre-pilot development and January 2027 pilot testing, the operational system consists of one React/Vite frontend codebase, the existing Netlify Functions/API backend, and one shared non-production Supabase testing database.
+
+Retain the existing frontend/API hosting arrangement where practical. The fact that Vercel and Netlify currently provide different hosting responsibilities does not create separate product environments or separate release tracks. Local development and deployed testing must use the same application contracts and the designated shared testing database.
+
+The NestJS modular-monolith model described as a target direction remains deferred. It must not trigger a backend rewrite or hosting migration before the pilot. Keep the backend logically cohesive, preserve clear module boundaries, and improve the current implementation incrementally.
+
+The shared database is for development and pilot testing only. Test fixtures must be identifiable and isolated from ordinary marketplace discovery and genuine transaction representations. Payment processing remains simulated/test-only. Production infrastructure separation, dedicated production data services and release topology are future decisions to revisit only after the pilot has been completed and evaluated.
+
+This baseline prioritises a working, secure and verifiable integrated system over premature infrastructure expansion. Authentication, authorisation, store isolation, data integrity, transaction safety and recoverability remain mandatory even in the shared testing environment.
