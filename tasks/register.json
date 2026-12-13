@@ -1,8 +1,8 @@
 {
   "version": 1,
   "activeTaskId": null,
-  "nextTaskId": "SIM-011",
-  "updatedAt": "2026-12-12T18:27:14.388Z",
+  "nextTaskId": "SIM-018",
+  "updatedAt": "2026-12-13T20:06:19.193Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -111,9 +111,14 @@
         "The lockfile remains inconsistent with npm ci; tracked separately as SIM-003 so CI can return to deterministic clean installs."
       ],
       "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "diffReviewedAt": "2026-12-04T00:00:00.000Z",
-      "completedAt": "2026-12-04T00:00:00.000Z"
+      "completedAt": "2026-12-04T00:00:00.000Z",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018"
+      ]
     },
     {
       "id": "SIM-002",
@@ -228,9 +233,14 @@
       "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T00:00:00.000Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "completedAt": "2026-12-04T00:00:00.000Z",
-      "diffReviewedAt": "2026-12-04T00:00:00.000Z"
+      "diffReviewedAt": "2026-12-04T00:00:00.000Z",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018"
+      ]
     },
     {
       "id": "SIM-003",
@@ -359,17 +369,22 @@
       "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-04T00:00:00.000Z",
-      "updatedAt": "2026-12-04T21:31:03.038Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-04T21:27:57.719Z",
       "diffReviewedAt": "2026-12-04T21:31:03.038Z",
-      "completedAt": "2026-12-04T21:31:03.038Z"
+      "completedAt": "2026-12-04T21:31:03.038Z",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018"
+      ]
     },
     {
       "id": "SIM-004",
       "title": "Validate and remediate the performance, latency and security assessment",
       "objective": "Independently verify the supplied A–F findings against current Simatu source, infrastructure configuration and test behavior; produce a risk-ranked evidence-based remediation plan and implement only approved, safe changes in phased scope.",
-      "status": "paused",
-      "currentStage": "implement",
+      "status": "blocked",
+      "currentStage": null,
       "scope": [
         "netlify/functions/_shared/auth.mjs",
         "netlify/functions/admin-context.mjs",
@@ -837,7 +852,7 @@
         "Review and remove the obsolete VITE_GNEWS_API_KEY placeholder from .env.example only after confirming there are no current consumers or Netlify environment dependencies."
       ],
       "createdAt": "2026-12-04T21:31:03.038Z",
-      "updatedAt": "2026-12-08T14:51:31.766Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-04T21:31:08.923Z",
       "pauseHistory": [
         {
@@ -860,7 +875,7 @@
       ],
       "pausedAt": "2026-12-08T14:51:31.766Z",
       "resumedAt": "2026-12-07T23:48:53.701Z",
-      "pausedState": {
+      "historicalPauseState": {
         "currentStage": "implement",
         "stageRecords": {
           "inspect": {
@@ -993,7 +1008,37 @@
         "reason": "Paused by owner direction: SIM-004 is cleanup/hardening work and should not consume current delivery time. Preserve its implementation and defer remaining operational checks; prioritize Pharmaceuticals marketplace category.",
         "branch": "codex/simatu-work",
         "gitStatus": "Remote task-register checkpoint only; local working-tree status was not inspected."
-      }
+      },
+      "historicalPausedAt": "2026-12-08T14:51:31.766Z",
+      "historicalPauseHistory": [
+        {
+          "pausedAt": "2026-12-07T15:25:35.550Z",
+          "stage": "implement",
+          "reason": "Switching focus to Moodboard and marketplace discovery architecture",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": [],
+          "resumedAt": "2026-12-07T23:48:53.701Z"
+        },
+        {
+          "pausedAt": "2026-12-08T14:51:31.766Z",
+          "stage": "implement",
+          "reason": "Paused by owner direction: SIM-004 is cleanup/hardening work and should not consume current delivery time. Preserve its implementation and defer remaining operational checks; prioritize Pharmaceuticals marketplace category.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote task-register checkpoint only; local working-tree status was not inspected.",
+          "changedFiles": []
+        }
+      ],
+      "legacyStatus": "paused",
+      "legacyCurrentStage": "implement",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-033",
+        "SIM-034",
+        "SIM-036"
+      ]
     },
     {
       "id": "SIM-005",
@@ -1246,17 +1291,24 @@
       "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-07T17:29:34.852Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-07T15:25:43.823Z",
       "diffReviewedAt": "2026-12-07T17:30:15.302Z",
-      "completedAt": "2026-12-07T17:30:21.791Z"
+      "completedAt": "2026-12-07T17:30:21.791Z",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-022",
+        "SIM-023"
+      ]
     },
     {
       "id": "SIM-012",
       "title": "Audit Moodboard and marketplace performance after data-architecture optimization",
       "objective": "Independently measure the production-representative performance of Moodboard and marketplace journeys after SIM-005, verify that request, rendering and backend costs have materially improved, and identify any remaining latency or scalability risks with evidence.",
-      "status": "paused",
-      "currentStage": "verify",
+      "status": "blocked",
+      "currentStage": null,
       "scope": [
         "src/systems/homepage/discover",
         "src",
@@ -1534,7 +1586,7 @@
         "Complete representative mobile and desktop browser measurements; keep Beta deployment and real-device results separate from local Netlify timings."
       ],
       "createdAt": "2026-12-06T19:10:00.000Z",
-      "updatedAt": "2026-12-07T23:15:29.980Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-07T18:07:19.717Z",
       "diffReviewedAt": "2026-12-07T18:35:07.953Z",
       "pauseHistory": [
@@ -1563,7 +1615,7 @@
       ],
       "pausedAt": "2026-12-07T23:15:29.980Z",
       "resumedAt": "2026-12-07T19:22:10.007Z",
-      "pausedState": {
+      "historicalPauseState": {
         "currentStage": "verify",
         "stageRecords": {
           "inspect": {
@@ -1675,7 +1727,40 @@
         "reason": "Local verification completed: Moodboard physics tests, TypeScript, production build, full unit suite and manual Cart/Checkout persistence all passed. Production-representative mobile and desktop benchmark remains unavailable because the configured Beta preview does not serve the required marketplace API routes. Parked without blocking further development; retain the benchmark as outstanding.",
         "branch": "codex/simatu-work",
         "gitStatus": "M tasks/register.json"
-      }
+      },
+      "historicalPausedAt": "2026-12-07T23:15:29.980Z",
+      "historicalPauseHistory": [
+        {
+          "pausedAt": "2026-12-07T18:35:15.416Z",
+          "stage": "verify",
+          "reason": "Source/database audit and remediation backlog are documented and verified, but the required browser performance benchmark is blocked: the owner-configured Netlify Beta branch is still at 78ce898 (26 Nov), all five marketplace API routes on the Beta site return 404 HTML, Vercel preview routes APIs to SPA HTML, and no browser runtime is available. Resume only after an owner-authorized deploy preview of codex/simatu-work with working Netlify functions or a confirmed equivalent preview URL and browser runtime. Do not merge into beta or deploy production.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md\n M tasks/register.json",
+          "changedFiles": [
+            "docs/architecture/MARKETPLACE_DISCOVERY_PERFORMANCE_AUDIT.md",
+            "tasks/register.json"
+          ],
+          "resumedAt": "2026-12-07T19:22:10.007Z"
+        },
+        {
+          "pausedAt": "2026-12-07T23:15:29.980Z",
+          "stage": "verify",
+          "reason": "Local verification completed: Moodboard physics tests, TypeScript, production build, full unit suite and manual Cart/Checkout persistence all passed. Production-representative mobile and desktop benchmark remains unavailable because the configured Beta preview does not serve the required marketplace API routes. Parked without blocking further development; retain the benchmark as outstanding.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "legacyStatus": "paused",
+      "legacyCurrentStage": "verify",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-034"
+      ]
     },
     {
       "id": "SIM-006",
@@ -1708,7 +1793,15 @@
         "Superseded and consolidated into SIM-005; do not activate or execute separately."
       ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-06T19:10:00.000Z"
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "legacyStatus": "blocked",
+      "legacyCurrentStage": null,
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-019"
+      ]
     },
     {
       "id": "SIM-007",
@@ -1743,7 +1836,15 @@
         "Superseded and consolidated into SIM-005; do not activate or execute separately."
       ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-06T19:10:00.000Z"
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "legacyStatus": "blocked",
+      "legacyCurrentStage": null,
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-034"
+      ]
     },
     {
       "id": "SIM-008",
@@ -1778,7 +1879,15 @@
         "Superseded and consolidated into SIM-005; do not activate or execute separately."
       ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-06T19:10:00.000Z"
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "legacyStatus": "blocked",
+      "legacyCurrentStage": null,
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-034"
+      ]
     },
     {
       "id": "SIM-009",
@@ -1812,7 +1921,15 @@
         "Superseded and consolidated into SIM-005; do not activate or execute separately."
       ],
       "createdAt": "2026-12-04T21:58:28.644Z",
-      "updatedAt": "2026-12-06T19:10:00.000Z"
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "legacyStatus": "blocked",
+      "legacyCurrentStage": null,
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-023"
+      ]
     },
     {
       "id": "SIM-010",
@@ -1917,15 +2034,20 @@
       "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-06T15:21:33.038Z",
-      "updatedAt": "2026-12-07T23:46:16.734Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-07T23:15:36.664Z",
       "diffReviewedAt": "2026-12-07T23:47:19.858Z",
-      "completedAt": "2026-12-07T23:47:45.371Z"
+      "completedAt": "2026-12-07T23:47:45.371Z",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018"
+      ]
     },
     {
       "id": "SIM-011",
       "title": "Retire deferred store-product listing migration and enforce central-only product ownership",
-      "status": "queued",
+      "status": "blocked",
       "currentStage": null,
       "scope": [
         "database/migrations/20261127_006_store_product_listings_foundation.sql",
@@ -1957,14 +2079,24 @@
         "Confirm the Netlify Beta database mapping before treating the connected Supabase project's schema inventory as definitive for Beta."
       ],
       "createdAt": "2026-12-06T16:30:28.266Z",
-      "updatedAt": "2026-12-06T16:30:28.267Z"
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "legacyStatus": "queued",
+      "legacyCurrentStage": null,
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-019",
+        "SIM-020",
+        "SIM-021"
+      ]
     },
     {
       "id": "SIM-013",
       "title": "Complete marketplace catalogue and purchase-cycle test fixtures",
       "objective": "Provide isolated synthetic data for product, inventory, order, provider-service and analytics screen testing while preserving public catalogue isolation and the Beta-only simulated-payment gate.",
-      "status": "paused",
-      "currentStage": "verify",
+      "status": "blocked",
+      "currentStage": null,
       "scope": [
         "tasks/register.json",
         "database/migrations",
@@ -3050,10 +3182,21 @@
         "Pull the latest full-screen product-detail redesign and verify category and moodboard product clicks: instant cached render, retained background, edge-to-edge image hero, scrollable product information, fixed Cancel/Add to cart action bar, safe-area spacing, back navigation/scroll restoration, and direct product URLs. Run focused product detail and moodboard tests, npm run build, npm run test:unit, and inspect desktop/mobile visuals."
       ],
       "createdAt": "2026-12-08T14:51:31.766Z",
-      "updatedAt": "2026-12-11T14:17:07.349Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-08T14:51:31.766Z",
       "diffReviewedAt": "2026-12-10T00:00:00.000Z",
-      "pausedState": {
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-11T14:17:07.349Z",
+          "stage": "verify",
+          "reason": "Paused to prioritise the separate marketplace product attribute governance and exposure remediation task.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote working tree clean at inspected HEAD",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-11T14:17:07.349Z",
+      "historicalPauseState": {
         "currentStage": "verify",
         "stageRecords": {
           "implement": {
@@ -3340,7 +3483,8 @@
         "branch": "codex/simatu-work",
         "gitStatus": "remote working tree clean at inspected HEAD"
       },
-      "pauseHistory": [
+      "historicalPausedAt": "2026-12-11T14:17:07.349Z",
+      "historicalPauseHistory": [
         {
           "pausedAt": "2026-12-11T14:17:07.349Z",
           "stage": "verify",
@@ -3350,14 +3494,25 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-11T14:17:07.349Z"
+      "legacyStatus": "paused",
+      "legacyCurrentStage": "verify",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-021",
+        "SIM-025",
+        "SIM-027",
+        "SIM-030",
+        "SIM-031"
+      ]
     },
     {
       "id": "SIM-014",
       "title": "Correct marketplace product attribute governance and public/admin projections",
       "objective": "Make marketplace product attributes coherent, validated, correctly scoped to products or variants, and securely projected to customer discovery versus administrator workflows without exposing supplier, cost, procurement, or unverified regulatory data.",
-      "status": "paused",
-      "currentStage": "verify",
+      "status": "blocked",
+      "currentStage": null,
       "scope": [
         "database/fixtures",
         "database/migrations",
@@ -3956,9 +4111,20 @@
         "Exercise payment-status transition and reservation release/commit through the deployed marketplace-orders API."
       ],
       "createdAt": "2026-12-11T14:17:07.349Z",
-      "updatedAt": "2026-12-12T10:42:21.389Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-11T14:17:07.349Z",
-      "pausedState": {
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-12T10:42:21.389Z",
+          "stage": "verify",
+          "reason": "Owner instructed to pause SIM-014 so the separate product-detail origin persistence task can be registered and worked without mixing scopes.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch state recorded; local working-tree status unavailable",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-12T10:42:21.389Z",
+      "historicalPauseState": {
         "currentStage": "verify",
         "stageRecords": {
           "inspect": {
@@ -4209,7 +4375,8 @@
         "branch": "codex/simatu-work",
         "gitStatus": "remote branch state recorded; local working-tree status unavailable"
       },
-      "pauseHistory": [
+      "historicalPausedAt": "2026-12-12T10:42:21.389Z",
+      "historicalPauseHistory": [
         {
           "pausedAt": "2026-12-12T10:42:21.389Z",
           "stage": "verify",
@@ -4219,14 +4386,22 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-12T10:42:21.389Z"
+      "legacyStatus": "paused",
+      "legacyCurrentStage": "verify",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-019",
+        "SIM-021"
+      ]
     },
     {
       "id": "SIM-015",
       "title": "Preserve product-detail navigation origin and discovery state",
       "objective": "Ensure opening a product from a marketplace subcategory or predictive-search result preserves the exact originating route and UI state, so closing product details returns to the same subcategory/list/scroll position or the same search results and query.",
-      "status": "paused",
-      "currentStage": "verify",
+      "status": "blocked",
+      "currentStage": null,
       "scope": [
         "src/app/App.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
@@ -4400,10 +4575,21 @@
         "Full unit suite has one unrelated MarketplaceProductDetailPage variant-option failure: expected 2 cart items but received 3 (unexpected variant-400). Do not expand SIM-015 to fix it without owner direction."
       ],
       "createdAt": "2026-12-12T11:00:37.797Z",
-      "updatedAt": "2026-12-12T18:22:41.406Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-12T11:00:37.797Z",
       "diffReviewedAt": "2026-12-12T11:05:58.737Z",
-      "pausedState": {
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-12T18:22:41.406Z",
+          "stage": "verify",
+          "reason": "Pause SIM-015 while implementing permanent standing UI-maintenance governance; preserve its VERIFY evidence and outstanding unit-test issue.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch clean at 92e62bb80c67272e9b86bab55c09091846af1ece; local working-tree status unavailable.",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-12T18:22:41.406Z",
+      "historicalPauseState": {
         "currentStage": "verify",
         "stageRecords": {
           "inspect": {
@@ -4500,7 +4686,8 @@
         "branch": "codex/simatu-work",
         "gitStatus": "Remote branch clean at 92e62bb80c67272e9b86bab55c09091846af1ece; local working-tree status unavailable."
       },
-      "pauseHistory": [
+      "historicalPausedAt": "2026-12-12T18:22:41.406Z",
+      "historicalPauseHistory": [
         {
           "pausedAt": "2026-12-12T18:22:41.406Z",
           "stage": "verify",
@@ -4510,45 +4697,23 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-12T18:22:41.406Z"
-    },
-    {
-      "id": "SIM-UI",
-      "taskType": "standing",
-      "title": "Continuous UI Maintenance",
-      "objective": "Provide a permanently open governance lane for isolated presentation-only UI maintenance without requiring a new normal task or lifecycle transitions for each visual refinement.",
-      "status": "standing",
-      "currentStage": null,
-      "scope": [
-        "src",
-        "public",
-        "tests/unit"
-      ],
-      "acceptanceCriteria": [
-        "Presentation-only React view, stylesheet, static UI asset and component-test changes can be made while a normal task is active.",
-        "The standing task never occupies the normal active slot and is never activated, paused or completed.",
-        "UI-only changes are explicitly marked and pass the presentation allowlist.",
-        "No backend, database, business logic, auth, dependency, infrastructure or configuration work is admitted through this standing task.",
-        "No task-register update, checkpoint or changedFiles entry is required for each UI maintenance batch."
-      ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
-      "verification": {
-        "checks": []
-      },
-      "finalDiffReviewed": false,
-      "outstanding": [],
-      "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2026-12-12T18:22:41.406Z"
+      "legacyStatus": "paused",
+      "legacyCurrentStage": "verify",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018",
+        "SIM-022",
+        "SIM-024"
+      ]
     },
     {
       "id": "SIM-017",
       "taskType": "standard",
       "title": "Introduce permanent standing UI maintenance governance",
       "objective": "Add a permanent SIM-UI standing task that can accept isolated presentation-only maintenance without occupying or blocking the single active normal-task slot, while preserving strict governance for all other engineering work.",
-      "status": "paused",
-      "currentStage": "verify",
+      "status": "blocked",
+      "currentStage": null,
       "scope": [
         "scripts/task-controller.mjs",
         "tests/task-controller.test.mjs",
@@ -4677,9 +4842,20 @@
         "Resolve the unrelated MarketplaceProductDetailPage.tsx:366 product-card price type mismatch under its own UI/product-card work before claiming a clean global TypeScript/build verification."
       ],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2026-12-12T18:27:14.388Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
       "activatedAt": "2026-12-12T18:22:41.406Z",
-      "pausedState": {
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-12T18:27:14.388Z",
+          "stage": "verify",
+          "reason": "Standing UI governance implementation and controller tests are complete; pause at VERIFY because the global TypeScript gate is blocked by an unrelated MarketplaceProductDetailPage product-card type mismatch outside SIM-017 scope.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch at 632c11f14b50862ad59ff72ed93a2f3bbd9b82f8; local working-tree status unavailable.",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-12T18:27:14.388Z",
+      "historicalPauseState": {
         "currentStage": "verify",
         "stageRecords": {
           "inspect": {
@@ -4750,7 +4926,8 @@
         "branch": "codex/simatu-work",
         "gitStatus": "Remote branch at 632c11f14b50862ad59ff72ed93a2f3bbd9b82f8; local working-tree status unavailable."
       },
-      "pauseHistory": [
+      "historicalPausedAt": "2026-12-12T18:27:14.388Z",
+      "historicalPauseHistory": [
         {
           "pausedAt": "2026-12-12T18:27:14.388Z",
           "stage": "verify",
@@ -4760,7 +4937,925 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-12T18:27:14.388Z"
+      "legacyStatus": "paused",
+      "legacyCurrentStage": "verify",
+      "historical": true,
+      "historicalDisposition": "Retained as evidence; removed from active queue by the dual-commerce programme reset. Revalidate relevant work under linked fresh tasks.",
+      "supersededBy": [
+        "SIM-018"
+      ]
+    },
+    {
+      "id": "SIM-018",
+      "title": "Rebaseline the full Simatu codebase, data model and commerce architecture",
+      "objective": "Inventory routes, admin roles, product/storefront/provider modules, discovery and commerce flows.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Evidence-backed current and target state baseline restoring platform-owned products, store-owned storefront products and independent provider services.",
+      "acceptanceCriteria": [
+        "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
+        "Inspect intended Beta Supabase schema read-only: tables, columns, constraints, FKs, indexes, RLS, grants, migration ledger and aggregate counts; classify fixtures separately.",
+        "Trace product/listing/variant/attribute/stock/order/payment/refund/booking/notification ownership end to end.",
+        "Reconcile historical task evidence including missing/divergent SIM-016 and local/remote SIM-018; preserve evidence and unresolved checks.",
+        "Define dual product ownership, seller/store, stock, order, fulfilment and financial boundaries; services remain a separate booking domain.",
+        "Record risks, dependencies, migration/data-preservation requirements and phased delivery plan.",
+        "Add dependency/priority validation to task governance; activation must reject unmet dependencies.",
+        "No application implementation, DB mutation, migration execution, deployment, protected branch operation or destructive action.",
+        "Run read-only source/schema checks and task-controller tests; record limitations."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "foundation",
+      "dependsOn": [],
+      "deliveryPhase": [
+        "src",
+        "netlify/functions",
+        "database",
+        "supabase",
+        "tests",
+        "docs/architecture",
+        "scripts/task-controller.mjs",
+        "AGENTS.md",
+        "tasks/register.json",
+        "package.json",
+        "netlify.toml",
+        "vercel.json"
+      ],
+      "queueSequence": 1,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-019",
+      "title": "Define the dual-ownership product catalogue and store commerce contract",
+      "objective": "Define product owner, product identity, seller/listing, SKU, variant, attributes and public/admin projections.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Define one coherent product model for Simatu-owned marketplace products and store-owned products sold through store storefronts.",
+      "acceptanceCriteria": [
+        "Separate Simatu-owned identity from a store's listing and commercial terms for a shared platform product.",
+        "Define store-owned product identity, store price, promotions, stock, media, publication and fulfilment.",
+        "Define ownership, sharing, approval, seller and cross-store isolation rules.",
+        "Keep provider services/bookings separate from products.",
+        "Product names must not duplicate package quantity or variant values.",
+        "Define historical order snapshots, migration compatibility and API contracts before implementation."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "product-domain",
+      "dependsOn": [
+        "SIM-018"
+      ],
+      "deliveryPhase": [
+        "src/domain",
+        "src/features/admin/types",
+        "netlify/functions/_shared",
+        "database/migrations",
+        "docs/architecture",
+        "tests"
+      ],
+      "queueSequence": 2,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-033",
+      "title": "Establish unified product, store and provider security boundaries",
+      "objective": "Define permission matrix for super_admin/store_admin and approved future roles.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Enforce backend authorization, RLS, grants and data projections across platform admins, store admins, both product ownership models and service providers.",
+      "acceptanceCriteria": [
+        "Enforce store and product ownership in every API; frontend visibility and request IDs are not security controls.",
+        "Review RLS, grants, security-definer functions, storage and service-role boundaries.",
+        "Exclude supplier cost, margins, procurement notes, internal notes and unverified regulatory data from public projections.",
+        "Use customer name/phone only for order processing and fulfilment; no segmentation, lifetime value or marketing profiles.",
+        "Ensure fixture gates cannot expose synthetic rows in production.",
+        "Review mutable search_path and auth RLS initplan findings; prioritize with tests.",
+        "Add adversarial cross-tenant, escalation, leakage and fixture-isolation tests."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "security",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-019"
+      ],
+      "deliveryPhase": [
+        "netlify/functions/_shared",
+        "netlify/functions",
+        "database/migrations",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 3,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-020",
+      "title": "Restore store product and storefront administration experience",
+      "objective": "Restore store_admin product catalogue, editor, variants, store pricing, media and publication controls.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Reintroduce store-admin product selling modules while keeping platform catalogue management and provider-service modules distinct.",
+      "acceptanceCriteria": [
+        "Provide store-scoped stock and order entry points.",
+        "Keep super-admin platform product management distinct from store-admin product management.",
+        "Retain provider services and bookings as separate modules.",
+        "Build against SIM-019 contracts with typed adapters and gated fixtures where APIs are pending.",
+        "Test role visibility, create/edit, empty/loading/error and store isolation.",
+        "No backend permission or schema changes in this frontend task."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "storefront-admin",
+      "dependsOn": [
+        "SIM-019",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "src/features/admin",
+        "src/pages/admin",
+        "src/systems",
+        "tests/unit"
+      ],
+      "queueSequence": 4,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-021",
+      "title": "Implement store-owned product catalogue, listings and inventory APIs",
+      "objective": "Select canonical persistence after SIM-018/019; do not blindly reactivate legacy products or assume dormant migration is deployed.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Implement trusted persistence and APIs for store-owned products/listings while retaining Simatu-owned marketplace products and provider services.",
+      "acceptanceCriteria": [
+        "Use forward-only reviewed migrations with preservation and rollback notes; no hosted execution without separate approval.",
+        "Enforce active store_admin scope and explicitly permissioned platform oversight.",
+        "Support identity, variants, attributes, price, media and publication.",
+        "Implement store-owned stock balances, reservations and append-only movement ledger separate from central stock.",
+        "Protect internal costs and notes; test cross-store access, RLS/grants, validation and migration safety."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "storefront-commerce",
+      "dependsOn": [
+        "SIM-019",
+        "SIM-020",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "database/migrations",
+        "database/fixtures",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 5,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-022",
+      "title": "Restore customer-facing independent store storefront experiences",
+      "objective": "Restore approved store routes and stable store-context resolution.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Restore public store storefront shopping alongside central marketplace discovery.",
+      "acceptanceCriteria": [
+        "Render store listings, price, variants, availability and store identity from typed contracts.",
+        "Separate central product pages from store storefront product pages.",
+        "Preserve moodboard and product-detail navigation state.",
+        "Support loading, empty, unavailable and error states.",
+        "No fabricated production products or ungated mock arrays; add route and visibility tests."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "storefront-discovery",
+      "dependsOn": [
+        "SIM-019",
+        "SIM-020"
+      ],
+      "deliveryPhase": [
+        "src/systems/homepage",
+        "src/app",
+        "src/features",
+        "tests/unit"
+      ],
+      "queueSequence": 6,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-023",
+      "title": "Implement public store catalogue discovery and storefront APIs",
+      "objective": "Resolve stores by approved slug/domain and enforce active/publication state.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Expose safe public store, listing and product projections for storefront and marketplace discovery.",
+      "acceptanceCriteria": [
+        "Return store products/listings, store-specific prices, variants, public attributes and availability.",
+        "Keep platform-owned products separately identifiable when shared by stores.",
+        "Paginate/filter; avoid unbounded responses and N+1 queries.",
+        "Exclude fixtures, private fields, unpublished listings and restricted attributes.",
+        "Define cache/invalidation and test leakage, visibility, pagination and cache behavior."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "storefront-discovery",
+      "dependsOn": [
+        "SIM-019",
+        "SIM-021",
+        "SIM-022",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "netlify.toml",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 7,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-024",
+      "title": "Adapt cart and checkout frontend for platform and store-owned products",
+      "objective": "Represent cart lines with product, variant, listing, owner and store context IDs.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Make cart/checkout ownership-aware without trusting client price, stock or payment state.",
+      "acceptanceCriteria": [
+        "Prevent incompatible seller/store lines being silently combined; show approved checkout grouping.",
+        "Display server-reconciled price, availability, delivery and store identity.",
+        "Preserve cart and detail navigation state.",
+        "Collect only details needed to process and fulfil orders.",
+        "Test mixed ownership, variants, stale prices, stock and cart restoration; no backend transaction logic."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "checkout-frontend",
+      "dependsOn": [
+        "SIM-019",
+        "SIM-021",
+        "SIM-022",
+        "SIM-023"
+      ],
+      "deliveryPhase": [
+        "src/systems/marketplace/cart",
+        "src/systems/homepage",
+        "src/features",
+        "tests/unit"
+      ],
+      "queueSequence": 8,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-025",
+      "title": "Implement multi-ownership checkout, orders and inventory transaction engine",
+      "objective": "Validate product/listing/variant/store relationships and recalculate prices, fees and stock server-side.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Implement authoritative checkout and order processing for both product models with correct stock reservations, order ownership and immutable snapshots.",
+      "acceptanceCriteria": [
+        "Use transactions, locking, idempotency and reservation expiry/release.",
+        "Create seller/store-specific orders or groups per approved contract; define fulfilment/refund boundaries.",
+        "Maintain separate central and store stock ledgers.",
+        "Snapshot product, variant, seller, price and tax data on order lines.",
+        "Keep customer name/phone strictly for processing and fulfilment.",
+        "Test duplicate submissions, races, cross-store attacks, cancellation and rollback."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "checkout-backend",
+      "dependsOn": [
+        "SIM-019",
+        "SIM-021",
+        "SIM-023",
+        "SIM-024",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "database/migrations",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 9,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-026",
+      "title": "Integrate provider-independent payment processing and reconciliation",
+      "objective": "Evaluate Paystack and suitable South African alternatives for ZAR, settlement, methods, refunds, fees and onboarding.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Introduce provider-independent payments and authoritative webhook-driven payment state.",
+      "acceptanceCriteria": [
+        "Confirm provider commercial eligibility; do not assume Stripe South African direct onboarding.",
+        "Verify webhook signatures, idempotency and event ordering.",
+        "Support pending/success/failure/expiry/refund/reconciliation states.",
+        "Simulated payments remain isolated to explicitly enabled non-production fixtures.",
+        "Never mark paid from browser redirects; no live credentials/payments without approval."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "payments",
+      "dependsOn": [
+        "SIM-025",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "src",
+        "database/migrations",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 10,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-028",
+      "title": "Complete provider service administration experience",
+      "objective": "Retain provider profile, category participation, service configuration, prices, delivery, media and availability.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Complete provider service catalogue and operations screens without merging services into product selling.",
+      "acceptanceCriteria": [
+        "Enforce assigned store/provider scope in UI contracts.",
+        "Expose service lifecycle/review state and operational actions.",
+        "Keep bookings separate from product orders and stock.",
+        "Add lifecycle, permission and empty/error-state tests; record backend gaps for SIM-030."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "provider-admin",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "src/features/admin/components/provider-services",
+        "src/features/admin/components/provider-bookings",
+        "src/features/admin",
+        "tests/unit"
+      ],
+      "queueSequence": 11,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-029",
+      "title": "Restore and complete public service discovery and booking frontend",
+      "objective": "Use published provider-service data, not static placeholders.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Expose approved provider services and a customer booking journey alongside product shopping.",
+      "acceptanceCriteria": [
+        "Show provider identity, details, price model, delivery/location and availability.",
+        "Keep service details/date-time selection separate from product cart lines.",
+        "Exclude unpublished services and unapproved categories.",
+        "Preserve moodboard language and add discovery/navigation/form tests."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "provider-discovery",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-028"
+      ],
+      "deliveryPhase": [
+        "src/systems/homepage",
+        "src/systems/marketplace",
+        "src/app",
+        "tests/unit"
+      ],
+      "queueSequence": 12,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-030",
+      "title": "Complete provider availability and booking transaction engine",
+      "objective": "Validate publication, provider eligibility, lead time, booking window, duration, buffers, timezone and capacity server-side.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Harden provider availability and booking persistence for concurrency, capacity, approvals and store scope.",
+      "acceptanceCriteria": [
+        "Prevent overlap/over-capacity under concurrency using transaction-safe controls.",
+        "Snapshot service/provider/price/duration/delivery terms.",
+        "Enforce provider authorization and immutable audit history.",
+        "Isolate test fixtures; test timezone, concurrency, capacity, cancellation and cross-provider access."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "booking-backend",
+      "dependsOn": [
+        "SIM-028",
+        "SIM-029",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "database/migrations",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 13,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-032",
+      "title": "Implement durable transactional communications and notification delivery",
+      "objective": "Add PostgreSQL transactional outbox with idempotent enqueue, retry and terminal/dead-letter state.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Make order, payment, refund, invitation and booking communications durable and retryable.",
+      "acceptanceCriteria": [
+        "Call Resend outside core DB transactions; request-path send must not be sole delivery attempt.",
+        "Support order confirmation/proof of payment, fulfilment, refund and booking notifications.",
+        "Reuse approved custom store invitation design where relevant.",
+        "Verify sender/webhooks and add retry, duplicate and failure tests."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "communications",
+      "dependsOn": [
+        "SIM-025",
+        "SIM-030"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "database/migrations",
+        "tests",
+        "docs/architecture",
+        "docs/operations"
+      ],
+      "queueSequence": 14,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-027",
+      "title": "Complete order fulfilment, returns, refunds and seller settlement workflows",
+      "objective": "Provide store-admin queues/actions restricted to assigned store and separate platform oversight.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Provide store- and platform-scoped order operations for both ownership models.",
+      "acceptanceCriteria": [
+        "Define fulfilment states and permitted transitions.",
+        "Support return/refund request, approval, verification and immutable refund attempts.",
+        "Restock only through authorized inventory movements; refund does not imply restock.",
+        "Preserve historical snapshots/audit; do not invent financial settlement policy.",
+        "Limit customer details to fulfilment and required communications.",
+        "Test permissions, lifecycle, duplicate refunds and inventory outcomes."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "order-operations",
+      "dependsOn": [
+        "SIM-025",
+        "SIM-026",
+        "SIM-032",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "src/features/admin",
+        "src/pages/admin",
+        "netlify/functions",
+        "database/migrations",
+        "tests",
+        "docs"
+      ],
+      "queueSequence": 15,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-031",
+      "title": "Integrate service booking payments and fulfilment lifecycle",
+      "objective": "Keep booking and product-order state machines distinct while reusing payment adapter.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Connect provider bookings to authoritative payment, cancellation, refund and service fulfilment.",
+      "acceptanceCriteria": [
+        "Define provider payout boundary and unresolved policies explicitly.",
+        "Support confirmation, reschedule, cancellation, no-show and completion.",
+        "Handle payment expiry/failure/refund and slot release idempotently.",
+        "Test provider/customer notification and reconciliation."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "booking-operations",
+      "dependsOn": [
+        "SIM-026",
+        "SIM-030",
+        "SIM-032"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "src/features/admin",
+        "database/migrations",
+        "tests",
+        "docs"
+      ],
+      "queueSequence": 16,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-034",
+      "title": "Instrument application, API, database and commerce operations",
+      "objective": "Instrument correlation IDs, handler/pool/query/cache/provider timing without PII.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Measure request, database, checkout, booking, communication and error performance.",
+      "acceptanceCriteria": [
+        "Evaluate Sentry errors/performance and alert thresholds.",
+        "Measure local, preview, Beta and production separately.",
+        "Add health checks and runbooks for payment, outbox, booking and reservation failures.",
+        "Test telemetry redaction and correlation propagation."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "observability",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-025",
+        "SIM-030"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "src",
+        "database/migrations",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 17,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-035",
+      "title": "Implement privacy-controlled product and service discovery analytics",
+      "objective": "Define aggregate event taxonomy at minimum useful granularity.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Provide aggregate discovery insights without customer profiles or use of checkout PII for marketing analytics.",
+      "acceptanceCriteria": [
+        "Never use checkout name/phone, identity or order history for segmentation, repeat-customer metrics, LTV or marketing profiles.",
+        "Apply consent, retention, access and aggregation before PostHog or similar tooling.",
+        "Analytics must be optional and non-blocking; test minimization and retention."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P2",
+      "workstream": "analytics",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-033",
+        "SIM-023",
+        "SIM-029"
+      ],
+      "deliveryPhase": [
+        "netlify/functions",
+        "src",
+        "database/migrations",
+        "tests",
+        "docs/architecture"
+      ],
+      "queueSequence": 18,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-036",
+      "title": "Finalize deployment and runtime architecture decision",
+      "objective": "Inventory current Netlify and Vercel routing/runtime configuration.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Resolve target hosting/runtime before moving workloads, including Netlify-to-Vercel and Supabase region/pooling.",
+      "acceptanceCriteria": [
+        "Define API routing, runtime, regions, secrets and environment separation.",
+        "Verify transaction-pooler compatibility across handlers.",
+        "Define rollback, preview, Beta and production controls; Beta release requires explicit owner approval.",
+        "No hosting configuration changes or deployment in this decision task."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "infrastructure",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-033"
+      ],
+      "deliveryPhase": [
+        "netlify.toml",
+        "vercel.json",
+        "package.json",
+        ".github/workflows",
+        "netlify/functions",
+        "docs/architecture",
+        "tests"
+      ],
+      "queueSequence": 19,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-037",
+      "title": "Execute approved hosting and infrastructure migration",
+      "objective": "Use isolated preview; no production cutover.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Migrate approved app/API runtime only after target architecture and rollback plan are accepted.",
+      "acceptanceCriteria": [
+        "Preserve API/auth/webhook/scheduled-job/background-delivery behavior.",
+        "Verify Supabase connectivity, pooler, timeouts, secrets and latency.",
+        "Run product/storefront/checkout/payment/refund/booking smoke tests.",
+        "Document rollback; no Beta/production switch without explicit approval."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P1",
+      "workstream": "infrastructure",
+      "dependsOn": [
+        "SIM-032",
+        "SIM-034",
+        "SIM-036"
+      ],
+      "deliveryPhase": [
+        "netlify.toml",
+        "vercel.json",
+        "package.json",
+        ".github/workflows",
+        "netlify/functions",
+        "docs/operations",
+        "tests"
+      ],
+      "queueSequence": 20,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-038",
+      "title": "Complete end-to-end release and production readiness gate",
+      "objective": "Complete role-based journeys for platform admins, store admins and customers across both product models and services.",
+      "status": "queued",
+      "currentStage": null,
+      "scope": "Prove the dual product-commerce and provider-service platform secure, correct, observable, recoverable and operationally ready.",
+      "acceptanceCriteria": [
+        "Verify order/payment/refund/fulfilment and booking lifecycles against authoritative backend state in safe test environment.",
+        "Verify RLS/grants, tenant isolation, public projections, fixture exclusion and PII minimization.",
+        "Verify email retries, monitoring, alerts, backups and recovery.",
+        "Run task/architecture checks, TypeScript, build, full unit/integration and browser smoke tests.",
+        "Review migration/backfill reconciliation; hosted execution remains separately authorized.",
+        "Obtain explicit owner approval before production release or protected beta merge."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "priority": "P0",
+      "workstream": "release-readiness",
+      "dependsOn": [
+        "SIM-021",
+        "SIM-023",
+        "SIM-025",
+        "SIM-026",
+        "SIM-027",
+        "SIM-028",
+        "SIM-029",
+        "SIM-030",
+        "SIM-031",
+        "SIM-032",
+        "SIM-033",
+        "SIM-034",
+        "SIM-036",
+        "SIM-037"
+      ],
+      "deliveryPhase": [
+        "src",
+        "netlify/functions",
+        "database",
+        "supabase",
+        "tests",
+        "docs",
+        "AGENTS.md",
+        "tasks/register.json"
+      ],
+      "queueSequence": 21,
+      "blocksProduction": true
+    },
+    {
+      "id": "SIM-UI",
+      "taskType": "standing",
+      "title": "Continuous UI Maintenance",
+      "objective": "Provide a permanently open governance lane for isolated presentation-only UI maintenance without requiring a new normal task or lifecycle transitions for each visual refinement.",
+      "status": "standing",
+      "currentStage": null,
+      "scope": [
+        "src",
+        "public",
+        "tests/unit"
+      ],
+      "acceptanceCriteria": [
+        "Presentation-only React view, stylesheet, static UI asset and component-test changes can be made while a normal task is active.",
+        "The standing task never occupies the normal active slot and is never activated, paused or completed.",
+        "UI-only changes are explicitly marked and pass the presentation allowlist.",
+        "No backend, database, business logic, auth, dependency, infrastructure or configuration work is admitted through this standing task.",
+        "No task-register update, checkpoint or changedFiles entry is required for each UI maintenance batch."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-12T18:22:41.406Z",
+      "updatedAt": "2026-12-12T18:22:41.406Z"
     }
-  ]
+  ],
+  "programme": {
+    "name": "Dual product-commerce and provider-services rebuild",
+    "resetAt": "2026-12-13T20:06:19.193Z",
+    "targetArchitecture": "Simatu-owned marketplace products and store-owned storefront products coexist as distinct ownership models; stores/providers also offer separately governed bookable services.",
+    "productOwnership": "dual",
+    "queuePolicy": "Priority- and dependency-aware. Frontend contract/surface tasks precede matching backend implementation and integration; tasks activate only after all dependencies complete. SIM-UI remains permanently standing and unchanged.",
+    "protectedBranchPolicy": "Work only on codex/simatu-work; never touch main; beta remains protected and requires explicit merge/release authorization.",
+    "noExecutionAuthorization": "Task planning only. No hosted database migration/data write, deployment, production cutover or beta merge is authorized."
+  }
 }
