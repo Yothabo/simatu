@@ -47,6 +47,8 @@ Moving from PLAN to IMPLEMENT requires explicit owner approval. Pass --approved 
 - `SIM-UI` is permanently open and receives presentation-only UI maintenance without lifecycle transitions, checkpoints, `changedFiles` updates or task-register edits.
 - UI-only commits must use a `[ui-maintenance]` commit subject prefix, or local verification may opt in with `TASK_UI_MAINTENANCE=1`. The guard then attributes changes to `SIM-UI` only when every changed path is within its scope and matches the presentation allowlist: React view files (`.tsx`/`.jsx`), stylesheets, static UI assets, and component tests (`tests/unit/**/*.test.tsx`/`.jsx`). Backend functions, database files, business logic modules, configuration, dependencies and unrelated tests remain under normal task governance. Do not mix UI maintenance and normal task changes in the same commit.
 - Do not expand scope silently.
+- Every queued normal task must declare priority `P0`, `P1` or `P2` and a dependency array. Dependencies must reference registered task IDs, must not contain duplicates or cycles, and a task cannot depend on itself.
+- A queued task may be activated only after every declared dependency is `complete`. A blocked, paused, active or merely implemented dependency does not satisfy this gate.
 - Record unrelated discoveries as queued follow-up tasks; do not implement them in the current task.
 - Split oversized tasks into bounded tasks before implementation.
 - Reuse prior inspection evidence; re-inspect only when files or dependencies have changed or evidence is insufficient.
