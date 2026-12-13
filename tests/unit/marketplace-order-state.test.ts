@@ -97,8 +97,8 @@ describe('marketplace order state machine', () => {
   it('enables simulated payment only with explicit non-production opt-in', () => {
     vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
-    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-    vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+    vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', 'preview');
     expect(simulatedPaymentEnabled()).toBe(true);
 
@@ -109,7 +109,7 @@ describe('marketplace order state machine', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'production');
     expect(simulatedPaymentEnabled()).toBe(false);
 
-    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
     vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'false');
     expect(simulatedPaymentEnabled()).toBe(false);
   });
