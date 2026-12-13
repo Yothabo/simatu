@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-018",
-  "updatedAt": "2026-12-13T20:06:19.193Z",
+  "updatedAt": "2026-12-13T20:15:38.953Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4961,7 +4961,9 @@
         "Record risks, dependencies, migration/data-preservation requirements and phased delivery plan.",
         "Add dependency/priority validation to task governance; activation must reject unmet dependencies.",
         "No application implementation, DB mutation, migration execution, deployment, protected branch operation or destructive action.",
-        "Run read-only source/schema checks and task-controller tests; record limitations."
+        "Run read-only source/schema checks and task-controller tests; record limitations.",
+        "Specifically audit storefront route/module removal, the missing legacy /api/products and storefront client paths, the dormant store_product_listings migration, current product-media bucket restrictions and JXL delivery compatibility.",
+        "Reconcile existing canonical-product/store-adapter architecture documents with the owner's renewed requirement to restore store product selling; record the explicit product identity versus store listing/ownership decision before implementation."
       ],
       "stageRecords": {},
       "checkpoints": [],
@@ -4972,7 +4974,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:15:38.953Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
@@ -5089,7 +5091,8 @@
         "Retain provider services and bookings as separate modules.",
         "Build against SIM-019 contracts with typed adapters and gated fixtures where APIs are pending.",
         "Test role visibility, create/edit, empty/loading/error and store isolation.",
-        "No backend permission or schema changes in this frontend task."
+        "No backend permission or schema changes in this frontend task.",
+        "Restore the product media workflow using the approved JXL asset format; audit storage bucket MIME allowlists and CDN/browser delivery, and do not silently reintroduce WebP conversion."
       ],
       "stageRecords": {},
       "checkpoints": [],
@@ -5100,7 +5103,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:15:38.953Z",
       "priority": "P0",
       "workstream": "storefront-admin",
       "dependsOn": [
@@ -5128,7 +5131,8 @@
         "Enforce active store_admin scope and explicitly permissioned platform oversight.",
         "Support identity, variants, attributes, price, media and publication.",
         "Implement store-owned stock balances, reservations and append-only movement ledger separate from central stock.",
-        "Protect internal costs and notes; test cross-store access, RLS/grants, validation and migration safety."
+        "Protect internal costs and notes; test cross-store access, RLS/grants, validation and migration safety.",
+        "Implement server-side media validation and storage policy for the approved JXL asset format; preserve existing media URLs and define compatibility handling without silently converting new uploads to WebP."
       ],
       "stageRecords": {},
       "checkpoints": [],
@@ -5139,7 +5143,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:15:38.953Z",
       "priority": "P0",
       "workstream": "storefront-commerce",
       "dependsOn": [
@@ -5498,12 +5502,11 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:15:38.953Z",
       "priority": "P1",
       "workstream": "communications",
       "dependsOn": [
-        "SIM-025",
-        "SIM-030"
+        "SIM-025"
       ],
       "deliveryPhase": [
         "netlify/functions",
@@ -5539,7 +5542,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-13T20:15:38.953Z",
       "priority": "P0",
       "workstream": "order-operations",
       "dependsOn": [
