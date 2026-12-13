@@ -4956,13 +4956,16 @@
         "AGENTS.md",
         "docs/architecture",
         "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
+        "netlify/functions/_shared/marketplace-test-fixtures.mjs",
         "scripts/task-controller.mjs",
         "tasks/register.json",
-        "tests/task-controller.test.mjs"
+        "tests/task-controller.test.mjs",
+        "tests/unit/marketplace-checkout-payment.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
-        "Inspect intended Beta Supabase schema read-only: tables, columns, constraints, FKs, indexes, RLS, grants, migration ledger and aggregate counts; classify fixtures separately.",
+        "Inspect the shared non-production Supabase testing schema read-only: tables, columns, constraints, FKs, indexes, RLS, grants, migration ledger and aggregate counts; classify fixtures separately.",
         "Trace product/listing/variant/attribute/stock/order/payment/refund/booking/notification ownership end to end.",
         "Reconcile historical task evidence including missing/divergent SIM-016 and local/remote SIM-018; preserve evidence and unresolved checks.",
         "Define dual product ownership, seller/store, stock, order, fulfilment and financial boundaries; services remain a separate booking domain.",
@@ -5047,7 +5050,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T21:39:15.930Z",
+      "updatedAt": "2026-12-13T21:39:45.457Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
