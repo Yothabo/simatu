@@ -1399,3 +1399,42 @@ Any exception to the architecture must have a documented purpose, scope, owner, 
 ### 23.7 Periodic review
 
 The notification architecture should be reviewed periodically and when significant platform, provider, legal or operational changes occur.
+
+
+---
+
+## 18. Current Pre-Pilot Email Delivery Baseline
+
+### 18.1 Provider and sender configuration
+
+The current pre-pilot implementation uses Resend for transactional email from the existing Netlify Functions backend. Administrator invitation delivery and marketplace order confirmation/receipt delivery use the same server-side configuration:
+
+- `RESEND_API_KEY`: private Resend API credential.
+- `RESEND_FROM_EMAIL`: approved sender identity on a domain verified in the Resend account.
+- `PUBLIC_APP_URL`: application origin used to construct administrator invitation links; this value may differ between local development and the deployed pilot.
+
+Use one stable, verified sender identity and domain for local development and the pilot. Do not purchase or rotate a sender domain for individual deployments. The repository's `.env.example` is illustrative only: replace the sender placeholder with the actual identity on the already verified domain and configure the same sender identity in the local server environment and the pilot backend environment.
+
+The Resend API key must remain server-side. It must not use a `VITE_` prefix, enter a browser bundle, be committed to source control, or appear in logs. Keep the local `.env` file ignored by Git and configure the same secret securely in the existing backend hosting environment.
+
+### 18.2 Current delivery paths
+
+The current implementation has two direct Resend delivery paths:
+
+- Administrator invitation/resend sends the invitation email before committing the replacement invitation transaction. A provider failure rolls back the replacement and preserves the previous invitation.
+- Marketplace order confirmation is attempted after the order transaction commits. The order records the email delivery status, provider message ID, sent timestamp and a bounded error value where available. Email failure does not undo a committed order.
+
+Marketplace payment simulation is explicitly labelled as a test payment in order emails and states that no funds were collected. This is not a bank-transfer or card-payment receipt.
+
+### 18.3 Operational limitations and pilot gate
+
+These direct provider calls are not yet a durable notification queue or outbox. Automatic retry, provider webhook reconciliation, queue-level idempotency and central delivery monitoring must not be assumed to exist merely because a send status is stored.
+
+Before pilot use:
+1. Verify the sender domain and sender identity in Resend.
+2. Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` as backend-only secrets in local development and the existing pilot backend environment.
+3. Set `PUBLIC_APP_URL` to the correct local or pilot application origin without changing the sender identity.
+4. Test invitation delivery, order confirmation, simulated-payment notice, provider rejection and missing-configuration behaviour.
+5. Confirm that no secret is exposed to frontend build variables, logs or source control.
+
+Durable delivery, retry orchestration and provider-independent notification adapters remain future improvements. Implement them only where pilot evidence justifies the additional complexity; do not introduce a second email provider or a separate messaging backend for the pilot.
