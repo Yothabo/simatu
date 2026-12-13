@@ -34,8 +34,8 @@ beforeEach(() => {
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
   vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
   vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
-  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+  vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
   vi.stubEnv('VERCEL_ENV', 'preview');
   vi.stubEnv('RESEND_API_KEY', '');
   vi.stubEnv('RESEND_FROM_EMAIL', '');
@@ -163,7 +163,7 @@ describe('marketplace simulated checkout lifecycle', () => {
     expect(mocks.release).toHaveBeenCalledOnce();
   });
 
-  it('blocks simulated checkout on Netlify Production even when Beta flags are set', async () => {
+  it('blocks simulated checkout on Netlify Production even when testing fixture flags are set', async () => {
     vi.stubEnv('CONTEXT', 'production');
 
     const response = await marketplaceOrders(new Request(
