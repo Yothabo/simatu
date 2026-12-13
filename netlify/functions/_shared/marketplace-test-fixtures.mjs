@@ -1,11 +1,12 @@
 export function canViewMarketplaceTestFixtures() {
-  const isExplicitBeta = process.env.MARKETPLACE_ENVIRONMENT === 'beta'
-    && process.env.MARKETPLACE_BETA_FIXTURES_ENABLED === 'true';
-  // Netlify may label the dedicated Beta deployment as its production context.
-  // The explicit MARKETPLACE_ENVIRONMENT marker distinguishes that Beta site
-  // from the actual production environment; Vercel production remains blocked.
-  const isProduction = process.env.VERCEL_ENV === 'production'
-    || (process.env.CONTEXT === 'production' && process.env.MARKETPLACE_ENVIRONMENT !== 'beta');
+  const explicitlyEnabledForTesting = process.env.MARKETPLACE_ENVIRONMENT === 'testing'
+    && process.env.MARKETPLACE_TEST_FIXTURES_ENABLED === 'true';
 
-  return isExplicitBeta && !isProduction;
+  // Hosting production contexts are always denied, regardless of application
+  // flags. Pilot fixtures must run only in an explicitly designated testing
+  // environment, never because a deployment is labelled "Beta".
+  const isProduction = process.env.VERCEL_ENV === 'production'
+    || process.env.CONTEXT === 'production';
+
+  return explicitlyEnabledForTesting && !isProduction;
 }
