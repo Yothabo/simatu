@@ -4952,11 +4952,13 @@
       "status": "active",
       "currentStage": "implement",
       "scope": [
+        ".env.example",
         "AGENTS.md",
         "docs/architecture",
+        "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
         "scripts/task-controller.mjs",
-        "tests/task-controller.test.mjs",
-        "tasks/register.json"
+        "tasks/register.json",
+        "tests/task-controller.test.mjs"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5029,9 +5031,11 @@
         }
       ],
       "changedFiles": [
+        ".env.example",
         "AGENTS.md",
         "docs/architecture/API_ARCHITECTURE.md",
         "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
+        "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
         "docs/architecture/SYSTEM_ARCHITECTURE.md",
         "scripts/task-controller.mjs",
         "tasks/register.json",
@@ -5043,7 +5047,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T21:19:03.819Z",
+      "updatedAt": "2026-12-13T21:39:15.930Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
