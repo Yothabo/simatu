@@ -4980,10 +4980,15 @@
         "Define dual product ownership, seller/store, stock, order, fulfilment and financial boundaries; services remain a separate booking domain.",
         "Record risks, dependencies, migration/data-preservation requirements and phased delivery plan.",
         "Add dependency/priority validation to task governance; activation must reject unmet dependencies.",
-        "No application implementation, DB mutation, migration execution, deployment, protected branch operation or destructive action.",
+        "No commerce catalogue/checkout feature rewrite, hosted DB mutation, migration execution, deployment, protected branch operation or destructive action is authorised by SIM-018. Approved work is limited to the pre-pilot architecture baseline, task governance, documentation and narrowly scoped shared email configuration/delivery hardening.",
         "Run read-only source/schema checks and task-controller tests; record limitations.",
         "Specifically audit storefront route/module removal, the missing legacy /api/products and storefront client paths, the dormant store_product_listings migration, current product-media bucket restrictions and JXL delivery compatibility.",
-        "Reconcile existing canonical-product/store-adapter architecture documents with the owner's renewed requirement to restore store product selling; record the explicit product identity versus store listing/ownership decision before implementation."
+        "Reconcile existing canonical-product/store-adapter architecture documents with the owner's renewed requirement to restore store product selling; record the explicit product identity versus store listing/ownership decision before implementation.",
+        "Record the current pre-pilot operating model as one frontend, one existing backend/API system and one shared non-production Supabase testing database; preserve the current hosting arrangement where practical.",
+        "Use one stable verified Resend sender identity for development and pilot; centralise transactional delivery and keep credentials server-side.",
+        "Keep payment processing simulated/test-only for pilot readiness; no live payment collection or provider activation.",
+        "Defer production environment separation, release-branch topology, domain purchases and hosting/database migration until after successful pilot testing.",
+        "Record the owner's dual product ownership decision: Simatu-owned marketplace products and independently store-owned storefront products; provider services remain a separate booking domain."
       ],
       "stageRecords": {
         "inspect": {
@@ -5051,7 +5056,9 @@
         "docs/architecture/COMMUNICATIONS_ARCHITECTURE.md",
         "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
         "docs/architecture/INTEGRATION_ARCHITECTURE.md",
+        "docs/architecture/MARKETPLACE_PRODUCT_AND_SERVICE_ARCHITECTURE.md",
         "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
+        "docs/architecture/SIMATU_PRODUCT_CORE_AND_STORE_ADAPTER_ARCHITECTURE.md",
         "docs/architecture/SYSTEM_ARCHITECTURE.md",
         "netlify/functions/_shared/marketplace-order-email.mjs",
         "netlify/functions/_shared/marketplace-test-fixtures.mjs",
