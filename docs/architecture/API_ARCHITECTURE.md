@@ -1010,3 +1010,16 @@ API implementation must not introduce undocumented permission bypasses or weaken
 Unresolved requirements must remain configurable or deferred until approved.
 
 This document must be reviewed when material changes are made to backend architecture, API contracts or integration responsibilities.
+
+
+---
+
+## 27. Pre-Pilot Backend Decision
+
+For the current pre-pilot and January 2027 pilot, the backend remains the existing Netlify Functions/API system. It is one logical backend/API system even where the existing frontend and API hosting responsibilities are served through the current Vercel and Netlify arrangement.
+
+The proposed NestJS modular-monolith direction described earlier is a future architecture option, not an implementation commitment or migration instruction for this pilot. Do not introduce a second backend, duplicate write paths, or a runtime migration during pre-pilot work.
+
+Preserve existing API contracts and shared backend authentication, validation, authorisation and database-access controls. Refactor or consolidate existing functions only where a verified correctness, security, reliability or maintainability issue justifies the change and the work is within an approved task.
+
+The frontend, existing backend/API system and one shared non-production Supabase testing database must be validated together as one integrated system. Production runtime separation and backend migration are deferred until after the pilot has been completed and reviewed.
