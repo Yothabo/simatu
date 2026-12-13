@@ -1473,3 +1473,16 @@ Implementation decisions that resolve an open architectural question must be doc
 The application architecture must evolve alongside verified business requirements and operational experience.
 
 Changes must preserve platform security, store isolation, data integrity, financial separation and existing production continuity.
+
+ 
+---
+
+## 24. Current Pre-Pilot Implementation Baseline
+
+The target-state backend descriptions in this document do not authorise a NestJS rewrite or runtime migration before the pilot. The current implementation remains the React/Vite frontend and existing Netlify Functions backend/API, connected to the single shared non-production Supabase testing database.
+
+Treat the existing Netlify Functions as the one logical backend for pre-pilot development and pilot testing. Preserve current API routes and request/response contracts. Improve or consolidate them incrementally only where a verified correctness, security or maintainability issue justifies the change.
+
+Vercel's current static frontend hosting and Netlify's current API/function hosting are complementary hosting responsibilities within one integrated application; they are not separate product environments or independent release tracks. Local development must exercise the same API contracts. Do not introduce a second backend or duplicate business write paths.
+
+The NestJS modular-monolith direction remains a deferred future option to reassess after successful pilot testing. Any migration proposal must be evidence-based, separately approved and include a verified data/API compatibility plan.
