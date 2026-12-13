@@ -2062,3 +2062,16 @@ Architecture changes must preserve:
 - Historical accuracy.
 - Auditability.
 - Existing production continuity.
+
+ 
+---
+
+## 31. Current Pre-Pilot Commerce Runtime
+
+Commerce operations for the pre-pilot and January 2027 pilot remain implemented through the existing Netlify Functions/API system and the shared non-production Supabase database. This is one logical commerce backend, not separate Beta and Production commerce systems.
+
+Preserve the current API contracts, database transaction boundaries, inventory reservation and order state controls. The current Vercel static frontend and Netlify API hosting arrangement remains the integrated operating arrangement where practical. Do not create a parallel NestJS commerce write path, migrate hosting or split databases before the pilot.
+
+Payment processing remains simulated/test-only where enabled by the explicit non-production test controls. A simulated payment must remain identifiable as test data and must never be represented as a real payment or evidence that funds were collected. Live payment processing requires separate owner approval after the relevant provider integration and reconciliation controls have been implemented and verified.
+
+Reassess production runtime separation and backend migration only after successful pilot completion.
