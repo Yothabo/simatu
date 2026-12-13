@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 import { buildAdminInvitationEmail } from './_shared/admin-invitation-email.mjs';
+import { getResendConfiguration, sendResendEmail } from './_shared/resend-email.mjs';
 
 const pool = new Pool({
   connectionString: runtimeDatabaseUrl(),
@@ -189,15 +190,13 @@ export default async function handler(request) {
     ).replace(/\/+$/, '');
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const resendFromEmail = process.env.RESEND_FROM_EMAIL;
+    const resendConfiguration = getResendConfiguration();
     const appUrl = (process.env.PUBLIC_APP_URL || '').replace(/\/+$/, '');
 
     if (
       !supabaseUrl ||
       !serviceRoleKey ||
-      !resendApiKey ||
-      !resendFromEmail ||
+      !resendConfiguration ||
       !appUrl
     ) {
       console.error('Admin invitation environment configuration is incomplete.');
@@ -357,28 +356,15 @@ export default async function handler(request) {
         expiresInHours: INVITATION_HOURS,
       });
 
-      const resendResponse = await fetch(
-        'https://api.resend.com/emails',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: resendFromEmail,
-            to: [email],
-            ...invitationEmail,
-          }),
-        }
-      );
+      const resendResult = await sendResendEmail({
+        to: [email],
+        ...invitationEmail,
+        configuration: resendConfiguration,
+      });
 
-      const resendResult = await resendResponse.json().catch(() => null);
-
-      if (!resendResponse.ok || !resendResult?.id) {
+      if (resendResult.status !== 'sent' || !resendResult.id) {
         console.error('Resend invitation delivery failed:', {
-          status: resendResponse.status,
-          message: resendResult?.message || resendResult?.name,
+          message: resendResult.error || 'Resend delivery failed.',
         });
 
         await client.query('BEGIN');
