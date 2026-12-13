@@ -831,3 +831,23 @@ Product completeness is evaluated against the selected category/subcategory cont
 ### Public projection security
 
 The public API is the security boundary, not the detail-page component. Product and variant attribute projections must enforce active category rules, show_on_card / show_in_detail, public audience, and verified-only snapshot matching. Internal audience fields and placeholder workflow states (including not-assessed, not-reviewed, pending-review, unknown and unavailable values) are never customer data. Supplier costs, internal notes, evidence, reviewer identity and raw variant options/SKUs remain administrative.
+
+
+Clarify platform marketplace ownership and independent store catalogue
+
+## Owner Decision — Product and Service Ownership Boundaries
+
+The marketplace product catalogue is exclusively for products owned and sold by Simatu. Participating stores do not own or administer those marketplace product records.
+
+Simatu must also restore a separate store-owned product catalogue and storefront capability. A store owns its own product records, variants, pricing, stock, publication and fulfilment configuration. Store-owned products are sold by that store through its storefront. They are not inserted into the platform-owned marketplace catalogue as though Simatu were their owner.
+
+Therefore:
+- `marketplace_products` remains the platform-owned marketplace catalogue.
+- Store-owned products require a separate store-scoped source catalogue and store-scoped APIs, authorisation, inventory and storefront experience.
+- A store listing/adapter may reference a platform product only where the commercial model explicitly permits a store to offer that platform-owned product. Such an adapter does not transfer product ownership.
+- Platform marketplace inventory and store-owned inventory remain distinct authorities.
+- Orders, payments, refunds, fulfilment, fees and settlement must preserve the actual seller/owner for each line item.
+- Store-owned product creation and administration must not be blocked merely because platform marketplace products are centrally managed.
+- Provider services and bookings remain separate from both product catalogues.
+
+This owner decision supersedes statements in this document that third-party/store-owned product selling is permanently out of scope. SIM-018 records the decision; SIM-019 and its dependent tasks define and implement the detailed data contracts and workflows. Existing data and legacy security restrictions must be preserved until a reviewed migration and server-side security design is approved.
