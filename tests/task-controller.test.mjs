@@ -35,6 +35,13 @@ function makeQueuedTask(id, overrides = {}) {
   };
 }
 
+test('accepts each supported task priority', () => {
+  for (const priority of ['P0', 'P1', 'P2']) {
+    const task = makeQueuedTask('SIM-' + priority, { priority });
+    assert.deepEqual(validateRegister({ version: 1, activeTaskId: null, tasks: [task] }), []);
+  }
+});
+
 test('validates queued task priorities and rejects missing or invalid priorities', () => {
   const valid = makeQueuedTask('SIM-A', { priority: 'P0' });
   assert.deepEqual(validateRegister({ version: 1, activeTaskId: null, tasks: [valid] }), []);
