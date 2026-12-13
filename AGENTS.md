@@ -176,36 +176,41 @@ After applying a migration, verify intended tables, columns, indexes, constraint
 Never fall back to DATABASE_URL, a local socket or a guessed database variable. If SUPABASE_DB_URL is missing, inspect established environment configuration rather than inventing connection setup. Confirm the target is the intended development database before executing migrations. Never run migrations against production without explicit owner authorization.
 
 
-## 12. Deployment architecture and environment ownership
+## 12. Unified pre-pilot system and deployment rules
 
-Simatu has two intentionally separate application deployment targets. Preserve this routing in all repository, CI/CD and platform work.
+Until the January 2027 pilot has been completed and evaluated, Simatu is one integrated pre-pilot system. Do not introduce a production environment split or infrastructure migration during this phase.
 
-| Platform | Simatu role | Git branch | Expected deployment behavior |
-|---|---|---|---|
-| Vercel | Production application server | `main` | Every push to, or merge into, `main` triggers a Vercel Production deployment and updates production domains. |
-| Netlify | Beta application server | `beta` | Every push to, or merge into, `beta` triggers the Netlify beta deployment. |
+### Current operating model
+- Maintain one application codebase and one frontend.
+- Maintain one backend/API system. Preserve the current Netlify Functions/API implementation and routing where practical; do not migrate to NestJS or another runtime merely to satisfy a future-state document.
+- Use one shared, non-production Supabase testing database for local development and deployed pilot testing. Confirm the configured project is the intended test project before any data-changing operation.
+- Local development, Vercel and Netlify are development/testing surfaces only during this phase. Do not treat any of them as production.
+- Keep the current hosting arrangement where it works. Do not add hosting providers, deployment targets, release branches, custom domains or domain purchases for the pilot.
+- Use the existing deployment URL(s) for internal testing and pilot access. Do not create parallel Beta and Production release tracks.
+- Keep one stable, verified Resend sender-domain configuration across development and pilot. Do not rotate domains per deployment; keep credentials server-side and verify sender configuration before enabling transactional delivery.
+- Keep payment processing in an explicitly simulated/test mode until a real payment provider and live-payment operation are separately approved. Never collect or process real customer payments as part of pre-pilot testing.
 
-### Vercel production
-- The Vercel project connected to `Yothabo/simatu` must use `main` as its Production Branch.
-- Git pushes and merges to `main` are the normal production release mechanism. Do not replace this with a workflow that deploys `codex/simatu-work` or `beta` to production.
-- `codex/simatu-work` and other non-production branches may create Vercel Preview deployments for validation only. A preview deployment is not a production release.
-- Production domains and aliases must remain attached to the Vercel Production environment, whose source branch is `main`.
+### Data and access safeguards
+- The shared Supabase database is non-production and must contain only authorised development/pilot data.
+- Preserve clear test-fixture identification and isolation. Do not allow synthetic fixtures to appear as ordinary live marketplace inventory or real customer transactions.
+- Do not run destructive SQL, hosted migrations, bulk fixture operations or schema changes without explicit owner approval and a verified target.
+- Keep service-role keys, database URLs, Resend credentials and payment secrets out of frontend bundles, logs and source control.
+- Keep authentication, role checks, store isolation, transaction integrity and auditability enforced by the backend even in the shared test environment.
+- Checkout customer name and phone remain limited to order processing and fulfilment; do not use them for customer profiles, segmentation or customer analytics.
 
-### Netlify beta
-- The Netlify site is the beta deployment target. Its branch deployment configuration must deploy `beta` automatically on pushes and merges to that branch.
-- If Netlify represents this site-wide target using a setting named “production branch”, configure that setting as `beta`; this is Netlify's internal label for the beta site and does not make it Simatu production.
-- Do not route `main` pushes to the Netlify beta site, or route `beta` pushes to Vercel Production.
+### Pilot delivery sequence
+1. Complete the integrated application and database workflows.
+2. Validate TypeScript, architecture rules, unit tests, API behaviour, security boundaries and critical commerce journeys.
+3. Deploy the integrated build for pilot testing using the existing hosting arrangement.
+4. Verify the deployed frontend, API, shared testing database, authentication, media, transactional email and simulated payment paths together.
+5. Stabilise pilot findings and confirm the pilot outcome.
+6. Only after successful pilot completion, assess whether production infrastructure, separate databases, production domains, release branches, hosting changes, backups and operational service levels are required.
 
-### Supabase integration and data boundaries
-- Vercel is connected to Supabase. Preserve the Vercel–Supabase integration and its environment-variable synchronization; do not replace integration-managed credentials with guessed or copied values.
-- Vercel Production deployments from `main` must use the intended production Supabase project and production credentials.
-- Vercel Preview deployments must not silently inherit production database credentials for test writes. Use a matching Supabase preview branch or explicitly isolated preview credentials where preview database access is required. Verify the mapping before relying on it.
-- Netlify beta must use the owner-designated beta Supabase configuration. Do not assume it is the same database as Vercel Production, and do not change its target without explicit owner direction.
-- Keep database URLs, API keys, JWT secrets and service credentials server-side where required. Never print, commit, or copy secret values between environments.
-- A frontend deployment does not authorize a database migration. Production migrations require explicit owner authorization and the repository's approved migration procedure.
+Scalability, security, recoverability and clear module boundaries remain design requirements. Do not implement additional infrastructure or distributed services until measurable pilot needs justify them.
 
-### Deployment safety
-- Never manually deploy, promote, alias, or release a work-branch or beta build to Vercel Production.
-- Never change Vercel's Production Branch, Netlify's beta branch configuration, custom domains, or Supabase environment mappings without explicit owner authorization for that configuration change.
-- Before diagnosing a deployment, identify the platform, Git branch, deployment target, commit and associated Supabase environment. Report Preview, Beta and Production distinctly.
-- Automatic deployments are expected only from their designated branch: Vercel Production from `main`; Netlify Beta from `beta`. A successful preview build does not prove either release path is configured correctly.
+### Branch and operation governance
+- The only authorised development branch is `codex/simatu-work`.
+- Never checkout, modify, commit to, push to, merge into, reset or delete `main`.
+- `beta` remains protected. Do not modify or integrate into it unless the owner explicitly authorises that exact operation.
+- Do not create additional work, Beta or Production branches.
+- Approval to implement does not authorise a deployment, hosted database mutation, protected-branch operation or production release. Obtain explicit approval for those operations.
