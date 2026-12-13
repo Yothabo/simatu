@@ -1411,7 +1411,7 @@ The current pre-pilot implementation uses Resend for transactional email from th
 
 - `RESEND_API_KEY`: private Resend API credential.
 - `RESEND_FROM_EMAIL`: approved sender identity on a domain verified in the Resend account.
-- `PUBLIC_APP_URL`: application origin used to construct administrator invitation links; this value may differ between local development and the deployed pilot.
+- `RESEND_REPLY_TO_EMAIL`: optional shared reply-to address.\n- `PUBLIC_APP_URL`: application origin used to construct administrator invitation links; this value may differ between local development and the deployed pilot.
 
 Use one stable, verified sender identity and domain for local development and the pilot. Do not purchase or rotate a sender domain for individual deployments. The repository's `.env.example` is illustrative only: replace the sender placeholder with the actual identity on the already verified domain and configure the same sender identity in the local server environment and the pilot backend environment.
 
@@ -1419,7 +1419,7 @@ The Resend API key must remain server-side. It must not use a `VITE_` prefix, en
 
 ### 18.2 Current delivery paths
 
-The current implementation has two direct Resend delivery paths:
+The current implementation has two transactional flows routed through the shared server-side Resend adapter (`netlify/functions/_shared/resend-email.mjs`). The adapter centralises sender configuration, optional reply-to handling, request validation, provider submission and delivery result normalisation:
 
 - Administrator invitation/resend sends the invitation email before committing the replacement invitation transaction. A provider failure rolls back the replacement and preserves the previous invitation.
 - Marketplace order confirmation is attempted after the order transaction commits. The order records the email delivery status, provider message ID, sent timestamp and a bounded error value where available. Email failure does not undo a committed order.
@@ -1428,7 +1428,7 @@ Marketplace payment simulation is explicitly labelled as a test payment in order
 
 ### 18.3 Operational limitations and pilot gate
 
-These direct provider calls are not yet a durable notification queue or outbox. Automatic retry, provider webhook reconciliation, queue-level idempotency and central delivery monitoring must not be assumed to exist merely because a send status is stored.
+The shared adapter centralises provider access but does not yet provide a durable notification queue or outbox. Automatic retry, provider webhook reconciliation, queue-level idempotency and central delivery monitoring must not be assumed to exist merely because a send status is stored.
 
 Before pilot use:
 1. Verify the sender domain and sender identity in Resend.
@@ -1437,4 +1437,4 @@ Before pilot use:
 4. Test invitation delivery, order confirmation, simulated-payment notice, provider rejection and missing-configuration behaviour.
 5. Confirm that no secret is exposed to frontend build variables, logs or source control.
 
-Durable delivery, retry orchestration and provider-independent notification adapters remain future improvements. Implement them only where pilot evidence justifies the additional complexity; do not introduce a second email provider or a separate messaging backend for the pilot.
+Durable delivery, retry orchestration and provider webhook reconciliation remain future improvements. Implement them only where pilot evidence justifies the additional complexity; do not introduce a second email provider or a separate messaging backend for the pilot.
