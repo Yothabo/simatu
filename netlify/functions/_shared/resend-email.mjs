@@ -1,6 +1,6 @@
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const RESEND_TIMEOUT_MS = 10_000;
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function getResendConfiguration(env = process.env) {
   const apiKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
@@ -29,7 +29,7 @@ export async function sendResendEmail({ to, subject, html, text, tags, configura
   if (
     typeof subject !== 'string'
     || !subject.trim()
-    || /[\\r\\n]/.test(subject)
+    || /[\r\n]/.test(subject)
     || typeof html !== 'string'
     || !html.trim()
   ) {
