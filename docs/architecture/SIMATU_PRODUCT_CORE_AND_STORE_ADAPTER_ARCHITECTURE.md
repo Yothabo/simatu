@@ -169,3 +169,27 @@ The unwiring is complete only when:
 ## 10. Change control
 
 This architecture is an owner-directed change on `codex/simatu-work`. It is not authorization to create branches, merge, deploy, apply migrations, modify protected branches, or remove existing records. Each database migration must be reviewed and run by the repository owner in the intended environment.
+
+
+Record owner decision superseding single-core store adapter
+
+## Owner Decision — Dual Product Ownership (Supersedes the Earlier Single-Core Direction)
+
+**This decision supersedes any conflicting statement in this document that stores are only sales channels/adapters for Simatu-owned product definitions.** The earlier single canonical product core direction is not the approved target for Simatu's restored store-selling capability.
+
+Simatu must support two distinct product ownership domains:
+
+1. **Platform-owned marketplace products.** Simatu creates and governs the product identity, catalogue data, attributes, variants, pricing/availability rules and marketplace fulfilment. These products are sold by Simatu through the platform marketplace. They are not owned by participating stores.
+2. **Store-owned storefront products.** Each store may create and manage products it owns, with its own product identity, descriptive data, variants, pricing, stock, publication and fulfilment rules. Those products are sold by that store through its storefront and must remain isolated from other stores unless an explicit sharing arrangement is approved.
+
+These are separate ownership models, not two presentation channels over one mandatory canonical product record. A store-owned product must not be silently converted into a platform-owned product or vice versa. A shared identity/adapter may be considered only where it preserves the distinct authoritative owners, source records, inventory, transaction and financial boundaries.
+
+**Services are a separate provider-booking domain.** A provider's service offering, availability and booking lifecycle must not be modelled as a product listing or merged into either product catalogue.
+
+The product and commerce implementation sequence is:
+- SIM-018 records the baseline and architectural decision only.
+- SIM-019 defines the dual-ownership product catalogue and data contracts.
+- Subsequent tasks restore store product administration, APIs, storefront discovery, cart/checkout and transactional commerce.
+- Preserve existing legacy records and inventory references. No data migration, deletion or permission broadening is authorised by this decision.
+
+The earlier sections describing a mandatory single Simatu-owned canonical product core and stores as adapters should be treated as historical design rationale, not current implementation requirements.
