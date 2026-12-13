@@ -29,6 +29,8 @@ Highest-priority risks:
 
 Netlify's `netlify.toml` maps `/api/*` to `/.netlify/functions/:splat` before SPA fallback. Vercel's `vercel.json` serves static assets and routes remaining paths to `/index.html`; it has no `/api/*` rewrite to Netlify. The application uses relative paths such as `/api/marketplace-products`. They work on a Netlify-served origin; from Vercel, the catch-all may return the SPA document instead of invoking the API. Verify the active pilot frontend origin and API destination together. This audit does not change routing.
 
+Read-only Vercel metadata inspection shows the `simatu` project is marked `live: false`. The latest `codex/simatu-work` deployment is READY with no production target; non-custom deployment domains are SSO-protected. This is preview deployment metadata, not a production rollout. The Netlify API path could not be externally verified from this session, so the active pilot frontend origin remains unconfirmed. No deployment or promotion was performed.
+
 `src/config/api.ts` retains a legacy `VITE_YOTHABO_API` default of `http://localhost:5000/api`; its current caller usage needs a focused follow-up.
 
 ## 2. Netlify function inventory
