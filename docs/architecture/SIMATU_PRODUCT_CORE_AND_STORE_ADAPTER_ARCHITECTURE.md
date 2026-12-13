@@ -193,3 +193,45 @@ The product and commerce implementation sequence is:
 - Preserve existing legacy records and inventory references. No data migration, deletion or permission broadening is authorised by this decision.
 
 The earlier sections describing a mandatory single Simatu-owned canonical product core and stores as adapters should be treated as historical design rationale, not current implementation requirements.
+
+
+---
+
+## 8. SIM-018 Current Repository Implementation Audit
+
+**Audit date:** 2026-12-13  
+**Branch inspected:** `codex/simatu-work`  
+**Purpose:** Distinguish the approved dual-ownership target from the product-selling capabilities that are actually present in the current repository.
+
+### 8.1 Store product administration and storefront routes
+
+The current repository does not contain `src/systems/storefront` and does not contain `netlify/functions/products.mjs`. Consequently, the legacy `/api/products` Netlify Function route and its former storefront product client path are not currently available.
+
+The existing product form is wired to `/api/marketplace-products` and its product types describe the platform marketplace catalogue. That is not a store-owned product CRUD API and must not be treated as a substitute for one.
+
+The earlier sections in this document that describe `products.mjs`, `/api/products` and `src/systems/storefront/core/hooks/useProducts.ts` are historical source-path evidence describing the legacy implementation contract. They do not assert that those files or routes still exist in the current branch.
+
+**Implementation status:** Store-owned product creation, store-scoped product APIs, storefront catalogue retrieval, store-specific product detail, and store-owned product cart/checkout are not restored by the current source tree. SIM-019 and its dependent implementation tasks must define and restore these capabilities without conflating them with provider service booking.
+
+### 8.2 Listing migration and legacy data preservation
+
+The repository contains `database/migrations/20261127_006_store_product_listings_foundation.sql`, but the corresponding file is not present under `supabase/migrations`. The prior read-only live-schema audit found no `public.store_product_listings` table. The migration is therefore dormant repository material, not evidence of an installed listing model or permission to execute it.
+
+The legacy `public.products` and associated inventory compatibility data must be preserved and re-audited with their consumers. The absence of the old public route does not authorise dropping the table, inventory records, historical references or access-control restrictions. Do not apply the dormant listing migration until SIM-019 has approved the ownership, keys, constraints, tenant isolation, migration mapping and rollback plan.
+
+### 8.3 Product media and JXL compatibility
+
+The current product upload hook accepts JPEG, PNG and WebP and converts uploads to WebP before storage. The legacy product media bucket migration restricts its allowed MIME type to `image/webp`. The current upload path therefore does not implement the owner's JPEG XL (JXL) requirement.
+
+JXL support is a separate media-pipeline requirement. A future implementation must address browser-side encoding/decoding or safe original-file handling, `image/jxl` upload validation, bucket MIME policy, object metadata, delivery/CDN content type, preview/fallback behaviour and regression tests. Do not silently convert JXL assets to WebP or claim JXL compatibility until the complete upload-to-delivery path is verified.
+
+### 8.4 Required implementation sequence
+
+1. SIM-019 defines distinct platform-product and store-owned-product source records, ownership, identifiers, variants, attributes, media, pricing and publication.
+2. Define explicit store listing/adapter semantics only where a store is authorised to offer a platform-owned product; an adapter must never transfer product ownership.
+3. Define store-scoped inventory, orders, fulfilment, returns, refunds, financial responsibility and access-control boundaries.
+4. Map legacy `public.products` and inventory records to the approved store-owned model with preserved identifiers or explicit crosswalks.
+5. Restore store product administration, public storefront APIs and customer journeys only after the schema, API and security contracts are approved.
+6. Deliver JXL through a verified end-to-end media pipeline without breaking existing stored assets.
+
+No hosted migration, database mutation, fixture seeding, destructive data operation or deployment was performed as part of this audit.
