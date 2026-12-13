@@ -29,8 +29,8 @@ beforeEach(() => {
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
   vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'simulated');
   vi.stubEnv('MARKETPLACE_ALLOW_SIMULATED_PAYMENTS', 'true');
-  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'beta');
-  vi.stubEnv('MARKETPLACE_BETA_FIXTURES_ENABLED', 'true');
+  vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+  vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
   vi.stubEnv('VERCEL_ENV', 'preview');
   mocks.requireAdmin.mockResolvedValue({
     id: '323e4567-e89b-42d3-a456-426614174000',
