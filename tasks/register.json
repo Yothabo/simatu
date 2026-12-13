@@ -4961,6 +4961,10 @@
         "tasks/register.json",
         "tests/task-controller.test.mjs",
         "tests/unit/marketplace-checkout-payment.test.ts",
+        "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+        "tests/unit/marketplace-products-api.test.ts",
+        "tests/unit/marketplace-test-fixtures.test.ts",
+        "tests/unit/provider-bookings-api.test.ts",
         "tests/unit/provider-service-catalogue-api.test.ts"
       ],
       "acceptanceCriteria": [
@@ -5040,9 +5044,16 @@
         "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
         "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
         "docs/architecture/SYSTEM_ARCHITECTURE.md",
+        "netlify/functions/_shared/marketplace-test-fixtures.mjs",
         "scripts/task-controller.mjs",
         "tasks/register.json",
-        "tests/task-controller.test.mjs"
+        "tests/task-controller.test.mjs",
+        "tests/unit/marketplace-checkout-payment.test.ts",
+        "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+        "tests/unit/marketplace-products-api.test.ts",
+        "tests/unit/marketplace-test-fixtures.test.ts",
+        "tests/unit/provider-bookings-api.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts"
       ],
       "verification": {
         "checks": []
@@ -5050,7 +5061,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T21:39:45.457Z",
+      "updatedAt": "2026-12-13T21:40:50.671Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
