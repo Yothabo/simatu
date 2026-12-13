@@ -270,3 +270,19 @@ The shared admin request helper obtains the current Supabase session before send
 The active pilot origin and API destination remain unverified. Do not infer that Vercel is the active pilot host from the preview check, and do not infer that the Netlify route is reachable merely because its redirect is configured. Verify the actual customer-facing origin and the corresponding `/api/*` response before changing routing.
 
 No repository deployment, protected-branch operation, database mutation or migration execution was performed during this verification snapshot.
+
+
+## 8. Follow-up verification: API origin and CI evidence
+
+**Verified against branch head `29df36e65b66105191b5422e3d68e999fab0e32c` on 2026-12-14.**
+
+- `netlify.toml` places the `/api/*` rewrite to Netlify Functions before the SPA catch-all.
+- `vercel.json` contains only static-asset routing and a catch-all to `/index.html`; it has no API proxy or rewrite. This confirms the Vercel-origin relative API routing risk. Do not treat a Vercel preview as a valid pilot API origin until an explicit API destination is configured and exercised.
+- `src/features/admin/auth/adminApiRequest.ts` performs a browser `fetch(url)` using the caller-provided URL, Bearer access token, JSON accept/content headers, and request/flow correlation IDs. It does not resolve an API origin itself; route correctness depends on each caller's URL and the active frontend origin.
+- `src/config/api.ts` still defaults the legacy `VITE_YOTHABO_API` base to `http://localhost:5000/api`. Its production caller reachability and whether the legacy path is still used have not yet been established. Do not change it without caller tracing.
+- The `activity` and `admin-context` Netlify handlers each instantiate their own `pg.Pool` with `max: 2`, 10-second idle timeout and 10-second connection timeout. The shared pool telemetry reports per-instance pool lifecycle counts; it does not enforce a repository-wide connection cap. A complete pool census and concurrent-instance budget remain open.
+- The GitHub Actions run for the earlier `ec631e9` baseline completed dependency installation, fixture syntax check, task-register validation, task-scope guard, task-controller tests, TypeScript check and production build successfully. The unit-test step failed. Overall workflow conclusion: failure. The separate Supabase read-only audit passed. Do not mark SIM-018 verified while the unit-test step is red.
+
+### Current evidence and remaining work
+
+The active integration decision remains unresolved: confirm the actual pilot frontend origin and the API origin it calls. Then finish route-by-route frontend caller/request/response/error/permission coverage, complete the PostgreSQL pool census and concurrency budget, reconcile SIM-016's missing register record from preserved local evidence, and obtain an explicit pilot decision on provider booking status/confirmation notifications. Existing five product-card/detail UI test failures remain separately tracked; do not weaken their assertions or fold their remediation into SIM-018 without scope approval.
