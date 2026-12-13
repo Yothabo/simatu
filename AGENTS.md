@@ -75,7 +75,7 @@ The task register update is part of the task deliverable and must be included in
 
 ## 5. Task controller commands
 - npm run task:status — show active, queued, blocked and completed tasks.
-- npm run task:create -- ID "title" — register a queued task.
+- npm run task:create -- ID "title" --priority P0|P1|P2 [--depends-on "SIM-001;SIM-002"] — register a queued task with explicit priority and optional prerequisites.
 - npm run task:activate -- ID — activate a queued task when no other task is active.
 - npm run task:advance -- --evidence "..." — advance one stage and automatically save a checkpoint.
 - npm run task:advance -- --evidence "approval evidence" --approved — advance PLAN to IMPLEMENT only after explicit owner approval.
