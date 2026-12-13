@@ -20,13 +20,10 @@ Before enabling delivery, verify domain ownership and sender verification in the
 
 ## Delivery semantics
 
-- The shared adapter returns `not_configured` when the API key or sender identity is absent.
-- Successful Resend API acceptance returns the provider message ID.
-- Provider/network errors return a failed result; callers must not claim delivery.
-- Marketplace order creation remains committed even if its confirmation email fails; delivery status is recorded for operational follow-up.
-- Administrator invitation resend remains transactional: failure to send the replacement invitation rolls back the database changes and preserves the previous pending invitation.
-- Do not log API keys, full message bodies, invitation links or customer contact details.
-
+- Every outbound message uses the shared adapter's single server-side Resend configuration.
+- Requests have a bounded 10-second timeout. The adapter does not automatically retry: invitation and receipt sends must not create duplicate messages after an ambiguous provider response.
+- Recipient addresses are trimmed and minimally validated; subjects reject newline characters before a request is made.
+- Provider and network exception details are not returned to callers. The adapter returns a stable generic delivery error so provider diagnostics and recipient data are not copied into application logs.
 ## Message ownership
 
 - Administrator invitation and renewal messages use the established Store Administration email design in `admin-invitation-email.mjs`.
