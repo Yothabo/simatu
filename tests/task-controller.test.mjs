@@ -69,6 +69,12 @@ test('rejects unknown, duplicate, self-referential and cyclic task dependencies'
     .some(error => error.includes('Dependency cycle detected')));
 });
 
+test('rejects a non-array dependency declaration', () => {
+  const task = makeQueuedTask('SIM-A', { dependsOn: 'SIM-B' });
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [task] })
+    .some(error => error.includes('must be an array')));
+});
+
 test('activation dependency check permits only tasks whose dependencies are complete', () => {
   const prerequisite = makeQueuedTask('SIM-BASE', { status: 'complete', currentStage: 'verify' });
   const blockedPrerequisite = makeQueuedTask('SIM-BLOCKED', { status: 'blocked' });
