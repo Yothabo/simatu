@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceTask, canComplete, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { advanceTask, canComplete, getUnmetDependencies, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -15,6 +15,71 @@ function makeTask() {
     finalDiffReviewed: false
   };
 }
+
+
+function makeQueuedTask(id, overrides = {}) {
+  return {
+    id,
+    title: id,
+    status: 'queued',
+    currentStage: null,
+    priority: 'P1',
+    dependsOn: [],
+    stageRecords: {},
+    checkpoints: [],
+    changedFiles: [],
+    outstanding: [],
+    verification: { checks: [] },
+    finalDiffReviewed: false,
+    ...overrides
+  };
+}
+
+test('validates queued task priorities and rejects missing or invalid priorities', () => {
+  const valid = makeQueuedTask('SIM-A', { priority: 'P0' });
+  assert.deepEqual(validateRegister({ version: 1, activeTaskId: null, tasks: [valid] }), []);
+
+  const missing = makeQueuedTask('SIM-B');
+  delete missing.priority;
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [missing] })
+    .some(error => error.includes('requires priority')));
+
+  const invalid = makeQueuedTask('SIM-C', { priority: 'urgent' });
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [invalid] })
+    .some(error => error.includes('Invalid priority')));
+});
+
+test('rejects unknown, duplicate, self-referential and cyclic task dependencies', () => {
+  const unknown = makeQueuedTask('SIM-A', { dependsOn: ['SIM-MISSING'] });
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [unknown] })
+    .some(error => error.includes('Unknown dependency')));
+
+  const duplicate = makeQueuedTask('SIM-A', { dependsOn: ['SIM-B', 'SIM-B'] });
+  const dependency = makeQueuedTask('SIM-B');
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [duplicate, dependency] })
+    .some(error => error.includes('Duplicate dependencies')));
+
+  const self = makeQueuedTask('SIM-A', { dependsOn: ['SIM-A'] });
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [self] })
+    .some(error => error.includes('cannot depend on itself')));
+
+  const first = makeQueuedTask('SIM-A', { dependsOn: ['SIM-B'] });
+  const second = makeQueuedTask('SIM-B', { dependsOn: ['SIM-A'] });
+  assert.ok(validateRegister({ version: 1, activeTaskId: null, tasks: [first, second] })
+    .some(error => error.includes('Dependency cycle detected')));
+});
+
+test('activation dependency check permits only tasks whose dependencies are complete', () => {
+  const prerequisite = makeQueuedTask('SIM-BASE', { status: 'complete', currentStage: 'verify' });
+  const blockedPrerequisite = makeQueuedTask('SIM-BLOCKED', { status: 'blocked' });
+  const candidate = makeQueuedTask('SIM-NEXT', { dependsOn: ['SIM-BASE', 'SIM-BLOCKED'] });
+  const data = { version: 1, activeTaskId: null, tasks: [prerequisite, blockedPrerequisite, candidate] };
+
+  assert.deepEqual(getUnmetDependencies(data, candidate), ['SIM-BLOCKED (blocked)']);
+  prerequisite.status = 'complete';
+  blockedPrerequisite.status = 'complete';
+  assert.deepEqual(getUnmetDependencies(data, candidate), []);
+});
 
 test('validates a register with one active task', () => {
   const task = makeTask();
