@@ -4956,7 +4956,10 @@
         "AGENTS.md",
         "docs/architecture",
         "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
+        "netlify/functions/_shared/marketplace-order-email.mjs",
         "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+        "netlify/functions/_shared/resend-email.mjs",
+        "netlify/functions/admin-invitations-resend.mjs",
         "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
         "scripts/task-controller.mjs",
         "tasks/register.json",
@@ -4966,7 +4969,8 @@
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/marketplace-test-fixtures.test.ts",
         "tests/unit/provider-bookings-api.test.ts",
-        "tests/unit/provider-service-catalogue-api.test.ts"
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "tests/unit/resend-email.test.ts"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5044,11 +5048,15 @@
         "docs/architecture/API_ARCHITECTURE.md",
         "docs/architecture/APPLICATION_ARCHITECTURE.md",
         "docs/architecture/COMMERCE_ARCHITECTURE.md",
+        "docs/architecture/COMMUNICATIONS_ARCHITECTURE.md",
         "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
         "docs/architecture/INTEGRATION_ARCHITECTURE.md",
         "docs/architecture/NOTIFICATION_ARCHITECTURE.md",
         "docs/architecture/SYSTEM_ARCHITECTURE.md",
+        "netlify/functions/_shared/marketplace-order-email.mjs",
         "netlify/functions/_shared/marketplace-test-fixtures.mjs",
+        "netlify/functions/_shared/resend-email.mjs",
+        "netlify/functions/admin-invitations-resend.mjs",
         "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
         "scripts/task-controller.mjs",
         "tasks/register.json",
@@ -5058,7 +5066,8 @@
         "tests/unit/marketplace-products-api.test.ts",
         "tests/unit/marketplace-test-fixtures.test.ts",
         "tests/unit/provider-bookings-api.test.ts",
-        "tests/unit/provider-service-catalogue-api.test.ts"
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "tests/unit/resend-email.test.ts"
       ],
       "verification": {
         "checks": []
