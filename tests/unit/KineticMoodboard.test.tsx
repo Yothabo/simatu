@@ -51,6 +51,21 @@ function NavigationHarness() {
 }
 
 describe('KineticMoodboard catalogue states', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
+    vi.stubGlobal('ResizeObserver', TestResizeObserver);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ products: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    invalidateMarketplaceProductCache();
+  });
+
   const pharmaceuticalsTile = {
     id: 'pharmaceuticals',
     image: '/pharmaceuticals.jpg',
