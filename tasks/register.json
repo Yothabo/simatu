@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T20:11:19.254Z",
+  "updatedAt": "2026-12-14T20:11:56.175Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5199,6 +5199,17 @@
             "package.json",
             "package-lock.json"
           ]
+        },
+        {
+          "note": "Reconciled stale deployment audit statements with the current 43-route/10-function Vercel API map and the previously smoke-tested Preview configuration; clarified that endpoint smoke tests do not establish authenticated pilot readiness.",
+          "stage": "implement",
+          "createdAt": "2026-12-14T20:11:56.175Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "documentation corrections committed on authorized work branch",
+          "changedFiles": [
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "docs/architecture/DEPLOYMENT_ARCHITECTURE.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -5332,7 +5343,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T20:11:19.254Z",
+      "updatedAt": "2026-12-14T20:11:56.175Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
