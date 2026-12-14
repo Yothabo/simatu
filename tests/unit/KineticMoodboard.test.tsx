@@ -62,7 +62,7 @@ describe('KineticMoodboard catalogue states', () => {
   it('shows one shared loading state instead of rendering empty section placeholders', async () => {
     invalidateMarketplaceProductCache();
     let resolveCatalogue!: (response: Response) => void;
-    vi.mocked(fetch).mockImplementation(() => new Promise((resolve) => {
+    vi.mocked(fetch).mockImplementation(() => new Promise<Response>((resolve) => {
       resolveCatalogue = resolve;
     }));
 
@@ -87,6 +87,39 @@ describe('KineticMoodboard catalogue states', () => {
 
     expect(await screen.findByText('No products here yet.')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('renders only the sections that contain eligible products', async () => {
+    invalidateMarketplaceProductCache();
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({
+      products: [{
+        id: 'older-product',
+        name: 'Everyday moisturiser',
+        price: 89,
+        category_name: 'Pharmaceuticals',
+        category_slug: 'pharmaceuticals',
+        subcategory_name: 'Skin Care & Dermatology',
+        subcategory_slug: 'skin-care-dermatology',
+        created_at: '2020-01-01T00:00:00.000Z',
+      }],
+    }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+
+    render(
+      <MemoryRouter>
+        <KineticMoodboard items={[pharmaceuticalsTile]} interactive />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pharmaceuticals: Discover Pharmaceuticals' }));
+
+    expect(await screen.findByRole('heading', { name: 'All products' })).toBeInTheDocument();
+    for (const title of ['Trending products', 'Recommended', 'Popular', 'New arrivals', 'Featured']) {
+      expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
+    }
+    expect(screen.queryByText(/will appear here when published products are available/i)).not.toBeInTheDocument();
   });
 
   it('does not render any merchandising section when its section has no products', async () => {
