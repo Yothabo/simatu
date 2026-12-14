@@ -16,8 +16,12 @@ describe('MarketplaceProductMoodboard section visibility', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('No products are available in this subcategory yet.')).toBeInTheDocument();
-    expect(screen.getAllByText('No products are available in this subcategory yet.')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Nothing here just yet' })).toBeInTheDocument();
+    expect(screen.getByText(
+      'We’re adding products to this collection. Explore another subcategory or check back soon.',
+    )).toBeInTheDocument();
+    expect(screen.getAllByRole('note')).toHaveLength(1);
+    expect(screen.queryByText(/No published products are available/i)).not.toBeInTheDocument();
     for (const title of ['Recommended', 'Trending', 'Popular', 'New arrivals', 'Featured', 'All products']) {
       expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
     }
@@ -47,7 +51,7 @@ describe('MarketplaceProductMoodboard section visibility', () => {
     for (const title of ['Recommended', 'Trending', 'Popular', 'Featured']) {
       expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
     }
-    expect(screen.queryByText('No products are available in this subcategory yet.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Nothing here just yet' })).not.toBeInTheDocument();
   });
 });
 
