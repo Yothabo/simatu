@@ -362,3 +362,17 @@ The current backend inventory includes additional handlers for marketplace busin
 ### Completion status
 
 The route-to-handler map now covers 29 frontend route families and records caller modules, observed HTTP methods, major response envelopes and principal boundaries. It is materially more complete than the previous sample, but SIM-018 remains in IMPLEMENT: an exhaustive repository-wide caller scan, field-by-field request/response schemas, external pilot origin confirmation and aggregate database connection budget are still open.
+
+## 10. Complete PostgreSQL pool option census
+
+A second pass read the pool constructor options in all 44 function entry points at the source baseline for this section:
+
+- 42 function-local pools set `max: 2`.
+- `marketplace-reservation-expiry` sets `max: 1`.
+- `provider-discovery` sets `max: 3`.
+- All 44 use `idleTimeoutMillis: 10000` and `connectionTimeoutMillis: 10000`, with `runtimeDatabaseUrl()` and `marketplaceDbSsl()`.
+
+The configured maximum is therefore **88 client connections across one warm instance of each of the 44 functions** (42 × 2 + 1 + 3). This is a scenario calculation, not an observed connection count or a platform-wide ceiling. A function can have multiple concurrent/warm instances, and unrelated services or tools can use the same Supabase project. Netlify configuration in the repository declares the function directory and bundler but does not establish a repository-level global concurrency cap. No evidence in the repository establishes a global cap for the deployed function fleet or the Supavisor pool available to this project.
+
+**Assessment:** current per-instance pool limits are explicit and modest, but aggregate connection demand is not governed by a shared application-level budget. Before pilot load is accepted, obtain the deployed concurrency/instance limits and Supavisor limits, then model peak concurrent instances by function class and reserve capacity for migrations, dashboards and operational clients. Do not lower pool sizes or introduce a shared pool without measured query concurrency/latency and an approved capacity target.
+
