@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T20:43:18.564Z",
+  "updatedAt": "2026-12-14T20:55:49.792Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4989,7 +4989,10 @@
         "package-lock.json",
         "tests/unit/marketplace-checkout-throttle.test.ts",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
-        "tests/unit/KineticMoodboard.test.tsx"
+        "tests/unit/KineticMoodboard.test.tsx",
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5324,7 +5327,10 @@
         "package-lock.json",
         "tests/unit/marketplace-checkout-throttle.test.ts",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
-        "tests/unit/KineticMoodboard.test.tsx"
+        "tests/unit/KineticMoodboard.test.tsx",
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx"
       ],
       "verification": {
         "checks": [
@@ -5360,7 +5366,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T20:15:21.537Z",
+      "updatedAt": "2026-12-14T20:55:49.792Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
