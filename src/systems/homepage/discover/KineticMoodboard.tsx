@@ -1067,7 +1067,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                   <MarketplaceProductCard key={entry.id} product={entry} onClick={() => openProductDetails(entry)} />
                 ))}
               </div>
-            ) : <p className="kinetic-moodboard__subcategory-empty">{networkLoading ? 'Loading marketplace products…' : networkError || (products.length ? 'No products qualify for this section yet.' : 'No published products are available in this subcategory yet.')}</p>;
+            ) : null;
             const renderServices = () => <p className="kinetic-moodboard__subcategory-empty">Services will appear here when published provider listings are available.</p>;
             const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', products.length);
             const popularProducts = rankMarketplaceProductSection(products, 'popular', products.length);
@@ -1089,6 +1089,21 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               : viewAllSection === 'featured' ? renderProducts(featuredProducts)
               : viewAllSection === 'services' ? renderServices()
               : renderProducts(allSectionProducts);
+            if (networkLoading) {
+              return (
+                <div className="kinetic-moodboard__catalogue-status" role="status" aria-live="polite">
+                  <span className="kinetic-moodboard__catalogue-spinner" aria-hidden="true" />
+                  <span>Loading this collection…</span>
+                </div>
+              );
+            }
+            if (networkError) {
+              return <p className="kinetic-moodboard__subcategory-empty" role="alert">{networkError}</p>;
+            }
+            if (!products.length && !serviceFocused) {
+              return <p className="kinetic-moodboard__subcategory-empty" role="note">No products here yet.</p>;
+            }
+            if (!selectedContent) return null;
             return (
               <div className="kinetic-moodboard__view-all-sections">
                 <section className="kinetic-moodboard__view-all-section" data-view-all-section={viewAllSection || 'all-products'}>
