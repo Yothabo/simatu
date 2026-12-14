@@ -44,7 +44,7 @@ export default defineConfig({
       },
     },
     setupFiles: ['./tests/setup.ts'],
-    include: ['tests/unit/**/*.test.{ts,tsx,mjs}'],
+    include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/unit/vercel/**/*.test.mjs'],
     clearMocks: true,
     restoreMocks: true
   }
