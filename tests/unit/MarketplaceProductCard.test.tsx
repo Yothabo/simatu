@@ -29,8 +29,8 @@ describe('MarketplaceProductCard', () => {
       style: 'currency',
       currency: 'ZAR',
       maximumFractionDigits: 0,
-    }).format(129.5).replace(/\\s/g, ' ');
-    expect(screen.getByText((content) => content.replace(/\\s/g, ' ') === expectedPrice)).toBeTruthy();
+    }).format(129.5).replace(/\s/g, ' ');
+    expect(screen.getByText((content) => content.replace(/\s/g, ' ') === expectedPrice)).toBeTruthy();
   });
 
   it('uses the same card action for discovery and related-item navigation', () => {
