@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T14:40:58.864Z",
+  "updatedAt": "2026-12-14T14:45:56.454Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5014,7 +5014,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Completed current-state source/data audit and all-44-function method/access inventory, plus core frontend caller and product/store/variant/attribute/stock/order/payment/refund/booking/notification ownership mapping. Recorded Netlify/Vercel routing discrepancy, per-function pool sizing, Resend delivery semantics, 62-table Supabase schema posture, RLS/grants, exact aggregate counts, fixture classification, legacy storefront/JXL gaps and SIM-016 history. CI run 49170557829 passed task validation, scope guard, task-controller tests, TypeScript and production build; 580 tests passed and five out-of-scope marketplace UI tests failed (four overlap the paused SIM-016 product detail/data-loading area; one is MarketplaceProductCard rendering). Supabase read-only audit run 49170558238 passed. Verification remains open for remaining UI caller/error-contract coverage, deployed API-origin validation and SIM-016 local register reconciliation. Read-only Vercel metadata shows the project is not live and the latest branch deployment is a preview with no production target; the active Netlify pilot origin remains unverified. Latest branch-head verification at ec631e9746af19bf95cf285a42fd91b13f4bb074 confirmed the Supabase read-only audit passed, but the Task governance, tests and production build workflow failed; five marketplace UI test failures remain visible. Runtime URL/TLS requirements and sampled pool caps were rechecked. Full non-core frontend contract coverage and deployed pilot-origin verification remain open."
+          "evidence": "Completed current-state source/data audit and all-44-function method/access inventory, plus core frontend caller and product/store/variant/attribute/stock/order/payment/refund/booking/notification ownership mapping. Recorded Netlify/Vercel routing discrepancy, per-function pool sizing, Resend delivery semantics, 62-table Supabase schema posture, RLS/grants, exact aggregate counts, fixture classification, legacy storefront/JXL gaps and SIM-016 history. CI run 49170557829 passed task validation, scope guard, task-controller tests, TypeScript and production build; 580 tests passed and five out-of-scope marketplace UI tests failed (four overlap the paused SIM-016 product detail/data-loading area; one is MarketplaceProductCard rendering). Supabase read-only audit run 49170558238 passed. Verification remains open for remaining UI caller/error-contract coverage, deployed API-origin validation and SIM-016 local register reconciliation. Read-only Vercel metadata shows the project is not live and the latest branch deployment is a preview with no production target; the active Netlify pilot origin remains unverified. Latest branch-head verification at ec631e9746af19bf95cf285a42fd91b13f4bb074 confirmed the Supabase read-only audit passed, but the Task governance, tests and production build workflow failed; five marketplace UI test failures remain visible. Runtime URL/TLS requirements and sampled pool caps were rechecked. Full non-core frontend contract coverage and deployed pilot-origin verification remain open. Vercel Hobby deployment validation identified the 12-function deployment cap. Replaced 43 individual function wrappers with 10 domain-grouped API functions and 43 explicit route rewrites, retaining the original Netlify handlers."
         }
       },
       "checkpoints": [
@@ -5238,7 +5238,17 @@
         "api/simatu-platform-campaigns.mjs",
         "api/simatu-platform-services.mjs",
         "vercel.json",
-        "vercel/_shared/netlify-handler-adapter.mjs"
+        "vercel/_shared/netlify-handler-adapter.mjs",
+        "api/admin.mjs",
+        "api/admin-marketplace.mjs",
+        "api/admin-provider.mjs",
+        "api/core.mjs",
+        "api/marketplace-catalogue.mjs",
+        "api/marketplace-discovery.mjs",
+        "api/marketplace-operations.mjs",
+        "api/provider-account.mjs",
+        "api/provider-booking.mjs",
+        "api/platform.mjs"
       ],
       "verification": {
         "checks": []
@@ -5252,7 +5262,7 @@
         "Complete the remaining non-core frontend caller and request/response/error-contract matrix; the current caller map is sampled and must not be treated as exhaustive."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T14:40:58.864Z",
+      "updatedAt": "2026-12-14T14:45:56.454Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
