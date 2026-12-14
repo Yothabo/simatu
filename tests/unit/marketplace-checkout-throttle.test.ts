@@ -35,6 +35,8 @@ function makeRequest() {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgres://test');
+  // Keep this throttling test independent of deployment payment-provider settings.
+  vi.stubEnv('MARKETPLACE_PAYMENT_PROVIDER', 'manual');
   mocks.connect.mockResolvedValue({
     query: mocks.query,
     release: mocks.release,
