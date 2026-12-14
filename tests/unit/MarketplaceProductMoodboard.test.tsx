@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-rou
 import MarketplaceProductMoodboard from '../../src/systems/homepage/discover/MarketplaceProductMoodboard';
 
 describe('MarketplaceProductMoodboard section visibility', () => {
-  it('renders one shared empty state instead of six empty section messages', () => {
+  it('renders one concise empty state without empty merchandising sections', () => {
     render(
       <MemoryRouter>
         <MarketplaceProductMoodboard
@@ -16,11 +16,30 @@ describe('MarketplaceProductMoodboard section visibility', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('No products are available in this subcategory yet.')).toBeInTheDocument();
-    expect(screen.getAllByText('No products are available in this subcategory yet.')).toHaveLength(1);
+    expect(screen.getByText('No products here yet.')).toBeInTheDocument();
+    expect(screen.getAllByRole('note')).toHaveLength(1);
+    expect(screen.queryByText('Pharmaceuticals · Skin Care & Dermatology')).not.toBeInTheDocument();
     for (const title of ['Recommended', 'Trending', 'Popular', 'New arrivals', 'Featured', 'All products']) {
       expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
     }
+  });
+
+  it('uses one shared loading state instead of rendering section placeholders', () => {
+    render(
+      <MemoryRouter>
+        <MarketplaceProductMoodboard
+          products={[]}
+          loading
+          categoryLabel="Pharmaceuticals"
+          subcategoryLabel="Skin Care & Dermatology"
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('Finding products…');
+    expect(screen.queryByText('No products here yet.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Recommended' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'All products' })).not.toBeInTheDocument();
   });
 
   it('hides empty sections while keeping populated New arrivals and All products visible', () => {
@@ -47,7 +66,7 @@ describe('MarketplaceProductMoodboard section visibility', () => {
     for (const title of ['Recommended', 'Trending', 'Popular', 'Featured']) {
       expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
     }
-    expect(screen.queryByText('No products are available in this subcategory yet.')).not.toBeInTheDocument();
+    expect(screen.queryByText('No products here yet.')).not.toBeInTheDocument();
   });
 });
 
