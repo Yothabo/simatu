@@ -13,175 +13,175 @@
   "routes": [
     {
       "src": "/api/admin-context(/.*)?",
-      "dest": "/api/admin?__simatu_route=admin-context$1"
+      "dest": "/api/admin.mjs?__simatu_route=admin-context$1"
     },
     {
       "src": "/api/admin-delete(/.*)?",
-      "dest": "/api/admin?__simatu_route=admin-delete$1"
+      "dest": "/api/admin.mjs?__simatu_route=admin-delete$1"
     },
     {
       "src": "/api/admin-session(/.*)?",
-      "dest": "/api/admin?__simatu_route=admin-session$1"
+      "dest": "/api/admin.mjs?__simatu_route=admin-session$1"
     },
     {
       "src": "/api/admin-invitations-accept(/.*)?",
-      "dest": "/api/admin?__simatu_route=admin-invitations-accept$1"
+      "dest": "/api/admin.mjs?__simatu_route=admin-invitations-accept$1"
     },
     {
       "src": "/api/admin-invitations-resend(/.*)?",
-      "dest": "/api/admin?__simatu_route=admin-invitations-resend$1"
+      "dest": "/api/admin.mjs?__simatu_route=admin-invitations-resend$1"
     },
     {
       "src": "/api/admin-invitations-revoke(/.*)?",
-      "dest": "/api/admin?__simatu_route=admin-invitations-revoke$1"
+      "dest": "/api/admin.mjs?__simatu_route=admin-invitations-revoke$1"
     },
     {
       "src": "/api/admin-marketplace-discovery-intelligence(/.*)?",
-      "dest": "/api/admin-marketplace?__simatu_route=admin-marketplace-discovery-intelligence$1"
+      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-discovery-intelligence$1"
     },
     {
       "src": "/api/admin-marketplace-discovery-tiles(/.*)?",
-      "dest": "/api/admin-marketplace?__simatu_route=admin-marketplace-discovery-tiles$1"
+      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-discovery-tiles$1"
     },
     {
       "src": "/api/admin-marketplace-media-audit(/.*)?",
-      "dest": "/api/admin-marketplace?__simatu_route=admin-marketplace-media-audit$1"
+      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-media-audit$1"
     },
     {
       "src": "/api/admin-marketplace-media(/.*)?",
-      "dest": "/api/admin-marketplace?__simatu_route=admin-marketplace-media$1"
+      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-media$1"
     },
     {
       "src": "/api/admin-marketplace-taxonomy(/.*)?",
-      "dest": "/api/admin-marketplace?__simatu_route=admin-marketplace-taxonomy$1"
+      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-taxonomy$1"
     },
     {
       "src": "/api/admin-store-marketplace-taxonomy(/.*)?",
-      "dest": "/api/admin-marketplace?__simatu_route=admin-store-marketplace-taxonomy$1"
+      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-store-marketplace-taxonomy$1"
     },
     {
       "src": "/api/admin-provider-category-reviews(/.*)?",
-      "dest": "/api/admin-provider?__simatu_route=admin-provider-category-reviews$1"
+      "dest": "/api/admin-provider.mjs?__simatu_route=admin-provider-category-reviews$1"
     },
     {
       "src": "/api/admin-provider-network(/.*)?",
-      "dest": "/api/admin-provider?__simatu_route=admin-provider-network$1"
+      "dest": "/api/admin-provider.mjs?__simatu_route=admin-provider-network$1"
     },
     {
       "src": "/api/admin-provider-profile-reviews(/.*)?",
-      "dest": "/api/admin-provider?__simatu_route=admin-provider-profile-reviews$1"
+      "dest": "/api/admin-provider.mjs?__simatu_route=admin-provider-profile-reviews$1"
     },
     {
       "src": "/api/admin-provider-service-reviews(/.*)?",
-      "dest": "/api/admin-provider?__simatu_route=admin-provider-service-reviews$1"
+      "dest": "/api/admin-provider.mjs?__simatu_route=admin-provider-service-reviews$1"
     },
     {
       "src": "/api/activity(/.*)?",
-      "dest": "/api/core?__simatu_route=activity$1"
+      "dest": "/api/core.mjs?__simatu_route=activity$1"
     },
     {
       "src": "/api/admins(/.*)?",
-      "dest": "/api/core?__simatu_route=admins$1"
+      "dest": "/api/core.mjs?__simatu_route=admins$1"
     },
     {
       "src": "/api/business-center(/.*)?",
-      "dest": "/api/core?__simatu_route=business-center$1"
+      "dest": "/api/core.mjs?__simatu_route=business-center$1"
     },
     {
       "src": "/api/customer-account(/.*)?",
-      "dest": "/api/core?__simatu_route=customer-account$1"
+      "dest": "/api/core.mjs?__simatu_route=customer-account$1"
     },
     {
       "src": "/api/marketplace-businesses(/.*)?",
-      "dest": "/api/marketplace-catalogue?__simatu_route=marketplace-businesses$1"
+      "dest": "/api/marketplace-catalogue.mjs?__simatu_route=marketplace-businesses$1"
     },
     {
       "src": "/api/marketplace-categories(/.*)?",
-      "dest": "/api/marketplace-catalogue?__simatu_route=marketplace-categories$1"
+      "dest": "/api/marketplace-catalogue.mjs?__simatu_route=marketplace-categories$1"
     },
     {
       "src": "/api/marketplace-products(/.*)?",
-      "dest": "/api/marketplace-catalogue?__simatu_route=marketplace-products$1"
+      "dest": "/api/marketplace-catalogue.mjs?__simatu_route=marketplace-products$1"
     },
     {
       "src": "/api/marketplace-subcategories(/.*)?",
-      "dest": "/api/marketplace-catalogue?__simatu_route=marketplace-subcategories$1"
+      "dest": "/api/marketplace-catalogue.mjs?__simatu_route=marketplace-subcategories$1"
     },
     {
       "src": "/api/marketplace-discovery-event(/.*)?",
-      "dest": "/api/marketplace-discovery?__simatu_route=marketplace-discovery-event$1"
+      "dest": "/api/marketplace-discovery.mjs?__simatu_route=marketplace-discovery-event$1"
     },
     {
       "src": "/api/marketplace-discovery-layout(/.*)?",
-      "dest": "/api/marketplace-discovery?__simatu_route=marketplace-discovery-layout$1"
+      "dest": "/api/marketplace-discovery.mjs?__simatu_route=marketplace-discovery-layout$1"
     },
     {
       "src": "/api/marketplace-discovery-tiles(/.*)?",
-      "dest": "/api/marketplace-discovery?__simatu_route=marketplace-discovery-tiles$1"
+      "dest": "/api/marketplace-discovery.mjs?__simatu_route=marketplace-discovery-tiles$1"
     },
     {
       "src": "/api/marketplace-category-assignments(/.*)?",
-      "dest": "/api/marketplace-operations?__simatu_route=marketplace-category-assignments$1"
+      "dest": "/api/marketplace-operations.mjs?__simatu_route=marketplace-category-assignments$1"
     },
     {
       "src": "/api/marketplace-customers(/.*)?",
-      "dest": "/api/marketplace-operations?__simatu_route=marketplace-customers$1"
+      "dest": "/api/marketplace-operations.mjs?__simatu_route=marketplace-customers$1"
     },
     {
       "src": "/api/marketplace-inventory(/.*)?",
-      "dest": "/api/marketplace-operations?__simatu_route=marketplace-inventory$1"
+      "dest": "/api/marketplace-operations.mjs?__simatu_route=marketplace-inventory$1"
     },
     {
       "src": "/api/marketplace-orders(/.*)?",
-      "dest": "/api/marketplace-operations?__simatu_route=marketplace-orders$1"
+      "dest": "/api/marketplace-operations.mjs?__simatu_route=marketplace-orders$1"
     },
     {
       "src": "/api/provider-category-participation(/.*)?",
-      "dest": "/api/provider-account?__simatu_route=provider-category-participation$1"
+      "dest": "/api/provider-account.mjs?__simatu_route=provider-category-participation$1"
     },
     {
       "src": "/api/provider-delivery-config(/.*)?",
-      "dest": "/api/provider-account?__simatu_route=provider-delivery-config$1"
+      "dest": "/api/provider-account.mjs?__simatu_route=provider-delivery-config$1"
     },
     {
       "src": "/api/provider-discovery(/.*)?",
-      "dest": "/api/provider-account?__simatu_route=provider-discovery$1"
+      "dest": "/api/provider-account.mjs?__simatu_route=provider-discovery$1"
     },
     {
       "src": "/api/provider-profile(/.*)?",
-      "dest": "/api/provider-account?__simatu_route=provider-profile$1"
+      "dest": "/api/provider-account.mjs?__simatu_route=provider-profile$1"
     },
     {
       "src": "/api/provider-service-media(/.*)?",
-      "dest": "/api/provider-account?__simatu_route=provider-service-media$1"
+      "dest": "/api/provider-account.mjs?__simatu_route=provider-service-media$1"
     },
     {
       "src": "/api/provider-bookings(/.*)?",
-      "dest": "/api/provider-booking?__simatu_route=provider-bookings$1"
+      "dest": "/api/provider-booking.mjs?__simatu_route=provider-bookings$1"
     },
     {
       "src": "/api/provider-service-availability(/.*)?",
-      "dest": "/api/provider-booking?__simatu_route=provider-service-availability$1"
+      "dest": "/api/provider-booking.mjs?__simatu_route=provider-service-availability$1"
     },
     {
       "src": "/api/provider-service-prices(/.*)?",
-      "dest": "/api/provider-booking?__simatu_route=provider-service-prices$1"
+      "dest": "/api/provider-booking.mjs?__simatu_route=provider-service-prices$1"
     },
     {
       "src": "/api/provider-services(/.*)?",
-      "dest": "/api/provider-booking?__simatu_route=provider-services$1"
+      "dest": "/api/provider-booking.mjs?__simatu_route=provider-services$1"
     },
     {
       "src": "/api/simatu-platform-ads(/.*)?",
-      "dest": "/api/platform?__simatu_route=simatu-platform-ads$1"
+      "dest": "/api/platform.mjs?__simatu_route=simatu-platform-ads$1"
     },
     {
       "src": "/api/simatu-platform-campaigns(/.*)?",
-      "dest": "/api/platform?__simatu_route=simatu-platform-campaigns$1"
+      "dest": "/api/platform.mjs?__simatu_route=simatu-platform-campaigns$1"
     },
     {
       "src": "/api/simatu-platform-services(/.*)?",
-      "dest": "/api/platform?__simatu_route=simatu-platform-services$1"
+      "dest": "/api/platform.mjs?__simatu_route=simatu-platform-services$1"
     },
     {
       "src": "/assets/(.*)",
