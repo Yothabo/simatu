@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T20:15:21.537Z",
+  "updatedAt": "2026-12-14T20:43:18.564Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4987,7 +4987,9 @@
         ".gitignore",
         "package.json",
         "package-lock.json",
-        "tests/unit/marketplace-checkout-throttle.test.ts"
+        "tests/unit/marketplace-checkout-throttle.test.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "tests/unit/KineticMoodboard.test.tsx"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5211,6 +5213,17 @@
             "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
             "docs/architecture/DEPLOYMENT_ARCHITECTURE.md"
           ]
+        },
+        {
+          "note": "Reworked the active KineticMoodboard category catalogue so empty merchandising sections are omitted, the shared product request uses one loading indicator/message, and a single concise empty state appears only after a successful empty response. Added regression coverage for loading and empty catalogue states. Restored the unused MarketplaceProductMoodboard files after identifying that the live category screen is rendered by KineticMoodboard. No product query, catalogue ownership, checkout, database or deployment behaviour changed.",
+          "stage": "implement",
+          "createdAt": "2026-12-14T20:43:18.565Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "implementation and regression coverage committed; owner verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -5309,7 +5322,9 @@
         ".gitignore",
         "package.json",
         "package-lock.json",
-        "tests/unit/marketplace-checkout-throttle.test.ts"
+        "tests/unit/marketplace-checkout-throttle.test.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "tests/unit/KineticMoodboard.test.tsx"
       ],
       "verification": {
         "checks": [
