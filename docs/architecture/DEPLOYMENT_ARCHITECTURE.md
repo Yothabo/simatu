@@ -1145,7 +1145,7 @@ Before authenticated API smoke tests, provision and verify the non-production `S
 
 Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. Do not enable a Vercel Cron schedule while the Netlify reservation-expiry schedule remains active.
 
-At the time of this revision, the Vercel project exposes production-scoped variables but no Preview-scoped variables. API/database smoke testing is therefore blocked until non-production Preview configuration is supplied and verified. No production secret has been copied or modified.
+A later SIM-018 Preview configuration checkpoint superseded the earlier no-Preview-variables state: non-production Preview variables were provisioned and the stable branch Preview alias was smoke-tested against the shared non-production Supabase project. The tested public categories and products endpoints returned 200 (the product catalogue was empty); invalid business-query validation returned 400; unauthenticated admin context returned the expected 401. This is limited endpoint smoke evidence, not proof of authenticated pilot readiness. Recheck the current deployment and Preview variable scope before relying on it. Production-scoped secrets were not copied into Preview, and no Production environment variables were changed.
 
 
 Scalability and resilience remain architectural considerations, but infrastructure must not be expanded prematurely. Prefer the simplest architecture that safely supports the pilot and can be evolved when actual requirements are known.
