@@ -25,11 +25,12 @@ describe('MarketplaceProductCard', () => {
     expect(screen.getByRole('button', { name: 'View Daily Moisturiser' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Daily Moisturiser' })).toHaveAttribute('loading', 'lazy');
     expect(screen.getByRole('heading', { name: 'Daily Moisturiser' })).toBeTruthy();
-    expect(screen.getByText(new Intl.NumberFormat('en-ZA', {
+    const expectedPrice = new Intl.NumberFormat('en-ZA', {
       style: 'currency',
       currency: 'ZAR',
       maximumFractionDigits: 0,
-    }).format(129.5))).toBeTruthy();
+    }).format(129.5).replace(/\\s/g, ' ');
+    expect(screen.getByText((content) => content.replace(/\\s/g, ' ') === expectedPrice)).toBeTruthy();
   });
 
   it('uses the same card action for discovery and related-item navigation', () => {
