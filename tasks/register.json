@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T14:45:56.454Z",
+  "updatedAt": "2026-12-14T19:42:45.718Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4983,7 +4983,10 @@
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
         "vite.config.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
-        "docs/architecture/DEPLOYMENT_ARCHITECTURE.md"
+        "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
+        ".gitignore",
+        "package.json",
+        "package-lock.json"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5172,6 +5175,18 @@
             "vercel.json",
             "tests/unit/vercel/api-route-map.test.mjs"
           ]
+        },
+        {
+          "note": "Owner approved retaining the JXL dependency, environment/deployment ignore rules and associated lockfile resolution changes; expanded SIM-018 scope and changedFiles accordingly.",
+          "stage": "implement",
+          "createdAt": "2026-12-14T19:42:45.718Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "owner-approved local changes recorded in active task register",
+          "changedFiles": [
+            ".gitignore",
+            "package.json",
+            "package-lock.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -5266,7 +5281,10 @@
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
         "vercel.json",
         "vercel/_shared/netlify-handler-adapter.mjs",
-        "vite.config.ts"
+        "vite.config.ts",
+        ".gitignore",
+        "package.json",
+        "package-lock.json"
       ],
       "verification": {
         "checks": []
@@ -5281,7 +5299,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T16:33:30.000Z",
+      "updatedAt": "2026-12-14T19:42:45.718Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
