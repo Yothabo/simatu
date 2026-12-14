@@ -166,23 +166,22 @@ async function list(request) {
   const url = new URL(request.url);
   const adminScope = url.searchParams.get('scope') === 'admin';
   if (adminScope) { const auth = await superAdmin(request); if (auth.response) return auth.response; }
-  const includeTestMetrics = adminScope
-    ? canViewMarketplaceTestFixtures()
-    : canViewMarketplaceTestFixtures()
-      && process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
-      && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true';
+  const includeTestProducts = canViewMarketplaceTestFixtures();
+  const includeTestMetrics = includeTestProducts
+    && process.env.MARKETPLACE_PAYMENT_PROVIDER === 'simulated'
+    && process.env.MARKETPLACE_ALLOW_SIMULATED_PAYMENTS === 'true';
   const testBatchId = process.env.MARKETPLACE_PAYMENT_TEST_BATCH_ID || 'marketplace-payment-simulation';
   const filters = adminScope
     ? (canViewMarketplaceTestFixtures() ? ['TRUE'] : ['mp.is_test_data IS NOT TRUE AND mp.test_batch_id IS NULL'])
     : ['mp.is_active IS TRUE'];
-  const vals = [includeTestMetrics, testBatchId];
+  const vals = [includeTestMetrics, testBatchId, includeTestProducts];
   if (!adminScope) {
     // Public test products are discoverable only in explicitly enabled Beta simulation.
-    filters.push(`((mp.is_test_data IS NOT TRUE AND mp.test_batch_id IS NULL AND mp.marketplace_visible IS TRUE) OR (mp.is_test_data IS TRUE AND $1::boolean IS TRUE AND mp.test_batch_id = $2))`);
+    filters.push(`((mp.is_test_data IS NOT TRUE AND mp.test_batch_id IS NULL AND mp.marketplace_visible IS TRUE) OR (mp.is_test_data IS TRUE AND $3::boolean IS TRUE AND mp.marketplace_visible IS TRUE))`);
     filters.push("mc.is_active IS TRUE AND mc.publication_status = 'published' AND mc.audience_policy = 'general' AND msc.is_active IS TRUE AND msc.publication_status = 'published'");
     // Synthetic pharmacy fixtures may render and participate in simulated Beta checkout.
     // Every non-test pharmaceutical listing still passes the full regulatory sale gate.
-    filters.push(`(mc.slug <> 'pharmaceuticals' OR (mp.is_test_data IS TRUE AND $1::boolean IS TRUE AND mp.test_batch_id = $2) OR ${pharmaceuticalEligibilitySql('mp')})`);
+    filters.push(`(mc.slug <> 'pharmaceuticals' OR (mp.is_test_data IS TRUE AND $3::boolean IS TRUE) OR ${pharmaceuticalEligibilitySql('mp')})`);
   }
   const requestedId = url.searchParams.get('id');
   if (requestedId) {
