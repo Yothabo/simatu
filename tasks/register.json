@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T06:35:00.000Z",
+  "updatedAt": "2026-12-14T14:40:58.864Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4976,7 +4976,10 @@
         "tests/unit/marketplace-test-fixtures.test.ts",
         "tests/unit/provider-bookings-api.test.ts",
         "tests/unit/provider-service-catalogue-api.test.ts",
-        "tests/unit/resend-email.test.ts"
+        "tests/unit/resend-email.test.ts",
+        "api",
+        "vercel.json",
+        "vercel"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5006,7 +5009,7 @@
           "completedAt": "2026-12-13T21:00:15.870Z"
         },
         "plan": {
-          "evidence": "Owner approved implementation of the unified pre-pilot architecture. Use one frontend, one backend/API system and one shared non-production testing database. Preserve the current hosting arrangement where practical; no production environment split, release branches, domain purchases or hosting migration. Establish a stable Resend sending configuration, retain payment simulation for pilot testing, and prioritize application, database, API, security and pilot readiness. Defer production infrastructure decisions until after successful pilot testing.",
+          "evidence": "Owner approved implementation of the unified pre-pilot architecture. Use one frontend, one backend/API system and one shared non-production testing database. Preserve the current hosting arrangement where practical; no production environment split, release branches, domain purchases or hosting migration. Establish a stable Resend sending configuration, retain payment simulation for pilot testing, and prioritize application, database, API, security and pilot readiness. Defer production infrastructure decisions until after successful pilot testing. Owner subsequently superseded the earlier hosting deferral and explicitly directed immediate Netlify-to-Vercel implementation. SIM-018 scope is extended to include the Vercel API adapter and route entry points; production cutover, hosted secret changes and Netlify cron deactivation remain excluded pending preview verification and separate approval.",
           "completedAt": "2026-12-13T21:19:03.819Z",
           "approvedToImplement": true
         },
@@ -5190,7 +5193,52 @@
         "tests/unit/marketplace-test-fixtures.test.ts",
         "tests/unit/provider-bookings-api.test.ts",
         "tests/unit/provider-service-catalogue-api.test.ts",
-        "tests/unit/resend-email.test.ts"
+        "tests/unit/resend-email.test.ts",
+        "api/activity.mjs",
+        "api/admin-context.mjs",
+        "api/admin-delete.mjs",
+        "api/admin-invitations-accept.mjs",
+        "api/admin-invitations-resend.mjs",
+        "api/admin-invitations-revoke.mjs",
+        "api/admin-marketplace-discovery-intelligence.mjs",
+        "api/admin-marketplace-discovery-tiles.mjs",
+        "api/admin-marketplace-media-audit.mjs",
+        "api/admin-marketplace-media.mjs",
+        "api/admin-marketplace-taxonomy.mjs",
+        "api/admin-provider-category-reviews.mjs",
+        "api/admin-provider-network.mjs",
+        "api/admin-provider-profile-reviews.mjs",
+        "api/admin-provider-service-reviews.mjs",
+        "api/admin-session.mjs",
+        "api/admin-store-marketplace-taxonomy.mjs",
+        "api/admins.mjs",
+        "api/business-center.mjs",
+        "api/customer-account.mjs",
+        "api/marketplace-businesses.mjs",
+        "api/marketplace-categories.mjs",
+        "api/marketplace-category-assignments.mjs",
+        "api/marketplace-customers.mjs",
+        "api/marketplace-discovery-event.mjs",
+        "api/marketplace-discovery-layout.mjs",
+        "api/marketplace-discovery-tiles.mjs",
+        "api/marketplace-inventory.mjs",
+        "api/marketplace-orders.mjs",
+        "api/marketplace-products.mjs",
+        "api/marketplace-subcategories.mjs",
+        "api/provider-bookings.mjs",
+        "api/provider-category-participation.mjs",
+        "api/provider-delivery-config.mjs",
+        "api/provider-discovery.mjs",
+        "api/provider-profile.mjs",
+        "api/provider-service-availability.mjs",
+        "api/provider-service-media.mjs",
+        "api/provider-service-prices.mjs",
+        "api/provider-services.mjs",
+        "api/simatu-platform-ads.mjs",
+        "api/simatu-platform-campaigns.mjs",
+        "api/simatu-platform-services.mjs",
+        "vercel.json",
+        "vercel/_shared/netlify-handler-adapter.mjs"
       ],
       "verification": {
         "checks": []
@@ -5204,7 +5252,7 @@
         "Complete the remaining non-core frontend caller and request/response/error-contract matrix; the current caller map is sampled and must not be treated as exhaustive."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T00:00:00.000Z",
+      "updatedAt": "2026-12-14T14:40:58.864Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
