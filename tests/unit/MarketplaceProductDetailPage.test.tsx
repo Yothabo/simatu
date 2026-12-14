@@ -1,8 +1,9 @@
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { GlobalCartProvider, useGlobalCart } from '../../src/shared/cart/CartContext';
+import { GlobalCartProvider, MARKETPLACE_CART_KEY, useGlobalCart } from '../../src/shared/cart/CartContext';
+import { invalidateMarketplaceProductCache } from '../../src/shared/marketplace/marketplaceProducts';
 import MarketplaceProductDetailPage from '../../src/systems/homepage/pages/MarketplaceProductDetailPage';
 
 const product = {
@@ -19,9 +20,17 @@ const product = {
   attributes: [{ label: 'Volume', data_type: 'text', value: '100 ml' }],
 };
 
-afterEach(() => {
-  vi.restoreAllMocks();
+beforeEach(() => {
+  invalidateMarketplaceProductCache();
+  window.localStorage.removeItem(MARKETPLACE_CART_KEY);
+});
 
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('MarketplaceProductDetailPage navigation and related discovery', () => {
   it('returns product detail to the exact originating subcategory route', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
 
