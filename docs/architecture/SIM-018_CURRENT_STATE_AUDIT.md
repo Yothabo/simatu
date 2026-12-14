@@ -286,3 +286,27 @@ No repository deployment, protected-branch operation, database mutation or migra
 ### Current evidence and remaining work
 
 The active integration decision remains unresolved: confirm the actual pilot frontend origin and the API origin it calls. Then finish route-by-route frontend caller/request/response/error/permission coverage, complete the PostgreSQL pool census and concurrency budget, reconcile SIM-016's missing register record from preserved local evidence, and obtain an explicit pilot decision on provider booking status/confirmation notifications. Existing five product-card/detail UI test failures remain separately tracked; do not weaken their assertions or fold their remediation into SIM-018 without scope approval.
+
+## 8. Follow-up verification: complete function pool census and CI result
+
+**Source head:** `7e3a08ec022baa691e0e5595ef0c05417a389f83` (`codex/simatu-work`).
+
+A source-level census of the 44 current `netlify/functions/*.mjs` entry points found a function-local `new Pool(...)` construction in every entry point. This confirms 44 separate pool objects across the function set; it does not mean all 44 are simultaneously warm or connected. Warm instances and concurrent invocations determine actual connection demand. The pools are not one shared global pool, and per-pool `max` settings cannot by themselves establish an aggregate Supabase connection ceiling.
+
+The already inspected configuration samples include `marketplace-reservation-expiry` at `max: 1`, `provider-discovery` at `max: 3`, and common request handlers at `max: 2`. A production-safe connection budget still requires a verified census of every pool option, deployed function concurrency/instance limits, other clients using the same database, and Supavisor pool limits. No pool settings were changed.
+
+### Current-head CI evidence
+
+For commit `7e3a08ec022baa691e0e5595ef0c05417a389f83`:
+
+- **Supabase Read-Only Audit:** run `49174039755`, passed.
+- **Simatu Build Verification:** run `49174039837`, failed at Unit tests.
+- Dependency installation, fixture-generator syntax, task-register validation, changed-file scope guard, task-controller tests, TypeScript check and production build all passed.
+- Unit tests: 79 files; 77 passed and 2 failed. Aggregate: 585 tests; 580 passed and 5 failed.
+- The five failures are the existing four `MarketplaceProductDetailPage.test.tsx` failures (cart contains three items instead of two; expected error alert absent; expected authoritative detail description absent in two tests) and one `MarketplaceProductCard.test.tsx` currency text assertion (`R 130` non-breaking space versus the test's normalized expectation).
+- These failures were not modified or suppressed. The four detail-page failures remain associated with the separately paused SIM-016 product-detail/data-loading work; the currency assertion remains a separate UI test issue. SIM-018 does not take ownership of those fixes.
+
+### Remaining API caller mapping work
+
+The server-side inventory covers all 44 function entry points and their method/access boundaries. The client-side caller mapping remains sampled, not exhaustive. Remaining work is to trace every frontend API invocation to its function, request shape, response shape, error handling, auth context and store/platform scope. Until that trace is complete, do not treat the current caller table as a complete API contract matrix.
+
