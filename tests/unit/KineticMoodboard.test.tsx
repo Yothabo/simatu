@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import KineticMoodboard from '../../src/systems/homepage/discover/KineticMoodboard';
+import { invalidateMarketplaceProductCache } from '../../src/shared/marketplace/marketplaceProducts';
 
 class TestIntersectionObserver {
   observe() {}
@@ -59,6 +60,7 @@ describe('KineticMoodboard catalogue states', () => {
   };
 
   it('shows one shared loading state instead of rendering empty section placeholders', async () => {
+    invalidateMarketplaceProductCache();
     let resolveCatalogue!: (response: Response) => void;
     vi.mocked(fetch).mockImplementation(() => new Promise((resolve) => {
       resolveCatalogue = resolve;
@@ -88,6 +90,7 @@ describe('KineticMoodboard catalogue states', () => {
   });
 
   it('does not render any merchandising section when its section has no products', async () => {
+    invalidateMarketplaceProductCache();
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ products: [] }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
