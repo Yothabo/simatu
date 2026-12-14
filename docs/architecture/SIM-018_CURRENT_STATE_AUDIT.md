@@ -310,3 +310,55 @@ For commit `7e3a08ec022baa691e0e5595ef0c05417a389f83`:
 
 The server-side inventory covers all 44 function entry points and their method/access boundaries. The client-side caller mapping remains sampled, not exhaustive. Remaining work is to trace every frontend API invocation to its function, request shape, response shape, error handling, auth context and store/platform scope. Until that trace is complete, do not treat the current caller table as a complete API contract matrix.
 
+## 9. Frontend-to-function caller contract trace
+
+**Source head:** `8274ac25c3490de6e053af5625185bca29d8ac42` (`codex/simatu-work`). This section records direct route references verified in the current branch's frontend source and the matching Netlify function handler. It is a route-family map, not yet a complete field-by-field OpenAPI specification.
+
+| Relative frontend route | Verified frontend caller(s) | Client methods | Handler contract / principal boundary |
+|---|---|---|---|
+| `/api/admin-context` | `features/admin/auth/adminAuthorization.api.ts` | GET | `admin-context`; Bearer admin context verification; returns admin context; 401/503 failures. |
+| `/api/admin-session` | `features/admin/auth/adminSession.api.ts`, `useAdminSessionHeartbeat.ts` | POST | `admin-session`; Bearer admin; `{action: heartbeat\|logout}`; returns `{success:true}`; 401/400/500 failures. |
+| `/api/admins` | `features/admin/settings/management/useAdminManagement.ts` | GET, POST | `admins`; Super Admin; GET returns `admins` and `stores`; POST creates an administrator invitation. |
+| `/api/admin-delete` | `useAdminManagement.ts` | POST | `admin-delete`; Super Admin; administrator deletion; 400/401/403/404/409/503 failures. |
+| `/api/admin-invitations-resend` | `useAdminManagement.ts` | POST | `admin-invitations-resend`; Super Admin; resend limited to eligible Store Admin invitations. |
+| `/api/admin-invitations-revoke` | `useAdminManagement.ts` | POST | `admin-invitations-revoke`; Super Admin; pending invitation only; returns success or a structured error. |
+| `/api/admin-marketplace-taxonomy` | `features/admin/components/SimatuMarketplaceAdmin.tsx` | GET, POST, PATCH, DELETE | `admin-marketplace-taxonomy`; Super Admin; category/subcategory records; GET returns `categories` and `subcategories`. |
+| `/api/admin-marketplace-media` | `SimatuMarketplaceAdmin.tsx` | POST | `admin-marketplace-media`; Super Admin; multipart optimized JPEG and JPEG XL upload; 10 MB request cap and structured validation errors. |
+| `/api/admin-marketplace-discovery-intelligence` | `features/admin/components/MarketplaceDiscoveryIntelligence.tsx` | GET, PUT | `admin-marketplace-discovery-intelligence`; Super Admin; GET returns `settings`; PUT returns `saved` and `updatedAt`. |
+| `/api/activity` | `features/admin/hooks/useAdminActivity.ts` | GET | `activity`; Bearer admin; returns `activities`; caller validates response shape and reports errors. |
+| `/api/marketplace-categories` | `systems/homepage/discover/KineticMoodboard.tsx` | GET | `marketplace-categories`; public catalogue read; cacheable category payload. |
+| `/api/marketplace-subcategories` | `KineticMoodboard.tsx`, `shared/api/marketplace-taxonomy-cache.ts`, `ProviderServicesAdmin.tsx` | GET | `marketplace-subcategories`; public taxonomy read; returns `subcategories` with short shared-cache policy. |
+| `/api/marketplace-discovery-tiles` | `KineticMoodboard.tsx` | GET | `marketplace-discovery-tiles`; public discovery read; tile payload. |
+| `/api/marketplace-discovery-event` | `KineticMoodboard.tsx`, `systems/homepage/discover/discovery-event-client.ts` | POST | `marketplace-discovery-event`; anonymous visitor-scoped event ingestion; returns accepted status (202); purchase events are excluded from this untrusted path. |
+| `/api/marketplace-products` | `shared/marketplace/marketplaceProducts.ts`, `features/admin/hooks/admin-products/useProductsApi.ts`, `product-form/hooks/useMarketplaceAttributes.ts`, `product-form/hooks/useProductFormSubmit.ts`, `MarketplaceDiscoveryIntelligence.tsx` | GET, POST, PATCH | `marketplace-products`; public product discovery/detail reads and authenticated admin product/attribute operations; response variants include `products`, `attributes`, `product` or `verification`. Admin hook uses the shared admin request wrapper. |
+| `/api/marketplace-orders` | `systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx`, `features/admin/hooks/admin-orders/useAdminOrdersApi.ts` | POST, GET, PATCH | `marketplace-orders`; POST checkout/order creation; GET/PATCH admin order operations through Bearer-authenticated admin request wrapper; responses include `order` or `orders`. |
+| `/api/customer-account` | `MarketplaceCheckoutModal.tsx` | POST | `customer-account`; customer Bearer session; `claim_marketplace_order` action; returns `linked`, `already_linked` and order summary. Handler also supports GET/PATCH profile operations, but those methods were not observed in this caller. |
+| `/api/marketplace-inventory` | `features/admin/components/inventory/hooks/stockAction.api.ts`, `useInventoryData.ts` | GET, POST | `marketplace-inventory`; Super Admin; GET returns inventory, movements and aggregates; POST records a stock movement. |
+| `/api/marketplace-customers` | `features/admin/components/customers/AdminMarketplaceCustomers.tsx` | GET | `marketplace-customers`; Super Admin only; returns the marketplace customer directory and pagination data. |
+| `/api/provider-bookings` | `features/admin/components/provider-bookings/AdminProviderBookings.tsx` | GET, PATCH | `provider-bookings`; authenticated provider admin; GET returns bookings, pagination and statuses; PATCH updates a booking status and is restricted to the assigned Store Admin. |
+| `/api/provider-profile` | `features/admin/components/provider-services/ProviderProfileAdmin.tsx` | GET, PATCH, POST | `provider-profile`; provider admin; GET returns profile/store, PATCH edits profile fields, POST submits profile for review. |
+| `/api/provider-services` | `features/admin/components/provider-services/ProviderServicesAdmin.tsx` | GET, POST | `provider-services`; provider admin; GET returns services; POST creates a draft or submits a draft for review. Handler also supports PATCH edits, not observed in this UI caller. |
+| `/api/provider-category-participation` | `ProviderServicesAdmin.tsx` | GET, POST | `provider-category-participation`; provider admin; GET returns participation; POST requests category access. |
+| `/api/provider-delivery-config` | `features/admin/components/provider-services/ProviderServiceConfigurationPanel.tsx` | GET, POST | `provider-delivery-config`; assigned Store Admin may mutate; GET returns locations, people, resources, coverage and assignments. |
+| `/api/provider-service-availability` | `ProviderServiceConfigurationPanel.tsx` | GET, POST | `provider-service-availability`; assigned Store Admin may mutate; GET returns rules/exceptions; POST creates availability configuration. |
+| `/api/provider-service-media` | `ProviderServiceConfigurationPanel.tsx` | GET, POST, DELETE | `provider-service-media`; assigned Store Admin; GET returns media, POST adds media, DELETE removes media. |
+| `/api/simatu-platform-ads` | `features/admin/components/SimatuPlatformAdvertisingAdmin.tsx` | GET, POST, PATCH | `simatu-platform-ads`; Super Admin; GET returns `ads` and placements; POST/PATCH create/update an ad. |
+| `/api/simatu-platform-campaigns` | `features/admin/components/SimatuPlatformCampaignsAdmin.tsx` | GET, POST, PATCH | `simatu-platform-campaigns`; Super Admin; GET returns `campaigns`; POST/PATCH create/update a campaign. |
+| `/api/simatu-platform-services` | `features/admin/components/SimatuPlatformServicesAdmin.tsx` | GET, POST, PATCH | `simatu-platform-services`; Super Admin; GET returns `services`; POST/PATCH create/update a platform service. |
+
+### Cross-cutting request and response observations
+
+- Every route above is called with a relative `/api/*` URL. The browser origin therefore determines routing. The Netlify redirect maps these to Functions; the current Vercel configuration still lacks the equivalent proxy and falls through to the SPA route.
+- Admin requests are not uniformly transported. Product and order hooks use `adminApiRequest` (Bearer token, JSON headers, request/flow correlation IDs); several other admin components call `fetch` directly and implement their own JSON/error handling. This creates inconsistent telemetry, cache controls, parsing and error normalization.
+- Most handlers return JSON with an `error` property on failure, but successful response envelopes differ by resource (`products`, `orders`, `bookings`, `settings`, etc.). Callers generally parse JSON and check `response.ok`; not all use the same malformed/empty-body fallback.
+- Method checks performed for the higher-risk routes align with their callers: admin session POST, provider booking GET/PATCH, provider media GET/POST/DELETE, taxonomy GET/POST/PATCH/DELETE and discovery intelligence GET/PUT. No method mismatch was found in these checked pairs.
+- Provider service setup is a multi-endpoint workflow: service catalogue, category participation, delivery configuration, availability and media are separate requests. The UI waits for all three configuration GETs before populating the panel; one failed request fails the combined load.
+- Product discovery is also multi-route: categories, subcategories, discovery tiles, product catalogue/detail and impression/click/save event ingestion are separate API surfaces.
+
+### Function routes without a confirmed frontend caller in this trace
+
+The current backend inventory includes additional handlers for marketplace business/category assignment and discovery layout, admin discovery tile/media audit and provider network/review/discovery/price workflows, among others. A direct caller was not established for those handlers in the inspected frontend paths. This is not proof that they are dead: they may be used by uninspected paths, external clients, scheduled work or retained compatibility flows. Verify usage before deprecating any route.
+
+### Completion status
+
+The route-to-handler map now covers 29 frontend route families and records caller modules, observed HTTP methods, major response envelopes and principal boundaries. It is materially more complete than the previous sample, but SIM-018 remains in IMPLEMENT: an exhaustive repository-wide caller scan, field-by-field request/response schemas, external pilot origin confirmation and aggregate database connection budget are still open.
