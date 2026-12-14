@@ -355,7 +355,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
               )}
 
               {routeState?.entryOrigin === 'search' && relatedProducts.length > 0 && (
-                <section className="marketplace-product-detail__related" aria-label="Related items">
+                <section className="marketplace-product-detail__related" aria-label="Discover more products">
                   <div className="marketplace-product-detail__section-heading">
                     <span>Related items</span>
                   </div>
