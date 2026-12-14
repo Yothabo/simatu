@@ -140,8 +140,8 @@ describe('MarketplaceProductDetailPage', () => {\n  it('switches the primary pro
       </GlobalCartProvider>,
     );
 
-    expect(screen.getByRole('img', { name: 'Demo product image 1' })).toHaveAttribute('src', galleryProduct.image_url);
-    const backView = screen.getByRole('button', { name: 'Show product image 2' });
+    expect(screen.getByRole('img', { name: 'Demo product' })).toHaveAttribute('src', galleryProduct.image_url);
+    const backView = screen.getByRole('button', { name: 'Show product image 3' });
     fireEvent.click(backView);
     expect(screen.getByRole('img', { name: 'Back view' })).toHaveAttribute('src', 'https://example.test/product-back.jpg');
     expect(backView).toHaveAttribute('aria-pressed', 'true');
