@@ -1137,4 +1137,15 @@ The delivery sequence is: implement the Vercel HTTP API runtime, verify the Verc
 
 Production environment separation, dedicated production databases, custom-domain strategy, production cutover, formal production backup/recovery targets and final release topology remain deferred until after successful pilot completion.
 
+### 28.6 Vercel preview environment prerequisites
+
+Vercel Preview deployments must use explicitly scoped non-production configuration. Production-only environment variables must never be copied into Preview merely to make a deployment pass.
+
+Before authenticated API smoke tests, provision and verify the non-production `SUPABASE_DB_RUNTIME_URL` using the Supabase transaction pooler (port 6543), plus the non-production Supabase application/auth settings required by the current handlers. Keep service-role credentials server-side and grant only the minimum required permissions. Configure Resend preview credentials and the preview application origin only when email-delivery tests are enabled.
+
+Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. Do not enable a Vercel Cron schedule while the Netlify reservation-expiry schedule remains active.
+
+At the time of this revision, the Vercel project exposes production-scoped variables but no Preview-scoped variables. API/database smoke testing is therefore blocked until non-production Preview configuration is supplied and verified. No production secret has been copied or modified.
+
+
 Scalability and resilience remain architectural considerations, but infrastructure must not be expanded prematurely. Prefer the simplest architecture that safely supports the pilot and can be evolved when actual requirements are known.

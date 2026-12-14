@@ -5266,7 +5266,8 @@
         "Verify the active pilot frontend origin and API destination. Vercel's project is marked live=false and its current branch deployment is preview-only; the deployed Netlify API path could not be externally verified.",
         "The remote task register has no SIM-016 record. Historical local work indicates SIM-016 was created for shared marketplace data loading/caching and paused at INSPECT; preserve its commits/evidence and reconcile the local register before closing SIM-018. Do not recreate or activate SIM-016 automatically.",
         "Confirm whether provider booking confirmation/status notifications are required in the January pilot; no provider-booking notification dispatch currently exists.",
-        "Complete the remaining non-core frontend caller and request/response/error-contract matrix; the current caller map is sampled and must not be treated as exhaustive."
+        "Complete the remaining non-core frontend caller and request/response/error-contract matrix; the current caller map is sampled and must not be treated as exhaustive.",
+        "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
       "updatedAt": "2026-12-14T14:45:56.454Z",
