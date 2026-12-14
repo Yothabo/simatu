@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T00:00:00.000Z",
+  "updatedAt": "2026-12-14T05:24:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5115,6 +5115,17 @@
           "note": "Verified API origin routing and admin request transport against the current branch; recorded Vercel API-proxy gap, legacy API-base uncertainty, sampled per-instance pool limits, and exact CI step outcomes. SIM-018 remains in IMPLEMENT.",
           "stage": "implement",
           "createdAt": "2026-12-14T00:00:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch update prepared",
+          "changedFiles": [
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Censused all 44 Netlify function entry points and confirmed each constructs a function-local PostgreSQL pool; recorded the current-head CI result (build passes, five existing UI test failures) and kept the frontend caller contract matrix explicitly incomplete.",
+          "stage": "implement",
+          "createdAt": "2026-12-14T05:24:00.000Z",
           "branch": "codex/simatu-work",
           "gitStatus": "remote branch update prepared",
           "changedFiles": [
