@@ -47,8 +47,6 @@ type ProductSectionRailProps = {
   title: string;
   products: MarketplaceMoodboardProduct[];
   active: boolean;
-  categoryLabel: string;
-  subcategoryLabel: string;
   onOpenProduct: (product: MarketplaceMoodboardProduct) => void;
 };
 
@@ -62,8 +60,6 @@ function ProductSectionRail({
   title,
   products,
   active,
-  categoryLabel,
-  subcategoryLabel,
   onOpenProduct,
 }: ProductSectionRailProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -142,7 +138,6 @@ function ProductSectionRail({
                   </div>
                   <div className="marketplace-product-list-row__details">
                     <strong>{product.name}</strong>
-                    <span>{categoryLabel} · {subcategoryLabel}</span>
                     <div className="marketplace-product-list-row__meta">
                       <b>{formatPrice(product.price)}</b>
                       <small>{available ? 'Available' : 'Sold out'}</small>
@@ -258,43 +253,59 @@ export default function MarketplaceProductMoodboard({
     });
   };
 
-  return (
-    <>
+  if (loading) {
+    return (
       <section
-        ref={discoveryRef}
-        onScroll={onDiscoveryScroll}
-        className="marketplace-product-moodboard marketplace-product-discovery-snap-container"
-        aria-label={subcategoryLabel + ' products'}
+        className="marketplace-product-moodboard marketplace-product-moodboard--state"
+        aria-label="Product catalogue"
       >
-        <div className="marketplace-product-moodboard__heading">
-          <div>
-            <p>{categoryLabel}</p>
-            <h2>{subcategoryLabel}</h2>
-          </div>
-          <span>{products.length} products</span>
+        <div className="marketplace-product-loading" role="status" aria-live="polite">
+          <span className="marketplace-product-loading__spinner" aria-hidden="true" />
+          <span>Finding products…</span>
         </div>
-
-        {visibleSections.map((section, index) => (
-          <ProductSectionRail
-            key={section.key}
-            sectionKey={section.key}
-            title={section.title}
-            products={section.products}
-            active={activeSection === index}
-            categoryLabel={categoryLabel}
-            subcategoryLabel={subcategoryLabel}
-            onOpenProduct={openProduct}
-          />
-        ))}
-
-        {!loading && !error && visibleSections.length === 0 && (
-          <p className="marketplace-product-list-empty" role="note">
-            No products are available in this subcategory yet.
-          </p>
-        )}
+        <style>{`
+          .marketplace-product-loading{min-height:48vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:rgba(244,241,236,.72);font-size:13px;letter-spacing:.01em}
+          .marketplace-product-loading__spinner{width:28px;height:28px;border:2px solid rgba(244,241,236,.18);border-top-color:#f4f1ec;border-radius:50%;animation:marketplace-catalogue-spin .8s linear infinite}
+          @keyframes marketplace-catalogue-spin{to{transform:rotate(360deg)}}
+          @media(prefers-reduced-motion:reduce){.marketplace-product-loading__spinner{animation-duration:2s}}
+        `}</style>
       </section>
+    );
+  }
 
+  if (error) {
+    return (
+      <section className="marketplace-product-moodboard marketplace-product-moodboard--state" aria-label="Product catalogue">
+        <p role="alert" style={{ padding: '28px 18px', textAlign: 'center', color: 'rgba(244,241,236,.76)' }}>
+          {error}
+        </p>
+      </section>
+    );
+  }
 
-    </>
+  return (
+    <section
+      ref={discoveryRef}
+      onScroll={onDiscoveryScroll}
+      className="marketplace-product-moodboard marketplace-product-discovery-snap-container"
+      aria-label="Product catalogue"
+    >
+      {visibleSections.map((section, index) => (
+        <ProductSectionRail
+          key={section.key}
+          sectionKey={section.key}
+          title={section.title}
+          products={section.products}
+          active={activeSection === index}
+          onOpenProduct={openProduct}
+        />
+      ))}
+
+      {visibleSections.length === 0 && (
+        <p className="marketplace-product-list-empty" role="note" style={{ padding: '24px 18px', textAlign: 'center' }}>
+          No products here yet.
+        </p>
+      )}
+    </section>
   );
 }
