@@ -376,3 +376,16 @@ The configured maximum is therefore **88 client connections across one warm inst
 
 **Assessment:** current per-instance pool limits are explicit and modest, but aggregate connection demand is not governed by a shared application-level budget. Before pilot load is accepted, obtain the deployed concurrency/instance limits and Supavisor limits, then model peak concurrent instances by function class and reserve capacity for migrations, dashboards and operational clients. Do not lower pool sizes or introduce a shared pool without measured query concurrency/latency and an approved capacity target.
 
+
+
+## 11. Vercel API routing reconciliation
+
+**Source verification:** current `codex/simatu-work` branch, inspected 2026-12-14. The earlier statements in sections 8 and 9 that `vercel.json` had no API proxy describe an earlier source snapshot and are superseded by the current configuration.
+
+- The current Vercel configuration declares 43 explicit `/api/*` route mappings to 10 grouped Node.js API entrypoints.
+- Each grouped entrypoint uses the shared Vercel-to-Netlify Fetch API adapter and dispatches to the existing Netlify handler modules. Business logic remains in the existing handlers; the adapter translates the Vercel Node request/response boundary.
+- The final catch-all to `/index.html` follows the explicit API routes, so mapped API requests are not intentionally sent to the SPA fallback.
+- The route-map regression test and adapter regression test are part of the repository test suite. The owner reports the full test suite, task scope guard, TypeScript check and production build passed after the latest approved dependency/ignore changes.
+- A prior SIM-018 implementation checkpoint records a READY Vercel Preview deployment and smoke tests: categories returned 200, products returned 200 with an empty catalogue, the businesses validation request returned 400, and unauthenticated admin context returned 401. Those outcomes verify the exercised Preview routes at that checkpoint; they do not establish that a newer deployment is live or that authenticated pilot journeys are complete.
+
+**Remaining boundary:** confirm the intended customer-facing pilot URL and its deployed revision before pilot use. Do not infer production readiness, authenticated access, email delivery or payment readiness from the route-map tests or unauthenticated smoke tests. No deployment, production cutover, protected-branch operation or database mutation is authorized by this documentation correction.
