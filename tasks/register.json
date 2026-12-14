@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-14T20:11:56.175Z",
+  "updatedAt": "2026-12-14T20:15:21.537Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -4986,7 +4986,8 @@
         "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
         ".gitignore",
         "package.json",
-        "package-lock.json"
+        "package-lock.json",
+        "tests/unit/marketplace-checkout-throttle.test.ts"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5307,7 +5308,8 @@
         "vite.config.ts",
         ".gitignore",
         "package.json",
-        "package-lock.json"
+        "package-lock.json",
+        "tests/unit/marketplace-checkout-throttle.test.ts"
       ],
       "verification": {
         "checks": [
@@ -5343,7 +5345,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T20:11:56.175Z",
+      "updatedAt": "2026-12-14T20:15:21.537Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
