@@ -1104,16 +1104,21 @@ Approval of this document does not mean every deployment capability has already 
 ### 28.1 Integrated system
 For the pre-pilot period, Simatu operates as one integrated application:
 - One frontend codebase.
-- One backend/API system, retaining the existing Netlify Functions and API routing where practical.
-- One shared non-production Supabase testing database used by local development and deployed pilot testing.
-- One integrated testing configuration across the existing development surfaces.
+- One backend/API system. The approved migration places the HTTP API runtime on Vercel while preserving the existing Web Request/Response business handlers during the transition.
+- Forty-three HTTP API routes are consolidated into ten Vercel Node function groups to remain within the current Vercel Hobby function limit. Route rewrites preserve the existing public `/api/*` paths.
+- The original Netlify handler modules remain the shared implementation source until a separately approved backend refactor; local development continues to use the existing Netlify Functions development server.
+- The five-minute reservation-expiry scheduler remains on Netlify during preview validation. It must not be disabled or duplicated until an approved Vercel-compatible scheduling arrangement is verified.
+- One shared non-production Supabase testing database is used by local development and deployed pilot testing.
+- One integrated testing configuration is maintained across development surfaces.
 
-Vercel, Netlify and local development are development/testing surfaces only during this period. None is to be treated as a production environment.
+Vercel and Netlify are development/testing surfaces only during this period. Neither is to be treated as a production environment.
 
 ### 28.2 Hosting and release
-Retain the current hosting arrangement where practical. Do not undertake a Vercel migration, introduce a second release track, create additional Beta/Production branches, purchase domains or add hosting services as part of pre-pilot work. Use the existing deployment URL(s) for authorised pilot testing.
+The owner has superseded the earlier decision to defer hosting migration and has explicitly directed implementation of the Netlify-to-Vercel API runtime migration. Vercel preview deployments from `codex/simatu-work` are authorised for implementation verification. The migration must preserve the existing `/api/*` contracts, authentication, database configuration and shared business handlers.
 
-A deployment for pilot testing is not a production release. Deployment and hosted configuration changes still require explicit owner authorisation.
+The existing Netlify deployment remains in place during the transition. Do not change production traffic, custom domains, DNS, production environment variables or Netlify cron activation as part of preview implementation. Production cutover and hosted secret changes still require separate explicit owner authorisation.
+
+A deployment for pilot testing is not a production release. Preview validation must pass before any cutover proposal.
 
 ### 28.3 Database and test data
 The shared Supabase project is non-production. It must not contain live production customer or payment data. Test fixtures must be explicitly identifiable and must not leak into ordinary public discovery or be mistaken for genuine transactions.
@@ -1128,6 +1133,8 @@ Use one stable, verified Resend sender-domain configuration across development a
 Payment flows remain simulated/test-only for the pilot until a real provider integration and live-payment operation are separately approved. Do not collect real customer payments in the pre-pilot system.
 
 ### 28.5 Pilot sequence
-The delivery sequence is application completion, automated and manual verification, integrated pilot deployment, end-to-end pilot testing, and stabilisation. Production environment separation, dedicated production databases, domain strategy, hosting migration, formal production backup/recovery targets and release topology are deferred until after successful pilot completion.
+The delivery sequence is: implement the Vercel HTTP API runtime, verify the Vercel preview and critical API contracts, confirm environment variables/authentication/Resend/database connectivity, settle the scheduled-job execution path and rollback procedure, then seek explicit approval for any production traffic cutover. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
+
+Production environment separation, dedicated production databases, custom-domain strategy, production cutover, formal production backup/recovery targets and final release topology remain deferred until after successful pilot completion.
 
 Scalability and resilience remain architectural considerations, but infrastructure must not be expanded prematurely. Prefer the simplest architecture that safely supports the pilot and can be evolved when actual requirements are known.

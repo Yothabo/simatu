@@ -4982,7 +4982,8 @@
         "vercel",
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
         "vite.config.ts",
-        "tests/unit/vercel/api-route-map.test.mjs"
+        "tests/unit/vercel/api-route-map.test.mjs",
+        "docs/architecture/DEPLOYMENT_ARCHITECTURE.md"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
