@@ -49,6 +49,65 @@ function NavigationHarness() {
   );
 }
 
+describe('KineticMoodboard catalogue states', () => {
+  const pharmaceuticalsTile = {
+    id: 'pharmaceuticals',
+    image: '/pharmaceuticals.jpg',
+    alt: 'Pharmaceuticals',
+    category: 'Pharmaceuticals',
+    title: 'Discover Pharmaceuticals',
+  };
+
+  it('shows one shared loading state instead of rendering empty section placeholders', async () => {
+    let resolveCatalogue!: (response: Response) => void;
+    vi.mocked(fetch).mockImplementation(() => new Promise((resolve) => {
+      resolveCatalogue = resolve;
+    }));
+
+    render(
+      <MemoryRouter>
+        <KineticMoodboard items={[pharmaceuticalsTile]} interactive />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pharmaceuticals: Discover Pharmaceuticals' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading this collection…');
+    expect(screen.getAllByText('Loading this collection…')).toHaveLength(1);
+    for (const title of ['Trending products', 'Recommended', 'Popular', 'New arrivals', 'Featured', 'All products']) {
+      expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
+    }
+
+    resolveCatalogue(new Response(JSON.stringify({ products: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+
+    expect(await screen.findByText('No products here yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('does not render any merchandising section when its section has no products', async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ products: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+
+    render(
+      <MemoryRouter>
+        <KineticMoodboard items={[pharmaceuticalsTile]} interactive />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pharmaceuticals: Discover Pharmaceuticals' }));
+
+    expect(await screen.findByText('No products here yet.')).toBeInTheDocument();
+    expect(screen.queryByText(/will appear here when published products are available/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No published products are available/i)).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('region', { name: /Trending products|Recommended|Popular|New arrivals|Featured|All products/ })).toHaveLength(0);
+  });
+});
+
 describe('KineticMoodboard predictive-search navigation', () => {
   beforeEach(() => {
     vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
