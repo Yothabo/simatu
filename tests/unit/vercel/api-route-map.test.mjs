@@ -12,7 +12,7 @@ function getRouteMapping(route) {
   const handler = destination.searchParams.get('__simatu_route');
   return {
     source: route.src,
-    group: destination.pathname.split('/').filter(Boolean).at(-1),
+    group: destination.pathname.split('/').filter(Boolean).at(-1).replace(/\.mjs$/, ''),
     handler: handler?.endsWith('$1') ? handler.slice(0, -2) : handler,
   };
 }
@@ -24,6 +24,8 @@ describe('Vercel API route map', () => {
     expect(sourceRoutes.size).toBe(apiRoutes.length);
 
     for (const mapping of mappings) {
+      const destination = new URL(config.routes.find((route) => route.src === mapping.source).dest, 'https://vercel.invalid');
+      expect(destination.pathname).toMatch(/^\/api\/[a-z-]+\.mjs$/);
       const groupPath = resolve(root, 'api', `${mapping.group}.mjs`);
       expect(existsSync(groupPath), `Missing grouped handler ${mapping.group}`).toBe(true);
       const source = readFileSync(groupPath, 'utf8');
