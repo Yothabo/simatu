@@ -66,6 +66,8 @@ export default function MarketplaceProductDiscoveryPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setProducts([]);
+    setError('');
     const catalogueUrl = '/api/marketplace-products?category='
       + encodeURIComponent(marketplaceCategorySlug)
       + '&subcategory=' + encodeURIComponent(subcategoryId);
@@ -192,9 +194,11 @@ export default function MarketplaceProductDiscoveryPage() {
             {subcategoryLabel}
           </h1>
         </div>
-        <span style={{ marginLeft: 'auto', fontSize: 12, opacity: 0.65 }}>
-          {scoped.length} products
-        </span>
+        {!loading && !error && (
+          <span style={{ marginLeft: 'auto', fontSize: 12, opacity: 0.65 }}>
+            {scoped.length} products
+          </span>
+        )}
       </header>
 
       <div style={{ position: 'absolute', inset: '0', paddingTop: 70 }}>
@@ -207,38 +211,6 @@ export default function MarketplaceProductDiscoveryPage() {
         />
       </div>
 
-      {loading && (
-        <div
-          role="status"
-          style={{
-            position: 'absolute',
-            zIndex: 10,
-            bottom: 24,
-            left: 0,
-            right: 0,
-            textAlign: 'center',
-            color: 'rgba(255,255,255,.7)',
-          }}
-        >
-          Loading products…
-        </div>
-      )}
-      {error && (
-        <div
-          role="alert"
-          style={{
-            position: 'absolute',
-            zIndex: 10,
-            bottom: 24,
-            left: 0,
-            right: 0,
-            textAlign: 'center',
-            color: '#fff',
-          }}
-        >
-          {error}
-        </div>
-      )}
     </main>
   );
 }
