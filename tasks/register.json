@@ -4981,7 +4981,8 @@
         "vercel.json",
         "vercel",
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
-        "vite.config.ts"
+        "vite.config.ts",
+        "tests/unit/vercel/api-route-map.test.mjs"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5252,7 +5253,8 @@
         "api/provider-booking.mjs",
         "api/platform.mjs",
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
-        "vite.config.ts"
+        "vite.config.ts",
+        "tests/unit/vercel/api-route-map.test.mjs"
       ],
       "verification": {
         "checks": []
