@@ -7,13 +7,19 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const config = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'));
 const apiRoutes = config.routes.filter((route) => route.src.startsWith('/api/'));
 
+function getRouteMapping(route) {
+  const destination = new URL(route.dest, 'https://vercel.invalid');
+  const handler = destination.searchParams.get('__simatu_route');
+  return {
+    source: route.src,
+    group: destination.pathname.split('/').filter(Boolean).at(-1),
+    handler: handler?.endsWith('$1') ? handler.slice(0, -2) : handler,
+  };
+}
+
 describe('Vercel API route map', () => {
   it('maps every public API route to exactly one grouped Vercel function', () => {
-    const mappings = apiRoutes.map((route) => {
-      const match = route.dest.match(/^\\/api\\/([^?]+)\\?__simatu_route=([^$]+)(?:\\$1)?$/);
-      expect(match, `Invalid Vercel destination for ${route.src}`).not.toBeNull();
-      return { source: route.src, group: match[1], handler: match[2] };
-    });
+    const mappings = apiRoutes.map(getRouteMapping);
     const sourceRoutes = new Set(mappings.map((mapping) => mapping.source));
     expect(sourceRoutes.size).toBe(apiRoutes.length);
 
@@ -27,7 +33,7 @@ describe('Vercel API route map', () => {
   });
 
   it('keeps the Vercel Hobby API deployment within the ten-function grouping', () => {
-    const groups = new Set(apiRoutes.map((route) => route.dest.match(/^\\/api\\/([^?]+)/)?.[1]));
+    const groups = new Set(apiRoutes.map((route) => new URL(route.dest, 'https://vercel.invalid').pathname));
     expect(groups.size).toBeLessThanOrEqual(10);
     expect(groups.size).toBeGreaterThan(0);
   });
