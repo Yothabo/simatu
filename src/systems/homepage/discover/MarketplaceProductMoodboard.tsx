@@ -288,9 +288,46 @@ export default function MarketplaceProductMoodboard({
         ))}
 
         {!loading && !error && visibleSections.length === 0 && (
-          <p className="marketplace-product-list-empty" role="note">
-            No products are available in this subcategory yet.
-          </p>
+          <div
+            className="marketplace-product-list-empty"
+            role="note"
+            aria-labelledby="marketplace-product-empty-title"
+            style={{
+              display: 'flex',
+              minHeight: '38vh',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 12,
+              padding: '28px 20px 56px',
+              textAlign: 'center',
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 48 48"
+              width="44"
+              height="44"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ color: 'rgba(244,241,236,.72)', marginBottom: 4 }}
+            >
+              <path d="M8 17.5 24 9l16 8.5v20a2.5 2.5 0 0 1-2.5 2.5h-27A2.5 2.5 0 0 1 8 37.5z" />
+              <path d="M8 18h32M18 18v8h12v-8M24 29v6m-3-3h6" />
+            </svg>
+            <h3
+              id="marketplace-product-empty-title"
+              style={{ margin: 0, color: '#f4f1ec', fontSize: 19, fontWeight: 500, lineHeight: 1.3 }}
+            >
+              Nothing here just yet
+            </h3>
+            <p style={{ maxWidth: 340, margin: 0, color: 'rgba(244,241,236,.68)', fontSize: 14, lineHeight: 1.6 }}>
+              We’re adding products to this collection. Explore another subcategory or check back soon.
+            </p>
+          </div>
         )}
       </section>
 
