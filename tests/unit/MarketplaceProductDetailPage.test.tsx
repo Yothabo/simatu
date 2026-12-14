@@ -121,7 +121,34 @@ function CurrentPathProbe() {
   return <output data-testid="current-path">{location.pathname}</output>;
 }
 
-describe('MarketplaceProductDetailPage', () => {
+describe('MarketplaceProductDetailPage', () => {\n  it('switches the primary product image when a gallery thumbnail is selected', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    const galleryProduct = {
+      ...product,
+      images: [
+        { url: 'https://example.test/product-front.jpg', alt: 'Front view' },
+        { url: 'https://example.test/product-back.jpg', alt: 'Back view' },
+        { url: 'https://example.test/product-detail.jpg', alt: 'Detail view' },
+      ],
+    };
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product: galleryProduct } }]}>
+          <Routes><Route path="/product/:productId" element={<MarketplaceProductDetailPage />} /></Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    expect(screen.getByRole('img', { name: 'Demo product image 1' })).toHaveAttribute('src', galleryProduct.image_url);
+    const backView = screen.getByRole('button', { name: 'Show product image 2' });
+    fireEvent.click(backView);
+    expect(screen.getByRole('img', { name: 'Back view' })).toHaveAttribute('src', 'https://example.test/product-back.jpg');
+    expect(backView).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Show product image 1' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+
   it('renders a complete customer-facing pharmaceutical skincare detail page', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const oxyProduct = {
