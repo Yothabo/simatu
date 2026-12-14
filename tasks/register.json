@@ -4979,7 +4979,8 @@
         "tests/unit/resend-email.test.ts",
         "api",
         "vercel.json",
-        "vercel"
+        "vercel",
+        "tests/unit/vercel/netlify-handler-adapter.test.mjs"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5248,7 +5249,8 @@
         "api/marketplace-operations.mjs",
         "api/provider-account.mjs",
         "api/provider-booking.mjs",
-        "api/platform.mjs"
+        "api/platform.mjs",
+        "tests/unit/vercel/netlify-handler-adapter.test.mjs"
       ],
       "verification": {
         "checks": []
