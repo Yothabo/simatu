@@ -19,8 +19,20 @@ function toFetchRequest(nodeRequest) {
   const method = (nodeRequest.method || 'GET').toUpperCase();
   const init = { method, headers: toFetchHeaders(nodeRequest.headers) };
   if (method !== 'GET' && method !== 'HEAD') {
-    init.body = Readable.toWeb(nodeRequest);
-    init.duplex = 'half';
+    if (nodeRequest.body !== undefined) {
+      const parsedBody = nodeRequest.body;
+      const contentType = String(nodeRequest.headers['content-type'] || '').toLowerCase();
+      if (Buffer.isBuffer(parsedBody) || parsedBody instanceof Uint8Array || typeof parsedBody === 'string') {
+        init.body = parsedBody;
+      } else if (contentType.includes('application/x-www-form-urlencoded') && parsedBody && typeof parsedBody === 'object') {
+        init.body = new URLSearchParams(parsedBody).toString();
+      } else {
+        init.body = JSON.stringify(parsedBody);
+      }
+    } else {
+      init.body = Readable.toWeb(nodeRequest);
+      init.duplex = 'half';
+    }
   }
   return new Request(url, init);
 }
