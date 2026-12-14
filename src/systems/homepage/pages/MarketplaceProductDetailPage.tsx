@@ -220,7 +220,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       if (typeof image === 'string') return { src: image, alt: product.name + ' image ' + (index + 1), key: image + index };
       const src = image?.url || image?.image_url || '';
       return { src, alt: image?.alt || product.name + ' image ' + (index + 1), key: image?.id || src + index };
-    }).filter((image) => /^https?:\\/\\//i.test(image.src));
+    }).filter((image) => image.src.startsWith('https://') || image.src.startsWith('http://'));
     if (product.image_url && !normalized.some((image) => image.src === product.image_url)) {
       normalized.unshift({ src: product.image_url, alt: product.name, key: 'primary-' + product.image_url });
     }
