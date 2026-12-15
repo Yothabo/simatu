@@ -20,7 +20,7 @@ The owner has superseded the previous hosting-preservation direction and authori
 
 ## Executive findings
 
-The January 2027 pilot baseline is one React/Vite frontend, a Vercel-only Node.js Functions backend and one shared non-production Supabase testing database. Complete the authorised Netlify retirement without introducing NestJS, a second backend, production environment split, release-branch topology, domain purchase, database migration, hosted schema mutation, deployment or destructive action.
+The January 2027 pilot baseline is one React/Vite frontend, a Vercel-only Node.js Functions backend and one shared non-production Supabase testing database. `vercel.json` now pins Functions to `dub1` (Dublin), adjacent to the Supabase AWS eu-west-1 transaction pooler, rather than Vercel's default US region. Complete the authorised Netlify retirement without introducing NestJS, a second backend, production environment split, release-branch topology, domain purchase, database migration, hosted schema mutation, deployment or destructive action.
 
 The repository has 44 Netlify Function entry points (43 request handlers and one scheduled reservation-expiry handler) and 12 shared modules. The inspected Supabase database has 62 public tables, all with RLS enabled. Commerce records are synthetic: 208 marketplace products, 299 marketplace orders, 291 simulated payment attempts, 12 synthetic customers and 24 test bookings.
 
