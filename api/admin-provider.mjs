@@ -1,4 +1,4 @@
-import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
+import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
   'admin-provider-category-reviews': () => import('../server/functions/admin-provider-category-reviews.mjs'),
