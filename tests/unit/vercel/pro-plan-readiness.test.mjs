@@ -38,7 +38,7 @@ describe('Vercel Pro migration readiness', () => {
         mitigate: {
           action: 'rate_limit',
           rateLimit: {
-            action: 'deny',
+            action: 'rate_limit',
             algo: 'fixed_window',
             keys: ['ip'],
             limit: 60,
