@@ -77,9 +77,10 @@ describe('KineticMoodboard catalogue states', () => {
   it('shows one shared loading state instead of rendering empty section placeholders', async () => {
     invalidateMarketplaceProductCache();
     let resolveCatalogue!: (response: Response) => void;
-    vi.mocked(fetch).mockImplementation(() => new Promise<Response>((resolve) => {
+    const catalogueResponse = new Promise<Response>((resolve) => {
       resolveCatalogue = resolve;
-    }));
+    });
+    vi.mocked(fetch).mockReturnValue(catalogueResponse);
 
     render(
       <MemoryRouter>
