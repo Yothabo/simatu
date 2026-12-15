@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildMarketplaceOrderEmail,
   sendMarketplaceOrderEmail,
-} from '../../netlify/functions/_shared/marketplace-order-email.mjs';
+} from '../../server/functions/_shared/marketplace-order-email.mjs';
 
 const order = {
   order_number: 'SM-091226-ABCDEF1234567890',
