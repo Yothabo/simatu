@@ -1,12 +1,12 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'admin-context': () => import('../netlify/functions/admin-context.mjs'),
-  'admin-delete': () => import('../netlify/functions/admin-delete.mjs'),
-  'admin-session': () => import('../netlify/functions/admin-session.mjs'),
-  'admin-invitations-accept': () => import('../netlify/functions/admin-invitations-accept.mjs'),
-  'admin-invitations-resend': () => import('../netlify/functions/admin-invitations-resend.mjs'),
-  'admin-invitations-revoke': () => import('../netlify/functions/admin-invitations-revoke.mjs'),
+  'admin-context': () => import('../server/functions/admin-context.mjs'),
+  'admin-delete': () => import('../server/functions/admin-delete.mjs'),
+  'admin-session': () => import('../server/functions/admin-session.mjs'),
+  'admin-invitations-accept': () => import('../server/functions/admin-invitations-accept.mjs'),
+  'admin-invitations-resend': () => import('../server/functions/admin-invitations-resend.mjs'),
+  'admin-invitations-revoke': () => import('../server/functions/admin-invitations-revoke.mjs'),
 };
 
 async function dispatch(request) {
