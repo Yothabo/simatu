@@ -57,7 +57,7 @@ The deployment architecture must:
 - Protect production data, credentials and infrastructure.
 - Support the existing Yotaabo application during migration.
 - Allow the frontend and backend to evolve independently where appropriate.
-- Support the target React/Vite frontend and NestJS modular monolith.
+- Support the React/Vite frontend and Vercel Node.js Functions backend.
 - Provide a controlled approach to database and storage changes.
 - Support deployment verification and rollback.
 - Maintain visibility into application health and operational failures.
@@ -144,7 +144,7 @@ The following must be treated as part of the existing operational baseline until
 The target deployment architecture is expected to support:
 
 - React and Vite frontend.
-- NestJS modular monolith backend.
+- Vercel Node.js Functions backend using shared server modules.
 - PostgreSQL database.
 - Authentication services.
 - File and media storage.
@@ -173,7 +173,7 @@ Vercel is the approved application hosting and backend provider. Supabase remain
 
 ### 5.2 Modular monolith deployment
 
-The initial NestJS backend should be deployed as a modular monolith.
+The existing backend should remain a single Vercel Functions system with shared server modules; do not introduce a NestJS rewrite.
 
 Its internal business modules must maintain clear boundaries without requiring separate infrastructure deployments for every module.
 
@@ -272,13 +272,13 @@ The hosting arrangement must support:
 - Release verification.
 - Rollback or redeployment.
 
-The existing Netlify deployment remains the current production baseline.
+The historical Netlify deployment remains untouched during migration; its current production status must be verified before any cutover.
 
-The long-term frontend hosting provider remains an open decision.
+Vercel is the approved frontend hosting provider.
 
 ### 7.2 Backend hosting
 
-The target NestJS backend must run in an environment capable of supporting the application's runtime and operational requirements.
+The Vercel Node.js Functions backend must support the application's runtime and operational requirements.
 
 The hosting arrangement must support:
 
@@ -293,7 +293,7 @@ The hosting arrangement must support:
 - Runtime monitoring.
 - Secure access to required external services.
 
-The final backend hosting provider, runtime configuration and scaling model remain open decisions.
+Vercel is the approved backend hosting provider; function region, resource limits and scaling configuration must be verified against the deployed project.
 
 ### 7.3 Database hosting
 
@@ -798,7 +798,7 @@ Certificate issuance, renewal and expiry monitoring must be managed through the 
 
 Routing configuration must clearly identify frontend and backend destinations.
 
-Existing Netlify Function routes must remain compatible until their capabilities are migrated and verified.
+Existing public API contracts must remain compatible while their handlers are migrated to Vercel and verified.
 
 ### 18.5 Network exposure
 
@@ -846,7 +846,7 @@ Independent deployments may proceed concurrently only when their resources and c
 
 ### 19.6 Open implementation decisions
 
-The background processing technology, scheduling model and hosting arrangement remain open decisions until explicitly approved.
+Vercel Cron is the approved scheduling platform; each scheduled job must be authenticated, observable and verified before Netlify retirement.
 
 ## 20. External Service and Provider Dependencies
 
@@ -923,7 +923,7 @@ Before changing deployment infrastructure, assess:
 
 - Existing hosting and deployment configuration.
 - Frontend build and runtime requirements.
-- Netlify Function dependencies.
+- Legacy Netlify runtime dependencies to be removed after Vercel parity is verified.
 - Supabase database and authentication dependencies.
 - Storage buckets and access policies.
 - Environment variables and secrets.
@@ -939,7 +939,7 @@ Existing services may continue operating while target services are introduced an
 
 ### 22.3 Frontend and backend coexistence
 
-The existing frontend may continue using Netlify Functions while NestJS capabilities are introduced.
+The frontend must call the Vercel API runtime; Netlify is a temporary legacy runtime only during the migration.
 
 Routing must clearly identify which service owns each endpoint.
 
@@ -1025,7 +1025,7 @@ The following decisions require further assessment and approval.
 ### 25.1 Hosting
 
 - Long-term frontend hosting provider.
-- NestJS backend hosting provider.
+- Vercel Node.js Functions configuration and resource limits.
 - PostgreSQL hosting strategy.
 - Authentication provider.
 - Storage provider.
@@ -1119,19 +1119,20 @@ Approval of this document does not mean every deployment capability has already 
 
 ## 28. Current Pre-Pilot Operating Baseline
 
-**This section records the owner's current operating decision and takes precedence over any future-state environment separation, hosting migration, release topology or production-domain assumptions elsewhere in this document until the pilot has been completed and reviewed.**
+**This section records the owner's current operating decision and takes precedence over older hosting and runtime statements elsewhere in this document. Vercel is the approved sole application runtime; production cutover remains separately controlled.**
 
 ### 28.1 Integrated system
 For the pre-pilot period, Simatu operates as one integrated application:
 - One frontend codebase.
-- One backend/API system. The approved migration places the HTTP API runtime on Vercel while preserving the existing Web Request/Response business handlers during the transition.
+- One backend/API system on Vercel Node.js Functions, using shared framework-independent Web Request/Response business handlers.
 - Forty-three HTTP API routes are consolidated into ten Vercel Node function groups to remain within the current Vercel Hobby function limit. Route rewrites preserve the existing public `/api/*` paths.
-- The original Netlify handler modules remain the shared implementation source until a separately approved backend refactor; local development continues to use the existing Netlify Functions development server.
-- The five-minute reservation-expiry scheduler remains on Netlify during preview validation. It must not be disabled or duplicated until an approved Vercel-compatible scheduling arrangement is verified.
+- All 43 request handlers and 12 shared runtime modules have been copied into the Vercel-owned `server/functions` source tree and the grouped API handlers now import from that tree. Netlify copies remain temporarily as migration references pending local verification and cleanup.
+- The Node-to-Web Request/Response bridge is a Vercel runtime boundary, not a Netlify runtime dependency.
+- Reservation expiry now has a Vercel-native handler, authenticated API entry point and five-minute Vercel Cron declaration. The schedule has not been deployed or activated; do not deploy it while the Netlify scheduler remains active.
 - One shared non-production Supabase testing database is used by local development and deployed pilot testing.
 - One integrated testing configuration is maintained across development surfaces.
 
-Vercel and Netlify are development/testing surfaces only during this period. Neither is to be treated as a production environment.
+Vercel is the sole target application hosting and backend runtime. Netlify is a temporary legacy deployment/runtime only; do not build new functionality or local workflows on it.
 
 ### 28.2 Hosting and release
 The owner has superseded the earlier decision to defer hosting migration and has explicitly directed implementation of the Netlify-to-Vercel API runtime migration. Vercel preview deployments from `codex/simatu-work` are authorised for implementation verification. The migration must preserve the existing `/api/*` contracts, authentication, database configuration and shared business handlers.
@@ -1153,7 +1154,7 @@ Use one stable, verified Resend sender-domain configuration across development a
 Payment flows remain simulated/test-only for the pilot until a real provider integration and live-payment operation are separately approved. Do not collect real customer payments in the pre-pilot system.
 
 ### 28.5 Pilot sequence
-The delivery sequence is: implement the Vercel HTTP API runtime, verify the Vercel preview and critical API contracts, confirm environment variables/authentication/Resend/database connectivity, settle the scheduled-job execution path and rollback procedure, then seek explicit approval for any production traffic cutover. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
+The delivery sequence is: finish the Vercel-native local development and CI workflows; verify every API contract, auth boundary, email workflow and Vercel Cron handler; remove Netlify configuration and dependencies; run preview verification; then seek explicit approval for any production traffic cutover and Netlify cron deactivation. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
 
 Production environment separation, dedicated production databases, custom-domain strategy, production cutover, formal production backup/recovery targets and final release topology remain deferred until after successful pilot completion.
 
@@ -1163,7 +1164,7 @@ Vercel Preview deployments must use explicitly scoped non-production configurati
 
 Before authenticated API smoke tests, provision and verify the non-production `SUPABASE_DB_RUNTIME_URL` using the Supabase transaction pooler (port 6543), plus the non-production Supabase application/auth settings required by the current handlers. Keep service-role credentials server-side and grant only the minimum required permissions. Configure Resend preview credentials and the preview application origin only when email-delivery tests are enabled.
 
-Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. Do not enable a Vercel Cron schedule while the Netlify reservation-expiry schedule remains active.
+Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. The Vercel Cron declaration is present in source but must not be deployed/activated while the Netlify reservation-expiry schedule remains active.
 
 A later SIM-018 Preview configuration checkpoint superseded the earlier no-Preview-variables state: non-production Preview variables were provisioned and the stable branch Preview alias was smoke-tested against the shared non-production Supabase project. The tested public categories and products endpoints returned 200 (the product catalogue was empty); invalid business-query validation returned 400; unauthenticated admin context returned the expected 401. This is limited endpoint smoke evidence, not proof of authenticated pilot readiness. Recheck the current deployment and Preview variable scope before relying on it. Production-scoped secrets were not copied into Preview, and no Production environment variables were changed.
 
