@@ -17,23 +17,23 @@ vi.mock('pg', () => ({
   },
 }));
 
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import handler, { isValidSystemAttributeValue } from '../../netlify/functions/marketplace-products.mjs';
+import handler, { isValidSystemAttributeValue } from '../../server/functions/marketplace-products.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
 
 function makeRequest(query = '') {
-  return new Request(`https://example.test/.netlify/functions/marketplace-products${query}`, {
+  return new Request(`https://example.test/api/marketplace-products${query}`, {
     method: 'GET',
     headers: { Accept: 'application/json' },
   });
 }
 
 function makeStatusRequest(isActive: boolean) {
-  return new Request('https://example.test/.netlify/functions/marketplace-products', {
+  return new Request('https://example.test/api/marketplace-products', {
     method: 'PATCH',
     headers: {
       Accept: 'application/json',
@@ -393,7 +393,7 @@ describe('marketplace products API: historical record preservation', () => {
     });
 
     const response = await handler(new Request(
-      'https://example.test/.netlify/functions/marketplace-products',
+      'https://example.test/api/marketplace-products',
       {
         method: 'DELETE',
         headers: {
@@ -507,7 +507,7 @@ describe('marketplace products API: verified attribute audit', () => {
     mocks.connect.mockResolvedValue({ query, release: vi.fn() });
 
     const response = await handler(new Request(
-      'https://example.test/.netlify/functions/marketplace-products',
+      'https://example.test/api/marketplace-products',
       {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
