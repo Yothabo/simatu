@@ -382,6 +382,37 @@ describe('MarketplaceProductDetailPage', () => {
     expect(await screen.findByTestId('current-path')).toHaveTextContent('/cart');
   });
 
+  it('highlights unselected option quantity controls after either purchase action', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product },
+        }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    const quantityControl = screen.getByLabelText('Standard quantity');
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    expect(quantityControl).toHaveAttribute('aria-invalid', 'true');
+    expect(quantityControl).toHaveStyle({ borderColor: 'rgb(220, 38, 38)' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Standard quantity' }));
+    expect(quantityControl).toHaveAttribute('aria-invalid', 'false');
+    expect(quantityControl).not.toHaveStyle({ borderColor: 'rgb(220, 38, 38)' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Standard quantity' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Shop now' }));
+    expect(quantityControl).toHaveAttribute('aria-invalid', 'true');
+    expect(quantityControl).toHaveStyle({ borderColor: 'rgb(220, 38, 38)' });
+  });
+
   it('adds the selected stable variant and its governed attributes to the cart', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const variantProduct = {
