@@ -39,7 +39,7 @@ The reservation-expiry endpoint is hosted on Vercel at `/api/marketplace-reserva
 - fails closed when configuration or authorization is missing;
 - processes a bounded batch of expired inventory reservations.
 
-Supabase Cron (`pg_cron`) invokes the Vercel endpoint through `pg_net` every ten minutes. The HTTP request is asynchronous: `cron.job_run_details` records the scheduled SQL execution, while `net._http_response` records the eventual HTTP result.
+Supabase Cron (`pg_cron`) invokes the Vercel endpoint through `pg_net` every five minutes. The HTTP request is asynchronous: `cron.job_run_details` records the scheduled SQL execution, while `net._http_response` records the eventual HTTP result.
 
 ### Current extension readiness
 
