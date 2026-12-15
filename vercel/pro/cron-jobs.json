@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/marketplace-reservation-expiry",
-      "schedule": "*/10 * * * *"
-    }
-  ]
-}
