@@ -26,11 +26,11 @@ vi.mock('pg', () => ({
   },
 }));
 
-vi.mock('../../netlify/functions/_shared/marketplace-order-email.mjs', () => ({
+vi.mock('../../server/functions/_shared/marketplace-order-email.mjs', () => ({
   sendMarketplaceOrderEmail: mocks.sendEmail,
 }));
 
-import marketplaceOrders from '../../netlify/functions/marketplace-orders.mjs';
+import marketplaceOrders from '../../server/functions/marketplace-orders.mjs';
 
 beforeEach(() => {
   vi.clearAllMocks();
