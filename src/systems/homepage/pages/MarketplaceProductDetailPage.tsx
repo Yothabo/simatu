@@ -356,7 +356,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                       : <div className="marketplace-product-detail__image-fallback">No product image</div>}
                   </div>
                   <div className="marketplace-product-detail__hero-copy">
-                    <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
                     <div className="marketplace-product-detail__product-heading">
                       <h1>{productName}</h1>
                       {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
@@ -383,9 +382,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
             </section>
 
             <section className="marketplace-product-detail__information">
-              <div className="marketplace-product-detail__section-heading">
-                <span>Product details</span>
-              </div>
               {publicDescription && (
                 <p className="marketplace-product-detail__description">{publicDescription}</p>
               )}
