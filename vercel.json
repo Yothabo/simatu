@@ -188,6 +188,10 @@
       "dest": "/assets/$1"
     },
     {
+      "src": "/api/marketplace-reservation-expiry",
+      "dest": "/api/core.mjs?__simatu_route=marketplace-reservation-expiry"
+    },
+    {
       "src": "/api/marketplace-reservation-expiry(/.*)?",
       "dest": "/api/marketplace-reservation-expiry.mjs"
     },
@@ -197,6 +201,10 @@
     }
   ],
   "crons": [
+    {
+      "path": "/api/marketplace-reservation-expiry",
+      "schedule": "*/5 * * * *"
+    },
     {
       "path": "/api/marketplace-reservation-expiry",
       "schedule": "*/5 * * * *"
