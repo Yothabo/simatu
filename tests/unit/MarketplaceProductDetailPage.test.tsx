@@ -31,6 +31,26 @@ afterEach(() => {
 });
 
 describe('MarketplaceProductDetailPage navigation and related discovery', () => {
+  it('keeps a compact product identity header with a circular back control above the scroll area', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{
+          pathname: '/product/product-1',
+          state: { product, categoryLabel: 'Pharmaceuticals', subcategoryLabel: 'Skin Care & Dermatology' },
+        }]}>
+          <Routes><Route path="/product/:productId" element={<MarketplaceProductDetailPage />} /></Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    const header = screen.getByRole('banner');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Back to marketplace' }));
+    expect(header).toContainElement(screen.getByRole('heading', { name: 'Demo product' }));
+    expect(header).toHaveTextContent('Pharmaceuticals / Skin Care & Dermatology');
+    expect(header.nextElementSibling).toHaveClass('marketplace-product-detail__scroll');
+  });
+
   it('returns product detail to the exact originating subcategory route', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
 
