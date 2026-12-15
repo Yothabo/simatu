@@ -427,7 +427,7 @@ describe('MarketplaceProductDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Standard quantity' }));
     fireEvent.click(screen.getByRole('button', { name: 'Shop now' }));
     expect(quantityControl).toHaveAttribute('aria-invalid', 'true');
-    expect(quantityControl).toHaveStyle({ borderColor: 'rgb(220, 38, 38)' });
+    expect(quantityControl).toHaveStyle({ border: '1px solid #dc2626' });
   });
 
   it('adds the selected stable variant and its governed attributes to the cart', async () => {
