@@ -41,7 +41,7 @@ Netlify configuration and handler files may remain temporarily during migration,
 ## Migration completion gates
 
 1. Every public API route maps to a Vercel Function with equivalent method, request/response, authentication, role, store-scope, rate-limit and error behaviour.
-2. Reservation expiry and every other scheduled operation run through Vercel Cron with authenticated invocation and observable outcomes.
+2. Reservation expiry and every other scheduled operation run through Vercel Schedules with authenticated invocation and observable outcomes.
 3. Shared database, TLS, authentication, email, fixture, logging and error services execute without Netlify runtime assumptions.
 4. Local development, automated tests and CI exercise Vercel routes without Netlify CLI or Netlify emulation.
 5. All required environment variables, secrets, build settings, headers, redirects and SPA fallback behaviour are represented in Vercel configuration.
@@ -846,7 +846,7 @@ Independent deployments may proceed concurrently only when their resources and c
 
 ### 19.6 Open implementation decisions
 
-Vercel Cron is the approved scheduling platform; each scheduled job must be authenticated, observable and verified before Netlify retirement.
+Vercel Schedules is the approved scheduling platform; each scheduled job must be authenticated, observable and verified before Netlify retirement.
 
 ## 20. External Service and Provider Dependencies
 
@@ -1125,10 +1125,10 @@ Approval of this document does not mean every deployment capability has already 
 For the pre-pilot period, Simatu operates as one integrated application:
 - One frontend codebase.
 - One backend/API system on Vercel Node.js Functions, using shared framework-independent Web Request/Response business handlers.
-- Forty-three HTTP API routes are consolidated into ten Vercel Node function groups to remain within the current Vercel Hobby function limit. Route rewrites preserve the existing public `/api/*` paths.
+- Forty-four public API route paths (43 business handlers plus the scheduled-operation endpoint) are consolidated into ten Vercel Node function groups to remain within the current Vercel Hobby function limit. Route rewrites preserve the existing public `/api/*` paths.
 - All 43 request handlers and 12 shared runtime modules have been copied into the Vercel-owned `server/functions` source tree and the grouped API handlers now import from that tree. Netlify copies remain temporarily as migration references pending local verification and cleanup.
 - The Node-to-Web Request/Response bridge is a Vercel runtime boundary, not a Netlify runtime dependency.
-- Reservation expiry now has a Vercel-native handler, authenticated API entry point and five-minute Vercel Cron declaration. The schedule has not been deployed or activated; do not deploy it while the Netlify scheduler remains active.
+- Reservation expiry now has a Vercel-native handler and authenticated API entry point. Vercel Schedules is configured for a ten-minute cadence to stay within the connected Hobby team's 5,000 monthly schedule-run allowance; Hobby scheduling has a 15-minute jitter window. The schedule has not been deployed or activated. The schedule has not been deployed or activated; do not deploy it while the Netlify scheduler remains active.
 - One shared non-production Supabase testing database is used by local development and deployed pilot testing.
 - One integrated testing configuration is maintained across development surfaces.
 
@@ -1154,7 +1154,7 @@ Use one stable, verified Resend sender-domain configuration across development a
 Payment flows remain simulated/test-only for the pilot until a real provider integration and live-payment operation are separately approved. Do not collect real customer payments in the pre-pilot system.
 
 ### 28.5 Pilot sequence
-The delivery sequence is: finish the Vercel-native local development and CI workflows; verify every API contract, auth boundary, email workflow and Vercel Cron handler; remove Netlify configuration and dependencies; run preview verification; then seek explicit approval for any production traffic cutover and Netlify cron deactivation. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
+The delivery sequence is: finish the Vercel-native local development and CI workflows; verify every API contract, auth boundary, email workflow and Vercel Schedules handler; remove Netlify configuration and dependencies; run preview verification; then seek explicit approval for any production traffic cutover and Netlify cron deactivation. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
 
 Production environment separation, dedicated production databases, custom-domain strategy, production cutover, formal production backup/recovery targets and final release topology remain deferred until after successful pilot completion.
 
@@ -1164,7 +1164,7 @@ Vercel Preview deployments must use explicitly scoped non-production configurati
 
 Before authenticated API smoke tests, provision and verify the non-production `SUPABASE_DB_RUNTIME_URL` using the Supabase transaction pooler (port 6543), plus the non-production Supabase application/auth settings required by the current handlers. Keep service-role credentials server-side and grant only the minimum required permissions. Configure Resend preview credentials and the preview application origin only when email-delivery tests are enabled.
 
-Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. The Vercel Cron declaration is present in source but must not be deployed/activated while the Netlify reservation-expiry schedule remains active.
+Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. The Vercel Schedules declaration is present in source but must not be deployed/activated while the Netlify reservation-expiry schedule remains active; both schedulers must never run concurrently.
 
 A prior SIM-018 Preview configuration checkpoint recorded limited endpoint smoke evidence against the shared non-production Supabase project. That evidence predates the full handler-source migration and is not verification of the current code. Recheck the current deployment and Preview variable scope after a separately authorised preview deployment. Production-scoped secrets must not be copied into Preview, and Production environment variables must not be changed without explicit approval.
 
