@@ -29,8 +29,11 @@ describe('Vercel API route map', () => {
       const groupPath = resolve(root, 'api', `${mapping.group}.mjs`);
       expect(existsSync(groupPath), `Missing grouped handler ${mapping.group}`).toBe(true);
       const source = readFileSync(groupPath, 'utf8');
-      expect(source).toMatch(new RegExp(`['"]${mapping.handler}['"]\\s*:\\s*\\(\\)\\s*=>\\s*import\\(['"]\\.\\.\\/netlify\\/functions\\/${mapping.handler}\\.mjs['"]\\)`));
-      expect(existsSync(resolve(root, 'netlify', 'functions', `${mapping.handler}.mjs`))).toBe(true);
+      const sourcePath = existsSync(resolve(root, 'server', 'functions', `${mapping.handler}.mjs`))
+        ? 'server/functions'
+        : 'netlify/functions';
+      expect(source).toMatch(new RegExp(`['"]${mapping.handler}['"]\\s*:\\s*\\(\\)\\s*=>\\s*import\\(['"]\\.\\.\\/${sourcePath}\\/${mapping.handler}\\.mjs['"]\\)`));
+      expect(existsSync(resolve(root, sourcePath, `${mapping.handler}.mjs`))).toBe(true);
     }
   });
 
