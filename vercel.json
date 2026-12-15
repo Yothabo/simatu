@@ -192,10 +192,6 @@
       "dest": "/api/core.mjs?__simatu_route=marketplace-reservation-expiry"
     },
     {
-      "src": "/api/marketplace-reservation-expiry(/.*)?",
-      "dest": "/api/marketplace-reservation-expiry.mjs"
-    },
-    {
       "src": "/(.*)",
       "dest": "/index.html"
     }
