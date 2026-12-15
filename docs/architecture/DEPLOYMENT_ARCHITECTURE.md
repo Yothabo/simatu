@@ -28,6 +28,26 @@ The architecture must support the transition from the current Yotaabo applicatio
 
 This document defines deployment requirements and architectural direction. It does not imply that proposed deployment capabilities have already been implemented.
 
+## Owner architecture decision — Vercel-only runtime
+
+**Decision:** Vercel is the sole application hosting and backend runtime for Simatu. Netlify is a legacy deployment/runtime and must be fully retired after equivalent Vercel routes, scheduled execution, shared services, local development, CI, security controls and operational coverage have been implemented and verified.
+
+The target remains the existing React/Vite application with Vercel Node.js Functions and the existing Supabase managed services. This is not a NestJS rewrite and does not introduce a second backend. API handlers should remain framework-independent Web Request/Response modules where practical, with Vercel-native Node request/response entry points and shared Vercel runtime infrastructure.
+
+The owner has authorised implementation and documentation changes on `codex/simatu-work`. This decision does **not** authorise a deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify scheduled-job deactivation, database/schema changes or operations on protected branches. Those require separate explicit approval.
+
+Netlify configuration and handler files may remain temporarily during migration, but they are transitional sources only. No final architecture, developer workflow or deployment procedure may depend on Netlify.
+
+## Migration completion gates
+
+1. Every public API route maps to a Vercel Function with equivalent method, request/response, authentication, role, store-scope, rate-limit and error behaviour.
+2. Reservation expiry and every other scheduled operation run through Vercel Cron with authenticated invocation and observable outcomes.
+3. Shared database, TLS, authentication, email, fixture, logging and error services execute without Netlify runtime assumptions.
+4. Local development, automated tests and CI exercise Vercel routes without Netlify CLI or Netlify emulation.
+5. All required environment variables, secrets, build settings, headers, redirects and SPA fallback behaviour are represented in Vercel configuration.
+6. End-to-end preview verification covers admin, customer, provider, discovery, checkout, order, refund, invitation and transactional email journeys.
+7. Netlify configuration, dependencies, handlers, adapters, redirects and tests are removed only after all preceding gates pass.
+
 ## 2. Deployment Objectives
 
 The deployment architecture must:
@@ -104,7 +124,7 @@ The existing production deployment must remain operational while the target arch
 
 Changes to hosting, backend routing, authentication, database access or storage must be assessed for their impact on the existing application.
 
-The current deployment configuration must not be replaced solely because the target architecture introduces different services.
+The current deployment configuration must be replaced incrementally by the approved Vercel-only architecture, with operational continuity preserved until preview verification and a separately authorised cutover.
 
 ### 4.2 Existing deployment baseline
 
@@ -149,7 +169,7 @@ The deployment architecture must distinguish:
 - External integrations.
 - Monitoring and operational tooling.
 
-The final hosting provider and service allocation remain open decisions.
+Vercel is the approved application hosting and backend provider. Supabase remains the managed database, authentication and storage provider unless separately changed by the owner.
 
 ### 5.2 Modular monolith deployment
 
