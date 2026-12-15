@@ -14,7 +14,7 @@ vi.mock('pg', () => ({
   },
 }));
 
-import marketplaceOrdersHandler from '../../netlify/functions/marketplace-orders.mjs';
+import marketplaceOrdersHandler from '../../server/functions/marketplace-orders.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
 
