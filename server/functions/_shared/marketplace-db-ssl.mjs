@@ -3,7 +3,7 @@ import { SUPABASE_ROOT_CA } from './supabase-root-ca.mjs';
 
 /**
  * Keep PostgreSQL TLS verification enabled in every environment.
- * The Supabase Root 2021 CA is bundled with the functions so hosted Netlify
+ * The Supabase Root 2021 CA is bundled with the functions so hosted Vercel
  * runtimes do not depend on their platform trust store containing Supabase's
  * private root. Local development can override it with SUPABASE_DB_SSL_CA_FILE.
  */
@@ -28,7 +28,7 @@ export function marketplaceDbSsl() {
 }
 
 /**
- * Resolve the database URL used by Netlify function pools.
+ * Resolve the database URL used by Vercel function pools.
  *
  * Keep this separate from SUPABASE_DB_URL, which remains the migration
  * connection used by Termux/psql. A hosted serverless runtime should use
@@ -41,7 +41,7 @@ export function marketplaceDbSsl() {
 export function runtimeDatabaseUrl() {
   const connectionString = process.env.SUPABASE_DB_RUNTIME_URL;
   if (!connectionString) {
-    throw new Error('SUPABASE_DB_RUNTIME_URL is required for Netlify database access.');
+    throw new Error('SUPABASE_DB_RUNTIME_URL is required for Vercel database access.');
   }
 
   let parsed;
