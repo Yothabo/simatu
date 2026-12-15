@@ -5358,6 +5358,7 @@
         "server/functions/marketplace-inventory.mjs",
         "server/functions/marketplace-orders.mjs",
         "server/functions/marketplace-products.mjs",
+        "server/functions/marketplace-reservation-expiry.mjs",
         "server/functions/marketplace-subcategories.mjs",
         "server/functions/provider-bookings.mjs",
         "server/functions/provider-category-participation.mjs",
@@ -5432,7 +5433,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-15T11:14:28.947Z",
+      "updatedAt": "2026-12-15T11:18:04.194Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
