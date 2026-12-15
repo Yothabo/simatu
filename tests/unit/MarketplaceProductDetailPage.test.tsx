@@ -170,6 +170,23 @@ function CurrentPathProbe() {
 }
 
 describe('MarketplaceProductDetailPage', () => {
+  it('calculates thumbnail inner corners from the outer radius and active border thickness', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+
+    const { container } = render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product } }]}>
+          <Routes><Route path="/product/:productId" element={<MarketplaceProductDetailPage />} /></Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    const styles = Array.from(container.querySelectorAll('style')).map((style) => style.textContent || '').join('\n');
+    expect(styles).toContain('border-radius: max(0px, calc(var(--gallery-card-radius) - var(--thumbnail-border-width)))');
+    expect(styles).toContain('--thumbnail-border-width: 1px');
+    expect(styles).toContain('--thumbnail-border-width: 2px');
+  });
+
   it('switches the primary product image when a gallery thumbnail is selected', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const galleryProduct = {
