@@ -1,5 +1,11 @@
 import { spawn } from 'node:child_process';
 
+try {
+  process.loadEnvFile('.env');
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+
 const apiPort = process.env.VERCEL_DEV_PORT || '9999';
 const viteHost = process.env.VITE_DEV_HOST || '127.0.0.1';
 const children = new Set();
