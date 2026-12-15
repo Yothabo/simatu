@@ -184,13 +184,13 @@ Until the January 2027 pilot has been completed and evaluated, Simatu is one int
 
 ### Current operating model
 - Maintain one application codebase and one frontend.
-- Maintain one backend/API system. Preserve the current Netlify Functions/API implementation and routing where practical; do not migrate to NestJS or another runtime merely to satisfy a future-state document.
+- Maintain one backend/API system on Vercel. The owner has explicitly authorised complete retirement of Netlify. Migrate every request handler, shared runtime service, scheduled job, local-development workflow, CI integration and route before removing its Netlify implementation. Do not retain a Netlify compatibility adapter as the final architecture and do not introduce NestJS or a second backend.
 - Use one shared, non-production Supabase testing database for local development and deployed pilot testing. Confirm the configured project is the intended test project before any data-changing operation.
-- Local development, Vercel and Netlify are development/testing surfaces only during this phase. Do not treat any of them as production.
-- Keep the current hosting arrangement where it works. Do not add hosting providers, deployment targets, release branches, custom domains or domain purchases for the pilot.
+- Vercel is the sole intended application hosting and backend runtime. Local development must use Vercel-compatible tooling. Do not use Netlify as a runtime, deployment target or API proxy after migration.
+- Complete the approved Netlify-to-Vercel architecture migration within SIM-018. This authorises code, configuration, documentation and test changes on `codex/simatu-work`, but does not authorise deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify cron deactivation or changes to protected branches. Those operations require separate explicit approval.
 - Use the existing deployment URL(s) for internal testing and pilot access. Do not create parallel Beta and Production release tracks.
 - Keep one stable, verified Resend sender-domain configuration across development and pilot. Do not rotate domains per deployment; keep credentials server-side and verify sender configuration before enabling transactional delivery.
-- Route administrator invitations and marketplace order receipts through `netlify/functions/_shared/resend-email.mjs` so both use the same verified sender identity. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
+- Route administrator invitations and marketplace order receipts through the Vercel-native shared email service so both use the same verified sender identity. During migration, preserve the existing sender identity and delivery contract. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
 - Keep payment processing in an explicitly simulated/test mode until a real payment provider and live-payment operation are separately approved. Never collect or process real customer payments as part of pre-pilot testing.
 
 ### Data and access safeguards
