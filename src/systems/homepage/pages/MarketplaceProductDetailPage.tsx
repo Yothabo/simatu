@@ -122,6 +122,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   const [variantId, setVariantId] = useState(initialProduct?.variants?.[0]?.id || '');
   const [variantQuantities, setVariantQuantities] = useState<Record<string, number>>({});
   const [quantity, setQuantity] = useState(1);
+  const [quantityValidationError, setQuantityValidationError] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState<MarketplaceProductRecord[]>([]);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -267,6 +268,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
     if (hasVariants) {
       const selected = (product.variants || []).filter((variant) => (variantQuantities[variant.id] || 0) > 0);
       if (!selected.length) {
+        setQuantityValidationError(true);
         toast.error('Choose at least one option');
         return;
       }
@@ -413,10 +415,10 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                             <div className="marketplace-product-detail__option-row" key={variant.id}>
                               <span className="marketplace-product-detail__option-name">{label}</span>
                               <span className="marketplace-product-detail__option-price">{money(variant.price)}</span>
-                              <div className="marketplace-product-detail__stepper marketplace-product-detail__option-stepper" aria-label={`${label} quantity`}>
-                                <button type="button" aria-label={`Decrease ${label} quantity`} disabled={optionQuantity === 0} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.max(0, optionQuantity - 1) }))}>−</button>
+                              <div className="marketplace-product-detail__stepper marketplace-product-detail__option-stepper" aria-label={`${label} quantity`} aria-invalid={quantityValidationError && selectedVariantCount === 0} style={quantityValidationError && selectedVariantCount === 0 ? { borderColor: '#dc2626' } : undefined}>
+                                <button type="button" aria-label={`Decrease ${label} quantity`} disabled={optionQuantity === 0} onClick={() => { setQuantityValidationError(false); setVariantQuantities((current) => ({ ...current, [variant.id]: Math.max(0, optionQuantity - 1) })); }}>−</button>
                                 <output aria-live="polite" aria-label={`${label} selected quantity`}>{optionQuantity}</output>
-                                <button type="button" aria-label={`Increase ${label} quantity`} disabled={optionQuantity >= 99} onClick={() => setVariantQuantities((current) => ({ ...current, [variant.id]: Math.min(99, optionQuantity + 1) }))}>+</button>
+                                <button type="button" aria-label={`Increase ${label} quantity`} disabled={optionQuantity >= 99} onClick={() => { setQuantityValidationError(false); setVariantQuantities((current) => ({ ...current, [variant.id]: Math.min(99, optionQuantity + 1) })); }}>+</button>
                               </div>
                             </div>
                           );
