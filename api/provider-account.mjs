@@ -1,11 +1,11 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'provider-category-participation': () => import('../netlify/functions/provider-category-participation.mjs'),
-  'provider-delivery-config': () => import('../netlify/functions/provider-delivery-config.mjs'),
-  'provider-discovery': () => import('../netlify/functions/provider-discovery.mjs'),
-  'provider-profile': () => import('../netlify/functions/provider-profile.mjs'),
-  'provider-service-media': () => import('../netlify/functions/provider-service-media.mjs'),
+  'provider-category-participation': () => import('../server/functions/provider-category-participation.mjs'),
+  'provider-delivery-config': () => import('../server/functions/provider-delivery-config.mjs'),
+  'provider-discovery': () => import('../server/functions/provider-discovery.mjs'),
+  'provider-profile': () => import('../server/functions/provider-profile.mjs'),
+  'provider-service-media': () => import('../server/functions/provider-service-media.mjs'),
 };
 
 async function dispatch(request) {
