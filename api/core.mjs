@@ -5,6 +5,7 @@ const handlers = {
   'admins': () => import('../server/functions/admins.mjs'),
   'business-center': () => import('../server/functions/business-center.mjs'),
   'customer-account': () => import('../server/functions/customer-account.mjs'),
+  'marketplace-reservation-expiry': () => import('../server/functions/marketplace-reservation-expiry.mjs'),
 };
 
 async function dispatch(request) {
