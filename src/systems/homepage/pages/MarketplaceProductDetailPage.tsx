@@ -606,9 +606,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         .marketplace-product-detail__purchase-controls { min-width: 0; }
         .marketplace-product-detail__options,
-        .marketplace-product-detail__quantity,
+        .marketplace-product-detail__quantity { margin-top: 0; }
         .marketplace-product-detail__attributes,
-        .marketplace-product-detail__related { margin-top: 0; }
+        .marketplace-product-detail__related { margin-top: 30px; }
         .marketplace-product-detail__add {
           min-width: 164px;
           min-height: 52px;
