@@ -262,7 +262,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
   };
   const selectedVariantCount = (product?.variants || []).reduce((total, variant) => total + (variantQuantities[variant.id] || 0), 0);
 
-  const addProductToCart = () => {
+  const addProductToCart = (goToCart = false) => {
     if (!product) return;
     if (hasVariants) {
       const selected = (product.variants || []).filter((variant) => (variantQuantities[variant.id] || 0) > 0);
@@ -294,7 +294,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         });
       });
       toast.success(selectedVariantCount + ' item' + (selectedVariantCount === 1 ? '' : 's') + ' added to cart');
-      navigate('/cart');
+      if (goToCart) navigate('/cart');
       return;
     }
     if (typeof price !== 'number' || !Number.isFinite(price)) {
@@ -316,7 +316,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       quantity,
     });
     toast.success(quantity + ' × ' + productName + ' added to cart');
-    navigate('/cart');
+    if (goToCart) navigate('/cart');
   };
 
   return (
@@ -390,6 +390,20 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                 <p className="marketplace-product-detail__description">{publicDescription}</p>
               )}
 
+              {Boolean(displayedAttributes.length) && (
+                <section className="marketplace-product-detail__attributes">
+                  <h2>Specifications</h2>
+                  <dl>
+                    {displayedAttributes.map((attribute, index) => (
+                      <div key={(attribute.attribute_key || attribute.label || 'attribute') + index}>
+                        <dt>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
+                        <dd>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
               <div className="marketplace-product-detail__purchase-panel">
                 <div className="marketplace-product-detail__purchase-controls">
                   {hasVariants ? (
@@ -424,29 +438,25 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                     </div>
                   )}
                 </div>
-                <button
-                  className="marketplace-product-detail__add"
-                  type="button"
-                  onClick={addProductToCart}
-                  disabled={hasVariants ? !product.variants?.some((variant) => Number.isFinite(variant.price)) : typeof price !== 'number'}
-                >
-                  Add to cart
-                </button>
+                <div className="marketplace-product-detail__purchase-actions">
+                  <button
+                    className="marketplace-product-detail__shop-now"
+                    type="button"
+                    onClick={() => addProductToCart(true)}
+                    disabled={hasVariants ? !product.variants?.some((variant) => Number.isFinite(variant.price)) : typeof price !== 'number'}
+                  >
+                    Shop now
+                  </button>
+                  <button
+                    className="marketplace-product-detail__add"
+                    type="button"
+                    onClick={() => addProductToCart()}
+                    disabled={hasVariants ? !product.variants?.some((variant) => Number.isFinite(variant.price)) : typeof price !== 'number'}
+                  >
+                    Add to cart
+                  </button>
+                </div>
               </div>
-
-              {Boolean(displayedAttributes.length) && (
-                <section className="marketplace-product-detail__attributes">
-                  <h2>Specifications</h2>
-                  <dl>
-                    {displayedAttributes.map((attribute, index) => (
-                      <div key={(attribute.attribute_key || attribute.label || 'attribute') + index}>
-                        <dt>{attribute.label || attribute.attribute_key || 'Detail'}</dt>
-                        <dd>{displayValue(attribute.value)}{attribute.unit ? ' ' + attribute.unit : ''}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              )}
 
               {routeState?.entryOrigin === 'search' && relatedProducts.length > 0 && (
                 <section className="marketplace-product-detail__related" aria-label="Discover more products">
@@ -609,19 +619,34 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__quantity { margin-top: 0; }
         .marketplace-product-detail__attributes,
         .marketplace-product-detail__related { margin-top: 30px; }
-        .marketplace-product-detail__add {
-          min-width: 164px;
-          min-height: 52px;
+        .marketplace-product-detail__purchase-actions {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 10px;
           margin-top: 26px;
-          padding: 0 24px;
-          border: 0;
+        }
+        .marketplace-product-detail__shop-now,
+        .marketplace-product-detail__add {
+          min-width: 148px;
+          min-height: 52px;
+          padding: 0 22px;
+          border: 1px solid #f4f1ec;
           border-radius: 999px;
-          background: #f4f1ec;
-          color: #111;
           font-size: 14px;
           font-weight: 600;
           cursor: pointer;
+          white-space: nowrap;
         }
+        .marketplace-product-detail__shop-now {
+          background: transparent;
+          color: #f4f1ec;
+        }
+        .marketplace-product-detail__add {
+          background: #f4f1ec;
+          color: #111;
+        }
+        .marketplace-product-detail__shop-now:disabled,
         .marketplace-product-detail__add:disabled { opacity: .48; cursor: not-allowed; }
         .marketplace-product-detail__related .marketplace-product-detail__section-heading { margin-bottom: 14px; }
         .marketplace-product-detail__image-fallback {
@@ -915,10 +940,15 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
             grid-template-columns: minmax(0, 1fr);
             gap: 16px;
           }
-          .marketplace-product-detail__purchase-panel > .marketplace-product-detail__add {
-            justify-self: end;
-            min-width: 180px;
+          .marketplace-product-detail__purchase-actions {
+            justify-content: flex-end;
+            flex-wrap: wrap;
             margin-top: 0;
+          }
+          .marketplace-product-detail__shop-now,
+          .marketplace-product-detail__add {
+            min-width: 132px;
+            flex: 1 1 132px;
           }
           .marketplace-product-detail__quantity { margin-top: 0; }
         }
