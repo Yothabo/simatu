@@ -47,8 +47,10 @@ describe('MarketplaceProductDetailPage navigation and related discovery', () => 
     const backButton = screen.getByRole('button', { name: 'Back to marketplace' });
     const header = backButton.closest('header');
     expect(header).not.toBeNull();
-    expect(header?.querySelector('h1')).toHaveTextContent('Demo product');
-    expect(header).toHaveTextContent('Pharmaceuticals / Skin Care & Dermatology');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Cart' }));
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Add to wishlist' }));
+    expect(screen.getByRole('heading', { name: 'Demo product' }).closest('.marketplace-product-detail__hero-copy')).not.toBeNull();
+    expect(screen.getByText('Pharmaceuticals / Skin Care & Dermatology')).toBeInTheDocument();
     expect(header?.nextElementSibling).toHaveClass('marketplace-product-detail__scroll');
   });
 
