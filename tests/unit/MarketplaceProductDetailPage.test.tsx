@@ -23,6 +23,7 @@ const product = {
 beforeEach(() => {
   invalidateMarketplaceProductCache();
   window.localStorage.removeItem(MARKETPLACE_CART_KEY);
+  window.localStorage.removeItem('simatu:marketplace:wishlist');
 });
 
 afterEach(() => {
@@ -52,6 +53,24 @@ describe('MarketplaceProductDetailPage navigation and related discovery', () => 
     expect(screen.getByRole('heading', { name: 'Demo product' }).closest('.marketplace-product-detail__hero-copy')).not.toBeNull();
     expect(screen.getByText('Pharmaceuticals / Skin Care & Dermatology')).toBeInTheDocument();
     expect(header?.nextElementSibling).toHaveClass('marketplace-product-detail__scroll');
+  });
+
+  it('persists wishlist state from the product detail header', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product } }]}>
+          <Routes><Route path="/product/:productId" element={<MarketplaceProductDetailPage />} /></Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    const wishlistButton = await screen.findByRole('button', { name: 'Add to wishlist' });
+    fireEvent.click(wishlistButton);
+    expect(screen.getByRole('button', { name: 'Remove from wishlist' })).toHaveAttribute('aria-pressed', 'true');
+    expect(JSON.parse(window.localStorage.getItem('simatu:marketplace:wishlist') || '[]')).toEqual([
+      expect.objectContaining({ id: product.id, name: 'Demo product', category_name: 'Pharmaceuticals' }),
+    ]);
   });
 
   it('returns product detail to the exact originating subcategory route', () => {
