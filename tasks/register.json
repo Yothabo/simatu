@@ -5314,6 +5314,7 @@
         "package-lock.json",
         "package.json",
         "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+        "scripts/qa-marketplace-api.mjs",
         "scripts/task-controller.mjs",
         "server",
         "server/functions/_shared/admin-invitation-email.mjs",
@@ -5395,8 +5396,10 @@
         "tests/unit/vercel/api-route-map.test.mjs",
         "tests/unit/vercel/marketplace-reservation-expiry.test.mjs",
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
+        "tests/unit/vercel/request-adapter.test.mjs",
         "vercel.json",
         "vercel/_shared/netlify-handler-adapter.mjs",
+        "vercel/_shared/request-adapter.mjs",
         "vite.config.ts"
       ],
       "verification": {
@@ -5433,7 +5436,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-15T11:18:04.194Z",
+      "updatedAt": "2026-12-15T11:19:07.492Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
