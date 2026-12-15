@@ -35,11 +35,26 @@ describe('Vercel marketplace reservation expiry', () => {
     expect(response.status).toBe(401);
   });
 
+
+  it('does not touch the database until reservation expiry is explicitly enabled', async () => {
+    const query = vi.fn();
+    const logger = { info: vi.fn(), error: vi.fn() };
+    const handler = createMarketplaceReservationExpiryHandler({
+      env: { CRON_SECRET: 'cron-secret', SUPABASE_DB_RUNTIME_URL: 'postgres://test' },
+      getPool: () => ({ query }),
+      logger,
+    });
+    const response = await handler(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, skipped: true, reason: 'disabled' });
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it('expires inventory reservations only after authenticating the cron request', async () => {
     const query = vi.fn().mockResolvedValue({ rows: [{ expired_count: 7 }] });
     const logger = { info: vi.fn(), error: vi.fn() };
     const handler = createMarketplaceReservationExpiryHandler({
-      env: { CRON_SECRET: 'cron-secret', SUPABASE_DB_RUNTIME_URL: 'postgres://test' },
+      env: { CRON_SECRET: 'cron-secret', SUPABASE_DB_RUNTIME_URL: 'postgres://test', MARKETPLACE_RESERVATION_EXPIRY_ENABLED: 'true' },
       getPool: () => ({ query }),
       logger,
     });
