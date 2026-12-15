@@ -471,6 +471,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           background: #111;
         }
         .marketplace-product-detail__gallery {
+          --gallery-card-radius: 14px;
           display: grid;
           grid-template-columns: minmax(0, 1fr) 88px;
           align-items: stretch;
@@ -486,7 +487,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           min-height: 0;
           place-items: center;
           overflow: hidden;
-          border-radius: 14px;
+          border-radius: var(--gallery-card-radius);
           background: #191919;
         }
         .marketplace-product-detail__hero-image {
@@ -510,11 +511,12 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           width: 100%;
           padding: 4px;
           overflow: hidden;
+          box-sizing: border-box;
           border: 1px solid rgba(255,255,255,.16);
-          border-radius: 10px;
+          border-radius: var(--gallery-card-radius);
           background: #191919;
           cursor: pointer;
-          transition: border-color .16s ease, opacity .16s ease;
+          transition: border-color .16s ease, outline-color .16s ease, opacity .16s ease;
         }
         .marketplace-product-detail__thumbnail img {
           display: block;
@@ -527,8 +529,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           padding: 3px;
         }
         .marketplace-product-detail__thumbnail:focus-visible {
-          outline: 2px solid #f4f1ec;
-          outline-offset: 3px;
+          outline: 2px solid rgba(244,241,236,.72);
+          outline-offset: 2px;
+        }
+        .marketplace-product-detail__thumbnail.is-active:focus-visible {
+          outline-color: #f4f1ec;
         }
         .marketplace-product-detail__options,
         .marketplace-product-detail__quantity,
@@ -763,13 +768,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         @media(max-width:640px) {
           .marketplace-product-detail__gallery {
+            --gallery-card-radius: 12px;
             grid-template-columns: minmax(0, 1fr) 68px;
             grid-template-rows: minmax(0, 1fr);
             height: clamp(320px, 54dvh, 560px);
             gap: 8px;
             padding: 12px 12px 0;
           }
-          .marketplace-product-detail__gallery-main { min-height: 0; border-radius: 12px; }
+          .marketplace-product-detail__gallery-main { min-height: 0; }
           .marketplace-product-detail__thumbnails {
             flex-direction: column;
             gap: 8px;
