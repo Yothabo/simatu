@@ -98,11 +98,11 @@ The platform must have documented procedures for responding to failed releases, 
 
 Environment-specific behaviour must be controlled through approved configuration rather than undocumented assumptions or hard-coded production values.
 
-## 4. Current Deployment Architecture
+## 4. Historical Deployment Architecture — Netlify baseline
 
-The existing Yotaabo application provides the production baseline.
+Before the Vercel migration, the Yotaabo application used the following deployment arrangement. This section is retained as historical context and does not define the approved target runtime.
 
-Its current architecture includes:
+Its historical architecture included:
 
 - React and TypeScript frontend.
 - Vite build tooling.
@@ -114,7 +114,7 @@ Its current architecture includes:
 - Netlify routing and redirect configuration.
 - Environment-specific configuration and service credentials.
 
-The current frontend and backend functions are deployed through the existing Netlify arrangement, while Supabase provides the associated managed backend services.
+The historical frontend and backend functions were deployed through Netlify, while Supabase provided the associated managed backend services. Verify the live production host independently before proposing a cutover.
 
 The exact production configuration, deployment permissions, environment variables, database access and service dependencies must be verified against the live environment before migration.
 
@@ -1135,7 +1135,7 @@ For the pre-pilot period, Simatu operates as one integrated application:
 Vercel is the sole target application hosting and backend runtime. Netlify is a temporary legacy deployment/runtime only; do not build new functionality or local workflows on it.
 
 ### 28.2 Hosting and release
-The owner has superseded the earlier decision to defer hosting migration and has explicitly directed implementation of the Netlify-to-Vercel API runtime migration. Vercel preview deployments from `codex/simatu-work` are authorised for implementation verification. The migration must preserve the existing `/api/*` contracts, authentication, database configuration and shared business handlers.
+The owner has explicitly directed implementation of the complete Netlify-to-Vercel migration. This task authorises source/configuration/test changes on `codex/simatu-work`, not a deployment. The migration must preserve existing `/api/*` contracts, authentication, database configuration and business behaviour. A preview deployment and any production cutover require their own explicit release approval.
 
 The existing Netlify deployment remains in place during the transition. Do not change production traffic, custom domains, DNS, production environment variables or Netlify cron activation as part of preview implementation. Production cutover and hosted secret changes still require separate explicit owner authorisation.
 
@@ -1166,7 +1166,7 @@ Before authenticated API smoke tests, provision and verify the non-production `S
 
 Keep test fixtures disabled by default. Fixture visibility requires the explicit non-production fixture controls, and simulated payments remain disabled unless a separately approved test run opts in. The Vercel Cron declaration is present in source but must not be deployed/activated while the Netlify reservation-expiry schedule remains active.
 
-A later SIM-018 Preview configuration checkpoint superseded the earlier no-Preview-variables state: non-production Preview variables were provisioned and the stable branch Preview alias was smoke-tested against the shared non-production Supabase project. The tested public categories and products endpoints returned 200 (the product catalogue was empty); invalid business-query validation returned 400; unauthenticated admin context returned the expected 401. This is limited endpoint smoke evidence, not proof of authenticated pilot readiness. Recheck the current deployment and Preview variable scope before relying on it. Production-scoped secrets were not copied into Preview, and no Production environment variables were changed.
+A prior SIM-018 Preview configuration checkpoint recorded limited endpoint smoke evidence against the shared non-production Supabase project. That evidence predates the full handler-source migration and is not verification of the current code. Recheck the current deployment and Preview variable scope after a separately authorised preview deployment. Production-scoped secrets must not be copied into Preview, and Production environment variables must not be changed without explicit approval.
 
 
 Scalability and resilience remain architectural considerations, but infrastructure must not be expanded prematurely. Prefer the simplest architecture that safely supports the pilot and can be evolved when actual requirements are known.
