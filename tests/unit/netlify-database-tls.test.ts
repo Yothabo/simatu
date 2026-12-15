@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { marketplaceDbSsl, runtimeDatabaseUrl } from '../../netlify/functions/_shared/marketplace-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from '../../server/functions/_shared/marketplace-db-ssl.mjs';
 
 function collectSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -11,9 +11,9 @@ function collectSourceFiles(directory: string): string[] {
   });
 }
 
-describe('Netlify endpoint input validation', () => {
+describe('Vercel endpoint input validation', () => {
   it('uses hexadecimal UUID validation for every UUID-bearing endpoint', () => {
-    const root = resolve(process.cwd(), 'netlify/functions');
+    const root = resolve(process.cwd(), 'server/functions');
     const invalidUuidPatterns = ['[1-8][0-9]{3}', '[89ab][0-9]{3}'];
     const violations = collectSourceFiles(root).filter((path) => {
       if (!path.endsWith('.mjs')) return false;
@@ -25,9 +25,9 @@ describe('Netlify endpoint input validation', () => {
   });
 });
 
-describe('Netlify PostgreSQL transport security', () => {
+describe('Vercel PostgreSQL transport security', () => {
   it('requires the shared certificate-verifying TLS configuration for every database pool', () => {
-    const root = resolve(process.cwd(), 'netlify/functions');
+    const root = resolve(process.cwd(), 'server/functions');
     const poolFiles = collectSourceFiles(root).filter((path) => {
       return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes('new Pool(');
     });
@@ -44,7 +44,7 @@ describe('Netlify PostgreSQL transport security', () => {
   });
 });
 
-describe('Netlify PostgreSQL TLS configuration', () => {
+describe('Vercel PostgreSQL TLS configuration', () => {
   const originalCaFile = process.env.SUPABASE_DB_SSL_CA_FILE;
 
   afterEach(() => {
@@ -103,7 +103,7 @@ describe('Netlify PostgreSQL TLS configuration', () => {
   });
 });
 
-describe('Netlify runtime database connection', () => {
+describe('Vercel runtime database connection', () => {
   const originalRuntimeUrl = process.env.SUPABASE_DB_RUNTIME_URL;
   const originalMigrationUrl = process.env.SUPABASE_DB_URL;
 
@@ -120,7 +120,7 @@ describe('Netlify runtime database connection', () => {
     process.env.SUPABASE_DB_URL = 'postgresql://migration-user:secret@db.example.test:5432/postgres';
 
     expect(() => runtimeDatabaseUrl()).toThrow(
-      'SUPABASE_DB_RUNTIME_URL is required for Netlify database access.',
+      'SUPABASE_DB_RUNTIME_URL is required for Vercel database access.',
     );
   });
 
@@ -159,9 +159,9 @@ describe('Netlify runtime database connection', () => {
   });
 });
 
-describe('Netlify runtime database pool configuration', () => {
+describe('Vercel runtime database pool configuration', () => {
   it('uses the dedicated runtime URL for every PostgreSQL pool', () => {
-    const root = resolve(process.cwd(), 'netlify/functions');
+    const root = resolve(process.cwd(), 'server/functions');
     const poolFiles = collectSourceFiles(root).filter((path) => {
       return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes('new Pool(');
     });
@@ -178,9 +178,9 @@ describe('Netlify runtime database pool configuration', () => {
   });
 });
 
-describe('Netlify PostgreSQL pool bounds', () => {
+describe('Vercel PostgreSQL pool bounds', () => {
   it('sets finite connection and idle timeouts for every database pool', () => {
-    const root = resolve(process.cwd(), 'netlify/functions');
+    const root = resolve(process.cwd(), 'server/functions');
     const poolFiles = collectSourceFiles(root).filter((path) => {
       return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes('new Pool(');
     });
