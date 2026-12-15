@@ -261,7 +261,7 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.getByText('100 ml')).toBeInTheDocument();
     expect(screen.getByText('R 79,00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Increase 100 ml quantity' })).toBeInTheDocument();
-    const purchasePanel = screen.getByRole('button', { name: 'Add to cart' }).parentElement;
+    const purchasePanel = screen.getByRole('button', { name: 'Add to cart' }).closest('.marketplace-product-detail__purchase-panel');
     expect(purchasePanel).toHaveClass('marketplace-product-detail__purchase-panel');
     expect(purchasePanel?.querySelector('section[aria-label="Product options"]')).not.toBeNull();
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
@@ -418,11 +418,11 @@ describe('MarketplaceProductDetailPage', () => {
     const quantityControl = screen.getByLabelText('Standard quantity');
     fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
     expect(quantityControl).toHaveAttribute('aria-invalid', 'true');
-    expect(quantityControl).toHaveStyle({ border: '1px solid rgb(220, 38, 38)' });
+    expect(quantityControl).toHaveStyle({ border: '1px solid #dc2626' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase Standard quantity' }));
     expect(quantityControl).toHaveAttribute('aria-invalid', 'false');
-    expect(quantityControl).not.toHaveStyle({ border: '1px solid rgb(220, 38, 38)' });
+    expect(quantityControl).not.toHaveStyle({ border: '1px solid #dc2626' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Standard quantity' }));
     fireEvent.click(screen.getByRole('button', { name: 'Shop now' }));
