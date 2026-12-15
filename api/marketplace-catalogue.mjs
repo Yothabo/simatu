@@ -1,10 +1,10 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'marketplace-businesses': () => import('../netlify/functions/marketplace-businesses.mjs'),
-  'marketplace-categories': () => import('../netlify/functions/marketplace-categories.mjs'),
-  'marketplace-products': () => import('../netlify/functions/marketplace-products.mjs'),
-  'marketplace-subcategories': () => import('../netlify/functions/marketplace-subcategories.mjs'),
+  'marketplace-businesses': () => import('../server/functions/marketplace-businesses.mjs'),
+  'marketplace-categories': () => import('../server/functions/marketplace-categories.mjs'),
+  'marketplace-products': () => import('../server/functions/marketplace-products.mjs'),
+  'marketplace-subcategories': () => import('../server/functions/marketplace-subcategories.mjs'),
 };
 
 async function dispatch(request) {
