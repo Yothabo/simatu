@@ -18,7 +18,7 @@ function start(command, args, label) {
   child.once('exit', (code, signal) => {
     children.delete(child);
     if (!shuttingDown) {
-      console.error(`[${label}] exited (${signal || code ?? 'unknown'}); stopping local development.`);
+      console.error(`[${label}] exited (${signal || (code ?? 'unknown')}); stopping local development.`);
       shutdown(typeof code === 'number' ? code : 1);
     }
   });
