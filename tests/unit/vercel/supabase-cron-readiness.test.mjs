@@ -17,7 +17,7 @@ describe('Vercel Hobby and Supabase Cron readiness', () => {
 
   it('defines the ten-minute Supabase Cron trigger for the Vercel endpoint', () => {
     expect(cronSql).toContain("'simatu-marketplace-reservation-expiry'");
-    expect(cronSql).toContain("'*/10 * * * *'");
+    expect(cronSql).toContain("'*/5 * * * *'");
     expect(cronSql).toContain('net.http_get');
     expect(cronSql).toContain('vault.decrypted_secrets');
     expect(cronSql).toContain('simatu_vercel_reservation_expiry_url');
