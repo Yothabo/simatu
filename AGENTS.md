@@ -180,7 +180,7 @@ Never fall back to DATABASE_URL, a local socket or a guessed database variable. 
 
 ## 12. Unified pre-pilot system and deployment rules
 
-Until the January 2027 pilot has been completed and evaluated, Simatu is one integrated pre-pilot system. Do not introduce a production environment split or infrastructure migration during this phase.
+Until the January 2027 pilot has been completed and evaluated, Simatu is one integrated pre-pilot system. Do not introduce a production environment split during this phase. The owner has explicitly approved the Netlify-to-Vercel application runtime migration described below; this is the sole hosting migration authorised within SIM-018.
 
 ### Current operating model
 - Maintain one application codebase and one frontend.
