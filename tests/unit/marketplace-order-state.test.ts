@@ -8,7 +8,7 @@ vi.mock('pg', () => ({
   },
 }));
 
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({
   requireAdmin: vi.fn(),
 }));
 
@@ -18,7 +18,7 @@ import {
   canTransitionMarketplacePayment,
   normalizeMarketplacePaymentVerification,
   simulatedPaymentEnabled,
-} from '../../netlify/functions/marketplace-orders.mjs';
+} from '../../server/functions/marketplace-orders.mjs';
 
 afterEach(() => vi.unstubAllEnvs());
 
