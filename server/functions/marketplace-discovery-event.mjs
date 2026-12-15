@@ -7,31 +7,34 @@ const pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(
 const json=(data,status=200,serverTiming='')=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...(serverTiming?{'Server-Timing':serverTiming}:{})}});
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export const config = {
-  path: '/api/marketplace-discovery-event',
-  rateLimit: {
-    action: 'rate_limit',
-    aggregateBy: 'ip',
-    windowSize: 60,
-    windowLimit: 60,
-  },
-};
+// Vercel supplies the trusted client address through proxy headers. Prefer
+// x-real-ip; otherwise use the right-most valid x-forwarded-for entry, which
+// is the address appended by the hosting proxy rather than a client prefix.
+export function getClientIp(request) {
+ const realIp=(request.headers.get('x-real-ip')||'').trim();
+ if(isIP(realIp))return realIp;
+ const forwarded=(request.headers.get('x-forwarded-for')||'').split(',');
+ for(let index=forwarded.length-1;index>=0;index--){
+  const candidate=forwarded[index].trim();
+  if(isIP(candidate))return candidate;
+ }
+ return '';
+}
 
-export // Netlify supplies context.ip server-side; browser-provided session IDs are never trusted.
 // The keyed fingerprint is pseudonymous and rotates daily to prevent cross-day tracking.
-function createVisitorKey(request, context) {
- const ip=typeof context?.ip==='string'?context.ip.trim():'';
+export function createVisitorKey(request) {
+ const ip=getClientIp(request);
  const userAgent=(request.headers.get('user-agent')||'').slice(0,512);
- const secret=process.env.DISCOVERY_EVENT_HMAC_SECRET||process.env.SUPABASE_DB_URL;
+ const secret=process.env.DISCOVERY_EVENT_HMAC_SECRET||process.env.SUPABASE_DB_RUNTIME_URL;
  if(!isIP(ip)||!secret)return null;
  const day=new Date().toISOString().slice(0,10);
  return createHmac('sha256',secret).update(`simatu-discovery-v1\0${day}\0${ip}\0${userAgent}`).digest('hex');
 }
 
-export default async (request, context)=>{
+export default async (request)=>{
  const handlerStartedAt=performance.now();
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
- const visitorKey=createVisitorKey(request,context);
+ const visitorKey=createVisitorKey(request);
  if(!visitorKey)return json({accepted:false},202,`handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
  const batch=Array.isArray(body?.events)?body.events:null;
