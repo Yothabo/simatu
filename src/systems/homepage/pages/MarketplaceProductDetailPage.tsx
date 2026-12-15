@@ -331,14 +331,10 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           <button className="marketplace-product-detail__header-action" type="button" onClick={returnToDiscovery} aria-label="Back to marketplace">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
-          <div className="marketplace-product-detail__header-actions">
-            <button className="marketplace-product-detail__header-action" type="button" onClick={() => navigate('/cart')} aria-label="Cart">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
-            </button>
-            <button className="marketplace-product-detail__header-action" type="button" onClick={toggleWishlist} aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isWishlisted}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z" /></svg>
-            </button>
-          </div>
+          <span className="marketplace-product-detail__header-title">Details</span>
+          <button className="marketplace-product-detail__header-action" type="button" onClick={toggleWishlist} aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isWishlisted}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.8 2.4Z" /></svg>
+          </button>
         </header>
       )}
       <div className="marketplace-product-detail__scroll">
@@ -357,12 +353,12 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                   {activeGalleryImage
                     ? <img className="marketplace-product-detail__hero-image" src={activeGalleryImage.src} alt={activeGalleryImage.alt} />
                     : <div className="marketplace-product-detail__image-fallback">No product image</div>}
-                  <div className="marketplace-product-detail__hero-copy">
-                    <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
-                    <div className="marketplace-product-detail__product-heading">
-                      <h1>{productName}</h1>
-                      {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
-                    </div>
+                </div>
+                <div className="marketplace-product-detail__hero-copy">
+                  <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
+                  <div className="marketplace-product-detail__product-heading">
+                    <h1>{productName}</h1>
+                    {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
                   </div>
                 </div>
                 {galleryImages.length > 0 && (
@@ -617,10 +613,13 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           border-bottom: 1px solid rgba(255,255,255,.1);
           background: #111;
         }
-        .marketplace-product-detail__header-actions {
-          display: flex;
-          align-items: center;
-          gap: 8px;
+        .marketplace-product-detail__header-title {
+          flex: 1 1 auto;
+          color: #f4f1ec;
+          font-size: 14px;
+          font-weight: 600;
+          letter-spacing: .02em;
+          text-align: center;
         }
         .marketplace-product-detail__header-action {
           display: inline-flex;
@@ -659,21 +658,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__header-action[aria-pressed="true"] svg {
           fill: currentColor;
         }
-        .marketplace-product-detail__gallery-main { position: relative; }
         .marketplace-product-detail__hero-copy {
-          position: absolute;
-          right: 0;
-          bottom: 0;
-          left: 0;
-          z-index: 2;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
-          gap: 5px;
+          gap: 7px;
           min-width: 0;
-          padding: 48px 22px 20px;
+          padding: 18px 2px 0;
           box-sizing: border-box;
-          background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.2) 24%, rgba(0,0,0,.78) 100%);
           text-align: left;
         }
         .marketplace-product-detail__hero-copy p {
@@ -687,11 +679,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__product-heading {
           display: flex;
           align-items: baseline;
-          justify-content: flex-end;
+          justify-content: space-between;
           gap: 18px;
           width: 100%;
           margin: 0;
-          text-align: right;
+          text-align: left;
         }
         .marketplace-product-detail__product-heading h1 {
           flex: 1 1 auto;
@@ -906,10 +898,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           }
           .marketplace-product-detail__thumbnail { flex: 0 0 68px; width: 68px; height: 68px; }
           .marketplace-product-detail__header { gap: 10px; padding: 8px 16px; }
-          .marketplace-product-detail__header-actions { gap: 8px; }
           .marketplace-product-detail__header-action { flex-basis: 44px; width: 44px; height: 44px; }
           .marketplace-product-detail__gallery { padding-top: 8px; }
-          .marketplace-product-detail__hero-copy { padding: 38px 14px 14px; gap: 4px; }
+          .marketplace-product-detail__hero-copy { padding: 14px 2px 0; gap: 5px; }
           .marketplace-product-detail__product-heading { gap: 10px; }
           .marketplace-product-detail__product-heading h1,
           .marketplace-product-detail__price { font-size: clamp(18px,5vw,24px); }
