@@ -1,10 +1,10 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'admin-provider-category-reviews': () => import('../netlify/functions/admin-provider-category-reviews.mjs'),
-  'admin-provider-network': () => import('../netlify/functions/admin-provider-network.mjs'),
-  'admin-provider-profile-reviews': () => import('../netlify/functions/admin-provider-profile-reviews.mjs'),
-  'admin-provider-service-reviews': () => import('../netlify/functions/admin-provider-service-reviews.mjs'),
+  'admin-provider-category-reviews': () => import('../server/functions/admin-provider-category-reviews.mjs'),
+  'admin-provider-network': () => import('../server/functions/admin-provider-network.mjs'),
+  'admin-provider-profile-reviews': () => import('../server/functions/admin-provider-profile-reviews.mjs'),
+  'admin-provider-service-reviews': () => import('../server/functions/admin-provider-service-reviews.mjs'),
 };
 
 async function dispatch(request) {
