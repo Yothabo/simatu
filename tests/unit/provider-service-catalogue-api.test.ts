@@ -14,22 +14,22 @@ vi.mock('pg', () => ({
   },
 }));
 
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import providerServices from '../../netlify/functions/provider-services.mjs';
-import providerDiscovery from '../../netlify/functions/provider-discovery.mjs';
-import providerServicePrices from '../../netlify/functions/provider-service-prices.mjs';
-import providerServiceMedia from '../../netlify/functions/provider-service-media.mjs';
-import adminProviderServiceReviews from '../../netlify/functions/admin-provider-service-reviews.mjs';
+import providerServices from '../../server/functions/provider-services.mjs';
+import providerDiscovery from '../../server/functions/provider-discovery.mjs';
+import providerServicePrices from '../../server/functions/provider-service-prices.mjs';
+import providerServiceMedia from '../../server/functions/provider-service-media.mjs';
+import adminProviderServiceReviews from '../../server/functions/admin-provider-service-reviews.mjs';
 
 const storeId = '123e4567-e89b-42d3-a456-426614174000';
 const serviceId = '223e4567-e89b-42d3-a456-426614174000';
 const categoryId = '323e4567-e89b-42d3-a456-426614174000';
 
 function makeRequest(path: string, method = 'GET', body?: unknown) {
-  return new Request('https://example.test/.netlify/functions/' + path, {
+  return new Request('https://example.test/api/' + path, {
     method,
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -57,7 +57,7 @@ describe('provider service catalogue API', () => {
   it('scopes service catalogue reads to the authenticated provider', async () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
     const request = new Request(
-      'https://example.test/.netlify/functions/provider-services?storeId=' + categoryId,
+      'https://example.test/api/provider-services?storeId=' + categoryId,
       { method: 'GET' },
     );
 
@@ -74,7 +74,7 @@ describe('provider service catalogue API', () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
     const response = await providerServices(new Request(
-      'https://example.test/.netlify/functions/provider-services',
+      'https://example.test/api/provider-services',
     ));
 
     expect(response.status).toBe(200);
@@ -88,7 +88,7 @@ describe('provider service catalogue API', () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
     const response = await providerServices(new Request(
-      'https://example.test/.netlify/functions/provider-services',
+      'https://example.test/api/provider-services',
     ));
 
     expect(response.status).toBe(200);
@@ -151,7 +151,7 @@ describe('provider service catalogue API', () => {
 describe('public provider service discovery', () => {
   it('rejects subcategory-only filters', async () => {
     const request = new Request(
-      'https://example.test/.netlify/functions/provider-discovery?subcategoryId=' + categoryId,
+      'https://example.test/api/provider-discovery?subcategoryId=' + categoryId,
     );
 
     const response = await providerDiscovery(request);
@@ -164,7 +164,7 @@ describe('public provider service discovery', () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
     const response = await providerDiscovery(
-      new Request('https://example.test/.netlify/functions/provider-discovery'),
+      new Request('https://example.test/api/provider-discovery'),
     );
 
     expect(response.status).toBe(200);
