@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canViewMarketplaceTestFixtures } from '../../netlify/functions/_shared/marketplace-test-fixtures.mjs';
+import { canViewMarketplaceTestFixtures } from '../../server/functions/_shared/marketplace-test-fixtures.mjs';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -26,7 +26,7 @@ describe('marketplace test fixture visibility', () => {
     expect(canViewMarketplaceTestFixtures()).toBe(false);
   });
 
-  it('denies fixtures when Netlify labels the deploy context as production', () => {
+  it('denies fixtures when the hosting platform labels the deploy context as production', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
     vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
     vi.stubEnv('VERCEL_ENV', '');
