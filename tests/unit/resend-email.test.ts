@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getResendConfiguration, sendResendEmail } from '../../netlify/functions/_shared/resend-email.mjs';
+import { getResendConfiguration, sendResendEmail } from '../../server/functions/_shared/resend-email.mjs';
 
 afterEach(() => {
   vi.unstubAllEnvs();
