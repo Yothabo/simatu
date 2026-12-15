@@ -123,7 +123,7 @@ describe('MarketplaceProductMoodboard product navigation', () => {
       </MemoryRouter>,
     );
 
-    const subcategory = screen.getByRole('region', { name: 'Skin Care & Dermatology products' });
+    const subcategory = screen.getByRole('region', { name: 'Product catalogue' });
     subcategory.scrollTop = 360;
     fireEvent.click(screen.getByRole('button', { name: 'View Demo product' }));
 
@@ -131,7 +131,7 @@ describe('MarketplaceProductMoodboard product navigation', () => {
     expect(subcategory.scrollTop).toBe(360);
     fireEvent.click(screen.getByRole('button', { name: 'Return to subcategory' }));
 
-    expect(screen.getByRole('region', { name: 'Skin Care & Dermatology products' })).toBe(subcategory);
+    expect(screen.getByRole('region', { name: 'Product catalogue' })).toBe(subcategory);
     expect(subcategory.scrollTop).toBe(360);
   });
 });
