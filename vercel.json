@@ -196,13 +196,12 @@
       "dest": "/index.html"
     }
   ],
-  "schedules": {
-    "marketplace-reservation-expiry": {
-      "schedule": "*/10 * * * *",
+  "crons": [
+    {
       "path": "/api/marketplace-reservation-expiry",
-      "requestMethod": "GET"
+      "schedule": "*/10 * * * *"
     }
-  },
+  ],
   "regions": [
     "dub1"
   ]
