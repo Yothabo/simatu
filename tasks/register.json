@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-15T20:10:00.000Z",
+  "updatedAt": "2026-12-15T20:08:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5040,7 +5040,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "Completed current-state source/data audit and all-44-function method/access inventory, plus core frontend caller and product/store/variant/attribute/stock/order/payment/refund/booking/notification ownership mapping. Recorded Netlify/Vercel routing discrepancy, per-function pool sizing, Resend delivery semantics, 62-table Supabase schema posture, RLS/grants, exact aggregate counts, fixture classification, legacy storefront/JXL gaps and SIM-016 history. CI run 49170557829 passed task validation, scope guard, task-controller tests, TypeScript and production build; 580 tests passed and five out-of-scope marketplace UI tests failed (four overlap the paused SIM-016 product detail/data-loading area; one is MarketplaceProductCard rendering). Supabase read-only audit run 49170558238 passed. Verification remains open for remaining UI caller/error-contract coverage, deployed API-origin validation and SIM-016 local register reconciliation. Read-only Vercel metadata shows the project is not live and the latest branch deployment is a preview with no production target; the active Netlify pilot origin remains unverified. Latest branch-head verification at ec631e9746af19bf95cf285a42fd91b13f4bb074 confirmed the Supabase read-only audit passed, but the Task governance, tests and production build workflow failed; five marketplace UI test failures remain visible. Runtime URL/TLS requirements and sampled pool caps were rechecked. Full non-core frontend contract coverage and deployed pilot-origin verification remain open. Vercel Hobby deployment validation identified the 12-function deployment cap. Replaced 43 individual function wrappers with 10 domain-grouped API functions and 43 explicit route rewrites, retaining the original Netlify handlers. Fixed all 43 Vercel grouped API route destinations to target their .mjs function entrypoints and strengthened route-map assertions. Preview deployment dpl_B4GydbedtZNjGVckfDzsV8Wp4z9h reached READY; stable branch alias returned live Supabase-backed categories (200), products (200; empty catalogue), expected validation response for businesses (400), and expected unauthenticated admin response (401). Vercel API adapter and route-map tests passed. CI build/type/architecture checks passed; full unit suite remains blocked by five known MarketplaceProductCard/ProductDetailPage UI failures (584 passed). No DB writes, emails, Production or Beta operations. Latest branch-head Preview `8599a205` reached READY. Authenticated Vercel integration smoke-tested public read-only routes: SPA, categories, products (194; no fixture markers in public projection), subcategories (100), discovery layout and provider discovery returned 200; businesses without its required category returned expected 400; reservation expiry without cron credentials returned fail-closed 503. Vercel reported no runtime error clusters for the sampled routes in the last hour; Hobby retention rejected the requested runtime-log query. Owner selected the Vercel Pro target. Prepared inactive Pro manifests for the ten-minute reservation-expiry schedule and discovery-event 60/minute/IP rate-limit rule, plus regression coverage and a Pro upgrade runbook. Current team remains Hobby; no billing, hosted Firewall, environment-variable, database, production or Netlify scheduler changes."
+          "evidence": "Completed current-state source/data audit and all-44-function method/access inventory, plus core frontend caller and product/store/variant/attribute/stock/order/payment/refund/booking/notification ownership mapping. Recorded Netlify/Vercel routing discrepancy, per-function pool sizing, Resend delivery semantics, 62-table Supabase schema posture, RLS/grants, exact aggregate counts, fixture classification, legacy storefront/JXL gaps and SIM-016 history. CI run 49170557829 passed task validation, scope guard, task-controller tests, TypeScript and production build; 580 tests passed and five out-of-scope marketplace UI tests failed (four overlap the paused SIM-016 product detail/data-loading area; one is MarketplaceProductCard rendering). Supabase read-only audit run 49170558238 passed. Verification remains open for remaining UI caller/error-contract coverage, deployed API-origin validation and SIM-016 local register reconciliation. Read-only Vercel metadata shows the project is not live and the latest branch deployment is a preview with no production target; the active Netlify pilot origin remains unverified. Latest branch-head verification at ec631e9746af19bf95cf285a42fd91b13f4bb074 confirmed the Supabase read-only audit passed, but the Task governance, tests and production build workflow failed; five marketplace UI test failures remain visible. Runtime URL/TLS requirements and sampled pool caps were rechecked. Full non-core frontend contract coverage and deployed pilot-origin verification remain open. Vercel Hobby deployment validation identified the 12-function deployment cap. Replaced 43 individual function wrappers with 10 domain-grouped API functions and 43 explicit route rewrites, retaining the original Netlify handlers. Fixed all 43 Vercel grouped API route destinations to target their .mjs function entrypoints and strengthened route-map assertions. Preview deployment dpl_B4GydbedtZNjGVckfDzsV8Wp4z9h reached READY; stable branch alias returned live Supabase-backed categories (200), products (200; empty catalogue), expected validation response for businesses (400), and expected unauthenticated admin response (401). Vercel API adapter and route-map tests passed. CI build/type/architecture checks passed; full unit suite remains blocked by five known MarketplaceProductCard/ProductDetailPage UI failures (584 passed). No DB writes, emails, Production or Beta operations. Latest branch-head Preview `8599a205` reached READY. Authenticated Vercel integration smoke-tested public read-only routes: SPA, categories, products (194; no fixture markers in public projection), subcategories (100), discovery layout and provider discovery returned 200; businesses without its required category returned expected 400; reservation expiry without cron credentials returned fail-closed 503. Vercel reported no runtime error clusters for the sampled routes in the last hour; Hobby retention rejected the requested runtime-log query. Owner selected the Vercel Pro target. Prepared inactive Pro manifests for the ten-minute reservation-expiry schedule and discovery-event 60/minute/IP rate-limit rule, plus regression coverage and a Pro upgrade runbook. Current team remains Hobby; no billing, hosted Firewall, environment-variable, database, production or Netlify scheduler changes. Current Pro readiness branch head `0a83356908203c4ea59bbbc9ca90508ab6c1c8e3` passed GitHub Actions run 49635401570: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build and 84 Vitest files / 618 tests. The three new Pro readiness tests passed. Supabase read-only audit run 49635401625 also passed. No database writes, billing, hosted Firewall changes, environment-variable changes, production cutover or Netlify scheduler deactivation."
         }
       },
       "checkpoints": [
@@ -5267,6 +5267,16 @@
             "tests/unit/vercel/pro-plan-readiness.test.mjs",
             "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
             "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Pro readiness implementation verified: GitHub task governance, scope guard, task-controller tests, TypeScript, production build and all 618 unit tests passed; Supabase read-only audit passed. Pro schedule and Firewall manifests remain inactive pending account-owner plan upgrade.",
+          "stage": "implement",
+          "createdAt": "2026-12-15T20:08:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI and Supabase read-only audit passed on codex/simatu-work",
+          "changedFiles": [
             "tasks/register.json"
           ]
         }
@@ -5496,8 +5506,13 @@
           },
           {
             "name": "Vercel Pro readiness manifests and regression test",
-            "status": "pending",
-            "details": "Prepared inactive ten-minute reservation-expiry and discovery-event 60/minute/IP Firewall manifests; awaiting current GitHub CI verification. No plan upgrade or hosted configuration change performed."
+            "status": "passed",
+            "details": "GitHub Actions run 49635401570 passed task validation, changed-file scope guard, task-controller tests, TypeScript, production build and the full unit suite. Vitest: 84 test files and 618 tests passed, including all 3 Pro readiness manifest tests. Supabase read-only audit run 49635401625 passed."
+          },
+          {
+            "name": "Current branch Supabase read-only audit",
+            "status": "passed",
+            "details": "GitHub Actions run 49635401625 passed for the Pro readiness branch head; no database writes or migrations were executed."
           }
         ]
       },
@@ -5513,7 +5528,7 @@
         "Reconcile the historical paused SIM-016 record/evidence before closing SIM-018. Do not recreate or activate SIM-016 automatically."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-15T20:10:00.000Z",
+      "updatedAt": "2026-12-15T20:08:00.000Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
