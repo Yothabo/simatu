@@ -35,14 +35,16 @@ describe('Vercel API route map', () => {
     }
   });
 
-  it('routes reservation expiry through an authenticated Vercel Cron function', () => {
-    const cronRoute = config.routes.find((route) => route.src === '/api/marketplace-reservation-expiry(/.*)?');
-    expect(cronRoute?.dest).toBe('/api/marketplace-reservation-expiry.mjs');
-    expect(existsSync(resolve(root, 'api', 'marketplace-reservation-expiry.mjs'))).toBe(true);
-    expect(config.crons).toContainEqual({
+  it('routes reservation expiry through the authenticated Vercel core function and registers its schedule', () => {
+    const route = config.routes.find((item) => item.src === '/api/marketplace-reservation-expiry');
+    expect(route?.dest).toBe('/api/core.mjs?__simatu_route=marketplace-reservation-expiry');
+    expect(existsSync(resolve(root, 'server/functions/marketplace-reservation-expiry.mjs'))).toBe(true);
+    expect(config.schedules?.['marketplace-reservation-expiry']).toEqual({
+      schedule: '*/10 * * * *',
       path: '/api/marketplace-reservation-expiry',
-      schedule: '*/5 * * * *',
+      requestMethod: 'GET',
     });
+    expect(config.crons).toBeUndefined();
   });
 
   it('keeps the Vercel Hobby API deployment within the ten-function grouping', () => {
