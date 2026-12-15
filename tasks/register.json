@@ -5241,6 +5241,7 @@
         ".env.example",
         ".gitignore",
         "AGENTS.md",
+        "README.md",
         "api/activity.mjs",
         "api/admin-context.mjs",
         "api/admin-delete.mjs",
@@ -5437,7 +5438,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-15T11:20:19.634Z",
+      "updatedAt": "2026-12-15T11:21:04.120Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
