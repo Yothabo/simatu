@@ -1,10 +1,10 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'activity': () => import('../netlify/functions/activity.mjs'),
-  'admins': () => import('../netlify/functions/admins.mjs'),
-  'business-center': () => import('../netlify/functions/business-center.mjs'),
-  'customer-account': () => import('../netlify/functions/customer-account.mjs'),
+  'activity': () => import('../server/functions/activity.mjs'),
+  'admins': () => import('../server/functions/admins.mjs'),
+  'business-center': () => import('../server/functions/business-center.mjs'),
+  'customer-account': () => import('../server/functions/customer-account.mjs'),
 };
 
 async function dispatch(request) {
