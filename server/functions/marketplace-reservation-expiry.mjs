@@ -49,6 +49,10 @@ export function createMarketplaceReservationExpiryHandler({
     if (!isAuthorized(request, secret)) {
       return json({ error: 'Unauthorized.' }, 401);
     }
+    if (env.MARKETPLACE_RESERVATION_EXPIRY_ENABLED !== 'true') {
+      logger.info('[marketplace-reservation-expiry] scheduled operation is disabled.');
+      return json({ ok: true, skipped: true, reason: 'disabled' });
+    }
     if (!env.SUPABASE_DB_RUNTIME_URL) {
       logger.error('[marketplace-reservation-expiry] database runtime is not configured.');
       return json({ error: 'Scheduled operation is not configured.' }, 503);
