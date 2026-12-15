@@ -54,7 +54,10 @@ describe('MarketplaceProductDetailPage navigation and related discovery', () => 
     expect(screen.getByRole('heading', { name: 'Demo product' }).closest('.marketplace-product-detail__hero-copy')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Demo product' }).closest('.marketplace-product-detail__gallery-content')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Demo product' }).closest('.marketplace-product-detail__gallery-main')).toBeNull();
-    expect(screen.getByText('Pharmaceuticals / Skin Care & Dermatology')).toBeInTheDocument();
+    expect(screen.queryByText('Pharmaceuticals / Skin Care & Dermatology')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pharmaceuticals')).not.toBeInTheDocument();
+    expect(screen.queryByText('Skin Care & Dermatology')).not.toBeInTheDocument();
+    expect(screen.queryByText('Product details')).not.toBeInTheDocument();
     expect(header?.nextElementSibling).toHaveClass('marketplace-product-detail__scroll');
   });
 
