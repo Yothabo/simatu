@@ -4948,7 +4948,7 @@
     {
       "id": "SIM-018",
       "title": "Rebaseline the full Simatu codebase, data model and commerce architecture",
-      "objective": "Inventory routes, admin roles, product/storefront/provider modules, discovery and commerce flows.",
+      "objective": "Complete the Netlify-to-Vercel migration: make Vercel the sole application hosting and backend runtime; migrate all API handlers, shared runtime services and scheduled jobs; replace local development and CI integration; retire Netlify configuration and dependencies only after route, security, email, commerce and operational parity is verified.",
       "status": "active",
       "currentStage": "implement",
       "scope": [
@@ -4992,7 +4992,14 @@
         "tests/unit/KineticMoodboard.test.tsx",
         "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
         "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
-        "tests/unit/MarketplaceProductMoodboard.test.tsx"
+        "tests/unit/MarketplaceProductMoodboard.test.tsx",
+        "netlify",
+        "netlify.toml",
+        "scripts",
+        ".github/workflows",
+        "README.md",
+        "tests/unit/vercel",
+        "tests/integration/vercel"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5022,7 +5029,7 @@
           "completedAt": "2026-12-13T21:00:15.870Z"
         },
         "plan": {
-          "evidence": "Owner approved implementation of the unified pre-pilot architecture. Use one frontend, one backend/API system and one shared non-production testing database. Preserve the current hosting arrangement where practical; no production environment split, release branches, domain purchases or hosting migration. Establish a stable Resend sending configuration, retain payment simulation for pilot testing, and prioritize application, database, API, security and pilot readiness. Defer production infrastructure decisions until after successful pilot testing. Owner subsequently superseded the earlier hosting deferral and explicitly directed immediate Netlify-to-Vercel implementation. SIM-018 scope is extended to include the Vercel API adapter and route entry points; production cutover, hosted secret changes and Netlify cron deactivation remain excluded pending preview verification and separate approval.",
+          "evidence": "Owner approved implementation of the unified pre-pilot architecture. Use one frontend, one backend/API system and one shared non-production testing database. Preserve the current hosting arrangement where practical; no production environment split, release branches, domain purchases or hosting migration. Establish a stable Resend sending configuration, retain payment simulation for pilot testing, and prioritize application, database, API, security and pilot readiness. Defer production infrastructure decisions until after successful pilot testing. Owner subsequently superseded the earlier hosting deferral and explicitly directed immediate Netlify-to-Vercel implementation. SIM-018 scope is extended to include the Vercel API adapter and route entry points; production cutover, hosted secret changes and Netlify cron deactivation remain excluded pending preview verification and separate approval. The owner has directed a complete Netlify retirement. The approved migration scope now includes the entire netlify runtime/configuration, Vercel APIs/shared modules, scripts, CI workflows, tests, package configuration and deployment documentation. Preserve Supabase and existing data; no database migration, production cutover, deployment, Netlify cron deactivation or protected-branch operation is included.",
           "completedAt": "2026-12-13T21:19:03.819Z",
           "approvedToImplement": true
         },
@@ -5366,7 +5373,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-14T20:55:49.792Z",
+      "updatedAt": "2026-12-15T11:06:09.427Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
