@@ -660,16 +660,6 @@ async function updateOrder(request,body) {
   }catch(e){await client.query('ROLLBACK').catch(()=>{});console.error('[marketplace-orders] status update failed',{code:e?.code||null});return error('Order status could not be updated.',500);}
   finally{client.release();}
 }
-export const config = {
-  path: '/api/marketplace-orders',
-  rateLimit: {
-    action: 'rate_limit',
-    aggregateBy: 'ip',
-    windowSize: 60,
-    windowLimit: 10,
-  },
-};
-
 export default async (request) => {
   try {
     if(!process.env.SUPABASE_DB_RUNTIME_URL) return error('Marketplace order service is not configured.',500);
