@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -32,6 +32,19 @@ describe('Vercel API route map', () => {
       const sourcePath = 'server/functions';
       expect(source).toMatch(new RegExp(`['"]${mapping.handler}['"]\\s*:\\s*\\(\\)\\s*=>\\s*import\\(['"]\\.\\.\\/server\\/functions\\/${mapping.handler}\\.mjs['"]\\)`));
       expect(existsSync(resolve(root, sourcePath, `${mapping.handler}.mjs`))).toBe(true);
+    }
+  });
+
+  it('maps the complete Vercel-owned handler inventory without Netlify runtime imports', () => {
+    const expectedHandlers = apiRoutes.map(getRouteMapping).map((mapping) => `${mapping.handler}.mjs`).sort();
+    const actualHandlers = readdirSync(resolve(root, 'server/functions'))
+      .filter((name) => name.endsWith('.mjs'))
+      .sort();
+    expect(actualHandlers).toEqual(expectedHandlers);
+
+    for (const name of actualHandlers) {
+      const source = readFileSync(resolve(root, 'server/functions', name), 'utf8');
+      expect(source, `${name} must not depend on Netlify runtime APIs`).not.toMatch(/netlify|\.netlify|context\.ip/i);
     }
   });
 
