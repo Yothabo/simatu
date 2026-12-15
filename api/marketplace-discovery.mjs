@@ -1,9 +1,9 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'marketplace-discovery-event': () => import('../netlify/functions/marketplace-discovery-event.mjs'),
-  'marketplace-discovery-layout': () => import('../netlify/functions/marketplace-discovery-layout.mjs'),
-  'marketplace-discovery-tiles': () => import('../netlify/functions/marketplace-discovery-tiles.mjs'),
+  'marketplace-discovery-event': () => import('../server/functions/marketplace-discovery-event.mjs'),
+  'marketplace-discovery-layout': () => import('../server/functions/marketplace-discovery-layout.mjs'),
+  'marketplace-discovery-tiles': () => import('../server/functions/marketplace-discovery-tiles.mjs'),
 };
 
 async function dispatch(request) {
