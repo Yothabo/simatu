@@ -63,12 +63,11 @@ describe('Vercel API route map', () => {
     const route = config.routes.find((item) => item.src === '/api/marketplace-reservation-expiry');
     expect(route?.dest).toBe('/api/core.mjs?__simatu_route=marketplace-reservation-expiry');
     expect(existsSync(resolve(root, 'server/functions/marketplace-reservation-expiry.mjs'))).toBe(true);
-    expect(config.schedules?.['marketplace-reservation-expiry']).toEqual({
-      schedule: '*/10 * * * *',
+    expect(config.crons).toEqual([{
       path: '/api/marketplace-reservation-expiry',
-      requestMethod: 'GET',
-    });
-    expect(config.crons).toBeUndefined();
+      schedule: '*/10 * * * *',
+    }]);
+    expect(config.schedules).toBeUndefined();
   });
 
   it('keeps the Vercel Hobby API deployment within the ten-function grouping', () => {
