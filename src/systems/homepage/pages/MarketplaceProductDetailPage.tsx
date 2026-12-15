@@ -493,7 +493,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           display: block;
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
           object-position: center;
         }
         .marketplace-product-detail__thumbnails {
@@ -520,7 +520,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           display: block;
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
         }
         .marketplace-product-detail__thumbnail.is-active {
           border: 2px solid #f4f1ec;
@@ -763,19 +763,19 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         @media(max-width:640px) {
           .marketplace-product-detail__gallery {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: minmax(260px, 54dvh) auto;
-            height: auto;
-            gap: 10px;
+            grid-template-columns: minmax(0, 1fr) 68px;
+            grid-template-rows: minmax(0, 1fr);
+            height: clamp(320px, 54dvh, 560px);
+            gap: 8px;
             padding: 12px 12px 0;
           }
-          .marketplace-product-detail__gallery-main { min-height: 260px; border-radius: 12px; }
+          .marketplace-product-detail__gallery-main { min-height: 0; border-radius: 12px; }
           .marketplace-product-detail__thumbnails {
-            flex-direction: row;
+            flex-direction: column;
             gap: 8px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 2px 1px 5px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 1px 2px 1px 0;
           }
           .marketplace-product-detail__thumbnail { flex: 0 0 68px; width: 68px; height: 68px; }
           .marketplace-product-detail__hero-copy { padding: 14px 16px 8px; }
