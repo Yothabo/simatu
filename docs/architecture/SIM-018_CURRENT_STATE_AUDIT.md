@@ -13,8 +13,8 @@ The owner has superseded the previous hosting-preservation direction and authori
 - All 43 request-handler modules have been copied into `server/functions`.
 - The 12 shared runtime modules have been copied into `server/functions/_shared`.
 - All nine grouped API handlers now import their route handlers from `server/functions`; the Vercel API route-map regression test requires this Vercel-owned source location.
-- A Vercel-native reservation-expiry handler and API entry point have been added. `vercel.json` now declares a five-minute Vercel Cron schedule. The handler requires `Authorization: Bearer <CRON_SECRET>`, fails closed when the secret or runtime database configuration is missing, and returns a structured execution result.
-- Unit tests have been added for cron authentication, method handling and reservation-expiry invocation.
+- A Vercel-native reservation-expiry handler and API entry point have been added. `vercel.json` declares a Vercel Schedules path target every ten minutes. The handler requires `Authorization: Bearer <CRON_SECRET>`, fails closed when the secret or runtime database configuration is missing, and returns a structured execution result. The ten-minute cadence stays below the connected Hobby team's 5,000 monthly schedule-run allowance; Hobby runs have a 15-minute jitter window.
+- Unit tests cover schedule authentication, method handling, reservation-expiry invocation and the static schedule configuration.
 
 **Still outstanding:** the copied source has not yet been locally type/build/test verified. Netlify source files remain as migration references. The grouped API entry points use `vercel/_shared/request-adapter.mjs`, a Vercel Node-to-Web Request/Response boundary with no Netlify runtime dependency. A Vercel local-development launcher (`scripts/dev-vercel.mjs`) and direct `/api` Vite proxy have been added, but the package `dev:local` command still starts Netlify and has not yet been replaced. The legacy Netlify scheduled handler, `netlify.toml`, Netlify CLI dependency and package `dev:local` command have not yet been removed or replaced. The new Vercel launcher is not yet exposed through an npm script. Environment-variable mapping, Vercel project configuration, email workflows, CI, runtime smoke tests and full end-to-end preview verification remain to be completed. Netlify runtime retirement and any deployment/cutover must wait until the replacement gates pass and separate release approval is obtained.
 
@@ -25,7 +25,7 @@ The January 2027 pilot baseline is one React/Vite frontend, a Vercel-only Node.j
 The repository has 44 Netlify Function entry points (43 request handlers and one scheduled reservation-expiry handler) and 12 shared modules. The inspected Supabase database has 62 public tables, all with RLS enabled. Commerce records are synthetic: 208 marketplace products, 299 marketplace orders, 291 simulated payment attempts, 12 synthetic customers and 24 test bookings.
 
 Highest-priority risks:
-- Vercel now declares 43 grouped `/api/*` routes and all grouped handlers import Vercel-owned source modules. Local/preview integration remains unverified until the new runtime is exercised end to end.
+- Vercel now declares 44 `/api/*` route paths (43 business handlers plus the scheduled-operation endpoint), grouped into ten Node.js Function entry points; all business handlers import Vercel-owned source modules. Local/preview integration remains unverified until the new runtime is exercised end to end.
 - Only nine public-table RLS policies exist. `service_role` bypasses RLS, so privileged API paths must enforce auth, role, ownership and store context.
 - PostgreSQL pools are instantiated per serverless function, generally `max: 2`; connection budgets must account for concurrent instances.
 - Store-owned storefront product administration and customer purchase routes are absent. Preserve legacy data and the dormant listing migration.
@@ -40,9 +40,9 @@ Highest-priority risks:
 - Runtime DB URL: `SUPABASE_DB_RUNTIME_URL`, separate from migration-only `SUPABASE_DB_URL`.
 - Hosted DB runtime uses Supavisor transaction pooling (port 6543) with TLS certificate verification and the bundled Supabase root CA.
 
-Historically, `netlify.toml` mapped `/api/*` to Netlify Functions. The current `vercel.json` now maps the 43 public API paths to ten grouped Vercel Node.js Function entry points and declares a Vercel Cron route for reservation expiry. The SPA fallback follows the explicit API routes. Runtime behaviour on the current preview has not yet been verified after the handler-source migration.
+Historically, `netlify.toml` mapped `/api/*` to Netlify Functions. The current `vercel.json` maps 44 public API paths to ten grouped Vercel Node.js Function entry points and declares a Vercel Schedules path target for reservation expiry. The SPA fallback follows the explicit API routes. Runtime behaviour on the current preview has not yet been verified after the handler-source migration.
 
-Read-only Vercel metadata inspection shows the `simatu` project is marked `live: false`. The latest `codex/simatu-work` deployment is READY with no production target; non-custom deployment domains are SSO-protected. This is preview deployment metadata, not a production rollout. The Netlify API path could not be externally verified from this session, so the active pilot frontend origin remains unconfirmed. No deployment or promotion was performed.
+Read-only Vercel metadata inspection shows the `simatu` project is marked `live: false`. At the latest inspection, its newest `codex/simatu-work` deployment was in ERROR (`npm run build` exited 1) with no production target; the task guard rejected `server/functions/_shared/admin-invitation-email.mjs` because the file was missing from SIM-018's `changedFiles`. That governance record has since been corrected. Non-custom deployment domains are SSO-protected. This is preview deployment metadata, not a production rollout. The Netlify API path could not be externally verified from this session, so the active pilot frontend origin remains unconfirmed. No deployment or promotion was performed.
 
 `src/config/api.ts` retains a legacy `VITE_YOTHABO_API` default of `http://localhost:5000/api`; its current caller usage needs a focused follow-up.
 
