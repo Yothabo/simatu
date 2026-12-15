@@ -1,4 +1,4 @@
-import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
+import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
   'provider-bookings': () => import('../server/functions/provider-bookings.mjs'),
