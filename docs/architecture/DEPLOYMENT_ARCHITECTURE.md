@@ -1156,7 +1156,7 @@ Use one stable, verified Resend sender-domain configuration across development a
 Payment flows remain simulated/test-only for the pilot until a real provider integration and live-payment operation are separately approved. Do not collect real customer payments in the pre-pilot system.
 
 ### 28.5 Pilot sequence
-The delivery sequence is: finish the Vercel-native local development and CI workflows; verify every API contract, auth boundary, email workflow and Vercel Schedules handler; remove Netlify configuration and dependencies; run preview verification; then seek explicit approval for any production traffic cutover and Netlify cron deactivation. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
+The delivery sequence is: finish the Vercel-native local development and CI workflows; verify every API contract, auth boundary and email workflow; resolve the Hobby plan's sub-daily scheduling restriction and the discovery-event rate-limit gap; verify authenticated reservation expiry on an approved scheduler; run Preview verification; then remove Netlify configuration and dependencies only after runtime parity is proven. Seek separate explicit approval for production traffic cutover and Netlify cron deactivation. Continue application completion and integrated pilot testing without changing the shared non-production database or enabling live payments.
 
 Production environment separation, dedicated production databases, custom-domain strategy, production cutover, formal production backup/recovery targets and final release topology remain deferred until after successful pilot completion.
 
