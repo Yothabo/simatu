@@ -67,16 +67,16 @@ describe('Vercel marketplace reservation expiry', () => {
       [25],
     );
   });
-  it('registers the reservation expiry job as a Vercel Schedule', async () => {
+  it('keeps the authenticated handler ready without an unsupported Hobby cron', async () => {
     const { readFileSync } = await import('node:fs');
     const { fileURLToPath } = await import('node:url');
     const { dirname, resolve } = await import('node:path');
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
     const config = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'));
-    expect(config.crons).toEqual([{
-      path: '/api/marketplace-reservation-expiry',
-      schedule: '*/10 * * * *',
-    }]);
+    // The current Hobby plan rejects schedules more frequent than daily.
+    // Do not degrade the reservation cleanup cadence; keep the Netlify
+    // scheduler active until a Vercel-compatible schedule is approved.
+    expect(config.crons).toBeUndefined();
     expect(config.schedules).toBeUndefined();
   });
 
