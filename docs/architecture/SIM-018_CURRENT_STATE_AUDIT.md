@@ -9,9 +9,14 @@
 
 The owner has superseded the previous hosting-preservation direction and authorised a complete Netlify-to-Vercel migration. Vercel is the sole target for application hosting, API execution, scheduled jobs, local development and CI. Supabase remains unchanged. No deployment, production cutover, hosted secret change, domain/DNS operation, database migration or Netlify cron deactivation is authorised by this implementation task.
 
-The first migration batch has established `server/functions` as the Vercel-owned source location for four request handlers: `activity`, `admins`, `business-center` and `customer-account`. Seven shared modules have also been copied into `server/functions/_shared`: database TLS/URL configuration, admin auth, customer auth, pool telemetry, invitation email, Resend delivery and the Supabase root CA. The Vercel core route group now imports those four handlers from the new source location. Existing Netlify copies are intentionally retained during transition; they are not the final runtime.
+**Implemented in source on `codex/simatu-work`:**
+- All 43 request-handler modules have been copied into `server/functions`.
+- The 12 shared runtime modules have been copied into `server/functions/_shared`.
+- All nine grouped API handlers now import their route handlers from `server/functions`; the Vercel API route-map regression test requires this Vercel-owned source location.
+- A Vercel-native reservation-expiry handler and API entry point have been added. `vercel.json` now declares a five-minute Vercel Cron schedule. The handler requires `Authorization: Bearer <CRON_SECRET>`, fails closed when the secret or runtime database configuration is missing, and returns a structured execution result.
+- Unit tests have been added for cron authentication, method handling and reservation-expiry invocation.
 
-This batch is a source migration only. The grouped Vercel API entry points still use the existing Node-to-Web Request/Response bridge, and the other handler groups still import Netlify source modules. The scheduled reservation-expiry job, local Netlify CLI workflow, Netlify configuration and dependency have not yet been migrated or removed. Runtime and regression verification for the new source paths remains outstanding.
+**Still outstanding:** the copied source has not yet been locally type/build/test verified. Netlify source files remain as migration references. The grouped API entry points still use the existing Node-to-Web Request/Response bridge, whose module name still references Netlify. The Netlify scheduled handler, `netlify.toml`, Netlify CLI dependency and local Netlify Functions development command have not yet been removed or replaced. Environment-variable mapping, Vercel project configuration, email workflows, CI, runtime smoke tests and full end-to-end preview verification remain to be completed. Netlify runtime retirement and any deployment/cutover must wait until the replacement gates pass and separate release approval is obtained.
 
 ## Executive findings
 
