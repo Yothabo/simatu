@@ -25,7 +25,7 @@ The January 2027 pilot baseline is one React/Vite frontend, a Vercel-only Node.j
 The repository has 44 Netlify Function entry points (43 request handlers and one scheduled reservation-expiry handler) and 12 shared modules. The inspected Supabase database has 62 public tables, all with RLS enabled. Commerce records are synthetic: 208 marketplace products, 299 marketplace orders, 291 simulated payment attempts, 12 synthetic customers and 24 test bookings.
 
 Highest-priority risks:
-- Vercel has no `/api/*` proxy to Netlify, while Netlify does. Relative API calls need an active-origin integration check.
+- Vercel now declares 43 grouped `/api/*` routes and all grouped handlers import Vercel-owned source modules. Local/preview integration remains unverified until the new runtime is exercised end to end.
 - Only nine public-table RLS policies exist. `service_role` bypasses RLS, so privileged API paths must enforce auth, role, ownership and store context.
 - PostgreSQL pools are instantiated per serverless function, generally `max: 2`; connection budgets must account for concurrent instances.
 - Store-owned storefront product administration and customer purchase routes are absent. Preserve legacy data and the dormant listing migration.
@@ -35,12 +35,12 @@ Highest-priority risks:
 ## 1. Runtime and routing
 
 - Frontend: React/Vite.
-- Backend: existing Netlify Functions using Node.js Fetch API `Request`/`Response`.
+- Backend target: Vercel Node.js Functions with shared Web Request/Response handlers in `server/functions`; Netlify remains a legacy source/configuration during migration.
 - Data services: Supabase PostgreSQL, Auth and Storage.
 - Runtime DB URL: `SUPABASE_DB_RUNTIME_URL`, separate from migration-only `SUPABASE_DB_URL`.
 - Hosted DB runtime uses Supavisor transaction pooling (port 6543) with TLS certificate verification and the bundled Supabase root CA.
 
-Netlify's `netlify.toml` maps `/api/*` to `/.netlify/functions/:splat` before SPA fallback. Vercel's `vercel.json` serves static assets and routes remaining paths to `/index.html`; it has no `/api/*` rewrite to Netlify. The application uses relative paths such as `/api/marketplace-products`. They work on a Netlify-served origin; from Vercel, the catch-all may return the SPA document instead of invoking the API. Verify the active pilot frontend origin and API destination together. This audit does not change routing.
+Historically, `netlify.toml` mapped `/api/*` to Netlify Functions. The current `vercel.json` now maps the 43 public API paths to ten grouped Vercel Node.js Function entry points and declares a Vercel Cron route for reservation expiry. The SPA fallback follows the explicit API routes. Runtime behaviour on the current preview has not yet been verified after the handler-source migration.
 
 Read-only Vercel metadata inspection shows the `simatu` project is marked `live: false`. The latest `codex/simatu-work` deployment is READY with no production target; non-custom deployment domains are SSO-protected. This is preview deployment metadata, not a production rollout. The Netlify API path could not be externally verified from this session, so the active pilot frontend origin remains unconfirmed. No deployment or promotion was performed.
 
@@ -160,7 +160,7 @@ No standalone webhook-named entry point was found. Payment webhooks, durable ret
 
 ## 3. Transactional communications
 
-All transactional messages use `netlify/functions/_shared/resend-email.mjs` with server-only `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and optional `RESEND_REPLY_TO_EMAIL`.
+The Vercel-owned transactional email module is `server/functions/_shared/resend-email.mjs`; it uses server-only `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and optional `RESEND_REPLY_TO_EMAIL`. The Netlify copy is transitional.
 
 The current adapter uses a 10-second timeout, trims/minimally validates recipients, rejects CR/LF in subjects, returns generic provider/network errors and performs no automatic retry. No retry is intentional until idempotency can prevent duplicate invitation/receipt sends after ambiguous outcomes.
 
@@ -276,11 +276,11 @@ The branch ref resolves to the expected `codex/simatu-work` head. GitHub reports
 
 The failed workflow is not a deployment failure and does not change the earlier recorded test breakdown: 580 tests passed and five marketplace UI tests failed. The four product-detail failures overlap the paused SIM-016 data-loading/detail-hydration work; the remaining product-card failure is a separate presentation assertion. They remain visible and are not suppressed or reclassified as passing.
 
-The current source confirms the runtime database URL is deliberately separate from the migration URL: Netlify handlers use `SUPABASE_DB_RUNTIME_URL`, require a PostgreSQL host, explicit port and database, and enforce TLS certificate verification. The inspected `activity` and `admin-context` pools each set `max: 2`, a 10-second idle timeout and a 10-second connection timeout. The previously inventoried `provider-discovery` pool is max 3 and scheduled reservation expiry is max 1. These are per-process pool caps, not a global connection ceiling. An aggregate connection budget cannot be calculated responsibly without the deployed function concurrency/instance ceiling and Supavisor limits.
+The runtime database URL is deliberately separate from the migration URL: Vercel-owned handlers use `SUPABASE_DB_RUNTIME_URL`, require a PostgreSQL host, explicit port and database, and enforce TLS certificate verification. The inspected `activity` and `admin-context` pools each set `max: 2`, a 10-second idle timeout and a 10-second connection timeout. The previously inventoried `provider-discovery` pool is max 3 and scheduled reservation expiry is max 1. These are per-process pool caps, not a global connection ceiling. An aggregate connection budget cannot be calculated responsibly without the deployed function concurrency/instance ceiling and Supavisor limits.
 
 The shared admin request helper obtains the current Supabase session before sending the bearer token, attaches request/flow correlation IDs, parses JSON responses and logs request timing. The sampled helper is currently typed for the products and orders resources; this is not evidence that every admin/discovery caller has been migrated to the common contract. The sampled caller map above therefore remains explicitly partial.
 
-The active pilot origin and API destination remain unverified. Do not infer that Vercel is the active pilot host from the preview check, and do not infer that the Netlify route is reachable merely because its redirect is configured. Verify the actual customer-facing origin and the corresponding `/api/*` response before changing routing.
+The active pilot origin and API destination remain unverified. Do not infer that Vercel is the active pilot host from source configuration alone. Verify the actual customer-facing origin and corresponding `/api/*` responses after a separately authorised preview deployment and before any production cutover.
 
 No repository deployment, protected-branch operation, database mutation or migration execution was performed during this verification snapshot.
 
@@ -289,11 +289,11 @@ No repository deployment, protected-branch operation, database mutation or migra
 
 **Verified against branch head `29df36e65b66105191b5422e3d68e999fab0e32c` on 2026-12-14.**
 
-- `netlify.toml` places the `/api/*` rewrite to Netlify Functions before the SPA catch-all.
-- `vercel.json` contains only static-asset routing and a catch-all to `/index.html`; it has no API proxy or rewrite. This confirms the Vercel-origin relative API routing risk. Do not treat a Vercel preview as a valid pilot API origin until an explicit API destination is configured and exercised.
+- `netlify.toml` retains the historical `/api/*` rewrite to Netlify Functions and is scheduled for retirement after verification.
+- `vercel.json` now maps the public API paths to grouped Vercel Functions before the SPA fallback. Source routing is present; runtime integration still requires preview verification.
 - `src/features/admin/auth/adminApiRequest.ts` performs a browser `fetch(url)` using the caller-provided URL, Bearer access token, JSON accept/content headers, and request/flow correlation IDs. It does not resolve an API origin itself; route correctness depends on each caller's URL and the active frontend origin.
 - `src/config/api.ts` still defaults the legacy `VITE_YOTHABO_API` base to `http://localhost:5000/api`. Its production caller reachability and whether the legacy path is still used have not yet been established. Do not change it without caller tracing.
-- The `activity` and `admin-context` Netlify handlers each instantiate their own `pg.Pool` with `max: 2`, 10-second idle timeout and 10-second connection timeout. The shared pool telemetry reports per-instance pool lifecycle counts; it does not enforce a repository-wide connection cap. A complete pool census and concurrent-instance budget remain open.
+- The `activity` and `admin-context` handlers each instantiate their own `pg.Pool` with `max: 2`, 10-second idle timeout and 10-second connection timeout. Their Vercel-owned source modules now live under `server/functions`. The shared pool telemetry reports per-instance pool lifecycle counts; it does not enforce a repository-wide connection cap. A complete pool census and concurrent-instance budget remain open.
 - The GitHub Actions run for the earlier `ec631e9` baseline completed dependency installation, fixture syntax check, task-register validation, task-scope guard, task-controller tests, TypeScript check and production build successfully. The unit-test step failed. Overall workflow conclusion: failure. The separate Supabase read-only audit passed. Do not mark SIM-018 verified while the unit-test step is red.
 
 ### Current evidence and remaining work
@@ -304,7 +304,7 @@ The active integration decision remains unresolved: confirm the actual pilot fro
 
 **Source head:** `7e3a08ec022baa691e0e5595ef0c05417a389f83` (`codex/simatu-work`).
 
-A source-level census of the 44 current `netlify/functions/*.mjs` entry points found a function-local `new Pool(...)` construction in every entry point. This confirms 44 separate pool objects across the function set; it does not mean all 44 are simultaneously warm or connected. Warm instances and concurrent invocations determine actual connection demand. The pools are not one shared global pool, and per-pool `max` settings cannot by themselves establish an aggregate Supabase connection ceiling.
+A source-level census of the legacy 44 Netlify entry points found function-local `new Pool(...)` construction in every entry point. The 43 request handlers have been copied into Vercel-owned source modules; the new scheduled handler has its own lazy pool. These are per-instance pools, not one global connection pool. Warm instances and concurrent invocations determine actual connection demand. The pools are not one shared global pool, and per-pool `max` settings cannot by themselves establish an aggregate Supabase connection ceiling.
 
 The already inspected configuration samples include `marketplace-reservation-expiry` at `max: 1`, `provider-discovery` at `max: 3`, and common request handlers at `max: 2`. A production-safe connection budget still requires a verified census of every pool option, deployed function concurrency/instance limits, other clients using the same database, and Supavisor pool limits. No pool settings were changed.
 
@@ -325,7 +325,7 @@ The server-side inventory covers all 44 function entry points and their method/a
 
 ## 9. Frontend-to-function caller contract trace
 
-**Source head:** `8274ac25c3490de6e053af5625185bca29d8ac42` (`codex/simatu-work`). This section records direct route references verified in the current branch's frontend source and the matching Netlify function handler. It is a route-family map, not yet a complete field-by-field OpenAPI specification.
+**Source head:** `8274ac25c3490de6e053af5625185bca29d8ac42` (`codex/simatu-work`). This section records direct route references verified in the frontend source and the corresponding Vercel-owned handler modules. It is a route-family map, not yet a complete field-by-field OpenAPI specification.
 
 | Relative frontend route | Verified frontend caller(s) | Client methods | Handler contract / principal boundary |
 |---|---|---|---|
@@ -361,7 +361,7 @@ The server-side inventory covers all 44 function entry points and their method/a
 
 ### Cross-cutting request and response observations
 
-- Every route above is called with a relative `/api/*` URL. The browser origin therefore determines routing. The Netlify redirect maps these to Functions; the current Vercel configuration still lacks the equivalent proxy and falls through to the SPA route.
+- Every route above is called with a relative `/api/*` URL. The browser origin therefore determines routing. Vercel now has explicit route mappings for these API paths; the frontend origin and deployed route responses still require end-to-end verification.
 - Admin requests are not uniformly transported. Product and order hooks use `adminApiRequest` (Bearer token, JSON headers, request/flow correlation IDs); several other admin components call `fetch` directly and implement their own JSON/error handling. This creates inconsistent telemetry, cache controls, parsing and error normalization.
 - Most handlers return JSON with an `error` property on failure, but successful response envelopes differ by resource (`products`, `orders`, `bookings`, `settings`, etc.). Callers generally parse JSON and check `response.ok`; not all use the same malformed/empty-body fallback.
 - Method checks performed for the higher-risk routes align with their callers: admin session POST, provider booking GET/PATCH, provider media GET/POST/DELETE, taxonomy GET/POST/PATCH/DELETE and discovery intelligence GET/PUT. No method mismatch was found in these checked pairs.
@@ -385,7 +385,7 @@ A second pass read the pool constructor options in all 44 function entry points 
 - `provider-discovery` sets `max: 3`.
 - All 44 use `idleTimeoutMillis: 10000` and `connectionTimeoutMillis: 10000`, with `runtimeDatabaseUrl()` and `marketplaceDbSsl()`.
 
-The configured maximum is therefore **88 client connections across one warm instance of each of the 44 functions** (42 × 2 + 1 + 3). This is a scenario calculation, not an observed connection count or a platform-wide ceiling. A function can have multiple concurrent/warm instances, and unrelated services or tools can use the same Supabase project. Netlify configuration in the repository declares the function directory and bundler but does not establish a repository-level global concurrency cap. No evidence in the repository establishes a global cap for the deployed function fleet or the Supavisor pool available to this project.
+The historical configured maximum was **88 client connections across one warm instance of each of the 44 Netlify functions** (42 × 2 + 1 + 3). This is a scenario calculation, not an observed connection count or a platform-wide ceiling. A function can have multiple concurrent/warm instances, and unrelated services or tools can use the same Supabase project. Netlify configuration in the repository declares the function directory and bundler but does not establish a repository-level global concurrency cap. No evidence in the repository establishes a global cap for the deployed function fleet or the Supavisor pool available to this project.
 
 **Assessment:** current per-instance pool limits are explicit and modest, but aggregate connection demand is not governed by a shared application-level budget. Before pilot load is accepted, obtain the deployed concurrency/instance limits and Supavisor limits, then model peak concurrent instances by function class and reserve capacity for migrations, dashboards and operational clients. Do not lower pool sizes or introduce a shared pool without measured query concurrency/latency and an approved capacity target.
 
@@ -395,8 +395,8 @@ The configured maximum is therefore **88 client connections across one warm inst
 
 **Source verification:** current `codex/simatu-work` branch, inspected 2026-12-14. The earlier statements in sections 8 and 9 that `vercel.json` had no API proxy describe an earlier source snapshot and are superseded by the current configuration.
 
-- The current Vercel configuration declares 43 explicit `/api/*` route mappings to 10 grouped Node.js API entrypoints.
-- Each grouped entrypoint uses the shared Vercel-to-Netlify Fetch API adapter and dispatches to the existing Netlify handler modules. Business logic remains in the existing handlers; the adapter translates the Vercel Node request/response boundary.
+- The current Vercel configuration declares 43 explicit `/api/*` route mappings to ten grouped Node.js API entrypoints.
+- Each grouped entrypoint uses the shared Vercel Node-to-Web Request/Response adapter and dispatches to the Vercel-owned `server/functions` handler modules. Business logic now resides in the Vercel-owned source tree; the adapter translates only the Vercel Node request/response boundary.
 - The final catch-all to `/index.html` follows the explicit API routes, so mapped API requests are not intentionally sent to the SPA fallback.
 - The route-map regression test and adapter regression test are part of the repository test suite. The owner reports the full test suite, task scope guard, TypeScript check and production build passed after the latest approved dependency/ignore changes.
 - A prior SIM-018 implementation checkpoint records a READY Vercel Preview deployment and smoke tests: categories returned 200, products returned 200 with an empty catalogue, the businesses validation request returned 400, and unauthenticated admin context returned 401. Those outcomes verify the exercised Preview routes at that checkpoint; they do not establish that a newer deployment is live or that authenticated pilot journeys are complete.
