@@ -1,9 +1,9 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'simatu-platform-ads': () => import('../netlify/functions/simatu-platform-ads.mjs'),
-  'simatu-platform-campaigns': () => import('../netlify/functions/simatu-platform-campaigns.mjs'),
-  'simatu-platform-services': () => import('../netlify/functions/simatu-platform-services.mjs'),
+  'simatu-platform-ads': () => import('../server/functions/simatu-platform-ads.mjs'),
+  'simatu-platform-campaigns': () => import('../server/functions/simatu-platform-campaigns.mjs'),
+  'simatu-platform-services': () => import('../server/functions/simatu-platform-services.mjs'),
 };
 
 async function dispatch(request) {
