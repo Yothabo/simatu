@@ -349,16 +349,18 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           <>
             <section className="marketplace-product-detail__hero" aria-label={product.name}>
               <div className="marketplace-product-detail__gallery" aria-label="Product image gallery">
-                <div className="marketplace-product-detail__gallery-main">
-                  {activeGalleryImage
-                    ? <img className="marketplace-product-detail__hero-image" src={activeGalleryImage.src} alt={activeGalleryImage.alt} />
-                    : <div className="marketplace-product-detail__image-fallback">No product image</div>}
-                </div>
-                <div className="marketplace-product-detail__hero-copy">
-                  <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
-                  <div className="marketplace-product-detail__product-heading">
-                    <h1>{productName}</h1>
-                    {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
+                <div className="marketplace-product-detail__gallery-content">
+                  <div className="marketplace-product-detail__gallery-main">
+                    {activeGalleryImage
+                      ? <img className="marketplace-product-detail__hero-image" src={activeGalleryImage.src} alt={activeGalleryImage.alt} />
+                      : <div className="marketplace-product-detail__image-fallback">No product image</div>}
+                  </div>
+                  <div className="marketplace-product-detail__hero-copy">
+                    <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
+                    <div className="marketplace-product-detail__product-heading">
+                      <h1>{productName}</h1>
+                      {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
+                    </div>
                   </div>
                 </div>
                 {galleryImages.length > 0 && (
@@ -525,8 +527,15 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           padding: 10px var(--product-detail-gutter) 0;
           box-sizing: border-box;
         }
+        .marketplace-product-detail__gallery-content {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          min-height: 0;
+        }
         .marketplace-product-detail__gallery-main {
           display: grid;
+          flex: 1 1 auto;
           min-width: 0;
           min-height: 0;
           place-items: center;
