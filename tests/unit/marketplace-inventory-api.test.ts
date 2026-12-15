@@ -13,16 +13,16 @@ vi.mock('pg', () => ({
     }
   },
 }));
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import handler from '../../netlify/functions/marketplace-inventory.mjs';
+import handler from '../../server/functions/marketplace-inventory.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
 const variantId = '123e4567-e89b-42d3-a456-426614174001';
 const makeRequest = (method = 'GET', body?: unknown) => new Request(
-  'https://example.test/.netlify/functions/marketplace-inventory',
+  'https://example.test/api/marketplace-inventory',
   {
     method,
     headers: {
