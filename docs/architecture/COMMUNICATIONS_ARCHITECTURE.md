@@ -4,7 +4,7 @@
 
 Simatu uses one Resend account configuration and one verified sender identity for local development and the integrated pilot. Do not introduce per-deployment sender domains or purchase a new domain for this purpose.
 
-The shared backend adapter is `netlify/functions/_shared/resend-email.mjs`. Administrator invitation resend and marketplace order confirmation/receipt messages must use this adapter so that sender identity, API authentication, reply-to handling and delivery-result semantics remain consistent.
+The shared backend adapter is `server/functions/_shared/resend-email.mjs`. Administrator invitation resend and marketplace order confirmation/receipt messages must use this adapter so that sender identity, API authentication, reply-to handling and delivery-result semantics remain consistent.
 
 ## Required environment variables
 
@@ -14,7 +14,7 @@ The shared backend adapter is `netlify/functions/_shared/resend-email.mjs`. Admi
 | `RESEND_FROM_EMAIL` | Verified sender identity in Resend, e.g. a display name and address on the verified domain. |
 | `RESEND_REPLY_TO_EMAIL` | Optional reply-to address monitored by the support/operations team. |
 
-Configure these values in local server environment and the existing Netlify Functions runtime environment. Use the same verified sender domain and identity for development and pilot. Do not commit real credentials or put them in `VITE_*` variables. The checked-in `.env.example` contains placeholders only.
+Configure these values in local server environment and the Vercel Function environment. Use the same verified sender domain and identity for development and pilot. Do not commit real credentials or put them in `VITE_*` variables. The checked-in `.env.example` contains placeholders only.
 
 Before enabling delivery, verify domain ownership and sender verification in the Resend account, confirm DNS records and sending status, and send a controlled test to an authorised mailbox. Code configuration alone does not prove domain verification or deliverability.
 
@@ -33,7 +33,7 @@ Before enabling delivery, verify domain ownership and sender verification in the
 ## Pilot readiness checks
 
 1. Confirm the Resend account/domain is verified.
-2. Confirm the same `RESEND_FROM_EMAIL` is configured for local and pilot Netlify Functions.
+2. Confirm the same `RESEND_FROM_EMAIL` is configured for local and Vercel Preview/Production Functions.
 3. Confirm `RESEND_API_KEY` is stored only as a server-side secret.
 4. Confirm optional reply-to reaches a monitored mailbox.
 5. Verify administrator invitation, invitation resend, pending order confirmation and simulated-payment receipt using controlled test recipients.
