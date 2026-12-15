@@ -21,18 +21,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '127.0.0.1',
-    proxy: {
-      '/api': {
-        target: 'http://localhost:9999',
-        changeOrigin: true,
-        rewrite: (path) => (
-          path.startsWith('/api/marketplace-orders') ||
-          path.startsWith('/api/marketplace-discovery-event')
-            ? path
-            : path.replace(/^\/api/, '/.netlify/functions')
-        )
-      }
-    }
+
   },
   test: {
     environment: 'jsdom',
