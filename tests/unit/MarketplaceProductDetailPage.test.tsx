@@ -401,11 +401,11 @@ describe('MarketplaceProductDetailPage', () => {
     const quantityControl = screen.getByLabelText('Standard quantity');
     fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
     expect(quantityControl).toHaveAttribute('aria-invalid', 'true');
-    expect(quantityControl).toHaveStyle({ borderColor: 'rgb(220, 38, 38)' });
+    expect(quantityControl).toHaveStyle({ border: '1px solid rgb(220, 38, 38)' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase Standard quantity' }));
     expect(quantityControl).toHaveAttribute('aria-invalid', 'false');
-    expect(quantityControl).not.toHaveStyle({ borderColor: 'rgb(220, 38, 38)' });
+    expect(quantityControl).not.toHaveStyle({ border: '1px solid rgb(220, 38, 38)' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Standard quantity' }));
     fireEvent.click(screen.getByRole('button', { name: 'Shop now' }));
