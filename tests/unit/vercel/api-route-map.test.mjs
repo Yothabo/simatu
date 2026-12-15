@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const config = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'));
-const apiRoutes = config.routes.filter((route) => route.src.startsWith('/api/'));
+const apiRoutes = config.routes.filter((route) => route.src.startsWith('/api/') && route.dest.includes('__simatu_route='));
 
 function getRouteMapping(route) {
   const destination = new URL(route.dest, 'https://vercel.invalid');
@@ -33,6 +33,16 @@ describe('Vercel API route map', () => {
       expect(source).toMatch(new RegExp(`['"]${mapping.handler}['"]\\s*:\\s*\\(\\)\\s*=>\\s*import\\(['"]\\.\\.\\/server\\/functions\\/${mapping.handler}\\.mjs['"]\\)`));
       expect(existsSync(resolve(root, sourcePath, `${mapping.handler}.mjs`))).toBe(true);
     }
+  });
+
+  it('routes reservation expiry through an authenticated Vercel Cron function', () => {
+    const cronRoute = config.routes.find((route) => route.src === '/api/marketplace-reservation-expiry(/.*)?');
+    expect(cronRoute?.dest).toBe('/api/marketplace-reservation-expiry.mjs');
+    expect(existsSync(resolve(root, 'api', 'marketplace-reservation-expiry.mjs'))).toBe(true);
+    expect(config.crons).toContainEqual({
+      path: '/api/marketplace-reservation-expiry',
+      schedule: '*/5 * * * *',
+    });
   });
 
   it('keeps the Vercel Hobby API deployment within the ten-function grouping', () => {
