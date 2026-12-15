@@ -1,10 +1,10 @@
 import { withVercelRequest } from '../vercel/_shared/netlify-handler-adapter.mjs';
 
 const handlers = {
-  'provider-bookings': () => import('../netlify/functions/provider-bookings.mjs'),
-  'provider-service-availability': () => import('../netlify/functions/provider-service-availability.mjs'),
-  'provider-service-prices': () => import('../netlify/functions/provider-service-prices.mjs'),
-  'provider-services': () => import('../netlify/functions/provider-services.mjs'),
+  'provider-bookings': () => import('../server/functions/provider-bookings.mjs'),
+  'provider-service-availability': () => import('../server/functions/provider-service-availability.mjs'),
+  'provider-service-prices': () => import('../server/functions/provider-service-prices.mjs'),
+  'provider-services': () => import('../server/functions/provider-services.mjs'),
 };
 
 async function dispatch(request) {
