@@ -74,5 +74,11 @@ describe('Vercel API route map', () => {
     const groups = new Set(apiRoutes.map((route) => new URL(route.dest, 'https://vercel.invalid').pathname));
     expect(groups.size).toBeLessThanOrEqual(10);
     expect(groups.size).toBeGreaterThan(0);
+
+    const expectedEntrypoints = [...groups].map((path) => path.split('/').at(-1)).sort();
+    const actualEntrypoints = readdirSync(resolve(root, 'api'))
+      .filter((name) => name.endsWith('.mjs'))
+      .sort();
+    expect(actualEntrypoints).toEqual(expectedEntrypoints);
   });
 });
