@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Simatu marketplace discovery event IP limit",
+    "description": "Restore the Netlify discovery-event protection: 60 requests per minute per IP.",
+    "active": true,
+    "conditionGroup": [
+      {
+        "conditions": [
+          {
+            "op": "eq",
+            "type": "path",
+            "value": "/api/marketplace-discovery-event"
+          }
+        ]
+      }
+    ],
+    "action": {
+      "mitigate": {
+        "action": "rate_limit",
+        "rateLimit": {
+          "action": "deny",
+          "algo": "fixed_window",
+          "keys": [
+            "ip"
+          ],
+          "limit": 60,
+          "window": 60
+        }
+      }
+    }
+  }
+]
