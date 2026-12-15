@@ -638,16 +638,16 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           width: 48px;
           height: 48px;
           padding: 0;
-          border: 1px solid rgba(255,255,255,.28);
+          border: 1px solid #fff;
           border-radius: 50%;
-          background: transparent;
-          color: #f4f1ec;
+          background: #fff;
+          color: #111;
           cursor: pointer;
           transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
         }
         .marketplace-product-detail__header-action:hover {
-          border-color: #f4f1ec;
-          background: #f4f1ec;
+          border-color: #e8e8e8;
+          background: #e8e8e8;
           color: #111;
         }
         .marketplace-product-detail__header-action:active { transform: scale(.96); }
