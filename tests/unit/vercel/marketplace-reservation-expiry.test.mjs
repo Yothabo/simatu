@@ -73,12 +73,11 @@ describe('Vercel marketplace reservation expiry', () => {
     const { dirname, resolve } = await import('node:path');
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
     const config = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'));
-    expect(config.schedules?.['marketplace-reservation-expiry']).toEqual({
-      schedule: '*/10 * * * *',
+    expect(config.crons).toEqual([{
       path: '/api/marketplace-reservation-expiry',
-      requestMethod: 'GET',
-    });
-    expect(config.crons).toBeUndefined();
+      schedule: '*/10 * * * *',
+    }]);
+    expect(config.schedules).toBeUndefined();
   });
 
 });
