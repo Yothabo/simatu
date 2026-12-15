@@ -202,5 +202,8 @@
       "path": "/api/marketplace-reservation-expiry",
       "requestMethod": "GET"
     }
-  }
+  },
+  "regions": [
+    "dub1"
+  ]
 }
