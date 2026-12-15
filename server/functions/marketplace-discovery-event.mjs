@@ -3,7 +3,11 @@ import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
-const pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+let pool;
+function getPool(){
+ if(!pool)pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
+ return pool;
+}
 const json=(data,status=200,serverTiming='')=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...(serverTiming?{'Server-Timing':serverTiming}:{})}});
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -48,7 +52,7 @@ export default async (request)=>{
   }
   try{
    const queryStartedAt=performance.now();
-   const result=await pool.query(`
+   const result=await getPool().query(`
     WITH input AS (
       SELECT * FROM jsonb_to_recordset($1::jsonb)
         AS e(event_type text,category_slug text,subcategory_slug text,session_key text)
@@ -99,13 +103,13 @@ export default async (request)=>{
  if(!slug.test(category)||sub&&!slug.test(sub)||product&&!uuid.test(product))return json({error:'Invalid discovery event.'},400);
  try{
   const queryStartedAt=performance.now();
-  const categoryResult=await pool.query("SELECT id FROM public.marketplace_categories WHERE slug=$1 AND is_active IS TRUE AND publication_status='published' AND audience_policy='general'",[category]);
+  const categoryResult=await getPool().query("SELECT id FROM public.marketplace_categories WHERE slug=$1 AND is_active IS TRUE AND publication_status='published' AND audience_policy='general'",[category]);
   if(!categoryResult.rowCount)return json({accepted:false},202);
-  if(sub){const subResult=await pool.query("SELECT id FROM public.marketplace_subcategories WHERE marketplace_category_id=$1 AND slug=$2 AND is_active IS TRUE AND publication_status='published'",[categoryResult.rows[0].id,sub]);if(!subResult.rowCount)return json({accepted:false},202);}
-  if(product){const p=await pool.query("SELECT id FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND marketplace_visible IS TRUE",[product]);if(!p.rowCount)return json({accepted:false},202);}
+  if(sub){const subResult=await getPool().query("SELECT id FROM public.marketplace_subcategories WHERE marketplace_category_id=$1 AND slug=$2 AND is_active IS TRUE AND publication_status='published'",[categoryResult.rows[0].id,sub]);if(!subResult.rowCount)return json({accepted:false},202);}
+  if(product){const p=await getPool().query("SELECT id FROM public.marketplace_products WHERE id=$1 AND is_active IS TRUE AND marketplace_visible IS TRUE",[product]);if(!p.rowCount)return json({accepted:false},202);}
   const tileKey=sub?category+'-'+sub:category;
-  const recorded=await pool.query('INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_day) VALUES($1,$2,$3,$4,$5,$6,CURRENT_DATE) ON CONFLICT DO NOTHING RETURNING id',[type,tileKey,category,sub,product,visitorKey]);
-  if(recorded.rowCount) await pool.query(`INSERT INTO public.marketplace_discovery_metrics_daily(metric_date,tile_key,category_slug,subcategory_slug,product_id,impressions,clicks,saves) VALUES(CURRENT_DATE,$1,$2,$3,$4,$5,$6,$7) ON CONFLICT(metric_date,tile_key) DO UPDATE SET impressions=marketplace_discovery_metrics_daily.impressions+EXCLUDED.impressions,clicks=marketplace_discovery_metrics_daily.clicks+EXCLUDED.clicks,saves=marketplace_discovery_metrics_daily.saves+EXCLUDED.saves`,[tileKey,category,sub,product,type==='impression'?1:0,type==='click'?1:0,type==='save'?1:0]);
+  const recorded=await getPool().query('INSERT INTO public.marketplace_discovery_events(event_type,tile_key,category_slug,subcategory_slug,product_id,session_key,event_day) VALUES($1,$2,$3,$4,$5,$6,CURRENT_DATE) ON CONFLICT DO NOTHING RETURNING id',[type,tileKey,category,sub,product,visitorKey]);
+  if(recorded.rowCount) await getPool().query(`INSERT INTO public.marketplace_discovery_metrics_daily(metric_date,tile_key,category_slug,subcategory_slug,product_id,impressions,clicks,saves) VALUES(CURRENT_DATE,$1,$2,$3,$4,$5,$6,$7) ON CONFLICT(metric_date,tile_key) DO UPDATE SET impressions=marketplace_discovery_metrics_daily.impressions+EXCLUDED.impressions,clicks=marketplace_discovery_metrics_daily.clicks+EXCLUDED.clicks,saves=marketplace_discovery_metrics_daily.saves+EXCLUDED.saves`,[tileKey,category,sub,product,type==='impression'?1:0,type==='click'?1:0,type==='save'?1:0]);
   return json({accepted:true},202,`db;dur=${Math.round(performance.now()-queryStartedAt)}, handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
  }catch(e){console.error('[discovery-event] write',e?.code||e?.message);return json({error:'Event could not be recorded.'},500);}
 };
