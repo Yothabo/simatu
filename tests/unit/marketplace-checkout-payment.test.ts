@@ -15,11 +15,11 @@ vi.mock('pg', () => ({
   },
 }));
 
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({
   requireAdmin: vi.fn(),
 }));
 
-import marketplaceOrders from '../../netlify/functions/marketplace-orders.mjs';
+import marketplaceOrders from '../../server/functions/marketplace-orders.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
 const orderId = '223e4567-e89b-42d3-a456-426614174000';
@@ -163,7 +163,7 @@ describe('marketplace simulated checkout lifecycle', () => {
     expect(mocks.release).toHaveBeenCalledOnce();
   });
 
-  it('blocks simulated checkout on Netlify Production even when testing fixture flags are set', async () => {
+  it('blocks simulated checkout on Vercel production even when testing fixture flags are set', async () => {
     vi.stubEnv('CONTEXT', 'production');
 
     const response = await marketplaceOrders(new Request(
