@@ -16,7 +16,7 @@ Simatu is a marketplace and business network platform built for discovery, comme
 - React 18 and TypeScript
 - Vite and Tailwind CSS
 - Supabase and PostgreSQL
-- Netlify Functions
+- Vercel Node.js Functions
 
 ## Getting started
 Requirements: Node.js and npm.
@@ -25,7 +25,7 @@ Requirements: Node.js and npm.
     cp .env.example .env
     npm run dev
 
-Start Vite with local Netlify Functions using npm run dev:local.
+For the integrated local API workflow, install the Vercel CLI, link this repository to the Simatu Vercel project once with `vercel link`, then run `node scripts/dev-vercel.mjs`. This starts Vercel Functions on port 9999 and Vite on port 5173; Vite proxies `/api/*` directly to Vercel. The launcher loads local `.env` values. The legacy `npm run dev:local` script is pending removal as part of SIM-018.
 
 ## Available commands
 | Command | Description |
