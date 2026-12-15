@@ -200,14 +200,11 @@
       "dest": "/index.html"
     }
   ],
-  "crons": [
-    {
+  "schedules": {
+    "marketplace-reservation-expiry": {
+      "schedule": "*/10 * * * *",
       "path": "/api/marketplace-reservation-expiry",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/marketplace-reservation-expiry",
-      "schedule": "*/5 * * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
