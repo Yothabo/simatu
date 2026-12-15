@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist node_modules",
     "check-sizes": "node scripts/check-file-sizes.js",
-    "dev:local": "set -a && . ./.env && set +a && concurrently -k -n FUNCTIONS,VITE -c cyan,green \"netlify functions:serve --functions netlify/functions --port 9999\" \"vite --host 127.0.0.1\"",
+    "dev:local": "set -a && . ./.env && set +a && npx --yes vercel dev --listen 3000",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run tests/unit",
@@ -35,7 +35,8 @@
     "task:pause": "node scripts/task-controller.mjs pause",
     "task:resume": "node scripts/task-controller.mjs resume",
     "fixtures:pharmaceuticals:generate": "node scripts/generate-pharmaceuticals-beta-fixtures.mjs",
-    "task:guard:ui": "TASK_UI_MAINTENANCE=1 node scripts/task-controller.mjs guard"
+    "task:guard:ui": "TASK_UI_MAINTENANCE=1 node scripts/task-controller.mjs guard",
+    "dev:vercel": "set -a && . ./.env && set +a && npx --yes vercel dev --listen 3000"
   },
   "dependencies": {
     "@emailjs/browser": "^3.11.0",
@@ -73,12 +74,10 @@
     "@vitest/coverage-v8": "^0.34.6",
     "autoprefixer": "^10.4.16",
     "baseline-browser-mapping": "^2.9.19",
-    "concurrently": "^10.0.6",
     "eslint": "^8.53.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.4",
     "jsdom": "^22.1.0",
-    "netlify-cli": "^27.16.1",
     "postcss": "^8.4.31",
     "selenium-webdriver": "^4.51.0",
     "tailwindcss": "^3.3.5",
