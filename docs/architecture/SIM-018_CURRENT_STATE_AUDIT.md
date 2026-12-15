@@ -419,3 +419,13 @@ The source additions are:
 - `docs/architecture/VERCEL_HOBBY_MIGRATION_RUNBOOK.md` — activation, verification and Netlify retirement gates.
 
 The previous Pro-only cron/firewall manifests and Pro readiness test are being removed because they are not part of the approved free-plan architecture.
+
+
+## Latest Hobby migration source verification (2026-12-15)
+
+GitHub Actions on `codex/simatu-work` commit `227ea379e9fa21488bd8d09c5e622ed87ee92d67` completed successfully:
+
+- Build verification run `49641685745`: fixture-generator syntax, task-register validation, changed-file scope guard, task-controller tests, TypeScript, production build and unit suite all passed.
+- Vitest result: 84 test files and 619 tests passed, including the new Supabase Cron readiness test.
+- Supabase read-only audit run `49641685678` passed.
+- No database extension, schedule, secret, data, Firewall or deployment changes were performed.
