@@ -1128,7 +1128,7 @@ For the pre-pilot period, Simatu operates as one integrated application:
 - Forty-four public API route paths (43 business handlers plus the scheduled-operation endpoint) are consolidated into ten Vercel Node function groups to remain within the current Vercel Hobby function limit. Route rewrites preserve the existing public `/api/*` paths.
 - All 43 request handlers and 12 shared runtime modules have been copied into the Vercel-owned `server/functions` source tree and the grouped API handlers now import from that tree. Netlify copies remain temporarily as migration references pending local verification and cleanup.
 - The Node-to-Web Request/Response bridge is a Vercel runtime boundary, not a Netlify runtime dependency.
-- Reservation expiry now has a Vercel-native handler and authenticated API entry point. Vercel Schedules is configured for a ten-minute cadence to stay within the connected Hobby team's 5,000 monthly schedule-run allowance; Hobby scheduling has a 15-minute jitter window. The schedule has not been deployed or activated. The schedule has not been deployed or activated; do not deploy it while the Netlify scheduler remains active.
+- Reservation expiry now has a Vercel-native handler and authenticated API entry point. Vercel Schedules is configured for a ten-minute cadence to stay within the connected Hobby team's 5,000 monthly schedule-run allowance; Hobby scheduling has a 15-minute jitter window. The schedule has not been deployed or activated; do not deploy it while the Netlify scheduler remains active.
 - One shared non-production Supabase testing database is used by local development and deployed pilot testing.
 - One integrated testing configuration is maintained across development surfaces.
 
