@@ -293,6 +293,20 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
       aria-modal={overlay ? true : undefined}
       aria-label={overlay ? 'Product details' : undefined}
     >
+      {!loading && !error && product && (
+        <header className="marketplace-product-detail__header">
+          <button className="marketplace-product-detail__back" type="button" onClick={returnToDiscovery} aria-label="Back to marketplace">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <div className="marketplace-product-detail__hero-copy">
+            <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
+            <div className="marketplace-product-detail__product-heading">
+              <h1>{productName}</h1>
+              {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
+            </div>
+          </div>
+        </header>
+      )}
       <div className="marketplace-product-detail__scroll">
         {loading && <p role="status" className="marketplace-product-detail__status">Loading product…</p>}
         {!loading && error && (
@@ -304,13 +318,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         {!loading && !error && product && (
           <>
             <section className="marketplace-product-detail__hero" aria-label={product.name}>
-              <div className="marketplace-product-detail__hero-copy">
-                <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
-                <div className="marketplace-product-detail__product-heading">
-                  <h1>{productName}</h1>
-                  {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
-                </div>
-              </div>
               <div className="marketplace-product-detail__gallery" aria-label="Product image gallery">
                 <div className="marketplace-product-detail__gallery-main">
                   {activeGalleryImage
@@ -478,7 +485,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           gap: 12px;
           width: 100%;
           height: clamp(360px, 62dvh, 680px);
-          padding: 18px var(--product-detail-gutter) 0;
+          padding: 10px var(--product-detail-gutter) 0;
           box-sizing: border-box;
         }
         .marketplace-product-detail__gallery-main {
@@ -555,22 +562,68 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           color: rgba(244,241,236,.5);
           font-size: 13px;
         }
+        .marketplace-product-detail__header {
+          position: relative;
+          z-index: 20;
+          display: flex;
+          flex: 0 0 auto;
+          align-items: center;
+          gap: 12px;
+          width: 100%;
+          padding: 10px var(--product-detail-gutter);
+          box-sizing: border-box;
+          border-bottom: 1px solid rgba(255,255,255,.1);
+          background: #111;
+        }
+        .marketplace-product-detail__back {
+          display: inline-flex;
+          flex: 0 0 48px;
+          align-items: center;
+          justify-content: center;
+          width: 48px;
+          height: 48px;
+          padding: 0;
+          border: 1px solid rgba(255,255,255,.28);
+          border-radius: 50%;
+          background: transparent;
+          color: #f4f1ec;
+          cursor: pointer;
+          transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+        }
+        .marketplace-product-detail__back:hover {
+          border-color: #f4f1ec;
+          background: #f4f1ec;
+          color: #111;
+        }
+        .marketplace-product-detail__back:active { transform: scale(.96); }
+        .marketplace-product-detail__back:focus-visible {
+          outline: 2px solid rgba(244,241,236,.85);
+          outline-offset: 3px;
+        }
+        .marketplace-product-detail__back svg {
+          width: 21px;
+          height: 21px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
         .marketplace-product-detail__hero-copy {
           display: flex;
+          flex: 1 1 auto;
           flex-direction: column;
           align-items: flex-end;
-          gap: 8px;
-          width: 100%;
-          padding: 22px var(--product-detail-gutter) 12px;
-          box-sizing: border-box;
+          gap: 2px;
+          min-width: 0;
           text-align: right;
         }
         .marketplace-product-detail__hero-copy p {
           margin: 0;
-          color: rgba(255,255,255,.72);
+          color: rgba(255,255,255,.68);
           font-size: 10px;
-          line-height: 1.3;
-          letter-spacing: .12em;
+          line-height: 1.25;
+          letter-spacing: .1em;
           text-transform: uppercase;
         }
         .marketplace-product-detail__product-heading {
@@ -794,7 +847,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
             padding: 1px 2px 1px 0;
           }
           .marketplace-product-detail__thumbnail { flex: 0 0 68px; width: 68px; height: 68px; }
-          .marketplace-product-detail__hero-copy { padding: 14px 16px 12px; }
+          .marketplace-product-detail__header { gap: 10px; padding: 8px 16px; }
+          .marketplace-product-detail__back { flex-basis: 44px; width: 44px; height: 44px; }
+          .marketplace-product-detail__gallery { padding-top: 8px; }
           .marketplace-product-detail__information { padding-top: 24px; }
           .marketplace-product-detail__option-row { grid-template-columns: minmax(0,1fr) minmax(76px,auto) minmax(104px,auto); column-gap: 8px; }
           .marketplace-product-detail__option-row { font-size: 13px; }
