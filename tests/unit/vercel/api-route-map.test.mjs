@@ -35,6 +35,17 @@ describe('Vercel API route map', () => {
     }
   });
 
+  it('keeps grouped API entrypoints on the Vercel request adapter without a legacy bridge', () => {
+    const groups = [...new Set(apiRoutes.map(getRouteMapping).map((mapping) => mapping.group))];
+    for (const group of groups) {
+      const source = readFileSync(resolve(root, 'api', `${group}.mjs`), 'utf8');
+      expect(source, `${group} must use the Vercel Node request adapter`).toContain('withVercelRequest');
+      expect(source, `${group} must not import a Netlify runtime bridge`).not.toMatch(/netlify|\\.netlify/i);
+    }
+    expect(existsSync(resolve(root, 'vercel/_shared/request-adapter.mjs'))).toBe(true);
+    expect(existsSync(resolve(root, 'vercel/_shared/netlify-handler-adapter.mjs'))).toBe(false);
+  });
+
   it('maps the complete Vercel-owned handler inventory without Netlify runtime imports', () => {
     const expectedHandlers = apiRoutes.map(getRouteMapping).map((mapping) => `${mapping.handler}.mjs`).sort();
     const actualHandlers = readdirSync(resolve(root, 'server/functions'))
