@@ -5,9 +5,17 @@
 **Source baseline:** `ec631e9746af19bf95cf285a42fd91b13f4bb074`  
 **Status:** Implementation evidence; endpoint-to-client verification remains open.
 
+## Migration decision and implementation status
+
+The owner has superseded the previous hosting-preservation direction and authorised a complete Netlify-to-Vercel migration. Vercel is the sole target for application hosting, API execution, scheduled jobs, local development and CI. Supabase remains unchanged. No deployment, production cutover, hosted secret change, domain/DNS operation, database migration or Netlify cron deactivation is authorised by this implementation task.
+
+The first migration batch has established `server/functions` as the Vercel-owned source location for four request handlers: `activity`, `admins`, `business-center` and `customer-account`. Seven shared modules have also been copied into `server/functions/_shared`: database TLS/URL configuration, admin auth, customer auth, pool telemetry, invitation email, Resend delivery and the Supabase root CA. The Vercel core route group now imports those four handlers from the new source location. Existing Netlify copies are intentionally retained during transition; they are not the final runtime.
+
+This batch is a source migration only. The grouped Vercel API entry points still use the existing Node-to-Web Request/Response bridge, and the other handler groups still import Netlify source modules. The scheduled reservation-expiry job, local Netlify CLI workflow, Netlify configuration and dependency have not yet been migrated or removed. Runtime and regression verification for the new source paths remains outstanding.
+
 ## Executive findings
 
-The January 2027 pilot baseline is one React/Vite frontend, the existing Netlify Functions/API backend and one shared non-production Supabase testing database. Preserve the current hosting arrangement. No NestJS rewrite, second backend, production environment split, release-branch topology, domain purchase, hosting/database migration, hosted schema mutation, deployment or destructive action is authorised by SIM-018.
+The January 2027 pilot baseline is one React/Vite frontend, a Vercel-only Node.js Functions backend and one shared non-production Supabase testing database. Complete the authorised Netlify retirement without introducing NestJS, a second backend, production environment split, release-branch topology, domain purchase, database migration, hosted schema mutation, deployment or destructive action.
 
 The repository has 44 Netlify Function entry points (43 request handlers and one scheduled reservation-expiry handler) and 12 shared modules. The inspected Supabase database has 62 public tables, all with RLS enabled. Commerce records are synthetic: 208 marketplace products, 299 marketplace orders, 291 simulated payment attempts, 12 synthetic customers and 24 test bookings.
 
