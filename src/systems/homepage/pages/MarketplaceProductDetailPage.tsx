@@ -581,7 +581,8 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           overflow: hidden;
           box-sizing: border-box;
           appearance: none;
-          border: 1px solid rgba(255,255,255,.16);
+          --thumbnail-border-width: 1px;
+          border: var(--thumbnail-border-width) solid rgba(255,255,255,.16);
           border-radius: var(--gallery-card-radius);
           background: #191919;
           cursor: pointer;
@@ -591,12 +592,14 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           display: block;
           width: 100%;
           height: 100%;
-          border-radius: inherit;
+          border-radius: max(0px, calc(var(--gallery-card-radius) - var(--thumbnail-border-width)));
           object-fit: cover;
           object-position: center;
         }
         .marketplace-product-detail__thumbnail.is-active {
-          border: 2px solid #f4f1ec;
+          --thumbnail-border-width: 2px;
+          border-width: var(--thumbnail-border-width);
+          border-color: #f4f1ec;
         }
         .marketplace-product-detail__thumbnail:focus-visible {
           outline: 2px solid rgba(244,241,236,.72);
