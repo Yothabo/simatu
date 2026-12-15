@@ -304,6 +304,13 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         {!loading && !error && product && (
           <>
             <section className="marketplace-product-detail__hero" aria-label={product.name}>
+              <div className="marketplace-product-detail__hero-copy">
+                <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
+                <div className="marketplace-product-detail__product-heading">
+                  <h1>{productName}</h1>
+                  {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
+                </div>
+              </div>
               <div className="marketplace-product-detail__gallery" aria-label="Product image gallery">
                 <div className="marketplace-product-detail__gallery-main">
                   {activeGalleryImage
@@ -326,13 +333,6 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
                     ))}
                   </div>
                 )}
-              </div>
-              <div className="marketplace-product-detail__hero-copy">
-                <p>{[product.category_name || categoryLabel, product.subcategory_name || subcategoryLabel].filter(Boolean).join(' / ')}</p>
-                <div className="marketplace-product-detail__product-heading">
-                  <h1>{productName}</h1>
-                  {!hasVariants && <div className="marketplace-product-detail__price">{typeof price === 'number' ? money(price) : 'Price unavailable'}</div>}
-                </div>
               </div>
             </section>
 
@@ -507,11 +507,16 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         .marketplace-product-detail__thumbnails::-webkit-scrollbar { display: none; }
         .marketplace-product-detail__thumbnail {
+          display: block;
+          position: relative;
           flex: 0 0 82px;
           width: 100%;
-          padding: 4px;
+          min-width: 0;
+          height: 82px;
+          padding: 0;
           overflow: hidden;
           box-sizing: border-box;
+          appearance: none;
           border: 1px solid rgba(255,255,255,.16);
           border-radius: var(--gallery-card-radius);
           background: #191919;
@@ -522,11 +527,12 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           display: block;
           width: 100%;
           height: 100%;
+          border-radius: inherit;
           object-fit: cover;
+          object-position: center;
         }
         .marketplace-product-detail__thumbnail.is-active {
           border: 2px solid #f4f1ec;
-          padding: 3px;
         }
         .marketplace-product-detail__thumbnail:focus-visible {
           outline: 2px solid rgba(244,241,236,.72);
@@ -552,9 +558,12 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__hero-copy {
           display: flex;
           flex-direction: column;
+          align-items: flex-end;
           gap: 8px;
           width: 100%;
           padding: 22px var(--product-detail-gutter) 12px;
+          box-sizing: border-box;
+          text-align: right;
         }
         .marketplace-product-detail__hero-copy p {
           margin: 0;
@@ -567,10 +576,11 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         .marketplace-product-detail__product-heading {
           display: flex;
           align-items: baseline;
-          justify-content: space-between;
+          justify-content: flex-end;
           gap: 18px;
           width: 100%;
           margin: 0;
+          text-align: right;
         }
         .marketplace-product-detail__product-heading h1 {
           flex: 1 1 auto;
@@ -784,7 +794,7 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
             padding: 1px 2px 1px 0;
           }
           .marketplace-product-detail__thumbnail { flex: 0 0 68px; width: 68px; height: 68px; }
-          .marketplace-product-detail__hero-copy { padding: 14px 16px 8px; }
+          .marketplace-product-detail__hero-copy { padding: 14px 16px 12px; }
           .marketplace-product-detail__information { padding-top: 24px; }
           .marketplace-product-detail__option-row { grid-template-columns: minmax(0,1fr) minmax(76px,auto) minmax(104px,auto); column-gap: 8px; }
           .marketplace-product-detail__option-row { font-size: 13px; }
