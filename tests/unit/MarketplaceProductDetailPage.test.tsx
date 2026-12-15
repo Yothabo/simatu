@@ -354,6 +354,31 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.queryByRole('heading', { name: 'Options' })).not.toBeInTheDocument();
   });
 
+  it('places specifications before options and sends Shop now to the cart', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
+    render(
+      <GlobalCartProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/product/product-1', state: { product } }]}>
+          <Routes>
+            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
+            <Route path="/cart" element={<CurrentPathProbe />} />
+          </Routes>
+        </MemoryRouter>
+      </GlobalCartProvider>,
+    );
+
+    const specifications = screen.getByRole('heading', { name: 'Specifications' });
+    const options = screen.getByRole('heading', { name: 'Options' });
+    expect(specifications.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const shopNow = screen.getByRole('button', { name: 'Shop now' });
+    const addToCart = screen.getByRole('button', { name: 'Add to cart' });
+    expect(shopNow.compareDocumentPosition(addToCart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Standard quantity' }));
+    fireEvent.click(shopNow);
+    expect(await screen.findByTestId('current-path')).toHaveTextContent('/cart');
+  });
+
   it('adds the selected stable variant and its governed attributes to the cart', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const variantProduct = {
