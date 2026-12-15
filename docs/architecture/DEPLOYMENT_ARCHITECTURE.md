@@ -30,18 +30,18 @@ This document defines deployment requirements and architectural direction. It do
 
 ## Owner architecture decision — Vercel-only runtime
 
-**Decision:** Vercel is the sole application hosting and backend runtime for Simatu. Netlify is a legacy deployment/runtime and must be fully retired after equivalent Vercel routes, scheduled execution, shared services, local development, CI, security controls and operational coverage have been implemented and verified.
+**Decision:** Vercel Hobby is the sole application hosting and backend runtime for Simatu; a paid Vercel plan is not a development prerequisite. Netlify is a legacy deployment/runtime and must be fully retired after equivalent Vercel routes, Supabase-scheduled execution, shared services, local development, CI, security controls and operational coverage have been implemented and verified.
 
 The target remains the existing React/Vite application with Vercel Node.js Functions and the existing Supabase managed services. This is not a NestJS rewrite and does not introduce a second backend. API handlers should remain framework-independent Web Request/Response modules where practical, with Vercel-native Node request/response entry points and shared Vercel runtime infrastructure.
 
-The owner has authorised implementation and documentation changes on `codex/simatu-work`. This decision does **not** authorise a deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify scheduled-job deactivation, database/schema changes or operations on protected branches. Those require separate explicit approval.
+The owner has authorised implementation and documentation changes on `codex/simatu-work`. Supabase remains the managed PostgreSQL, Auth and Storage provider. Supabase Cron is the selected scheduler and will invoke the authenticated Vercel reservation-expiry endpoint through `pg_net`; this does not make Netlify part of the target architecture. This decision does **not** authorise a deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify scheduled-job deactivation, database extension activation/schema changes or operations on protected branches. Those require separate explicit approval.
 
 Netlify configuration and handler files may remain temporarily during migration, but they are transitional sources only. No final architecture, developer workflow or deployment procedure may depend on Netlify.
 
 ## Migration completion gates
 
 1. Every public API route maps to a Vercel Function with equivalent method, request/response, authentication, role, store-scope, rate-limit and error behaviour.
-2. Reservation expiry and every other scheduled operation run through Vercel Schedules with authenticated invocation and observable outcomes.
+2. Reservation expiry and database-oriented recurring work are scheduled by Supabase Cron (`pg_cron`) and invoke authenticated Vercel endpoints through `pg_net`; execution and HTTP outcomes must be observable. Do not require Vercel Pro Cron for the application runtime.
 3. Shared database, TLS, authentication, email, fixture, logging and error services execute without Netlify runtime assumptions.
 4. Local development, automated tests and CI exercise Vercel routes without Netlify CLI or Netlify emulation.
 5. All required environment variables, secrets, build settings, headers, redirects and SPA fallback behaviour are represented in Vercel configuration.
@@ -187,6 +187,12 @@ A frontend release must not automatically imply that database migrations or back
 
 Compatibility between deployed components must be considered before release.
 
+### 5.4 Scheduled execution
+
+Vercel Hobby hosts the application and API; Supabase Cron owns recurring database-oriented schedules. Supabase `pg_cron` enqueues HTTP requests through `pg_net` to the authenticated Vercel endpoint. Store the endpoint URL and bearer secret in Supabase Vault, and keep the matching `CRON_SECRET`, `SUPABASE_DB_RUNTIME_URL` and explicit feature flag in the Vercel server environment. The schedule definition is an operator-run Supabase SQL asset, not an application migration or CI startup action. Never run legacy Netlify and replacement Supabase schedules concurrently.
+
+The active configuration pins Vercel Functions to `dub1` (Dublin), while the active Supabase project is in `eu-west-1` (Ireland). Preserve this geographic alignment and measure actual request/database latency during Preview verification; provider region identifiers are not interchangeable.
+
 ## 6. Environment Architecture
 
 The platform must define separate environments for development, testing and production.
@@ -293,7 +299,7 @@ The hosting arrangement must support:
 - Runtime monitoring.
 - Secure access to required external services.
 
-Vercel is the approved backend hosting provider; function region, resource limits and scaling configuration must be verified against the deployed project.
+Vercel is the approved backend hosting provider. The current source configuration pins Functions to `dub1` (Dublin), geographically aligned with the active Supabase project in `eu-west-1` (Ireland); verify the deployed region and measure latency before production cutover.
 
 ### 7.3 Database hosting
 
