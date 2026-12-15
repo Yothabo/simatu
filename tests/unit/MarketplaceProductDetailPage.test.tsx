@@ -96,7 +96,7 @@ describe('MarketplaceProductDetailPage navigation and related discovery', () => 
       </GlobalCartProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to marketplace' }));
     expect(screen.getByTestId('current-path')).toHaveTextContent('/discover/pharmaceuticals/products/skin-care');
   });
 
@@ -241,6 +241,10 @@ describe('MarketplaceProductDetailPage', () => {
     expect(screen.getByText('100 ml')).toBeInTheDocument();
     expect(screen.getByText('R 79,00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Increase 100 ml quantity' })).toBeInTheDocument();
+    const purchasePanel = screen.getByRole('button', { name: 'Add to cart' }).parentElement;
+    expect(purchasePanel).toHaveClass('marketplace-product-detail__purchase-panel');
+    expect(purchasePanel?.querySelector('section[aria-label="Product options"]')).not.toBeNull();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 
   it('labels purchasable variants from approved attributes rather than raw option objects', () => {
