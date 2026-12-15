@@ -121,7 +121,8 @@ function CurrentPathProbe() {
   return <output data-testid="current-path">{location.pathname}</output>;
 }
 
-describe('MarketplaceProductDetailPage', () => {\n  it('switches the primary product image when a gallery thumbnail is selected', () => {
+describe('MarketplaceProductDetailPage', () => {
+  it('switches the primary product image when a gallery thumbnail is selected', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => undefined));
     const galleryProduct = {
       ...product,
