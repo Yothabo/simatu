@@ -15,11 +15,11 @@ vi.mock('pg', () => ({
   },
 }));
 
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import marketplaceOrders from '../../netlify/functions/marketplace-orders.mjs';
+import marketplaceOrders from '../../server/functions/marketplace-orders.mjs';
 
 const productId = '123e4567-e89b-42d3-a456-426614174000';
 
