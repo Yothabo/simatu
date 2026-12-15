@@ -59,14 +59,14 @@ describe('Vercel API route map', () => {
     }
   });
 
-  it('routes reservation expiry through the authenticated Vercel core function and registers its schedule', () => {
+  it('routes authenticated reservation expiry without registering an unsupported Hobby cron', () => {
     const route = config.routes.find((item) => item.src === '/api/marketplace-reservation-expiry');
     expect(route?.dest).toBe('/api/core.mjs?__simatu_route=marketplace-reservation-expiry');
     expect(existsSync(resolve(root, 'server/functions/marketplace-reservation-expiry.mjs'))).toBe(true);
-    expect(config.crons).toEqual([{
-      path: '/api/marketplace-reservation-expiry',
-      schedule: '*/10 * * * *',
-    }]);
+    // Hobby rejects sub-daily Cron Jobs at deployment validation time.
+    // Keep the authenticated endpoint ready; retain Netlify scheduling until
+    // Vercel supports the required cadence or an alternative is approved.
+    expect(config.crons).toBeUndefined();
     expect(config.schedules).toBeUndefined();
   });
 
