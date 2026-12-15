@@ -5396,6 +5396,7 @@
         "tests/unit/provider-service-catalogue-api.test.ts",
         "tests/unit/resend-email.test.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
+        "tests/unit/vercel/marketplace-discovery-event.test.mjs",
         "tests/unit/vercel/marketplace-reservation-expiry.test.mjs",
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
         "tests/unit/vercel/request-adapter.test.mjs",
@@ -5438,7 +5439,7 @@
         "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-15T11:21:04.120Z",
+      "updatedAt": "2026-12-15T11:27:22.116Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
