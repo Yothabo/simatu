@@ -5000,6 +5000,7 @@
         "tests/unit/provider-service-catalogue-api.test.ts",
         "tests/unit/resend-email.test.ts",
         "tests/unit/vercel",
+        "tests/unit/vercel-database-tls.test.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
         "tests/unit/vercel/netlify-handler-adapter.test.mjs",
         "vercel",
@@ -5239,6 +5240,19 @@
             "src/systems/homepage/discover/KineticMoodboard.tsx",
             "tests/unit/KineticMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Vercel source migration and route map are covered by passing CI (TypeScript, architecture, production build, 83 test files / 614 tests). Updated test scope for Vercel database TLS policy. Kept Netlify source/config/redirects pending Preview runtime, Cron secret/execution and complete Firewall parity; no deployment or production cutover performed.",
+          "stage": "implement",
+          "createdAt": "2026-12-15T12:00:34.267Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "GitHub Actions verified; Vercel operational verification outstanding",
+          "changedFiles": [
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tasks/register.json",
+            "tests/unit/netlify-database-tls.test.ts",
+            "tests/unit/vercel-database-tls.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -5402,6 +5416,7 @@
         "tests/unit/provider-bookings-api.test.ts",
         "tests/unit/provider-service-catalogue-api.test.ts",
         "tests/unit/resend-email.test.ts",
+        "tests/unit/vercel-database-tls.test.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
         "tests/unit/vercel/marketplace-discovery-event.test.mjs",
         "tests/unit/vercel/marketplace-reservation-expiry.test.mjs",
@@ -5433,20 +5448,42 @@
             "name": "Full unit test suite (owner local verification)",
             "status": "passed",
             "details": "Owner confirmed full test suite passed; exact totals not supplied."
+          },
+          {
+            "name": "GitHub Actions task governance and changed-file scope",
+            "status": "passed",
+            "details": "Latest codex/simatu-work run passed task register validation, changed-file scope guard and all 22 task-controller tests."
+          },
+          {
+            "name": "TypeScript and architecture validation",
+            "status": "passed",
+            "details": "Latest GitHub Actions run passed npx tsc --noEmit and check-architecture."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "Latest GitHub Actions run completed the Vite production build successfully."
+          },
+          {
+            "name": "Full unit suite",
+            "status": "passed",
+            "details": "Latest GitHub Actions run passed all 83 test files and 614 tests."
           }
         ]
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Five out-of-scope marketplace UI tests remain failing: four in MarketplaceProductDetailPage.test.tsx overlap the paused SIM-016 product detail/data-loading area, and one MarketplaceProductCard presentation test. Preserve them for SIM-016/follow-up; do not weaken assertions or silently expand SIM-018.",
-        "Verify the active pilot frontend origin and API destination. Vercel's project is marked live=false and its current branch deployment is preview-only; the deployed Netlify API path could not be externally verified.",
-        "The remote task register has no SIM-016 record. Historical local work indicates SIM-016 was created for shared marketplace data loading/caching and paused at INSPECT; preserve its commits/evidence and reconcile the local register before closing SIM-018. Do not recreate or activate SIM-016 automatically.",
+        "A linked local `vercel dev` runtime smoke test and successful Vercel Preview deployment/runtime verification remain outstanding. The latest Vercel Preview build attempt was blocked by the connected team's build-rate limit; GitHub Actions success does not substitute for a deployed Vercel runtime check.",
+        "The Vercel Preview environment has no `CRON_SECRET`. Reservation expiry is configured as a Vercel Schedule at a ten-minute cadence, but the schedule has not been deployed or operationally verified. Do not enable the Vercel schedule while the legacy Netlify schedule is active; production scheduler deactivation requires separate explicit approval.",
+        "Vercel Firewall on the connected Hobby plan permits one active rate-limit rule. The active rule protects `/api/marketplace-orders` at 10 requests/minute/IP; the former `/api/marketplace-discovery-event` 60 requests/minute/IP protection has no equivalent yet. Resolve through a plan upgrade or an approved alternative before Netlify retirement.",
+        "Retain Netlify source files, `netlify.toml` and `public/_redirects` until Vercel Preview/runtime, scheduled execution, security controls and operational parity are verified. Their eventual removal is source cleanup only; production cutover, domain/DNS changes and Netlify scheduler deactivation require separate approval.",
+        "Verify the active pilot frontend origin and API destination. The Vercel project is marked live=false and the deployed Netlify API path could not be externally verified; do not change production traffic during SIM-018.",
+        "Complete the remaining exhaustive frontend caller and request/response/error-contract matrix; the current caller map is sampled and must not be treated as exhaustive.",
         "Confirm whether provider booking confirmation/status notifications are required in the January pilot; no provider-booking notification dispatch currently exists.",
-        "Complete the remaining non-core frontend caller and request/response/error-contract matrix; the current caller map is sampled and must not be treated as exhaustive.",
-        "Vercel Preview currently has no Preview-scoped environment variables; the 16 visible project variables are production-only. Do not copy production secrets. Provision non-production SUPABASE_DB_RUNTIME_URL and required auth configuration before authenticated API smoke tests."
+        "Reconcile the historical paused SIM-016 record/evidence before closing SIM-018. Do not recreate or activate SIM-016 automatically."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-15T11:48:04.586Z",
+      "updatedAt": "2026-12-15T12:00:34.270Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
