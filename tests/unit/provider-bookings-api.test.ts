@@ -12,19 +12,19 @@ vi.mock('pg', () => ({
     constructor() { return { query: mocks.query, connect: mocks.connect }; }
   },
 }));
-vi.mock('../../netlify/functions/_shared/auth.mjs', () => ({ requireAdmin: mocks.requireAdmin }));
-vi.mock('../../netlify/functions/_shared/marketplace-test-fixtures.mjs', () => ({
+vi.mock('../../server/functions/_shared/auth.mjs', () => ({ requireAdmin: mocks.requireAdmin }));
+vi.mock('../../server/functions/_shared/marketplace-test-fixtures.mjs', () => ({
   canViewMarketplaceTestFixtures: mocks.canViewFixtures,
 }));
 
-import providerBookings, { canTransitionProviderBooking } from '../../netlify/functions/provider-bookings.mjs';
+import providerBookings, { canTransitionProviderBooking } from '../../server/functions/provider-bookings.mjs';
 
 const storeId = '123e4567-e89b-42d3-a456-426614174000';
 const bookingId = '223e4567-e89b-42d3-a456-426614174000';
 const adminId = '323e4567-e89b-42d3-a456-426614174000';
 
 function request(method = 'GET', body?: unknown, query = '') {
-  return new Request('https://example.test/.netlify/functions/provider-bookings' + query, {
+  return new Request('https://example.test/api/provider-bookings' + query, {
     method,
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
