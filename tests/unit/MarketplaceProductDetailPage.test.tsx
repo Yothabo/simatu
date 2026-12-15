@@ -44,11 +44,12 @@ describe('MarketplaceProductDetailPage navigation and related discovery', () => 
       </GlobalCartProvider>,
     );
 
-    const header = screen.getByRole('banner');
-    expect(header).toContainElement(screen.getByRole('button', { name: 'Back to marketplace' }));
-    expect(header).toContainElement(screen.getByRole('heading', { name: 'Demo product' }));
+    const backButton = screen.getByRole('button', { name: 'Back to marketplace' });
+    const header = backButton.closest('header');
+    expect(header).not.toBeNull();
+    expect(header?.querySelector('h1')).toHaveTextContent('Demo product');
     expect(header).toHaveTextContent('Pharmaceuticals / Skin Care & Dermatology');
-    expect(header.nextElementSibling).toHaveClass('marketplace-product-detail__scroll');
+    expect(header?.nextElementSibling).toHaveClass('marketplace-product-detail__scroll');
   });
 
   it('returns product detail to the exact originating subcategory route', () => {
