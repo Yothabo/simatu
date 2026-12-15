@@ -656,6 +656,9 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           stroke-linecap: round;
           stroke-linejoin: round;
         }
+        .marketplace-product-detail__header-action[aria-pressed="true"] svg {
+          fill: currentColor;
+        }
         .marketplace-product-detail__gallery-main { position: relative; }
         .marketplace-product-detail__hero-copy {
           position: absolute;
