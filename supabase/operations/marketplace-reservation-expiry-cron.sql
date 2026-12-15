@@ -21,7 +21,7 @@
 
 select cron.schedule(
   'simatu-marketplace-reservation-expiry',
-  '*/10 * * * *',
+  '*/5 * * * *',
   $job$
     select net.http_get(
       url := (
