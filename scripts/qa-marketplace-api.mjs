@@ -1,4 +1,4 @@
-const base = (process.env.MARKETPLACE_API_BASE || 'http://127.0.0.1:9999/.netlify/functions').replace(/\/$/, '');
+const base = (process.env.MARKETPLACE_API_BASE || 'http://127.0.0.1:3000/api').replace(/\/$/, '');
 const budgetMs = Number(process.env.MARKETPLACE_API_BUDGET_MS || 800);
 const endpoints = [
   ['categories', '/marketplace-categories', 'categories'],
