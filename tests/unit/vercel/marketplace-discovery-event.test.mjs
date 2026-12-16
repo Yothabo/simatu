@@ -152,6 +152,6 @@ describe('Vercel discovery event rate-limit integration contract', () => {
     expect(limiterSql).toContain('enable row level security');
     expect(limiterSql).toContain('from public, anon, authenticated, service_role');
     expect(limiterSql).toContain('to postgres');
-    expect(limiterSql).not.toMatch(/203\\.0\\.113\\.12|x-forwarded-for/i);
+    expect(limiterSql).not.toMatch(/203\.0\.113\.12|x-forwarded-for/i);
   });
 });
