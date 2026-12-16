@@ -147,7 +147,7 @@ describe('Vercel discovery event rate-limit integration contract', () => {
   it('defines an atomic 60-per-minute database counter with private access', () => {
     expect(limiterSql).toContain('public.marketplace_discovery_event_rate_limits');
     expect(limiterSql).toContain('public.consume_marketplace_discovery_event_rate_limit');
-    expect(limiterSql).toContain('WHERE current_bucket.request_count < 60');
+    expect(limiterSql).toMatch(/where current_bucket\\.request_count < 60/i);
     expect(limiterSql).toContain("date_trunc('minute', v_now)");
     expect(limiterSql).toContain('enable row level security');
     expect(limiterSql).toContain('from public, anon, authenticated, service_role');
