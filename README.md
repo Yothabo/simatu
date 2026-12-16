@@ -25,7 +25,7 @@ Requirements: Node.js and npm.
     cp .env.example .env
     npm run dev
 
-For the integrated local API workflow, install the Vercel CLI, link this repository to the Simatu Vercel project once with `vercel link`, then run `node scripts/dev-vercel.mjs`. This starts Vercel Functions on port 9999 and Vite on port 5173; Vite proxies `/api/*` directly to Vercel. The launcher loads local `.env` values. The legacy `npm run dev:local` script is pending removal as part of SIM-018.
+For the integrated local application and API workflow, install the Vercel CLI and link this repository to the existing Simatu Vercel project once with `vercel link`. Copy `.env.example` to `.env`, add the required non-production values, then run `npm run dev:local`. This starts `vercel dev` on port 3000 and serves the Vite application and grouped Vercel API routes through the same local origin. Use `npm run dev` only when you intentionally want the Vite frontend without the Vercel API runtime. Netlify CLI and Netlify emulation are not part of the development workflow.
 
 ## Available commands
 | Command | Description |
