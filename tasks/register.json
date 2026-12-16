@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-16T11:05:00.000Z",
+  "updatedAt": "2026-12-16T11:20:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5312,6 +5312,17 @@
             "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Corrected the developer quick-start to use the Vercel-only local runtime (`npm run dev:local`, port 3000) and clearly distinguish Vite-only `npm run dev`. Removed stale README claims about Netlify local functions and the obsolete port-9999 dual-server launcher. No Netlify deployment, database, secret or production settings were changed.",
+          "stage": "implement",
+          "createdAt": "2026-12-16T11:20:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "README updated on the authorized branch; source CI and Supabase read-only audit triggered for this commit.",
+          "changedFiles": [
+            "README.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -5560,6 +5571,11 @@
             "name": "Vercel Hobby discovery-event rate-limit source readiness",
             "status": "passed",
             "details": "GitHub Actions build verification run 49780818126 passed dependency installation, task-register validation, changed-file scope guard, task-controller tests, TypeScript, production build and all unit tests: 84 files / 629 tests. New tests exercise trusted-IP HMAC key separation and rotation, atomic database call, 429 + Retry-After before body parsing, fail-closed 503, invalid DB responses and SQL privilege/privacy assertions. Supabase read-only audit run 49780818083 passed. Read-only live schema check confirmed the limiter table and function are absent; no hosted database objects or data were changed. Hosted SQL activation and Preview HTTP verification remain gated on explicit approval."
+          },
+          {
+            "name": "Vercel-only local development documentation",
+            "status": "pending",
+            "details": "README now documents `npm run dev:local` as the integrated Vercel dev workflow on port 3000 and `npm run dev` as frontend-only. GitHub Actions verification is running."
           }
         ]
       },
@@ -5575,7 +5591,7 @@
         "Reconcile the historical paused SIM-016 record/evidence before closing SIM-018. Do not recreate or activate SIM-016 automatically."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-16T11:05:00.000Z",
+      "updatedAt": "2026-12-16T11:20:00.000Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
