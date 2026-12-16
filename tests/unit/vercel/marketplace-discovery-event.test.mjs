@@ -113,7 +113,7 @@ describe('Vercel discovery event rate limiting', () => {
     });
     const result = await consumeDiscoveryEventRateLimit(query, 'a'.repeat(64));
     expect(query).toHaveBeenCalledWith(
-      'SELECT allowed, remaining, reset_at FROM public.consume_marketplace_discovery_event_rate_limit($1)',
+      'SELECT allowed, remaining, reset_at FROM private.consume_marketplace_discovery_event_rate_limit($1)',
       ['a'.repeat(64)],
     );
     expect(result).toEqual({
@@ -149,11 +149,14 @@ describe('Vercel discovery event rate-limit integration contract', () => {
   });
 
   it('defines an atomic 60-per-minute database counter with private access', () => {
-    expect(limiterSql).toContain('public.marketplace_discovery_event_rate_limits');
-    expect(limiterSql).toContain('public.consume_marketplace_discovery_event_rate_limit');
+    expect(limiterSql).toContain('private.marketplace_discovery_event_rate_limits');
+    expect(limiterSql).toContain('private.consume_marketplace_discovery_event_rate_limit');
     expect(limiterSql).toMatch(/where current_bucket\.request_count < 60/i);
     expect(limiterSql).toContain("date_trunc('minute', v_now)");
     expect(limiterSql).toContain('enable row level security');
+    expect(limiterSql).toContain('security invoker');
+    expect(limiterSql).toContain('revoke all on schema private');
+    expect(limiterSql).not.toContain('security definer');
     expect(limiterSql).toContain('from public, anon, authenticated, service_role');
     expect(limiterSql).toContain('to postgres');
     expect(limiterSql).not.toMatch(/203\.0\.113\.12|x-forwarded-for/i);
