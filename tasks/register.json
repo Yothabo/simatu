@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-16T10:50:00.000Z",
+  "updatedAt": "2026-12-16T10:55:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5280,6 +5280,22 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Implemented Hobby-compatible discovery-event rate limiting using a trusted-IP daily HMAC fingerprint and an atomic Supabase fixed-window function (60/minute/IP). Added operator SQL, regression coverage and activation/verification instructions. Updated deployment/runbook/audit documents to remove obsolete Pro-only guidance. The SQL is not applied to Supabase; hosted verification remains gated on separate owner approval.",
+          "stage": "implement",
+          "createdAt": "2026-12-16T10:55:00.000Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "All source and documentation changes committed through GitHub API on the authorized branch; local workspace status was not queried.",
+          "changedFiles": [
+            "server/functions/marketplace-discovery-event.mjs",
+            "supabase/operations/marketplace-discovery-event-rate-limit.sql",
+            "tests/unit/vercel/marketplace-discovery-event.test.mjs",
+            "docs/architecture/VERCEL_HOBBY_MIGRATION_RUNBOOK.md",
+            "docs/architecture/DEPLOYMENT_ARCHITECTURE.md",
+            "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -5543,7 +5559,7 @@
         "Reconcile the historical paused SIM-016 record/evidence before closing SIM-018. Do not recreate or activate SIM-016 automatically."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-16T10:50:00.000Z",
+      "updatedAt": "2026-12-16T10:55:00.000Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
