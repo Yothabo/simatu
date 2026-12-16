@@ -46,7 +46,7 @@ export function createDiscoveryEventRateLimitKey(request, now = new Date()) {
 
 export async function consumeDiscoveryEventRateLimit(query, fingerprint) {
  const result=await query(
-  'SELECT allowed, remaining, reset_at FROM public.consume_marketplace_discovery_event_rate_limit($1)',
+  'SELECT allowed, remaining, reset_at FROM private.consume_marketplace_discovery_event_rate_limit($1)',
   [fingerprint],
  );
  const row=result.rows?.[0];
