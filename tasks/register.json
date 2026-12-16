@@ -5349,6 +5349,18 @@
             "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Owner requested a pause to prepare and consolidate project-wide readiness before resuming implementation.",
+          "stage": "implement",
+          "createdAt": "2026-12-15T16:46:22.570Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M .gitignore\n M package-lock.json\n M tests/unit/marketplace-test-fixtures.test.ts",
+          "changedFiles": [
+            ".gitignore",
+            "package-lock.json",
+            "tests/unit/marketplace-test-fixtures.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -5642,7 +5654,24 @@
       ],
       "queueSequence": 1,
       "blocksProduction": false,
-      "activatedAt": "2026-12-13T20:32:34.898Z"
+      "activatedAt": "2026-12-13T20:32:34.898Z",
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-15T16:46:22.570Z",
+          "stage": "implement",
+          "reason": "Owner requested a pause to prepare and consolidate project-wide readiness before resuming implementation.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M .gitignore\n M package-lock.json\n M tests/unit/marketplace-test-fixtures.test.ts",
+          "changedFiles": [
+            ".gitignore",
+            "package-lock.json",
+            "tests/unit/marketplace-test-fixtures.test.ts"
+          ],
+          "resumedAt": "2026-12-15T19:07:27.007Z"
+        }
+      ],
+      "pausedAt": "2026-12-15T16:46:22.570Z",
+      "resumedAt": "2026-12-15T19:07:27.007Z"
     },
     {
       "id": "SIM-019",

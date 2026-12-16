@@ -15,6 +15,7 @@ describe('marketplace test fixture visibility', () => {
   it('hides fixtures when the explicit enable flag is absent', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
     vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', '');
+    vi.stubEnv('MARKETPLACE_TEST_MODE', '');
     vi.stubEnv('VERCEL_ENV', 'preview');
     expect(canViewMarketplaceTestFixtures()).toBe(false);
   });
