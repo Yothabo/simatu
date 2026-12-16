@@ -14,9 +14,12 @@ const handlerSource = readFileSync(resolve(root, 'server/functions/marketplace-d
 const limiterSql = readFileSync(resolve(root, 'supabase/operations/marketplace-discovery-event-rate-limit.sql'), 'utf8');
 
 const originalSecret = process.env.DISCOVERY_EVENT_HMAC_SECRET;
+const originalRuntimeUrl = process.env.SUPABASE_DB_RUNTIME_URL;
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.DISCOVERY_EVENT_HMAC_SECRET;
   else process.env.DISCOVERY_EVENT_HMAC_SECRET = originalSecret;
+  if (originalRuntimeUrl === undefined) delete process.env.SUPABASE_DB_RUNTIME_URL;
+  else process.env.SUPABASE_DB_RUNTIME_URL = originalRuntimeUrl;
 });
 
 describe('Vercel discovery event client identity', () => {
@@ -93,6 +96,7 @@ describe('Vercel discovery event rate limiting', () => {
     const noIp = new Request('https://simatu.example/api/marketplace-discovery-event');
     expect(createDiscoveryEventRateLimitKey(noIp, fixedDate)).toBeNull();
     delete process.env.DISCOVERY_EVENT_HMAC_SECRET;
+    delete process.env.SUPABASE_DB_RUNTIME_URL;
     const request = new Request('https://simatu.example/api/marketplace-discovery-event', {
       headers: { 'x-real-ip': '203.0.113.12' },
     });
@@ -118,6 +122,15 @@ describe('Vercel discovery event rate limiting', () => {
   it('fails closed when the database limiter returns an invalid result', async () => {
     await expect(consumeDiscoveryEventRateLimit(async () => ({ rows: [] }), 'a'.repeat(64)))
       .rejects.toThrow('Discovery event rate-limit function returned an invalid result.');
+  });
+
+  it('rejects malformed database reset timestamps and remaining counts', async () => {
+    await expect(consumeDiscoveryEventRateLimit(async () => ({
+      rows: [{ allowed: true, remaining: 59, reset_at: 'not-a-date' }],
+    }), 'a'.repeat(64))).rejects.toThrow('Discovery event rate-limit function returned an invalid result.');
+    await expect(consumeDiscoveryEventRateLimit(async () => ({
+      rows: [{ allowed: true, remaining: 'many', reset_at: '2026-12-16T10:16:00.000Z' }],
+    }), 'a'.repeat(64))).rejects.toThrow('Discovery event rate-limit function returned an invalid result.');
   });
 });
 
