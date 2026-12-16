@@ -1,21 +1,22 @@
 -- Operator-run setup for the Vercel Hobby discovery-event request limiter.
--- This is NOT an application migration. Do not execute against the hosted
--- Supabase project until the owner approves the schema change and Preview plan.
+-- Apply only to the approved shared non-production Simatu Supabase project.
+-- This is a database schema change and is intentionally tracked separately
+-- from application migrations until the pilot schema is promoted.
 --
 -- The Vercel handler sends a daily HMAC-SHA256 fingerprint of the trusted
 -- proxy IP. No raw IP address or user-agent is persisted.
 --
--- The function enforces a fixed window of 60 POST requests per IP per UTC
--- minute. It is atomic under concurrent requests and fails closed at the API
--- boundary if the function/table is unavailable.
---
--- Runtime access is restricted to the postgres database role used by
--- SUPABASE_DB_RUNTIME_URL. Supabase client roles cannot read the limiter table
--- or execute the function.
+-- The function enforces an atomic fixed window of 60 POST requests per IP
+-- per UTC minute. The private schema is not exposed through Supabase Data API.
+-- The Vercel runtime connects as the postgres database role.
 
 begin;
 
-create table if not exists public.marketplace_discovery_event_rate_limits (
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated, service_role;
+grant usage on schema private to postgres;
+
+create table if not exists private.marketplace_discovery_event_rate_limits (
   bucket_started_at timestamptz not null,
   ip_fingerprint text not null
     check (ip_fingerprint ~ '^[0-9a-f]{64}$'),
@@ -27,15 +28,18 @@ create table if not exists public.marketplace_discovery_event_rate_limits (
 );
 
 create index if not exists marketplace_discovery_event_rate_limits_expiry_idx
-  on public.marketplace_discovery_event_rate_limits (expires_at);
+  on private.marketplace_discovery_event_rate_limits (expires_at);
 
-alter table public.marketplace_discovery_event_rate_limits
+alter table private.marketplace_discovery_event_rate_limits
   enable row level security;
 
-revoke all on table public.marketplace_discovery_event_rate_limits
+revoke all on table private.marketplace_discovery_event_rate_limits
   from public, anon, authenticated, service_role;
+grant select, insert, update, delete
+  on table private.marketplace_discovery_event_rate_limits
+  to postgres;
 
-create or replace function public.consume_marketplace_discovery_event_rate_limit(
+create or replace function private.consume_marketplace_discovery_event_rate_limit(
   p_ip_fingerprint text
 )
 returns table (
@@ -44,12 +48,12 @@ returns table (
   reset_at timestamptz
 )
 language plpgsql
-security definer
-set search_path = pg_catalog, public
+security invoker
+set search_path = ''
 as $function$
 declare
-  v_now timestamptz := clock_timestamp();
-  v_bucket timestamptz := date_trunc('minute', v_now);
+  v_now timestamptz := pg_catalog.clock_timestamp();
+  v_bucket timestamptz := pg_catalog.date_trunc('minute', v_now);
   v_count integer := null;
 begin
   if p_ip_fingerprint is null
@@ -58,10 +62,10 @@ begin
   end if;
 
   -- Keep the table bounded without requiring a paid scheduler.
-  delete from public.marketplace_discovery_event_rate_limits
+  delete from private.marketplace_discovery_event_rate_limits
    where expires_at < v_now;
 
-  insert into public.marketplace_discovery_event_rate_limits as current_bucket
+  insert into private.marketplace_discovery_event_rate_limits as current_bucket
     (bucket_started_at, ip_fingerprint, request_count, expires_at)
   values
     (v_bucket, p_ip_fingerprint, 1, v_bucket + interval '1 day')
@@ -79,15 +83,15 @@ begin
 end;
 $function$;
 
-revoke all on function public.consume_marketplace_discovery_event_rate_limit(text)
+revoke all on function private.consume_marketplace_discovery_event_rate_limit(text)
   from public, anon, authenticated, service_role;
-grant execute on function public.consume_marketplace_discovery_event_rate_limit(text)
+grant execute on function private.consume_marketplace_discovery_event_rate_limit(text)
   to postgres;
 
 commit;
 
 -- Rollback (only if the application no longer calls this limiter):
 -- begin;
--- drop function if exists public.consume_marketplace_discovery_event_rate_limit(text);
--- drop table if exists public.marketplace_discovery_event_rate_limits;
+-- drop function if exists private.consume_marketplace_discovery_event_rate_limit(text);
+-- drop table if exists private.marketplace_discovery_event_rate_limits;
 -- commit;
