@@ -50,12 +50,12 @@ export async function consumeDiscoveryEventRateLimit(query, fingerprint) {
   [fingerprint],
  );
  const row=result.rows?.[0];
- if(!row||typeof row.allowed!=='boolean')throw new Error('Discovery event rate-limit function returned an invalid result.');
- return {
-  allowed:row.allowed,
-  remaining:Number(row.remaining)||0,
-  resetAt:new Date(row.reset_at),
- };
+ const resetAt=new Date(row?.reset_at);
+ const remaining=Number(row?.remaining);
+ if(!row||typeof row.allowed!=='boolean'||!Number.isInteger(remaining)||remaining<0||Number.isNaN(resetAt.getTime())) {
+  throw new Error('Discovery event rate-limit function returned an invalid result.');
+ }
+ return {allowed:row.allowed,remaining,resetAt};
 }
 
 export default async (request)=>{
