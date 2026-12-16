@@ -18,7 +18,7 @@ const limiterSql = readFileSync(resolve(root, 'supabase/operations/marketplace-d
 
 const originalSecret = process.env.DISCOVERY_EVENT_HMAC_SECRET;
 const originalRuntimeUrl = process.env.SUPABASE_DB_RUNTIME_URL;
-let databaseQuery;
+let databaseQuery = vi.fn();
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.DISCOVERY_EVENT_HMAC_SECRET;
   else process.env.DISCOVERY_EVENT_HMAC_SECRET = originalSecret;
@@ -165,7 +165,7 @@ describe('Vercel discovery event HTTP rate-limit enforcement', () => {
   beforeEach(() => {
     process.env.DISCOVERY_EVENT_HMAC_SECRET = 'test-hmac-secret';
     process.env.SUPABASE_DB_RUNTIME_URL = 'postgresql://postgres:secret@db.example.test:6543/postgres';
-    databaseQuery = vi.fn();
+    databaseQuery.mockReset();
     Pool.mockImplementation(() => ({ query: databaseQuery }));
   });
 
