@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('pg', () => ({ Pool: vi.fn() }));
+import { Pool } from 'pg';
 import {
   consumeDiscoveryEventRateLimit,
   createDiscoveryEventRateLimitKey,
   createVisitorKey,
   getClientIp,
 } from '../../../server/functions/marketplace-discovery-event.mjs';
+import discoveryEventHandler from '../../../server/functions/marketplace-discovery-event.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const handlerSource = readFileSync(resolve(root, 'server/functions/marketplace-discovery-event.mjs'), 'utf8');
@@ -15,6 +18,7 @@ const limiterSql = readFileSync(resolve(root, 'supabase/operations/marketplace-d
 
 const originalSecret = process.env.DISCOVERY_EVENT_HMAC_SECRET;
 const originalRuntimeUrl = process.env.SUPABASE_DB_RUNTIME_URL;
+let databaseQuery;
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.DISCOVERY_EVENT_HMAC_SECRET;
   else process.env.DISCOVERY_EVENT_HMAC_SECRET = originalSecret;
@@ -153,5 +157,47 @@ describe('Vercel discovery event rate-limit integration contract', () => {
     expect(limiterSql).toContain('from public, anon, authenticated, service_role');
     expect(limiterSql).toContain('to postgres');
     expect(limiterSql).not.toMatch(/203\.0\.113\.12|x-forwarded-for/i);
+  });
+});
+
+
+describe('Vercel discovery event HTTP rate-limit enforcement', () => {
+  beforeEach(() => {
+    process.env.DISCOVERY_EVENT_HMAC_SECRET = 'test-hmac-secret';
+    process.env.SUPABASE_DB_RUNTIME_URL = 'postgresql://postgres:secret@db.example.test:6543/postgres';
+    databaseQuery = vi.fn();
+    Pool.mockImplementation(() => ({ query: databaseQuery }));
+  });
+
+  it('returns 429 and Retry-After before parsing a request that exceeds the limit', async () => {
+    databaseQuery.mockResolvedValue({
+      rows: [{ allowed: false, remaining: 0, reset_at: new Date(Date.now() + 30000).toISOString() }],
+    });
+    const request = new Request('https://simatu.example/api/marketplace-discovery-event', {
+      method: 'POST',
+      headers: { 'x-real-ip': '203.0.113.12', 'user-agent': 'Simatu test browser' },
+      body: 'not-json',
+    });
+    const response = await discoveryEventHandler(request);
+    expect(response.status).toBe(429);
+    expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0);
+    expect(response.headers.get('RateLimit-Limit')).toBe('60');
+    expect(databaseQuery).toHaveBeenCalledTimes(1);
+    expect(databaseQuery.mock.calls[0][0]).toContain('consume_marketplace_discovery_event_rate_limit');
+  });
+
+  it('returns 503 instead of accepting events when the database limiter is unavailable', async () => {
+    databaseQuery.mockRejectedValue(new Error('database unavailable'));
+    const request = new Request('https://simatu.example/api/marketplace-discovery-event', {
+      method: 'POST',
+      headers: { 'x-real-ip': '203.0.113.12', 'user-agent': 'Simatu test browser' },
+      body: JSON.stringify({ event_type: 'impression', category_slug: 'beauty' }),
+    });
+    const response = await discoveryEventHandler(request);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: 'Discovery event protection is temporarily unavailable.',
+    });
+    expect(databaseQuery).toHaveBeenCalledTimes(1);
   });
 });
