@@ -8,7 +8,7 @@ function getPool(){
  if(!pool)pool=new Pool({connectionString:runtimeDatabaseUrl(),ssl:marketplaceDbSsl(),max:2,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
  return pool;
 }
-const json=(data,status=200,serverTiming='')=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...(serverTiming?{'Server-Timing':serverTiming}:{})}});
+const json=(data,status=200,serverTiming='',extraHeaders={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...extraHeaders,...(serverTiming?{'Server-Timing':serverTiming}:{})}});
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 // Vercel supplies the trusted client address through proxy headers. Prefer
@@ -26,20 +26,56 @@ export function getClientIp(request) {
 }
 
 // The keyed fingerprint is pseudonymous and rotates daily to prevent cross-day tracking.
-export function createVisitorKey(request) {
+export function createVisitorKey(request, now = new Date()) {
  const ip=getClientIp(request);
  const userAgent=(request.headers.get('user-agent')||'').slice(0,512);
  const secret=process.env.DISCOVERY_EVENT_HMAC_SECRET||process.env.SUPABASE_DB_RUNTIME_URL;
  if(!isIP(ip)||!secret)return null;
- const day=new Date().toISOString().slice(0,10);
+ const day=now.toISOString().slice(0,10);
  return createHmac('sha256',secret).update(`simatu-discovery-v1\0${day}\0${ip}\0${userAgent}`).digest('hex');
+}
+
+// Rate-limit identity is purpose-separated from the visitor fingerprint and never stores a raw IP.
+export function createDiscoveryEventRateLimitKey(request, now = new Date()) {
+ const ip=getClientIp(request);
+ const secret=process.env.DISCOVERY_EVENT_HMAC_SECRET||process.env.SUPABASE_DB_RUNTIME_URL;
+ if(!isIP(ip)||!secret)return null;
+ const day=now.toISOString().slice(0,10);
+ return createHmac('sha256',secret).update(`simatu-discovery-rate-v1\0${day}\0${ip}`).digest('hex');
+}
+
+export async function consumeDiscoveryEventRateLimit(query, fingerprint) {
+ const result=await query(
+  'SELECT allowed, remaining, reset_at FROM public.consume_marketplace_discovery_event_rate_limit($1)',
+  [fingerprint],
+ );
+ const row=result.rows?.[0];
+ if(!row||typeof row.allowed!=='boolean')throw new Error('Discovery event rate-limit function returned an invalid result.');
+ return {
+  allowed:row.allowed,
+  remaining:Number(row.remaining)||0,
+  resetAt:new Date(row.reset_at),
+ };
 }
 
 export default async (request)=>{
  const handlerStartedAt=performance.now();
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
+ const clientIp=getClientIp(request);
+ if(!clientIp)return json({accepted:false},202,`handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
+ const rateLimitKey=createDiscoveryEventRateLimitKey(request);
+ if(!rateLimitKey)return json({error:'Discovery event protection is not configured.'},503);
  const visitorKey=createVisitorKey(request);
- if(!visitorKey)return json({accepted:false},202,`handler;dur=${Math.round(performance.now()-handlerStartedAt)}`);
+ if(!visitorKey)return json({error:'Discovery event protection is not configured.'},503);
+ try{
+  const pool=getPool();
+  const rateLimit=await consumeDiscoveryEventRateLimit(pool.query.bind(pool),rateLimitKey);
+  const retryAfter=Math.max(1,Math.ceil((rateLimit.resetAt.getTime()-Date.now())/1000));
+  if(!rateLimit.allowed)return json({error:'Too many discovery events. Try again shortly.'},429,'',{ 'Retry-After':String(retryAfter), 'RateLimit-Limit':'60', 'RateLimit-Remaining':'0', 'RateLimit-Reset':String(Math.ceil(rateLimit.resetAt.getTime()/1000)) });
+ }catch(e){
+  console.error('[discovery-event] rate limit',e?.code||e?.message);
+  return json({error:'Discovery event protection is temporarily unavailable.'},503);
+ }
  let body;try{body=await request.json();}catch{return json({error:'Invalid JSON.'},400);}
  const batch=Array.isArray(body?.events)?body.events:null;
  if(batch){
