@@ -73,6 +73,19 @@ The existing Vercel Hobby Firewall has one active rate-limit rule protecting `/a
 
 The Vercel discovery-event handler now applies a database-backed fixed-window limit of 60 POST requests per trusted client IP per UTC minute before parsing the event payload. It derives a purpose-separated daily HMAC fingerprint from the trusted Vercel proxy IP; raw IP addresses and user-agent strings are not stored. The Supabase operator script `supabase/operations/marketplace-discovery-event-rate-limit.sql` creates an atomic PostgreSQL upsert function and a private rate-limit table. The handler returns 429 with `Retry-After` when the limit is reached and fails closed with 503 if the limiter is unavailable. The SQL script is not yet applied to the hosted database; apply and verify it in Preview before claiming deployed parity or removing Netlify configuration.
 
+## Discovery-event rate-limit activation — requires separate owner approval
+
+The Vercel handler is source-ready, but it fails closed until the database function exists. Before enabling discovery-event ingestion in a Preview environment:
+
+1. Confirm the target is the shared non-production Supabase project and obtain explicit approval for the schema change.
+2. Review and run `supabase/operations/marketplace-discovery-event-rate-limit.sql` once using the Supabase SQL editor or an approved database session. This creates a private RLS-enabled table and an atomic SECURITY DEFINER function; it is an operator script, not an application migration.
+3. Confirm the function is executable by the `postgres` runtime role and not by `anon`, `authenticated` or `service_role`. Confirm the table has RLS enabled and no client-role privileges.
+4. Deploy/verify the corresponding Vercel Preview source only after the SQL is installed. Send 60 valid POST requests from one controlled source IP in a UTC minute and confirm they are accepted subject to normal payload validation; the next request must return 429 with `Retry-After`. Verify a second source IP has an independent counter.
+5. Confirm the rate-limit table stores only a daily HMAC fingerprint, never the raw IP or user-agent. Confirm a missing function/database connection returns 503 and does not silently accept events.
+6. Keep the existing Netlify rate limit and source configuration until this Preview verification and the full API contract matrix pass.
+
+Do not execute this script against Production as part of SIM-018. Production schema changes and traffic cutover require separate approval.
+
 ## Verification status
 
 The Preview deployment for commit `8599a205d12942fe9b0281eec33c16b9931225f1` reached READY. Read-only checks returned 200 for the SPA shell, categories, products, subcategories, discovery layout and provider discovery. The businesses route returned its expected 400 validation response when its required category was omitted; reservation expiry returned the expected fail-closed 503 without schedule credentials.
