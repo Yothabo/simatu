@@ -71,7 +71,7 @@ The SQL file is an operator-run template, not a migration. It must not be run au
 
 The existing Vercel Hobby Firewall has one active rate-limit rule protecting `/api/marketplace-orders` at 10 requests per minute per IP. Hobby does not provide a second project rate-limit allocation for the former discovery-event 60/minute/IP rule.
 
-The discovery-event handler currently validates payloads and uses pseudonymous visitor fingerprints, but the Vercel handler does not yet provide an equivalent request-rate limit. Implement and test an application-level limit before deleting the legacy Netlify rate-limit configuration. Do not weaken the existing order rule or claim rate-limit parity until verified.
+The Vercel discovery-event handler now applies a database-backed fixed-window limit of 60 POST requests per trusted client IP per UTC minute before parsing the event payload. It derives a purpose-separated daily HMAC fingerprint from the trusted Vercel proxy IP; raw IP addresses and user-agent strings are not stored. The Supabase operator script `supabase/operations/marketplace-discovery-event-rate-limit.sql` creates an atomic PostgreSQL upsert function and a private rate-limit table. The handler returns 429 with `Retry-After` when the limit is reached and fails closed with 503 if the limiter is unavailable. The SQL script is not yet applied to the hosted database; apply and verify it in Preview before claiming deployed parity or removing Netlify configuration.
 
 ## Verification status
 
