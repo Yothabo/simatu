@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   consumeDiscoveryEventRateLimit,
@@ -5,6 +8,10 @@ import {
   createVisitorKey,
   getClientIp,
 } from '../../../server/functions/marketplace-discovery-event.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const handlerSource = readFileSync(resolve(root, 'server/functions/marketplace-discovery-event.mjs'), 'utf8');
+const limiterSql = readFileSync(resolve(root, 'supabase/operations/marketplace-discovery-event-rate-limit.sql'), 'utf8');
 
 const originalSecret = process.env.DISCOVERY_EVENT_HMAC_SECRET;
 afterEach(() => {
@@ -111,5 +118,27 @@ describe('Vercel discovery event rate limiting', () => {
   it('fails closed when the database limiter returns an invalid result', async () => {
     await expect(consumeDiscoveryEventRateLimit(async () => ({ rows: [] }), 'a'.repeat(64)))
       .rejects.toThrow('Discovery event rate-limit function returned an invalid result.');
+  });
+});
+
+
+describe('Vercel discovery event rate-limit integration contract', () => {
+  it('enforces the shared database limit before parsing or writing event payloads', () => {
+    expect(handlerSource.indexOf('consumeDiscoveryEventRateLimit(pool.query.bind(pool)'))
+      .toBeLessThan(handlerSource.indexOf('request.json()'));
+    expect(handlerSource).toContain("},429,'',{ 'Retry-After'");
+    expect(handlerSource).toContain('protection is temporarily unavailable.');
+    expect(handlerSource).toContain('createDiscoveryEventRateLimitKey(request)');
+  });
+
+  it('defines an atomic 60-per-minute database counter with private access', () => {
+    expect(limiterSql).toContain('public.marketplace_discovery_event_rate_limits');
+    expect(limiterSql).toContain('public.consume_marketplace_discovery_event_rate_limit');
+    expect(limiterSql).toContain('WHERE current_bucket.request_count < 60');
+    expect(limiterSql).toContain("date_trunc('minute', v_now)");
+    expect(limiterSql).toContain('enable row level security');
+    expect(limiterSql).toContain('from public, anon, authenticated, service_role');
+    expect(limiterSql).toContain('to postgres');
+    expect(limiterSql).not.toMatch(/203\\.0\\.113\\.12|x-forwarded-for/i);
   });
 });
