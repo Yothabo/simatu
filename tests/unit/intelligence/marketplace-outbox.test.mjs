@@ -186,7 +186,7 @@ describe('Marketplace Intelligence outbox publisher', () => {
     const claim = vi.fn();
     const handler = createIntelligenceOutboxPublisherHandler({ env, claim });
     expect((await handler(cronRequest({ authorization: 'Bearer wrong' }))).status).toBe(401);
-    expect((await handler(new Request('https://simatu.example/api/intelligence-outbox-publisher'))).status).toBe(405);
+    expect((await handler(new Request('https://simatu.example/api/intelligence-outbox-publisher', { method: 'POST' }))).status).toBe(405);
     const missing = createIntelligenceOutboxPublisherHandler({ env: {}, claim });
     expect((await missing(cronRequest())).status).toBe(503);
     expect(claim).not.toHaveBeenCalled();
