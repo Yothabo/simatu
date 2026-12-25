@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-043",
-  "updatedAt": "2026-12-25T16:16:28.075Z",
+  "activeTaskId": "SIM-043",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-25T16:17:11.791Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7591,8 +7591,8 @@
       "id": "SIM-043",
       "title": "Implement contextual Shopping Companion runtime for guest and registered shoppers",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7633,7 +7633,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:05:51.469Z",
-      "updatedAt": "2026-12-25T16:16:28.075Z"
+      "updatedAt": "2026-12-25T16:17:11.791Z",
+      "activatedAt": "2026-12-25T16:17:11.791Z"
     },
     {
       "id": "SIM-044",
