@@ -133,11 +133,11 @@ async function markPublished(ids, claimToken) {
   return result.rowCount || 0;
 }
 
-async function markFailed(ids, claimToken, errorCode, nextAttemptAt) {
+async function markFailed(ids, claimToken, errorCode, nextAttemptAt, deadLetterImmediately = false) {
   const result = await defaultPool().query(\`
     UPDATE private.marketplace_intelligence_outbox
     SET delivery_status = CASE
-          WHEN attempt_count >= $5::smallint THEN 'dead_lettered'
+          WHEN $5::boolean OR attempt_count >= $6::smallint THEN 'dead_lettered'
           ELSE 'retry'
         END,
         next_attempt_at = $3::timestamptz,
@@ -218,7 +218,7 @@ export function createIntelligenceOutboxPublisherHandler({
     } catch (error) {
       const ids = rows.map(row => row.id);
       try {
-        await fail(ids, claimToken, 'INVALID_OUTBOX_EVENT', new Date(now() + 60000).toISOString());
+        await fail(ids, claimToken, 'INVALID_OUTBOX_EVENT', new Date(now() + 60000).toISOString(), true);
       } catch (markError) {
         logger.error('[intelligence-outbox] invalid-event state update failed', markError?.code || 'unknown');
         return json({ error: 'An invalid outbox event could not be quarantined.' }, 503);
