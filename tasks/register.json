@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-042",
-  "updatedAt": "2026-12-25T16:03:59.561Z",
+  "updatedAt": "2026-12-25T16:05:51.469Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7392,7 +7392,7 @@
     },
     {
       "id": "SIM-042",
-      "title": "Implement consent-gated customer journey telemetry for Intelligence",
+      "title": "Implement account-gated Shopping Companion and AI preference controls",
       "taskType": "standard",
       "status": "queued",
       "currentStage": null,
@@ -7401,6 +7401,66 @@
         "SIM-039",
         "SIM-040",
         "SIM-041"
+      ],
+      "scope": [
+        "api/core.mjs",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "server/functions/customer-account.mjs",
+        "src/app/App.tsx",
+        "src/shared/",
+        "src/systems/homepage/",
+        "src/systems/marketplace/",
+        "tests/unit/"
+      ],
+      "objective": "Provide contextual AI shopping assistance to guests with ephemeral session-only context, while unlocking AI behaviour customisation for authenticated customer accounts. Keep persistent memory a separate explicit opt-in and do not create cross-visit guest identity or memory.",
+      "acceptanceCriteria": [
+        "Audit the current customer authentication/session model and route hierarchy before adding account-facing AI controls.",
+        "Guest shoppers can access standard contextual Shopping Companion assistance without creating an account; guest context is ephemeral and session-scoped only.",
+        "Guests cannot customise AI behaviour, enable persistent memory or create a durable customer/guest profile through the Companion.",
+        "Verified registered customers can access AI customisation controls after authentication.",
+        "Persistent memory has its own explicit opt-in control backed by the ai_persistent_memory consent purpose; account creation or general AI customisation does not enable it.",
+        "Personalisation consent and persistent-memory consent remain independently visible and withdrawable through the authenticated customer-account API.",
+        "Provide clear controls to dismiss assistance, enter quiet mode and disable proactive assistance where implemented; never obstruct core shopping or checkout.",
+        "The Companion must use authoritative marketplace catalogue, availability, price, cart and order facts and cannot create or alter transactions.",
+        "Do not add behavioural journey telemetry in this task; that is handled by SIM-043 and requires the separate ai_personalisation consent.",
+        "Do not enable cross-visit memory until retention, deletion and withdrawal governance and the separate Intelligence processing role are approved.",
+        "Add guest/account access, consent control, withdrawal and no-commerce-side-effect tests; run task governance, TypeScript, production build and unit tests.",
+        "Do not apply migrations, provision hosted projects/secrets, deploy, schedule production jobs, or modify main/beta."
+      ],
+      "stageRecords": {},
+      "checkpoints": [
+        {
+          "note": "Reordered the next Intelligence work so the customer-facing guest/account Shopping Companion and AI preference controls are delivered before consent-gated behavioural telemetry.",
+          "stage": "inspect",
+          "createdAt": "2026-12-25T16:05:51.469Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "task queue refinement only; no application source changes",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-25T16:03:59.561Z",
+      "updatedAt": "2026-12-25T16:05:51.469Z"
+    },
+    {
+      "id": "SIM-043",
+      "title": "Implement consent-gated customer journey telemetry for Intelligence",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-039",
+        "SIM-040",
+        "SIM-041",
+        "SIM-042"
       ],
       "scope": [
         "api/core.mjs",
@@ -7440,8 +7500,8 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [],
-      "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:03:59.561Z"
+      "createdAt": "2026-12-25T16:05:51.469Z",
+      "updatedAt": "2026-12-25T16:05:51.469Z"
     }
   ],
   "programme": {
