@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-040",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:46:12.458Z",
+  "updatedAt": "2026-12-25T14:51:38.609Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7007,14 +7007,15 @@
         "SIM-039"
       ],
       "scope": [
-        "database/migrations/20261225_001_marketplace_intelligence_outbox.sql",
-        "server/functions/marketplace-intelligence-outbox.mjs",
-        "api/core.mjs",
-        "vercel.json",
         ".env.example",
+        "api/core.mjs",
+        "database/migrations/20261225_001_marketplace_intelligence_outbox.sql",
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "server/functions/marketplace-intelligence-outbox.mjs",
+        "tasks/register.json",
         "tests/unit/intelligence/marketplace-outbox.test.mjs",
-        "tasks/register.json"
+        "tests/unit/vercel-database-tls.test.ts",
+        "vercel.json"
       ],
       "objective": "Publish trusted order and inventory lifecycle events from marketplace database transactions to the independent Simatu Intelligence ingestion endpoint without synchronous network or model dependencies in commerce operations.",
       "acceptanceCriteria": [
@@ -7061,6 +7062,16 @@
             "tests/unit/intelligence/marketplace-outbox.test.mjs",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Expanded SIM-040 verification scope to update the repository's exact PostgreSQL-pool inventory after adding the publisher pool.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T14:51:38.609Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "source changes committed through GitHub Contents API; local working-tree status unavailable",
+          "changedFiles": [
+            "tests/unit/vercel-database-tls.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -7071,6 +7082,7 @@
         "server/functions/marketplace-intelligence-outbox.mjs",
         "tasks/register.json",
         "tests/unit/intelligence/marketplace-outbox.test.mjs",
+        "tests/unit/vercel-database-tls.test.ts",
         "vercel.json"
       ],
       "verification": {
@@ -7083,7 +7095,7 @@
         "No production cron or Vercel Schedule is configured; scheduling must be separately activated after deployment approval."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T14:46:12.458Z",
+      "updatedAt": "2026-12-25T14:51:38.609Z",
       "activatedAt": "2026-12-25T14:42:10.753Z"
     }
   ],
