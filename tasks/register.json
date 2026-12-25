@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-042",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:07:54.368Z",
+  "updatedAt": "2026-12-25T16:08:32.668Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7392,10 +7392,10 @@
     },
     {
       "id": "SIM-042",
-      "title": "Implement account-gated Shopping Companion and AI preference controls",
+      "title": "Implement account-gated AI preference and consent controls",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7404,33 +7404,44 @@
       ],
       "scope": [
         "api/core.mjs",
+        "database/migrations/",
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
         "server/functions/customer-account.mjs",
         "src/app/App.tsx",
         "src/shared/",
-        "src/systems/homepage/",
+        "src/systems/customer-identity/",
         "src/systems/marketplace/",
-        "tests/unit/"
+        "tests/unit/",
+        "tests/unit/vercel/"
       ],
-      "objective": "Provide contextual AI shopping assistance to guests with ephemeral session-only context, while unlocking AI behaviour customisation for authenticated customer accounts. Keep persistent memory a separate explicit opt-in and do not create cross-visit guest identity or memory.",
+      "objective": "Expose customer AI customisation and purpose-specific consent controls through a secure customer profile experience. Guests must not access account-level controls; account creation unlocks preferences but never grants behavioural personalisation or persistent-memory consent.",
       "acceptanceCriteria": [
-        "Audit the current customer authentication/session model and route hierarchy before adding account-facing AI controls.",
-        "Guest shoppers can access standard contextual Shopping Companion assistance without creating an account; guest context is ephemeral and session-scoped only.",
-        "Guests cannot customise AI behaviour, enable persistent memory or create a durable customer/guest profile through the Companion.",
-        "Verified registered customers can access AI customisation controls after authentication.",
-        "Persistent memory has its own explicit opt-in control backed by the ai_persistent_memory consent purpose; account creation or general AI customisation does not enable it.",
-        "Personalisation consent and persistent-memory consent remain independently visible and withdrawable through the authenticated customer-account API.",
-        "Provide clear controls to dismiss assistance, enter quiet mode and disable proactive assistance where implemented; never obstruct core shopping or checkout.",
-        "The Companion must use authoritative marketplace catalogue, availability, price, cart and order facts and cannot create or alter transactions.",
-        "Do not add behavioural journey telemetry in this task; that is handled by SIM-043 and requires the separate ai_personalisation consent.",
-        "Do not enable cross-visit memory until retention, deletion and withdrawal governance and the separate Intelligence processing role are approved.",
-        "Add guest/account access, consent control, withdrawal and no-commerce-side-effect tests; run task governance, TypeScript, production build and unit tests.",
+        "Add a working /profile route for the existing marketplace Profile navigation; do not duplicate or replace the isolated administrator authentication session.",
+        "Use the existing customerSupabase OTP authentication flow for customer sign-in/account creation and sign-out; guest checkout remains available without an account.",
+        "Expose customer profile and AI settings only after a verified customer session; guests receive no account-level preferences or persistent identity.",
+        "Persist explicit customer-authored AI behaviour preferences separately from inferred shopping memory, with strict server-side allowlists and safe defaults.",
+        "Expose the existing ai_personalisation and ai_persistent_memory consent states and allow explicit grant, decline and withdrawal through the authenticated customer-account API.",
+        "Account creation and AI preference customisation must not automatically grant behavioural personalisation or persistent-memory consent.",
+        "Persistent memory remains inactive unless ai_persistent_memory is separately granted and retention/deletion governance and an operational memory processor are approved.",
+        "Keep guest assistance context session-scoped only; this account-settings task must not create guest profiles or cross-visit guest memory.",
+        "Do not add journey telemetry or model inference in this task; the contextual Shopping Companion runtime and consent-gated telemetry remain separate follow-up tasks.",
+        "Add tests for profile routing, guest/authenticated states, preference validation, consent controls, withdrawal and separation from admin auth.",
+        "Run task governance, TypeScript, production build and unit tests.",
         "Do not apply migrations, provision hosted projects/secrets, deploy, schedule production jobs, or modify main/beta."
       ],
       "stageRecords": {
         "inspect": {
           "evidence": "Inspected the customer identity and route architecture, the isolated customer Supabase client, the guest checkout OTP/order-claim flow, the customer-account API, the marketplace cart and the homepage profile navigation. Confirmed the homepage profile button navigates to /profile but App.tsx has no /profile route; no customer profile/settings page, customer auth provider, AI preference controls or Shopping Companion UI/backend exists. Customer OTP auth is isolated under storage key simatu-customer-auth and currently used by checkout only. Guest checkout does not require an account; cart state is browser localStorage. The account API currently supports profile read/update and purpose-specific AI consent, but no AI preference persistence. Existing discovery analytics is separate and must not be reused as a customer identity.",
           "completedAt": "2026-12-25T16:07:54.368Z"
+        },
+        "assess": {
+          "evidence": "Assessment: the existing Profile button navigates to /profile, but App.tsx has no matching route, so the path currently falls through to NotFound. Customer authentication is already isolated in customerSupabase with storage key simatu-customer-auth and phone OTP; checkout uses it only after guest order creation to create/claim a customer account. The customer-account API now exposes authenticated profile and AI consent state, but there is no customer settings UI or persisted AI behaviour preference model. Cart state remains browser localStorage. No Shopping Companion inference endpoint/client exists; model inference and journey telemetry must remain separate tasks rather than presenting a fake assistant in this settings slice. Implement a customer profile route, OTP session flow, explicit user-authored preference fields stored on customer_profiles, and independent AI consent controls. Do not add guest identity or cross-visit memory.",
+          "completedAt": "2026-12-25T16:08:32.668Z"
+        },
+        "plan": {
+          "evidence": "Plan: add constrained customer_profiles AI preference columns with safe defaults; extend customer-account GET/PATCH to expose and validate only those preference fields while retaining the existing append-only AI consent API; add a customer profile page at /profile using the isolated customerSupabase OTP session, profile fetch, preference save, consent grant/withdrawal and sign-out; add the missing route and marketplace export; test authenticated/guest states, preference allowlists, consent separation and route behaviour. Do not implement model inference, guest memory, journey telemetry or apply the migration. Owner authorised continuation with the explicit Proceed instruction and previously approved guest/account policy.",
+          "completedAt": "2026-12-25T16:08:32.668Z",
+          "approvedToImplement": true
         }
       },
       "checkpoints": [
@@ -7453,6 +7464,16 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "SIM-042 assessment and implementation plan recorded: add a customer profile route and account-only AI preference/consent controls using isolated phone OTP auth; keep model inference, guest memory and journey telemetry outside this slice.",
+          "stage": "assess",
+          "createdAt": "2026-12-25T16:08:32.668Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "plan recorded; no application source changes yet",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [],
@@ -7462,7 +7483,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:07:54.368Z",
+      "updatedAt": "2026-12-25T16:08:32.668Z",
       "activatedAt": "2026-12-25T16:06:17.085Z"
     },
     {
