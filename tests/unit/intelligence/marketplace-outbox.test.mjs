@@ -144,6 +144,26 @@ describe('Marketplace Intelligence outbox publisher', () => {
     );
   });
 
+  it('quarantines an invalid stored event instead of sending it to Intelligence', async () => {
+    const fail = vi.fn().mockResolvedValue({ updated: 1, deadLettered: 0 });
+    const publish = vi.fn();
+    const handler = createIntelligenceOutboxPublisherHandler({
+      env,
+      claim: vi.fn().mockResolvedValue([{
+        ...eventRow,
+        payload: { order_id: orderId, order_status: 'pending', email: 'private@example.test' },
+      }]),
+      publish,
+      fail,
+      now: () => fixedNow,
+      logger: { error: vi.fn() },
+    });
+    const response = await handler(cronRequest());
+    expect(response.status).toBe(500);
+    expect(fail).toHaveBeenCalledWith([eventRow.id], expect.any(String), 'INVALID_OUTBOX_EVENT', expect.any(String));
+    expect(publish).not.toHaveBeenCalled();
+  });
+
   it('rejects an invalid acknowledgement and does not mark events published', async () => {
     const fail = vi.fn().mockResolvedValue({ updated: 1, deadLettered: 0 });
     const complete = vi.fn();
