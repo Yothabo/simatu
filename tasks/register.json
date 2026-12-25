@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-019",
-  "updatedAt": "2026-12-25T14:19:51.176Z",
+  "activeTaskId": "SIM-039",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-25T14:19:59.460Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -6844,8 +6844,8 @@
       "id": "SIM-039",
       "title": "Implement Simatu Intelligence Network foundation and event ingestion",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -6880,7 +6880,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T14:19:51.176Z",
-      "updatedAt": "2026-12-25T14:19:51.176Z"
+      "updatedAt": "2026-12-25T14:19:59.460Z",
+      "activatedAt": "2026-12-25T14:19:59.460Z"
     }
   ],
   "programme": {
