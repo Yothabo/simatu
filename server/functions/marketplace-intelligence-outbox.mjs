@@ -201,7 +201,7 @@ export function createIntelligenceOutboxPublisherHandler({
       logger.error('[intelligence-outbox] claim returned an invalid batch.');
       return json({ error: 'Intelligence outbox returned an invalid batch.' }, 503);
     }
-    if (rows.length === 0) return json({ ok: true, claimed: 0, published: 0, duplicates: 0 });
+    if (rows.length === 0) return json({ ok: true, claimed: 0, published: 0, duplicates: 0, invalid: 0 });
     if (rows.length > INTELLIGENCE_OUTBOX_BATCH_SIZE) {
       logger.error('[intelligence-outbox] claim exceeded the batch limit.');
       return json({ error: 'Intelligence outbox returned an oversized batch.' }, 503);
