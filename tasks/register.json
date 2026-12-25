@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-043",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:19:07.667Z",
+  "updatedAt": "2026-12-25T16:52:09.089Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7117,6 +7117,16 @@
             "vercel.json",
             "vite.config.ts"
           ]
+        },
+        {
+          "note": "Applied and verified the hosted schema migrations for SIM-040 on the Simatu Supabase project (20261225165112, 20261225165123, 20261225165130). This project is the non-production project identified by the user; no production database exists. No application deployment, Intelligence publisher activation or scheduler configuration was performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-25T16:52:09.089Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "hosted non-production Supabase migrations applied and read-only verified; task-register evidence recorded",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -7183,13 +7193,12 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "The marketplace outbox migration remains unapplied and requires separate explicit approval before an operator applies it to the approved non-production marketplace database.",
         "The separate Intelligence Supabase project, restricted database role and server-side HMAC secret remain unprovisioned.",
         "Preview-only ingestion URL, HMAC secret, publisher enable flag and CRON_SECRET must be configured and verified before delivery is enabled.",
         "The publisher route has no schedule configured; production Vercel scheduling remains untouched."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T15:41:30.762Z",
+      "updatedAt": "2026-12-25T16:52:09.089Z",
       "activatedAt": "2026-12-25T14:42:10.753Z",
       "diffReviewedAt": "2026-12-25T15:04:12.723Z",
       "completedAt": "2026-12-25T15:41:30.762Z"
@@ -7329,6 +7338,16 @@
             "tasks/register.json",
             "tests/unit/vercel/customer-account-ai-consent.test.mjs"
           ]
+        },
+        {
+          "note": "Applied and verified the hosted schema migrations for SIM-041 on the Simatu Supabase project (20261225165112, 20261225165123, 20261225165130). This project is the non-production project identified by the user; no production database exists. No application deployment, Intelligence publisher activation or scheduler configuration was performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-25T16:52:09.089Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "hosted non-production Supabase migrations applied and read-only verified; task-register evidence recorded",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -7379,13 +7398,12 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "The source migration database/migrations/20261225_002_customer_intelligence_consent.sql remains unapplied; apply only after explicit approval to an approved non-production database.",
         "Customer-facing AI settings and personalisation controls are not yet surfaced in a customer account UI.",
-        "Consent-gated category, subcategory, product/service, cart and checkout journey event production is deferred to SIM-042.",
+        "Consent-gated category, subcategory, product/service, cart and checkout journey event production is deferred to SIM-044.",
         "Persistent memory and cross-visit personalisation remain disabled until retention, withdrawal, deletion and notice governance is approved."
       ],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T16:03:59.561Z",
+      "updatedAt": "2026-12-25T16:52:09.089Z",
       "activatedAt": "2026-12-25T15:41:30.762Z",
       "diffReviewedAt": "2026-12-25T16:03:59.561Z",
       "completedAt": "2026-12-25T16:03:59.561Z"
@@ -7520,6 +7538,16 @@
             "tests/unit/customer-profile-page.test.tsx",
             "tests/unit/vercel/customer-account-ai-consent.test.mjs"
           ]
+        },
+        {
+          "note": "Applied and verified the hosted schema migrations for SIM-042 on the Simatu Supabase project (20261225165112, 20261225165123, 20261225165130). This project is the non-production project identified by the user; no production database exists. No application deployment, Intelligence publisher activation or scheduler configuration was performed.",
+          "stage": "verify",
+          "createdAt": "2026-12-25T16:52:09.089Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "hosted non-production Supabase migrations applied and read-only verified; task-register evidence recorded",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -7575,14 +7603,13 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Migration database/migrations/20261225_003_customer_ai_preferences.sql and the prior AI-consent migration remain unapplied; apply only after explicit approval to an approved non-production database.",
         "The Shopping Companion inference/runtime is not implemented; it is queued as SIM-043 and requires a model-provider/configuration decision before live inference.",
         "Consent-gated journey telemetry is not implemented; it is queued as SIM-044.",
         "Persistent-memory processing remains disabled until retention, withdrawal, deletion and notice governance is approved.",
         "No production or Preview deployment was performed; Vercel Preview status checks have reported an account build-rate-limit failure."
       ],
       "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:16:28.075Z",
+      "updatedAt": "2026-12-25T16:52:09.089Z",
       "activatedAt": "2026-12-25T16:06:17.085Z",
       "completedAt": "2026-12-25T16:16:28.075Z",
       "diffReviewedAt": "2026-12-25T16:16:28.075Z"
@@ -7641,6 +7668,16 @@
           "createdAt": "2026-12-25T16:19:07.667Z",
           "branch": "codex/simatu-work",
           "gitStatus": "inspection and assessment only; no application source changes",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "The SIM-040 outbox, SIM-041 AI consent-purpose and SIM-042 AI preference schema migrations are now applied and verified in the Simatu non-production Supabase project. Companion provider selection remains outstanding.",
+          "stage": "plan",
+          "createdAt": "2026-12-25T16:52:09.089Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "hosted non-production schema ready; no model provider configured and no inference runtime deployed",
           "changedFiles": [
             "tasks/register.json"
           ]
