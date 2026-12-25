@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-040",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:55:04.550Z",
+  "updatedAt": "2026-12-25T15:04:12.723Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7001,7 +7001,7 @@
       "title": "Connect marketplace lifecycle events to Intelligence through a transactional outbox",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-039"
@@ -7044,6 +7044,10 @@
           "evidence": "Add a private RLS-protected marketplace outbox, non-PII order and inventory triggers, a bounded SKIP LOCKED publisher with leases and claim tokens, exact-body HMAC delivery to the independent endpoint, retry/dead-letter state transitions, Vercel grouped routing, server-only configuration, tests and architecture/reuse documentation. Do not apply SQL, provision hosted databases, configure production schedules or deploy.",
           "completedAt": "2026-12-25T14:46:12.458Z",
           "approvedToImplement": true
+        },
+        "verify": {
+          "evidence": "Verified on branch head ca076a9086f53ee8826ad50a6c48c3449d40314d. Simatu Build Verification run 51803865921 passed task register validation, changed-file scope guard, task-controller tests, TypeScript, architecture/production build and all 655 unit tests across 86 test files. The two Intelligence suites were discovered and executed: event-ingestion (13 tests) and marketplace-outbox (13 tests). Supabase Read-Only Audit run 51803865929 passed. Final diff reviewed across all 11 changed paths. No migration was applied, no hosted Intelligence project or secrets were provisioned, and no deployment or production schedule was configured.",
+          "completedAt": "2026-12-25T15:04:12.723Z"
         }
       },
       "checkpoints": [
@@ -7093,6 +7097,26 @@
           "changedFiles": [
             "tests/unit/intelligence/event-ingestion.test.mjs"
           ]
+        },
+        {
+          "note": "SIM-040 source implementation passed full CI and read-only audit; moved to VERIFY with hosted activation explicitly gated.",
+          "stage": "verify",
+          "createdAt": "2026-12-25T15:04:12.723Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "all source changes committed to codex/simatu-work; no local working-tree status available",
+          "changedFiles": [
+            ".env.example",
+            "api/core.mjs",
+            "database/migrations/20261225_001_marketplace_intelligence_outbox.sql",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "server/functions/marketplace-intelligence-outbox.mjs",
+            "tasks/register.json",
+            "tests/unit/intelligence/event-ingestion.test.mjs",
+            "tests/unit/intelligence/marketplace-outbox.test.mjs",
+            "tests/unit/vercel-database-tls.test.ts",
+            "vercel.json",
+            "vite.config.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -7109,17 +7133,66 @@
         "vite.config.ts"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "Simatu Build Verification run 51803865921."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "All changed files are recorded and within SIM-040 scope."
+          },
+          {
+            "name": "Task-controller tests",
+            "status": "passed",
+            "details": "npm run task:test passed in GitHub Actions."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed."
+          },
+          {
+            "name": "Architecture checks and production build",
+            "status": "passed",
+            "details": "npm run build passed."
+          },
+          {
+            "name": "Intelligence ingestion tests",
+            "status": "passed",
+            "details": "13 tests passed."
+          },
+          {
+            "name": "Marketplace outbox tests",
+            "status": "passed",
+            "details": "13 tests passed, including mixed valid/poison batch handling."
+          },
+          {
+            "name": "Complete unit suite",
+            "status": "passed",
+            "details": "86 test files and 655 tests passed."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Run 51803865929 completed successfully; no database writes were performed."
+          }
+        ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
-        "The marketplace migration has not been applied to any hosted database.",
-        "The publisher requires preview-only Intelligence ingestion URL, HMAC secret and CRON_SECRET before runtime activation.",
-        "No production cron or Vercel Schedule is configured; scheduling must be separately activated after deployment approval."
+        "The marketplace outbox migration remains unapplied. It requires explicit approval and an operator-run application to the approved non-production marketplace database.",
+        "The separate Intelligence Supabase project, restricted database role and server-side HMAC secret remain unprovisioned.",
+        "INTELLIGENCE_INGESTION_URL, INTELLIGENCE_PUBLISHER_ENABLED=true and CRON_SECRET must be configured in Preview and verified before delivery is enabled.",
+        "The publisher route has no schedule configured. Production Vercel scheduling remains untouched.",
+        "Discovery/product/service view events, cart/checkout lifecycle events, consented customer memory, Intelligence-side processing workers and the Shopping Companion remain future implementation slices."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T14:55:04.550Z",
-      "activatedAt": "2026-12-25T14:42:10.753Z"
+      "updatedAt": "2026-12-25T15:04:12.723Z",
+      "activatedAt": "2026-12-25T14:42:10.753Z",
+      "diffReviewedAt": "2026-12-25T15:04:12.723Z"
     }
   ],
   "programme": {
