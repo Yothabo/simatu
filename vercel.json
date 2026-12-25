@@ -184,6 +184,10 @@
       "dest": "/api/platform.mjs?__simatu_route=simatu-platform-services$1"
     },
     {
+      "src": "/api/intelligence-events(/.*)?",
+      "dest": "/api/core.mjs?__simatu_route=intelligence-events$1"
+    },
+    {
       "src": "/assets/(.*)",
       "dest": "/assets/$1"
     },
