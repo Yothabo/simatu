@@ -137,3 +137,65 @@ The marketplace Profile navigation now has a dedicated `/profile` route. Custome
 Customer-authored AI behaviour settings are stored separately from inferred shopping memory. The initial allowlist is response style (`concise`, `balanced`, `detailed`), proactive assistance and quiet mode. Defaults are balanced responses, proactive assistance off and quiet mode off. The server validates every field and never accepts arbitrary preference objects or free-form instructions.
 
 The profile screen exposes the independent `ai_personalisation` and `ai_persistent_memory` consent purposes from SIM-041. Account creation and preference changes do not grant either purpose. The UI explains that journey telemetry and persistent-memory processing are not active yet; consent records do not themselves activate those systems. No guest profile, cross-visit guest identity, model inference or behavioural event capture is added by this slice.
+
+## 13. Hybrid Shopping Companion architecture (SIM-043)
+
+**Decision:** retain Simatu as the commerce and marketplace authority; use LangGraph.js as the TypeScript workflow orchestrator; retain a provider-neutral model adapter boundary; evaluate PGMQ only for asynchronous work inside the separate Intelligence data plane. Do not adopt Tracardi as a replacement customer-data platform and do not vendor external marketplace code.
+
+### 13.1 Runtime responsibilities
+
+- **Simatu marketplace:** authoritative product and service records, canonical prices, eligibility, availability, cart and checkout validation, orders, provider bookings, customer authentication and consent.
+- **Companion API:** authenticated/guest request boundary, input validation, request-size limits, per-session/account rate limits, timeouts, cancellation, response validation and safe error mapping.
+- **LangGraph.js:** deterministic workflow orchestration. Graph nodes assemble trusted context, resolve applicable customer preferences, call the model adapter, validate grounded references and produce the response contract. The graph is not a source of commerce truth.
+- **Model adapter:** server-only interface for model invocation. Provider-specific SDKs, credentials, model names and transport details remain behind this interface. The initial implementation may provide a disabled adapter that returns a typed not-configured result; it must not silently fall back to a mock model or fabricate answers.
+- **Intelligence data plane:** receives permitted events and owns any future derived Intelligence state. It has no write path to marketplace commerce records.
+
+### 13.2 Model-provider boundary
+
+The application must define a provider-neutral TypeScript contract before selecting a provider. The contract must specify the supported request messages, structured response format, token/size ceilings, timeout and cancellation behavior, usage metadata, retry classification and typed provider errors. The provider adapter is instantiated only from server-side environment configuration. No provider key, endpoint credential or privileged configuration may enter browser bundles or client responses.
+
+Do not install a provider-specific SDK or enable live inference until the provider and model are explicitly selected, reviewed for data handling and configured in a non-production environment. The absence of a provider must produce a controlled unavailable response, not a deterministic fake answer.
+
+### 13.3 LangGraph state and privacy rules
+
+The graph should be short-lived and request-scoped for the initial Companion. Its state contains only the current user message, bounded conversation turns supplied for the current session, validated offering references, minimal canonical context, verified customer preference values when authenticated, and validated response output.
+
+- Guest requests must not use a durable checkpointer, stable thread identifier, cross-request profile, or persistent store. Guest context expires with the current browser session and must not be promoted into an account profile on sign-in.
+- Registered customer requests may load the saved response-style, proactive-assistance and quiet-mode preferences only after customer authentication is verified server-side.
+- Account preferences are customer-authored controls, not inferred memory. They do not grant either AI consent purpose.
+- Do not enable LangGraph long-term memory, a persistent checkpointer, Mem0 or another memory store in SIM-043.
+- Any later durable checkpointing or memory must be separately designed around purpose-specific consent, retention, withdrawal, deletion, provenance and access controls.
+
+### 13.4 Read-only marketplace tools and grounding
+
+The graph may call only server-owned, read-only context tools. These tools must query the same published/eligible product and service discovery boundaries used by the marketplace, then project a minimal allowlisted context for model consumption.
+
+Never pass supplier costs, provider contact details, private/admin fields, customer contact data, delivery addresses, payment references, raw IP/user-agent data, authentication tokens or arbitrary browser-supplied catalogue facts into model context. The browser may provide a user question and offering identifiers; the server must resolve and validate every identifier and all canonical facts itself.
+
+The model may explain and compare retrieved offerings but cannot establish or alter a canonical fact. Any offering references in the response must be checked against the request's trusted context before returning them. Prices, eligibility, stock, service availability, cart totals and order state must be fetched from authoritative marketplace services when needed; the model must not calculate or invent them as authoritative values.
+
+No graph tool may add/remove cart lines, start checkout, create/update/cancel orders, submit payments, alter bookings, reserve inventory or mutate provider/catalogue records. Commerce actions remain in existing explicit marketplace UI/API flows.
+
+### 13.5 Queue boundary: existing outbox plus PGMQ
+
+The marketplace transactional outbox remains the only source-to-Intelligence delivery boundary for committed marketplace lifecycle facts. Do not replace it with PGMQ and do not add PGMQ to the marketplace database for this purpose.
+
+PGMQ is a candidate for durable asynchronous processing after events have reached the separate Intelligence database: for example, consent-eligible journey aggregation, derived-context refresh, evaluation jobs and other bounded worker tasks. Queue payloads must contain only references to permitted Intelligence records or minimal allowlisted metadata; workers must re-check consent and deletion/withdrawal state before deriving account-linked context.
+
+PGMQ must not be used for synchronous Companion inference, and a queue outage must not block browsing, cart or checkout. No PGMQ extension, queue, worker, schedule or hosted configuration is provisioned by this design decision. Before adoption, verify extension availability and version, database roles, RLS/grants, queue visibility timeout, retry/dead-letter policy, idempotency, archival/retention and worker concurrency in the separate non-production Intelligence project.
+
+Supabase documents PGMQ as a PostgreSQL-native queue with visibility timeouts and message archival: https://supabase.com/docs/guides/queues/pgmq. LangGraph.js documents deterministic and model-driven graph nodes, persistence, streaming and human-in-the-loop orchestration: https://langchain-ai.github.io/langgraphjs/.
+
+### 13.6 SIM-043 implementation sequence and gates
+
+1. Define the Companion HTTP request/response schema and provider-neutral model adapter contract; add contract tests with a disabled adapter.
+2. Build server-owned canonical product/service context projections and read-only tool interfaces; test exclusion of private fields and rejection of untrusted offering identifiers.
+3. Add a request-scoped LangGraph workflow with deterministic context and policy nodes. Keep guest graph state ephemeral and do not configure a durable checkpointer.
+4. Integrate verified customer preferences and quiet/proactive controls without conflating preferences with either consent purpose.
+5. Add timeout, cancellation, rate-limit, request-size, structured-output validation and safe provider-failure handling.
+6. Add UI integration only after the API contract is stable; preserve guest checkout and existing marketplace flows.
+7. Verify no commerce side effects, no guest persistence, no cross-visit state, no provider credential leakage, and no behavioural telemetry. SIM-044 remains responsible for consent-gated journey events.
+8. Select and configure a model provider in non-production only after a separate explicit provider decision. Live inference remains disabled until that gate passes.
+
+SIM-043 does not provision a separate Intelligence project, install or enable PGMQ, configure model secrets, apply database migrations, enable publishers or schedules, deploy, or change protected branches. Mem0 and persistent memory remain deferred to a separately approved governance and implementation task.
+
