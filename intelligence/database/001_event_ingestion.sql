@@ -13,6 +13,13 @@ $$;
 CREATE SCHEMA IF NOT EXISTS intelligence AUTHORIZATION postgres;
 REVOKE ALL ON SCHEMA intelligence FROM PUBLIC, anon, authenticated, service_role;
 GRANT USAGE ON SCHEMA intelligence TO intelligence_ingest;
+DO $
+DECLARE
+  database_name text := current_database();
+BEGIN
+  EXECUTE format('GRANT CONNECT ON DATABASE %I TO intelligence_ingest', database_name);
+END
+$;
 
 CREATE TABLE IF NOT EXISTS intelligence.events (
   event_id uuid NOT NULL,
