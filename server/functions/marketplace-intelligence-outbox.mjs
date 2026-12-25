@@ -82,7 +82,7 @@ async function claimBatch(limit, claimToken) {
   const client = await defaultPool().connect();
   try {
     await client.query('BEGIN');
-    const result = await client.query(\`
+    const result = await client.query(`
       WITH candidates AS (
         SELECT id
         FROM private.marketplace_intelligence_outbox
@@ -106,7 +106,7 @@ async function claimBatch(limit, claimToken) {
       RETURNING outbox.id, outbox.event_id, outbox.source, outbox.event_type,
                 outbox.schema_version, outbox.occurred_at, outbox.correlation_id,
                 outbox.session_key, outbox.payload, outbox.attempt_count
-    \`, [limit, claimToken, INTELLIGENCE_OUTBOX_MAX_ATTEMPTS, INTELLIGENCE_OUTBOX_LOCK_SECONDS]);
+    `, [limit, claimToken, INTELLIGENCE_OUTBOX_MAX_ATTEMPTS, INTELLIGENCE_OUTBOX_LOCK_SECONDS]);
     await client.query('COMMIT');
     return result.rows;
   } catch (error) {
@@ -118,7 +118,7 @@ async function claimBatch(limit, claimToken) {
 }
 
 async function markPublished(ids, claimToken) {
-  const result = await defaultPool().query(\`
+  const result = await defaultPool().query(`
     UPDATE private.marketplace_intelligence_outbox
     SET delivery_status = 'published',
         published_at = now(),
@@ -129,12 +129,12 @@ async function markPublished(ids, claimToken) {
       AND claim_token = $2::uuid
       AND delivery_status = 'processing'
     RETURNING id
-  \`, [ids, claimToken]);
+  `, [ids, claimToken]);
   return result.rowCount || 0;
 }
 
 async function markFailed(ids, claimToken, errorCode, nextAttemptAt, deadLetterImmediately = false) {
-  const result = await defaultPool().query(\`
+  const result = await defaultPool().query(`
     UPDATE private.marketplace_intelligence_outbox
     SET delivery_status = CASE
           WHEN $5::boolean OR attempt_count >= $6::smallint THEN 'dead_lettered'
@@ -148,7 +148,7 @@ async function markFailed(ids, claimToken, errorCode, nextAttemptAt, deadLetterI
       AND claim_token = $2::uuid
       AND delivery_status = 'processing'
     RETURNING delivery_status
-  \`, [ids, claimToken, nextAttemptAt, errorCode, INTELLIGENCE_OUTBOX_MAX_ATTEMPTS]);
+  `, [ids, claimToken, nextAttemptAt, errorCode, deadLetterImmediately, INTELLIGENCE_OUTBOX_MAX_ATTEMPTS]);
   return {
     updated: result.rowCount || 0,
     deadLettered: result.rows.filter(row => row.delivery_status === 'dead_lettered').length,
