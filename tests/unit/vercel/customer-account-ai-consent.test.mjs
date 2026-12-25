@@ -16,7 +16,7 @@ vi.mock('pg', () => ({
 
 vi.mock('../../../server/functions/_shared/customer-auth.mjs', () => ({
   requireVerifiedCustomer: mocks.requireVerifiedCustomer,
-  normalizeCustomerPhone: (value) => String(value || '').replace(/\\D/g, ''),
+  normalizeCustomerPhone: (value) => String(value || '').replace(/\D/g, ''),
 }));
 
 import customerAccount from '../../../server/functions/customer-account.mjs';
