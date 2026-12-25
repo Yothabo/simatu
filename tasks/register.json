@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-039",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:20:52.223Z",
+  "updatedAt": "2026-12-25T14:24:41.558Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -6912,9 +6912,41 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote branch source inspected; local working-tree status unavailable through GitHub API",
           "changedFiles": []
+        },
+        {
+          "note": "Implemented the first Intelligence slice: independent database configuration, signed event ingestion, strict versioned event contracts, idempotent persistence, private-schema SQL and Vercel route registration. Marketplace publishers and hosted database activation remain deferred.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T14:24:41.558Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "branch-head changes committed through GitHub Contents API; local working-tree status unavailable",
+          "changedFiles": [
+            ".env.example",
+            "api/core.mjs",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "intelligence/contracts/events.mjs",
+            "intelligence/database/001_event_ingestion.sql",
+            "intelligence/runtime/database.mjs",
+            "intelligence/server/ingest.mjs",
+            "server/functions/intelligence-events.mjs",
+            "tasks/register.json",
+            "tests/unit/intelligence/event-ingestion.test.mjs",
+            "vercel.json"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        ".env.example",
+        "api/core.mjs",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "intelligence/contracts/events.mjs",
+        "intelligence/database/001_event_ingestion.sql",
+        "intelligence/runtime/database.mjs",
+        "intelligence/server/ingest.mjs",
+        "server/functions/intelligence-events.mjs",
+        "tasks/register.json",
+        "tests/unit/intelligence/event-ingestion.test.mjs",
+        "vercel.json"
+      ],
       "verification": {
         "checks": []
       },
@@ -6925,7 +6957,7 @@
         "No consented durable customer identity, memory, AI model, background worker or Shopping Companion UI is included in this foundation task."
       ],
       "createdAt": "2026-12-25T14:19:51.176Z",
-      "updatedAt": "2026-12-25T14:20:52.223Z",
+      "updatedAt": "2026-12-25T14:24:41.558Z",
       "activatedAt": "2026-12-25T14:19:59.460Z"
     }
   ],
