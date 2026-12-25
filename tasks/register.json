@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-042",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:06:17.085Z",
+  "updatedAt": "2026-12-25T16:07:54.368Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7395,7 +7395,7 @@
       "title": "Implement account-gated Shopping Companion and AI preference controls",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7427,7 +7427,12 @@
         "Add guest/account access, consent control, withdrawal and no-commerce-side-effect tests; run task governance, TypeScript, production build and unit tests.",
         "Do not apply migrations, provision hosted projects/secrets, deploy, schedule production jobs, or modify main/beta."
       ],
-      "stageRecords": {},
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the customer identity and route architecture, the isolated customer Supabase client, the guest checkout OTP/order-claim flow, the customer-account API, the marketplace cart and the homepage profile navigation. Confirmed the homepage profile button navigates to /profile but App.tsx has no /profile route; no customer profile/settings page, customer auth provider, AI preference controls or Shopping Companion UI/backend exists. Customer OTP auth is isolated under storage key simatu-customer-auth and currently used by checkout only. Guest checkout does not require an account; cart state is browser localStorage. The account API currently supports profile read/update and purpose-specific AI consent, but no AI preference persistence. Existing discovery analytics is separate and must not be reused as a customer identity.",
+          "completedAt": "2026-12-25T16:07:54.368Z"
+        }
+      },
       "checkpoints": [
         {
           "note": "Reordered the next Intelligence work so the customer-facing guest/account Shopping Companion and AI preference controls are delivered before consent-gated behavioural telemetry.",
@@ -7435,6 +7440,16 @@
           "createdAt": "2026-12-25T16:05:51.469Z",
           "branch": "codex/simatu-work",
           "gitStatus": "task queue refinement only; no application source changes",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "SIM-042 inspection completed: confirmed missing customer profile route/settings UI and no Shopping Companion client/backend; existing isolated OTP identity and consent API provide the account boundary.",
+          "stage": "inspect",
+          "createdAt": "2026-12-25T16:07:54.368Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "inspection only; no application source changes",
           "changedFiles": [
             "tasks/register.json"
           ]
@@ -7447,7 +7462,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:06:17.085Z",
+      "updatedAt": "2026-12-25T16:07:54.368Z",
       "activatedAt": "2026-12-25T16:06:17.085Z"
     },
     {
