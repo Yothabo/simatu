@@ -41,11 +41,12 @@ beforeEach(() => {
 describe('customer AI consent API', () => {
   it('defaults both AI purposes to disabled for a newly created account', async () => {
     mocks.clientQuery
+      .mockResolvedValueOnce({}) // BEGIN
       .mockResolvedValueOnce({ rows: [{ id: customerId, account_status: 'active' }] })
-      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({}) // profile creation
       .mockResolvedValueOnce({ rows: [{ customer_id: customerId, account_status: 'active' }] })
       .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({});
+      .mockResolvedValueOnce({}); // COMMIT
 
     const response = await customerAccount(makeRequest('GET'));
     const payload = await response.json();

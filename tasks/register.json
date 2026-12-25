@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:58:44.127Z",
+  "updatedAt": "2026-12-25T16:01:13.633Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7306,6 +7306,17 @@
             "tasks/register.json",
             "tests/unit/vercel/customer-account-ai-consent.test.mjs"
           ]
+        },
+        {
+          "note": "Corrected the customer AI consent GET test to model the transaction BEGIN and customer/profile bootstrap queries before reading consent state; prior CI isolated one failing test fixture, with implementation/build checks passing.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T16:01:13.633Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "test fixture correction prepared on authorized work branch",
+          "changedFiles": [
+            "tests/unit/vercel/customer-account-ai-consent.test.mjs",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -7321,7 +7332,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T15:58:44.127Z",
+      "updatedAt": "2026-12-25T16:01:13.633Z",
       "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],
