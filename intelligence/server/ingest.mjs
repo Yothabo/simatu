@@ -23,8 +23,10 @@ export function isValidIntelligenceDatabaseUrl(value) {
 }
 
 export function signIntelligenceRequest(secret, timestamp, rawBody) {
+  const body = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(String(rawBody), 'utf8');
   return createHmac('sha256', secret)
-    .update(String(timestamp) + '.' + rawBody, 'utf8')
+    .update(Buffer.from(String(timestamp) + '.', 'utf8'))
+    .update(body)
     .digest('hex');
 }
 
@@ -76,11 +78,11 @@ export function createIntelligenceEventIngestHandler({
 
     let rawBody;
     try {
-      rawBody = await request.text();
+      rawBody = Buffer.from(await request.arrayBuffer());
     } catch {
       return json({ error: 'Unable to read event batch.' }, 400);
     }
-    if (Buffer.byteLength(rawBody, 'utf8') > MAX_INTELLIGENCE_BODY_BYTES) {
+    if (rawBody.byteLength > MAX_INTELLIGENCE_BODY_BYTES) {
       return json({ error: 'Event batch is too large.' }, 413);
     }
 
@@ -96,9 +98,16 @@ export function createIntelligenceEventIngestHandler({
       return json({ error: 'Event signature is invalid or expired.' }, 401);
     }
 
+    let decodedBody;
+    try {
+      decodedBody = new TextDecoder('utf-8', { fatal: true }).decode(rawBody);
+    } catch {
+      return json({ error: 'Event batch must be valid UTF-8.' }, 400);
+    }
+
     let body;
     try {
-      body = JSON.parse(rawBody);
+      body = JSON.parse(decodedBody);
     } catch {
       return json({ error: 'Invalid JSON.' }, 400);
     }
