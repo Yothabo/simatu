@@ -83,7 +83,7 @@ describe('Marketplace Intelligence outbox publisher', () => {
 
     const response = await handler(cronRequest());
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, claimed: 1, published: 1, duplicates: 0 });
+    expect(await response.json()).toEqual({ ok: true, claimed: 1, published: 1, duplicates: 0, invalid: 0 });
     expect(claim).toHaveBeenCalledWith(INTELLIGENCE_OUTBOX_BATCH_SIZE, expect.any(String));
     expect(publish).toHaveBeenCalledOnce();
     expect(outbound.url).toBe(env.INTELLIGENCE_INGESTION_URL);
@@ -119,7 +119,7 @@ describe('Marketplace Intelligence outbox publisher', () => {
     });
     const response = await handler(cronRequest());
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true, claimed: 0, published: 0, duplicates: 0 });
+    expect(await response.json()).toEqual({ ok: true, claimed: 0, published: 0, duplicates: 0, invalid: 0 });
     expect(publish).not.toHaveBeenCalled();
   });
 
@@ -145,7 +145,7 @@ describe('Marketplace Intelligence outbox publisher', () => {
   });
 
   it('quarantines an invalid stored event instead of sending it to Intelligence', async () => {
-    const fail = vi.fn().mockResolvedValue({ updated: 1, deadLettered: 0 });
+    const fail = vi.fn().mockResolvedValue({ updated: 1, deadLettered: 1 });
     const publish = vi.fn();
     const handler = createIntelligenceOutboxPublisherHandler({
       env,
@@ -159,9 +159,37 @@ describe('Marketplace Intelligence outbox publisher', () => {
       logger: { error: vi.fn() },
     });
     const response = await handler(cronRequest());
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, claimed: 1, published: 0, duplicates: 0, invalid: 1 });
     expect(fail).toHaveBeenCalledWith([eventRow.id], expect.any(String), 'INVALID_OUTBOX_EVENT', expect.any(String), true);
     expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('quarantines a poison event without blocking valid events in the same claimed batch', async () => {
+    const invalidRow = {
+      ...eventRow,
+      id: '18',
+      event_id: 'b9f8bb68-9a7b-4d2c-8e21-8b2b2a4f1003',
+      payload: { order_id: orderId, order_status: 'pending', email: 'private@example.test' },
+    };
+    const fail = vi.fn().mockResolvedValue({ updated: 1, deadLettered: 1 });
+    const complete = vi.fn().mockResolvedValue(1);
+    const publish = vi.fn().mockResolvedValue(new Response(JSON.stringify({ accepted: 1, duplicates: 0 }), { status: 202 }));
+    const handler = createIntelligenceOutboxPublisherHandler({
+      env,
+      claim: vi.fn().mockResolvedValue([eventRow, invalidRow]),
+      publish,
+      complete,
+      fail,
+      now: () => fixedNow,
+      logger: { error: vi.fn() },
+    });
+    const response = await handler(cronRequest());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, claimed: 2, published: 1, duplicates: 0, invalid: 1 });
+    expect(fail).toHaveBeenCalledWith([invalidRow.id], expect.any(String), 'INVALID_OUTBOX_EVENT', expect.any(String), true);
+    expect(complete).toHaveBeenCalledWith([eventRow.id], expect.any(String));
+    expect(JSON.parse(publish.mock.calls[0][1].body).events).toHaveLength(1);
   });
 
   it('rejects an invalid acknowledgement and does not mark events published', async () => {
