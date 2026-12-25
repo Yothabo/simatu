@@ -1,6 +1,7 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { Pool } from 'pg';
 import { signIntelligenceRequest } from '../../intelligence/server/ingest.mjs';
+import { validateIntelligenceEvent } from '../../intelligence/contracts/events.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 export const INTELLIGENCE_OUTBOX_BATCH_SIZE = 50;
@@ -209,12 +210,19 @@ export function createIntelligenceOutboxPublisherHandler({
     let events;
     try {
       events = rows.map(eventFromRow);
-      if (events.some(event => event.source !== 'simatu-marketplace')) {
-        throw new Error('Unexpected event source.');
+      for (const event of events) {
+        if (event.source !== 'simatu-marketplace') throw new Error('Unexpected event source.');
+        const validationError = validateIntelligenceEvent(event);
+        if (validationError) throw new Error('Invalid stored event: ' + validationError);
       }
     } catch (error) {
       const ids = rows.map(row => row.id);
-      await fail(ids, claimToken, 'INVALID_OUTBOX_EVENT', new Date(now() + 60000).toISOString());
+      try {
+        await fail(ids, claimToken, 'INVALID_OUTBOX_EVENT', new Date(now() + 60000).toISOString());
+      } catch (markError) {
+        logger.error('[intelligence-outbox] invalid-event state update failed', markError?.code || 'unknown');
+        return json({ error: 'An invalid outbox event could not be quarantined.' }, 503);
+      }
       logger.error('[intelligence-outbox] invalid stored event', 'INVALID_OUTBOX_EVENT');
       return json({ error: 'An outbox event failed validation.' }, 500);
     }
