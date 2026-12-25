@@ -47,8 +47,9 @@ async function profile(user, body = null) {
        FROM public.customer_accounts ca JOIN public.customer_profiles cp ON cp.customer_id = ca.id
        WHERE ca.id = $1`, [account.customer.id],
     );
+    const consent = await readAiConsent(client, account.customer.id);
     await client.query('COMMIT');
-    return json({ customer: result.rows[0] });
+    return json({ customer: result.rows[0], ai_consent: consent });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('[customer-account] profile request failed', error?.code || null);
@@ -56,8 +57,71 @@ async function profile(user, body = null) {
   } finally { client.release(); }
 }
 
-async function claimOrder(request, user, verifiedPhone) {
-  const body = await request.json().catch(() => null);
+const AI_CONSENT_PURPOSES = Object.freeze({
+  ai_personalisation: 'personalisation',
+  ai_persistent_memory: 'persistent_memory',
+});
+const AI_CONSENT_NOTICE_VERSION = 'simatu-ai-consent-v1';
+
+async function readAiConsent(client, customerId) {
+  const result = await client.query(
+    `SELECT DISTINCT ON (purpose) purpose, decision, created_at
+     FROM public.customer_consent_events
+     WHERE customer_id = $1 AND purpose = ANY($2::text[])
+     ORDER BY purpose, created_at DESC, id DESC`,
+    [customerId, Object.keys(AI_CONSENT_PURPOSES)],
+  );
+  const state = {
+    personalisation: { enabled: false, decision: null, updated_at: null },
+    persistent_memory: { enabled: false, decision: null, updated_at: null },
+  };
+  for (const row of result.rows || []) {
+    const key = AI_CONSENT_PURPOSES[row.purpose];
+    if (!key) continue;
+    state[key] = {
+      enabled: row.decision === 'granted',
+      decision: row.decision,
+      updated_at: row.created_at,
+    };
+  }
+  return state;
+}
+
+async function updateAiConsent(user, body) {
+  const allowedKeys = new Set(['action', 'purpose', 'decision']);
+  if (Object.keys(body).some((key) => !allowedKeys.has(key))
+    || !Object.hasOwn(AI_CONSENT_PURPOSES, body.purpose)
+    || !['granted', 'withdrawn', 'declined'].includes(body.decision)) {
+    return json({ error: 'A valid AI consent purpose and decision are required.' }, 400);
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const account = await ensureCustomer(client, user);
+    if (account.error) {
+      await client.query('ROLLBACK');
+      return json({ error: account.error }, account.status);
+    }
+    await client.query(
+      `INSERT INTO public.customer_consent_events
+        (customer_id, store_id, purpose, channel, decision, collection_source, notice_version)
+       VALUES ($1, NULL, $2, 'in_app', $3, 'customer_account_ai_controls', $4)`,
+      [account.customer.id, body.purpose, body.decision, AI_CONSENT_NOTICE_VERSION],
+    );
+    const consent = await readAiConsent(client, account.customer.id);
+    await client.query('COMMIT');
+    return json({ updated: true, ai_consent: consent });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('[customer-account] AI consent update failed', error?.code || null);
+    return json({ error: 'AI consent settings are temporarily unavailable.' }, 500);
+  } finally {
+    client.release();
+  }
+}
+
+async function claimOrder(body, user, verifiedPhone) {
   const orderNumber = typeof body?.order_number === 'string' ? body.order_number.trim() : '';
   if (!/^SM-[0-9]{6}-(?:[A-F0-9]{6}|[A-F0-9]{16})$/i.test(orderNumber)) return json({ error: 'Enter a valid order reference.' }, 400);
   const client = await pool.connect();
@@ -115,9 +179,13 @@ export default async function handler(request) {
       if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'A valid profile update is required.' }, 400);
       return await profile(auth.user, body);
     }
-    const body = await request.clone().json().catch(() => null);
-    if (body?.action !== 'claim_marketplace_order') return json({ error: 'Unsupported customer account action.' }, 400);
-    return await claimOrder(request, auth.user, auth.phone);
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json({ error: 'A valid customer account action is required.' }, 400);
+    }
+    if (body.action === 'claim_marketplace_order') return await claimOrder(body, auth.user, auth.phone);
+    if (body.action === 'set_ai_consent') return await updateAiConsent(auth.user, body);
+    return json({ error: 'Unsupported customer account action.' }, 400);
   } catch (error) {
     console.error('[customer-account] request failed', error?.code || null);
     return json({ error: 'Customer account service is temporarily unavailable.' }, 500);

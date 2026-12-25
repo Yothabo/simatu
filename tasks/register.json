@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:48:45.128Z",
+  "updatedAt": "2026-12-25T15:57:30.585Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7279,10 +7279,28 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Implemented authenticated, purpose-specific AI consent read/grant/withdrawal in the customer-account API, extended the consent ledger purpose/channel constraints, added focused tests and documented that behavioural event capture and persistent memory remain disabled pending retention governance.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T15:57:30.585Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "source changes prepared for branch commit; hosted database and deployment untouched",
+          "changedFiles": [
+            "database/migrations/20261225_002_customer_intelligence_consent.sql",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "server/functions/customer-account.mjs",
+            "tests/unit/vercel/customer-account-ai-consent.test.mjs",
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
-        "tasks/register.json"
+        "database/migrations/20261225_002_customer_intelligence_consent.sql",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "server/functions/customer-account.mjs",
+        "tasks/register.json",
+        "tests/unit/vercel/customer-account-ai-consent.test.mjs"
       ],
       "verification": {
         "checks": []
@@ -7290,7 +7308,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T15:48:45.128Z",
+      "updatedAt": "2026-12-25T15:57:30.585Z",
       "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],

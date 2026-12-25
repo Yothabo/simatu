@@ -112,3 +112,19 @@ The following public repositories were inspected as potential building blocks. T
 | `langchain-ai/langgraphjs` — https://github.com/langchain-ai/langgraphjs | MIT TypeScript framework for stateful agents, durable execution, long-term memory and human-in-the-loop control. | Strong future candidate for orchestrating the Shopping Companion in the existing Node.js/TypeScript stack. It is an orchestration framework, not the customer data store or commerce authority. |
 
 The implementation therefore keeps the marketplace integration in the existing Node.js/PostgreSQL runtime, uses a narrow first-party SQL outbox and HMAC publisher, and reserves PGMQ as a candidate for the independent Intelligence processing queue. No external repository is vendored or installed.
+
+
+## 11. Customer AI consent boundary (SIM-041)
+
+The customer-account API now exposes an authenticated, purpose-specific AI consent state. The existing append-only `customer_consent_events` ledger is extended with two independent purposes:
+
+- `ai_personalisation`: permission for future behavioural signals to be used for account-level personalisation.
+- `ai_persistent_memory`: permission for future cross-session memory retention.
+
+Both purposes default to disabled. Their decisions are recorded with the `in_app` channel, a server-controlled collection source and a server-controlled notice version. They are not inferred from platform marketing, store marketing, service-update consent, order placement or account creation. A withdrawal is a new append-only decision; the latest decision is authoritative.
+
+Only a verified customer account can read or change these controls through `/api/customer-account`. Guests receive no consent-management endpoint and no persistent identity. Account creation unlocks the ability to manage AI preferences, but does not grant either AI purpose. The API deliberately does not accept customer identifiers, channel, collection source or notice version from the browser.
+
+This slice does not emit behavioural Intelligence events, create a customer memory profile, or enable cross-visit personalisation. Existing aggregate discovery analytics remain a separate marketplace analytics purpose and their daily IP/user-agent HMAC must not be reused as an Intelligence identity. Future Intelligence event producers must check the latest purpose decision server-side before accepting or publishing eligible behavioural events; they must reject events after withdrawal and prevent any pending session events from being promoted into personalisation. No browser-unload abandonment event is permitted.
+
+No retention period for subject-linked Intelligence history is approved by this slice. Persistent memory and subject-linked event processing remain disabled until governance approves a retention schedule, withdrawal/deletion handling, notice content and the separate Intelligence processing role. The migration is source-only and has not been applied to any database.
