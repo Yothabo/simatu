@@ -160,7 +160,7 @@ describe('Marketplace Intelligence outbox publisher', () => {
     });
     const response = await handler(cronRequest());
     expect(response.status).toBe(500);
-    expect(fail).toHaveBeenCalledWith([eventRow.id], expect.any(String), 'INVALID_OUTBOX_EVENT', expect.any(String));
+    expect(fail).toHaveBeenCalledWith([eventRow.id], expect.any(String), 'INVALID_OUTBOX_EVENT', expect.any(String), true);
     expect(publish).not.toHaveBeenCalled();
   });
 
