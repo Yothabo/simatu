@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-040",
+  "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:04:12.723Z",
+  "updatedAt": "2026-12-25T15:41:30.762Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7000,7 +7000,7 @@
       "id": "SIM-040",
       "title": "Connect marketplace lifecycle events to Intelligence through a transactional outbox",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
@@ -7046,8 +7046,8 @@
           "approvedToImplement": true
         },
         "verify": {
-          "evidence": "Verified on branch head ca076a9086f53ee8826ad50a6c48c3449d40314d. Simatu Build Verification run 51803865921 passed task register validation, changed-file scope guard, task-controller tests, TypeScript, architecture/production build and all 655 unit tests across 86 test files. The two Intelligence suites were discovered and executed: event-ingestion (13 tests) and marketplace-outbox (13 tests). Supabase Read-Only Audit run 51803865929 passed. Final diff reviewed across all 11 changed paths. No migration was applied, no hosted Intelligence project or secrets were provisioned, and no deployment or production schedule was configured.",
-          "completedAt": "2026-12-25T15:04:12.723Z"
+          "evidence": "Source implementation verification completed on codex/simatu-work. Build Verification run 51804133374 passed task governance, changed-file scope, TypeScript, architecture/build and 655 tests across 86 files; both Intelligence suites ran (13 ingestion tests and 13 outbox tests). Supabase Read-Only Audit run 51804133372 passed. Final source diff was reviewed. Hosted migration, Intelligence project/secrets and scheduling remain explicitly outstanding and are not included in source-task completion.",
+          "completedAt": "2026-12-25T15:41:30.762Z"
         }
       },
       "checkpoints": [
@@ -7183,16 +7183,85 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "The marketplace outbox migration remains unapplied. It requires explicit approval and an operator-run application to the approved non-production marketplace database.",
+        "The marketplace outbox migration remains unapplied and requires separate explicit approval before an operator applies it to the approved non-production marketplace database.",
         "The separate Intelligence Supabase project, restricted database role and server-side HMAC secret remain unprovisioned.",
-        "INTELLIGENCE_INGESTION_URL, INTELLIGENCE_PUBLISHER_ENABLED=true and CRON_SECRET must be configured in Preview and verified before delivery is enabled.",
-        "The publisher route has no schedule configured. Production Vercel scheduling remains untouched.",
-        "Discovery/product/service view events, cart/checkout lifecycle events, consented customer memory, Intelligence-side processing workers and the Shopping Companion remain future implementation slices."
+        "Preview-only ingestion URL, HMAC secret, publisher enable flag and CRON_SECRET must be configured and verified before delivery is enabled.",
+        "The publisher route has no schedule configured; production Vercel scheduling remains untouched."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T15:04:12.723Z",
+      "updatedAt": "2026-12-25T15:41:30.762Z",
       "activatedAt": "2026-12-25T14:42:10.753Z",
-      "diffReviewedAt": "2026-12-25T15:04:12.723Z"
+      "diffReviewedAt": "2026-12-25T15:04:12.723Z",
+      "completedAt": "2026-12-25T15:41:30.762Z"
+    },
+    {
+      "id": "SIM-041",
+      "title": "Implement consent-aware customer journey telemetry for Intelligence",
+      "taskType": "standard",
+      "status": "active",
+      "currentStage": "inspect",
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-039",
+        "SIM-040"
+      ],
+      "scope": [
+        "database/migrations/",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "intelligence/contracts/",
+        "server/functions/marketplace-discovery-event.mjs",
+        "server/functions/marketplace-intelligence-consent.mjs",
+        "api/core.mjs",
+        "vercel.json",
+        "src/shared/cart/",
+        "src/systems/homepage/discover/",
+        "src/systems/marketplace/",
+        "tests/unit/intelligence/",
+        "tests/unit/vercel/"
+      ],
+      "objective": "Connect category, subcategory, product and service views, cart changes and checkout starts to the independent Intelligence event stream only within an explicit, purpose-specific privacy boundary. Keep the marketplace authoritative and prevent anonymous session telemetry from becoming cross-visit customer memory without separate opt-in.",
+      "acceptanceCriteria": [
+        "Audit existing customer consent records, discovery event capture, product/service detail entry points, cart mutation paths and checkout lifecycle before implementation.",
+        "Introduce a distinct AI personalisation and persistent-memory purpose; it must not be inferred from platform marketing or service-update consent and must default to off.",
+        "Support explicit opt-in, withdrawal and effective enforcement; withdrawal stops subsequent behavioural capture and prevents pending session events from being used for personalisation.",
+        "Use short-lived opaque session identifiers for unlinked session context; do not use customer IDs, order IDs, phone numbers, email addresses, IP addresses or user-agent values as Intelligence profile keys.",
+        "Emit only allowlisted category/subcategory/product/service view, cart item add/remove and checkout-start events after consent and server-side validation of published eligible offerings.",
+        "Do not send canonical prices, product/service descriptions, names, addresses, contact details, payment references or arbitrary browser payloads in Intelligence events.",
+        "Make event creation idempotent and rate-limited; validate event schemas and catalogue references server-side.",
+        "Do not emit checkout.abandoned from unload/beacon heuristics. Defer it until a durable server-side checkout lifecycle and expiry mechanism can prove abandonment.",
+        "Define retention, withdrawal and deletion handling for any subject-linked data before enabling cross-visit memory.",
+        "Add focused tests for consent defaults, opt-in, withdrawal, invalid events, idempotency, rate limits and marketplace independence; run full task governance, TypeScript, build and unit tests.",
+        "Do not apply database migrations, provision hosted projects/secrets, deploy, schedule production jobs or modify main/beta."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the current Intelligence event contract and outbox constraints, category/subcategory discovery handler and daily-rotating HMAC visitor key, localStorage-only cart context, guest checkout and post-checkout phone-OTP order claim. Confirmed customer-account endpoints currently expose profile and order-claim operations but no distinct AI-personalisation consent control. Confirmed current Intelligence event taxonomy includes journey event types, but the marketplace outbox migration currently permits only order and inventory event types. No customer contact fields are present in the event contract.",
+          "completedAt": "2026-12-25T15:41:30.762Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "SIM-041 activated after SIM-040 source verification; initial customer-journey and consent boundary inspection recorded.",
+          "stage": "inspect",
+          "createdAt": "2026-12-25T15:41:30.762Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "task register updated through GitHub Contents API; source implementation not yet changed",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "tasks/register.json"
+      ],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-25T15:41:30.762Z",
+      "updatedAt": "2026-12-25T15:41:30.762Z",
+      "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],
   "programme": {
