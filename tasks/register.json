@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:41:30.762Z",
+  "updatedAt": "2026-12-25T15:42:13.089Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7199,7 +7199,7 @@
       "title": "Implement consent-aware customer journey telemetry for Intelligence",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7236,7 +7236,11 @@
       "stageRecords": {
         "inspect": {
           "evidence": "Inspected the current Intelligence event contract and outbox constraints, category/subcategory discovery handler and daily-rotating HMAC visitor key, localStorage-only cart context, guest checkout and post-checkout phone-OTP order claim. Confirmed customer-account endpoints currently expose profile and order-claim operations but no distinct AI-personalisation consent control. Confirmed current Intelligence event taxonomy includes journey event types, but the marketplace outbox migration currently permits only order and inventory event types. No customer contact fields are present in the event contract.",
-          "completedAt": "2026-12-25T15:41:30.762Z"
+          "completedAt": "2026-12-25T15:42:13.089Z"
+        },
+        "assess": {
+          "evidence": "Assessment: existing category/subcategory capture derives a daily HMAC visitor fingerprint from trusted proxy IP plus user-agent; it is neither a durable customer identity nor a UUID session key and must not be repurposed for cross-visit memory. The Intelligence contract already defines category/subcategory/product/service views, cart add/remove and checkout start/abandonment, but the marketplace outbox SQL CHECK constraint and current discovery producer do not yet support those browser events. Cart state is localStorage-only and contains display fields that must never be copied into Intelligence payloads. Guest checkout sends contact and delivery fields only to the marketplace order API; checkout start is not currently emitted, and a browser unload event cannot reliably prove abandonment. The customer-account endpoint currently handles profile retrieval/update and order claiming, not a distinct AI-personalisation consent lifecycle. Therefore event instrumentation must be consent-gated, use a short-lived opaque session context, validate offerings server-side, and keep checkout abandonment deferred until a durable server-owned lifecycle exists.",
+          "completedAt": "2026-12-25T15:42:13.089Z"
         }
       },
       "checkpoints": [
@@ -7246,6 +7250,16 @@
           "createdAt": "2026-12-25T15:41:30.762Z",
           "branch": "codex/simatu-work",
           "gitStatus": "task register updated through GitHub Contents API; source implementation not yet changed",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "SIM-041 inspection and assessment completed; consent and session identity boundaries established before event instrumentation.",
+          "stage": "assess",
+          "createdAt": "2026-12-25T15:42:13.089Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "task register update only; no application source changes",
           "changedFiles": [
             "tasks/register.json"
           ]
@@ -7260,7 +7274,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T15:41:30.762Z",
+      "updatedAt": "2026-12-25T15:42:13.089Z",
       "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],
