@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-043",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:52:09.089Z",
+  "updatedAt": "2026-12-25T16:56:45.326Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7635,7 +7635,11 @@
         "src/shared/",
         "src/systems/homepage/",
         "src/systems/marketplace/",
-        "tests/unit/"
+        "tests/unit/",
+        "package.json",
+        "package-lock.json",
+        ".env.example",
+        "tasks/register.json"
       ],
       "objective": "Provide contextual AI shopping assistance to guests and registered customers. Guests receive standard assistance using ephemeral session-only context; authenticated customers can customise behaviour using their saved preferences. Keep marketplace facts authoritative and persistent memory separately opt-in.",
       "acceptanceCriteria": [
@@ -7649,7 +7653,12 @@
         "Persistent memory remains inactive unless ai_persistent_memory is separately granted and retention/deletion governance and an operational memory processor are approved.",
         "Do not add behavioural journey telemetry in this task; SIM-044 owns that event pipeline and must enforce ai_personalisation consent.",
         "Add tests for guest isolation, authenticated preferences, canonical fact grounding, provider failures/timeouts, rate limiting, quiet mode and no-commerce-side-effects.",
-        "Do not provision hosted secrets, apply migrations, deploy, schedule production jobs, or modify main/beta."
+        "Do not provision hosted secrets, apply migrations, deploy, schedule production jobs, or modify main/beta.",
+        "Use LangGraph.js as a request-scoped TypeScript workflow orchestrator; do not configure durable guest checkpoints, cross-visit guest state or long-term memory.",
+        "Define a provider-neutral server-only model adapter contract; keep live inference disabled until a model provider is explicitly selected and configured.",
+        "Expose only server-owned read-only marketplace context tools to the graph; validate offering references and ground all commerce facts in canonical marketplace sources.",
+        "Keep PGMQ outside the marketplace database; evaluate it only for asynchronous processing in the separate Intelligence data plane, without blocking synchronous shopping or checkout.",
+        "Do not install or activate Mem0 or another persistent-memory processor in SIM-043."
       ],
       "stageRecords": {
         "inspect": {
@@ -7659,6 +7668,11 @@
         "assess": {
           "evidence": "Assessment: a safe Companion requires a server-only model adapter, a strict request/response contract, request-size and rate limits, timeout handling, and canonical offering context fetched from the public product and provider-discovery sources. Product/service context must be allowlisted and must exclude supplier costs, provider contact details, customer data, payment references and arbitrary browser-supplied catalogue facts. Guest requests may use only the current page/session context and must not create a persistent profile. Registered requests must use verified customer auth and saved AI preferences; persistent memory remains disabled regardless of account status until separate consent and retention governance are in place. The repository has no configured model provider, so live inference cannot be enabled until a provider-compatible endpoint and server-side credential are selected.",
           "completedAt": "2026-12-25T16:19:07.667Z"
+        },
+        "plan": {
+          "evidence": "Owner approved the hybrid architecture: Simatu remains the commerce authority; LangGraph.js orchestrates request-scoped Companion workflows; model calls sit behind a provider-neutral server adapter; PGMQ is evaluated only for asynchronous jobs in the separate Intelligence data plane; persistent memory remains deferred. The architecture decision and implementation gates are documented in docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md. Live inference, PGMQ provisioning, persistent memory, deployments and protected-branch changes are excluded.",
+          "approvedToImplement": true,
+          "completedAt": "2026-12-25T16:56:45.326Z"
         }
       },
       "checkpoints": [
@@ -7681,6 +7695,16 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Hybrid SIM-043 architecture approved; implementation scope expanded for LangGraph.js integration, provider-neutral adapter and required contract tests. Architecture decision committed.",
+          "stage": "plan",
+          "createdAt": "2026-12-25T16:56:45.326Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "architecture decision committed; no runtime dependencies or application inference code changed",
+          "changedFiles": [
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md"
+          ]
         }
       ],
       "changedFiles": [],
@@ -7690,7 +7714,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:05:51.469Z",
-      "updatedAt": "2026-12-25T16:19:07.667Z",
+      "updatedAt": "2026-12-25T16:56:45.326Z",
       "activatedAt": "2026-12-25T16:17:11.791Z"
     },
     {
