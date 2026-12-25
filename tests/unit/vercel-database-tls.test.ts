@@ -185,7 +185,7 @@ describe('Vercel PostgreSQL pool bounds', () => {
       return path.endsWith('.mjs') && readFileSync(path, 'utf8').includes('new Pool(');
     });
 
-    expect(poolFiles.length).toBe(44);
+    expect(poolFiles.length).toBe(45);
 
     const violations = poolFiles.filter((path) => {
       const source = readFileSync(path, 'utf8');
