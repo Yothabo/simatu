@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-042",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:10:12.732Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-043",
+  "updatedAt": "2026-12-25T16:16:28.075Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7394,8 +7394,8 @@
       "id": "SIM-042",
       "title": "Implement account-gated AI preference and consent controls",
       "taskType": "standard",
-      "status": "active",
-      "currentStage": "implement",
+      "status": "complete",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7442,6 +7442,14 @@
           "evidence": "Plan: add constrained customer_profiles AI preference columns with safe defaults; extend customer-account GET/PATCH to expose and validate only those preference fields while retaining the existing append-only AI consent API; add a customer profile page at /profile using the isolated customerSupabase OTP session, profile fetch, preference save, consent grant/withdrawal and sign-out; add the missing route and marketplace export; test authenticated/guest states, preference allowlists, consent separation and route behaviour. Do not implement model inference, guest memory, journey telemetry or apply the migration. Owner authorised continuation with the explicit Proceed instruction and previously approved guest/account policy.",
           "completedAt": "2026-12-25T16:08:32.668Z",
           "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "Implemented the /profile customer route and dark account settings screen using the isolated customerSupabase phone OTP session. Added customer-authenticated profile GET/PATCH support for allowlisted AI preferences (response style, proactive assistance, quiet mode), separate from AI consent events. Exposed independent ai_personalisation and ai_persistent_memory controls, with clear notices that telemetry and memory processors are not active. Added the customer_profiles preference migration, API tests and guest/authenticated UI tests. No model inference, guest identity, behavioural telemetry or persistent memory processing was added.",
+          "completedAt": "2026-12-25T16:16:28.075Z"
+        },
+        "verify": {
+          "evidence": "Verified on codex/simatu-work at commit 462abacd5f34f603b4a8451a582f923a997a79fb. GitHub Actions Simatu Build Verification run 51812819078 passed: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build and 88 unit-test files / 664 tests. Supabase Read-Only Audit run 51812477748 passed. Compared the task activation base b9ca3ac59c58da37818cad87ca2effe9328ea311 to the implementation commit and reviewed all nine changed paths; they are within the declared SIM-042 scope. No migration was applied and no deployment or hosted write occurred.",
+          "completedAt": "2026-12-25T16:16:28.075Z"
         }
       },
       "checkpoints": [
@@ -7493,6 +7501,25 @@
             "tests/unit/customer-profile-page.test.tsx",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "SIM-042 account settings and consent UI verified and completed. Full CI and read-only audit passed; migrations and deployments remain untouched. SIM-043 Companion runtime and SIM-044 telemetry queued.",
+          "stage": "verify",
+          "createdAt": "2026-12-25T16:16:28.075Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "verified source implementation on authorized branch; no hosted database or deployment changes",
+          "changedFiles": [
+            "api/core.mjs",
+            "database/migrations/20261225_003_customer_ai_preferences.sql",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "server/functions/customer-account.mjs",
+            "src/app/App.tsx",
+            "src/systems/marketplace/index.ts",
+            "src/systems/marketplace/profile/CustomerProfilePage.tsx",
+            "tasks/register.json",
+            "tests/unit/customer-profile-page.test.tsx",
+            "tests/unit/vercel/customer-account-ai-consent.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -7508,17 +7535,61 @@
         "tests/unit/vercel/customer-account-ai-consent.test.mjs"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions run 51812819078 passed."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "GitHub Actions run 51812819078 passed."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 51812819078 passed."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "Passed in GitHub Actions run 51812819078."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "Passed in GitHub Actions run 51812819078."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "88 test files and 664 tests passed in run 51812819078."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Run 51812477748 completed successfully."
+          }
+        ]
       },
-      "finalDiffReviewed": false,
-      "outstanding": [],
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "Migration database/migrations/20261225_003_customer_ai_preferences.sql and the prior AI-consent migration remain unapplied; apply only after explicit approval to an approved non-production database.",
+        "The Shopping Companion inference/runtime is not implemented; it is queued as SIM-043 and requires a model-provider/configuration decision before live inference.",
+        "Consent-gated journey telemetry is not implemented; it is queued as SIM-044.",
+        "Persistent-memory processing remains disabled until retention, withdrawal, deletion and notice governance is approved.",
+        "No production or Preview deployment was performed; Vercel Preview status checks have reported an account build-rate-limit failure."
+      ],
       "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:10:12.732Z",
-      "activatedAt": "2026-12-25T16:06:17.085Z"
+      "updatedAt": "2026-12-25T16:16:28.075Z",
+      "activatedAt": "2026-12-25T16:06:17.085Z",
+      "completedAt": "2026-12-25T16:16:28.075Z",
+      "diffReviewedAt": "2026-12-25T16:16:28.075Z"
     },
     {
       "id": "SIM-043",
-      "title": "Implement consent-gated customer journey telemetry for Intelligence",
+      "title": "Implement contextual Shopping Companion runtime for guest and registered shoppers",
       "taskType": "standard",
       "status": "queued",
       "currentStage": null,
@@ -7528,6 +7599,55 @@
         "SIM-040",
         "SIM-041",
         "SIM-042"
+      ],
+      "scope": [
+        "api/core.mjs",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "intelligence/",
+        "server/functions/",
+        "src/shared/",
+        "src/systems/homepage/",
+        "src/systems/marketplace/",
+        "tests/unit/"
+      ],
+      "objective": "Provide contextual AI shopping assistance to guests and registered customers. Guests receive standard assistance using ephemeral session-only context; authenticated customers can customise behaviour using their saved preferences. Keep marketplace facts authoritative and persistent memory separately opt-in.",
+      "acceptanceCriteria": [
+        "Select and document a server-side model-provider adapter before enabling live inference; never expose provider credentials to the browser.",
+        "Provide contextual category, subcategory, product, service and cart assistance for guest shoppers without requiring account creation.",
+        "Guest context is ephemeral and session-scoped only; do not create durable guest IDs, cross-visit profiles or persistent guest memory.",
+        "Authenticated customers receive their saved AI behaviour preferences from the customer profile; guests cannot access or customise those settings.",
+        "Respect quiet mode, proactive-assistance settings and user dismissal controls.",
+        "Treat marketplace catalogue, eligibility, price, stock, cart and order state as authoritative; validate server-side and do not invent or alter commerce facts.",
+        "Do not create, submit, pay, cancel or otherwise mutate orders or payments through the Companion.",
+        "Persistent memory remains inactive unless ai_persistent_memory is separately granted and retention/deletion governance and an operational memory processor are approved.",
+        "Do not add behavioural journey telemetry in this task; SIM-044 owns that event pipeline and must enforce ai_personalisation consent.",
+        "Add tests for guest isolation, authenticated preferences, canonical fact grounding, provider failures/timeouts, rate limiting, quiet mode and no-commerce-side-effects.",
+        "Do not provision hosted secrets, apply migrations, deploy, schedule production jobs, or modify main/beta."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-25T16:05:51.469Z",
+      "updatedAt": "2026-12-25T16:16:28.075Z"
+    },
+    {
+      "id": "SIM-044",
+      "title": "Implement consent-gated customer journey telemetry for Intelligence",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-039",
+        "SIM-040",
+        "SIM-041",
+        "SIM-042",
+        "SIM-043"
       ],
       "scope": [
         "api/core.mjs",
@@ -7567,8 +7687,8 @@
       },
       "finalDiffReviewed": false,
       "outstanding": [],
-      "createdAt": "2026-12-25T16:05:51.469Z",
-      "updatedAt": "2026-12-25T16:05:51.469Z"
+      "createdAt": "2026-12-25T16:16:28.075Z",
+      "updatedAt": "2026-12-25T16:16:28.075Z"
     }
   ],
   "programme": {
