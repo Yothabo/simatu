@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-042",
-  "updatedAt": "2026-12-25T16:05:51.469Z",
+  "activeTaskId": "SIM-042",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-25T16:06:17.085Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7394,8 +7394,8 @@
       "id": "SIM-042",
       "title": "Implement account-gated Shopping Companion and AI preference controls",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7447,7 +7447,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:05:51.469Z"
+      "updatedAt": "2026-12-25T16:06:17.085Z",
+      "activatedAt": "2026-12-25T16:06:17.085Z"
     },
     {
       "id": "SIM-043",
