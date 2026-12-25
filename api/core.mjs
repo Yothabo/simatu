@@ -7,6 +7,7 @@ const handlers = {
   'customer-account': () => import('../server/functions/customer-account.mjs'),
   'marketplace-reservation-expiry': () => import('../server/functions/marketplace-reservation-expiry.mjs'),
   'intelligence-events': () => import('../server/functions/intelligence-events.mjs'),
+  'intelligence-outbox-publisher': () => import('../server/functions/marketplace-intelligence-outbox.mjs'),
 };
 
 async function dispatch(request) {
