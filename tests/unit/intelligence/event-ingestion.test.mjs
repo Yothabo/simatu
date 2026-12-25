@@ -177,12 +177,12 @@ describe('Intelligence ingestion endpoint', () => {
 });
 
 describe('Intelligence SQL isolation', () => {
-  it('uses a private schema, RLS and insert/select-only ingestion privileges', () => {
+  it('uses a private schema, RLS and insert-only ingestion privileges', () => {
     expect(migration).toContain('CREATE SCHEMA IF NOT EXISTS intelligence');
     expect(migration).toContain('ENABLE ROW LEVEL SECURITY');
     expect(migration).toContain('FORCE ROW LEVEL SECURITY');
     expect(migration).toContain('TO intelligence_ingest');
-    expect(migration).not.toMatch(/FOR SELECT\\s+TO intelligence_ingest/i);
+    expect(migration).not.toContain('FOR SELECT');
     expect(migration).toContain('GRANT INSERT ON intelligence.events TO intelligence_ingest');
     expect(migration).toMatch(/REVOKE ALL ON ALL TABLES IN SCHEMA intelligence FROM PUBLIC, anon, authenticated, service_role/i);
     expect(migration).not.toMatch(/GRANT .* TO (PUBLIC|anon|authenticated|service_role)/i);
