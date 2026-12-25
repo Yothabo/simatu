@@ -49,23 +49,21 @@ describe('customer profile AI controls', () => {
   it('shows customisation and independent consent controls only for an authenticated customer', async () => {
     const session = { access_token: 'customer-access-token', user: { id: 'customer-user' } };
     mocks.getSession.mockResolvedValue({ data: { session }, error: null });
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        customer: { customer_id: 'customer-id', display_name: null, preferred_name: null },
-        ai_preferences: { response_style: 'balanced', proactive_assistance: false, quiet_mode: false },
-        ai_consent: {
-          personalisation: { enabled: false, decision: null, updated_at: null },
-          persistent_memory: { enabled: false, decision: null, updated_at: null },
-        },
-      }),
-    });
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      customer: { customer_id: 'customer-id', display_name: null, preferred_name: null },
+      ai_preferences: { response_style: 'balanced', proactive_assistance: false, quiet_mode: false },
+      ai_consent: {
+        personalisation: { enabled: false, decision: null, updated_at: null },
+        persistent_memory: { enabled: false, decision: null, updated_at: null },
+      },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     vi.stubGlobal('fetch', fetchMock);
     renderPage();
 
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('AI behaviour')).toBeTruthy();
-    expect(screen.getByLabelText('Response style')).toBeTruthy();
-    expect(screen.getByLabelText('Allow persistent shopping memory')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Response style' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Allow persistent shopping memory/ })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith('/api/customer-account', expect.objectContaining({
       headers: { Authorization: 'Bearer customer-access-token' },
     }));
