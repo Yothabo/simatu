@@ -207,24 +207,38 @@ export function createIntelligenceOutboxPublisherHandler({
       return json({ error: 'Intelligence outbox returned an oversized batch.' }, 503);
     }
 
-    let events;
-    try {
-      events = rows.map(eventFromRow);
-      for (const event of events) {
-        if (event.source !== 'simatu-marketplace') throw new Error('Unexpected event source.');
-        const validationError = validateIntelligenceEvent(event);
-        if (validationError) throw new Error('Invalid stored event: ' + validationError);
-      }
-    } catch (error) {
-      const ids = rows.map(row => row.id);
+    const validRows = [];
+    const events = [];
+    const invalidIds = [];
+    for (const row of rows) {
       try {
-        await fail(ids, claimToken, 'INVALID_OUTBOX_EVENT', new Date(now() + 60000).toISOString(), true);
+        const event = eventFromRow(row);
+        const validationError = event.source === 'simatu-marketplace'
+          ? validateIntelligenceEvent(event)
+          : 'Unexpected event source.';
+        if (validationError) {
+          invalidIds.push(row.id);
+        } else {
+          validRows.push(row);
+          events.push(event);
+        }
+      } catch {
+        invalidIds.push(row.id);
+      }
+    }
+
+    if (invalidIds.length > 0) {
+      try {
+        await fail(invalidIds, claimToken, 'INVALID_OUTBOX_EVENT', new Date(now() + 60000).toISOString(), true);
       } catch (markError) {
         logger.error('[intelligence-outbox] invalid-event state update failed', markError?.code || 'unknown');
         return json({ error: 'An invalid outbox event could not be quarantined.' }, 503);
       }
-      logger.error('[intelligence-outbox] invalid stored event', 'INVALID_OUTBOX_EVENT');
-      return json({ error: 'An outbox event failed validation.' }, 500);
+      logger.error('[intelligence-outbox] invalid stored event quarantined', 'INVALID_OUTBOX_EVENT');
+    }
+
+    if (validRows.length === 0) {
+      return json({ ok: true, claimed: rows.length, published: 0, duplicates: 0, invalid: invalidIds.length });
     }
 
     const rawBody = JSON.stringify({ events });
@@ -259,11 +273,11 @@ export function createIntelligenceOutboxPublisherHandler({
       }
     } catch (error) {
       if (failureCode === 'PUBLISH_FAILED') failureCode = normalizeErrorCode(error?.code);
-      const maxAttempts = Math.max(...rows.map(row => Number(row.attempt_count) || 1));
+      const maxAttempts = Math.max(...validRows.map(row => Number(row.attempt_count) || 1));
       const delaySeconds = intelligenceOutboxRetryDelaySeconds(maxAttempts);
       try {
         const failure = await fail(
-          rows.map(row => row.id),
+          validRows.map(row => row.id),
           claimToken,
           failureCode,
           new Date(now() + delaySeconds * 1000).toISOString(),
@@ -272,6 +286,7 @@ export function createIntelligenceOutboxPublisherHandler({
         return json({
           error: 'Intelligence delivery failed; retry has been scheduled.',
           claimed: rows.length,
+          invalid: invalidIds.length,
           deadLettered: failure?.deadLettered || 0,
         }, 503);
       } catch (markError) {
@@ -281,8 +296,8 @@ export function createIntelligenceOutboxPublisherHandler({
     }
 
     try {
-      const completed = await complete(rows.map(row => row.id), claimToken);
-      if (completed !== rows.length) {
+      const completed = await complete(validRows.map(row => row.id), claimToken);
+      if (completed !== validRows.length) {
         logger.error('[intelligence-outbox] acknowledgement did not match the claimed batch.');
         return json({ error: 'Intelligence delivery acknowledgement was incomplete.' }, 503);
       }
@@ -296,6 +311,7 @@ export function createIntelligenceOutboxPublisherHandler({
       claimed: rows.length,
       published: result.accepted,
       duplicates: result.duplicates,
+      invalid: invalidIds.length,
     });
   };
 }
