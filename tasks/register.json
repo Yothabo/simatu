@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-040",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:51:38.609Z",
+  "updatedAt": "2026-12-25T14:53:16.165Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7015,7 +7015,8 @@
         "tasks/register.json",
         "tests/unit/intelligence/marketplace-outbox.test.mjs",
         "tests/unit/vercel-database-tls.test.ts",
-        "vercel.json"
+        "vercel.json",
+        "vite.config.ts"
       ],
       "objective": "Publish trusted order and inventory lifecycle events from marketplace database transactions to the independent Simatu Intelligence ingestion endpoint without synchronous network or model dependencies in commerce operations.",
       "acceptanceCriteria": [
@@ -7072,6 +7073,16 @@
           "changedFiles": [
             "tests/unit/vercel-database-tls.test.ts"
           ]
+        },
+        {
+          "note": "Expanded SIM-040 verification scope to ensure Vitest discovers the Intelligence .mjs test suites rather than silently excluding them.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T14:53:16.165Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "source changes committed through GitHub Contents API; local working-tree status unavailable",
+          "changedFiles": [
+            "vite.config.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -7083,7 +7094,8 @@
         "tasks/register.json",
         "tests/unit/intelligence/marketplace-outbox.test.mjs",
         "tests/unit/vercel-database-tls.test.ts",
-        "vercel.json"
+        "vercel.json",
+        "vite.config.ts"
       ],
       "verification": {
         "checks": []
@@ -7095,7 +7107,7 @@
         "No production cron or Vercel Schedule is configured; scheduling must be separately activated after deployment approval."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T14:51:38.609Z",
+      "updatedAt": "2026-12-25T14:53:16.165Z",
       "activatedAt": "2026-12-25T14:42:10.753Z"
     }
   ],
