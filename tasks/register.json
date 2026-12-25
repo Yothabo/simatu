@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-040",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:53:16.165Z",
+  "updatedAt": "2026-12-25T14:55:04.550Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7013,7 +7013,7 @@
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
         "server/functions/marketplace-intelligence-outbox.mjs",
         "tasks/register.json",
-        "tests/unit/intelligence/marketplace-outbox.test.mjs",
+        "tests/unit/intelligence/",
         "tests/unit/vercel-database-tls.test.ts",
         "vercel.json",
         "vite.config.ts"
@@ -7083,6 +7083,16 @@
           "changedFiles": [
             "vite.config.ts"
           ]
+        },
+        {
+          "note": "Included the existing Intelligence ingestion contract tests in SIM-040 because the Vitest discovery correction exposed and repaired their previously unexecuted source.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T14:55:04.550Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "source changes committed through GitHub Contents API; local working-tree status unavailable",
+          "changedFiles": [
+            "tests/unit/intelligence/event-ingestion.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -7092,6 +7102,7 @@
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
         "server/functions/marketplace-intelligence-outbox.mjs",
         "tasks/register.json",
+        "tests/unit/intelligence/event-ingestion.test.mjs",
         "tests/unit/intelligence/marketplace-outbox.test.mjs",
         "tests/unit/vercel-database-tls.test.ts",
         "vercel.json",
@@ -7107,7 +7118,7 @@
         "No production cron or Vercel Schedule is configured; scheduling must be separately activated after deployment approval."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T14:53:16.165Z",
+      "updatedAt": "2026-12-25T14:55:04.550Z",
       "activatedAt": "2026-12-25T14:42:10.753Z"
     }
   ],
