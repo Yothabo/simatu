@@ -128,3 +128,12 @@ Only a verified customer account can read or change these controls through `/api
 This slice does not emit behavioural Intelligence events, create a customer memory profile, or enable cross-visit personalisation. Existing aggregate discovery analytics remain a separate marketplace analytics purpose and their daily IP/user-agent HMAC must not be reused as an Intelligence identity. Future Intelligence event producers must check the latest purpose decision server-side before accepting or publishing eligible behavioural events; they must reject events after withdrawal and prevent any pending session events from being promoted into personalisation. No browser-unload abandonment event is permitted.
 
 No retention period for subject-linked Intelligence history is approved by this slice. Persistent memory and subject-linked event processing remain disabled until governance approves a retention schedule, withdrawal/deletion handling, notice content and the separate Intelligence processing role. The migration is source-only and has not been applied to any database.
+
+
+## 12. Customer AI preferences and profile controls (SIM-042)
+
+The marketplace Profile navigation now has a dedicated `/profile` route. Customer access uses the isolated Supabase customer OTP client; it does not share or replace the administrator session. A guest can continue checkout without an account and sees only the phone sign-in/account-creation surface on the profile route. Account settings are returned only after a verified customer session.
+
+Customer-authored AI behaviour settings are stored separately from inferred shopping memory. The initial allowlist is response style (`concise`, `balanced`, `detailed`), proactive assistance and quiet mode. Defaults are balanced responses, proactive assistance off and quiet mode off. The server validates every field and never accepts arbitrary preference objects or free-form instructions.
+
+The profile screen exposes the independent `ai_personalisation` and `ai_persistent_memory` consent purposes from SIM-041. Account creation and preference changes do not grant either purpose. The UI explains that journey telemetry and persistent-memory processing are not active yet; consent records do not themselves activate those systems. No guest profile, cross-visit guest identity, model inference or behavioural event capture is added by this slice.

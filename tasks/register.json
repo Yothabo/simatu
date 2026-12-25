@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-042",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:08:32.668Z",
+  "updatedAt": "2026-12-25T16:10:12.732Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7474,16 +7474,46 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Implemented the customer /profile route, isolated phone OTP sign-in, account-only AI preferences and independent AI consent controls; added the preference migration and focused API/UI tests. Hosted migration remains unapplied.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T16:10:12.732Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "source changes prepared for authorized branch commit; no hosted database changes",
+          "changedFiles": [
+            "api/core.mjs",
+            "database/migrations/20261225_003_customer_ai_preferences.sql",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "server/functions/customer-account.mjs",
+            "src/app/App.tsx",
+            "src/systems/marketplace/index.ts",
+            "src/systems/marketplace/profile/CustomerProfilePage.tsx",
+            "tests/unit/vercel/customer-account-ai-consent.test.mjs",
+            "tests/unit/customer-profile-page.test.tsx",
+            "tasks/register.json"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "api/core.mjs",
+        "database/migrations/20261225_003_customer_ai_preferences.sql",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "server/functions/customer-account.mjs",
+        "src/app/App.tsx",
+        "src/systems/marketplace/index.ts",
+        "src/systems/marketplace/profile/CustomerProfilePage.tsx",
+        "tasks/register.json",
+        "tests/unit/customer-profile-page.test.tsx",
+        "tests/unit/vercel/customer-account-ai-consent.test.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:03:59.561Z",
-      "updatedAt": "2026-12-25T16:08:32.668Z",
+      "updatedAt": "2026-12-25T16:10:12.732Z",
       "activatedAt": "2026-12-25T16:06:17.085Z"
     },
     {

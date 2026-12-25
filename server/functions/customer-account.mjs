@@ -26,30 +26,79 @@ async function profile(user, body = null) {
     const account = await ensureCustomer(client, user);
     if (account.error) { await client.query('ROLLBACK'); return json({ error: account.error }, account.status); }
     if (body) {
-      const fields = ['display_name', 'preferred_name'];
+      const allowedFields = new Set(['display_name', 'preferred_name', 'ai_preferences']);
       const keys = Object.keys(body);
-      if (!keys.length || keys.some((key) => !fields.includes(key))) {
-        await client.query('ROLLBACK'); return json({ error: 'Only optional display_name and preferred_name fields may be updated.' }, 400);
+      if (!keys.length || keys.some((key) => !allowedFields.has(key))) {
+        await client.query('ROLLBACK'); return json({ error: 'Unsupported customer profile field.' }, 400);
       }
+      const values = [];
+      const sets = [];
       for (const key of keys) {
-        const max = key === 'display_name' ? 120 : 80;
-        if (body[key] !== null && (typeof body[key] !== 'string' || !body[key].trim() || body[key].trim().length > max)) {
-          await client.query('ROLLBACK'); return json({ error: key + ' is invalid.' }, 400);
+        if (key === 'display_name' || key === 'preferred_name') {
+          const max = key === 'display_name' ? 120 : 80;
+          if (body[key] !== null && (typeof body[key] !== 'string' || !body[key].trim() || body[key].trim().length > max)) {
+            await client.query('ROLLBACK'); return json({ error: key + ' is invalid.' }, 400);
+          }
+          values.push(body[key] === null ? null : body[key].trim());
+          sets.push(`${key} = ${values.length + 1}`);
+          continue;
+        }
+        const preferences = body.ai_preferences;
+        const preferenceColumns = {
+          response_style: {
+            column: 'ai_response_style',
+            valid: (value) => ['concise', 'balanced', 'detailed'].includes(value),
+          },
+          proactive_assistance: {
+            column: 'ai_proactive_assistance',
+            valid: (value) => typeof value === 'boolean',
+          },
+          quiet_mode: {
+            column: 'ai_quiet_mode',
+            valid: (value) => typeof value === 'boolean',
+          },
+        };
+        if (!preferences || typeof preferences !== 'object' || Array.isArray(preferences)) {
+          await client.query('ROLLBACK'); return json({ error: 'AI preferences must be an object.' }, 400);
+        }
+        const preferenceKeys = Object.keys(preferences);
+        if (!preferenceKeys.length || preferenceKeys.some((field) => !Object.hasOwn(preferenceColumns, field))) {
+          await client.query('ROLLBACK'); return json({ error: 'Unsupported AI preference.' }, 400);
+        }
+        for (const field of preferenceKeys) {
+          const definition = preferenceColumns[field];
+          const value = preferences[field];
+          if (!definition.valid(value)) {
+            await client.query('ROLLBACK'); return json({ error: 'AI preference ' + field + ' is invalid.' }, 400);
+          }
+          values.push(value);
+          sets.push(`${definition.column} = ${values.length + 1}`);
         }
       }
-      const values = keys.map((key) => body[key] === null ? null : body[key].trim());
-      const sets = keys.map((key, i) => `${key} = $${i + 2}`);
-      await client.query(`UPDATE public.customer_profiles SET ${sets.join(', ')}, updated_at = NOW() WHERE customer_id = $1`, [account.customer.id, ...values]);
+      await client.query(
+        `UPDATE public.customer_profiles SET ${sets.join(', ')}, updated_at = NOW() WHERE customer_id = $1`,
+        [account.customer.id, ...values],
+      );
     }
     const result = await client.query(
       `SELECT ca.id AS customer_id, ca.account_status, ca.created_at,
-              cp.display_name, cp.preferred_name, cp.updated_at AS profile_updated_at
+              cp.display_name, cp.preferred_name, cp.updated_at AS profile_updated_at,
+              cp.ai_response_style, cp.ai_proactive_assistance, cp.ai_quiet_mode
        FROM public.customer_accounts ca JOIN public.customer_profiles cp ON cp.customer_id = ca.id
        WHERE ca.id = $1`, [account.customer.id],
     );
     const consent = await readAiConsent(client, account.customer.id);
+    const row = result.rows[0];
     await client.query('COMMIT');
-    return json({ customer: result.rows[0], ai_consent: consent });
+    return json({
+      customer: row,
+      ai_preferences: {
+        response_style: row.ai_response_style,
+        proactive_assistance: row.ai_proactive_assistance,
+        quiet_mode: row.ai_quiet_mode,
+      },
+      ai_consent: consent,
+    });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('[customer-account] profile request failed', error?.code || null);

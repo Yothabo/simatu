@@ -44,7 +44,7 @@ describe('customer AI consent API', () => {
       .mockResolvedValueOnce({}) // BEGIN
       .mockResolvedValueOnce({ rows: [{ id: customerId, account_status: 'active' }] })
       .mockResolvedValueOnce({}) // profile creation
-      .mockResolvedValueOnce({ rows: [{ customer_id: customerId, account_status: 'active' }] })
+      .mockResolvedValueOnce({ rows: [{ customer_id: customerId, account_status: 'active', ai_response_style: 'balanced', ai_proactive_assistance: false, ai_quiet_mode: false }] })
       .mockResolvedValueOnce({ rows: [] })
       .mockResolvedValueOnce({}); // COMMIT
 
@@ -52,6 +52,11 @@ describe('customer AI consent API', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
+    expect(payload.ai_preferences).toEqual({
+      response_style: 'balanced',
+      proactive_assistance: false,
+      quiet_mode: false,
+    });
     expect(payload.ai_consent).toEqual({
       personalisation: { enabled: false, decision: null, updated_at: null },
       persistent_memory: { enabled: false, decision: null, updated_at: null },
@@ -118,6 +123,50 @@ describe('customer AI consent API', () => {
     expect(unsupported.status).toBe(400);
     expect(extra.status).toBe(400);
     expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('persists only allowlisted customer-authored AI preferences', async () => {
+    mocks.clientQuery
+      .mockResolvedValueOnce({}) // BEGIN
+      .mockResolvedValueOnce({ rows: [{ id: customerId, account_status: 'active' }] })
+      .mockResolvedValueOnce({}) // profile creation
+      .mockResolvedValueOnce({}) // preference update
+      .mockResolvedValueOnce({ rows: [{
+        customer_id: customerId, account_status: 'active',
+        ai_response_style: 'detailed', ai_proactive_assistance: true, ai_quiet_mode: false,
+      }] })
+      .mockResolvedValueOnce({ rows: [] }) // consent
+      .mockResolvedValueOnce({}); // COMMIT
+
+    const response = await customerAccount(makeRequest('PATCH', {
+      ai_preferences: { response_style: 'detailed', proactive_assistance: true, quiet_mode: false },
+    }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.ai_preferences).toEqual({
+      response_style: 'detailed', proactive_assistance: true, quiet_mode: false,
+    });
+    const update = mocks.clientQuery.mock.calls.find(([sql]) => String(sql).includes('UPDATE public.customer_profiles'));
+    expect(update[1]).toEqual([customerId, 'detailed', true, false]);
+    expect(update[0]).toContain('ai_response_style');
+    expect(update[0]).toContain('ai_proactive_assistance');
+    expect(update[0]).toContain('ai_quiet_mode');
+  });
+
+  it('rejects invalid AI preference values', async () => {
+    mocks.clientQuery
+      .mockResolvedValueOnce({}) // BEGIN
+      .mockResolvedValueOnce({ rows: [{ id: customerId, account_status: 'active' }] })
+      .mockResolvedValueOnce({}) // profile creation
+      .mockResolvedValueOnce({}); // ROLLBACK
+
+    const response = await customerAccount(makeRequest('PATCH', {
+      ai_preferences: { response_style: 'invented-style' },
+    }));
+
+    expect(response.status).toBe(400);
+    expect(mocks.clientQuery.mock.calls.some(([sql]) => String(sql).includes('UPDATE public.customer_profiles'))).toBe(false);
   });
 
   it('does not expose consent controls to unauthenticated guests', async () => {
