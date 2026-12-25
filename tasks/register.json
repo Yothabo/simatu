@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-043",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:17:11.791Z",
+  "updatedAt": "2026-12-25T16:19:07.667Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7592,7 +7592,7 @@
       "title": "Implement contextual Shopping Companion runtime for guest and registered shoppers",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7624,8 +7624,28 @@
         "Add tests for guest isolation, authenticated preferences, canonical fact grounding, provider failures/timeouts, rate limiting, quiet mode and no-commerce-side-effects.",
         "Do not provision hosted secrets, apply migrations, deploy, schedule production jobs, or modify main/beta."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the Intelligence contract, ingestion handler, separate Intelligence database runtime, API route registry, public marketplace product catalogue and provider service discovery. The Intelligence subsystem currently supports event ingestion only; package.json contains no AI SDK and .env.example contains no model endpoint, model name or model credential. No Companion UI or inference endpoint exists. Public product discovery filters active/published/general-audience marketplace products and applies pharmaceutical eligibility; provider discovery filters published services, active stores, approved category participation and active prices, but its result also includes public contact fields that must be removed before model context is assembled. Provider-services.mjs is administrator-only and is not suitable for public Companion grounding. Guest checkout remains account-free and customer auth is isolated. No provider choice or model credentials have been configured.",
+          "completedAt": "2026-12-25T16:19:07.667Z"
+        },
+        "assess": {
+          "evidence": "Assessment: a safe Companion requires a server-only model adapter, a strict request/response contract, request-size and rate limits, timeout handling, and canonical offering context fetched from the public product and provider-discovery sources. Product/service context must be allowlisted and must exclude supplier costs, provider contact details, customer data, payment references and arbitrary browser-supplied catalogue facts. Guest requests may use only the current page/session context and must not create a persistent profile. Registered requests must use verified customer auth and saved AI preferences; persistent memory remains disabled regardless of account status until separate consent and retention governance are in place. The repository has no configured model provider, so live inference cannot be enabled until a provider-compatible endpoint and server-side credential are selected.",
+          "completedAt": "2026-12-25T16:19:07.667Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "SIM-043 inspection and assessment completed. Confirmed Intelligence is ingestion-only with no model SDK/provider config; canonical product and provider-discovery sources exist for grounded context, but provider selection is required before live inference.",
+          "stage": "assess",
+          "createdAt": "2026-12-25T16:19:07.667Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "inspection and assessment only; no application source changes",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -7633,7 +7653,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T16:05:51.469Z",
-      "updatedAt": "2026-12-25T16:17:11.791Z",
+      "updatedAt": "2026-12-25T16:19:07.667Z",
       "activatedAt": "2026-12-25T16:17:11.791Z"
     },
     {
