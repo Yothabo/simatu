@@ -60,13 +60,6 @@ CREATE INDEX IF NOT EXISTS intelligence_events_retention_idx
 ALTER TABLE intelligence.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE intelligence.events FORCE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS intelligence_ingest_select ON intelligence.events;
-CREATE POLICY intelligence_ingest_select
-  ON intelligence.events
-  FOR SELECT
-  TO intelligence_ingest
-  USING (true);
-
 DROP POLICY IF EXISTS intelligence_ingest_insert ON intelligence.events;
 CREATE POLICY intelligence_ingest_insert
   ON intelligence.events
@@ -75,6 +68,6 @@ CREATE POLICY intelligence_ingest_insert
   WITH CHECK (true);
 
 REVOKE ALL ON ALL TABLES IN SCHEMA intelligence FROM PUBLIC, anon, authenticated, service_role;
-GRANT SELECT, INSERT ON intelligence.events TO intelligence_ingest;
+GRANT INSERT ON intelligence.events TO intelligence_ingest;
 
 COMMIT;
