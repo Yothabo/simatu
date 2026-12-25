@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:42:52.198Z",
+  "updatedAt": "2026-12-25T15:48:45.128Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7199,7 +7199,7 @@
       "title": "Implement consent-aware customer journey telemetry for Intelligence",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
@@ -7243,9 +7243,10 @@
           "completedAt": "2026-12-25T15:42:13.089Z"
         },
         "plan": {
-          "evidence": "Plan: implement purpose-specific AI personalisation consent as a separate, opt-in control, distinct from platform/store marketing and service-update preferences. Persist versioned grant/withdrawal state server-side, expose it only through authenticated customer-account APIs, and make withdrawal authoritative before any future behavioural event producer is enabled. Do not add browser telemetry in this task. Guest consent requires an explicit product decision because the current guest checkout has no authenticated customer subject; avoid inventing a durable guest identity or treating the daily IP/user-agent HMAC fingerprint as one. Once the consent boundary is implemented and verified, a dependent follow-up task will connect category/subcategory/product/service views, cart changes and checkout starts. Checkout abandonment remains deferred until a durable server-side lifecycle can prove it.",
+          "evidence": "Plan: implement purpose-specific AI personalisation consent as a separate, opt-in control, distinct from platform/store marketing and service-update preferences. Persist versioned grant/withdrawal state server-side, expose it only through authenticated customer-account APIs, and make withdrawal authoritative before any future behavioural event producer is enabled. Do not add browser telemetry in this task. Guest consent requires an explicit product decision because the current guest checkout has no authenticated customer subject; avoid inventing a durable guest identity or treating the daily IP/user-agent HMAC fingerprint as one. Once the consent boundary is implemented and verified, a dependent follow-up task will connect category/subcategory/product/service views, cart changes and checkout starts. Checkout abandonment remains deferred until a durable server-side lifecycle can prove it. Product decision confirmed by user: guest shoppers receive standard contextual AI assistance, but cannot customise AI behaviour or enable account-level persistent personalisation until they create an account. Guest AI context is session-scoped only; no cross-visit memory or guest personalisation controls. Account creation unlocks personalisation controls, with persistent memory still requiring explicit opt-in.",
           "completedAt": "2026-12-25T15:42:52.198Z",
-          "approvedToImplement": false
+          "approvedToImplement": true,
+          "userDecisionAt": "2026-12-25T15:48:45.128Z"
         }
       },
       "checkpoints": [
@@ -7268,6 +7269,16 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "User confirmed guest AI policy: contextual session-scoped assistance is available before registration; AI customisation and account-level persistent personalisation are account-gated. Implementation authorised.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T15:48:45.128Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "task register updated only; consent implementation not yet changed",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -7279,7 +7290,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T15:42:52.198Z",
+      "updatedAt": "2026-12-25T15:48:45.128Z",
       "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],
