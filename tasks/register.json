@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-039",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:19:59.460Z",
+  "updatedAt": "2026-12-25T14:20:52.223Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -6845,7 +6845,7 @@
       "title": "Implement Simatu Intelligence Network foundation and event ingestion",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -6855,7 +6855,9 @@
         ".env.example",
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
         "tasks/register.json",
-        "tests/unit/intelligence"
+        "tests/unit/intelligence",
+        "api/core.mjs",
+        "server/functions/intelligence-events.mjs"
       ],
       "objective": "Establish the independent Intelligence data plane and first durable lifecycle capability: versioned, privacy-minimised marketplace event ingestion with source authentication, replay protection, idempotent persistence and no synchronous dependency from commerce.",
       "acceptanceCriteria": [
@@ -6871,16 +6873,59 @@
         "Document required environment variables, event contract, trust boundary, retention hooks and deployment activation gates.",
         "Run targeted tests, task validation, TypeScript, architecture checks and production build where the available environment permits; record any unverified runtime or hosted integration."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the active task register and governance, Vercel grouped API dispatch and route-map test, discovery event ingestion and rate limiting, PostgreSQL TLS/runtime configuration, environment template, package dependencies, event architecture and background-job standards. Confirmed pg is already installed; Vercel route grouping can add an Intelligence endpoint through api/core.mjs without creating another function group. No hosted database or production configuration was accessed or changed.",
+          "completedAt": "2026-12-25T14:20:52.223Z"
+        },
+        "assess": {
+          "evidence": "The marketplace currently records discovery events in its own database and has trusted purchase events, but no independent Intelligence ingestion boundary. Browser discovery fingerprints rotate daily and are unsuitable for durable cross-visit memory. Checkout identity is collected for fulfilment and must not be copied into Intelligence. The initial safe slice is server-to-server, HMAC-authenticated, allowlisted, idempotent event ingestion into a separately configured database; no model calls, customer profiling, marketplace writes, or automatic personal memory in this task.",
+          "completedAt": "2026-12-25T14:20:52.223Z"
+        },
+        "plan": {
+          "evidence": "Implement a Vercel-routed POST ingestion endpoint backed only by INTELLIGENCE_DATABASE_URL; validate versioned event envelopes and event-specific payload allowlists; authenticate source/timestamp/raw-body HMAC; enforce bounded request/batch sizes and timestamp skew; persist idempotently to a private Intelligence schema; add isolated SQL, tests, environment documentation and architecture notes. Defer marketplace outbox producers, consented stable customer identity, event workers, embeddings, LLMs, proactive notifications and companion UI to separately scoped tasks. Owner explicitly directed implementation of the Intelligence Network; this authorizes the planned first foundation slice.",
+          "completedAt": "2026-12-25T14:20:52.223Z",
+          "approvedToImplement": true
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-25T14:20:52.223Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch source inspected; local working-tree status unavailable through GitHub API",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-25T14:20:52.223Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch source inspected; local working-tree status unavailable through GitHub API",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-25T14:20:52.223Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote branch source inspected; local working-tree status unavailable through GitHub API",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "The separate Intelligence Supabase project and INTELLIGENCE_DATABASE_URL/INTELLIGENCE_INGESTION_SECRET have not been provisioned; SQL will be committed but not applied.",
+        "Marketplace transactional outbox producers and event publishers are intentionally deferred until the ingestion contract is verified.",
+        "No consented durable customer identity, memory, AI model, background worker or Shopping Companion UI is included in this foundation task."
+      ],
       "createdAt": "2026-12-25T14:19:51.176Z",
-      "updatedAt": "2026-12-25T14:19:59.460Z",
+      "updatedAt": "2026-12-25T14:20:52.223Z",
       "activatedAt": "2026-12-25T14:19:59.460Z"
     }
   ],
