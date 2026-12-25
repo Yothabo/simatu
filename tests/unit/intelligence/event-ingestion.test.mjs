@@ -117,7 +117,8 @@ describe('Intelligence request authentication', () => {
     })).toBe(false);
     expect(isValidIntelligenceDatabaseUrl(env.INTELLIGENCE_DATABASE_URL)).toBe(true);
     expect(isValidIntelligenceDatabaseUrl('https://example.test')).toBe(false);
-    expect(isValidIntelligenceDatabaseUrl('postgresql://db.example.test/postgres')).toBe(false);\n    expect(() => intelligenceDatabaseUrl({ SUPABASE_DB_RUNTIME_URL: env.INTELLIGENCE_DATABASE_URL })).toThrow('INTELLIGENCE_DATABASE_URL is required.');
+    expect(isValidIntelligenceDatabaseUrl('postgresql://db.example.test/postgres')).toBe(false);
+    expect(() => intelligenceDatabaseUrl({ SUPABASE_DB_RUNTIME_URL: env.INTELLIGENCE_DATABASE_URL })).toThrow('INTELLIGENCE_DATABASE_URL is required.');
   });
 });
 
