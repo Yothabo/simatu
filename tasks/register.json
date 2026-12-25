@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-040",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:42:10.753Z",
+  "updatedAt": "2026-12-25T14:46:12.458Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7001,7 +7001,7 @@
       "title": "Connect marketplace lifecycle events to Intelligence through a transactional outbox",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-039"
@@ -7029,9 +7029,50 @@
         "Document required environment variables, activation gates, scheduler boundary and operational recovery.",
         "Do not apply migrations, provision a hosted Intelligence database, configure production secrets or deploy production scheduling under this task."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected marketplace order creation and payment transition transactions, central inventory balance updates, the existing private discovery-rate-limit schema and postgres-only runtime grants, the versioned Intelligence event contract, Vercel grouped API dispatch and route-map governance. Confirmed marketplace Vercel runtime connects as the postgres database role. Confirmed Vercel legacy Cron Jobs run against production deployments and were not configured.",
+          "completedAt": "2026-12-25T14:46:12.458Z"
+        },
+        "assess": {
+          "evidence": "Database triggers are the reliable atomic boundary: order and inventory event intent can commit or roll back with authoritative commerce changes. Event payloads can remain limited to order/product/variant IDs and state, with test fixture exclusions. A first-party pg-based outbox avoids adding MikroORM or a broker solely for this hand-off. PGMQ remains a candidate for Intelligence-side queue processing, not a substitute for the marketplace transaction outbox.",
+          "completedAt": "2026-12-25T14:46:12.458Z"
+        },
+        "plan": {
+          "evidence": "Add a private RLS-protected marketplace outbox, non-PII order and inventory triggers, a bounded SKIP LOCKED publisher with leases and claim tokens, exact-body HMAC delivery to the independent endpoint, retry/dead-letter state transitions, Vercel grouped routing, server-only configuration, tests and architecture/reuse documentation. Do not apply SQL, provision hosted databases, configure production schedules or deploy.",
+          "completedAt": "2026-12-25T14:46:12.458Z",
+          "approvedToImplement": true
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Implemented marketplace transactional outbox and protected HMAC publisher; hosted migration and scheduling remain gated.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T14:46:12.458Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "source changes committed to the authorized branch through GitHub Contents API; local working-tree status unavailable",
+          "changedFiles": [
+            ".env.example",
+            "api/core.mjs",
+            "database/migrations/20261225_001_marketplace_intelligence_outbox.sql",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "server/functions/marketplace-intelligence-outbox.mjs",
+            "tasks/register.json",
+            "tests/unit/intelligence/marketplace-outbox.test.mjs",
+            "vercel.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        ".env.example",
+        "api/core.mjs",
+        "database/migrations/20261225_001_marketplace_intelligence_outbox.sql",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "server/functions/marketplace-intelligence-outbox.mjs",
+        "tasks/register.json",
+        "tests/unit/intelligence/marketplace-outbox.test.mjs",
+        "vercel.json"
+      ],
       "verification": {
         "checks": []
       },
@@ -7042,7 +7083,7 @@
         "No production cron or Vercel Schedule is configured; scheduling must be separately activated after deployment approval."
       ],
       "createdAt": "2026-12-25T14:42:10.753Z",
-      "updatedAt": "2026-12-25T14:42:10.753Z",
+      "updatedAt": "2026-12-25T14:46:12.458Z",
       "activatedAt": "2026-12-25T14:42:10.753Z"
     }
   ],
