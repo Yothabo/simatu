@@ -8,6 +8,7 @@ import {
   signIntelligenceRequest,
   verifyIntelligenceRequestSignature,
 } from '../../../intelligence/server/ingest.mjs';
+import { intelligenceDatabaseUrl } from '../../../intelligence/runtime/database.mjs';
 import {
   INTELLIGENCE_EVENT_TYPES,
   validateIntelligenceBatch,
