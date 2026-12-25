@@ -105,8 +105,8 @@ async function updateAiConsent(user, body) {
     }
     await client.query(
       `INSERT INTO public.customer_consent_events
-        (customer_id, store_id, purpose, channel, decision, collection_source, notice_version)
-       VALUES ($1, NULL, $2, 'in_app', $3, 'customer_account_ai_controls', $4)`,
+        (customer_id, store_id, purpose, channel, decision, collection_source, notice_version, created_at)
+       VALUES ($1, NULL, $2, 'in_app', $3, 'customer_account_ai_controls', $4, clock_timestamp())`,
       [account.customer.id, body.purpose, body.decision, AI_CONSENT_NOTICE_VERSION],
     );
     const consent = await readAiConsent(client, account.customer.id);

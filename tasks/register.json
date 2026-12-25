@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:57:30.585Z",
+  "updatedAt": "2026-12-25T15:58:44.127Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7206,18 +7206,19 @@
         "SIM-040"
       ],
       "scope": [
+        "api/core.mjs",
         "database/migrations/",
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
         "intelligence/contracts/",
+        "server/functions/customer-account.mjs",
         "server/functions/marketplace-discovery-event.mjs",
         "server/functions/marketplace-intelligence-consent.mjs",
-        "api/core.mjs",
-        "vercel.json",
         "src/shared/cart/",
         "src/systems/homepage/discover/",
         "src/systems/marketplace/",
         "tests/unit/intelligence/",
-        "tests/unit/vercel/"
+        "tests/unit/vercel/",
+        "vercel.json"
       ],
       "objective": "Connect category, subcategory, product and service views, cart changes and checkout starts to the independent Intelligence event stream only within an explicit, purpose-specific privacy boundary. Keep the marketplace authoritative and prevent anonymous session telemetry from becoming cross-visit customer memory without separate opt-in.",
       "acceptanceCriteria": [
@@ -7293,6 +7294,18 @@
             "tests/unit/vercel/customer-account-ai-consent.test.mjs",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Expanded SIM-041 scope to include the authenticated customer-account API identified by the task-scope guard; consent event timestamps now use insertion-time clock_timestamp() to preserve decision ordering under concurrent account requests.",
+          "stage": "implement",
+          "createdAt": "2026-12-25T15:58:44.127Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "scope correction and consent ordering hardening prepared on authorized work branch",
+          "changedFiles": [
+            "server/functions/customer-account.mjs",
+            "tasks/register.json",
+            "tests/unit/vercel/customer-account-ai-consent.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -7308,7 +7321,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T15:57:30.585Z",
+      "updatedAt": "2026-12-25T15:58:44.127Z",
       "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],
