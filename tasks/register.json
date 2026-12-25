@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-041",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-25T16:01:13.633Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-042",
+  "updatedAt": "2026-12-25T16:03:59.561Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7196,43 +7196,33 @@
     },
     {
       "id": "SIM-041",
-      "title": "Implement consent-aware customer journey telemetry for Intelligence",
+      "title": "Implement account-gated AI consent lifecycle",
       "taskType": "standard",
-      "status": "active",
-      "currentStage": "implement",
+      "status": "complete",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-039",
         "SIM-040"
       ],
       "scope": [
-        "api/core.mjs",
         "database/migrations/",
         "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
-        "intelligence/contracts/",
         "server/functions/customer-account.mjs",
-        "server/functions/marketplace-discovery-event.mjs",
-        "server/functions/marketplace-intelligence-consent.mjs",
-        "src/shared/cart/",
-        "src/systems/homepage/discover/",
-        "src/systems/marketplace/",
-        "tests/unit/intelligence/",
-        "tests/unit/vercel/",
-        "vercel.json"
+        "tests/unit/vercel/"
       ],
-      "objective": "Connect category, subcategory, product and service views, cart changes and checkout starts to the independent Intelligence event stream only within an explicit, purpose-specific privacy boundary. Keep the marketplace authoritative and prevent anonymous session telemetry from becoming cross-visit customer memory without separate opt-in.",
+      "objective": "Persist and expose explicit, purpose-specific customer AI personalisation and persistent-memory consent through authenticated customer-account APIs. Keep guest shoppers session-only, ensure account creation does not imply consent, and keep AI purposes separate from marketing and service-update preferences.",
       "acceptanceCriteria": [
-        "Audit existing customer consent records, discovery event capture, product/service detail entry points, cart mutation paths and checkout lifecycle before implementation.",
-        "Introduce a distinct AI personalisation and persistent-memory purpose; it must not be inferred from platform marketing or service-update consent and must default to off.",
-        "Support explicit opt-in, withdrawal and effective enforcement; withdrawal stops subsequent behavioural capture and prevents pending session events from being used for personalisation.",
-        "Use short-lived opaque session identifiers for unlinked session context; do not use customer IDs, order IDs, phone numbers, email addresses, IP addresses or user-agent values as Intelligence profile keys.",
-        "Emit only allowlisted category/subcategory/product/service view, cart item add/remove and checkout-start events after consent and server-side validation of published eligible offerings.",
-        "Do not send canonical prices, product/service descriptions, names, addresses, contact details, payment references or arbitrary browser payloads in Intelligence events.",
-        "Make event creation idempotent and rate-limited; validate event schemas and catalogue references server-side.",
-        "Do not emit checkout.abandoned from unload/beacon heuristics. Defer it until a durable server-side checkout lifecycle and expiry mechanism can prove abandonment.",
-        "Define retention, withdrawal and deletion handling for any subject-linked data before enabling cross-visit memory.",
-        "Add focused tests for consent defaults, opt-in, withdrawal, invalid events, idempotency, rate limits and marketplace independence; run full task governance, TypeScript, build and unit tests.",
-        "Do not apply database migrations, provision hosted projects/secrets, deploy, schedule production jobs or modify main/beta."
+        "Extend the existing append-only customer consent ledger with distinct ai_personalisation and ai_persistent_memory purposes and an in-app decision channel.",
+        "Both AI purposes default to disabled when no consent event exists.",
+        "Expose consent state only through the authenticated and verified customer-account API.",
+        "Allow an authenticated customer to explicitly grant, decline or withdraw each AI purpose; the latest append-only decision is authoritative.",
+        "Derive the customer identity exclusively from the verified server-side auth session; reject client-supplied customer IDs, channel, collection source and notice version.",
+        "Do not infer AI consent from account creation, order placement, platform marketing, store marketing or service-update consent.",
+        "Keep persistent-memory consent independent and explicit; do not activate memory or cross-visit personalisation in this task.",
+        "Add focused tests for default-off state, grant, withdrawal, invalid purposes and unauthenticated guest rejection.",
+        "Run task governance, TypeScript, production build, full unit tests and the read-only database audit.",
+        "Do not apply the migration, provision hosted projects or secrets, deploy, schedule production jobs, or modify main/beta."
       ],
       "stageRecords": {
         "inspect": {
@@ -7248,6 +7238,14 @@
           "completedAt": "2026-12-25T15:42:52.198Z",
           "approvedToImplement": true,
           "userDecisionAt": "2026-12-25T15:48:45.128Z"
+        },
+        "implement": {
+          "evidence": "Implemented the purpose-specific consent migration and authenticated customer-account API. The API reads the latest append-only decision for each AI purpose, defaults both to off, and records server-controlled in-app grant/decline/withdrawal decisions. Added five focused tests and documented that no behavioural Intelligence events or persistent memory are enabled by this slice.",
+          "completedAt": "2026-12-25T16:03:59.561Z"
+        },
+        "verify": {
+          "evidence": "Verified on codex/simatu-work at commit ecbf5c3b4b209914a6f60f78bc53eeb40e1d0269. GitHub Actions Simatu Build Verification run 51811232322 passed: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build, and 87 unit-test files / 660 tests. Supabase Read-Only Audit run 51811232346 passed. Compared the task base b9477bc68ae1625a503d8c1fcbe63539ec47b05 to the final commit and reviewed all five changed paths; all are within the revised task scope. No migration was applied and no deployment or hosted write occurred.",
+          "completedAt": "2026-12-25T16:03:59.561Z"
         }
       },
       "checkpoints": [
@@ -7317,6 +7315,20 @@
             "tests/unit/vercel/customer-account-ai-consent.test.mjs",
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "SIM-041 consent lifecycle slice verified and completed; follow-up telemetry task created without activation. All checks passed; migration and hosted systems remain untouched.",
+          "stage": "verify",
+          "createdAt": "2026-12-25T16:03:59.561Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "verified source commit on authorized branch; no hosted database or deployment changes",
+          "changedFiles": [
+            "database/migrations/20261225_002_customer_intelligence_consent.sql",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "server/functions/customer-account.mjs",
+            "tasks/register.json",
+            "tests/unit/vercel/customer-account-ai-consent.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -7327,13 +7339,109 @@
         "tests/unit/vercel/customer-account-ai-consent.test.mjs"
       ],
       "verification": {
+        "checks": [
+          {
+            "name": "Task register validation",
+            "status": "passed",
+            "details": "GitHub Actions run 51811232322 passed."
+          },
+          {
+            "name": "Changed-file task scope guard",
+            "status": "passed",
+            "details": "GitHub Actions run 51811232322 passed after adding the customer-account API to the declared scope."
+          },
+          {
+            "name": "Task controller tests",
+            "status": "passed",
+            "details": "GitHub Actions run 51811232322 passed."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in run 51811232322."
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "npm run build passed in run 51811232322."
+          },
+          {
+            "name": "Application unit tests",
+            "status": "passed",
+            "details": "87 test files and 660 tests passed in run 51811232322."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Run 51811232346 completed successfully."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "The source migration database/migrations/20261225_002_customer_intelligence_consent.sql remains unapplied; apply only after explicit approval to an approved non-production database.",
+        "Customer-facing AI settings and personalisation controls are not yet surfaced in a customer account UI.",
+        "Consent-gated category, subcategory, product/service, cart and checkout journey event production is deferred to SIM-042.",
+        "Persistent memory and cross-visit personalisation remain disabled until retention, withdrawal, deletion and notice governance is approved."
+      ],
+      "createdAt": "2026-12-25T15:41:30.762Z",
+      "updatedAt": "2026-12-25T16:03:59.561Z",
+      "activatedAt": "2026-12-25T15:41:30.762Z",
+      "diffReviewedAt": "2026-12-25T16:03:59.561Z",
+      "completedAt": "2026-12-25T16:03:59.561Z"
+    },
+    {
+      "id": "SIM-042",
+      "title": "Implement consent-gated customer journey telemetry for Intelligence",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-039",
+        "SIM-040",
+        "SIM-041"
+      ],
+      "scope": [
+        "api/core.mjs",
+        "database/migrations/",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "intelligence/contracts/",
+        "server/functions/customer-account.mjs",
+        "server/functions/marketplace-discovery-event.mjs",
+        "server/functions/marketplace-intelligence-journey.mjs",
+        "src/shared/cart/",
+        "src/systems/homepage/discover/",
+        "src/systems/marketplace/",
+        "tests/unit/intelligence/",
+        "tests/unit/vercel/",
+        "vercel.json"
+      ],
+      "objective": "Connect category, subcategory, product and service views, cart item changes and checkout starts to the independent Intelligence stream only when the account has granted the dedicated AI personalisation purpose. Keep guest AI assistance session-scoped without cross-visit identity or behavioural profile, enforce withdrawal before event acceptance/publication, and retain the marketplace as the authority for all commerce facts.",
+      "acceptanceCriteria": [
+        "Audit current discovery, product/service detail, cart and checkout flows before instrumentation; do not reuse the daily IP/user-agent discovery fingerprint as an Intelligence identity.",
+        "Emit allowlisted category/subcategory/product/service views, cart item add/remove and checkout-start events only when the authenticated customer has current ai_personalisation consent.",
+        "Guest shoppers may receive contextual AI responses using ephemeral session context, but must not create persistent guest identities, customer profiles or cross-visit behavioural history.",
+        "Use short-lived opaque session identifiers for unlinked context; never use customer IDs, order IDs, phone numbers, email addresses, IP addresses or user-agent values as Intelligence profile keys.",
+        "Validate every category, subcategory, product, service, variant and cart reference server-side against published, eligible marketplace records.",
+        "Send no canonical prices, product/service names or descriptions, customer contacts, addresses, payment references, or arbitrary browser payloads.",
+        "Make event creation idempotent and rate-limited; enforce the registered event envelope and payload schema.",
+        "Withdrawal must immediately prevent subsequent capture and prevent pending session events from being promoted into account personalisation or memory.",
+        "Do not emit checkout.abandoned from unload/beacon heuristics; defer abandonment until a durable server-side checkout lifecycle proves expiry.",
+        "Keep persistent-memory processing disabled unless ai_persistent_memory is separately granted and retention/deletion governance is approved.",
+        "Add tests for guest isolation, consent gating, withdrawal, invalid catalogue references, idempotency, rate limits, event schema and marketplace independence.",
+        "Do not apply migrations, provision hosted projects/secrets, deploy, schedule production jobs, or modify main/beta."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
-      "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T16:01:13.633Z",
-      "activatedAt": "2026-12-25T15:41:30.762Z"
+      "createdAt": "2026-12-25T16:03:59.561Z",
+      "updatedAt": "2026-12-25T16:03:59.561Z"
     }
   ],
   "programme": {
