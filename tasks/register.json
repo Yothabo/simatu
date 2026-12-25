@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-039",
+  "activeTaskId": "SIM-040",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T14:24:41.558Z",
+  "updatedAt": "2026-12-25T14:42:10.753Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -6844,8 +6844,8 @@
       "id": "SIM-039",
       "title": "Implement Simatu Intelligence Network foundation and event ingestion",
       "taskType": "standard",
-      "status": "active",
-      "currentStage": "implement",
+      "status": "complete",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -6886,6 +6886,10 @@
           "evidence": "Implement a Vercel-routed POST ingestion endpoint backed only by INTELLIGENCE_DATABASE_URL; validate versioned event envelopes and event-specific payload allowlists; authenticate source/timestamp/raw-body HMAC; enforce bounded request/batch sizes and timestamp skew; persist idempotently to a private Intelligence schema; add isolated SQL, tests, environment documentation and architecture notes. Defer marketplace outbox producers, consented stable customer identity, event workers, embeddings, LLMs, proactive notifications and companion UI to separately scoped tasks. Owner explicitly directed implementation of the Intelligence Network; this authorizes the planned first foundation slice.",
           "completedAt": "2026-12-25T14:20:52.223Z",
           "approvedToImplement": true
+        },
+        "verify": {
+          "evidence": "Verified on commit e045cd81679d620d9990d8eb56363ffcff239c83. GitHub Actions build workflow passed task validation, changed-file scope guard, task-controller tests, TypeScript, architecture/build checks and all unit tests. The Supabase read-only audit workflow also completed successfully. The final source paths and security boundaries were reviewed; no hosted Intelligence database or production environment was modified.",
+          "completedAt": "2026-12-25T14:42:10.753Z"
         }
       },
       "checkpoints": [
@@ -6948,17 +6952,98 @@
         "vercel.json"
       ],
       "verification": {
+        "checks": [
+          {
+            "name": "Task register and changed-file governance",
+            "status": "passed",
+            "details": "Simatu Build Verification run 51799452657 completed successfully."
+          },
+          {
+            "name": "Task-controller tests",
+            "status": "passed",
+            "details": "Simatu Build Verification run 51799452657 completed successfully."
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "npx tsc --noEmit passed in GitHub Actions."
+          },
+          {
+            "name": "Architecture checks and production build",
+            "status": "passed",
+            "details": "npm run build passed in GitHub Actions, including architecture validation."
+          },
+          {
+            "name": "Unit tests",
+            "status": "passed",
+            "details": "npm run test:unit passed in GitHub Actions."
+          },
+          {
+            "name": "Supabase read-only schema and security audit",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit run 51799452660 completed successfully; no database writes were performed."
+          }
+        ]
+      },
+      "finalDiffReviewed": true,
+      "outstanding": [
+        "The separate Intelligence Supabase project and its server-side connection and HMAC secrets remain unprovisioned; hosted ingestion is not active.",
+        "Marketplace event producers and the transactional outbox are tracked in SIM-040."
+      ],
+      "createdAt": "2026-12-25T14:19:51.176Z",
+      "updatedAt": "2026-12-25T14:42:10.753Z",
+      "activatedAt": "2026-12-25T14:19:59.460Z",
+      "diffReviewedAt": "2026-12-25T14:42:10.753Z",
+      "completedAt": "2026-12-25T14:42:10.753Z"
+    },
+    {
+      "id": "SIM-040",
+      "title": "Connect marketplace lifecycle events to Intelligence through a transactional outbox",
+      "taskType": "standard",
+      "status": "active",
+      "currentStage": "inspect",
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-039"
+      ],
+      "scope": [
+        "database/migrations/20261225_001_marketplace_intelligence_outbox.sql",
+        "server/functions/marketplace-intelligence-outbox.mjs",
+        "api/core.mjs",
+        "vercel.json",
+        ".env.example",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "tests/unit/intelligence/marketplace-outbox.test.mjs",
+        "tasks/register.json"
+      ],
+      "objective": "Publish trusted order and inventory lifecycle events from marketplace database transactions to the independent Simatu Intelligence ingestion endpoint without synchronous network or model dependencies in commerce operations.",
+      "acceptanceCriteria": [
+        "Create a private, RLS-protected marketplace outbox table with bounded retry, lease, claim token, published and dead-letter states.",
+        "Use database triggers so order creation, payment-paid and order-cancelled events are recorded in the same transaction as authoritative marketplace changes.",
+        "Emit product availability state transitions from inventory balance changes without sending raw stock/customer data or personal information.",
+        "Exclude test-fixture orders and products from Intelligence event publication.",
+        "Provide a protected, bounded server-side publisher that claims rows with SKIP LOCKED, signs exact request bytes with the existing HMAC contract and posts to the configured Intelligence endpoint.",
+        "Handle duplicate delivery safely using stable event IDs; retry with bounded backoff and dead-letter after the configured attempt limit.",
+        "Keep marketplace checkout, payment, order and inventory paths free of synchronous calls to Intelligence.",
+        "Add tests for transactional event SQL, authentication, event envelope generation, batch limits, retries, duplicate-safe publication and disabled/unconfigured states.",
+        "Document required environment variables, activation gates, scheduler boundary and operational recovery.",
+        "Do not apply migrations, provision a hosted Intelligence database, configure production secrets or deploy production scheduling under this task."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "The separate Intelligence Supabase project and INTELLIGENCE_DATABASE_URL/INTELLIGENCE_INGESTION_SECRET have not been provisioned; SQL will be committed but not applied.",
-        "Marketplace transactional outbox producers and event publishers are intentionally deferred until the ingestion contract is verified.",
-        "No consented durable customer identity, memory, AI model, background worker or Shopping Companion UI is included in this foundation task."
+        "The marketplace migration has not been applied to any hosted database.",
+        "The publisher requires preview-only Intelligence ingestion URL, HMAC secret and CRON_SECRET before runtime activation.",
+        "No production cron or Vercel Schedule is configured; scheduling must be separately activated after deployment approval."
       ],
-      "createdAt": "2026-12-25T14:19:51.176Z",
-      "updatedAt": "2026-12-25T14:24:41.558Z",
-      "activatedAt": "2026-12-25T14:19:59.460Z"
+      "createdAt": "2026-12-25T14:42:10.753Z",
+      "updatedAt": "2026-12-25T14:42:10.753Z",
+      "activatedAt": "2026-12-25T14:42:10.753Z"
     }
   ],
   "programme": {
