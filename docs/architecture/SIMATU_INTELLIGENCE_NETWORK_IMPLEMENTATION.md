@@ -48,14 +48,14 @@ The endpoint records events as pending. It does not call an LLM, embedding model
 ## 6. Configuration
 
 Required server-only variables:
-- INTELLIGENCE_DATABASE_URL: connection string for the separate Intelligence database, using its own restricted intelligence_ingest role.
+- INTELLIGENCE_DATABASE_URL: connection string for the separate Intelligence database, using its own restricted intelligence_ingest role. For the shared Supavisor pooler, the username is intelligence_ingest followed by a period and the Intelligence project reference; copy the complete host and connection string from that project's Connect dialog.
 - INTELLIGENCE_INGESTION_SECRET: random secret of at least 32 bytes, shared only by approved server-side publishers and the ingestion endpoint.
 - INTELLIGENCE_ALLOWED_SOURCES: comma-separated source IDs, initially simatu-marketplace.
 
 Optional:
 - INTELLIGENCE_DB_SSL_CA_FILE: explicit PEM CA override; otherwise the bundled Supabase root CA is used.
 
-The SQL file is not applied to any hosted database by this implementation. Provision the separate project, apply the SQL there, set a password for the restricted role through a secure operator channel, configure preview-only secrets and verify the endpoint before enabling event publishers.
+The SQL file is not applied to any hosted database by this implementation. Provision the separate project, apply the SQL there, set a strong password for the restricted role through a secure operator channel, copy the exact transaction-pooler host and role-qualified username from the Connect dialog, configure preview-only secrets and verify the endpoint before enabling event publishers.
 
 ## 7. Activation gates
 
