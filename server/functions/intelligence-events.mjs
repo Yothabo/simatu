@@ -9,7 +9,7 @@ const insertEvents = async (events) => {
     'FROM jsonb_to_recordset($1::jsonb) AS incoming(' +
     'event_id uuid, source text, event_type text, schema_version integer, occurred_at timestamptz, ' +
     'correlation_id uuid, session_key uuid, payload jsonb) ' +
-    'ON CONFLICT (source, event_id) DO NOTHING RETURNING event_id',
+    'ON CONFLICT (source, event_id) DO NOTHING',
     [JSON.stringify(events)],
   );
   return result.rowCount || 0;
