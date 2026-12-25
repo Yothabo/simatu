@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-041",
   "nextTaskId": null,
-  "updatedAt": "2026-12-25T15:42:13.089Z",
+  "updatedAt": "2026-12-25T15:42:52.198Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7241,6 +7241,11 @@
         "assess": {
           "evidence": "Assessment: existing category/subcategory capture derives a daily HMAC visitor fingerprint from trusted proxy IP plus user-agent; it is neither a durable customer identity nor a UUID session key and must not be repurposed for cross-visit memory. The Intelligence contract already defines category/subcategory/product/service views, cart add/remove and checkout start/abandonment, but the marketplace outbox SQL CHECK constraint and current discovery producer do not yet support those browser events. Cart state is localStorage-only and contains display fields that must never be copied into Intelligence payloads. Guest checkout sends contact and delivery fields only to the marketplace order API; checkout start is not currently emitted, and a browser unload event cannot reliably prove abandonment. The customer-account endpoint currently handles profile retrieval/update and order claiming, not a distinct AI-personalisation consent lifecycle. Therefore event instrumentation must be consent-gated, use a short-lived opaque session context, validate offerings server-side, and keep checkout abandonment deferred until a durable server-owned lifecycle exists.",
           "completedAt": "2026-12-25T15:42:13.089Z"
+        },
+        "plan": {
+          "evidence": "Plan: implement purpose-specific AI personalisation consent as a separate, opt-in control, distinct from platform/store marketing and service-update preferences. Persist versioned grant/withdrawal state server-side, expose it only through authenticated customer-account APIs, and make withdrawal authoritative before any future behavioural event producer is enabled. Do not add browser telemetry in this task. Guest consent requires an explicit product decision because the current guest checkout has no authenticated customer subject; avoid inventing a durable guest identity or treating the daily IP/user-agent HMAC fingerprint as one. Once the consent boundary is implemented and verified, a dependent follow-up task will connect category/subcategory/product/service views, cart changes and checkout starts. Checkout abandonment remains deferred until a durable server-side lifecycle can prove it.",
+          "completedAt": "2026-12-25T15:42:52.198Z",
+          "approvedToImplement": false
         }
       },
       "checkpoints": [
@@ -7274,7 +7279,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-25T15:41:30.762Z",
-      "updatedAt": "2026-12-25T15:42:13.089Z",
+      "updatedAt": "2026-12-25T15:42:52.198Z",
       "activatedAt": "2026-12-25T15:41:30.762Z"
     }
   ],
