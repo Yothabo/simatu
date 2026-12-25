@@ -2,8 +2,8 @@
 
 ## Status
 
-**Implementation slice:** SIM-039  
-**Status:** Source implementation in progress; hosted integration not activated.  
+**Implementation slices:** SIM-039 (verified) and SIM-040 (marketplace outbox implementation).  
+**Status:** Source implementation in progress; hosted integration and scheduled publication are not activated.  
 **Boundary:** Independent Intelligence data plane.  
 **Database:** Separate Supabase project required. No marketplace database fallback is permitted.
 
@@ -19,7 +19,7 @@ The marketplace remains authoritative for product and service identity and canon
 
 Intelligence is a consumer of immutable facts. It may retain and analyse permitted events, create derived context and propose assistance. It must not write marketplace prices, inventory, orders, payments, bookings or canonical catalogue definitions.
 
-An Intelligence outage must not delay or roll back marketplace commerce. Event publication from commerce will use a durable outbox in a later integration task; the marketplace request path must not synchronously call a model or wait for Intelligence.
+An Intelligence outage must not delay or roll back marketplace commerce. Order and product-availability transitions are captured by database triggers into a durable marketplace outbox; a separate publisher relays committed events asynchronously. The marketplace request path never synchronously calls a model or waits for Intelligence.
 
 ## 3. Event contract
 
@@ -41,7 +41,7 @@ Event IDs are unique per source in the Intelligence database, so retries are ide
 
 The Intelligence database has its own connection variable, INTELLIGENCE_DATABASE_URL. It never falls back to SUPABASE_DB_RUNTIME_URL or SUPABASE_DB_URL.
 
-The SQL foundation creates a private intelligence schema and an events table. The ingestion role can read and insert events but cannot update or delete them. Row-level security is enabled and forced. The marketplace outbox publisher uses the marketplace runtime's existing postgres database role to claim rows, update delivery state and apply bounded retries. The separate Intelligence ingestion role remains insert-only. An Intelligence-side processing worker will require a distinct role and processing design.
+The SQL foundation creates a private intelligence schema and an events table. The ingestion role is insert-only and cannot read, update or delete events. Row-level security is enabled and forced. The marketplace outbox publisher uses the marketplace runtime's existing postgres database role to claim rows, update delivery state and apply bounded retries. The separate Intelligence ingestion role remains insert-only. An Intelligence-side processing worker will require a distinct role and processing design.
 
 The endpoint records events as pending. It does not call an LLM, embedding model, notification provider or marketplace API.
 
@@ -51,6 +51,9 @@ Required server-only variables:
 - INTELLIGENCE_DATABASE_URL: connection string for the separate Intelligence database, using its own restricted intelligence_ingest role. For the shared Supavisor pooler, the username is intelligence_ingest followed by a period and the Intelligence project reference; copy the complete host and connection string from that project's Connect dialog.
 - INTELLIGENCE_INGESTION_SECRET: random secret of at least 32 bytes, shared only by approved server-side publishers and the ingestion endpoint.
 - INTELLIGENCE_ALLOWED_SOURCES: comma-separated source IDs, initially simatu-marketplace.
+- INTELLIGENCE_INGESTION_URL: HTTPS URL of the independent Intelligence event-ingestion endpoint.
+- INTELLIGENCE_PUBLISHER_ENABLED: explicit server-side enable flag; remains false until preview integration tests pass.
+- CRON_SECRET: existing server-only Vercel scheduler authentication secret; it is not duplicated or exposed to the browser.
 
 Optional:
 - INTELLIGENCE_DB_SSL_CA_FILE: explicit PEM CA override; otherwise the bundled Supabase root CA is used.
