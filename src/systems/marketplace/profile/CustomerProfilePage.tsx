@@ -133,7 +133,7 @@ export default function CustomerProfilePage() {
   }
 
   async function verifyCode() {
-    if (!phone || !/^\\d{6}$/.test(otp.trim()) || busy) return;
+    if (!phone || !/^\d{6}$/.test(otp.trim()) || busy) return;
     setBusy(true); setError(''); setMessage('');
     try {
       const { data, error: verifyError } = await customerSupabase.auth.verifyOtp({
@@ -226,7 +226,7 @@ export default function CustomerProfilePage() {
             </label>
             {otpSent && <label className="mt-4 block text-sm text-white/75">Six-digit verification code
               <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp}
-                onChange={(event) => setOtp(event.target.value.replace(/\\D/g, '').slice(0, 6))}
+                onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
                 className="mt-2 w-full rounded-xl border border-white/15 bg-black/30 p-3 text-white" placeholder="000000" />
             </label>}
             {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
@@ -235,7 +235,7 @@ export default function CustomerProfilePage() {
               <button type="button" onClick={() => void sendCode()} disabled={busy || !phone} className="mt-6 w-full rounded-full bg-white px-5 py-3 font-semibold text-black disabled:opacity-40">{busy ? 'Sending code…' : 'Continue with phone'}</button>
             ) : (
               <div className="mt-6 space-y-3">
-                <button type="button" onClick={() => void verifyCode()} disabled={busy || !/^\\d{6}$/.test(otp.trim())} className="w-full rounded-full bg-white px-5 py-3 font-semibold text-black disabled:opacity-40">{busy ? 'Verifying…' : 'Verify and continue'}</button>
+                <button type="button" onClick={() => void verifyCode()} disabled={busy || !/^\d{6}$/.test(otp.trim())} className="w-full rounded-full bg-white px-5 py-3 font-semibold text-black disabled:opacity-40">{busy ? 'Verifying…' : 'Verify and continue'}</button>
                 <button type="button" onClick={() => void sendCode()} disabled={busy} className="w-full py-2 text-sm text-white/60 underline">Send another code</button>
               </div>
             )}
