@@ -182,7 +182,8 @@ describe('Intelligence SQL isolation', () => {
     expect(migration).toContain('ENABLE ROW LEVEL SECURITY');
     expect(migration).toContain('FORCE ROW LEVEL SECURITY');
     expect(migration).toContain('TO intelligence_ingest');
-    expect(migration).toContain('GRANT SELECT, INSERT ON intelligence.events TO intelligence_ingest');
+    expect(migration).not.toMatch(/FOR SELECT\\s+TO intelligence_ingest/i);
+    expect(migration).toContain('GRANT INSERT ON intelligence.events TO intelligence_ingest');
     expect(migration).toMatch(/REVOKE ALL ON ALL TABLES IN SCHEMA intelligence FROM PUBLIC, anon, authenticated, service_role/i);
     expect(migration).not.toMatch(/GRANT .* TO (PUBLIC|anon|authenticated|service_role)/i);
     expect(migration).not.toMatch(/SECURITY DEFINER/i);
