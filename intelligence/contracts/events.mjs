@@ -91,7 +91,12 @@ export function validateIntelligenceEvent(event) {
   if (event.session_key !== undefined && (typeof event.session_key !== 'string' || !UUID.test(event.session_key))) {
     return 'session_key must be an opaque UUID.';
   }
-  return validatePayload(event.event_type, event.payload);
+  const payloadError = validatePayload(event.event_type, event.payload);
+  if (payloadError) return payloadError;
+  if (event.event_type === 'order.created' && event.payload.order_status !== 'pending') return 'order.created requires pending status.';
+  if (event.event_type === 'order.paid' && event.payload.order_status !== 'paid') return 'order.paid requires paid status.';
+  if (event.event_type === 'order.cancelled' && event.payload.order_status !== 'cancelled') return 'order.cancelled requires cancelled status.';
+  return null;
 }
 
 export function validateIntelligenceBatch(events, expectedSource) {
