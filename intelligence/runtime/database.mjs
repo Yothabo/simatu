@@ -44,7 +44,7 @@ export function getIntelligencePool(env = process.env) {
     pool = new Pool({
       connectionString: intelligenceDatabaseUrl(env),
       ssl: intelligenceDatabaseSsl(env),
-      max: 2,
+      max: 1,
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 10000,
     });
