@@ -11,7 +11,7 @@
 
 The Simatu Intelligence Network receives verified marketplace lifecycle facts and turns them into durable, privacy-minimised input for later journey continuity, discovery intelligence and the Shopping Companion.
 
-The first implementation establishes only the event-ingestion foundation. It does not claim that customer memory, AI recommendations, proactive assistance or background intelligence processing are already operational.
+The first implementation established the independent event-ingestion foundation. SIM-040 adds transactional marketplace event capture and a protected publisher. These source changes do not mean that the separate Intelligence database, scheduled delivery, customer memory, AI recommendations, proactive assistance or Shopping Companion are operational.
 
 ## 2. Authority boundaries
 
@@ -41,7 +41,7 @@ Event IDs are unique per source in the Intelligence database, so retries are ide
 
 The Intelligence database has its own connection variable, INTELLIGENCE_DATABASE_URL. It never falls back to SUPABASE_DB_RUNTIME_URL or SUPABASE_DB_URL.
 
-The SQL foundation creates a private intelligence schema and an events table. The ingestion role can read and insert events but cannot update or delete them. Row-level security is enabled and forced. A later worker will use a separately scoped role for claim/update transitions, retries and dead-letter handling.
+The SQL foundation creates a private intelligence schema and an events table. The ingestion role can read and insert events but cannot update or delete them. Row-level security is enabled and forced. The marketplace outbox publisher uses the marketplace runtime's existing postgres database role to claim rows, update delivery state and apply bounded retries. The separate Intelligence ingestion role remains insert-only. An Intelligence-side processing worker will require a distinct role and processing design.
 
 The endpoint records events as pending. It does not call an LLM, embedding model, notification provider or marketplace API.
 
@@ -64,12 +64,45 @@ Before marketplace publishers are connected:
 2. Apply the SQL only to that project and verify schema/table ownership, RLS, grants and role attributes.
 3. Configure preview-only database and HMAC secrets.
 4. Test valid, invalid, expired, duplicate and database-unavailable requests.
-5. Add an outbox to authoritative marketplace transactions and a retryable publisher. Do not publish purchase or inventory events from browser code.
-6. Add explicit privacy-purpose consent and withdrawal enforcement before stable customer-level memory or cross-visit personalisation.
-7. Define retention and deletion procedures before retaining any subject-linked event history.
+5. Apply the marketplace outbox migration only to the approved non-production marketplace database after reviewing its trigger behaviour and role grants. Do not publish purchase or inventory events from browser code.
+6. Configure preview-only INTELLIGENCE_INGESTION_URL, INTELLIGENCE_INGESTION_SECRET, INTELLIGENCE_PUBLISHER_ENABLED and CRON_SECRET. Verify signed delivery and retry recovery before enabling the publisher.
+7. Configure a non-production schedule only after the endpoint is deployed and verified. Vercel's legacy Cron Jobs execute against production deployments; do not activate them as part of this source-only task.
+8. Add explicit privacy-purpose consent and withdrawal enforcement before stable customer-level memory or cross-visit personalisation.
+9. Define retention and deletion procedures before retaining any subject-linked event history.
 
 ## 8. Deferred capabilities
 
-This foundation does not include marketplace outbox and event publishers, persistent customer identity or cross-visit memory, consent capture and enforcement for AI personalisation, event workers or dead-letter operations, semantic catalogue governance and adaptive copy, ranking and experimentation, LLM/model integration or AI spend controls, proactive restock alerts or cart recovery, Shopping Companion UI, customer controls, admin Intelligence Control Centre, or promotions/advertising orchestration.
+The source-level marketplace outbox and publisher are now implemented under SIM-040, but remain inactive until the marketplace migration and preview configuration are explicitly applied. The system still does not include persistent customer identity or cross-visit memory, consent capture and enforcement for AI personalisation, Intelligence-side event processing workers, semantic catalogue governance and adaptive copy, learned ranking and experimentation, LLM/model integration or AI spend controls, proactive restock alerts or cart recovery, Shopping Companion UI, customer controls, admin Intelligence Control Centre, or promotions/advertising orchestration.
 
 These capabilities require separate implementation and verification tasks built on this boundary.
+
+
+## 9. Transactional marketplace outbox
+
+SIM-040 adds `private.marketplace_intelligence_outbox` to the marketplace database. Database triggers write the event row in the same transaction as the authoritative order or inventory state change. If the business transaction rolls back, the event row rolls back with it.
+
+The initial trusted server-side event producers are:
+- `order.created` when a non-test marketplace order is inserted.
+- `order.paid` when a non-test order transitions to paid.
+- `order.cancelled` when a non-test order transitions to cancelled.
+- `inventory.availability_changed` when a non-test product's available/unavailable state changes.
+
+The event payload contains only the identifiers and state required by the Intelligence contract. It does not copy customer contact details, delivery addresses, payment references, product prices or free-form admin notes. Synthetic test products and orders are excluded at the database boundary.
+
+The Vercel publisher claims at most 50 events per invocation using `FOR UPDATE SKIP LOCKED`, a random claim token and a bounded lease. It signs the exact JSON request bytes using the ingestion HMAC contract, sends one bounded request, and acknowledges only when the Intelligence endpoint confirms that inserted plus duplicate event counts equal the submitted batch. Failed sends receive exponential backoff capped at 15 minutes; the eighth failed attempt is dead-lettered. A publisher crash after remote acceptance but before local acknowledgement can cause redelivery, which is safe because the Intelligence database enforces unique `(source, event_id)` keys.
+
+The endpoint is protected by `CRON_SECRET` and remains disabled unless `INTELLIGENCE_PUBLISHER_ENABLED=true`. No schedule is registered in this change. Vercel's legacy Cron Jobs execute against production deployments, so scheduled activation is intentionally outside this source-only implementation.
+
+## 10. Open-source component assessment
+
+The following public repositories were inspected as potential building blocks. They are references, not dependencies copied into the application.
+
+| Project | Relevant capability | Assessment |
+| --- | --- | --- |
+| `Tracardi/tracardi` — https://github.com/Tracardi/tracardi | API-first customer data platform, event collection, profile unification, data modelling and journey personalisation. | Closest functional overlap. It is a separate Python platform and would add a second application stack and operating model. GitHub repository metadata reports no asserted licence, so direct code reuse is not approved by this assessment. |
+| `pgmq/pgmq` — https://github.com/pgmq/pgmq | PostgreSQL-native queue with visibility timeouts, message retention and archival. | Strong future fit for Intelligence-side asynchronous processing. Supabase officially documents and supports the extension. It does not replace the marketplace transactional outbox because the event must commit with marketplace state in the marketplace database. |
+| `taleland/outbox` — https://github.com/taleland/outbox | Node.js outbox core, publication, retries and retention; Apache-2.0. | Useful design reference. Its supplied PostgreSQL persistence adapter uses MikroORM, while Simatu's server handlers use `pg`; adding MikroORM only for the outbox would increase runtime and dependency complexity. |
+| `Zehelein/pg-transactional-outbox` — https://github.com/Zehelein/pg-transactional-outbox | PostgreSQL transactional outbox/inbox with TypeScript and broker examples; MIT. | Useful reference for idempotent consumers and delivery guarantees. The broker integration is not required for the current HTTPS boundary. |
+| `miggle711/shopwise` — https://github.com/miggle711/shopwise | E-commerce assistant with semantic search, LangGraph routing, Redis conversation history and persisted user preferences. | Prototype reference for future Shopping Companion workflows. It is a Python/Angular/Elasticsearch/Redis/Docker application and does not yet connect the assistant to its checkout endpoint. |
+
+The implementation therefore keeps the marketplace integration in the existing Node.js/PostgreSQL runtime, uses a narrow first-party SQL outbox and HMAC publisher, and reserves PGMQ as a candidate for the independent Intelligence processing queue. No external repository is vendored or installed.
