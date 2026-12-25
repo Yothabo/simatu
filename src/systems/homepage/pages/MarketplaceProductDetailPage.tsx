@@ -500,14 +500,17 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         .marketplace-product-detail--overlay {
           position: fixed;
-          inset: 0;
+          top: 50%;
+          left: 50%;
           z-index: 160;
-          width: 100vw;
-          height: 100dvh;
-          border: 0;
-          border-radius: 0;
+          width: min(1120px, calc(100vw - 48px));
+          height: min(900px, calc(100dvh - 48px));
+          max-height: calc(100dvh - 48px);
+          border: 1px solid rgba(255,255,255,.14);
+          border-radius: 24px;
           background: #111;
-          box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+          box-shadow: 0 28px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+          transform: translate(-50%, -50%);
           animation: marketplace-product-detail-enter .24s cubic-bezier(.2,.65,.25,1) both;
         }
         .marketplace-product-detail__scroll {
@@ -904,10 +907,21 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
           padding: 0 0 4px;
         }
         @keyframes marketplace-product-detail-enter {
-          from { opacity: 0; transform: translateY(8px); }
-          to { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translate(-50%, -48%) scale(.98); }
+          to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
         @media(max-width:640px) {
+          .marketplace-product-detail--overlay {
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100dvh;
+            max-height: none;
+            border: 0;
+            border-radius: 0;
+            transform: none;
+            animation-name: marketplace-product-detail-enter-mobile;
+          }
           .marketplace-product-detail__gallery {
             --gallery-card-radius: 12px;
             grid-template-columns: minmax(0, 1fr) 68px;
@@ -955,6 +969,10 @@ export default function MarketplaceProductDetailPage({ overlay = false }: Market
         }
         @media(prefers-reduced-motion:reduce) {
           .marketplace-product-detail--overlay { animation: none; }
+        }
+        @keyframes marketplace-product-detail-enter-mobile {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </main>

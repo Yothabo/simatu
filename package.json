@@ -42,6 +42,9 @@
     "@emailjs/browser": "^3.11.0",
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
+    "@jsquash/jxl": "1.0.2-single-thread-only",
+    "@langchain/core": "1.5.7",
+    "@langchain/langgraph": "1.8.2",
     "@mui/material": "^5.18.0",
     "@supabase/supabase-js": "^2.118.0",
     "html2canvas": "^1.4.1",
@@ -58,8 +61,7 @@
     "react-router-dom": "^6.20.1",
     "recharts": "^3.10.1",
     "swiper": "^11.2.10",
-    "three": "^0.187.0",
-    "@jsquash/jxl": "1.0.2-single-thread-only"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.4",

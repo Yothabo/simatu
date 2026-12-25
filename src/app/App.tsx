@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MetaTags from './components/MetaTags';
 import './MarketplaceCartOverlay.css';
@@ -98,6 +98,7 @@ function MarketplaceLayout() {
 
 function AppRoutes() {
   const location = useLocation();
+  const navigate = useNavigate();
   const backgroundLocation = (location.state as { backgroundLocation?: typeof location } | null)?.backgroundLocation;
 
   return (
@@ -119,9 +120,17 @@ function AppRoutes() {
         </Routes>
 
         {backgroundLocation && (
-          <Routes>
-            <Route path="/product/:productId" element={<MarketplaceProductDetailPage overlay />} />
-          </Routes>
+          <div className="marketplace-product-detail-overlay" aria-label="Product detail overlay">
+            <button
+              type="button"
+              className="marketplace-product-detail-overlay__backdrop"
+              aria-label="Close product details"
+              onClick={() => navigate(-1)}
+            />
+            <Routes>
+              <Route path="/product/:productId" element={<MarketplaceProductDetailPage overlay />} />
+            </Routes>
+          </div>
         )}
       </Suspense>
       <Toaster position="top-right" containerStyle={{ top: 90, right: 20 }} />

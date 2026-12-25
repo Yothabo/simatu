@@ -101,6 +101,45 @@ html, body, * { -webkit-tap-highlight-color: transparent; }
 
 body:has([data-modal-open="true"]) { overflow: hidden; }
 
+/* Product detail overlay: desktop keeps the discovery page visible around a contained modal. */
+.marketplace-product-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+}
+.marketplace-product-detail-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, .62);
+  pointer-events: auto;
+}
+.marketplace-product-detail-overlay > .marketplace-product-detail {
+  pointer-events: auto;
+}
+
+/* Desktop catalogue sections are a static grid; swipe paging remains a mobile behavior. */
+@media (min-width: 768px) {
+  .marketplace-product-recommended-carousel,
+  .marketplace-product-list-carousel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .marketplace-product-recommended-page,
+  .marketplace-product-list-slide {
+    display: contents;
+  }
+  .marketplace-product-recommended-pagination,
+  .marketplace-product-section-dots {
+    display: none;
+  }
+}
+
 @keyframes cart-pop-in {
   0% { transform: translateY(20px) scale(0.1); opacity: 0; }
   50% { opacity: 1; }
@@ -354,3 +393,26 @@ input:-webkit-autofill:active {
 .marketplace-product-discovery-snap-section .marketplace-product-recommended-page { height:auto !important; max-height:none !important; min-height:0 !important; }
 .marketplace-product-discovery-snap-section .marketplace-product-list-row { flex:0 0 auto !important; min-height:102px !important; }
 @media (max-width:480px) { .marketplace-product-discovery-snap-section .marketplace-product-list-row { min-height:104px !important; } }
+
+/* Final desktop override: catalogue rows are static columns, not horizontal carousels. */
+@media (min-width: 768px) {
+  .marketplace-product-recommended-carousel,
+  .marketplace-product-list-carousel {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    overflow: visible !important;
+    scroll-snap-type: none !important;
+  }
+  .marketplace-product-recommended-page,
+  .marketplace-product-list-slide {
+    display: contents;
+    flex: none !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+  .marketplace-product-recommended-pagination,
+  .marketplace-product-section-dots {
+    display: none !important;
+  }
+}
