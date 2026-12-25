@@ -188,6 +188,10 @@
       "dest": "/api/core.mjs?__simatu_route=intelligence-events$1"
     },
     {
+      "src": "/api/intelligence-outbox-publisher",
+      "dest": "/api/core.mjs?__simatu_route=intelligence-outbox-publisher"
+    },
+    {
       "src": "/assets/(.*)",
       "dest": "/assets/$1"
     },
