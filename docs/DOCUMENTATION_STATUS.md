@@ -270,3 +270,13 @@ The root README describes this workflow and is the authoritative reference for t
 ---
 
 **End of documentation checkpoint.**
+
+## 12. Approved unified marketplace architecture handover — 27 December 2026
+
+The owner approved the unified multi-store marketplace and commerce baseline. The authoritative document is `docs/architecture/SIMATU_UNIFIED_MARKETPLACE_COMMERCE_BASELINE.md`; the latest read-only source/database refresh is appended to `docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md`.
+
+The approved direction supports Simatu-owned products, independently store-owned products, store-specific offers/listings, provider services as a separate booking domain, and discovery visibility independent of marketplace/store checkout eligibility. Store-only products remain discoverable unless separately hidden or unpublished. Marketplace checkout uses a parent order with store-specific allocations; store-only checkout retains a separate commercial context. The redirect-versus-embedded store-only checkout presentation remains unresolved.
+
+The active implementation task is `SIM-018` on `codex/simatu-work`. `SIM-043` is paused with its inspection/planning evidence preserved and depends on `SIM-023` and `SIM-024`. The approval authorises architecture documentation and task governance only; no database migration, production deployment, live payment activation, protected-branch operation or production cutover is included.
+
+The current remote source snapshot reviewed for this handover is `9d98f996c699262e3b3eff0a805676662daa716f`. This is not a statement about the local Termux working-tree status.
