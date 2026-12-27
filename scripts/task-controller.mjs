@@ -93,6 +93,10 @@ export function resumeTask(data, taskId) {
   if (!saved || !STAGES.includes(saved.currentStage)) {
     throw new Error('Paused task has no valid saved lifecycle state: ' + taskId);
   }
+  const unmetDependencies = getUnmetDependencies(data, task);
+  if (unmetDependencies.length) {
+    throw new Error('Cannot resume ' + task.id + '; unmet dependencies: ' + unmetDependencies.join(', ') + '.');
+  }
   task.currentStage = saved.currentStage;
   task.stageRecords = structuredClone(saved.stageRecords);
   task.verification = structuredClone(saved.verification);
