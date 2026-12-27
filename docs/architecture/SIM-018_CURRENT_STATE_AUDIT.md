@@ -431,3 +431,92 @@ GitHub Actions on `codex/simatu-work` commit `227ea379e9fa21488bd8d09c5e622ed87e
 - Vitest result: 84 test files and 619 tests passed, including the new Supabase Cron readiness test.
 - Supabase read-only audit run `49641685678` passed.
 - No database extension, schedule, secret, data, Firewall or deployment changes were performed.
+
+## 17. Owner-approved unified marketplace baseline — read-only refresh (2026-12-27)
+
+**Authority:** The owner approved the unified marketplace and commerce architecture baseline on 2026-12-27. The canonical decision is recorded in `docs/architecture/SIMATU_UNIFIED_MARKETPLACE_COMMERCE_BASELINE.md`. This addendum supersedes conflicting earlier statements in this audit and related documents that stores are service-only or that store-owned product selling is outside the approved direction. It does not supersede the current-state evidence below.
+
+**Source snapshot:** branch `codex/simatu-work`, commit `9d98f996c699262e3b3eff0a805676662daa716f`. The audit was read-only. No schema migration, data backfill, API write, production deployment, Vercel configuration change, scheduler change or protected-branch operation was performed.
+
+### 17.1 Product and commerce data refresh
+
+The shared non-production Supabase project is PostgreSQL 17.11 in `eu-west-1`. The inspected state is:
+
+| Area | Aggregate state |
+|---|---:|
+| Public tables with RLS enabled | 62 / 62 |
+| Stores | Yotaabo and Poshies |
+| Legacy store products | 3 (2 Poshies, 1 Yotaabo) |
+| Marketplace products | 208 (all test data) |
+| Marketplace variants | 197 |
+| Marketplace orders | 299 (all test data) |
+| Marketplace payment attempts | 291 |
+| Marketplace inventory reservations | 275 |
+| Store orders | 0 |
+| Store direct sales / receipts | 0 / 0 |
+| Store inventory balances | 3, uninitialised with zero stock |
+| Store product attribute values | 0 |
+| Provider services | 7, all drafts |
+| Provider profiles | 2, both drafts |
+| Provider service prices | 7 |
+| Provider availability rules | 35 |
+| Provider bookings | 24, all test records |
+| Provider service media | 0 |
+| Published marketplace categories / subcategories | 19 / 100 |
+| Discovery tiles / content media | 0 / 0 |
+| Discovery events / daily metrics | 2,415 / 1,050 |
+| Attribute definitions / category rules | 92 / 538 |
+| Marketplace product attribute values | 1,431 |
+
+The three legacy store-owned product rows have operational relationships to inventory balances/movements, reservations, direct-sale items, order items and product attributes. Preserve their IDs and dependencies. Do not reactivate, delete, migrate or reinterpret them without a consumer and data-preservation plan.
+
+The existing store inventory balances are not initialised and contain zero stock. The absence of store orders and direct sales in this shared test database does not prove that historical or external environments have no such data.
+
+### 17.2 Runtime and API boundary findings
+
+- Current product administration uses the marketplace product API and remains platform-catalogue focused.
+- There is no complete active store-owned product CRUD API, customer-facing store storefront route or store-owned purchase API.
+- The cart persists product/variant display data but does not carry authoritative owner, store, offer/listing or checkout-channel identity.
+- Marketplace checkout validates against `marketplace_products`, recalculates price, reserves central marketplace inventory and creates one marketplace order. It does not create store-specific allocations and has no general client idempotency-key contract.
+- The dormant `database/migrations/20261127_006_store_product_listings_foundation.sql` models listings for Simatu-owned marketplace products. It does not create the independent store-owned product identity required by the approved baseline and is not installed in the inspected database.
+- Current discovery and checkout both depend on marketplace visibility. The implementation cannot yet represent a product that is centrally discoverable but store-checkout-only.
+- Provider service records remain a separate domain. Their draft status and incomplete public booking-creation path must not be confused with product commerce readiness.
+
+### 17.3 Security posture
+
+All 62 inspected public tables have RLS enabled. Core product/order tables do not grant direct browser access; public reads and writes must continue through trusted server APIs and explicitly reviewed projections.
+
+The Supabase advisor identified:
+- 23 invoker functions without a fixed `search_path`. These are not classified as SECURITY DEFINER functions by this finding.
+- 9 RLS init-plan performance warnings.
+- Leaked-password protection disabled in Supabase Auth.
+
+These findings require targeted review and regression coverage under SIM-033. Do not infer that RLS enablement alone proves complete tenant isolation. Service-role API paths must enforce authenticated role, resource ownership and store scope.
+
+### 17.4 Migration provenance refresh
+
+The repository contains 77 SQL files under `database/migrations/` and 11 under `supabase/migrations/`. The live migration ledger contains 33 entries. Thirty-two ledger entries have identifiable source-file candidates in `database/migrations/`; one ledger migration has no source file in the inspected branch: `marketplace_discovery_event_rate_limit`, version `20261216111401`. Forty-five `database/migrations/` files have no direct ledger counterpart.
+
+The two migration directories are separate historical collections. Do not merge them, replay all files, or use filename matching as proof of application state. A missing ledger row does not prove that a migration was never applied. Complete the exact ledger/source/live-object crosswalk before proposing any migration.
+
+### 17.5 Security and discovery policy correction
+
+The approved target separates:
+- Publication/lifecycle state.
+- Discovery visibility.
+- Marketplace checkout eligibility.
+- Store checkout eligibility.
+
+A store-only checkout restriction must not automatically hide a product from marketplace discovery or authorised AI search. Hidden, unpublished, suspended, deleted and access-restricted records remain excluded. The names of conceptual fields in the architecture baseline are not approved schema.
+
+### 17.6 Migration and delivery status
+
+The branch's Vercel migration work remains subject to the outstanding SIM-018 Preview/authentication, scheduler, email, API-origin and complete caller-contract verification. The discovery-event rate-limit SQL is recorded in the task evidence as applied to the shared non-production project and verified with restricted private-schema access and a rolled-back boundary test. Reservation-expiry replacement scheduling remains separately gated; do not deactivate the Netlify scheduler or enable a second scheduler until replacement execution is approved and verified.
+
+No production cutover, domain/DNS change, live payment provider, hosted schema migration or Beta/main operation is authorised by the architecture approval.
+
+### 17.7 Task sequencing update
+
+The active task is SIM-018 at IMPLEMENT. SIM-043 Shopping Companion is paused with its approved inspection and planning evidence preserved; it now depends on SIM-023 and SIM-024. The approved sequence is SIM-019 dual-ownership contract, SIM-033 security boundaries, SIM-020/SIM-021 store administration and APIs, SIM-022/SIM-023 storefront and discovery, SIM-024/SIM-025 ownership-aware cart and multi-store checkout, followed by commerce operations, the separate provider-service lifecycle, operational readiness and then Companion integration.
+
+The store-only checkout presentation remains an open decision.
