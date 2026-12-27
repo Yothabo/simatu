@@ -3,7 +3,9 @@
 **Status:** Owner-directed architecture and migration work in progress  
 **Workspace:** `codex/simatu-work`  
 **Scope:** Platform product definition, store adapters, Marketplace participation, inventory, storefronts, and commerce  
-**Rule:** This document is the canonical direction for unwiring store-owned product definitions. It does not certify that the target model is implemented.
+**Rule:** This document describes the Product Core and store-offer pattern for shared platform-owned product identities. It does not eliminate independently store-owned product identities. The unified marketplace baseline is authoritative for the complete ownership and commerce model; this document does not certify implementation.
+
+> **Authority notice (2026-12-27):** Product ownership, store selling, discovery visibility, checkout-channel eligibility, multi-store cart/order boundaries and the approved delivery sequence are governed by [Simatu Unified Marketplace and Commerce Architecture Baseline](SIMATU_UNIFIED_MARKETPLACE_COMMERCE_BASELINE.md). Where this historical document describes stores as service-only, excludes store-owned products, or couples marketplace visibility to checkout eligibility, that wording is superseded. Provider services and bookings remain a separate domain. This notice does not authorise schema changes or migration execution.
 
 ## 1. Architectural decision
 
