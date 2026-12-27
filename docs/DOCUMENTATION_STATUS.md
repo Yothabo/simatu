@@ -4,9 +4,9 @@
 **Platform:** Simatu
 **Repository:** `Yothabo/simatu`
 **Local directory:** `~/simatu`
-**Branch:** `beta`
-**Last reviewed:** 10 November 2026
-**Status:** Documentation review and identity remediation in progress
+**Branch:** `codex/simatu-work`
+**Last reviewed:** 27 December 2026
+**Status:** Approved unified marketplace architecture handover; broader documentation alignment remains in progress
 **Document authority:** Central record of documentation review progress, established decisions and development handover status.
 
 ---
@@ -36,7 +36,7 @@ The following boundaries apply:
 
 1. Existing architecture, governance, implementation, operations, product and store documentation must remain maintained as part of the broader platform documentation.
 2. These documents do not automatically define requirements or acceptance criteria for the current launch.
-3. Future platform capabilities, including expanded multi-store architecture, organisational structures, workforce management and centralised governance, remain outside the current launch unless explicitly approved.
+3. Future platform capabilities remain outside the current launch unless explicitly approved. The owner-approved 27 December 2026 baseline explicitly brings dual product ownership, store-owned product selling, unified discovery and multi-store commerce into the approved programme; this is architectural approval, not implementation evidence.
 4. The current launch must follow its own approved implementation scope, requirements, acceptance criteria and verification evidence.
 5. References to broader platform documentation may provide context, but must not silently introduce additional implementation work into the current launch.
 6. The broader documentation library must not be deleted, merged into the launch-specific documentation or treated as an extension of the current implementation phase.
@@ -94,11 +94,7 @@ Each Store Admin manages operations within their assigned store.
 
 The intended business model and the current implementation must be reconciled before the catalogue architecture is treated as final.
 
-The business requirement previously established is that products uploaded by either administrator should appear on both storefronts, while Yotaabo and Poshies retain separate storefront identities.
-
-The current database migration introduces store-specific categories and product-to-store relationships.
-
-The implications for shared products, pricing, inventory, publication and administration remain subject to explicit architectural confirmation.
+The approved 27 December 2026 baseline supersedes this earlier unresolved statement. Simatu must support Simatu-owned products, independently store-owned product identities and store-specific offers/listings. Product discovery visibility is independent of marketplace and store checkout eligibility. The exact schema, offer terms, pricing/promotion authority, inventory custody and fulfilment contracts remain assigned to SIM-019 and subsequent implementation tasks. See `docs/architecture/SIMATU_UNIFIED_MARKETPLACE_COMMERCE_BASELINE.md`.
 
 Do not treat independent per-store product listings or independent commercial controls as approved requirements without confirmation.
 
