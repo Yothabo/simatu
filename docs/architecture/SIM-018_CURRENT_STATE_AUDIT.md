@@ -520,3 +520,47 @@ No production cutover, domain/DNS change, live payment provider, hosted schema m
 The active task is SIM-018 at IMPLEMENT. SIM-043 Shopping Companion is paused with its approved inspection and planning evidence preserved; it now depends on SIM-023 and SIM-024. The approved sequence is SIM-019 dual-ownership contract, SIM-033 security boundaries, SIM-020/SIM-021 store administration and APIs, SIM-022/SIM-023 storefront and discovery, SIM-024/SIM-025 ownership-aware cart and multi-store checkout, followed by commerce operations, the separate provider-service lifecycle, operational readiness and then Companion integration.
 
 The store-only checkout presentation remains an open decision.
+
+## 18. Historical SIM-016 evidence reconciliation (2026-12-28)
+
+The missing local SIM-016 record has been reconstructed from the owner's previously supplied Termux/register output and compared with the authorized branch history. This section supersedes the earlier statement that SIM-016 evidence was not yet reconciled.
+
+### 18.1 Recovered local task state
+
+- Task title: **Implement shared marketplace data loading, caching and instant product-detail hydration**.
+- Created as queued: 2026-12-12 11:42:57 UTC.
+- Activated: 2026-12-12 11:45:24.693 UTC.
+- Branch: `codex/simatu-work`.
+- Scope recorded in the local register: `src/systems/homepage/discover`, `src/systems/homepage/pages`, `src/shared`, `src/services`, `netlify/functions/marketplace-products.mjs`, `tests/unit`, `docs/architecture`, `AGENTS.md`, and `tasks/register.json`.
+- At the owner's 2026-12-12 17:50 local register capture, SIM-016 was active at INSPECT, with an empty `acceptanceCriteria` array, empty `stageRecords`, empty `outstanding`, and `changedFiles: ["tasks/register.json"]`.
+- The owner then paused SIM-016 at INSPECT. The recorded pause note was to preserve SIM-016 inspection progress and return to SIM-015. The captured task record did not list implementation files as SIM-016 changed files.
+
+### 18.2 Branch history cross-check
+
+The authorized `codex/simatu-work` history contains implementation commits matching the SIM-016 objective:
+
+| Commit | Date (UTC) | Recorded change |
+|---|---|---|
+| `d2cf68d893` | 2026-12-12 11:50:49 | Added shared marketplace catalogue cache and in-flight request deduplication. |
+| `bec79db921` | 2026-12-12 11:50:59 | Hydrated product detail from the shared marketplace cache. |
+| `7b0e6ac03d` | 2026-12-12 11:51:24 | Made cache keys independent of browser-only runtime globals. |
+| `4a4aac7dad` | 2026-12-12 11:52:09 | Strengthened shared marketplace product response types. |
+| `dd7769e92d` | 2026-12-12 11:52:41 | Avoided redundant detail requests when a complete product is cached. |
+| `d8bc7abc78` | 2026-12-12 11:53:24 | Prevented an in-flight response from repopulating an invalidated cache. |
+| `a570c56458` | 2026-12-12 11:53:30 | Kept replacement requests registered correctly after invalidation. |
+
+The current source retains a 30-second in-memory catalogue cache, in-flight request deduplication, cache-generation invalidation protection, cached product-detail hydration and an ID-based detail request for direct entry. The current detail-page unit suite includes direct-fetch and catalogue-cache hydration cases.
+
+### 18.3 Reconciliation and disposition
+
+The evidence establishes that matching source changes landed on the authorized work branch shortly after SIM-016 activation. It does **not** establish that the SIM-016 task record was advanced through IMPLEMENT and VERIFY: the recovered local record remained at INSPECT, had no acceptance criteria or stage evidence, and did not record those implementation files in `changedFiles`.
+
+Therefore:
+
+1. Treat the matching code as retained branch implementation, not as proof that SIM-016 completed its lifecycle.
+2. Preserve the recovered task state and commit references here; do not recreate, reactivate or mark SIM-016 complete.
+3. Validate any future changes to shared catalogue loading or detail hydration under the then-active approved task and its own acceptance criteria.
+4. The SIM-016 historical evidence-reconciliation gate is resolved for SIM-018. The remaining Preview, scheduler, pilot-origin, exhaustive caller-contract and provider-notification gates remain open.
+
+No source implementation, database, deployment or protected-branch change was made as part of this historical reconciliation.
+
