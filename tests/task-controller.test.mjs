@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceTask, canComplete, getUnmetDependencies, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { advanceTask, canComplete, getUnmetDependencies, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -92,6 +92,35 @@ test('activation dependency check permits only tasks whose dependencies are comp
   prerequisite.status = 'complete';
   blockedPrerequisite.status = 'complete';
   assert.deepEqual(getUnmetDependencies(data, candidate), []);
+});
+
+test('resume dependency guard preserves paused work until every prerequisite is complete', () => {
+  const prerequisite = makeQueuedTask('SIM-BASE', { status: 'queued' });
+  const candidate = {
+    ...makeQueuedTask('SIM-RESUME', { status: 'paused', currentStage: 'plan', dependsOn: ['SIM-BASE'] }),
+    pausedState: {
+      currentStage: 'plan',
+      stageRecords: { inspect: { evidence: 'Inspected.' }, assess: { evidence: 'Assessed.' }, plan: { evidence: 'Approved.', approvedToImplement: true } },
+      verification: { checks: [] },
+      changedFiles: [],
+      outstanding: [],
+      checkpointCount: 1
+    },
+    pauseHistory: [{ pausedAt: '2026-12-27T00:00:00.000Z' }]
+  };
+  const data = { version: 1, activeTaskId: null, tasks: [prerequisite, candidate] };
+
+  assert.throws(() => resumeTask(data, 'SIM-RESUME'), /unmet dependencies: SIM-BASE \(queued\)/);
+  assert.equal(candidate.status, 'paused');
+  assert.equal(candidate.currentStage, 'plan');
+  assert.ok(candidate.pausedState);
+
+  prerequisite.status = 'complete';
+  const resumed = resumeTask(data, 'SIM-RESUME');
+  assert.equal(resumed.status, 'active');
+  assert.equal(resumed.currentStage, 'plan');
+  assert.equal(data.activeTaskId, 'SIM-RESUME');
+  assert.equal(resumed.pausedState, undefined);
 });
 
 test('validates a register with one active task', () => {
