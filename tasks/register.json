@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-27T20:16:24.720Z",
+  "updatedAt": "2026-12-27T20:18:07.806Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5712,7 +5712,12 @@
         "Define ownership, sharing, approval, seller and cross-store isolation rules.",
         "Keep provider services/bookings separate from products.",
         "Product names must not duplicate package quantity or variant values.",
-        "Define historical order snapshots, migration compatibility and API contracts before implementation."
+        "Define historical order snapshots, migration compatibility and API contracts before implementation.",
+        "Define publication state and discovery visibility independently from marketplace checkout eligibility and store checkout eligibility.",
+        "Define store-only products as centrally discoverable when approved, while excluding them from marketplace checkout unless explicitly enabled.",
+        "Define separate price, promotion, inventory and fulfilment authority for Simatu-owned products, store-owned products and store offers.",
+        "Define product identity, store offer/listing, ownership and variant references without duplicating identity for a shared Simatu-owned product or converting a store-owned product into a platform-owned product.",
+        "Specify immutable owner/store/offer/variant/price snapshots and migration compatibility for historical orders."
       ],
       "stageRecords": {},
       "checkpoints": [],
@@ -5723,7 +5728,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-13T20:06:19.193Z",
+      "updatedAt": "2026-12-27T20:18:07.806Z",
       "priority": "P0",
       "workstream": "product-domain",
       "dependsOn": [
