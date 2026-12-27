@@ -18,6 +18,8 @@
 **Last updated:** 2026-11-05
 **Approval:** Approved by business owner
 
+> **Authority notice (2026-12-27):** Product ownership, store selling, discovery visibility, checkout-channel eligibility, multi-store cart/order boundaries and the approved delivery sequence are governed by [Simatu Unified Marketplace and Commerce Architecture Baseline](SIMATU_UNIFIED_MARKETPLACE_COMMERCE_BASELINE.md). Where this historical document describes stores as service-only, excludes store-owned products, or couples marketplace visibility to checkout eligibility, that wording is superseded. Provider services and bookings remain a separate domain. This notice does not authorise schema changes or migration execution.
+
 ## 1. Purpose
 
 This document defines the architecture and operating boundaries of stores participating in the centrally managed retail platform.
