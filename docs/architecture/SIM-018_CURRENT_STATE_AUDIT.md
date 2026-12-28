@@ -668,3 +668,75 @@ This inventory improves caller coverage but does not complete the request/respon
 
 The current scan and route crosswalk are recorded as an evidence checkpoint, not as a completed parity or retirement gate. Netlify files and configuration remain in place.
 
+
+
+## 20. Vercel-first route, runtime and operational verification (2026-12-28)
+
+**Scope:** Read-only inspection of the exact branch head `e1219b6df8857268c43b3e956aefbfc77ed11046`, the connected Vercel project metadata and its Preview environment-variable names. No secret values were decrypted or displayed. No Vercel setting, database object, deployment or production traffic was changed.
+
+### 20.1 Approved runtime and current Preview
+
+The approved target is Vercel Hobby as the sole application/API runtime, with Supabase providing PostgreSQL, Auth, Storage and the recurring scheduler. Netlify is a transitional legacy runtime only; it is not a second target backend.
+
+The connected Vercel project is `simatu` (`prj_ZvyqP0lgCNz7tUa83QZkeU0vOVbR`). Its latest deployment for `codex/simatu-work` at this audit head is READY:
+
+- Deployment: `dpl_M6RajKeR2qnndjiXXyeKHiENjYKB`
+- Preview URL: `simatu-649wvfqqt-yothabos-projects.vercel.app`
+- Stable branch alias: `simatu-git-codex-simatu-work-yothabos-projects.vercel.app`
+- Function region: `dub1`
+- The deployment metadata has no Production target. READY establishes deployment completion, not authenticated pilot readiness or production cutover.
+
+A 30-minute Vercel runtime-log query returned no records for this deployment. A 24-hour query was rejected because the current Hobby plan does not retain runtime logs for that duration. Neither result proves the absence of application errors; authenticated route-level Preview verification remains required.
+
+### 20.2 Exact Vercel route-to-handler mapping
+
+A programmatic comparison of the branch's `vercel.json` and all ten grouped `api/*.mjs` dispatch maps found:
+
+- 46 API route entries.
+- 46 matching dispatch entries.
+- 10 grouped Node.js function entrypoints.
+- Zero missing route mappings, duplicate route names or route-to-group mismatches.
+
+The existing `tests/unit/vercel/api-route-map.test.mjs` also checks route uniqueness, grouped entrypoint existence, canonical `server/functions/*.mjs` handler existence, use of the Vercel request adapter, absence of Netlify runtime imports, and the Hobby ten-function grouping. This is source/configuration consistency evidence; it does not replace deployed request/response tests.
+
+### 20.3 Vercel request/response adapter boundaries
+
+`vercel/_shared/request-adapter.mjs` translates Node.js incoming requests to Web `Request` objects, removes hop-by-hop headers, forwards ordinary headers, supports raw request streams when no parsed body is present, and serializes Vercel-parsed JSON or URL-encoded bodies. It writes Web `Response` status/headers back to the Node response and preserves multiple `Set-Cookie` values.
+
+The adapter currently reads each response using `arrayBuffer()` before writing it. It is therefore a buffered response adapter, not a streaming adapter. Existing adapter unit tests cover GET/header handling, a parsed JSON POST and a 204 response; they do not establish multipart/raw-stream, cookie, large-payload or streaming behaviour in a deployed Vercel function. These cases remain in the contract verification matrix where relevant.
+
+### 20.4 Vercel request-body limit versus marketplace media contract
+
+A concrete Vercel platform mismatch was identified:
+
+- The marketplace admin frontend sends both optimized JPEG and JPEG XL files in one `multipart/form-data` POST to `/api/admin-marketplace-media`.
+- The browser optimizer permits each variant to be up to 5 MiB, producing a request payload potentially above 10 MiB including multipart overhead.
+- The server handler also permits a total request size of approximately 10 MiB plus overhead and rejects only requests above that application-level threshold.
+- Vercel Functions impose a 4.5 MB request/response body limit.
+
+Consequently, the application's advertised upload ceiling exceeds the Vercel Function ingress limit. Requests above the platform limit can be rejected before the handler's own validation runs. This is a real Vercel pilot-readiness issue, not a Netlify parity requirement.
+
+No implementation change was made. Resolve the upload transport before claiming media-upload parity. Candidate architecture to assess is a server-authorized upload-intent flow followed by direct browser-to-Supabase Storage uploads for each immutable JPEG/JXL object, with server-side ownership/metadata validation and cleanup. Alternatively, reduce the complete request payload below the Vercel limit and test realistic encoded files. Do not weaken storage authorization or expose the service-role key to the browser.
+
+### 20.5 Supabase Cron is the intended scheduler
+
+The absence of `crons` or `schedules` in `vercel.json` is intentional for the approved Hobby architecture. Reservation expiry is an authenticated Vercel endpoint; Supabase Cron (`pg_cron`) is intended to invoke it through `pg_net` every five minutes, using Vault-stored URL and bearer-secret values.
+
+The committed `supabase/operations/marketplace-reservation-expiry-cron.sql` is an operator-run template, not an automatically applied migration. The previous read-only database inspection recorded Vault installed but `pg_cron` and `pg_net` absent. The current Vercel Preview environment-variable inventory contains the application/database and Resend configuration keys but does not contain `CRON_SECRET` or `MARKETPLACE_RESERVATION_EXPIRY_ENABLED`. These are not configured for the inspected Preview environment at the time of this audit.
+
+The legacy Netlify reservation-expiry function runs every five minutes. Preserve it temporarily until the Supabase Cron replacement has been explicitly configured, invoked, observed and verified. Do not run both schedulers concurrently. This temporary preservation is a migration safety control; it does not change the approved Vercel-only target.
+
+### 20.6 Preview environment metadata
+
+The connected Vercel project currently exposes 18 Preview environment-variable entries by name. The inventory includes the Vite Supabase public configuration, server-side Supabase URL/service/database runtime configuration, Resend configuration, public app URL, marketplace test/fixture/payment flags and the branch Beta URL. Values were not decrypted.
+
+The inventory does not establish that credentials are valid, that Resend delivery succeeds, or that authenticated customer/admin journeys work. In particular, the missing Preview cron secret and expiry enable flag align with the intentionally inactive scheduler state. Production-target environment entries are not evidence of an approved Production deployment or cutover.
+
+### 20.7 Current disposition
+
+1. Vercel route definitions and grouped handler maps are structurally aligned (46/46).
+2. Vercel is the sole target runtime; Netlify is retained only as a temporary legacy dependency until approved retirement gates pass.
+3. Supabase Cron remains unconfigured pending the approved operator procedure and explicit hosted-configuration approval.
+4. The 4.5 MB Vercel request-body ceiling conflicts with the current dual-format marketplace media upload contract and must be resolved.
+5. Authenticated Preview journeys, deployed request/response/error-contract coverage, email-delivery proof, pilot-origin confirmation and external/scheduled caller verification remain open.
+6. No database write, extension activation, Vault secret, Vercel environment change, deployment, production cutover, Netlify scheduler deactivation or protected-branch operation was performed.
