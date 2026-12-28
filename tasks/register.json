@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-28T21:00:00.000Z",
+  "updatedAt": "2026-12-28T20:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7586,6 +7586,77 @@
       "outstanding": [],
       "createdAt": "2026-12-25T16:16:28.075Z",
       "updatedAt": "2026-12-25T16:16:28.075Z"
+    },
+    {
+      "id": "SIM-045",
+      "title": "Implement complete guest-to-authenticated customer identity and cart lifecycle",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P1",
+      "dependsOn": [
+        "SIM-018",
+        "SIM-024",
+        "SIM-032",
+        "SIM-033"
+      ],
+      "scope": [
+        "api/core.mjs",
+        "server/functions/customer-account.mjs",
+        "server/functions/",
+        "src/shared/cart/",
+        "src/systems/customer-identity/",
+        "src/systems/marketplace/",
+        "src/app/",
+        "database/migrations/",
+        "supabase/operations/",
+        "docs/architecture/",
+        "tests/unit/",
+        "tests/integration/",
+        "tasks/register.json"
+      ],
+      "objective": "Replace the current localStorage-cart plus phone-OTP-only customer experience with a complete, secure Supabase Auth lifecycle that begins with an anonymous guest identity, supports optional guest checkout and permanent email/social authentication, transfers and merges carts without loss, and preserves authoritative order ownership. Use Resend through the approved Supabase Auth email-delivery integration for confirmation, recovery and applicable email login messages. This task records future implementation only; it is not activated now.",
+      "acceptanceCriteria": [
+        "Inspect the existing customerSupabase client, phone SMS OTP flow, CartContext localStorage persistence, guest checkout, customer-account order claiming, customer/profile schema and Resend configuration before designing changes; document the current-to-target migration and compatibility plan.",
+        "Create or restore a Supabase anonymous guest session automatically on app entry without interrupting public browsing; handle session restoration, expiry, refresh, sign-out, multiple tabs and anonymous-user conversion safely.",
+        "Persist each guest cart against the anonymous Supabase Auth user identity rather than only browser-global localStorage; retain a resilient local cache only as a reconciled UX layer, never as the authoritative cart identity.",
+        "Preserve optional guest checkout as an explicit supported path unless a later product decision disables it; collect order-only contact and fulfilment details, associate the order with the guest identity where supported, and preserve the existing verified-phone order-claim path for legacy/unlinked orders.",
+        "Implement email/password registration and login with server/provider-verified Supabase Auth sessions, email confirmation, resend-confirmation handling, duplicate-account and expired/invalid-link states, and safe redirect/return-to-destination handling.",
+        "Route Supabase Auth confirmation, recovery and email magic-link/OTP delivery through the approved Resend SMTP/custom SMTP configuration and branded templates; do not mint or validate authentication tokens in application code or expose service-role credentials to the browser.",
+        "Support social sign-in through explicitly enabled Supabase Auth providers (initially define Google and Apple integration contracts); keep providers disabled until required credentials, redirect URLs, consent text and hosted configuration are explicitly approved and verified.",
+        "Support optional email magic-link or email OTP login using Supabase Auth's supported flow; keep it distinct from phone SMS OTP and document rate limits, anti-enumeration behavior and expiry.",
+        "Implement secure password recovery and password update UI with single-use, time-limited Supabase recovery links, password strength/confirmation validation, expired-link handling and a defined post-reset session policy; revoke other sessions where supported and explicitly document platform limitations.",
+        "On guest-to-new-account conversion or guest-to-existing-account login, transfer/merge the guest cart through an authenticated, server-authorized, transactional operation; never trust a client-supplied user ID or cart ownership claim.",
+        "When the destination account already has a cart, merge duplicate lines by canonical product/listing/variant identity and approved ownership context, add quantities only within stock and purchase limits, preserve valid selections, and resolve stale/ineligible lines explicitly without silently dropping them.",
+        "Make cart transfer idempotent and retry-safe across interrupted confirmation, OAuth callback, duplicate tabs and network failures; clear or mark the source guest cart consumed only after the destination merge commits, and prevent replay or cross-account cart theft.",
+        "Preserve separate cart and checkout semantics for platform-owned products, store-owned listings and store-only checkout; do not silently move store-only items into marketplace checkout or merge incompatible commercial contexts.",
+        "Allow authenticated checkout using the verified customer identity; derive customer/order ownership from the server-side session, revalidate price, variant, eligibility and inventory authoritatively, and retain guest checkout only through its explicit guest path.",
+        "Add context-aware prompts at checkout, account/profile and save-for-later entry points for guest checkout, sign-up and login without trapping users or discarding their current destination/cart.",
+        "Keep existing phone OTP and verified-phone legacy order claiming compatible during migration; do not silently link accounts solely because phone numbers or email strings match.",
+        "Define account deletion, sign-out, anonymous guest cleanup, cart retention and abandoned guest-session retention policies; minimize personal data and avoid persistent guest profiles or cross-visit behavioural memory without separate consent.",
+        "Add tests for anonymous session creation/restoration, email registration/confirmation, login, social callback contracts, email magic link/OTP, password recovery, session revocation policy, guest checkout, authenticated checkout, cart transfer/merge idempotency, concurrent tabs, cross-account isolation, stock/quantity limits, legacy phone OTP and order claiming.",
+        "Verify Resend delivery, Supabase Auth redirect configuration, RLS/grants and all customer/cart ownership boundaries in a safe Preview environment; never treat unit tests alone as proof of hosted Auth delivery or social-provider readiness.",
+        "Do not enable social providers, change hosted Supabase Auth settings/secrets, apply hosted migrations, deploy, alter production traffic, or modify main/beta without separate explicit approval."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "This task is a planning reminder only and is intentionally queued; do not activate or implement until its dependencies complete and the owner explicitly authorizes activation.",
+        "Confirm the exact initial social providers and whether email magic-link/OTP is required for the first pilot; provider credentials and hosted redirect configuration remain separate approval gates.",
+        "Assess Supabase anonymous-user upgrade/linking behavior versus logging into an existing account, and choose a safe cart-transfer transaction design before implementation.",
+        "Confirm guest cart and abandoned anonymous identity retention/deletion periods before enabling persistent server-side guest carts."
+      ],
+      "createdAt": "2026-12-28T20:00:00.000Z",
+      "updatedAt": "2026-12-28T20:00:00.000Z",
+      "workstream": "customer-identity",
+      "queueSequence": 22,
+      "blocksProduction": false,
+      "evidence": "Owner supplied the desired Full App Login + Guest → Authenticated User flow and requested a task be created as a reminder, with no code implementation now. The assessment found the current app supports guest checkout with cart state in browser localStorage (CartContext.tsx), customer phone SMS OTP through a separate customer Supabase client, post-order claim by verified phone plus order reference through customer-account.mjs, customer profile/account and claim-audit schema, and Resend order confirmations. It does not currently provide automatic Supabase anonymous sessions, guest-identity-bound carts, email/password registration or login, Resend-backed Auth confirmation/recovery, social/email login, password recovery UI, guest-to-account cart transfer/merge, authenticated checkout ownership, or account-entry conversion prompts. The supplied targeted verification command completed with 88 test files and 664 tests passing; those tests cover the existing phone-OTP, guest checkout, payment, profile/order-claim and Resend behavior, not the requested complete flow."
     }
   ],
   "programme": {
