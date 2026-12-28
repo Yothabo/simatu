@@ -740,3 +740,48 @@ The inventory does not establish that credentials are valid, that Resend deliver
 4. The 4.5 MB Vercel request-body ceiling conflicts with the current dual-format marketplace media upload contract and must be resolved.
 5. Authenticated Preview journeys, deployed request/response/error-contract coverage, email-delivery proof, pilot-origin confirmation and external/scheduled caller verification remain open.
 6. No database write, extension activation, Vault secret, Vercel environment change, deployment, production cutover, Netlify scheduler deactivation or protected-branch operation was performed.
+
+
+## 21. Handler-level Vercel contract review (2026-12-28)
+
+**Scope:** Read-only source inspection at branch head `454c5cc3f0f7f7566fe579def1beba23f3de62e2`. Reviewed the marketplace media caller/optimizer/handler, marketplace checkout caller/handler/email helper, provider-booking caller/handler, customer-account handler and discovery-event handler. No application code, database, environment, scheduler or deployment was changed.
+
+### 21.1 Checkout contract and duplicate-order risk
+
+The public marketplace checkout caller sends a JSON `POST /api/marketplace-orders` containing customer contact/delivery fields and product/variant/quantity lines. It does not send an idempotency key or stable checkout-attempt identifier. The handler accepts unauthenticated checkout by design and validates customer fields, cart line count, UUIDs, quantities, current product/variant state, authoritative price and inventory availability.
+
+The handler serializes concurrent attempts for a normalized phone number with a transaction-scoped advisory lock and rejects after five orders for that number in one hour. This is an abuse throttle, not idempotency: a retry after a lost response can create another order with a new order number. No unique request key or replayable prior response is present in the inspected checkout path. This is a correctness risk for network retries and must be addressed before claiming reliable checkout semantics, particularly before multi-store parent-order/allocation orchestration.
+
+The checkout transaction creates the order, order items and inventory reservations atomically. Simulated payment is gated by explicit non-production flags and fixture visibility; Stripe is explicitly unavailable. Order email is sent after the database transaction commits. Email delivery state is then written back to the order; a tracking-write failure is logged and returned as an email failure state even though the order itself is already committed. The email helper tags messages by order reference but the inspected caller does not use an outbox, delivery idempotency key or retry-safe notification job. A client retry can therefore create another order and another email rather than replaying the first result.
+
+### 21.2 Provider booking status and notification gap
+
+The provider-booking frontend calls `GET /api/provider-bookings` and `PATCH /api/provider-bookings`. The handler requires an administrator session, constrains store administrators to their own `store_id`, filters test fixtures, validates status transitions, and locks the booking row before updating it. PATCH is restricted to `store_admin`; a super administrator cannot update status through this handler.
+
+The inspected status-update transaction only changes `provider_service_bookings.status` and `updated_at`, then returns the updated booking and allowed next statuses. It does not enqueue or send a customer confirmation, cancellation, decline, no-show or other status-change notification. The frontend likewise only updates its local booking list. The January-pilot notification requirement therefore remains an explicit product/operations decision; if notifications are required, delivery semantics, templates, recipient verification, retry/idempotency and audit history must be designed rather than inferred from the status mutation.
+
+### 21.3 Discovery-event source contract
+
+The handler accepts POST only. It derives purpose-separated daily HMAC keys from the trusted hosting proxy address, applies the database rate limiter before parsing JSON, returns `429` with `Retry-After` when the limit is exceeded, and returns fail-closed `503` when protection cannot be established. Batch impressions are bounded to 1–50 events and validated against published/active taxonomy. These are source-level observations; deployed Preview checks for normal ingestion, independent IP buckets, the 60/61 boundary, fail-closed behavior and privacy remain outstanding.
+
+### 21.4 Customer account source contract
+
+The customer-account handler accepts GET, PATCH and POST only after verified-customer authentication. Profile mutation is restricted to display name, preferred name and a bounded AI-preference object. AI consent is recorded as append-only consent events for the supported purposes. Order claiming requires a valid order reference and a verified phone match, locks the order row and rejects linking an order already claimed by another customer. Malformed JSON and unsupported actions return validation errors. Authenticated Preview verification remains outstanding.
+
+### 21.5 Media upload remains incompatible with Vercel ingress
+
+The frontend sends JPEG and JXL together as multipart files. The optimizer permits each output up to 5 MiB and the handler accepts approximately 10 MiB plus multipart overhead, while Vercel Function ingress is limited to 4.5 MB. The handler's own size check cannot protect requests rejected upstream. The existing handler keeps the service-role key server-side, uploads immutable unique object paths, validates JPEG dimensions/JXL signature and records metadata in a transaction. Preserve those protections when redesigning transport. A server-authorized upload-intent followed by direct browser-to-Supabase Storage uploads remains the preferred design to assess.
+
+### 21.6 Current branch verification and inspection limitation
+
+For commit `454c5cc3f0f7f7566fe579def1beba23f3de62e2`, GitHub Actions run `52381504180` (Simatu Build Verification) and `52381504072` (Supabase Read-Only Audit) both completed successfully. GitHub commit statuses for `Vercel – simatu` and `Vercel – sandbox-desktops` also report success.
+
+The connected Vercel deployment-inspection API returned `403 Forbidden` for deployment listing and live deployment-card inspection. Therefore the final Preview deployment state, URL and build logs were not independently re-confirmed in this checkpoint. A successful commit status is not a substitute for authenticated Preview journeys or a verified READY deployment.
+
+### 21.7 Updated disposition
+
+1. Add checkout idempotency and replay-safe order confirmation to the outstanding correctness gates; phone throttling is not an idempotency mechanism.
+2. Keep provider-booking notifications unresolved pending the owner's pilot requirement decision; the current status path has no notification dispatch.
+3. Keep media upload transport resolution and deployed Preview verification open.
+4. Keep authenticated admin/customer checkout journeys, order/refund/email verification, discovery-event integration checks and the scheduler migration gate open.
+5. No application code, hosted database object/data, Vercel setting/environment variable, scheduler, production traffic or protected branch was changed during this source review.
