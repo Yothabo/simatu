@@ -564,3 +564,107 @@ Therefore:
 
 No source implementation, database, deployment or protected-branch change was made as part of this historical reconciliation.
 
+## 19. Frontend API caller inventory and Vercel route crosswalk (2026-12-28)
+
+**Source:** Owner-provided Termux output from a repository-wide source scan on the clean `codex/simatu-work` checkout at `faf5f181`:
+
+```sh
+rg -n -C 2 --glob '*.{ts,tsx,js,jsx,mjs}' \
+  '(/api/|fetch[[:space:]]*\(|axios\.|supabase\.functions|\.rpc[[:space:]]*\()' \
+  src
+```
+
+The scan found the following active frontend caller families. Paths below are the observed source files; a route may have multiple call sites and methods.
+
+| Frontend caller | API destination(s) observed | Purpose / observed methods |
+|---|---|---|
+| `src/features/admin/settings/management/useAdminManagement.ts` | `admins`, `admin-delete`, `admin-invitations-resend`, `admin-invitations-revoke` | Admin listing/invitation, deletion, resend and revoke (GET/POST). |
+| `src/features/admin/auth/adminSession.api.ts` | `admin-session` | Admin session establishment (POST). |
+| `src/features/admin/auth/adminAuthorization.api.ts` | `admin-context` | Admin authorization context (GET). |
+| `src/features/admin/auth/adminApiRequest.ts` | Caller-supplied URL; current callers are `marketplace-products` and `marketplace-orders` | Shared admin request pipeline: refreshes/validates Supabase session, adds bearer, request/flow correlation headers, parses JSON, checks HTTP status and response object shape, logs timing. |
+| `src/pages/UpdatePassword.tsx` | `admin-invitations-accept` | Accept admin invitation (POST). |
+| `src/features/admin/hooks/useAdminActivity.ts` | `activity` | Admin activity feed (GET). |
+| `src/systems/homepage/discover/discovery-event-client.ts` | `marketplace-discovery-event` | Batched discovery impression/event ingestion (POST). |
+| `src/systems/homepage/discover/KineticMoodboard.tsx` | `marketplace-discovery-event`, `marketplace-categories`, `marketplace-subcategories`, `marketplace-discovery-tiles` | Event tracking (POST); admin taxonomy and discovery tile loading (GET). |
+| `src/systems/marketplace/profile/CustomerProfilePage.tsx` | `customer-account` | Customer account request helper (GET/default and caller-selected method). |
+| `src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx` | `marketplace-orders`, `customer-account` | Marketplace checkout (POST) and account/customer creation or update (POST). |
+| `src/shared/marketplace/marketplaceProducts.ts` | `marketplace-products` | Public catalogue, ID detail request, 30-second cache and in-flight deduplication (GET). |
+| `src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx` | `marketplace-products` | Category/subcategory discovery (GET). |
+| `src/shared/api/marketplace-taxonomy-cache.ts` | `marketplace-subcategories` | Shared taxonomy fetch/cache (GET); caller hook is `useMarketplaceTaxonomy.ts`. |
+| `src/features/admin/hooks/admin-products/useProductsApi.ts` | `marketplace-products` | Admin/public product data via shared admin request path (GET/PATCH/DELETE as configured by caller). |
+| `src/features/admin/components/product-form/hooks/useMarketplaceAttributes.ts` | `marketplace-products` | Attribute/product metadata lookup (GET). |
+| `src/features/admin/components/product-form/hooks/useProductFormSubmit.ts` | `marketplace-products` | Product create/update (POST/PATCH). |
+| `src/features/admin/components/product-form/utils/verifyMarketplaceAttribute.ts` | `marketplace-products` | Product attribute verification/update (PATCH). |
+| `src/features/admin/components/SimatuMarketplaceAdmin.tsx` | `admin-marketplace-taxonomy`, `admin-marketplace-media` | Admin taxonomy operations (GET/POST/PATCH/DELETE) and media upload (POST multipart). |
+| `src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx` | `admin-marketplace-discovery-intelligence`, `marketplace-products` | Discovery settings GET/PUT and product admin GET/PATCH. |
+| `src/features/admin/hooks/admin-orders/useAdminOrdersApi.ts` | `marketplace-orders` | Admin order requests through shared admin pipeline. |
+| `src/features/admin/components/inventory/hooks/useInventoryData.ts`, `stockAction.api.ts` | `marketplace-inventory` | Inventory snapshot and stock movement (GET/POST). |
+| `src/features/admin/components/provider-services/ProviderServicesAdmin.tsx` | `provider-services`, `provider-category-participation`, `marketplace-subcategories` | Provider service and category administration (GET/POST); taxonomy lookup (GET). |
+| `src/features/admin/components/provider-services/ProviderServiceConfigurationPanel.tsx` | `provider-delivery-config`, `provider-service-availability`, `provider-service-media` | Delivery, availability and media configuration (GET/POST/DELETE). |
+| `src/features/admin/components/provider-services/ProviderProfileAdmin.tsx` | `provider-profile` | Provider profile read/create/update (GET/POST/PATCH). |
+| `src/features/admin/components/provider-bookings/AdminProviderBookings.tsx` | `provider-bookings` | Provider booking list and status mutation (GET/PATCH). |
+| `src/features/admin/components/customers/AdminMarketplaceCustomers.tsx` | `marketplace-customers` | Admin customer list/search (GET). |
+| `src/features/admin/components/SimatuPlatformAdvertisingAdmin.tsx` | `simatu-platform-ads` | Platform advertising management (GET/POST/PATCH). |
+| `src/features/admin/components/SimatuPlatformCampaignsAdmin.tsx` | `simatu-platform-campaigns` | Platform campaign management (GET/POST/PATCH). |
+| `src/features/admin/components/SimatuPlatformServicesAdmin.tsx` | `simatu-platform-services` | Platform service management (GET/POST/PATCH). |
+
+### 19.1 Supabase client boundary
+
+The frontend Supabase client is configured in `src/utils/supabase.ts` using `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, with persistent browser auth storage. The inspected taxonomy hook subscribes to Supabase auth changes; taxonomy data itself is fetched through `/api/marketplace-subcategories`. The admin API wrapper uses `supabase.auth.getSession()` for session lookup before making same-origin API requests. The scan did not identify direct frontend `supabase.functions` or `.rpc()` calls.
+
+### 19.2 Vercel route-group crosswalk
+
+The current `vercel.json` routes the observed API surface through ten grouped Vercel entrypoints and their `server/functions/*` dispatch maps:
+
+| Vercel entrypoint | Route families |
+|---|---|
+| `api/admin.mjs` | Admin context, delete, session, invitation accept/resend/revoke. |
+| `api/admin-marketplace.mjs` | Admin discovery intelligence/tiles, marketplace media/audit, marketplace taxonomy and store marketplace taxonomy. |
+| `api/admin-provider.mjs` | Provider category/profile/service reviews and provider network administration. |
+| `api/core.mjs` | Activity, admins, business center, customer account, reservation expiry and Intelligence events/outbox. |
+| `api/marketplace-catalogue.mjs` | Marketplace businesses, categories, products and subcategories. |
+| `api/marketplace-discovery.mjs` | Discovery events, layout and tiles. |
+| `api/marketplace-operations.mjs` | Category assignments, customers, inventory and orders. |
+| `api/platform.mjs` | Simatu platform ads, campaigns and services. |
+| `api/provider-account.mjs` | Provider category participation, delivery configuration, discovery, profile and service media. |
+| `api/provider-booking.mjs` | Provider bookings, service availability, service prices and services. |
+
+The grouped entrypoints import the canonical `server/functions/*` handlers through the shared Vercel request adapter. This is the current Vercel source routing model; it must not be inferred from the older per-function Netlify file inventory.
+
+### 19.3 Configured routes without a caller found in the source scan
+
+The following routes are present in `vercel.json` and their Vercel dispatch maps, but the supplied repository-wide `src` scan did not surface a direct frontend call. This is not proof that they are unused: they may be called by external clients, server-to-server workflows, scheduled jobs, tests or unscanned runtime code.
+
+- `marketplace-businesses`
+- `marketplace-category-assignments`
+- `marketplace-discovery-layout`
+- `marketplace-reservation-expiry` (scheduled/server invocation)
+- `marketplace-intelligence-outbox` and `intelligence-events` (server-side workflows)
+- `provider-discovery`
+- `provider-service-prices`
+- `admin-marketplace-discovery-tiles`
+- `admin-marketplace-media-audit`
+- `admin-store-marketplace-taxonomy`
+- `admin-provider-category-reviews`
+- `admin-provider-network`
+- `admin-provider-profile-reviews`
+- `admin-provider-service-reviews`
+- `business-center`
+
+Some routes may be called indirectly or conditionally by a feature not represented in the sampled caller list; confirm through repository-wide search and runtime evidence before retirement.
+
+### 19.4 Contract verification still outstanding
+
+This inventory improves caller coverage but does not complete the request/response/error contract matrix. The remaining work is to inspect each canonical `server/functions/*` handler and its tests for:
+- supported methods and method-not-allowed responses;
+- authentication mode, role checks and store/resource scoping;
+- query/body schemas and validation errors;
+- success status and response envelope;
+- error status/envelope, malformed JSON and unexpected upstream failures;
+- CORS, cookies, multipart upload and streaming/body-forwarding requirements;
+- email/Resend side effects and idempotency;
+- Vercel versus Netlify runtime/environment dependencies;
+- callers outside `src`, including scheduled and server-to-server paths.
+
+The current scan and route crosswalk are recorded as an evidence checkpoint, not as a completed parity or retirement gate. Netlify files and configuration remain in place.
+
