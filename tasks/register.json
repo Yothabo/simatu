@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-28T20:00:00.000Z",
+  "updatedAt": "2026-12-28T21:20:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7613,9 +7613,14 @@
         "docs/architecture/",
         "tests/unit/",
         "tests/integration/",
-        "tasks/register.json"
+        "tasks/register.json",
+        "server/functions/admin-invitations-accept.mjs",
+        "server/functions/admin-invitations-resend.mjs",
+        "server/functions/admin-invitations-revoke.mjs",
+        "server/functions/_shared/admin-invitation-email.mjs",
+        "src/features/admin/"
       ],
-      "objective": "Replace the current localStorage-cart plus phone-OTP-only customer experience with a complete, secure Supabase Auth lifecycle that begins with an anonymous guest identity, supports optional guest checkout and permanent email/social authentication, transfers and merges carts without loss, and preserves authoritative order ownership. Use Resend through the approved Supabase Auth email-delivery integration for confirmation, recovery and applicable email login messages. This task records future implementation only; it is not activated now.",
+      "objective": "Implement a complete, secure Supabase Auth lifecycle for customers, beginning with an anonymous guest identity and supporting optional guest checkout, permanent email/social authentication, lossless cart transfer/merge and authoritative order ownership. Integrate and preserve Simatu's existing administrator invitation, acceptance, resend and revocation journey within the app-wide authentication entry and callback routing, while keeping administrator identity, roles, store scope and privileges strictly separate from customer identity/cart behavior. Use the approved Resend delivery architecture for customer Auth messages and retain the existing shared Resend administrator invitation templates and delivery configuration. This task records future implementation only; it is not activated now.",
       "acceptanceCriteria": [
         "Inspect the existing customerSupabase client, phone SMS OTP flow, CartContext localStorage persistence, guest checkout, customer-account order claiming, customer/profile schema and Resend configuration before designing changes; document the current-to-target migration and compatibility plan.",
         "Create or restore a Supabase anonymous guest session automatically on app entry without interrupting public browsing; handle session restoration, expiry, refresh, sign-out, multiple tabs and anonymous-user conversion safely.",
@@ -7636,7 +7641,13 @@
         "Define account deletion, sign-out, anonymous guest cleanup, cart retention and abandoned guest-session retention policies; minimize personal data and avoid persistent guest profiles or cross-visit behavioural memory without separate consent.",
         "Add tests for anonymous session creation/restoration, email registration/confirmation, login, social callback contracts, email magic link/OTP, password recovery, session revocation policy, guest checkout, authenticated checkout, cart transfer/merge idempotency, concurrent tabs, cross-account isolation, stock/quantity limits, legacy phone OTP and order claiming.",
         "Verify Resend delivery, Supabase Auth redirect configuration, RLS/grants and all customer/cart ownership boundaries in a safe Preview environment; never treat unit tests alone as proof of hosted Auth delivery or social-provider readiness.",
-        "Do not enable social providers, change hosted Supabase Auth settings/secrets, apply hosted migrations, deploy, alter production traffic, or modify main/beta without separate explicit approval."
+        "Do not enable social providers, change hosted Supabase Auth settings/secrets, apply hosted migrations, deploy, alter production traffic, or modify main/beta without separate explicit approval.",
+        "Inspect and preserve the existing administrator invitation lifecycle alongside customer authentication: invitation creation, Resend email generation/delivery, authenticated acceptance, resend/renewal, expiry, revocation, activation and admin activity audit. Reuse the existing admin invitation endpoints and shared Resend adapter/template rather than replacing them with the customer Auth flow.",
+        "Integrate administrator invitation links into app-wide entry/callback routing so an invited Store Admin lands in the correct invitation-acceptance/password-setup journey, retains the invitation ID and intended admin destination safely, and receives clear expired, revoked, invalid, already-accepted and mismatched-email states.",
+        "Keep administrator and customer identity domains explicitly separated: customer anonymous sessions, customer profiles, customer carts, customer order ownership and customer account conversion must never create, activate, elevate, merge into or otherwise mutate an administrator account. Admin invitation acceptance must verify the authenticated Supabase user identity against the invitation/admin email and existing server-side role/store constraints.",
+        "Preserve the existing security boundaries of administrator invitations: only eligible Store Admin invitations may be accepted or resent; Super Admin authority is never granted through invitation acceptance; resend/revoke operations remain Super Admin-authorized; invitation expiry, one-time acceptance, active-store validation, audit events and server-side authorization remain enforced.",
+        "Preserve administrator login and password setup/recovery behavior independently from customer login and password recovery; ensure shared auth UI/callback routing does not expose customer-only social/email options as administrator privilege grants or weaken existing admin session verification.",
+        "Add regression and integration tests for admin invitation creation/email, acceptance with matching and mismatched identities, expired/revoked/duplicate acceptance, resend invalidating prior pending invitations, revocation, inactive store, forbidden privileged role, audit logging, safe redirect handling and isolation from customer guest/cart conversion."
       ],
       "stageRecords": {},
       "checkpoints": [],
@@ -7649,14 +7660,15 @@
         "This task is a planning reminder only and is intentionally queued; do not activate or implement until its dependencies complete and the owner explicitly authorizes activation.",
         "Confirm the exact initial social providers and whether email magic-link/OTP is required for the first pilot; provider credentials and hosted redirect configuration remain separate approval gates.",
         "Assess Supabase anonymous-user upgrade/linking behavior versus logging into an existing account, and choose a safe cart-transfer transaction design before implementation.",
-        "Confirm guest cart and abandoned anonymous identity retention/deletion periods before enabling persistent server-side guest carts."
+        "Confirm guest cart and abandoned anonymous identity retention/deletion periods before enabling persistent server-side guest carts.",
+        "Inspect and explicitly preserve the existing administrator invitation lifecycle (create/accept/resend/revoke/expiry/audit) and its separate role/store security boundary as part of this task; this is not customer account conversion and must not share customer carts or privileges."
       ],
       "createdAt": "2026-12-28T20:00:00.000Z",
-      "updatedAt": "2026-12-28T20:00:00.000Z",
+      "updatedAt": "2026-12-28T21:20:00.000Z",
       "workstream": "customer-identity",
       "queueSequence": 22,
       "blocksProduction": false,
-      "evidence": "Owner supplied the desired Full App Login + Guest → Authenticated User flow and requested a task be created as a reminder, with no code implementation now. The assessment found the current app supports guest checkout with cart state in browser localStorage (CartContext.tsx), customer phone SMS OTP through a separate customer Supabase client, post-order claim by verified phone plus order reference through customer-account.mjs, customer profile/account and claim-audit schema, and Resend order confirmations. It does not currently provide automatic Supabase anonymous sessions, guest-identity-bound carts, email/password registration or login, Resend-backed Auth confirmation/recovery, social/email login, password recovery UI, guest-to-account cart transfer/merge, authenticated checkout ownership, or account-entry conversion prompts. The supplied targeted verification command completed with 88 test files and 664 tests passing; those tests cover the existing phone-OTP, guest checkout, payment, profile/order-claim and Resend behavior, not the requested complete flow."
+      "evidence": "Owner supplied the desired Full App Login + Guest → Authenticated User flow and requested a task be created as a reminder, with no code implementation now. The assessment found the current app supports guest checkout with cart state in browser localStorage (CartContext.tsx), customer phone SMS OTP through a separate customer Supabase client, post-order claim by verified phone plus order reference through customer-account.mjs, customer profile/account and claim-audit schema, and Resend order confirmations. It does not currently provide automatic Supabase anonymous sessions, guest-identity-bound carts, email/password registration or login, Resend-backed Auth confirmation/recovery, social/email login, password recovery UI, guest-to-account cart transfer/merge, authenticated checkout ownership, or account-entry conversion prompts. The supplied targeted verification command completed with 88 test files and 664 tests passing; those tests cover the existing phone-OTP, guest checkout, payment, profile/order-claim and Resend behavior, not the requested complete flow. Owner clarified that the requested full-app login flow must also include Simatu's existing administrator invitation journey. The task now explicitly covers invitation creation, Resend delivery, authenticated acceptance, resend/renewal, revocation, expiry, Store Admin-only activation, Super Admin authorization for resend/revoke, audit events and app callback/redirect handling. Customer anonymous identity/cart conversion remains separate from administrator identity and authorization. Existing source reviewed: server/functions/admin-invitations-accept.mjs, admin-invitations-resend.mjs, admin-invitations-revoke.mjs and server/functions/_shared/admin-invitation-email.mjs. No implementation is authorized now."
     }
   ],
   "programme": {
