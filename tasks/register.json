@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-28T08:01:06.056Z",
+  "updatedAt": "2026-12-28T21:00:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5673,6 +5673,11 @@
             "name": "Vercel media upload request-size compatibility",
             "status": "pending",
             "details": "The frontend and admin handler allow two optimized image variants up to 5 MiB each in one multipart request, but Vercel Functions impose a 4.5 MB request-body limit. Resolve the transport or enforce a realistic total payload ceiling, then verify through the deployed Preview route."
+          },
+          {
+            "name": "Vercel handler-level source contract review",
+            "status": "passed",
+            "details": "Read-only source review at 454c5cc3 inspected marketplace media upload, checkout/order/email, provider booking, customer account and discovery-event contracts. Confirmed checkout has no idempotency key/replay protection (phone throttle is not idempotency), provider booking status changes do not dispatch notifications, discovery limiter executes before body parsing with 429/Retry-After and fail-closed 503, and media multipart payload can exceed Vercel's 4.5 MB ingress ceiling. GitHub Actions build verification run 52381504180 and Supabase read-only audit run 52381504072 passed; Vercel commit statuses passed. Live deployment inspection API returned 403, so READY state and authenticated Preview journeys remain unverified."
           }
         ]
       },
@@ -5685,7 +5690,8 @@
         "Verify the active pilot frontend origin and API destination. The Vercel project was previously marked live=false and the deployed Netlify pilot origin remains unverified; do not change production traffic during SIM-018.",
         "Complete the frontend request/response/error-contract matrix. The repository-wide `src` caller inventory and Vercel route-group crosswalk are now recorded in the SIM-018 audit; handler-level method/auth/schema/status/error, external/server/scheduled caller and Netlify/Vercel runtime parity verification remain outstanding.",
         "Confirm whether provider booking confirmation/status notifications are required in the January pilot; no provider-booking notification dispatch currently exists.",
-        "Resolve the Vercel media-upload payload mismatch. The admin frontend posts JPEG and JPEG XL variants together; each may be up to 5 MiB and the handler permits approximately 10 MiB plus multipart overhead, exceeding Vercel Functions' 4.5 MB request-body limit. Select and verify a Vercel-compatible upload design (prefer a server-authorized upload-intent flow with direct browser-to-Supabase Storage uploads, or a strictly bounded sub-4.5 MB multipart contract). Keep the Supabase service-role key server-only and preserve ownership validation, immutable object paths, metadata integrity and failed-upload cleanup."
+        "Resolve the Vercel media-upload payload mismatch. The admin frontend posts JPEG and JPEG XL variants together; each may be up to 5 MiB and the handler permits approximately 10 MiB plus multipart overhead, exceeding Vercel Functions' 4.5 MB request-body limit. Select and verify a Vercel-compatible upload design (prefer a server-authorized upload-intent flow with direct browser-to-Supabase Storage uploads, or a strictly bounded sub-4.5 MB multipart contract). Keep the Supabase service-role key server-only and preserve ownership validation, immutable object paths, metadata integrity and failed-upload cleanup.",
+        "Implement and verify retry-safe marketplace checkout idempotency: the current public POST has no idempotency key or replayable response, and the per-phone advisory lock/five-per-hour throttle does not prevent duplicate orders or duplicate confirmation emails after client retries."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
       "updatedAt": "2026-12-28T20:41:00.000Z",
@@ -5734,7 +5740,8 @@
         }
       ],
       "pausedAt": "2026-12-25T14:19:51.176Z",
-      "resumedAt": "2026-12-27T20:13:48.012Z"
+      "resumedAt": "2026-12-27T20:13:48.012Z",
+      "evidence": " Handler-level source review at 454c5cc3 confirmed marketplace checkout validates authoritative product/variant price and reserves inventory transactionally, but has no request idempotency key/replay response; email is sent after commit without an outbox/idempotent retry contract. Provider booking status PATCH is store-admin scoped and row-locked but only updates status; no notification dispatch exists. Discovery-event rate limiting is invoked before JSON parsing, emits 429 + Retry-After and fails closed with 503. Customer-account routes require verified-customer auth and order claims match verified phone under row lock. Vercel multipart media upload remains above the 4.5 MB platform ingress ceiling. GitHub Actions build and Supabase read-only audit passed at 454c5cc3; Vercel commit statuses passed, but deployment inspection API returned 403 so Preview READY/authenticated journeys remain unverified."
     },
     {
       "id": "SIM-019",
