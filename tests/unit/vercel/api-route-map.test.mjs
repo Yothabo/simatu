@@ -59,6 +59,36 @@ describe('Vercel API route map', () => {
     }
   });
 
+  it('preserves provider and guest APIs while retiring product-commerce routes', () => {
+    const sources = new Set(apiRoutes.map(route => route.src));
+    for (const route of [
+      '/api/provider-discovery(/.*)?',
+      '/api/provider-profile(/.*)?',
+      '/api/provider-services(/.*)?',
+      '/api/provider-bookings(/.*)?',
+      '/api/customer-account(/.*)?',
+      '/api/admin-invitations-accept(/.*)?',
+      '/api/marketplace-categories(/.*)?',
+      '/api/marketplace-subcategories(/.*)?',
+      '/api/marketplace-discovery-tiles(/.*)?',
+      '/api/marketplace-discovery-event(/.*)?'
+    ]) expect(sources.has(route), 'Missing retained service route ' + route).toBe(true);
+
+    for (const route of [
+      '/api/marketplace-businesses(/.*)?',
+      '/api/marketplace-products(/.*)?',
+      '/api/marketplace-inventory(/.*)?',
+      '/api/marketplace-orders(/.*)?',
+      '/api/marketplace-customers(/.*)?',
+      '/api/marketplace-category-assignments(/.*)?',
+      '/api/marketplace-discovery-layout(/.*)?',
+      '/api/business-center(/.*)?',
+      '/api/simatu-platform-ads(/.*)?',
+      '/api/simatu-platform-campaigns(/.*)?',
+      '/api/simatu-platform-services(/.*)?'
+    ]) expect(sources.has(route), 'Retired product route remains ' + route).toBe(false);
+  });
+
   it('routes authenticated reservation expiry without registering an unsupported Hobby cron', () => {
     const route = config.routes.find((item) => item.src === '/api/marketplace-reservation-expiry');
     expect(route?.dest).toBe('/api/core.mjs?__simatu_route=marketplace-reservation-expiry');
