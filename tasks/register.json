@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-048",
+  "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T19:57:56.921Z",
+  "updatedAt": "2026-12-29T20:15:16.565Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2075,7 +2075,7 @@
       "id": "SIM-048",
       "title": "Retire product-commerce administration surfaces and preserve provider operations",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
@@ -2120,8 +2120,8 @@
           "completedAt": "2026-12-29T19:50:07.223Z"
         },
         "verify": {
-          "evidence": "VERIFY complete: Latest Simatu Build Verification run 52601272541 passed task governance and changed-file scope, task-controller tests, TypeScript, production build, architecture boundaries, and 74 unit-test files / 581 tests. Supabase read-only audit run 52601272549 passed. Vercel commit checks returned build-rate-limit failures, so no Preview deployment readiness is claimed. No backend handlers, database schema/data, hosted settings or production deployment changed.",
-          "completedAt": "2026-12-29T19:56:05.000Z"
+          "evidence": "VERIFY complete: Final diff reviewed across the 36-commit SIM-048 change set from 5c9a74a1 to cd5a58fa. Every changed source/test/documentation path is within SIM-048 scope; changes are limited to service-only admin UI, navigation, regression coverage and task governance. Build Verification run 52601272541 passed task governance/scope, task-controller tests, TypeScript, architecture, production build and 74 unit files / 581 tests. Supabase read-only audit run 52601272549 passed. Vercel simatu status is a build-rate-limit failure; no Preview readiness or deployment success is claimed. No backend handlers, database schema/data, hosted settings or production deployment changed.",
+          "completedAt": "2026-12-29T20:15:16.565Z"
         }
       },
       "checkpoints": [
@@ -2395,7 +2395,7 @@
           }
         ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
         "Provider commission and statement administration is implemented in SIM-052; do not create a separate monthly subscription or service fee.",
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
@@ -2405,14 +2405,16 @@
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,
-      "activatedAt": "2026-12-29T18:52:53.907Z"
+      "activatedAt": "2026-12-29T18:52:53.907Z",
+      "diffReviewedAt": "2026-12-29T20:15:16.565Z",
+      "completedAt": "2026-12-29T20:15:16.565Z"
     },
     {
       "id": "SIM-049",
       "title": "Retire product-commerce APIs, runtime routes and backend-only modules",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-047",
@@ -2458,7 +2460,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 26,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-29T20:15:16.565Z"
     },
     {
       "id": "SIM-050",
