@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:52:44.491Z",
+  "updatedAt": "2026-12-29T22:54:59.309Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9285,7 +9285,7 @@
       "title": "Enable owner-controlled remote task management through GitHub Actions",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -9329,6 +9329,11 @@
         "assess": {
           "evidence": "ASSESS complete. Selected the existing Simatu Build Verification workflow as the remote request entrypoint so the feature-branch workflow is already event-enabled and the normal CI gate runs first. The separate processor workflow was removed in favour of a serialized post-verification job with contents:write scoped to that job; the standard verify job retains read-only permissions. Requests are one strict version-1 JSON file per commit, owner-only, repository- and codex/simatu-work-restricted, processed from the exact before/after git diff, validated against command-specific schemas, and passed to the controller as argument arrays. The request file is restored before controller execution; task-requests paths are excluded from task source-scope accounting; all required checks run before bot commit; successful requests are archived with actor and run URL; failures leave inbox requests available. A real checkpoint request completed successfully in run 52630811782. No database, production, main or beta changes.",
           "completedAt": "2026-12-29T22:52:44.491Z"
+        },
+        "plan": {
+          "evidence": "PLAN complete. The implementation is constrained to the existing codex branch build-verification workflow, a standalone Node request processor, task-controller scope filtering, focused tests, documentation and an inbox/processed audit trail. It must use the task controller as the sole lifecycle authority; enforce owner/repository/ref checks; accept one bounded versioned request per commit; pass arguments without a shell; restore a clean tree before controller execution; run full verification before bot commit; archive only after successful push; and never operate on main, beta, production, database state or hosted secrets. The plan was reviewed against the acceptance criteria and a real remote request has already passed end-to-end. Owner approval to prioritize and build SIM-059 was explicitly given; this request records that approval for the controller's PLAN-to-IMPLEMENT transition.",
+          "completedAt": "2026-12-29T22:54:59.308Z",
+          "approvedToImplement": true
         }
       },
       "checkpoints": [
@@ -9355,6 +9360,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-29T22:54:59.308Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -9371,7 +9384,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T21:38:30.113Z",
-      "updatedAt": "2026-12-29T22:52:44.491Z",
+      "updatedAt": "2026-12-29T22:54:59.308Z",
       "workstream": "engineering-governance",
       "queueSequence": 27,
       "blocksProduction": false,
