@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:46:56.921Z",
+  "updatedAt": "2026-12-29T22:50:18.324Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9285,7 +9285,7 @@
       "title": "Enable owner-controlled remote task management through GitHub Actions",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -9321,7 +9321,12 @@
         "Run task validation, scope guard, task-controller tests, TypeScript, architecture checks, production build and unit tests remotely before committing the task-state change.",
         "Serialize processing, use minimum required permissions and a bot commit identity; GITHUB_TOKEN-generated commits must not recursively trigger the processor."
       ],
-      "stageRecords": {},
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT complete. Reviewed the remote codex/simatu-work branch, task controller lifecycle and branch guards, SIM-059 scope, existing build-verification workflow, GitHub Actions permissions and event model. Implemented and exercised a real owner-authored request: run 52630279900 passed the standard build job and remote processor job; the controller saved a checkpoint with zero changed source paths, all required validation commands passed, the request was archived, and the GITHUB_TOKEN bot commit was pushed to codex/simatu-work. The main branch and beta branch were not accessed.",
+          "completedAt": "2026-12-29T22:50:18.324Z"
+        }
+      },
       "checkpoints": [
         {
           "note": "Remote task processor end-to-end smoke test after control-character fix; verify owner gate, task controller, full CI and processed archive.",
@@ -9329,6 +9334,14 @@
           "createdAt": "2026-12-29T22:46:56.920Z",
           "branch": "codex/simatu-work",
           "gitStatus": "",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-29T22:50:18.324Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
           "changedFiles": []
         }
       ],
@@ -9346,7 +9359,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T21:38:30.113Z",
-      "updatedAt": "2026-12-29T22:22:43.128Z",
+      "updatedAt": "2026-12-29T22:50:18.324Z",
       "workstream": "engineering-governance",
       "queueSequence": 27,
       "blocksProduction": false,
