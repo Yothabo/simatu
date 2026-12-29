@@ -27,10 +27,10 @@ jobs:
     steps:
       - name: Enforce owner, repository and branch
         env:
-          ACTOR: \${{ github.actor }}
-          OWNER: \${{ github.repository_owner }}
-          REPOSITORY: \${{ github.repository }}
-          REF: \${{ github.ref }}
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
         shell: bash
         run: |
           set -euo pipefail
@@ -54,13 +54,13 @@ jobs:
 
       - name: Process request and run required verification
         env:
-          GITHUB_ACTOR: \${{ github.actor }}
-          GITHUB_REPOSITORY_OWNER: \${{ github.repository_owner }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          GITHUB_REF: \${{ github.ref }}
-          GITHUB_EVENT_NAME: \${{ github.event_name }}
-          GITHUB_EVENT_PATH: \${{ github.event_path }}
-          GITHUB_RUN_ID: \${{ github.run_id }}
-          GITHUB_SERVER_URL: \${{ github.server_url }}
-          TASK_REQUEST_ID: \${{ inputs.request_id }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          TASK_REQUEST_ID: ${{ inputs.request_id }}
         run: node scripts/process-task-request.mjs
