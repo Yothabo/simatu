@@ -102,11 +102,7 @@ export function buildControllerArgs(request) {
   }
   return result;
 }
-export function selectRequestPath({ eventName, eventPayload, requestId }) {
-  if (eventName === 'workflow_dispatch') {
-    if (typeof requestId !== 'string' || !ID_PATTERN.test(requestId)) throw new Error('workflow_dispatch requires a valid request_id input.');
-    return REQUEST_DIRECTORY + '/' + requestId + '.json';
-  }
+export function selectRequestPath({ eventName, eventPayload }) {
   if (eventName !== 'push' || !plainObject(eventPayload) || !Array.isArray(eventPayload.commits)) {
     throw new Error('Only push and workflow_dispatch events can process task requests.');
   }

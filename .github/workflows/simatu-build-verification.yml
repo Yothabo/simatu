@@ -2,15 +2,13 @@ name: Simatu Build Verification
 on:
   push:
     branches: [codex/simatu-work]
-    paths-ignore:
-      - 'task-requests/**'
   pull_request:
     branches: [codex/simatu-work]
 permissions:
   contents: read
 concurrency:
   group: simatu-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   verify:
     name: Task governance, tests and production build
@@ -41,3 +39,79 @@ jobs:
         run: npm run build
       - name: Unit tests
         run: npm run test:unit
+
+  process-remote-task-request:
+    name: Process owner task request
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/simatu-work'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Detect a committed request
+        id: detect
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const changed = new Set();
+          for (const commit of event.commits || []) {
+            for (const kind of ['added', 'modified', 'removed']) {
+              for (const file of commit[kind] || []) changed.add(file);
+            }
+          }
+          const requests = [...changed].filter(file => /^task-requests\\/inbox\\/[a-z0-9][a-z0-9-]{5,47}\\.json$/.test(file));
+          if (requests.length === 0) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=false\\n');
+          } else if (requests.length !== 1 || changed.size !== 1
+            || event.commits.some(commit => (commit.removed || []).includes(requests[0]))) {
+            throw new Error('Submit exactly one added or modified request file in a request-only commit.');
+          } else {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=true\\n');
+          }
+          NODE
+
+      - name: Enforce owner, repository and branch
+        if: steps.detect.outputs.has_request == 'true'
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${ACTOR,,}" == "${OWNER,,}" ]] || { echo "::error::Only the repository owner may operate remote task control."; exit 1; }
+          [[ "${REPOSITORY,,}" == "yothabo/simatu" ]] || { echo "::error::Unexpected repository."; exit 1; }
+          [[ "${REF}" == "refs/heads/codex/simatu-work" ]] || { echo "::error::Only codex/simatu-work is authorized."; exit 1; }
+
+      - uses: actions/checkout@v4
+        if: steps.detect.outputs.has_request == 'true'
+        with:
+          ref: codex/simatu-work
+          fetch-depth: 0
+          persist-credentials: true
+
+      - uses: actions/setup-node@v4
+        if: steps.detect.outputs.has_request == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.detect.outputs.has_request == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Process request and commit verified task state
+        if: steps.detect.outputs.has_request == 'true'
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: node scripts/process-task-request.mjs
