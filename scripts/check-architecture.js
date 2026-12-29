@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { findMarketplaceOwnershipViolations } from './marketplace-ownership-guard.mjs';
 
 const sourceRoot = path.resolve('src');
 const systemsRoot = path.join(sourceRoot, 'systems');
@@ -158,47 +157,31 @@ if (!/FROM public\.marketplace_categories/.test(categoryApiSource) ||
   errors.push('Marketplace taxonomy API must read the central marketplace_categories table');
 }
 
-const ordersApiPath = path.resolve('netlify/functions/marketplace-orders.mjs');
-const ordersApiSource = fs.existsSync(ordersApiPath)
-  ? fs.readFileSync(ordersApiPath, 'utf8')
-  : '';
-if (!/public\.marketplace_orders/.test(ordersApiSource) ||
-    /public\.orders\b/.test(ordersApiSource)) {
-  errors.push('Marketplace order API must use central marketplace order tables only');
-}
 
-const productsApiPath = path.resolve('netlify/functions/marketplace-products.mjs');
-const productsApiSource = fs.existsSync(productsApiPath)
-  ? fs.readFileSync(productsApiPath, 'utf8')
-  : '';
-if (!/public\.marketplace_products/.test(productsApiSource) ||
-    /public\.products\b/.test(productsApiSource)) {
-  errors.push('Marketplace product API must use central marketplace product tables only');
+const retiredApiRoutes = new Set([
+  'marketplace-businesses', 'marketplace-products', 'marketplace-inventory',
+  'marketplace-orders', 'marketplace-customers', 'marketplace-category-assignments',
+  'marketplace-discovery-layout', 'business-center',
+  'admin-marketplace-discovery-intelligence', 'admin-store-marketplace-taxonomy',
+  'simatu-platform-ads', 'simatu-platform-campaigns', 'simatu-platform-services',
+]);
+const vercelConfigPath = path.resolve('vercel.json');
+if (fs.existsSync(vercelConfigPath)) {
+  const config = JSON.parse(fs.readFileSync(vercelConfigPath, 'utf8'));
+  for (const route of config.routes || []) {
+    const match = String(route.src || '').match(/^\\/api\\/([^/(]+)/);
+    if (match && retiredApiRoutes.has(match[1])) {
+      errors.push('Retired product-commerce API route must not be registered: ' + route.src);
+    }
+  }
 }
-
-// Storefronts remain service providers; marketplace product ownership stays
-// platform-central. The deferred SQL under database/migrations is deliberately
-// preserved while deployment mapping is unresolved, but is not an active
-// Supabase CLI migration and must not gain application consumers.
-const migrationRoot = path.resolve('supabase', 'migrations');
-const applicationRoots = [
-  path.resolve('src'),
-  path.resolve('netlify', 'functions'),
-];
-const ownershipViolations = findMarketplaceOwnershipViolations({
-  migrationFiles: collectFiles(migrationRoot)
-    .filter((file) => path.extname(file).toLowerCase() === '.sql')
-    .map((file) => ({
-      path: path.relative(process.cwd(), file),
-      source: fs.readFileSync(file, 'utf8'),
-    })),
-  applicationFiles: applicationRoots.flatMap((root) => collectFiles(root))
-    .map((file) => ({
-      path: path.relative(process.cwd(), file),
-      source: fs.readFileSync(file, 'utf8'),
-    })),
-});
-errors.push(...ownershipViolations);
+for (const runtimeRoot of ['server/functions', 'netlify/functions']) {
+  for (const name of [...retiredApiRoutes].map(value => value + '.mjs')) {
+    if (fs.existsSync(path.resolve(runtimeRoot, name))) {
+      errors.push(path.join(runtimeRoot, name) + ' is retired and must not be restored');
+    }
+  }
+}
 
 if (errors.length > 0) {
   console.error('Architecture boundary violations:');
