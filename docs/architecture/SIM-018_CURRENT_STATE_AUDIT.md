@@ -780,8 +780,46 @@ The connected Vercel deployment-inspection API returned `403 Forbidden` for depl
 
 ### 21.7 Updated disposition
 
-1. Add checkout idempotency and replay-safe order confirmation to the outstanding correctness gates; phone throttling is not an idempotency mechanism.
+1. Checkout idempotency is implemented and source/unit verified (see section 22); authenticated Preview checkout and end-to-end email delivery remain part of the broader Preview gate.
 2. Keep provider-booking notifications unresolved pending the owner's pilot requirement decision; the current status path has no notification dispatch.
 3. Keep media upload transport resolution and deployed Preview verification open.
 4. Keep authenticated admin/customer checkout journeys, order/refund/email verification, discovery-event integration checks and the scheduler migration gate open.
 5. No application code, hosted database object/data, Vercel setting/environment variable, scheduler, production traffic or protected branch was changed during this source review.
+
+
+## 22. Retry-safe marketplace checkout idempotency — 2026-12-29
+
+### 22.1 Database contract
+
+Added `database/migrations/20261229_001_marketplace_checkout_idempotency.sql`. The additive migration creates `private.marketplace_checkout_idempotency`, with a UUID primary key for the client idempotency key, a SHA-256 request fingerprint, and a unique FK to one `marketplace_orders.id`. The table is in the non-exposed private schema, has RLS enabled and forced, and grants SELECT/INSERT only to the `postgres` runtime database role. It grants no table access to `anon`, `authenticated` or `service_role`.
+
+The migration was applied to the shared non-production Simatu Supabase project `tudcfupmilawoakmsrum` (eu-west-1) as migration `marketplace_checkout_idempotency_20261229_001` (ledger version `20261229122435`). Post-apply inspection confirmed the table exists, is owned by `postgres`, has forced RLS, and the intended role grants are in place. The idempotency table contained zero records at verification time; no customer orders or inventory were created by the migration.
+
+### 22.2 Checkout request and transaction behavior
+
+The marketplace checkout frontend now creates one UUID idempotency key for a stable checkout payload and sends it in the `Idempotency-Key` header. It stores only the SHA-256 payload fingerprint and key in tab-scoped session storage, not customer name, phone, email or delivery address. Identical retries after a lost response reuse the same key; a changed payload starts a new attempt.
+
+The public checkout handler now requires a valid UUID key, canonicalizes the normalized customer and cart payload, and computes a SHA-256 fingerprint. Inside the database transaction it takes an advisory lock scoped to that key before checking for an existing mapping. For a new key, order creation, order items, inventory reservations and the idempotency mapping commit atomically. The existing per-phone lock and five-orders-per-hour throttle remain as a separate abuse control and run only for new attempts.
+
+A matching key and fingerprint reconstruct and replay the original order, items and payment reference with HTTP 200 and `Idempotency-Replayed: true`; replay does not create another order or reserve inventory again. Reusing a key with different checkout details returns HTTP 409. New orders continue to return HTTP 201.
+
+### 22.3 Confirmation email retry semantics
+
+Order confirmation emails now use the deterministic Resend key `marketplace-order-confirmation/<order-id>`. When the same checkout attempt is replayed and email delivery is not confirmed, the handler may retry the same message while the order is within a 23-hour window. Resend retains email idempotency keys for 24 hours, so the shorter application window leaves a safety margin. After the retry window expires, the order is marked for support review rather than automatically resending an email whose prior delivery outcome may be uncertain.
+
+This is a bounded retry mechanism, not a background outbox: email retry is driven by a replay of the same checkout attempt. A customer who does not retry will not trigger a background resend job; failed or uncertain delivery outside the retry window requires support review. No duplicate email is intentionally sent as part of a replay after a confirmed `sent` status.
+
+### 22.4 Regression coverage and verification
+
+Added regression tests for missing/invalid idempotency keys, matching replay, changed-payload key reuse, no duplicate order/inventory/email effects, the email retry-window cutoff, and forwarding the stable Resend idempotency header. Existing checkout payment, pharmaceutical eligibility, throttle and variant integrity tests now supply the required request header.
+
+For branch commit `be7fee809b194d035d5c7dd4972520ee96c4a9b7`, GitHub Actions Simatu Build Verification run `52521477846` completed successfully: dependency installation, task-register validation, changed-file scope guard, task-controller tests, TypeScript, production build and unit tests all passed. Supabase Read-Only Audit run `52521477677` also passed.
+
+The Vercel Preview deployment `dpl_9imkNtuRXe234iQDJBsgSHM71bo8` reached READY on `codex/simatu-work` in region `dub1`. A Preview SPA request returned HTTP 200 and the admin-only GET route `/api/marketplace-orders` returned the expected unauthenticated HTTP 401. A live checkout POST was deliberately not issued because it would create an order and reserve stock. Authenticated/end-to-end Preview checkout and real email delivery verification therefore remain open; no customer order was created during this verification.
+
+### 22.5 Updated disposition
+
+1. Checkout idempotency and bounded confirmation-email replay are implemented and automated-test verified.
+2. Preserve the migration and table in the shared non-production database; do not apply it to Production or Beta without separate explicit approval.
+3. Keep authenticated Preview checkout, real email delivery and other end-to-end pilot journeys open until they can be tested with controlled test data.
+4. No Production deployment, Beta operation, protected-branch change, payment-provider activation or scheduler change was performed.
