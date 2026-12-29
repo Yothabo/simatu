@@ -120,18 +120,34 @@ for (const retiredPath of retiredPaths) {
 
 const appPath = path.join(sourceRoot, 'app', 'App.tsx');
 const appSource = fs.existsSync(appPath) ? fs.readFileSync(appPath, 'utf8') : '';
-if (!/GlobalCartProvider/.test(appSource) || !/MarketplaceLayout/.test(appSource)) {
-  errors.push('src/app/App.tsx must scope the global cart provider to marketplace routes');
+if (!/MarketplaceLayout/.test(appSource) || !/CustomerProfilePage/.test(appSource) || !/NetworkApplicationPage/.test(appSource)) {
+  errors.push('src/app/App.tsx must preserve service discovery, customer profile and provider application entrypoints');
+}
+if (/GlobalCartProvider|MarketplaceCartPage|MarketplaceProductDetailPage|MarketplaceProductDiscoveryPage|MarketplaceCheckoutModal/.test(appSource) ||
+    /path=["']\/(?:cart|checkout|product\/|discover\/[^"']+\/products\/)/.test(appSource)) {
+  errors.push('src/app/App.tsx must not expose product, cart or checkout routes');
+}
+const moodboardPath = path.join(systemsRoot, 'homepage', 'discover', 'KineticMoodboard.tsx');
+const moodboardSource = fs.existsSync(moodboardPath) ? fs.readFileSync(moodboardPath, 'utf8') : '';
+if (/marketplace-products|getMarketplaceProducts|MarketplaceProductCard|rankMarketplaceProductSection|\/cart|\/checkout/i.test(moodboardSource)) {
+  errors.push('KineticMoodboard must remain a category-first service discovery surface without product catalogue or cart dependencies');
+}
+const retiredCustomerCommercePaths = [
+  path.join(sourceRoot, 'shared', 'cart', 'CartContext.tsx'),
+  path.join(sourceRoot, 'app', 'MarketplaceCartOverlay.css'),
+  path.join(systemsRoot, 'marketplace', 'cart'),
+  path.join(systemsRoot, 'homepage', 'pages', 'MarketplaceProductDetailPage.tsx'),
+  path.join(systemsRoot, 'homepage', 'pages', 'MarketplaceProductDiscoveryPage.tsx'),
+];
+for (const retiredPath of retiredCustomerCommercePaths) {
+  if (fs.existsSync(retiredPath)) {
+    errors.push(path.relative(process.cwd(), retiredPath) + ' is retired customer commerce and must not be restored');
+  }
 }
 if (/STOREFRONTS|['"]\/(?:poshies|yotaabo)(?:\/|['"])/i.test(appSource)) {
   errors.push('src/app/App.tsx must not register retired brand storefront routes');
 }
 
-const cartPath = path.join(sourceRoot, 'shared', 'cart', 'CartContext.tsx');
-const cartSource = fs.existsSync(cartPath) ? fs.readFileSync(cartPath, 'utf8') : '';
-if (/storefront|storeName|defaultStorefront|forceStorefront/i.test(cartSource)) {
-  errors.push('Global marketplace cart must not partition items by legacy storefront identity');
-}
 
 const categoryApiPath = path.resolve('netlify/functions/marketplace-categories.mjs');
 const categoryApiSource = fs.existsSync(categoryApiPath)

@@ -1,25 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
-import MarketplaceProductCard from './MarketplaceProductCard';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
-import { rankMarketplaceProductSection, rankMarketplaceSearchProducts } from './discovery-engine';
-import { getMarketplaceProducts } from '../../../shared/marketplace/marketplaceProducts';
 
-type NetworkProduct = { id: string; name: string; price: number; category: string; categorySlug?: string; subcategory?: string; subcategorySlug?: string; brand?: string; image_url?: string | null; createdAt?: string; isFeatured?: boolean; isRecommended?: boolean; sortOrder?: number; salesCount?: number; recentSalesCount?: number; recentEngagementCount?: number; previousEngagementCount?: number; previousSalesCount?: number; trendScore?: number; previousTrendScore?: number; newArrivalsWindowDays?: number };
-type MoodboardSearchProduct = NonNullable<React.ComponentProps<typeof MoodboardPredictiveSearch>['products']>[number];
-const SERVICE_SUBCATEGORY_IDS = new Set([
-  'interior-services', 'beauty-treatments', 'sports-services', 'learning', 'nursery', 'catering', 'restaurants',
-  'mobile-detailing', 'car-wash', 'repairs', 'customisation', 'auto-electrical',
-  'pet-care', 'pet-services', 'creative-services', 'weddings', 'event-decor', 'venues', 'event-services',
-  'home-services', 'personal-beauty-services', 'professional', 'photography',
-  'education-services', 'fitness-services', 'it-technical-services',
-  'stays', 'tours', 'experiences', 'business-support', 'marketing', 'finance', 'legal', 'property',
-]);
 export interface MoodboardItem {
   id: string;
   image: string;
@@ -69,19 +56,6 @@ const normalizeDiscoveryKey = (value?: string) => String(value || '')
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-|-$/g, '');
 
-const productsForDiscoveryScope = (products: NetworkProduct[], categoryId: string, categoryName: string, subcategoryId?: string, subcategoryTitle?: string) => {
-  const categorySlug = categoryId === 'spaces' ? 'home-living' : categoryId;
-  const categoryKeys = new Set([normalizeDiscoveryKey(categorySlug), normalizeDiscoveryKey(categoryName)]);
-  const subcategoryKeys = new Set([normalizeDiscoveryKey(subcategoryId), normalizeDiscoveryKey(subcategoryTitle)].filter(Boolean));
-  return products.filter((product) => {
-    const categoryMatches = categoryKeys.has(normalizeDiscoveryKey(product.categorySlug))
-      || categoryKeys.has(normalizeDiscoveryKey(product.category));
-    const subcategoryMatches = !subcategoryId
-      || subcategoryKeys.has(normalizeDiscoveryKey(product.subcategorySlug))
-      || subcategoryKeys.has(normalizeDiscoveryKey(product.subcategory));
-    return categoryMatches && subcategoryMatches;
-  });
-};
 const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
@@ -107,7 +81,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   onItemClick,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
   const viewportRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -174,34 +147,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const [showAllSubcategoryProducts, setShowAllSubcategoryProducts] = useState(false);
-  const [expandedSubcategorySections, setExpandedSubcategorySections] = useState<Record<string, boolean>>({});
-  const [viewAllSection, setViewAllSection] = useState<string | null>(null);
-  const viewAllPageRef = useRef<HTMLDivElement>(null);
-  const viewAllHistoryState = 'simatuDiscoveryViewAll';
-  const openViewAll = (section: string) => {
-    window.history.pushState({ ...(window.history.state || {}), [viewAllHistoryState]: true }, '', window.location.href);
-    setViewAllSection(section);
-  };
-  const toggleSubcategorySection = (section: string) => setExpandedSubcategorySections((current) => ({ ...current, [section]: !current[section] }));
   useEffect(() => {
-    if (!viewAllSection) return;
-    const frame = window.requestAnimationFrame(() => {
-      viewAllPageRef.current?.querySelector<HTMLElement>(`[data-view-all-section="${viewAllSection}"]`)?.scrollIntoView({ block: 'start' });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [viewAllSection, selectedSubcategory]);
-  useEffect(() => {
-    setShowAllSubcategoryProducts(false);
-    setExpandedSubcategorySections({});
     setHeaderVisible(true);
     subcategoryScrollTopRef.current = 0;
     const content = subcategoryContentRef.current;
     if (content) {
       content.scrollTop = 0;
-      content.querySelectorAll<HTMLElement>('.kinetic-moodboard__product-track').forEach((track) => {
-        track.scrollLeft = 0;
-      });
     }
   }, [selectedSubcategory]);
   const recordVisitedCategory = (category: string) => {
@@ -233,7 +184,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return category;
     });
     setSelectedSubcategory(null);
-    setShowAllSubcategoryProducts(false);
     setSearchQuery("");
   };
   const returnToMoodboard = () => {
@@ -254,10 +204,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   useEffect(() => {
     if (!selectedCategory || adminMode) return;
     const handlePopState = () => {
-      if (viewAllSection) {
-        setViewAllSection(null);
-        return;
-      }
       setSelectedCategory(null);
       setSelectedSubcategory(null);
       setSearchQuery("");
@@ -278,7 +224,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('keydown', handleKeyboard);
     };
-  }, [selectedCategory, adminMode, viewAllSection]);
+  }, [selectedCategory, adminMode]);
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>(DISCOVERY_SUBCATEGORIES);
@@ -378,47 +324,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
     return () => { cancelled = true; };
   }, [decorativeOnly, items]);
-  const [networkProducts, setNetworkProducts] = useState<NetworkProduct[]>([]);
-  const [networkLoading, setNetworkLoading] = useState(!adminMode && !decorativeOnly);
-  const [networkError, setNetworkError] = useState('');
-  useEffect(() => {
-    if (adminMode || decorativeOnly) return;
-    let cancelled = false;
-    setNetworkLoading(true);
-    setNetworkError('');
-    getMarketplaceProducts()
-      .then((products) => {
-        const liveProducts: NetworkProduct[] = products.map((product) => ({
-          id: product.id,
-          name: product.name,
-          price: Number(product.price) || 0,
-          image_url: product.image_url || null,
-          category: String(product.category_name || product.category_slug || ''),
-          categorySlug: String(product.category_slug || ''),
-          subcategory: String(product.subcategory_name || product.subcategory_slug || ''),
-          subcategorySlug: String(product.subcategory_slug || ''),
-          brand: String((product.attributes || []).find((attribute) => attribute.attribute_key === 'brand')?.value || ''),
-          createdAt: String(product.created_at || ''),
-          isFeatured: product.is_featured === true,
-          isRecommended: product.is_recommended === true,
-          sortOrder: Number(product.sort_order) || 0,
-          salesCount: Number(product.sales_count) || 0,
-          recentSalesCount: Number(product.recent_sales_count) || 0,
-          previousSalesCount: Number(product.previous_sales_count) || 0,
-          recentEngagementCount: Number(product.recent_engagement_count) || 0,
-          previousEngagementCount: Number(product.previous_engagement_count) || 0,
-          trendScore: Number(product.trend_score) || 0,
-          previousTrendScore: Number(product.previous_trend_score) || 0,
-          newArrivalsWindowDays: Number(product.new_arrivals_window_days) || 30,
-        }));
-        if (!cancelled) setNetworkProducts(liveProducts);
-      })
-      .catch((error) => {
-        if (!cancelled) setNetworkError(error instanceof Error ? error.message : 'Marketplace products are temporarily unavailable.');
-      })
-      .finally(() => { if (!cancelled) setNetworkLoading(false); });
-    return () => { cancelled = true; };
-  }, [adminMode, decorativeOnly]);
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
 
 
@@ -483,27 +388,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
-  const searchCategories = normalizedSearch.length ? Array.from(new Set([...marketItems.flatMap((market) => [market.category, ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)]), ...networkProducts.flatMap((product) => [product.category, product.subcategory || ''])].filter(Boolean))).filter((category) => startsWithSearch(category)).slice(0, 8) : [];
-  const matchingProducts = normalizedSearch.length
-    ? rankMarketplaceSearchProducts(networkProducts, normalizedSearch, 8)
+  const searchCategories = normalizedSearch.length
+    ? Array.from(new Set(marketItems.flatMap((market) => [
+        market.category,
+        ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title),
+      ]))).filter((category) => startsWithSearch(category)).slice(0, 8)
     : [];
-  const openProductDetails = (product: NetworkProduct, entryOrigin: 'search' | 'subcategory' = 'subcategory') => {
-    navigate('/product/' + encodeURIComponent(product.id), {
-      state: {
-        product,
-        entryOrigin,
-        ...(entryOrigin === 'search' ? { searchQuery } : {}),
-        categoryLabel: product.category,
-        subcategoryLabel: product.subcategory,
-        backgroundLocation: location,
-      },
-    });
-  };
-  const selectSearchProduct = (product: MoodboardSearchProduct) => {
-    // Only predictive-search selections qualify for related-item recommendations.
-    // Keep the originating search mounted beneath the product overlay so Back restores its query and results.
-    openProductDetails(product as NetworkProduct, 'search');
-  };
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
   const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
@@ -793,20 +683,20 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
   if (marketDataError && !adminMode && !items && marketItems.length === 0) {
     return (
-      <section className={`kinetic-moodboard kinetic-moodboard--error ${className}`} style={style} role="status" aria-label="Marketplace discovery unavailable">
-        <p>Marketplace discovery is temporarily unavailable. Please try again shortly.</p>
+      <section className={`kinetic-moodboard kinetic-moodboard--error ${className}`} style={style} role="status" aria-label="Service discovery unavailable">
+        <p>Service discovery is temporarily unavailable. Please try again shortly.</p>
       </section>
     );
   }
 
   return (
-    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label="Explore the moodboard">
+    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label="Explore services by category">
       <style>{`
         .kinetic-moodboard.is-decorative .kinetic-moodboard__tile{opacity:1;transform:none;cursor:default}.kinetic-moodboard.is-decorative .kinetic-moodboard__tile img{filter:grayscale(1)}.kinetic-moodboard.is-decorative .kinetic-moodboard__label,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-header,.kinetic-moodboard.is-decorative .kinetic-moodboard__join-network,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-results{display:none!important}.kinetic-moodboard.is-decorative .kinetic-moodboard__viewport{pointer-events:none;cursor:default}
         .kinetic-moodboard{position:relative;display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;box-sizing:border-box;overflow:hidden;background:transparent;color:var(--hp-color-text);isolation:isolate}.kinetic-moodboard:before{content:"";position:absolute;top:0;left:0;right:0;z-index:8;pointer-events:none;height:clamp(160px,28vh,320px);background:linear-gradient(180,rgba(0,0,0,.82) 0%,rgba(0,0,0,.48) 42%,rgba(0,0,0,0) 100%)}
         .kinetic-moodboard.has-category-selection:before{background:none}
         .kinetic-moodboard__reveal-sentinel{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;transition:opacity 1.25s ease}.kinetic-moodboard.is-color-revealing .kinetic-moodboard__reveal-sentinel{opacity:.01}\n        .kinetic-moodboard__viewport{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
-        .kinetic-moodboard__viewport.is-dragging{cursor:grabbing}.kinetic-moodboard__viewport.has-selected-category{height:45vh;height:45dvh;inset:0 0 auto;overflow:hidden;transition:height .5s cubic-bezier(.22,.61,.36,1)}.kinetic-moodboard.is-header-collapsed .kinetic-moodboard__viewport.has-selected-category{height:20vh;height:20dvh}.kinetic-moodboard__viewport.has-selected-category:after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:38%;pointer-events:none;background:linear-gradient(to top,var(--hp-color-background) 0%,color-mix(in srgb,var(--hp-color-background) 78%,transparent) 34%,transparent 100%)}.kinetic-moodboard__category-background{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}.kinetic-moodboard__category-background img{display:block;width:100%;height:100%;object-fit:cover;filter:none;opacity:1}.kinetic-moodboard__category-heading-row{position:absolute;z-index:7;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:clamp(22px,4vh,42px);display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);width:auto;box-sizing:border-box}.kinetic-moodboard__category-actions{position:relative;z-index:1;right:auto;bottom:auto;display:flex;flex:0 0 auto;align-items:center;gap:var(--hp-size-8)}.kinetic-moodboard__category-action{width:var(--hp-size-48);height:var(--hp-size-48);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hp-color-border-strong);border-radius:50%;background:transparent;color:var(--hp-color-text);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;cursor:pointer;transition:background .24s ease,color .24s ease,border-color .24s ease,transform .24s ease}.kinetic-moodboard__category-action:hover{background:#fff;border-color:#fff;color:#292929;transform:none}.kinetic-moodboard__category-action:active{transform:scale(.96)}.kinetic-moodboard__category-action:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}.kinetic-moodboard__category-action svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}@media(max-width:640px){.kinetic-moodboard__category-heading-row{left:var(--hp-size-16);right:var(--hp-size-16);bottom:max(var(--hp-size-14),env(safe-area-inset-bottom));gap:var(--hp-size-10)}.kinetic-moodboard__category-action{width:var(--hp-size-44);height:var(--hp-size-44)}}.kinetic-moodboard__category-title{position:relative;z-index:1;left:auto;bottom:auto;flex:1 1 auto;min-width:0;margin:0;padding:0;max-width:min(88%,900px);color:#fff;font:var(--hp-font-weight-semibold) clamp(24px,4vw,48px)/1.08 var(--hp-font-family);letter-spacing:-.025em;pointer-events:none}.kinetic-moodboard__viewport.has-selected-category .kinetic-moodboard__board{display:none}.kinetic-moodboard__viewport.has-selected-category .kinetic-moodboard__tile{background:transparent}.kinetic-moodboard__viewport.has-selected-category .kinetic-moodboard__tile img{opacity:.78;filter:none}.kinetic-moodboard__subcategory-panel{position:absolute;z-index:6;top:45vh;top:45dvh;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:var(--hp-size-18);min-height:0;padding:var(--hp-size-22) 0 0;box-sizing:border-box;overflow:hidden;background:var(--hp-color-background);color:var(--hp-color-text);transition:top .5s cubic-bezier(.22,.61,.36,1)}.kinetic-moodboard.is-header-collapsed .kinetic-moodboard__subcategory-panel{top:20vh;top:20dvh}.kinetic-moodboard__subcategory-track,.kinetic-moodboard__subcategory-content{transform:none;transition:none;will-change:auto}.kinetic-moodboard__subcategory-track{display:flex;flex:0 0 auto;align-items:center;gap:var(--hp-size-10);width:100%;padding:0 var(--hp-size-20) var(--hp-size-8);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.kinetic-moodboard__subcategory-track::-webkit-scrollbar{display:none}.kinetic-moodboard__subcategory-chip{flex:0 0 auto;min-height:var(--hp-size-42);padding:0 var(--hp-size-18);border:1px solid var(--hp-color-border-strong);border-radius:var(--hp-radius-pill);background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1 var(--hp-font-family);white-space:nowrap;cursor:pointer;transform:scaleX(1);transform-origin:center;will-change:transform;transition:transform .24s cubic-bezier(.2,.7,.2,1)}.kinetic-moodboard__subcategory-chip[aria-pressed=true]{background:var(--hp-color-text);border-color:var(--hp-color-text);color:var(--hp-color-background)}.kinetic-moodboard__subcategory-chip:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:3px}.kinetic-moodboard__subcategory-content{flex:1;min-height:0;padding:0 0 0 var(--hp-size-20);overflow:auto}.kinetic-moodboard__subcategory-empty{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.5 var(--hp-font-family)}.kinetic-moodboard__catalogue-status{display:flex;align-items:center;justify-content:center;gap:12px;min-height:clamp(180px,34vh,320px);padding:24px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.5 var(--hp-font-family)}.kinetic-moodboard__catalogue-spinner{width:20px;height:20px;flex:0 0 20px;border:2px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:kinetic-catalogue-spin .8s linear infinite}@keyframes kinetic-catalogue-spin{to{transform:rotate(360deg)}}.kinetic-moodboard__subcategory-section{width:100%;min-width:0;margin-bottom:var(--hp-size-32)}.kinetic-moodboard__section-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);margin:0 0 var(--hp-size-18);padding-right:var(--hp-size-20);box-sizing:border-box}.kinetic-moodboard__section-heading.is-sticky{position:sticky;top:0;z-index:5;padding-top:var(--hp-size-8);padding-bottom:var(--hp-size-8);background:var(--hp-color-background)}.kinetic-moodboard__section-heading h2{margin:0;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family)}.kinetic-moodboard__section-view-all{flex:0 0 auto;padding:0;border:0;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer;opacity:.82;transition:opacity .2s ease}.kinetic-moodboard__section-view-all:hover{opacity:1}.kinetic-moodboard__product-track{display:flex;align-items:flex-start;gap:var(--hp-size-16);width:100%;overflow-x:auto;overflow-y:hidden;padding:0 0 var(--hp-size-10);overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.kinetic-moodboard__product-track::-webkit-scrollbar{display:none}.kinetic-moodboard__product-track.is-expanded{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));overflow:visible}.kinetic-moodboard__product-card{display:block;flex:0 0 clamp(150px,22vw,220px);min-width:0;margin:0;padding:0;border:0;background:transparent;color:var(--hp-color-text);font:inherit;text-align:left;cursor:pointer}.kinetic-moodboard__product-card:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:4px}.kinetic-moodboard__store-track{display:flex;align-items:stretch;gap:var(--hp-size-16);width:100%;overflow-x:auto;overflow-y:hidden;padding:0 0 var(--hp-size-10);overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.kinetic-moodboard__store-track::-webkit-scrollbar{display:none}.kinetic-moodboard__featured-store-card{flex:0 0 clamp(220px,28vw,280px);display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:var(--hp-size-24);min-width:0;min-height:232px;padding:var(--hp-size-24);box-sizing:border-box;border:1px solid var(--hp-color-border-strong);border-radius:${borderRadius}px;overflow:hidden;background:var(--hp-color-surface);color:var(--hp-color-text);text-decoration:none;transition:border-color .2s ease,transform .2s ease}.kinetic-moodboard__featured-store-card-title{display:flex;align-items:flex-start;flex:1;min-height:112px;margin:calc(-1 * var(--hp-size-24)) calc(-1 * var(--hp-size-24)) 0;padding:var(--hp-size-24);box-sizing:border-box;border-radius:${borderRadius}px ${borderRadius}px 0 0;background:var(--hp-color-surface-raised, var(--hp-color-surface));color:var(--hp-color-text)}.kinetic-moodboard__featured-store-card h3{margin:0;text-align:left;color:inherit;font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family)}.kinetic-moodboard__featured-store-card-bottom{display:flex;flex-direction:column;align-items:flex-start;gap:var(--hp-size-14)}.kinetic-moodboard__featured-store-card p{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.35 var(--hp-font-family)}.kinetic-moodboard__featured-store-visit{display:inline-block;padding:0;border:0;background:transparent;color:#fff;font:var(--hp-font-weight-bold) var(--hp-font-size-sm)/1.2 var(--hp-font-family)}.kinetic-moodboard__product-image{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:${borderRadius}px;background:var(--hp-color-surface)}.kinetic-moodboard__product-image img{display:block;width:100%;height:100%;object-fit:cover}.kinetic-moodboard__product-image-fallback{width:100%;height:100%;background:var(--hp-color-surface)}.kinetic-moodboard__product-card h3{margin:var(--hp-size-10) 0 0;padding:0;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.35 var(--hp-font-family)}.kinetic-moodboard__product-card p{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.35 var(--hp-font-family)}@media(max-width:640px){.kinetic-moodboard__subcategory-section{margin-bottom:var(--hp-size-28)}.kinetic-moodboard__section-heading{margin-bottom:var(--hp-size-14);padding-right:var(--hp-size-16)}.kinetic-moodboard__product-track{gap:var(--hp-size-12)}.kinetic-moodboard__product-card{flex-basis:clamp(138px,42vw,190px)}.kinetic-moodboard__store-track{gap:var(--hp-size-12)}.kinetic-moodboard__featured-store-card{flex-basis:min(78vw,270px);min-height:220px;padding:var(--hp-size-20)}.kinetic-moodboard__featured-store-card-title{min-height:104px;margin:calc(-1 * var(--hp-size-20)) calc(-1 * var(--hp-size-20)) 0;padding:var(--hp-size-20)}}@media(max-width:640px){.kinetic-moodboard__subcategory-panel{gap:var(--hp-size-14);padding-top:var(--hp-size-16)}.kinetic-moodboard__subcategory-track{padding-right:var(--hp-size-16);padding-left:var(--hp-size-16)}.kinetic-moodboard__subcategory-content{padding-right:0;padding-left:var(--hp-size-16)}}
+        .kinetic-moodboard__viewport.is-dragging{cursor:grabbing}.kinetic-moodboard__viewport.has-selected-category{height:45vh;height:45dvh;inset:0 0 auto;overflow:hidden;transition:height .5s cubic-bezier(.22,.61,.36,1)}.kinetic-moodboard.is-header-collapsed .kinetic-moodboard__viewport.has-selected-category{height:20vh;height:20dvh}.kinetic-moodboard__viewport.has-selected-category:after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:38%;pointer-events:none;background:linear-gradient(to top,var(--hp-color-background) 0%,color-mix(in srgb,var(--hp-color-background) 78%,transparent) 34%,transparent 100%)}.kinetic-moodboard__category-background{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}.kinetic-moodboard__category-background img{display:block;width:100%;height:100%;object-fit:cover;filter:none;opacity:1}.kinetic-moodboard__category-heading-row{position:absolute;z-index:7;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:clamp(22px,4vh,42px);display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);width:auto;box-sizing:border-box}.kinetic-moodboard__category-actions{position:relative;z-index:1;right:auto;bottom:auto;display:flex;flex:0 0 auto;align-items:center;gap:var(--hp-size-8)}.kinetic-moodboard__category-action{width:var(--hp-size-48);height:var(--hp-size-48);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hp-color-border-strong);border-radius:50%;background:transparent;color:var(--hp-color-text);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;cursor:pointer;transition:background .24s ease,color .24s ease,border-color .24s ease,transform .24s ease}.kinetic-moodboard__category-action:hover{background:#fff;border-color:#fff;color:#292929;transform:none}.kinetic-moodboard__category-action:active{transform:scale(.96)}.kinetic-moodboard__category-action:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:3px}.kinetic-moodboard__category-action svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}@media(max-width:640px){.kinetic-moodboard__category-heading-row{left:var(--hp-size-16);right:var(--hp-size-16);bottom:max(var(--hp-size-14),env(safe-area-inset-bottom));gap:var(--hp-size-10)}.kinetic-moodboard__category-action{width:var(--hp-size-44);height:var(--hp-size-44)}}.kinetic-moodboard__category-title{position:relative;z-index:1;left:auto;bottom:auto;flex:1 1 auto;min-width:0;margin:0;padding:0;max-width:min(88%,900px);color:#fff;font:var(--hp-font-weight-semibold) clamp(24px,4vw,48px)/1.08 var(--hp-font-family);letter-spacing:-.025em;pointer-events:none}.kinetic-moodboard__viewport.has-selected-category .kinetic-moodboard__board{display:none}.kinetic-moodboard__viewport.has-selected-category .kinetic-moodboard__tile{background:transparent}.kinetic-moodboard__viewport.has-selected-category .kinetic-moodboard__tile img{opacity:.78;filter:none}.kinetic-moodboard__subcategory-panel{position:absolute;z-index:6;top:45vh;top:45dvh;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:var(--hp-size-18);min-height:0;padding:var(--hp-size-22) 0 0;box-sizing:border-box;overflow:hidden;background:var(--hp-color-background);color:var(--hp-color-text);transition:top .5s cubic-bezier(.22,.61,.36,1)}.kinetic-moodboard.is-header-collapsed .kinetic-moodboard__subcategory-panel{top:20vh;top:20dvh}.kinetic-moodboard__subcategory-track,.kinetic-moodboard__subcategory-content{transform:none;transition:none;will-change:auto}.kinetic-moodboard__subcategory-track{display:flex;flex:0 0 auto;align-items:center;gap:var(--hp-size-10);width:100%;padding:0 var(--hp-size-20) var(--hp-size-8);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.kinetic-moodboard__subcategory-track::-webkit-scrollbar{display:none}.kinetic-moodboard__subcategory-chip{flex:0 0 auto;min-height:var(--hp-size-42);padding:0 var(--hp-size-18);border:1px solid var(--hp-color-border-strong);border-radius:var(--hp-radius-pill);background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1 var(--hp-font-family);white-space:nowrap;cursor:pointer;transform:scaleX(1);transform-origin:center;will-change:transform;transition:transform .24s cubic-bezier(.2,.7,.2,1)}.kinetic-moodboard__subcategory-chip[aria-pressed=true]{background:var(--hp-color-text);border-color:var(--hp-color-text);color:var(--hp-color-background)}.kinetic-moodboard__subcategory-chip:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:3px}.kinetic-moodboard__subcategory-content{flex:1;min-height:0;padding:0 0 0 var(--hp-size-20);overflow:auto}.kinetic-moodboard__subcategory-empty{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.5 var(--hp-font-family)}.kinetic-moodboard__catalogue-status{display:flex;align-items:center;justify-content:center;gap:12px;min-height:clamp(180px,34vh,320px);padding:24px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.5 var(--hp-font-family)}.kinetic-moodboard__catalogue-spinner{width:20px;height:20px;flex:0 0 20px;border:2px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:kinetic-catalogue-spin .8s linear infinite}@keyframes kinetic-catalogue-spin{to{transform:rotate(360deg)}}.kinetic-moodboard__subcategory-section{width:100%;min-width:0;margin-bottom:var(--hp-size-32)}.kinetic-moodboard__section-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);margin:0 0 var(--hp-size-18);padding-right:var(--hp-size-20);box-sizing:border-box}.kinetic-moodboard__section-heading.is-sticky{position:sticky;top:0;z-index:5;padding-top:var(--hp-size-8);padding-bottom:var(--hp-size-8);background:var(--hp-color-background)}.kinetic-moodboard__section-heading h2{margin:0;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family)}.kinetic-moodboard__section-view-all{flex:0 0 auto;padding:0;border:0;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer;opacity:.82;transition:opacity .2s ease}.kinetic-moodboard__section-view-all:hover{opacity:1}.kinetic-moodboard__featured-store-card{flex:0 0 clamp(220px,28vw,280px);display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:var(--hp-size-24);min-width:0;min-height:232px;padding:var(--hp-size-24);box-sizing:border-box;border:1px solid var(--hp-color-border-strong);border-radius:${borderRadius}px;overflow:hidden;background:var(--hp-color-surface);color:var(--hp-color-text);text-decoration:none;transition:border-color .2s ease,transform .2s ease}.kinetic-moodboard__featured-store-card-title{display:flex;align-items:flex-start;flex:1;min-height:112px;margin:calc(-1 * var(--hp-size-24)) calc(-1 * var(--hp-size-24)) 0;padding:var(--hp-size-24);box-sizing:border-box;border-radius:${borderRadius}px ${borderRadius}px 0 0;background:var(--hp-color-surface-raised, var(--hp-color-surface));color:var(--hp-color-text)}.kinetic-moodboard__featured-store-card h3{margin:0;text-align:left;color:inherit;font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family)}.kinetic-moodboard__featured-store-card-bottom{display:flex;flex-direction:column;align-items:flex-start;gap:var(--hp-size-14)}.kinetic-moodboard__featured-store-card p{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.35 var(--hp-font-family)}.kinetic-moodboard__featured-store-visit{display:inline-block;padding:0;border:0;background:transparent;color:#fff;font:var(--hp-font-weight-bold) var(--hp-font-size-sm)/1.2 var(--hp-font-family)}.kinetic-moodboard__product-image{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:${borderRadius}px;background:var(--hp-color-surface)}@media(max-width:640px){.kinetic-moodboard__subcategory-section{margin-bottom:var(--hp-size-28)}.kinetic-moodboard__section-heading{margin-bottom:var(--hp-size-14);padding-right:var(--hp-size-16)}.kinetic-moodboard__featured-store-card{flex-basis:min(78vw,270px);min-height:220px;padding:var(--hp-size-20)}.kinetic-moodboard__featured-store-card-title{min-height:104px;margin:calc(-1 * var(--hp-size-20)) calc(-1 * var(--hp-size-20)) 0;padding:var(--hp-size-20)}}@media(max-width:640px){.kinetic-moodboard__subcategory-panel{gap:var(--hp-size-14);padding-top:var(--hp-size-16)}.kinetic-moodboard__subcategory-track{padding-right:var(--hp-size-16);padding-left:var(--hp-size-16)}.kinetic-moodboard__subcategory-content{padding-right:0;padding-left:var(--hp-size-16)}}
 
         .kinetic-moodboard__view-all-page{position:absolute;z-index:20;inset:0;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3vw,32px);padding-bottom:max(28px,env(safe-area-inset-bottom));box-sizing:border-box;background:var(--hp-color-background);color:var(--hp-color-text);scrollbar-width:none;-webkit-overflow-scrolling:touch}
         .kinetic-moodboard__view-all-page::-webkit-scrollbar{display:none}
@@ -819,7 +709,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__view-all-section{scroll-margin-top:100px;min-width:0}
         .kinetic-moodboard__view-all-section h2{margin:0 0 18px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family)}
         .kinetic-moodboard__view-all-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}
-        .kinetic-moodboard__view-all-grid .kinetic-moodboard__product-card{width:100%;min-width:0;flex:none}
         @media(max-width:900px){.kinetic-moodboard__view-all-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}}
         @media(max-width:640px){.kinetic-moodboard__view-all-page{padding:16px;padding-bottom:max(24px,env(safe-area-inset-bottom))}.kinetic-moodboard__view-all-header{top:-16px;margin:-16px -16px 22px;padding:16px}.kinetic-moodboard__view-all-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.kinetic-moodboard__view-all-section h2{margin-bottom:14px}}
         .kinetic-moodboard__join-network{position:absolute;z-index:12;right:clamp(var(--hp-size-18),4vw,var(--hp-size-48));bottom:max(clamp(var(--hp-size-20),4vh,var(--hp-size-42)),env(safe-area-inset-bottom));display:inline-flex;align-items:center;justify-content:center;gap:var(--hp-size-12);min-height:var(--hp-size-52);padding:0 clamp(var(--hp-size-20),3vw,var(--hp-size-32));border:0;border-radius:var(--hp-radius-pill);background:rgba(255,255,255,.15);color:#fff;font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/var(--hp-line-height-normal) var(--hp-font-family);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);box-shadow:0 var(--hp-size-12) var(--hp-size-36) rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06);cursor:pointer;transition:background .24s ease,transform .24s ease,box-shadow .24s ease}
@@ -878,7 +767,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         @keyframes discover-overlay-in{to{background:var(--hp-color-overlay);backdrop-filter:blur(var(--hp-size-10))}}
         @keyframes discover-overlay-out{0%{background:var(--hp-color-overlay);backdrop-filter:blur(var(--hp-size-10))}100%{background:transparent;backdrop-filter:blur(0)}}
         @keyframes discover-dialog-in{to{opacity:1;transform:translateY(0) scale(1)}}\n        @keyframes discover-sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
-        @keyframes discover-dialog-out{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(var(--hp-size-18)) scale(.985)}}\n        @keyframes discover-sheet-out{from{transform:translateY(0)}to{transform:translateY(100%)}}\n        \n        @media(prefers-reduced-motion:reduce){.kinetic-moodboard__join-network{animation-duration:.01ms!important;animation-delay:0s!important}.kinetic-moodboard__board,.kinetic-moodboard__tile,.kinetic-moodboard__tile img,.kinetic-moodboard__label,.kinetic-moodboard__search-header{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-delay:0s!important}.kinetic-moodboard__dialog-backdrop,.kinetic-moodboard__dialog-backdrop.is-closing,.kinetic-moodboard__dialog,.kinetic-moodboard__dialog-backdrop.is-closing .kinetic-moodboard__dialog,.kinetic-moodboard__store-card{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+        @keyframes discover-dialog-out{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(var(--hp-size-18)) scale(.985)}}\n        @keyframes discover-sheet-out{from{transform:translateY(0)}to{transform:translateY(100%)}}\n        \n        @media(prefers-reduced-motion:reduce){.kinetic-moodboard__join-network{animation-duration:.01ms!important;animation-delay:0s!important}.kinetic-moodboard__board,.kinetic-moodboard__tile,.kinetic-moodboard__tile img,.kinetic-moodboard__label,.kinetic-moodboard__search-header{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-delay:0s!important}}
         .kinetic-moodboard__dialog-close{border:0;border-radius:50%;width:var(--hp-size-36);height:var(--hp-size-36);background:transparent;color:var(--hp-color-text);font-size:var(--hp-size-22);cursor:pointer}
         @media(max-width:640px){.kinetic-moodboard__search-header{padding:var(--hp-size-12)}.kinetic-moodboard__search-shell{height:var(--hp-size-55);width:calc(100vw - var(--hp-size-24))}.kinetic-moodboard__search-results{top:var(--hp-size-80)}.kinetic-moodboard__dialog-backdrop{padding:0;padding-top:max(0px,env(safe-area-inset-top))}.kinetic-moodboard__dialog{width:100%;max-height:min(92vh,900px);max-height:min(92dvh,var(--hp-size-950));padding:0 var(--hp-size-18) calc(var(--hp-size-18) + env(safe-area-inset-bottom));border-radius:var(--hp-size-22) var(--hp-size-22) 0 0;overflow-y:auto;overscroll-behavior:contain}.kinetic-moodboard__dialog-heading{top:0;margin:0 -var(--hp-size-18);padding:var(--hp-size-18)}}
         /* Fixed category layout: keep the first container at 20dvh; the subcategory panel occupies all remaining space. */
@@ -889,13 +778,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__tile{contain:paint}
         .kinetic-moodboard__board{backface-visibility:hidden;-webkit-backface-visibility:hidden}
         .kinetic-moodboard__tile img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-        .kinetic-moodboard__product-image img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
         /* Mobile GPUs pay heavily for large live backdrop filters; retain the glass treatment with a lighter blur. */
         @media (hover:none) and (pointer:coarse){
-          .kinetic-moodboard__search-back,.kinetic-moodboard__search-shell,.kinetic-moodboard__menu-button,.kinetic-moodboard__search-cart,.kinetic-moodboard__join-network,.kinetic-moodboard__search-header.cart-expanded .kinetic-moodboard__search-shell{backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
         }
         @media (prefers-reduced-motion:reduce){
-          .kinetic-moodboard__tile,.kinetic-moodboard__tile img,.kinetic-moodboard__search-header,.kinetic-moodboard__join-network,.kinetic-moodboard__viewport.has-selected-category,.kinetic-moodboard__subcategory-panel,.kinetic-moodboard__category-action,.kinetic-moodboard__product-track,.kinetic-moodboard__section-view-all{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
         }
       `}</style>
       {!adminMode && <MoodboardSearchBar
@@ -937,7 +823,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         {selectedCategoryItem && <div className="kinetic-moodboard__category-heading-row">
           <h1 className="kinetic-moodboard__category-title">{selectedCategoryItem.category}</h1>
           {!adminMode && <div className="kinetic-moodboard__category-actions" aria-label="Account actions">
-          <button type="button" className="kinetic-moodboard__category-action" aria-label="Cart" title="Cart" onClick={() => navigate("/cart")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button>
           <button type="button" className="kinetic-moodboard__category-action" aria-label="Profile" title="Profile" onClick={() => navigate("/profile")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></button>
           </div>}
         </div>}
@@ -959,164 +844,45 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           })}
         </div>
       </div>
-      {!adminMode && selectedCategoryItem && <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} subcategories`}>
-        <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory" onScroll={handleSubcategoryTrackScroll}>
-          {selectedCategorySubcategories.map((subcategory) => <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip" aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>{subcategory.title}</button>)}
-        </div>
-        <div key={`${selectedCategoryItem?.id || ''}-${selectedSubcategory || ''}`} ref={subcategoryContentRef} className="kinetic-moodboard__subcategory-content" aria-live="polite" onScroll={(event) => {
-          const nextTop = event.currentTarget.scrollTop;
-          const previousTop = subcategoryScrollTopRef.current;
-          subcategoryScrollTopRef.current = nextTop;
-          // Use stable scroll-position thresholds instead of reacting to every direction change.
-          // This prevents touch momentum and tiny scroll deltas from repeatedly reversing the header transition.
-          if (nextTop <= 12 && previousTop > 12) setHeaderVisible(true);
-          else if (nextTop >= 56 && previousTop < 56) setHeaderVisible(false);
-        }}>
-          {(() => {
-            const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)
-              || selectedCategorySubcategories[0];
-            const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const products = productsForDiscoveryScope(
-              networkProducts,
-              selectedCategoryItem?.id || '',
-              selectedCategoryItem?.category || '',
-              activeSubcategory?.id,
-              activeSubcategory?.title,
-            );
-
-            if (networkLoading) {
-              return (
-                <div className="kinetic-moodboard__catalogue-status" role="status" aria-live="polite">
-                  <span className="kinetic-moodboard__catalogue-spinner" aria-hidden="true" />
-                  <span>Loading this collection…</span>
-                </div>
-              );
-            }
-            if (networkError) {
-              return <p className="kinetic-moodboard__subcategory-empty" role="alert">{networkError}</p>;
-            }
-            if (products.length === 0) {
-              return <p className="kinetic-moodboard__subcategory-empty" role="note">No products here yet.</p>;
-            }
-
-            const renderSection = (title: string, entries: NetworkProduct[], sectionKey: string) => {
-              if (!entries.length) return null;
-              return (
-                <section className="kinetic-moodboard__subcategory-section" aria-label={title}>
-                  <div className="kinetic-moodboard__section-heading is-sticky">
-                    <h2>{title}</h2>
-                    <button type="button" className="kinetic-moodboard__section-view-all" onClick={() => openViewAll(sectionKey)} aria-expanded={Boolean(expandedSubcategorySections[sectionKey])}>
-                      {expandedSubcategorySections[sectionKey] ? 'Show less' : 'View all'}
-                    </button>
-                  </div>
-                  <div className={`kinetic-moodboard__product-track${expandedSubcategorySections[sectionKey] ? ' is-expanded' : ''}`}>
-                    {entries.map((entry) => (
-                      <MarketplaceProductCard key={title + '-' + entry.id} product={entry} onClick={() => openProductDetails(entry)} />
-                    ))}
-                  </div>
-                </section>
-              );
-            };
-
-            const trendingProducts = rankMarketplaceProductSection(products, 'trending', 12);
-            const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', 8);
-            const popularProducts = rankMarketplaceProductSection(products, 'popular', 8);
-            const newArrivals = rankMarketplaceProductSection(products, 'new-arrivals', 8);
-            const featuredProducts = rankMarketplaceProductSection(products, 'featured', 8);
-
-            return (
-              <>
-                {renderSection(serviceFocused ? 'Trending services' : 'Trending products', trendingProducts, 'trending')}
-                {renderSection('Recommended', recommendedProducts, 'recommended')}
-                {renderSection('Popular', popularProducts, 'popular')}
-                {renderSection('New arrivals', newArrivals, 'new-arrivals')}
-                {renderSection('Featured', featuredProducts, 'featured')}
-                {renderSection('All products', products, 'all-products')}
-              </>
-            );
-          })()}
-        </div>
-      </div>}
-
-      
-
-      {!adminMode && viewAllSection && selectedCategoryItem && (
-        <div className="kinetic-moodboard__view-all-page" ref={viewAllPageRef} role="region" aria-label="All subcategory listings">
-          <div className="kinetic-moodboard__view-all-header">
-            <button type="button" className="kinetic-moodboard__view-all-back" onClick={() => {
-              if (window.history.state?.[viewAllHistoryState]) window.history.back();
-              else setViewAllSection(null);
-            }} aria-label="Back to category">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-            </button>
-            <div><p>{selectedCategoryItem.category}</p><h1>{selectedCategorySubcategories.find((entry) => entry.id === selectedSubcategory)?.title || 'Discover'}</h1></div>
+      {!adminMode && selectedCategoryItem && (
+        <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} subcategories`}>
+          <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory" onScroll={handleSubcategoryTrackScroll}>
+            {selectedCategorySubcategories.map((subcategory) => (
+              <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip"
+                aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>
+                {subcategory.title}
+              </button>
+            ))}
           </div>
-          {(() => {
-            const activeSubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory) || selectedCategorySubcategories[0];
-            const serviceFocused = Boolean(activeSubcategory && SERVICE_SUBCATEGORY_IDS.has(activeSubcategory.id));
-            const products = productsForDiscoveryScope(
-              networkProducts,
-              selectedCategoryItem.id,
-              selectedCategoryItem.category,
-              activeSubcategory?.id,
-              activeSubcategory?.title,
-            );
-            const renderProducts = (entries: NetworkProduct[]) => entries.length ? (
-              <div className="kinetic-moodboard__view-all-grid">
-                {entries.map((entry) => (
-                  <MarketplaceProductCard key={entry.id} product={entry} onClick={() => openProductDetails(entry)} />
-                ))}
-              </div>
-            ) : null;
-            const renderServices = () => <p className="kinetic-moodboard__subcategory-empty">Services will appear here when published provider listings are available.</p>;
-            const recommendedProducts = rankMarketplaceProductSection(products, 'recommended', products.length);
-            const popularProducts = rankMarketplaceProductSection(products, 'popular', products.length);
-            const trendingProducts = rankMarketplaceProductSection(products, 'trending', products.length);
-            const newArrivals = rankMarketplaceProductSection(products, 'new-arrivals', products.length);
-            const featuredProducts = rankMarketplaceProductSection(products, 'featured', products.length);
-            const allSectionProducts = rankMarketplaceProductSection(products, 'all', products.length);
-            const selectedTitle = viewAllSection === 'recommended' ? (serviceFocused ? 'Recommended services' : 'Recommended products')
-              : viewAllSection === 'trending' ? (serviceFocused ? 'Trending services' : 'Trending products')
-              : viewAllSection === 'popular' ? (serviceFocused ? 'Popular services' : 'Popular products')
-              : viewAllSection === 'new-arrivals' ? 'New arrivals'
-              : viewAllSection === 'featured' ? 'Featured'
-              : viewAllSection === 'services' ? 'Available services'
-              : 'All products';
-            const selectedContent = viewAllSection === 'recommended' ? (serviceFocused ? renderServices() : renderProducts(recommendedProducts))
-              : viewAllSection === 'trending' ? (serviceFocused ? renderServices() : renderProducts(trendingProducts))
-              : viewAllSection === 'popular' ? (serviceFocused ? renderServices() : renderProducts(popularProducts))
-              : viewAllSection === 'new-arrivals' ? renderProducts(newArrivals)
-              : viewAllSection === 'featured' ? renderProducts(featuredProducts)
-              : viewAllSection === 'services' ? renderServices()
-              : renderProducts(allSectionProducts);
-            if (networkLoading) {
-              return (
-                <div className="kinetic-moodboard__catalogue-status" role="status" aria-live="polite">
-                  <span className="kinetic-moodboard__catalogue-spinner" aria-hidden="true" />
-                  <span>Loading this collection…</span>
-                </div>
-              );
-            }
-            if (networkError) {
-              return <p className="kinetic-moodboard__subcategory-empty" role="alert">{networkError}</p>;
-            }
-            if (!products.length && !serviceFocused) {
-              return <p className="kinetic-moodboard__subcategory-empty" role="note">No products here yet.</p>;
-            }
-            if (!selectedContent) return null;
-            return (
-              <div className="kinetic-moodboard__view-all-sections">
-                <section className="kinetic-moodboard__view-all-section" data-view-all-section={viewAllSection || 'all-products'}>
-                  <h2>{selectedTitle}</h2>
-                  {selectedContent}
-                </section>
-              </div>
-            );
-          })()}
+          <div key={`${selectedCategoryItem.id || ''}-${selectedSubcategory || ''}`} ref={subcategoryContentRef}
+            className="kinetic-moodboard__subcategory-content" aria-live="polite">
+            <p className="kinetic-moodboard__subcategory-empty" role="note">
+              Provider listings for this category will appear here as providers publish their services.
+            </p>
+          </div>
         </div>
       )}
 
-      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && <MoodboardPredictiveSearch query={searchQuery} loading={networkLoading} error={networkError} categories={searchCategories} products={matchingProducts} onCategorySelect={setSearchQuery} onProductSelect={selectSearchProduct} />}
+      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
+        <MoodboardPredictiveSearch query={searchQuery} categories={searchCategories}
+          onCategorySelect={(value) => {
+            const category = marketItems.find((market) => market.category === value);
+            if (category) {
+              recordVisitedCategory(category.category);
+              selectCategory(category.category);
+              return;
+            }
+            for (const market of marketItems) {
+              const subcategory = (marketSubcategories[market.id] || []).find((entry) => entry.title === value);
+              if (!subcategory) continue;
+              recordVisitedCategory(market.category);
+              selectCategory(market.category);
+              setSelectedSubcategory(subcategory.id);
+              return;
+            }
+          }}
+        />
+      )}
 
     </section>
   );

@@ -35,13 +35,6 @@
 
 /* Extracted shared predictive-search dropdown styles. */
 .kinetic-moodboard__search-results{position:absolute;top:var(--hp-size-100);left:50%;transform:translateX(-50%);width:min(var(--hp-size-700),calc(100vw - var(--hp-size-32)));max-height:min(62vh,var(--hp-size-560));overflow:auto;z-index:11;background:rgba(128,128,128,.35);backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);border:var(--hp-border-width) solid rgba(255,255,255,.16);border-radius:var(--hp-size-18);padding:var(--hp-size-8);color:#fff;box-shadow:0 var(--hp-size-12) var(--hp-size-36) rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06)}
-.kinetic-moodboard__result{display:flex;align-items:center;gap:var(--hp-size-12);padding:var(--hp-size-10);border-radius:var(--hp-size-12);text-decoration:none;color:#fff;transition:background .18s}
-.kinetic-moodboard__result:hover{background:rgba(255,255,255,.1)}
-.kinetic-moodboard__result-image{display:block;width:var(--hp-size-54);height:var(--hp-size-62);object-fit:cover;border-radius:var(--hp-size-8);background:var(--hp-color-surface-raised);flex:0 0 auto}
-.kinetic-moodboard__result-meta{min-width:0;flex:1}
-.kinetic-moodboard__result-name{font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/var(--hp-line-height-normal) var(--hp-font-family);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kinetic-moodboard__result-store{font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/var(--hp-line-height-normal) var(--hp-font-family);color:var(--hp-color-text-muted);margin-top:var(--hp-size-md)}
-.kinetic-moodboard__result-price{font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/var(--hp-line-height-normal) var(--hp-font-family);color:#fff;white-space:nowrap}
 .kinetic-moodboard__search-status{padding:var(--hp-size-14);color:rgba(255,255,255,.78);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/var(--hp-line-height-relaxed) var(--hp-font-family)}
 .kinetic-moodboard__suggestion-group{padding:var(--hp-size-md) 0 var(--hp-size-8)}
 .kinetic-moodboard__suggestion-heading{padding:var(--hp-size-9) var(--hp-size-10) var(--hp-size-6);color:rgba(255,255,255,.62);font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/var(--hp-line-height-normal) var(--hp-font-family);letter-spacing:.14em}
@@ -64,23 +57,8 @@
     transform: scale(.96);
   }
 }
+@media(max-width:640px){}
+@media (hover: none), (pointer: coarse){}
 
 
-/* Cart shortcut mirrors the circular navigation control beside search. */
-.kinetic-moodboard__search-cart{position:relative;width:var(--hp-size-62);height:var(--hp-size-62);flex:0 0 var(--hp-size-62);display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(128,128,128,.35);color:#fff;text-decoration:none;backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);box-shadow:0 var(--hp-size-12) var(--hp-size-36) rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06);cursor:pointer;transition:background .24s ease,transform .24s,box-shadow .24s}
-.kinetic-moodboard__search-cart:hover{background:rgba(145,145,145,.42);box-shadow:0 var(--hp-size-14) var(--hp-size-40) rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.08);transform:translateY(-2px)}
-.kinetic-moodboard__search-cart:active{transform:scale(.96)}
-.kinetic-moodboard__search-cart:focus-visible{outline:var(--hp-size-xs) solid var(--hp-color-border-strong);outline-offset:var(--hp-size-xs)}
-.kinetic-moodboard__search-cart>svg{width:var(--hp-size-20);height:var(--hp-size-20);color:#fff}
-.kinetic-moodboard__search-cart-count{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:#f4f1ec;color:#111;font-size:9px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.kinetic-moodboard__search-cart{width:var(--hp-size-55);height:var(--hp-size-55);flex-basis:var(--hp-size-55)}}
-@media (hover: none), (pointer: coarse){.kinetic-moodboard__search-cart:hover{background:rgba(128,128,128,.35);box-shadow:0 var(--hp-size-12) var(--hp-size-36) rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.06);transform:none}.kinetic-moodboard__search-cart:active{transform:scale(.96)}}
-
-/* The cart joins the search shell with square left corners. */
-.category-search-header .kinetic-moodboard__search-cart{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
-
-/* The search field also has square right corners where it meets the cart. */
 .category-search-header .kinetic-moodboard__search-shell{border-top-right-radius:0!important;border-bottom-right-radius:0!important}
-
-/* On the main moodboard, square the cart segment between search and menu. */
-.kinetic-moodboard__search-header:not(.category-search-header) .kinetic-moodboard__search-cart{border-radius:50%!important;align-self:flex-start}

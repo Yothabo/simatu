@@ -1,24 +1,17 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MetaTags from './components/MetaTags';
-import './MarketplaceCartOverlay.css';
 import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
-import { GlobalCartProvider } from '../shared/cart/CartContext';
-import { MarketplaceProductDetailPage } from '../systems/homepage';
 
 const DiscoveryPage = React.lazy(
   () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
 );
-const MarketplaceCartPage = React.lazy(() => import('../systems/marketplace').then(({ MarketplaceCartPage }) => ({ default: MarketplaceCartPage })));
 const CustomerProfilePage = React.lazy(() => import('../systems/marketplace').then(({ CustomerProfilePage }) => ({ default: CustomerProfilePage })));
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
-const MarketplaceProductDiscoveryPage = React.lazy(
-  () => import('../systems/homepage').then(({ MarketplaceProductDiscoveryPage }) => ({ default: MarketplaceProductDiscoveryPage }))
-);
 const NetworkApplicationPage = React.lazy(
   () => import('../systems/homepage').then(({ NetworkApplicationPage }) => ({ default: NetworkApplicationPage }))
 );
@@ -86,7 +79,6 @@ function RouteLoadingFallback() {
   );
 }
 
-function MarketplaceCartOverlayRoute() { return <section className="marketplace-cart-overlay" aria-label="Marketplace cart"><Link to="/" className="marketplace-cart-overlay__close" aria-label="Close cart and return to discovery">×</Link><div className="marketplace-cart-overlay__content"><MarketplaceCartPage /></div></section>; }
 function MarketplaceLayout() {
   return (
     <>
@@ -97,20 +89,11 @@ function MarketplaceLayout() {
 }
 
 function AppRoutes() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const backgroundLocation = (location.state as { backgroundLocation?: typeof location } | null)?.backgroundLocation;
-
   return (
-    <GlobalCartProvider>
-      <Suspense fallback={<RouteLoadingFallback />}>
-        <Routes location={backgroundLocation || location}>
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Routes>
           <Route element={<MarketplaceLayout />}>
             <Route path="/" element={null} />
-            <Route path="/discover/:categoryId/products/:subcategoryId" element={<MarketplaceProductDiscoveryPage />} />
-            <Route path="/product/:productId" element={<MarketplaceProductDetailPage />} />
-            <Route path="/cart" element={<MarketplaceCartOverlayRoute />} />
-            <Route path="/checkout" element={<MarketplaceCartOverlayRoute />} />
             <Route path="/profile" element={<CustomerProfilePage />} />
           </Route>
           <Route path="/join-network" element={<NetworkApplicationPage />} />
@@ -119,22 +102,8 @@ function AppRoutes() {
           <Route path="*" element={<NotFound />} />
         </Routes>
 
-        {backgroundLocation && (
-          <div className="marketplace-product-detail-overlay" aria-label="Product detail overlay">
-            <button
-              type="button"
-              className="marketplace-product-detail-overlay__backdrop"
-              aria-label="Close product details"
-              onClick={() => navigate(-1)}
-            />
-            <Routes>
-              <Route path="/product/:productId" element={<MarketplaceProductDetailPage overlay />} />
-            </Routes>
-          </div>
-        )}
-      </Suspense>
-      <Toaster position="top-right" containerStyle={{ top: 90, right: 20 }} />
-    </GlobalCartProvider>
+    </Suspense>
+    <Toaster position="top-right" containerStyle={{ top: 90, right: 20 }} />
   );
 }
 
