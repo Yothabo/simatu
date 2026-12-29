@@ -110,7 +110,7 @@ Category membership is a discovery and governance taxonomy, not a claim that eve
 
 ## 5. Moodboard and discovery
 
-The Moodboard remains the primary discovery surface, but it becomes service-led:
+The Moodboard remains the primary discovery surface, but it becomes service-led. The SIM-047 implementation has removed customer product discovery/detail, cart and checkout surfaces while retaining the kinetic tile/gesture foundation. The current category labels still come from legacy goods taxonomy and the category panel intentionally shows a provider-listing empty state; SIM-050 replaces those labels and connects service-provider results. Do not restore product catalogue requests to bridge this temporary state.
 - category tiles represent types of services, not products for sale;
 - category pages show providers and their bookable service offerings;
 - service cards communicate service, price basis/range, delivery mode, area, availability and meaningful trust facts;
@@ -171,7 +171,7 @@ The connected active Simatu Supabase project is `tudcfupmilawoakmsrum` in `eu-we
 
 | Existing area | Inspected records | Target disposition |
 |---|---:|---|
-| Marketplace products | 208 | Retire after product API/UI removal |
+| Marketplace products | 208 | Retire after SIM-049 backend API retirement; customer UI removed in SIM-047 |
 | Product variants | 197 | Retire |
 | Marketplace product attribute values | 1,431 | Retire |
 | Marketplace orders and order items | 299 / 299 | Clear synthetic commerce data, then retire |
@@ -235,7 +235,7 @@ Do not represent the wallet as non-refundable or legally exempt from financial r
 
 The implementation is split into bounded tasks:
 1. **SIM-046 — Strategy baseline:** record the service-only commercial model, current-state evidence and migration sequence.
-2. **SIM-047 — Customer shopping UI retirement:** remove product discovery/detail, cart and checkout UI while preserving service entrypoints.
+2. **SIM-047 — Customer shopping UI retirement:** implemented and CI-verified on `codex/simatu-work` at `b2df3c788e8886692f759c60d49942b1b7b2fb31`; removed customer product discovery/detail, cart and checkout UI while preserving the Moodboard foundation, profile, guest lead and provider entrypoints. Shared admin dependencies remain until SIM-048/SIM-049.
 3. **SIM-048 — Admin commerce retirement:** remove product/order/inventory/customer admin screens while preserving provider and platform administration.
 4. **SIM-049 — Backend commerce retirement:** remove product APIs, route dispatch, Netlify mirrors and product-only helpers while preserving provider APIs and required reservation expiry until data cleanup.
 5. **SIM-050 — Moodboard and taxonomy:** seed all 18 service categories/subcategories and implement launch switches and service discovery.
