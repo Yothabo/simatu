@@ -210,6 +210,7 @@ async function createOrder(request, body) {
   let payment = null;
   let lines = [];
   let replayed = false;
+  let emailRetryAllowed = true;
   try {
     await client.query('BEGIN');
     await client.query(
@@ -217,7 +218,8 @@ async function createOrder(request, body) {
       ['marketplace-checkout:'+idempotencyKey],
     );
     const existing = await client.query(
-      `SELECT ci.request_fingerprint,o.*
+      `SELECT ci.request_fingerprint,o.*,
+              (o.created_at > now() - interval '23 hours') AS email_retry_allowed
        FROM private.marketplace_checkout_idempotency ci
        JOIN public.marketplace_orders o ON o.id=ci.order_id
        WHERE ci.idempotency_key=$1
@@ -229,7 +231,8 @@ async function createOrder(request, body) {
         await client.query('ROLLBACK');
         return error('This checkout key was already used with different order details. Start a new checkout attempt.', 409);
       }
-      const { request_fingerprint: _requestFingerprint, ...orderRecord } = existing.rows[0];
+      const { request_fingerprint: _requestFingerprint, email_retry_allowed: retryAllowed, ...orderRecord } = existing.rows[0];
+      emailRetryAllowed = retryAllowed === true;
       committedOrder = orderRecord;
       const itemResult = await client.query(
         `SELECT marketplace_product_id AS product_id,
@@ -402,7 +405,7 @@ async function createOrder(request, body) {
   let emailDelivery = { status: committedOrder.confirmation_email_status || 'pending' };
   // A replay may retry an uncertain/failed email attempt. Resend receives a stable
   // order-scoped idempotency key, so an accepted message is not sent twice.
-  if (emailDelivery.status !== 'sent') {
+  if (emailDelivery.status !== 'sent' && (!replayed || emailRetryAllowed)) {
     try {
       emailDelivery = await sendMarketplaceOrderEmail({
         order: committedOrder,
@@ -423,6 +426,16 @@ async function createOrder(request, body) {
       console.error('[marketplace-orders] confirmation email tracking failed', { code: emailError?.code || null });
       emailDelivery = { status: 'failed', error: 'Email delivery status could not be recorded.' };
     }
+  } else if (replayed && emailDelivery.status !== 'sent' && !emailRetryAllowed) {
+    emailDelivery = { status: 'failed', error: 'Confirmation email requires support review.' };
+    await pool.query(
+      `UPDATE public.marketplace_orders
+       SET confirmation_email_status='failed',
+           confirmation_email_error=$1,
+           updated_at=now()
+       WHERE id=$2 AND confirmation_email_status <> 'sent'`,
+      [emailDelivery.error,committedOrder.id],
+    );
   }
   return json({
     order: {

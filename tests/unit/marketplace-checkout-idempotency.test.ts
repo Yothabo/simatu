@@ -35,6 +35,7 @@ vi.mock('../../server/functions/_shared/marketplace-order-email.mjs', () => ({
 import marketplaceOrders from '../../server/functions/marketplace-orders.mjs';
 
 let storedAttempt: { key: string; fingerprint: string } | null = null;
+let emailRetryAllowed = true;
 const orderRecord = {
   id: ids.order,
   order_number: 'SM-291226-IDEMPOTENT',
@@ -90,6 +91,7 @@ beforeEach(() => {
   vi.stubEnv('RESEND_API_KEY', 're_test_key');
   vi.stubEnv('RESEND_FROM_EMAIL', 'Simatu <orders@example.com>');
   storedAttempt = null;
+  emailRetryAllowed = true;
   mocks.sendEmail.mockResolvedValue({ status: 'sent', id: 'resend-order-email-123' });
   mocks.poolQuery.mockResolvedValue({ rowCount: 1, rows: [] });
 
@@ -97,7 +99,7 @@ beforeEach(() => {
     const query = String(sql);
     if (query.includes('FROM private.marketplace_checkout_idempotency')) {
       if (!storedAttempt || storedAttempt.key !== params[0]) return { rowCount: 0, rows: [] };
-      return { rowCount: 1, rows: [{ request_fingerprint: storedAttempt.fingerprint, ...orderRecord }] };
+      return { rowCount: 1, rows: [{ request_fingerprint: storedAttempt.fingerprint, email_retry_allowed: emailRetryAllowed, ...orderRecord }] };
     }
     if (query.includes('FROM public.marketplace_order_items') && query.includes('WHERE order_id=$1')) {
       return { rowCount: 1, rows: [itemRecord] };
@@ -173,6 +175,23 @@ describe('marketplace checkout idempotency', () => {
     expect(mocks.clientQuery.mock.calls.filter(([sql]) => String(sql).includes('INSERT INTO public.marketplace_inventory_reservations'))).toHaveLength(1);
     expect(mocks.sendEmail).toHaveBeenCalledOnce();
     expect(mocks.release).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry uncertain email delivery after the provider idempotency window expires', async () => {
+    await marketplaceOrders(makeRequest(checkoutBody));
+    expect(mocks.sendEmail).toHaveBeenCalledOnce();
+
+    emailRetryAllowed = false;
+    const response = await marketplaceOrders(makeRequest(checkoutBody));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.order.confirmation_email_status).toBe('failed');
+    expect(mocks.sendEmail).toHaveBeenCalledOnce();
+    expect(mocks.poolQuery).toHaveBeenLastCalledWith(
+      expect.stringContaining("confirmation_email_status='failed'"),
+      ['Confirmation email requires support review.', ids.order],
+    );
   });
 
   it('rejects reuse of a key with a different request fingerprint', async () => {
