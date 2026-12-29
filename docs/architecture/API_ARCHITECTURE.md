@@ -1023,3 +1023,27 @@ The proposed NestJS modular-monolith direction described earlier is a future arc
 Preserve existing API contracts and shared backend authentication, validation, authorisation and database-access controls. Refactor or consolidate existing functions only where a verified correctness, security, reliability or maintainability issue justifies the change and the work is within an approved task.
 
 The frontend, existing backend/API system and one shared non-production Supabase testing database must be validated together as one integrated system. Production runtime separation and backend migration are deferred until after the pilot has been completed and reviewed.
+
+
+---
+
+## 28. Service-only runtime baseline — 29 December 2026
+
+This section supersedes earlier descriptions of product catalogue, storefront, cart, checkout, inventory, order, refund, advertising and product-customer APIs. Those capabilities have been retired from the active customer and administrator application and are being removed from runtime dispatch.
+
+### Retained API capabilities
+
+- Provider discovery, provider profiles, provider services, service prices, availability, provider bookings, provider category participation and provider service media.
+- Administrator authentication, sessions, invitations, provider network/reviews, service taxonomy administration, Moodboard taxonomy/media/tiles and activity history.
+- Guest/customer account and lead-capture identity.
+- Public category/subcategory reads as a temporary compatibility dependency for existing provider service administration; SIM-050 replaces their underlying taxonomy contract.
+- Discovery event ingestion, generic Intelligence event ingestion/outbox, shared Resend transport, database TLS/pool telemetry and provider test-fixture isolation.
+- Reservation expiry remains temporarily registered only to protect existing product reservation records. It must not be disabled until SIM-055 has cleared and verified those records and the scheduler dependency.
+
+### Retired API capabilities
+
+Product/business storefront discovery, product catalogue and attributes, product inventory, customer/order directory, marketplace orders, checkout, simulated refunds, store-category assignments, product purchase-ranking layout, product discovery intelligence settings, Business Center, platform advertising/campaigns and platform-owned product-service administration are not active service-marketplace APIs.
+
+### Data and runtime separation
+
+SIM-049 removes retired handlers, dispatch routes, product-only helpers, tests and QA scripts. It does not drop database objects, delete records, revoke Auth identities, remove Storage objects, alter secrets, or disable schedules. Those destructive data operations belong exclusively to the separately approved SIM-055 task. Legacy Netlify runtime retirement remains governed by SIM-058; removal of an individual retired handler does not authorise changing hosted runtime configuration.
