@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-014",
+  "command": "record-check",
+  "taskId": "SIM-049",
+  "args": {
+    "name": "TypeScript, architecture build and unit tests",
+    "status": "passed",
+    "details": "Superseding the stale not-run entry: GitHub Actions Build Verification run 52640443765 completed successfully. Its Task governance, tests and production build job passed task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript check, production build and the complete unit-test step. The Supabase Read-Only Audit workflow run 52640443782 also passed. The prior processor attempt rejected this request because the JSON requestId did not match its inbox filename; this corrected request uses matching filename and unique ID."
+  }
+}
