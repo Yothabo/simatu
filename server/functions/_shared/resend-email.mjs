@@ -13,7 +13,7 @@ export function getResendConfiguration(env = process.env) {
   return { apiKey, from, ...(replyTo ? { replyTo } : {}) };
 }
 
-export async function sendResendEmail({ to, subject, html, text, tags, configuration = getResendConfiguration() }) {
+export async function sendResendEmail({ to, subject, html, text, tags, idempotencyKey, configuration = getResendConfiguration() }) {
   if (!configuration?.apiKey?.trim() || !configuration?.from?.trim()) {
     return { status: 'not_configured' };
   }
@@ -52,6 +52,7 @@ export async function sendResendEmail({ to, subject, html, text, tags, configura
       headers: {
         Authorization: 'Bearer ' + configuration.apiKey.trim(),
         'Content-Type': 'application/json',
+        ...(typeof idempotencyKey === 'string' && idempotencyKey.trim() ? { 'Idempotency-Key': idempotencyKey.trim() } : {}),
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),

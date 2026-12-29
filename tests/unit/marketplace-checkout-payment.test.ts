@@ -119,7 +119,7 @@ describe('marketplace simulated checkout lifecycle', () => {
       'https://simatu.example/api/marketplace-orders',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': '123e4567-e89b-42d3-a456-426614174100' },
         body: JSON.stringify({
           customer_name: 'Test Customer',
           customer_phone: '+27 82 123 4567',
@@ -170,7 +170,7 @@ describe('marketplace simulated checkout lifecycle', () => {
       'https://simatu.example/api/marketplace-orders',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': '123e4567-e89b-42d3-a456-426614174100' },
         body: JSON.stringify({
           customer_name: 'Test Customer',
           customer_phone: '+27 82 123 4567',
@@ -204,7 +204,7 @@ describe('marketplace simulated checkout lifecycle', () => {
       'https://simatu.example/api/marketplace-orders',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': '123e4567-e89b-42d3-a456-426614174100' },
         body: JSON.stringify({
           customer_name: 'Test Customer',
           customer_phone: '+27 82 123 4567',

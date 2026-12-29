@@ -154,6 +154,7 @@ export async function sendMarketplaceOrderEmail({ order, items, payment }) {
   const result = await sendResendEmail({
     to: [order.customer_email],
     ...message,
+    idempotencyKey: `marketplace-order-confirmation/${order.id}`,
     tags: [
       { name: 'type', value: 'marketplace-order-confirmation' },
       { name: 'order', value: order.order_number },

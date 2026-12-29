@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PhoneInput from 'react-phone-number-input';
 import { customerSupabase } from '../../../customer-identity';
 import Modal from '../../../../shared/components/Modal';
@@ -6,6 +6,14 @@ import toast from 'react-hot-toast';
 import type { CartItem } from '../../../../shared/cart/CartContext';
 
 type Props = { isOpen: boolean; onClose: () => void; items: CartItem[]; onSuccess: () => void };
+type CheckoutAttempt = { fingerprint: string; key: string };
+
+async function fingerprintCheckoutPayload(payload: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
+}
+
 type CreatedOrder = { order_number: string; subtotal: number; status: string; payment_status: string; payment_provider?: string | null; payment_reference?: string | null; confirmation_email_status?: 'pending' | 'sent' | 'failed' | 'not_configured' };
 
 export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuccess }: Props) {
@@ -19,6 +27,7 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
   const [otp, setOtp] = useState('');
   const [activationStatus, setActivationStatus] = useState<'idle' | 'sending' | 'sent' | 'verifying' | 'done'>('idle');
   const [activationMessage, setActivationMessage] = useState('');
+  const checkoutAttempt = useRef<CheckoutAttempt | null>(null);
   const subtotal = items.reduce((sum, item) => sum + Number(item.price.replace(/[^0-9.]/g, '')) * item.quantity, 0);
 
   async function submit() {
@@ -29,17 +38,45 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
     }
     setLoading(true); setError('');
     try {
+      const payload = {
+        customer_name: name.trim(), customer_phone: phone, customer_email: email.trim(),
+        delivery_address: address.trim(),
+        items: items.map((item) => ({ product_id: item.id, variant_id: item.variantId || null, quantity: item.quantity })),
+      };
+      const fingerprint = await fingerprintCheckoutPayload(payload);
+      if (!checkoutAttempt.current || checkoutAttempt.current.fingerprint !== fingerprint) {
+        const storageKey = 'simatu.marketplace-checkout-attempt';
+        let attempt: CheckoutAttempt | null = null;
+        try {
+          const saved = sessionStorage.getItem(storageKey);
+          if (saved) {
+            const parsed = JSON.parse(saved) as CheckoutAttempt;
+            if (parsed.fingerprint === fingerprint && /^[0-9a-f-]{36}$/i.test(parsed.key)) attempt = parsed;
+          }
+        } catch {
+          // Session storage is optional; the in-memory attempt still protects retries.
+        }
+        if (!attempt) {
+          attempt = { fingerprint, key: crypto.randomUUID() };
+          try { sessionStorage.setItem(storageKey, JSON.stringify(attempt)); } catch {
+            // Storage may be unavailable in privacy-restricted browser contexts.
+          }
+        }
+        checkoutAttempt.current = attempt;
+      }
       const response = await fetch('/api/marketplace-orders', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer_name: name.trim(), customer_phone: phone, customer_email: email.trim(),
-          delivery_address: address.trim(),
-          items: items.map((item) => ({ product_id: item.id, variant_id: item.variantId || null, quantity: item.quantity })),
-        }),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': checkoutAttempt.current.key },
+        body: JSON.stringify(payload),
       });
       const data = await response.json();
       if (!response.ok || !data.order) throw new Error(data.error || 'Order submission failed.');
-      setOrder(data.order); onSuccess(); toast.success('Marketplace order created');
+      setOrder(data.order);
+      checkoutAttempt.current = null;
+      try { sessionStorage.removeItem('simatu.marketplace-checkout-attempt'); } catch {
+        // Storage may be unavailable in privacy-restricted browser contexts.
+      }
+      onSuccess(); toast.success('Marketplace order created');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to submit order.');
     } finally { setLoading(false); }

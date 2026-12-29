@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { requireAdmin } from './_shared/auth.mjs';
 import { pharmaceuticalEligibilitySql } from './_shared/pharmaceutical-eligibility.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
@@ -159,12 +159,14 @@ async function recordPurchaseMetrics(client, orderId) {
   }
 }
 
-async function createOrder(body) {
+async function createOrder(request, body) {
   const name = typeof body?.customer_name === 'string' ? body.customer_name.trim() : '';
   const phone = typeof body?.customer_phone === 'string' ? body.customer_phone.replace(/\D/g,'') : '';
   const email = typeof body?.customer_email === 'string' ? body.customer_email.trim().toLowerCase() : '';
   const address = typeof body?.delivery_address === 'string' ? body.delivery_address.trim() : '';
   const items = body?.items;
+  const idempotencyKey = request.headers.get('Idempotency-Key')?.trim() || '';
+  if (!uuidPattern.test(idempotencyKey)) return error('A valid Idempotency-Key header is required.', 400);
   if (name.length < 2 || name.length > 120) return error('Enter a valid full name.');
   if (phone.length < 7 || phone.length > 15) return error('Enter a valid contact number.');
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error('Enter a valid email address for your order confirmation.');
@@ -190,13 +192,79 @@ async function createOrder(body) {
     if (!uuidPattern.test(productId) || (variantId && !uuidPattern.test(variantId)) || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) return error('A cart line is invalid.');
     normalized.push({productId,variantId,quantity});
   }
+  const merged = new Map();
+  for (const item of normalized) {
+    const key = item.productId+'|'+(item.variantId||'base');
+    const existing = merged.get(key);
+    if (existing) existing.quantity += item.quantity;
+    else merged.set(key,{...item});
+  }
+  const checkoutLines = [...merged.values()].sort((a,b) => a.productId.localeCompare(b.productId) || String(a.variantId || '').localeCompare(String(b.variantId || '')));
+  if (checkoutLines.some((item) => item.quantity > 20)) return error('Maximum quantity per product/variant is 20.');
+  const requestFingerprint = createHash('sha256').update(JSON.stringify({
+    name, phone, email, address, items: checkoutLines, provider,
+    simulatePayment, orderTestBatchId,
+  })).digest('hex');
   const client = await pool.connect();
   let committedOrder = null;
   let payment = null;
   let lines = [];
+  let replayed = false;
   try {
     await client.query('BEGIN');
-    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [phone]);
+    await client.query(
+      'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+      ['marketplace-checkout:'+idempotencyKey],
+    );
+    const existing = await client.query(
+      `SELECT ci.request_fingerprint,o.*
+       FROM private.marketplace_checkout_idempotency ci
+       JOIN public.marketplace_orders o ON o.id=ci.order_id
+       WHERE ci.idempotency_key=$1
+       FOR UPDATE OF ci`,
+      [idempotencyKey],
+    );
+    if (existing.rowCount) {
+      if (existing.rows[0].request_fingerprint !== requestFingerprint) {
+        await client.query('ROLLBACK');
+        return error('This checkout key was already used with different order details. Start a new checkout attempt.', 409);
+      }
+      const { request_fingerprint: _requestFingerprint, ...orderRecord } = existing.rows[0];
+      committedOrder = orderRecord;
+      const itemResult = await client.query(
+        `SELECT marketplace_product_id AS product_id,
+                marketplace_variant_id AS variant_id,
+                product_name,variant_name,sku,unit_price,quantity,line_total,options
+         FROM public.marketplace_order_items
+         WHERE order_id=$1
+         ORDER BY created_at,id`,
+        [committedOrder.id],
+      );
+      lines = itemResult.rows.map((line) => ({
+        ...line,
+        unit_price: String(line.unit_price),
+        line_total: String(line.line_total),
+      }));
+      const paymentResult = await client.query(
+        `SELECT provider,provider_reference,status,is_test_data
+         FROM public.marketplace_payment_attempts
+         WHERE order_id=$1
+         ORDER BY created_at DESC,id DESC
+         LIMIT 1`,
+        [committedOrder.id],
+      );
+      if (paymentResult.rowCount) {
+        payment = {
+          provider: paymentResult.rows[0].provider,
+          reference: paymentResult.rows[0].provider_reference,
+          status: paymentResult.rows[0].status,
+          is_test_data: paymentResult.rows[0].is_test_data,
+        };
+      }
+      await client.query('COMMIT');
+      replayed = true;
+    } else {
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [phone]);
     const recentOrders = await client.query(
       "SELECT COUNT(*)::int AS count FROM public.marketplace_orders WHERE customer_phone = $1 AND created_at >= now() - interval '1 hour'",
       [phone]
@@ -206,17 +274,9 @@ async function createOrder(body) {
       return error('Too many checkout attempts for this contact number. Please try again later.', 429);
     }
     await client.query('SELECT public.expire_marketplace_inventory_reservations($1, NULL)', [25]);
-    const merged = new Map();
-    for (const item of normalized) {
-      const key = item.productId+'|'+(item.variantId||'base');
-      const existing = merged.get(key);
-      if (existing) existing.quantity += item.quantity;
-      else merged.set(key,{...item});
-    }
     lines = [];
     let totalCents=0;
-    for (const item of [...merged.values()].sort((a,b) => a.productId.localeCompare(b.productId) || String(a.variantId || '').localeCompare(String(b.variantId || '')))) {
-      if (item.quantity>20) { await client.query('ROLLBACK'); return error('Maximum quantity per product/variant is 20.'); }
+    for (const item of checkoutLines) {
       const pr=await client.query(
         `SELECT mp.id,mp.name,mp.sku,mp.price,mp.image_url
          FROM public.marketplace_products mp
@@ -325,33 +385,44 @@ async function createOrder(body) {
       }
     }
 
+    await client.query(
+      `INSERT INTO private.marketplace_checkout_idempotency
+        (idempotency_key,request_fingerprint,order_id)
+       VALUES($1,$2,$3)`,
+      [idempotencyKey,requestFingerprint,committedOrder.id],
+    );
     await client.query('COMMIT');
+    }
   } catch(e) {
     await client.query('ROLLBACK').catch(()=>{});
     console.error('[marketplace-orders] create failed',{code:e?.code||null});
     return error('Unable to create marketplace order right now.',500);
   } finally { client.release(); }
 
-  let emailDelivery = { status: 'not_configured' };
-  try {
-    emailDelivery = await sendMarketplaceOrderEmail({
-      order: committedOrder,
-      items: lines,
-      payment,
-    });
-    await pool.query(
-      `UPDATE public.marketplace_orders
-       SET confirmation_email_status=$1,
-           confirmation_email_id=$2,
-           confirmation_email_sent_at=CASE WHEN $1='sent' THEN now() ELSE confirmation_email_sent_at END,
-           confirmation_email_error=$3,
-           updated_at=now()
-       WHERE id=$4`,
-      [emailDelivery.status,emailDelivery.id || null,emailDelivery.error || null,committedOrder.id],
-    );
-  } catch (emailError) {
-    console.error('[marketplace-orders] confirmation email tracking failed', { code: emailError?.code || null });
-    emailDelivery = { status: 'failed', error: 'Email delivery status could not be recorded.' };
+  let emailDelivery = { status: committedOrder.confirmation_email_status || 'pending' };
+  // A replay may retry an uncertain/failed email attempt. Resend receives a stable
+  // order-scoped idempotency key, so an accepted message is not sent twice.
+  if (emailDelivery.status !== 'sent') {
+    try {
+      emailDelivery = await sendMarketplaceOrderEmail({
+        order: committedOrder,
+        items: lines,
+        payment,
+      });
+      await pool.query(
+        `UPDATE public.marketplace_orders
+         SET confirmation_email_status=$1,
+             confirmation_email_id=$2,
+             confirmation_email_sent_at=CASE WHEN $1='sent' THEN now() ELSE confirmation_email_sent_at END,
+             confirmation_email_error=$3,
+             updated_at=now()
+         WHERE id=$4`,
+        [emailDelivery.status,emailDelivery.id || null,emailDelivery.error || null,committedOrder.id],
+      );
+    } catch (emailError) {
+      console.error('[marketplace-orders] confirmation email tracking failed', { code: emailError?.code || null });
+      emailDelivery = { status: 'failed', error: 'Email delivery status could not be recorded.' };
+    }
   }
   return json({
     order: {
@@ -362,7 +433,7 @@ async function createOrder(body) {
       payment_reference: payment?.reference || null,
       confirmation_email_status: emailDelivery.status,
     },
-  },201);
+  }, replayed ? 200 : 201, replayed ? { 'Idempotency-Replayed': 'true' } : {});
 }
 
 async function authorizeSuperAdmin(request) {
@@ -663,7 +734,7 @@ async function updateOrder(request,body) {
 export default async (request) => {
   try {
     if(!process.env.SUPABASE_DB_RUNTIME_URL) return error('Marketplace order service is not configured.',500);
-    if(request.method==='POST'){let body;try{body=await request.json();}catch{return error('Malformed JSON.');}return createOrder(body);}
+    if(request.method==='POST'){let body;try{body=await request.json();}catch{return error('Malformed JSON.');}return createOrder(request,body);}
     if(request.method==='GET') return adminList(request);
     if(request.method==='PATCH'){let body;try{body=await request.json();}catch{return error('Malformed JSON.');}return updateOrder(request,body);}
     return error('Method not allowed.',405);
