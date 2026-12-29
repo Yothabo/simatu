@@ -174,6 +174,7 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   assertTaskTarget(request, register);
   run(process.execPath, [path.join(cwd, TASK_CONTROLLER), ...buildControllerArgs(request)], cwd, 'Task controller');
   const checks = [
+    ['git', ['diff', '--check'], 'Whitespace diff check'],
     ['npm', ['run', 'task:validate'], 'Task register validation'],
     ['npm', ['run', 'task:guard'], 'Task scope guard'],
     ['npm', ['run', 'task:test'], 'Task-controller tests'],
