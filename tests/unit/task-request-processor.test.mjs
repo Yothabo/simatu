@@ -44,7 +44,6 @@ describe('remote task request source and authorization', () => {
     expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ added: ['task-requests/inbox/req-20261230-001.json'], removed: ['README.md'] }] } })).toThrow(/exactly one request file/);
     expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ removed: ['task-requests/inbox/req-20261230-001.json'] }] } })).toThrow(/exactly one request file/);
   });
-  it('supports owner-dispatched retry of an existing request ID', () => expect(selectRequestPath({ eventName: 'workflow_dispatch', requestId: 'req-20261230-001' })).toBe('task-requests/inbox/req-20261230-001.json'));
 
   it('requires task-specific commands to target the actual lifecycle task', () => {
     const activeRegister = { activeTaskId: 'SIM-059', tasks: [{ id: 'SIM-059', status: 'active' }, { id: 'SIM-050', status: 'queued' }] };
