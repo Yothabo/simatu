@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-048",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T18:52:53.910Z",
+  "updatedAt": "2026-12-29T19:02:01.536Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2076,7 +2076,7 @@
       "title": "Retire product-commerce administration surfaces and preserve provider operations",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-047"
@@ -2101,9 +2101,65 @@
         "Update tests to cover preserved admin auth, invitations, provider service administration and provider booking operations, and to assert removed commerce screens are unreachable.",
         "Do not change backend API handlers or hosted data in this task; API retirement is SIM-049 and database cleanup is SIM-055."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT complete: Reviewed AdminPage, dashboard composition, navigation, admin types, product/order hooks and filters, overview analytics, customer directory, Business Center, discovery taxonomy/media administration, provider services, provider bookings, invitations, settings, activity history, architecture guard and existing tests. Confirmed ProviderServicesAdmin exists but is not mounted in the dashboard. No source or hosted data changes.",
+          "completedAt": "2026-12-29T19:01:59.338Z"
+        },
+        "assess": {
+          "evidence": "ASSESS complete: Admin remains coupled to product/order/inventory/customer commerce. Overview and Business Center contain obsolete sales, subscriptions, product discounts, advertising and order-based commission previews. Discovery taxonomy/media is reusable but product intelligence must be separated. Provider service administration must be exposed without duplicating its existing implementation. Backend APIs and database remain outside SIM-048.",
+          "completedAt": "2026-12-29T19:02:00.555Z"
+        },
+        "plan": {
+          "evidence": "PLAN: Remove product/order/inventory/customer administration, replace sales overview with truthful service operations, expose existing provider service administration, preserve provider bookings, taxonomy/media, invitations, admin security, audit history and settings, retire obsolete Business Center commercial controls, remove product-ranking intelligence, update tests, architecture checks and service-only governance metadata. No backend handlers, database records, hosted configuration or deployments will be changed. Owner approved implementation.",
+          "completedAt": "2026-12-29T19:02:01.534Z",
+          "approvedToImplement": true
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-29T19:01:59.338Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-29T19:02:00.555Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-29T19:02:01.534Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "M tasks/register.json",
+          "changedFiles": [
+            "tasks/register.json"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "src/features/admin/components/AdminBottomNavigation.tsx",
+        "src/features/admin/components/AdminMoodboardLayoutPreview.tsx",
+        "src/features/admin/components/MarketplaceDiscoveryIntelligence.tsx",
+        "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+        "src/features/admin/components/overview/AdminServiceOverview.tsx",
+        "src/features/admin/types/admin.types.ts",
+        "src/pages/admin/AdminPage.tsx",
+        "src/pages/admin/components/AdminDashboardContent.tsx",
+        "src/pages/admin/components/AdminDashboardContent.types.ts",
+        "src/pages/admin/components/AdminPageDashboard.tsx",
+        "tests/unit/admin-service-only-navigation.test.tsx",
+        "tasks/register.json"
+      ],
       "verification": {
         "checks": []
       },
@@ -2113,7 +2169,7 @@
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T16:27:00.000Z",
+      "updatedAt": "2026-12-29T19:02:01.534Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,
