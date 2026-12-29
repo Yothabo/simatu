@@ -2,7 +2,6 @@ import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
   'marketplace-discovery-event': () => import('../server/functions/marketplace-discovery-event.mjs'),
-  'marketplace-discovery-layout': () => import('../server/functions/marketplace-discovery-layout.mjs'),
   'marketplace-discovery-tiles': () => import('../server/functions/marketplace-discovery-tiles.mjs'),
 };
 
