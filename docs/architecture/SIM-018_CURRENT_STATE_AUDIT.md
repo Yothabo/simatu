@@ -823,3 +823,52 @@ The Vercel Preview deployment `dpl_9imkNtuRXe234iQDJBsgSHM71bo8` reached READY o
 2. Preserve the migration and table in the shared non-production database; do not apply it to Production or Beta without separate explicit approval.
 3. Keep authenticated Preview checkout, real email delivery and other end-to-end pilot journeys open until they can be tested with controlled test data.
 4. No Production deployment, Beta operation, protected-branch change, payment-provider activation or scheduler change was performed.
+
+
+## 23. Vercel migration parity and media ingress verification — 2026-12-29
+
+### 23.1 Local development runtime
+
+The local development entrypoints now match the Vercel-first architecture and the owner's verified workflow:
+
+- `npm run dev` starts the frontend-only Vite server on `127.0.0.1:5173`.
+- `npm run dev:local` loads the local environment and starts the Vite frontend on `127.0.0.1:5173` plus the Vercel development runtime on `127.0.0.1:3000`.
+- The Vite development proxy forwards `/api` requests to the Vercel runtime. The browser must open the frontend on port 5173; port 3000 is the API/runtime side.
+- The owner confirmed that the combined local workflow starts both processes and the frontend works. README instructions were corrected to match.
+
+### 23.2 Netlify-to-Vercel function inventory
+
+A source-tree and route-map comparison at branch commit `6c2bda8ddea1c3959678d20592789e21be62d5ac` found:
+
+- 44 top-level Netlify function files remain under `netlify/functions`.
+- 46 Vercel-owned handlers exist under `server/functions`.
+- All 44 Netlify function names have a corresponding Vercel-owned handler; there are no Netlify-only handler names.
+- Vercel additionally owns `intelligence-events` and `marketplace-intelligence-outbox`, which have no Netlify function counterpart.
+- `vercel.json` contains 46 API route mappings to ten grouped Node.js entrypoints. The route-map regression test verifies the complete mapping against the `server/functions` inventory and prevents a Netlify runtime bridge.
+
+The retained Netlify source is not byte-for-byte synchronized with the Vercel implementation. Of the 44 same-named handler files, 39 have identical Git blobs and five differ: `customer-account`, `marketplace-discovery-event`, `marketplace-orders`, `marketplace-products` and `marketplace-reservation-expiry`. Of 12 matching shared helper files, nine are identical and three differ: `marketplace-db-ssl.mjs`, `marketplace-order-email.mjs` and `resend-email.mjs`. The observed differences include Vercel-specific runtime wording, customer AI-preference support, trusted-proxy discovery-event limiting, test-batch filtering, checkout idempotency and deterministic Resend idempotency. These are retained legacy Netlify copies, not evidence that Vercel dispatches through Netlify.
+
+`netlify.toml` still declares `netlify/functions` as its function directory and retains the Netlify API redirect. The Netlify scheduler and runtime configuration therefore remain present. This is intentional during coexistence: endpoint-name coverage is established, but deployed authenticated parity, operational scheduler replacement and pilot cutover are not yet proven. Do not delete Netlify source/configuration or disable its scheduler until the remaining SIM-018 gates are closed and cutover is separately approved.
+
+### 23.3 Vercel media ingress compatibility
+
+The marketplace admin image flow previously sent JPEG and JPEG XL variants in one multipart request, while each variant could be up to 5 MiB and the handler allowed roughly 10 MiB plus multipart overhead. This exceeded Vercel Functions' 4.5 MB ingress ceiling.
+
+The browser optimizer and Vercel-owned handler now enforce a 4 MiB combined JPEG/JXL payload limit. The handler also rejects multipart requests above 4.25 MiB before multipart parsing, leaving headroom for form fields and boundaries. Existing 1800-pixel normalization, JPEG/JXL formats, signature/dimension validation, immutable object paths, server-only service-role access and transactional metadata updates are preserved. Media validation tests now import the Vercel-owned handler instead of the retained Netlify copy.
+
+For commit `6c2bda8ddea1c3959678d20592789e21be62d5ac`:
+
+- GitHub Actions Simatu Build Verification run `52552444751` passed task governance, changed-file scope, task-controller tests, TypeScript, production build and unit tests.
+- Supabase Read-Only Audit run `52552444635` passed.
+- Vercel Preview deployment `dpl_9J7bGAmWcQ3MjkAtzaRVVDeNYrUK` reached READY on `codex/simatu-work` in region `dub1`.
+- GitHub commit statuses for both Vercel projects reported success.
+
+An authenticated Preview upload has not yet been executed. The next verification must confirm successful JPEG and JXL storage, valid signatures/dimensions, transactional media metadata/reference updates, public image delivery and no orphan objects in the media audit.
+
+### 23.4 Updated disposition
+
+1. The Vercel route inventory covers every retained Netlify function name, but this is route/source coverage, not proof that every endpoint works perfectly under authenticated production-like traffic.
+2. The local development workflow and Vercel media request-size source contract are verified.
+3. Keep authenticated Preview admin/customer/checkout/order/refund/invitation/email journeys, discovery-event HTTP limiter tests, media upload integration and operational scheduler replacement open.
+4. Keep Netlify source/configuration and its five-minute scheduler until Supabase Cron is configured and verified, all Preview/operational parity gates pass, and the owner separately approves cutover.
+5. No Production deployment, Beta operation, Netlify scheduler change, Vercel environment mutation or Supabase schema/data change was performed in this verification.
