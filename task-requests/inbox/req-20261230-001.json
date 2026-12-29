@@ -4,6 +4,6 @@
   "command": "checkpoint",
   "taskId": "SIM-059",
   "args": {
-    "note": "Remote task processor smoke test after scalar punctuation fix; verify owner authorization, clean task-controller execution, full remote checks and archive."
+    "note": "Remote task processor end-to-end smoke test after control-character fix; verify owner gate, task controller, full CI and processed archive."
   }
 }
