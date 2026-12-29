@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:28:13.932Z",
+  "updatedAt": "2026-12-29T22:46:56.921Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9322,7 +9322,16 @@
         "Serialize processing, use minimum required permissions and a bot commit identity; GITHUB_TOKEN-generated commits must not recursively trigger the processor."
       ],
       "stageRecords": {},
-      "checkpoints": [],
+      "checkpoints": [
+        {
+          "note": "Remote task processor end-to-end smoke test after control-character fix; verify owner gate, task controller, full CI and processed archive.",
+          "stage": "inspect",
+          "createdAt": "2026-12-29T22:46:56.920Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [
         ".github/workflows/simatu-build-verification.yml",
         ".github/workflows/task-request-processor.yml",

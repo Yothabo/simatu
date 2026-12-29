@@ -5,5 +5,12 @@
   "taskId": "SIM-059",
   "args": {
     "note": "Remote task processor end-to-end smoke test after control-character fix; verify owner gate, task controller, full CI and processed archive."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-29T22:47:24.131Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52630279900",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52630279900"
   }
 }
