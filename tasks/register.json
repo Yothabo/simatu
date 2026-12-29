@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-048",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T19:47:49.672Z",
+  "updatedAt": "2026-12-29T19:50:07.223Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2076,7 +2076,7 @@
       "title": "Retire product-commerce administration surfaces and preserve provider operations",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-047"
@@ -2114,6 +2114,10 @@
           "evidence": "PLAN: Remove product/order/inventory/customer administration, replace sales overview with truthful service operations, expose existing provider service administration, preserve provider bookings, taxonomy/media, invitations, admin security, audit history and settings, retire obsolete Business Center commercial controls, remove product-ranking intelligence, update tests, architecture checks and service-only governance metadata. No backend handlers, database records, hosted configuration or deployments will be changed. Owner approved implementation.",
           "completedAt": "2026-12-29T19:02:01.534Z",
           "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "IMPLEMENT complete: Removed the legacy product/order/inventory/customer administration UI, product forms and hooks, order/refund modals, commerce overview analytics, store Business Center subscription/commission/advertising/promotion workspaces, and obsolete commerce-only overview utilities. Preserved provider services, provider bookings, provider profile/configuration components, Moodboard taxonomy/media management, admin invitations, authorization, activity history and settings. Narrowed admin tab types and added a regression test rejecting persisted legacy commerce tabs. No backend handlers, database schema/data, hosted settings or production deployment changed.",
+          "completedAt": "2026-12-29T19:50:07.223Z"
         }
       },
       "checkpoints": [
@@ -2144,6 +2148,14 @@
           "changedFiles": [
             "tasks/register.json"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed (remote branch diff and CI verified)",
+          "stage": "implement",
+          "createdAt": "2026-12-29T19:50:07.223Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "clean at committed remote HEAD",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -2327,7 +2339,44 @@
         "tests/unit/product-draft-storage.test.ts"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Task governance and changed-file scope",
+            "status": "passed",
+            "details": "Task scope guard passed; SIM-048 records 178 changed paths.",
+            "recordedAt": "2026-12-29T19:50:07.223Z"
+          },
+          {
+            "name": "TypeScript",
+            "status": "passed",
+            "details": "GitHub Actions TypeScript check completed successfully.",
+            "recordedAt": "2026-12-29T19:50:07.223Z"
+          },
+          {
+            "name": "Architecture boundaries",
+            "status": "passed",
+            "details": "Architecture boundary check passed.",
+            "recordedAt": "2026-12-29T19:50:07.223Z"
+          },
+          {
+            "name": "Production build",
+            "status": "passed",
+            "details": "Production build completed successfully.",
+            "recordedAt": "2026-12-29T19:50:07.223Z"
+          },
+          {
+            "name": "Unit tests",
+            "status": "passed",
+            "details": "74 test files and 579 tests passed.",
+            "recordedAt": "2026-12-29T19:50:07.223Z"
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Read-only audit workflow completed successfully; no hosted data changes made.",
+            "recordedAt": "2026-12-29T19:50:07.223Z"
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [
@@ -2335,7 +2384,7 @@
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T19:47:49.672Z",
+      "updatedAt": "2026-12-29T19:50:07.223Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,
