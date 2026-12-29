@@ -90,7 +90,8 @@ function MarketplaceLayout() {
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<RouteLoadingFallback />}>
+    <>
+      <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
           <Route element={<MarketplaceLayout />}>
             <Route path="/" element={null} />
@@ -102,8 +103,9 @@ function AppRoutes() {
           <Route path="*" element={<NotFound />} />
         </Routes>
 
-    </Suspense>
-    <Toaster position="top-right" containerStyle={{ top: 90, right: 20 }} />
+      </Suspense>
+      <Toaster position="top-right" containerStyle={{ top: 90, right: 20 }} />
+    </>
   );
 }
 
