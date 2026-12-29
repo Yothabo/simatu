@@ -21,7 +21,7 @@ export default function AdminSettingsTab({
             </h1>
             <p style={{ fontSize: 'var(--admin-size-supporting)', fontWeight: 'var(--admin-weight-normal)', color: 'var(--admin-text-secondary)', margin: 0, lineHeight: 1.5 }}>
               {isSuperAdmin
-                ? 'Manage platform access and governance. Marketplace taxonomy is managed in Discovery.'
+                ? 'Manage platform access and governance. Service discovery categories are managed in Moodboard.'
                 : 'Administrator account settings.'}
             </p>
           </div>
