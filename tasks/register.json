@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-048",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T19:56:05.000Z",
+  "updatedAt": "2026-12-29T19:57:56.921Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2116,7 +2116,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "IMPLEMENT complete: Removed the legacy product/order/inventory/customer administration UI, product forms and hooks, order/refund modals, commerce overview analytics, store Business Center subscription/commission/advertising/promotion workspaces, and obsolete commerce-only overview utilities. Preserved provider services, provider bookings, provider profile/configuration components, Moodboard taxonomy/media management, admin invitations, authorization, activity history and settings. Narrowed admin tab types and added a regression test rejecting persisted legacy commerce tabs. No backend handlers, database schema/data, hosted settings or production deployment changed. Follow-up source audit removed unused platform-owned service administration, platform campaign administration and product/order quick actions; corrected provider service copy to remove the obsolete central product marketplace reference. Expanded navigation regression coverage to verify legacy commerce tabs render only the retired-section fallback and provider service-menu access remains available.",
+          "evidence": "IMPLEMENT complete: Removed the legacy product/order/inventory/customer administration UI, product forms and hooks, order/refund modals, commerce overview analytics, store Business Center subscription/commission/advertising/promotion workspaces, and obsolete commerce-only overview utilities. Preserved provider services, provider bookings, provider profile/configuration components, Moodboard taxonomy/media management, admin invitations, authorization, activity history and settings. Narrowed admin tab types and added a regression test rejecting persisted legacy commerce tabs. No backend handlers, database schema/data, hosted settings or production deployment changed. Follow-up source audit removed unused platform-owned service administration, platform campaign administration and product/order quick actions; corrected provider service copy to remove the obsolete central product marketplace reference. Expanded navigation regression coverage to verify legacy commerce tabs render only the retired-section fallback and provider service-menu access remains available. Final verification cleanup removed the remaining store-only statistics header and consolidated duplicate navigation regression imports/assertions into one five-test suite.",
           "completedAt": "2026-12-29T19:50:07.223Z"
         },
         "verify": {
@@ -2300,6 +2300,7 @@
         "src/features/admin/components/provider-services/ProviderServicesAdmin.tsx",
         "src/features/admin/components/stats/OrdersStatCard.tsx",
         "src/features/admin/components/stats/ProductsStatCard.tsx",
+        "src/features/admin/components/stats/StatsHeader.tsx",
         "src/features/admin/hooks/admin-orders/index.ts",
         "src/features/admin/hooks/admin-orders/orderGuards.ts",
         "src/features/admin/hooks/admin-orders/useAdminOrderMutations.ts",
@@ -2400,7 +2401,7 @@
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T19:56:05.000Z",
+      "updatedAt": "2026-12-29T19:57:56.921Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,

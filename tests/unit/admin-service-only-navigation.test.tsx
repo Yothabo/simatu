@@ -4,8 +4,6 @@ import AdminBottomNavigation from '../../src/features/admin/components/AdminBott
 import AdminServiceOverview from '../../src/features/admin/components/overview/AdminServiceOverview';
 import AdminDashboardContent from '../../src/pages/admin/components/AdminDashboardContent';
 import type { Tab } from '../../src/features/admin/types/admin.types';
-import AdminDashboardContent from '../../src/pages/admin/components/AdminDashboardContent';
-import type { Tab } from '../../src/features/admin/types/admin.types';
 
 afterEach(cleanup);
 
@@ -46,33 +44,8 @@ describe('service-only administrator navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Manage Moodboard/ }));
     expect(onNavigate).toHaveBeenCalledWith('marketplace');
   });
+
   it('rejects persisted legacy commerce tabs instead of mounting retired screens', () => {
-    const retiredTabs = ['products', 'orders', 'inventory', 'customers', 'business'];
-    for (const legacyTab of retiredTabs) {
-      const view = render(
-        <AdminDashboardContent
-          activeTab={legacyTab as Tab}
-          setActiveTab={vi.fn()}
-          adminRole="super_admin"
-          userName="Platform Admin"
-          accessToken="test-token"
-          activities={[]}
-          isLoadingActivities={false}
-        />,
-      );
-      expect(screen.getByText('This section is no longer available')).toBeInTheDocument();
-      expect(screen.queryByText(/product catalogue|inventory balances|customer directory/i)).not.toBeInTheDocument();
-      view.unmount();
-    }
-  });
-
-  it('keeps the provider service menu available to provider administrators', () => {
-    render(<AdminServiceOverview adminRole="store_admin" userName="Provider Admin" onNavigate={vi.fn()} />);
-    expect(screen.getByText('Your service menu')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Manage services/ })).toBeInTheDocument();
-  });
-
-  it('rejects legacy commerce tabs instead of rendering retired administration screens', () => {
     const retiredTabs = ['products', 'orders', 'inventory', 'customers', 'business'];
     for (const legacyTab of retiredTabs) {
       const view = render(
@@ -92,4 +65,9 @@ describe('service-only administrator navigation', () => {
     }
   });
 
+  it('keeps the provider service menu available to provider administrators', () => {
+    render(<AdminServiceOverview adminRole="store_admin" userName="Provider Admin" onNavigate={vi.fn()} />);
+    expect(screen.getByText('Your service menu')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Manage services/ })).toBeInTheDocument();
+  });
 });
