@@ -19,17 +19,17 @@ function exactKeys(value, allowed, label) {
   const unknown = Object.keys(value).filter(key => !allowed.includes(key));
   if (unknown.length) throw new Error(label + ' contains unsupported field(s): ' + unknown.join(', ') + '.');
 }
-function textValue(value, label, maxLength) {
+function textValue(value, label, maxLength, { allowSemicolon = true } = {}) {
   if (typeof value !== 'string' || !value.trim() || value.length > maxLength || value.trim() !== value
-    || /[\u0000-\u001f\u007f]/.test(value) || value.includes(';')) {
-    throw new Error(label + ' must be a trimmed, non-empty string of at most ' + maxLength + ' characters without control characters or semicolons.');
+    || /[\\u0000-\\u001f\\u007f]/.test(value) || (!allowSemicolon && value.includes(';'))) {
+    throw new Error(label + ' must be a trimmed, non-empty string of at most ' + maxLength + ' characters without control characters or forbidden separators.');
   }
   return value;
 }
 function stringList(value, label, pattern, maxItems, maxLength) {
   if (!Array.isArray(value) || value.length > maxItems) throw new Error(label + ' must be an array with at most ' + maxItems + ' entries.');
   const result = value.map((item, index) => {
-    const entry = textValue(item, label + '[' + index + ']', maxLength);
+    const entry = textValue(item, label + '[' + index + ']', maxLength, { allowSemicolon: false });
     if (!pattern.test(entry)) throw new Error(label + '[' + index + '] has an invalid value.');
     return entry;
   });

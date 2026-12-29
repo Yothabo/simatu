@@ -11,11 +11,13 @@ describe('remote task request schema', () => {
     expect(() => validateRequest({ ...request(), shell: 'echo unsafe' }, 'req-20261230-001')).toThrow(/unsupported field/);
   });
   it('requires the request ID to match the committed filename', () => expect(() => validateRequest(request(), 'req-20261230-002')).toThrow(/match the inbox filename/));
-  it('rejects shell separators and control characters in controller values', () => {
-    expect(() => validateRequest(request({ args: { evidence: 'one;two' } }), 'req-20261230-001')).toThrow(/semicolons/);
-    expect(() => validateRequest(request({ args: { evidence: 'bad\nvalue' } }), 'req-20261230-001')).toThrow(/control characters/);
-  });
-  it('requires explicit approval before forwarding the implementation approval flag', () => {
+  it('preserves semicolons in scalar arguments while rejecting them in joined lists and control characters', () => {
+    const scalar = request({ args: { evidence: 'one;two' } });
+    expect(buildControllerArgs(validateRequest(scalar, scalar.requestId))).toEqual(['advance', 'SIM-059', '--evidence', 'one;two']);
+    const create = request({ command: 'create', taskId: 'SIM-060', args: { title: 'Task', priority: 'P1', scope: ['src/foo;bar'] } });
+    expect(() => validateRequest(create, create.requestId)).toThrow(/forbidden separators/);
+    expect(() => validateRequest(request({ args: { evidence: 'bad\\nvalue' } }), 'req-20261230-001')).toThrow(/control characters/);
+  });  it('requires explicit approval before forwarding the implementation approval flag', () => {
     const plan = request({ args: { evidence: 'Plan approved.', approved: true } });
     expect(buildControllerArgs(validateRequest(plan, plan.requestId))).toEqual(['advance', 'SIM-059', '--evidence', 'Plan approved.', '--approved']);
     expect(() => validateRequest(request({ args: { evidence: 'Plan.', approved: false } }), 'req-20261230-001')).toThrow(/only be true/);
