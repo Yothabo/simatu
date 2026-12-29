@@ -5007,7 +5007,10 @@
         "vercel.json",
         "vite.config.ts",
         "supabase/operations",
-        "docs/DOCUMENTATION_STATUS.md"
+        "docs/DOCUMENTATION_STATUS.md",
+        "database/migrations",
+        "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+        "tests/unit/marketplace-checkout-idempotency.test.ts"
       ],
       "acceptanceCriteria": [
         "Trace store_product_listings, legacy products/orders/inventory, marketplace_products/orders/inventory and all retirement/security guards.",
@@ -5017,7 +5020,7 @@
         "Define dual product ownership, seller/store, stock, order, fulfilment and financial boundaries; services remain a separate booking domain.",
         "Record risks, dependencies, migration/data-preservation requirements and phased delivery plan.",
         "Add dependency/priority validation to task governance; activation must reject unmet dependencies.",
-        "No commerce catalogue/checkout feature rewrite, hosted DB mutation, migration execution, deployment, protected branch operation or destructive action is authorised by SIM-018. Approved work is limited to the pre-pilot architecture baseline, task governance, documentation and narrowly scoped shared email configuration/delivery hardening.",
+        "No broad commerce catalogue/checkout rewrite, production database mutation, production migration execution, production deployment, protected-branch operation or destructive action is authorised by SIM-018. Narrow non-production migrations may proceed only after explicit owner approval of the specific migration and target project.",
         "Run read-only source/schema checks and task-controller tests; record limitations.",
         "Specifically audit storefront route/module removal, the missing legacy /api/products and storefront client paths, the dormant store_product_listings migration, current product-media bucket restrictions and JXL delivery compatibility.",
         "Reconcile existing canonical-product/store-adapter architecture documents with the owner's renewed requirement to restore store product selling; record the explicit product identity versus store listing/ownership decision before implementation.",
@@ -5029,7 +5032,8 @@
         "Document the approved distinction between discovery visibility, marketplace checkout eligibility and store checkout eligibility; store-only products remain discoverable unless separately hidden or unpublished.",
         "Define separate Simatu-owned and independently store-owned product identities, with store-specific offers/listings where a shared platform-owned product is sold by a store.",
         "Define marketplace parent-order and store-allocation boundaries, independent store-only checkout context, transaction idempotency, stock reservations and recovery requirements.",
-        "Pause and resequence Shopping Companion discovery/cart integration behind SIM-023 and SIM-024 without discarding its approved Intelligence architecture."
+        "Pause and resequence Shopping Companion discovery/cart integration behind SIM-023 and SIM-024 without discarding its approved Intelligence architecture.",
+        "Require a client-generated stable Idempotency-Key for marketplace checkout; persist a canonical request fingerprint and one order mapping atomically; replay the original order without duplicate inventory effects; reject key reuse with a changed payload; and protect order-confirmation email retries with a deterministic provider idempotency key."
       ],
       "stageRecords": {
         "inspect": {
@@ -5580,7 +5584,10 @@
         "vercel/_shared/request-adapter.mjs",
         "vercel/pro/cron-jobs.json",
         "vercel/pro/firewall-rules.json",
-        "vite.config.ts"
+        "vite.config.ts",
+        "database/migrations/20261229_001_marketplace_checkout_idempotency.sql",
+        "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+        "tests/unit/marketplace-checkout-idempotency.test.ts"
       ],
       "verification": {
         "checks": [
@@ -5694,7 +5701,7 @@
         "Implement and verify retry-safe marketplace checkout idempotency: the current public POST has no idempotency key or replayable response, and the per-phone advisory lock/five-per-hour throttle does not prevent duplicate orders or duplicate confirmation emails after client retries."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-28T20:41:00.000Z",
+      "updatedAt": "2026-12-29T12:28:52.465Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],
@@ -5741,7 +5748,7 @@
       ],
       "pausedAt": "2026-12-25T14:19:51.176Z",
       "resumedAt": "2026-12-27T20:13:48.012Z",
-      "evidence": " Handler-level source review at 454c5cc3 confirmed marketplace checkout validates authoritative product/variant price and reserves inventory transactionally, but has no request idempotency key/replay response; email is sent after commit without an outbox/idempotent retry contract. Provider booking status PATCH is store-admin scoped and row-locked but only updates status; no notification dispatch exists. Discovery-event rate limiting is invoked before JSON parsing, emits 429 + Retry-After and fails closed with 503. Customer-account routes require verified-customer auth and order claims match verified phone under row lock. Vercel multipart media upload remains above the 4.5 MB platform ingress ceiling. GitHub Actions build and Supabase read-only audit passed at 454c5cc3; Vercel commit statuses passed, but deployment inspection API returned 403 so Preview READY/authenticated journeys remain unverified."
+      "evidence": " Handler-level source review at 454c5cc3 confirmed marketplace checkout validates authoritative product/variant price and reserves inventory transactionally, but has no request idempotency key/replay response; email is sent after commit without an outbox/idempotent retry contract. Provider booking status PATCH is store-admin scoped and row-locked but only updates status; no notification dispatch exists. Discovery-event rate limiting is invoked before JSON parsing, emits 429 + Retry-After and fails closed with 503. Customer-account routes require verified-customer auth and order claims match verified phone under row lock. Vercel multipart media upload remains above the 4.5 MB platform ingress ceiling. GitHub Actions build and Supabase read-only audit passed at 454c5cc3; Vercel commit statuses passed, but deployment inspection API returned 403 so Preview READY/authenticated journeys remain unverified. Owner explicitly approved adding and applying the additive marketplace checkout idempotency migration to the shared non-production Simatu Supabase project. Migration database/migrations/20261229_001_marketplace_checkout_idempotency.sql was committed on codex/simatu-work and applied as marketplace_checkout_idempotency_20261229_001 to project tudcfupmilawoakmsrum. Post-apply verification confirmed the private table exists, is owned by postgres, has RLS enabled and forced, and grants no access to anon, authenticated or service_role. Checkout API now requires a UUID Idempotency-Key, serializes requests with a transaction advisory lock, fingerprints normalized checkout payloads, maps one key to one order, replays existing orders, rejects changed-payload key reuse, and retries uncertain email delivery with a stable Resend order key. Frontend retains the attempt key in sessionStorage without storing customer PII. Unit tests were added for missing keys, replay, changed payload and Resend header. GitHub/Vercel verification is in progress; no production or protected-branch operation."
     },
     {
       "id": "SIM-019",
