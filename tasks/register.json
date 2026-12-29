@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-047",
-  "updatedAt": "2026-12-29T16:12:00.000Z",
+  "activeTaskId": "SIM-047",
+  "nextTaskId": "SIM-048",
+  "updatedAt": "2026-12-29T16:13:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7897,8 +7897,8 @@
       "id": "SIM-047",
       "title": "Retire product-commerce, storefront, cart and checkout application surfaces",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-046"
@@ -7937,10 +7937,11 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:05:00.000Z",
+      "updatedAt": "2026-12-29T16:13:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 24,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-29T16:13:00.000Z"
     },
     {
       "id": "SIM-048",
