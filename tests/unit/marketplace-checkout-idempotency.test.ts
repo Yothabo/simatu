@@ -36,6 +36,7 @@ import marketplaceOrders from '../../server/functions/marketplace-orders.mjs';
 
 let storedAttempt: { key: string; fingerprint: string } | null = null;
 let emailRetryAllowed = true;
+let storedEmailStatus: 'sent' | 'failed' = 'sent';
 const orderRecord = {
   id: ids.order,
   order_number: 'SM-291226-IDEMPOTENT',
@@ -92,6 +93,7 @@ beforeEach(() => {
   vi.stubEnv('RESEND_FROM_EMAIL', 'Simatu <orders@example.com>');
   storedAttempt = null;
   emailRetryAllowed = true;
+  storedEmailStatus = 'sent';
   mocks.sendEmail.mockResolvedValue({ status: 'sent', id: 'resend-order-email-123' });
   mocks.poolQuery.mockResolvedValue({ rowCount: 1, rows: [] });
 
@@ -99,7 +101,7 @@ beforeEach(() => {
     const query = String(sql);
     if (query.includes('FROM private.marketplace_checkout_idempotency')) {
       if (!storedAttempt || storedAttempt.key !== params[0]) return { rowCount: 0, rows: [] };
-      return { rowCount: 1, rows: [{ request_fingerprint: storedAttempt.fingerprint, email_retry_allowed: emailRetryAllowed, ...orderRecord }] };
+      return { rowCount: 1, rows: [{ request_fingerprint: storedAttempt.fingerprint, email_retry_allowed: emailRetryAllowed, ...orderRecord, confirmation_email_status: storedEmailStatus }] };
     }
     if (query.includes('FROM public.marketplace_order_items') && query.includes('WHERE order_id=$1')) {
       return { rowCount: 1, rows: [itemRecord] };
@@ -182,6 +184,7 @@ describe('marketplace checkout idempotency', () => {
     expect(mocks.sendEmail).toHaveBeenCalledOnce();
 
     emailRetryAllowed = false;
+    storedEmailStatus = 'failed';
     const response = await marketplaceOrders(makeRequest(checkoutBody));
     const payload = await response.json();
 
