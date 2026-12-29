@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-048",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T19:50:07.223Z",
+  "updatedAt": "2026-12-29T19:54:00.000Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2116,7 +2116,7 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "IMPLEMENT complete: Removed the legacy product/order/inventory/customer administration UI, product forms and hooks, order/refund modals, commerce overview analytics, store Business Center subscription/commission/advertising/promotion workspaces, and obsolete commerce-only overview utilities. Preserved provider services, provider bookings, provider profile/configuration components, Moodboard taxonomy/media management, admin invitations, authorization, activity history and settings. Narrowed admin tab types and added a regression test rejecting persisted legacy commerce tabs. No backend handlers, database schema/data, hosted settings or production deployment changed.",
+          "evidence": "IMPLEMENT complete: Removed the legacy product/order/inventory/customer administration UI, product forms and hooks, order/refund modals, commerce overview analytics, store Business Center subscription/commission/advertising/promotion workspaces, and obsolete commerce-only overview utilities. Preserved provider services, provider bookings, provider profile/configuration components, Moodboard taxonomy/media management, admin invitations, authorization, activity history and settings. Narrowed admin tab types and added a regression test rejecting persisted legacy commerce tabs. No backend handlers, database schema/data, hosted settings or production deployment changed. Follow-up source audit removed unused platform-owned service administration, platform campaign administration and product/order quick actions; corrected provider service copy to remove the obsolete central product marketplace reference. Expanded navigation regression coverage to verify legacy commerce tabs render only the retired-section fallback and provider service-menu access remains available.",
           "completedAt": "2026-12-29T19:50:07.223Z"
         }
       },
@@ -2187,8 +2187,11 @@
         "src/features/admin/components/OrderOverviewCard.tsx",
         "src/features/admin/components/OrderStatusCard.tsx",
         "src/features/admin/components/OrdersTimelineCard.tsx",
+        "src/features/admin/components/QuickActionsCard.tsx",
         "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
         "src/features/admin/components/SimatuPlatformAdvertisingAdmin.tsx",
+        "src/features/admin/components/SimatuPlatformCampaignsAdmin.tsx",
+        "src/features/admin/components/SimatuPlatformServicesAdmin.tsx",
         "src/features/admin/components/TimeRangePicker.tsx",
         "src/features/admin/components/business-center/AdminBusinessCenter.tsx",
         "src/features/admin/components/business-center/AdvertisingWorkspace.tsx",
@@ -2282,6 +2285,7 @@
         "src/features/admin/components/products/utils/exportProductsCsv.ts",
         "src/features/admin/components/products/utils/getVisibleCategories.ts",
         "src/features/admin/components/products/utils/index.ts",
+        "src/features/admin/components/provider-services/ProviderServicesAdmin.tsx",
         "src/features/admin/components/stats/OrdersStatCard.tsx",
         "src/features/admin/components/stats/ProductsStatCard.tsx",
         "src/features/admin/hooks/admin-orders/index.ts",
@@ -2384,7 +2388,7 @@
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T19:50:07.223Z",
+      "updatedAt": "2026-12-29T19:54:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,
