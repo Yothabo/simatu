@@ -136,7 +136,7 @@ Do not claim to have inspected files that were not actually accessed. If the wor
 ## 8. Scope isolation and data restrictions
 Work only within the active task's approved scope. Cross-subsystem changes require explicit authorization when they exceed that scope.
 
-Customer name and phone number collected during checkout are used strictly for order processing and fulfilment. Do not introduce customer profiles, segmentation, customer analytics, comparisons, lifetime-value tracking, repeat-customer reporting or marketing analytics unless the owner explicitly changes this policy.
+Guest contact details may be collected only when a person explicitly submits a service enquiry or booking lead. Use those details only to respond to that enquiry and manage the requested service interaction; apply documented consent, retention, access and deletion rules. Do not create customer profiling, segmentation, lifetime-value tracking, repeat-customer marketing or unrelated analytics. Simatu does not collect client service payments; clients pay providers directly.
 
 ## 9. Verification and reporting
 Run checks proportionate to the change. The task guard is part of npm run build and CI. Normal changes must be within the active normal task scope and listed in its `changedFiles` record. A separate UI-only batch may use the SIM-UI standing path only when explicitly marked and every changed file passes the presentation allowlist; this does not exempt backend, data, business logic, dependency or configuration changes. Normal-task stage transitions and checkpoints continue to capture changed paths. Depending on scope, use TypeScript, targeted tests, unit tests, architecture checks, lint, production build, runtime checks and Git diff review.
@@ -190,8 +190,8 @@ Until the January 2027 pilot has been completed and evaluated, Simatu is one int
 - Complete the approved Netlify-to-Vercel architecture migration within SIM-018. This authorises code, configuration, documentation and test changes on `codex/simatu-work`, but does not authorise deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify cron deactivation or changes to protected branches. Those operations require separate explicit approval.
 - Use the existing deployment URL(s) for internal testing and pilot access. Do not create parallel Beta and Production release tracks.
 - Keep one stable, verified Resend sender-domain configuration across development and pilot. Do not rotate domains per deployment; keep credentials server-side and verify sender configuration before enabling transactional delivery.
-- Route administrator invitations and marketplace order receipts through the Vercel-native shared email service so both use the same verified sender identity. During migration, preserve the existing sender identity and delivery contract. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
-- Keep payment processing in an explicitly simulated/test mode until a real payment provider and live-payment operation are separately approved. Never collect or process real customer payments as part of pre-pilot testing.
+- Route administrator invitations, service booking notifications and requested guest-lead follow-ups through the Vercel-native shared email service using the verified sender identity. Do not send product-order receipts; no goods checkout remains in scope. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
+- Do not collect or process client service payments: clients pay providers directly by cash, EFT or a provider-controlled payment link. Provider commission-balance top-ups must remain simulated/test until the provider ledger, legal treatment and payment channel are separately reviewed and approved. Never treat customer service funds as Simatu funds.
 
 ### Data and access safeguards
 - The shared Supabase database is non-production and must contain only authorised development/pilot data.
@@ -199,13 +199,13 @@ Until the January 2027 pilot has been completed and evaluated, Simatu is one int
 - Do not run destructive SQL, hosted migrations, bulk fixture operations or schema changes without explicit owner approval and a verified target.
 - Keep service-role keys, database URLs, Resend credentials and payment secrets out of frontend bundles, logs and source control.
 - Keep authentication, role checks, store isolation, transaction integrity and auditability enforced by the backend even in the shared test environment.
-- Checkout customer name and phone remain limited to order processing and fulfilment; do not use them for customer profiles, segmentation or customer analytics.
+- Guest lead contact details are purpose-limited to the service enquiry or booking the person requested. Do not use them for profiling, segmentation, lifetime-value calculations or unrelated marketing analytics; support access, correction, retention and deletion controls.
 
 ### Pilot delivery sequence
 1. Complete the integrated application and database workflows.
-2. Validate TypeScript, architecture rules, unit tests, API behaviour, security boundaries and critical commerce journeys.
+2. Validate TypeScript, architecture rules, unit tests, API behaviour, security boundaries and critical service discovery, booking, provider-ledger and administrator journeys.
 3. Deploy the integrated build for pilot testing using the existing hosting arrangement.
-4. Verify the deployed frontend, API, shared testing database, authentication, media, transactional email and simulated payment paths together.
+4. Verify the deployed frontend, API, shared testing database, authentication, provider media, transactional email, service booking and simulated provider commission top-up paths together; clients continue paying providers directly.
 5. Stabilise pilot findings and confirm the pilot outcome.
 6. Only after successful pilot completion, assess whether production infrastructure, separate databases, production domains, release branches, hosting changes, backups and operational service levels are required.
 
