@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-004",
+  "command": "advance",
+  "taskId": "SIM-059",
+  "args": {
+    "evidence": "PLAN complete. The implementation is constrained to the existing codex branch build-verification workflow, a standalone Node request processor, task-controller scope filtering, focused tests, documentation and an inbox/processed audit trail. It must use the task controller as the sole lifecycle authority; enforce owner/repository/ref checks; accept one bounded versioned request per commit; pass arguments without a shell; restore a clean tree before controller execution; run full verification before bot commit; archive only after successful push; and never operate on main, beta, production, database state or hosted secrets. The plan was reviewed against the acceptance criteria and a real remote request has already passed end-to-end. Owner approval to prioritize and build SIM-059 was explicitly given; this request records that approval for the controller's PLAN-to-IMPLEMENT transition.",
+    "approved": true
+  }
+}
