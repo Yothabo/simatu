@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-001",
+  "command": "checkpoint",
+  "taskId": "SIM-059",
+  "args": {
+    "note": "Remote task processor end-to-end smoke test; verify owner authorization, clean-tree execution, full CI and processed-request archive."
+  }
+}
