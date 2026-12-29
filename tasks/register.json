@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-048",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T19:45:30.358Z",
+  "updatedAt": "2026-12-29T19:47:49.672Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2313,9 +2313,18 @@
         "src/pages/admin/hooks/useProductFormSession.ts",
         "tasks/register.json",
         "tests/unit/AdminProductDetailsModal.test.tsx",
+        "tests/unit/MarketplaceAttributesFields.test.tsx",
         "tests/unit/OrderDetailsModal.test.tsx",
+        "tests/unit/VerifiedAttributeControl.test.tsx",
         "tests/unit/admin-service-only-navigation.test.tsx",
-        "tests/unit/overview/AdminOverview.interaction.test.tsx"
+        "tests/unit/overview/AdminOverview.interaction.test.tsx",
+        "tests/unit/overview/OverviewAddMenu.test.tsx",
+        "tests/unit/overview/dateRanges.test.ts",
+        "tests/unit/overview/dateSelectionStorage.test.ts",
+        "tests/unit/overview/overviewCalculations.test.ts",
+        "tests/unit/overview/overviewDate.utils.test.ts",
+        "tests/unit/overview/quickActions.test.ts",
+        "tests/unit/product-draft-storage.test.ts"
       ],
       "verification": {
         "checks": []
@@ -2326,7 +2335,7 @@
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T19:45:30.358Z",
+      "updatedAt": "2026-12-29T19:47:49.672Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,
