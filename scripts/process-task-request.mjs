@@ -106,8 +106,12 @@ export function selectRequestPath({ eventName, changes }) {
   if (eventName !== 'push' || !Array.isArray(changes)) throw new Error('Only push events can process task requests.');
   if (changes.length !== 1) throw new Error('Submit exactly one request file in a request-only commit.');
   const [{ status, file }] = changes;
-  const match = /^task-requests\\/inbox\\/([a-z0-9][a-z0-9-]{5,47})\\.json$/.exec(file || '');
-  if (!match || !['A', 'M'].includes(status)) throw new Error('Push must add or modify exactly one file under task-requests/inbox/.');
+  const prefix = REQUEST_DIRECTORY + '/';
+  const requestId = typeof file === 'string' && file.startsWith(prefix) && file.endsWith('.json')
+    ? file.slice(prefix.length, -'.json'.length) : '';
+  if (!ID_PATTERN.test(requestId) || !['A', 'M'].includes(status)) {
+    throw new Error('Push must add or modify exactly one valid request file under task-requests/inbox/.');
+  }
   return file;
 }
 
@@ -147,8 +151,8 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   }
   const diff = spawnSync('git', ['diff', '--name-status', eventPayload.before, eventPayload.after], { cwd, encoding: 'utf8' });
   if (diff.status !== 0) throw new Error('Unable to inspect the request commit diff.');
-  const changes = diff.stdout.trim().split(/\\r?\\n/).filter(Boolean).map(line => {
-    const [status, ...paths] = line.split('\\t');
+  const changes = (diff.stdout.trim() ? diff.stdout.trim().split(String.fromCharCode(10)) : []).filter(Boolean).map(line => {
+    const [status, ...paths] = line.split(String.fromCharCode(9));
     return { status, file: paths[paths.length - 1] };
   });
   const requestPath = selectRequestPath({ eventName: env.GITHUB_EVENT_NAME, changes });

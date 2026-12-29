@@ -71,17 +71,22 @@ jobs:
             throw new Error('Push event must include valid before and after commit SHAs.');
           }
           const output = execFileSync('git', ['diff', '--name-status', before, after], { encoding: 'utf8' }).trim();
-          const changes = output ? output.split(/\\r?\\n/).filter(Boolean).map(line => {
-            const [status, ...paths] = line.split('\\t');
+          const changes = output ? output.split(String.fromCharCode(10)).filter(Boolean).map(line => {
+            const [status, ...paths] = line.split(String.fromCharCode(9));
             return { status, file: paths[paths.length - 1] };
           }) : [];
-          const requestChanges = changes.filter(change => /^task-requests\\/inbox\\/[a-z0-9][a-z0-9-]{5,47}\\.json$/.test(change.file || ''));
-          if (requestChanges.length === 0) {
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=false\\n');
-          } else if (changes.length !== 1 || requestChanges.length !== 1 || !['A', 'M'].includes(requestChanges[0].status)) {
+          const prefix = 'task-requests/inbox/';
+          const requests = changes.filter(change => {
+            const file = change.file || '';
+            const id = file.startsWith(prefix) && file.endsWith('.json') ? file.slice(prefix.length, -5) : '';
+            return /^[a-z0-9][a-z0-9-]{5,47}$/.test(id);
+          });
+          if (requests.length === 0) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=false' + String.fromCharCode(10));
+          } else if (changes.length !== 1 || requests.length !== 1 || !['A', 'M'].includes(requests[0].status)) {
             throw new Error('Submit exactly one added or modified request file in a request-only commit.');
           } else {
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=true\\n');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=true' + String.fromCharCode(10));
           }
           NODE
 
