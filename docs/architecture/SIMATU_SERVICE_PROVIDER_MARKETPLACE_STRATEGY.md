@@ -3,7 +3,7 @@
 **Strategy baseline:** Service-only rebaseline, 29 December 2026  
 **Supersedes:** the dual product-commerce direction and the earlier goods marketplace roadmap.  
 **Implementation branch:** `codex/simatu-work`  
-**Status:** Owner-approved target architecture; staged implementation in SIM-046–SIM-055.
+**Status:** Owner-approved target architecture; staged implementation in SIM-046–SIM-057.
 
 ## 1. Product definition
 
@@ -235,13 +235,16 @@ Do not represent the wallet as non-refundable or legally exempt from financial r
 
 The implementation is split into bounded tasks:
 1. **SIM-046 — Strategy and migration baseline:** record the service-only contract, current-state evidence and task resequencing.
-2. **SIM-047 — Application retirement:** remove product/storefront/cart/checkout code paths while preserving services and Vercel runtime.
-3. **SIM-048 — Moodboard and taxonomy:** seed all 18 categories/subcategories and implement feature switches.
-4. **SIM-049 — Provider tenancy and booking feed:** migrate store-scoped service foundations to providers and implement the request/accept lifecycle.
-5. **SIM-050 — Commission ledger:** provider-funded balance, reservation/capture/release, allocation ledger and monthly statements.
-6. **SIM-051 — Guest leads and admin boundaries:** retain low-friction leads and administrator invitation/security lifecycle.
-7. **SIM-052 — Service Intelligence:** deterministic discovery and optional rules-based negotiation; no live LLM.
-8. **SIM-053 — Database retirement:** after application dependencies are removed, clear synthetic commerce records and drop obsolete schema in FK-safe order in the active non-production Simatu project.
+2. **SIM-047 — Customer shopping UI retirement:** remove product discovery/detail, cart and checkout UI while preserving service entrypoints.
+3. **SIM-048 — Admin commerce retirement:** remove product/order/inventory/customer admin screens while preserving provider and platform administration.
+3. **SIM-049 — Backend commerce retirement:** remove product APIs, route dispatch, Netlify mirrors and product-only helpers while preserving provider APIs and required reservation expiry until data cleanup.
+4. **SIM-050 — Moodboard and taxonomy:** seed all 18 service categories/subcategories and implement launch switches and service discovery.
+4. **SIM-051 — Provider tenancy and booking feed:** migrate store-scoped service foundations to canonical providers and implement the request/accept lifecycle.
+5. **SIM-052 — Commission ledger:** provider-funded balance, reservation/capture/release, allocation ledger and monthly statements.
+6. **SIM-053 — Guest leads and admin boundaries:** retain purpose-limited guest leads and administrator invitation/security lifecycle.
+7. **SIM-054 — Service Intelligence:** deterministic discovery and optional rules-based negotiation; no live LLM.
+8. **SIM-055 — Database retirement:** after application dependencies are removed, clear synthetic commerce records and drop obsolete schema in FK-safe order in the active non-production Simatu project.
+11. **SIM-056/SIM-057 — Trust, safety, policy, analytics and unit economics.**
 9. **SIM-054/SIM-055 — Trust, safety, policy, analytics and unit economics.**
 
 No Production deployment, Beta integration, protected-branch operation or unrelated Supabase project mutation is part of this plan. The owner explicitly waived a backup for the authorized non-production reset; the migration must still be dependency-checked, transactional where possible, logged and verified. Do not use that waiver as permission to delete the active Super Admin or reusable provider/security data.
