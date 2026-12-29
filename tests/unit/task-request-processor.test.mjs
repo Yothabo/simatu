@@ -18,7 +18,15 @@ describe('remote task request schema', () => {
     const create = request({ command: 'create', taskId: 'SIM-060', args: { title: 'Task', priority: 'P1', scope: ['src/foo;bar'] } });
     expect(() => validateRequest(create, create.requestId)).toThrow(/forbidden separators/);
     expect(() => validateRequest(request({ args: { evidence: 'bad\\nvalue' } }), 'req-20261230-001')).toThrow(/control characters/);
-  });  it('requires explicit approval before forwarding the implementation approval flag', () => {
+  });  it('rejects null values for optional array fields instead of treating them as omitted', () => {
+    const createWithNullDependencies = request({ command: 'create', taskId: 'SIM-060', args: { title: 'Task', priority: 'P1', dependsOn: null } });
+    const createWithNullScope = request({ command: 'create', taskId: 'SIM-060', args: { title: 'Task', priority: 'P1', scope: null } });
+    const completeWithNullOutstanding = request({ command: 'complete', args: { evidence: 'Verified.', outstanding: null } });
+    expect(() => validateRequest(createWithNullDependencies, createWithNullDependencies.requestId)).toThrow(/array/);
+    expect(() => validateRequest(createWithNullScope, createWithNullScope.requestId)).toThrow(/array/);
+    expect(() => validateRequest(completeWithNullOutstanding, completeWithNullOutstanding.requestId)).toThrow(/array/);
+  });
+  it('requires explicit approval before forwarding the implementation approval flag', () => {
     const plan = request({ args: { evidence: 'Plan approved.', approved: true } });
     expect(buildControllerArgs(validateRequest(plan, plan.requestId))).toEqual(['advance', 'SIM-059', '--evidence', 'Plan approved.', '--approved']);
     expect(() => validateRequest(request({ args: { evidence: 'Plan.', approved: false } }), 'req-20261230-001')).toThrow(/only be true/);
