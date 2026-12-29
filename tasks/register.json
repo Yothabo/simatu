@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T23:42:09.231Z",
+  "updatedAt": "2026-12-29T23:54:48.459Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2718,15 +2718,16 @@
             "details": "Vercel – simatu and Vercel – sandbox-desktops reported build-rate-limit failures. No successful Preview deployment or readiness claim is made."
           },
           {
-            "name": "TypeScript, architecture build and unit tests",
-            "status": "not-run",
-            "details": "The failed workflow stopped before these steps; run locally after pulling the latest codex/simatu-work commit."
-          },
-          {
             "name": "Build verification workflow",
             "status": "passed",
             "details": "GitHub Actions Simatu Build Verification run 52638346604 completed successfully on codex/simatu-work. Task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and the complete unit-test step all passed. The remote task processor also passed and committed the request archive.",
             "recordedAt": "2026-12-29T23:42:09.231Z"
+          },
+          {
+            "name": "TypeScript, architecture build and unit tests",
+            "status": "passed",
+            "details": "Superseding the stale not-run entry: GitHub Actions Build Verification run 52640187381 completed successfully. Its Task governance, tests and production build job passed task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript check, production build and the complete unit-test step. A previous retry was rejected because the request ID did not match its inbox filename; this request uses matching filename and unique ID.",
+            "recordedAt": "2026-12-29T23:54:48.459Z"
           }
         ]
       },
