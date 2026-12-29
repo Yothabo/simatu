@@ -4,6 +4,6 @@
   "command": "checkpoint",
   "taskId": "SIM-059",
   "args": {
-    "note": "Remote task processor end-to-end smoke test after CI integration: verify owner authorization, clean-tree execution, full verification and processed-request archive."
+    "note": "Remote task processor smoke test using push commit diff detection; confirm owner gate, clean-tree task-controller execution, full verification and processed archive."
   }
 }
