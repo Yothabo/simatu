@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T23:36:06.146Z",
+  "updatedAt": "2026-12-29T23:38:50.098Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2414,7 +2414,7 @@
       "title": "Retire product-commerce APIs, runtime routes and backend-only modules",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-047",
@@ -2466,8 +2466,8 @@
           "approvedToImplement": true
         },
         "implement": {
-          "evidence": "IMPLEMENT source batch is committed on codex/simatu-work at 33a91eb64aea48218056c800108df2c0d9acbdc9. Removed retired product/business discovery, catalogue, inventory, orders, customer-directory, store-category assignment, purchase-ranked layout, product discovery intelligence, Business Center, platform ads/campaign/service administration routes and grouped dispatchers; deleted corresponding server/Netlify handler mirrors, product-only shared helpers, fixture generator, QA scripts, order-email helper, product ranking engine and commerce-only tests. Preserved provider discovery/profile/services/prices/availability/bookings/category participation/media/reviews, admin auth/invitations/session/activity, guest customer-account, Moodboard taxonomy/media/tiles, discovery events, Intelligence events/outbox, shared Resend/TLS/pool telemetry/provider fixtures and reservation expiry. Added service-only API route/architecture regression checks and updated API architecture documentation. Initial CI exposed a stale workflow syntax-check step referencing the deleted fixture generator; removing that obsolete check is the only additional change in this checkpoint. No database, hosted secrets, storage, scheduler, production or protected-branch operations.",
-          "completedAt": "2026-12-29T20:41:00.000Z"
+          "evidence": "SIM-049 implementation is ready for VERIFY. Source-level audit confirms all 33 retained Vercel API routes map to existing grouped entrypoints and server handlers; retired product-commerce API routes and handlers are absent, while provider, admin/invitation, guest/customer-account, service taxonomy/media, discovery events, Intelligence and reservation-expiry routes remain. Reservation expiry is intentionally retained pending SIM-055. Remote GitHub Build Verification run 52637930525 passed task validation, changed-file scope guard, whitespace, task-controller tests, TypeScript, production build and unit tests. Supabase Read-Only Audit run 52637930636 passed. The owner-only remote processor successfully resumed SIM-049 and archived request req-20261230-011. No database writes, scheduler changes, hosted-secret changes, production deployment or protected-branch operations.",
+          "completedAt": "2026-12-29T23:38:50.098Z"
         }
       },
       "checkpoints": [
@@ -2591,6 +2591,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote task resequencing",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-29T23:38:50.098Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -2688,9 +2696,9 @@
         "tests/unit/pharmaceutical-support-device-attributes.test.ts",
         "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts",
         "tests/unit/product-validation.test.ts",
+        "tests/unit/vercel-database-tls.test.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
-        "vercel.json",
-        "tests/unit/vercel-database-tls.test.ts"
+        "vercel.json"
       ],
       "verification": {
         "checks": [
@@ -2727,7 +2735,7 @@
         "Service discovery event semantics and the deterministic availability-first layout are finalized in SIM-050/SIM-057."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T23:36:06.146Z",
+      "updatedAt": "2026-12-29T23:38:50.098Z",
       "workstream": "service-marketplace",
       "queueSequence": 26,
       "blocksProduction": false,
