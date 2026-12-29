@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-047",
   "nextTaskId": "SIM-048",
-  "updatedAt": "2026-12-29T18:33:08.157Z",
+  "updatedAt": "2026-12-29T18:36:05.148Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -1986,11 +1986,13 @@
           "completedAt": "2026-12-29T16:27:00.000Z"
         },
         "implement": {
-          "evidence": "Removed the customer-facing goods-shopping routes and global cart persistence; removed product detail/discovery pages, product cards, product merchandising/search results, cart/checkout UI and customer-only tests. Kinetic Moodboard retains its tile/gesture/category/subcategory foundation and now presents provider-service empty states with category-only search. Preserved the shared discovery engine and product cache module because administrator discovery intelligence and product-form mutation flows still depend on them; they are not imported by customer discovery and remain for the separately sequenced admin/backend retirement tasks. Preserved profile, guest lead path, provider application and provider-service/booking systems. No database, auth, storage, environment or deployment changes were made."
+          "evidence": "Removed the customer-facing goods-shopping routes and global cart persistence; removed product detail/discovery pages, product cards, product merchandising/search results, cart/checkout UI and customer-only tests. Kinetic Moodboard retains its tile/gesture/category/subcategory foundation and now presents provider-service empty states with category-only search. Preserved the shared discovery engine and product cache module because administrator discovery intelligence and product-form mutation flows still depend on them; they are not imported by customer discovery and remain for the separately sequenced admin/backend retirement tasks. Preserved profile, guest lead path, provider application and provider-service/booking systems. No database, auth, storage, environment or deployment changes were made. Updated AGENTS.md and the active service-provider strategy to document the retired customer goods routes, the temporary Moodboard provider-listing state, the preserved admin-only shared modules and the SIM-050 taxonomy handoff."
         }
       },
       "checkpoints": [],
       "changedFiles": [
+        "AGENTS.md",
+        "docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md",
         "scripts/check-architecture.js",
         "src/app/App.tsx",
         "src/app/MarketplaceCartOverlay.css",
@@ -2033,7 +2035,7 @@
         "Do not delete customer-account or guest lead paths until SIM-053 has inspected and preserved the lead-generation use case."
       ],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T18:33:08.157Z",
+      "updatedAt": "2026-12-29T18:36:05.148Z",
       "workstream": "service-marketplace",
       "queueSequence": 24,
       "blocksProduction": false,
