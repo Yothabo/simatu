@@ -34,9 +34,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "\${ACTOR,,}" == "\${OWNER,,}" ]] || { echo "::error::Only the repository owner may operate remote task control."; exit 1; }
-          [[ "\${REPOSITORY,,}" == "yothabo/simatu" ]] || { echo "::error::Unexpected repository."; exit 1; }
-          [[ "\${REF}" == "refs/heads/codex/simatu-work" ]] || { echo "::error::Only codex/simatu-work is authorized."; exit 1; }
+          [[ "${ACTOR,,}" == "${OWNER,,}" ]] || { echo "::error::Only the repository owner may operate remote task control."; exit 1; }
+          [[ "${REPOSITORY,,}" == "yothabo/simatu" ]] || { echo "::error::Unexpected repository."; exit 1; }
+          [[ "${REF}" == "refs/heads/codex/simatu-work" ]] || { echo "::error::Only codex/simatu-work is authorized."; exit 1; }
 
       - uses: actions/checkout@v4
         with:
