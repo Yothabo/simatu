@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-046",
   "nextTaskId": "SIM-047",
-  "updatedAt": "2026-12-29T16:05:00.000Z",
+  "updatedAt": "2026-12-29T16:08:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7787,80 +7787,6 @@
       "evidence": "Owner supplied the desired Full App Login + Guest → Authenticated User flow and requested a task be created as a reminder, with no code implementation now. The assessment found the current app supports guest checkout with cart state in browser localStorage (CartContext.tsx), customer phone SMS OTP through a separate customer Supabase client, post-order claim by verified phone plus order reference through customer-account.mjs, customer profile/account and claim-audit schema, and Resend order confirmations. It does not currently provide automatic Supabase anonymous sessions, guest-identity-bound carts, email/password registration or login, Resend-backed Auth confirmation/recovery, social/email login, password recovery UI, guest-to-account cart transfer/merge, authenticated checkout ownership, or account-entry conversion prompts. The supplied targeted verification command completed with 88 test files and 664 tests passing; those tests cover the existing phone-OTP, guest checkout, payment, profile/order-claim and Resend behavior, not the requested complete flow. Owner clarified that the requested full-app login flow must also include Simatu's existing administrator invitation journey. The task now explicitly covers invitation creation, Resend delivery, authenticated acceptance, resend/renewal, revocation, expiry, Store Admin-only activation, Super Admin authorization for resend/revoke, audit events and app callback/redirect handling. Customer anonymous identity/cart conversion remains separate from administrator identity and authorization. Existing source reviewed: server/functions/admin-invitations-accept.mjs, admin-invitations-resend.mjs, admin-invitations-revoke.mjs and server/functions/_shared/admin-invitation-email.mjs. No implementation is authorized now.",
       "blockedAt": "2026-12-29T16:05:00.000Z",
       "blockedReason": "Superseded/resequenced by the owner-approved service-only Simatu strategy. Do not resume the dual product/storefront/cart/checkout scope; use the new service-marketplace tasks."
-    },
-    {
-      "id": "SIM-046",
-      "title": "Establish the service-only Simatu strategy and migration baseline",
-      "taskType": "standard",
-      "status": "active",
-      "currentStage": "implement",
-      "priority": "P0",
-      "dependsOn": [],
-      "scope": [
-        "README.md",
-        "docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md",
-        "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
-        "tasks/register.json"
-      ],
-      "objective": "Replace the superseded goods/product marketplace direction with one coherent service-provider marketplace. Establish the provider, service, discovery, booking, provider-funded commission, guest lead-capture, administration, AI and data-retirement contracts; record the verified current-state baseline and sequence implementation into bounded tasks. No database deletion or hosted configuration change is part of this strategy-baseline task.",
-      "acceptanceCriteria": [
-        "Document the owner-approved service-only commercial model: independent providers offer services; no physical or digital goods selling, storefronts, product cart or product checkout.",
-        "Document the rule that every booking processed through Simatu is commissionable regardless of whether the client is new or returning; off-platform private bookings are not charged.",
-        "Document one all-inclusive per-completed-booking platform commission. The percentage and internal allocation percentages remain configurable and unapproved; 10% is illustrative only, not a committed rate or an extra fee layered with a second service fee.",
-        "Document provider-direct customer payment (cash, EFT or provider-controlled payment link); Simatu does not collect or hold customer service payments.",
-        "Document the provider-funded balance and commission reservation lifecycle: reserve on accepted booking, capture only on confirmed completion, release on cancellation/expiry/dispute; remove the R50 grace line and do not implement overdraft.",
-        "Document auditable monthly provider statements and internal allocation ledger, including infrastructure/operations, discovery/acquisition, community investment and promotions/benefits as configurable categories whose percentages require cost modelling.",
-        "Define the complete service taxonomy and one shared provider/service engine for all categories, with category/subcategory launch switches rather than separate implementations.",
-        "Define service-led Moodboard discovery and fair matching rules; no product tiles, paid placement or hidden quality score.",
-        "Define the inDrive-style request feed, transactional first-acceptance rule, privacy of client location/contact before acceptance, and bounded price negotiation.",
-        "Keep live model inference disabled; preserve reusable Intelligence infrastructure only where it supports service discovery/consented events, and defer LLM negotiation until justified.",
-        "Preserve guest lead capture, provider identity/service/availability foundations, platform Super Admin, admin invitation security, audit history, media, notifications and Vercel runtime where they remain useful.",
-        "Record database dependencies and a staged destructive retirement plan; do not drop stores/provider tenancy until provider ownership and all foreign keys are migrated.",
-        "Update task governance so superseded product-commerce tasks cannot be reactivated and new service-only tasks are dependency ordered.",
-        "No hosted database data/table deletion, Auth user deletion, storage bucket deletion, Vercel configuration change, deployment, main operation or beta integration occurs in this task."
-      ],
-      "stageRecords": {
-        "inspect": {
-          "evidence": "Read AGENTS.md, README.md, the current SIM-018 audit, and tasks/register.json on codex/simatu-work at 230a21c5d9e3c743b07afa58f62260833755def9. Inspected the active Simatu Supabase project tudcfupmilawoakmsrum (eu-west-1), public/private table inventory, foreign-key graph, migration ledger, current category/subcategory records, provider services, provider bookings, stores, provider profiles and administrator role state. Confirmed the app still has a dual product-commerce task queue and a mixed goods/services taxonomy. No database mutation was performed.",
-          "completedAt": "2026-12-29T16:05:00.000Z"
-        },
-        "assess": {
-          "evidence": "Assessment: the connected Supabase project is ACTIVE_HEALTHY. The current schema includes 208 marketplace products, 197 variants, 1,431 product attribute values, 299 marketplace orders/order items, 291 payment attempts, 209 inventory balances, 275 reservations, 1,466 inventory movements, 195 product image credits, 2,589 product discovery events and 1,113 daily product metrics. Reusable service foundations include 7 draft test provider services and prices, 24 test bookings, 35 availability rules, 2 provider-profile rows, 2 store/provider tenants and service-related people/resources/location/coverage/assignment tables. The database has 2 admin identities: one active Super Admin and one inactive Store Admin; 577 admin activity rows, 6 invitation rows and 58 admin sessions. Stores remain referenced by provider services/bookings and admin tenancy, so they cannot be dropped before provider-tenancy migration. Existing category tables contain product and service concepts together. The local development workflow is already Vite 5173 plus Vercel API 3000. The original dual-commerce SIM-018 and its dependent queued product tasks are no longer valid for the owner's strategy.",
-          "completedAt": "2026-12-29T16:05:00.000Z"
-        },
-        "plan": {
-          "evidence": "Owner approved proceeding with the service-only rebaseline. The implementation sequence is: (1) remove product/storefront/cart/checkout application surfaces while preserving provider booking/auth foundations; (2) rebuild the service taxonomy and Moodboard with launch switches; (3) establish provider tenancy and the inDrive-style request/booking flow; (4) implement one auditable provider commission ledger, reserve/capture/release lifecycle and monthly statements; (5) preserve guest lead capture and admin invitation/security boundaries; (6) rebaseline Intelligence for service discovery with no live LLM; (7) only after application dependencies are retired, clear synthetic product commerce data and drop obsolete schema in the verified non-production Simatu project. The active Super Admin and security/audit history are retained. The provider commission rate and allocation percentages remain open cost-model decisions. No client money passes through Simatu. The strategy and bounded task queue are recorded in the new architecture document.",
-          "approvedToImplement": true,
-          "completedAt": "2026-12-29T16:05:00.000Z"
-        }
-      },
-      "checkpoints": [],
-      "changedFiles": [
-        "README.md",
-        "docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md",
-        "docs/architecture/SIM-018_CURRENT_STATE_AUDIT.md",
-        "tasks/register.json"
-      ],
-      "verification": {
-        "checks": []
-      },
-      "finalDiffReviewed": false,
-      "outstanding": [
-        "Complete the source-level audit and code retirement in SIM-047; do not drop database tables before callers and runtime paths are removed.",
-        "Complete service taxonomy/Moodboard and category launch switches in SIM-048.",
-        "Complete provider tenancy and transactional request/booking flow in SIM-049.",
-        "Complete provider commission ledger, wallet reservation, allocation accounting and monthly statements in SIM-050.",
-        "Preserve guest lead capture and admin invitation/security lifecycle in SIM-051.",
-        "Rebuild service discovery intelligence and rules-based negotiation without live model inference in SIM-052.",
-        "Only then perform the owner-authorized destructive cleanup of synthetic product-commerce data and obsolete schema in the active non-production Simatu project under SIM-053.",
-        "Confirm legal treatment of provider wallet credit, commission settlement, POPIA, CPA, provider classification and community-fund handling with South African legal/accounting professionals before launch."
-      ],
-      "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:05:00.000Z",
-      "activatedAt": "2026-12-29T16:05:00.000Z",
-      "workstream": "service-marketplace",
-      "queueSequence": 23,
-      "blocksProduction": false
     },
     {
       "id": "SIM-046",
