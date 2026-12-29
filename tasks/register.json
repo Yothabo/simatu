@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T23:38:50.098Z",
+  "updatedAt": "2026-12-29T23:42:09.231Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2713,11 +2713,6 @@
             "details": "Supabase Read-Only Audit workflow run 52608360385 completed successfully; no database writes were performed."
           },
           {
-            "name": "Build verification workflow",
-            "status": "failed",
-            "details": "Run 52608360356 stopped at the pre-build syntax-check step because it referenced scripts/generate-pharmaceuticals-beta-fixtures.mjs, intentionally removed by SIM-049. The obsolete workflow step was removed in commit bace7e319195e8c52638f640d1d2c4266a107577; the connector did not produce a new Actions run for the API-created commits, so task validation, scope guard, task-controller tests, TypeScript, production build and unit tests remain unverified."
-          },
-          {
             "name": "Vercel deployment status",
             "status": "failed",
             "details": "Vercel – simatu and Vercel – sandbox-desktops reported build-rate-limit failures. No successful Preview deployment or readiness claim is made."
@@ -2726,6 +2721,12 @@
             "name": "TypeScript, architecture build and unit tests",
             "status": "not-run",
             "details": "The failed workflow stopped before these steps; run locally after pulling the latest codex/simatu-work commit."
+          },
+          {
+            "name": "Build verification workflow",
+            "status": "passed",
+            "details": "GitHub Actions Simatu Build Verification run 52638346604 completed successfully on codex/simatu-work. Task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and the complete unit-test step all passed. The remote task processor also passed and committed the request archive.",
+            "recordedAt": "2026-12-29T23:42:09.231Z"
           }
         ]
       },

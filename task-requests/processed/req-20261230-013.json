@@ -7,5 +7,12 @@
     "name": "Build verification workflow",
     "status": "passed",
     "details": "GitHub Actions Simatu Build Verification run 52638346604 completed successfully on codex/simatu-work. Task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and the complete unit-test step all passed. The remote task processor also passed and committed the request archive."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-29T23:42:42.851Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52638779826",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52638779826"
   }
 }
