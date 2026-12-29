@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-059",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-29T23:20:29.548Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-050",
+  "updatedAt": "2026-12-29T23:22:41.094Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9284,7 +9284,7 @@
       "id": "SIM-059",
       "title": "Enable owner-controlled remote task management through GitHub Actions",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
@@ -9338,6 +9338,10 @@
         "implement": {
           "evidence": "IMPLEMENT complete on codex/simatu-work. Added scripts/process-task-request.mjs with strict version-1 schemas, command allowlist, bounded fields, target-task validation, branch/owner/repository guards, clean-tree restoration, array-based task-controller invocation, full remote verification, processed-request archive and bot commit/push. Updated scripts/task-controller.mjs so inbox/archive bookkeeping is excluded from source task-scope accounting. Integrated a post-verification, serialized owner-only processor job into .github/workflows/simatu-build-verification.yml; only that job receives contents:write, while the normal verification job remains read-only. Added focused request validation, authorization, target matching and diff-selection tests plus docs/engineering/REMOTE_TASK_CONTROL.md and request inbox/archive directories. Removed the redundant standalone processor workflow. End-to-end remote checkpoint and lifecycle requests were successfully processed and archived in runs 52630279900, 52630811782 and 52631179651. The latest full Build Verification run 52631520449 passed task governance, task-controller tests, TypeScript, architecture, production build and unit tests; the remote processor job also passed its own full validation sequence. No local checkout, database, production, main or beta changes.",
           "completedAt": "2026-12-29T22:57:41.848Z"
+        },
+        "verify": {
+          "evidence": "SIM-059 VERIFY complete. Final diff reviewed and finalDiffReviewed recorded. The remote owner-only task request processor is documented and integrated into the codex/simatu-work Build Verification workflow. It enforces repository-owner, repository and branch restrictions; validates strict versioned request schemas and unique IDs; invokes the existing task controller using argument arrays; serializes processing; restores a clean tree before controller execution; preserves pending requests on controller, verification and push failures; archives successful requests with actor and workflow-run metadata; and avoids recursive GITHUB_TOKEN processing. Automated tests cover malformed and unauthorized requests, argument safety, task targeting, scope accounting, controller/unit-test/push failure retention and successful archive/push semantics. GitHub Build Verification run 52635440600 passed task validation, scope guard, whitespace, task-controller tests, TypeScript, production build and unit tests; its remote processor job passed. Supabase Read-Only Audit run 52635440455 passed. All work remained on codex/simatu-work. No operations were performed on main or beta; no production deployment, database changes, hosted-secret changes or scheduler changes were made. Vercel preview checks remain rate-limited and no deployment is claimed.",
+          "completedAt": "2026-12-29T23:22:41.093Z"
         }
       },
       "checkpoints": [
@@ -9413,7 +9417,8 @@
       "queueSequence": 27,
       "blocksProduction": false,
       "activatedAt": "2026-12-29T22:22:43.128Z",
-      "diffReviewedAt": "2026-12-29T23:20:29.547Z"
+      "diffReviewedAt": "2026-12-29T23:20:29.547Z",
+      "completedAt": "2026-12-29T23:22:41.094Z"
     }
   ],
   "programme": {
