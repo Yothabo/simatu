@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-008",
+  "command": "record-check",
+  "taskId": "SIM-059",
+  "args": {
+    "name": "Remote transaction failure-retention regression and latest CI",
+    "status": "passed",
+    "details": "The latest change adds an automated push-failure transaction test proving the remote inbox request remains committed and no processed archive is created when the processed bot commit cannot be pushed. Controller and unit-test failure retention plus successful archive/push semantics remain covered. GitHub Build Verification run 52634906466 passed task validation, scope guard, whitespace, task-controller tests, TypeScript, production build and unit tests; the remote processor job completed successfully with no request to process. Supabase Read-Only Audit run 52634906494 passed. The final task diff has been reviewed; the stale nonexistent workflow path was removed from SIM-059 changedFiles. Vercel preview deployment checks remain rate-limited and no deployment is claimed."
+  }
+}
