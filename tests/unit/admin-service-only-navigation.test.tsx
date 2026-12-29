@@ -42,4 +42,4 @@ describe('service-only administrator navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Manage Moodboard/ }));
     expect(onNavigate).toHaveBeenCalledWith('marketplace');
   });
-}
+});
