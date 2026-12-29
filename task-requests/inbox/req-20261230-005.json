@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-005",
+  "command": "advance",
+  "taskId": "SIM-059",
+  "args": {
+    "evidence": "IMPLEMENT complete on codex/simatu-work. Added scripts/process-task-request.mjs with strict version-1 schemas, command allowlist, bounded fields, target-task validation, branch/owner/repository guards, clean-tree restoration, array-based task-controller invocation, full remote verification, processed-request archive and bot commit/push. Updated scripts/task-controller.mjs so inbox/archive bookkeeping is excluded from source task-scope accounting. Integrated a post-verification, serialized owner-only processor job into .github/workflows/simatu-build-verification.yml; only that job receives contents:write, while the normal verification job remains read-only. Added focused request validation, authorization, target matching and diff-selection tests plus docs/engineering/REMOTE_TASK_CONTROL.md and request inbox/archive directories. Removed the redundant standalone processor workflow. End-to-end remote checkpoint and lifecycle requests were successfully processed and archived in runs 52630279900, 52630811782 and 52631179651. The latest full Build Verification run 52631520449 passed task governance, task-controller tests, TypeScript, architecture, production build and unit tests; the remote processor job also passed its own full validation sequence. No local checkout, database, production, main or beta changes."
+  }
+}
