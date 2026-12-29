@@ -1014,15 +1014,17 @@ This document must be reviewed when material changes are made to backend archite
 
 ---
 
-## 27. Pre-Pilot Backend Decision
+## 27. Pre-Pilot Runtime Decision
 
-For the current pre-pilot and January 2027 pilot, the backend remains the existing Netlify Functions/API system. It is one logical backend/API system even where the existing frontend and API hosting responsibilities are served through the current Vercel and Netlify arrangement.
+For the current pre-pilot and January 2027 pilot, Vercel is the sole application and API runtime. The frontend is served by Vercel, and public and administrative API requests are dispatched through the grouped Vercel Node.js entrypoints into the shared `server/functions` handlers. Supabase remains the shared non-production testing database and managed identity/data platform.
 
-The proposed NestJS modular-monolith direction described earlier is a future architecture option, not an implementation commitment or migration instruction for this pilot. Do not introduce a second backend, duplicate write paths, or a runtime migration during pre-pilot work.
+The Netlify function tree is legacy runtime code pending the route-parity and retirement work governed by SIM-058. It is not a second active application/API backend. The existing reservation-expiry scheduler remains a separate temporary exception: its authenticated Vercel endpoint is retained, while the existing scheduler must not be deactivated until SIM-055 has cleared and verified the associated reservation records and SIM-058 has verified scheduler ownership and parity.
 
-Preserve existing API contracts and shared backend authentication, validation, authorisation and database-access controls. Refactor or consolidate existing functions only where a verified correctness, security, reliability or maintainability issue justifies the change and the work is within an approved task.
+The proposed NestJS modular-monolith direction described earlier is a future architecture option, not an implementation commitment or migration instruction for this pilot. Do not introduce a second backend, duplicate write paths, or another runtime migration.
 
-The frontend, existing backend/API system and one shared non-production Supabase testing database must be validated together as one integrated system. Production runtime separation and backend migration are deferred until after the pilot has been completed and reviewed.
+Preserve API contracts and shared backend authentication, validation, authorisation and database-access controls. Refactor or consolidate handlers only where a verified correctness, security, reliability or maintainability issue justifies the change and the work is within an approved task.
+
+Validate the Vercel frontend, grouped API runtime and shared non-production Supabase testing database together as one integrated system. Production cutover, external scheduler deactivation, domain/DNS changes and hosted-secret changes require separate explicit approval.
 
 
 ---
