@@ -224,7 +224,7 @@ async function createOrder(request, body) {
        FOR UPDATE OF ci`,
       [idempotencyKey],
     );
-    if (existing.rowCount) {
+    if (existing.rows.length) {
       if (existing.rows[0].request_fingerprint !== requestFingerprint) {
         await client.query('ROLLBACK');
         return error('This checkout key was already used with different order details. Start a new checkout attempt.', 409);
