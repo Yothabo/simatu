@@ -1,12 +1,10 @@
 import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
-  'admin-marketplace-discovery-intelligence': () => import('../server/functions/admin-marketplace-discovery-intelligence.mjs'),
   'admin-marketplace-discovery-tiles': () => import('../server/functions/admin-marketplace-discovery-tiles.mjs'),
   'admin-marketplace-media-audit': () => import('../server/functions/admin-marketplace-media-audit.mjs'),
   'admin-marketplace-media': () => import('../server/functions/admin-marketplace-media.mjs'),
   'admin-marketplace-taxonomy': () => import('../server/functions/admin-marketplace-taxonomy.mjs'),
-  'admin-store-marketplace-taxonomy': () => import('../server/functions/admin-store-marketplace-taxonomy.mjs'),
 };
 
 async function dispatch(request) {
