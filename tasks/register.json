@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:57:41.848Z",
+  "updatedAt": "2026-12-29T23:13:07.790Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9391,7 +9391,14 @@
         "tests/unit/task-request-processor.test.mjs"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Remote request processor transaction and CI verification",
+            "status": "passed",
+            "details": "Automated transaction tests now exercise request retention after task-controller and unit-test failures, and successful processing semantics: the inbox file is archived only after all checks, the archive records owner/run metadata, the bot commit is pushed to codex/simatu-work, and the working tree is clean. GitHub Build Verification run 52633991372 passed task validation, task scope, whitespace, task-controller tests, TypeScript, production build and unit tests; Supabase Read-Only Audit run 52633991276 passed. Earlier owner-authored request runs 52630279900, 52630811782, 52631179651 and 52631892878 passed both verification and processor jobs. Vercel preview checks are rate-limited and are not an acceptance requirement for this task; no deployment is claimed.",
+            "recordedAt": "2026-12-29T23:13:07.790Z"
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [],

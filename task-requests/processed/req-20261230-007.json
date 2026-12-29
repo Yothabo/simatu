@@ -7,5 +7,12 @@
     "name": "Remote request processor transaction and CI verification",
     "status": "passed",
     "details": "Automated transaction tests now exercise request retention after task-controller and unit-test failures, and successful processing semantics: the inbox file is archived only after all checks, the archive records owner/run metadata, the bot commit is pushed to codex/simatu-work, and the working tree is clean. GitHub Build Verification run 52633991372 passed task validation, task scope, whitespace, task-controller tests, TypeScript, production build and unit tests; Supabase Read-Only Audit run 52633991276 passed. Earlier owner-authored request runs 52630279900, 52630811782, 52631179651 and 52631892878 passed both verification and processor jobs. Vercel preview checks are rate-limited and are not an acceptance requirement for this task; no deployment is claimed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-29T23:13:31.085Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52634381021",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52634381021"
   }
 }
