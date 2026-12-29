@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-018",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T15:30:24.833Z",
+  "updatedAt": "2026-12-29T15:32:51.410Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -5661,9 +5661,9 @@
             "details": "GitHub Actions build verification run 49780818126 passed dependency installation, task-register validation, changed-file scope guard, task-controller tests, TypeScript, production build and all unit tests: 84 files / 629 tests. New tests exercise trusted-IP HMAC key separation and rotation, atomic database call, 429 + Retry-After before body parsing, fail-closed 503, invalid DB responses and SQL privilege/privacy assertions. Supabase read-only audit run 49780818083 passed. Read-only live schema check confirmed the limiter table and function are absent; no hosted database objects or data were changed. Hosted SQL activation and Preview HTTP verification remain gated on explicit approval."
           },
           {
-            "name": "Vercel-only local development documentation",
+            "name": "Local integrated Vite/Vercel dev workflow",
             "status": "passed",
-            "details": "README now documents the integrated Vite frontend at 127.0.0.1:5173 and Vercel development runtime at 127.0.0.1:3000. Owner confirmed npm run dev:local starts both processes and the frontend works."
+            "details": "README documents Vite at 127.0.0.1:5173 and Vercel dev at 127.0.0.1:3000. Owner confirmed npm run dev:local starts both processes, the homepage renders, and GET /api/marketplace-categories through the Vite proxy on port 5173 returns HTTP 200."
           },
           {
             "name": "Shared non-production discovery limiter database installation",
@@ -5709,7 +5709,7 @@
       },
       "finalDiffReviewed": true,
       "outstanding": [
-        "Authenticated Preview journeys (admin, checkout, orders, refunds, invitations and email delivery) and a linked local `vercel dev` smoke test remain outstanding. Public/read-only Preview checks do not establish authenticated pilot readiness.",
+        "Authenticated Preview journeys (admin, checkout, orders, refunds, invitations and email delivery) remain outstanding. The owner has verified the local Vite frontend, Vercel API runtime and proxied public API smoke test; local development startup is no longer a blocker.",
         "Reservation expiry is implemented as an authenticated Vercel handler. The Netlify source scheduler runs every five minutes. A matching Supabase Cron + pg_net SQL template is committed at supabase/operations/marketplace-reservation-expiry-cron.sql, using Vault-backed endpoint and bearer-secret values. Read-only inspection found Vault installed but pg_cron and pg_net absent. Enabling extensions, adding Vault secrets, configuring Vercel runtime secrets/feature flag and scheduling/validating the job require separate explicit owner approval. Keep the Netlify scheduler active until the replacement has been verified; never run both schedulers concurrently.",
         "Discovery-event limiter SQL is applied to the shared non-production Simatu Supabase project (tudcfupmilawoakmsrum, eu-west-1). The counter table and SECURITY INVOKER function are in the non-exposed private schema; anon, authenticated and service_role have no schema, table or function access. A rolled-back transactional test confirmed 60 accepted requests and the 61st rejected. Complete Vercel Preview integration checks (normal ingestion, 429 + Retry-After, independent IP counters, fail-closed 503 and no raw IP persistence), then retain Netlify source/configuration until full deployed Preview parity is proven.",
         "Retain Netlify source files, netlify.toml and public/_redirects until Vercel Preview/runtime, authenticated journeys, email delivery, discovery-event rate-limit parity, Supabase Cron execution and operational parity are verified. Production cutover, domain/DNS changes and Netlify scheduler deactivation require separate explicit approval.",
@@ -5719,7 +5719,7 @@
         "Complete an authenticated admin upload against the current Vercel Preview using a JPEG/JXL pair within the 4 MiB combined limit. Verify the handler returns success, both objects are stored with valid signatures and dimensions, media metadata and category/subcategory references commit correctly, both public URLs deliver the expected formats, and the media audit reports no orphan objects."
       ],
       "createdAt": "2026-12-13T20:06:19.193Z",
-      "updatedAt": "2026-12-29T15:30:24.833Z",
+      "updatedAt": "2026-12-29T15:32:51.410Z",
       "priority": "P0",
       "workstream": "foundation",
       "dependsOn": [],

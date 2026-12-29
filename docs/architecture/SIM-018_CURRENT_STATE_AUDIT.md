@@ -834,7 +834,7 @@ The local development entrypoints now match the Vercel-first architecture and th
 - `npm run dev` starts the frontend-only Vite server on `127.0.0.1:5173`.
 - `npm run dev:local` loads the local environment and starts the Vite frontend on `127.0.0.1:5173` plus the Vercel development runtime on `127.0.0.1:3000`.
 - The Vite development proxy forwards `/api` requests to the Vercel runtime. The browser must open the frontend on port 5173; port 3000 is the API/runtime side.
-- The owner confirmed that the combined local workflow starts both processes and the frontend works. README instructions were corrected to match.
+- The owner confirmed that the combined local workflow starts both processes, the homepage renders, and `GET /api/marketplace-categories` through the Vite proxy on port 5173 returns HTTP 200. README instructions were corrected to match.
 
 ### 23.2 Netlify-to-Vercel function inventory
 
