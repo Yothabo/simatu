@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:50:18.324Z",
+  "updatedAt": "2026-12-29T22:52:44.491Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9285,7 +9285,7 @@
       "title": "Enable owner-controlled remote task management through GitHub Actions",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -9325,6 +9325,10 @@
         "inspect": {
           "evidence": "INSPECT complete. Reviewed the remote codex/simatu-work branch, task controller lifecycle and branch guards, SIM-059 scope, existing build-verification workflow, GitHub Actions permissions and event model. Implemented and exercised a real owner-authored request: run 52630279900 passed the standard build job and remote processor job; the controller saved a checkpoint with zero changed source paths, all required validation commands passed, the request was archived, and the GITHUB_TOKEN bot commit was pushed to codex/simatu-work. The main branch and beta branch were not accessed.",
           "completedAt": "2026-12-29T22:50:18.324Z"
+        },
+        "assess": {
+          "evidence": "ASSESS complete. Selected the existing Simatu Build Verification workflow as the remote request entrypoint so the feature-branch workflow is already event-enabled and the normal CI gate runs first. The separate processor workflow was removed in favour of a serialized post-verification job with contents:write scoped to that job; the standard verify job retains read-only permissions. Requests are one strict version-1 JSON file per commit, owner-only, repository- and codex/simatu-work-restricted, processed from the exact before/after git diff, validated against command-specific schemas, and passed to the controller as argument arrays. The request file is restored before controller execution; task-requests paths are excluded from task source-scope accounting; all required checks run before bot commit; successful requests are archived with actor and run URL; failures leave inbox requests available. A real checkpoint request completed successfully in run 52630811782. No database, production, main or beta changes.",
+          "completedAt": "2026-12-29T22:52:44.491Z"
         }
       },
       "checkpoints": [
@@ -9340,6 +9344,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-29T22:50:18.324Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-29T22:52:44.491Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -9359,7 +9371,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T21:38:30.113Z",
-      "updatedAt": "2026-12-29T22:50:18.324Z",
+      "updatedAt": "2026-12-29T22:52:44.491Z",
       "workstream": "engineering-governance",
       "queueSequence": 27,
       "blocksProduction": false,
