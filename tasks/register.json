@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-047",
   "nextTaskId": "SIM-048",
-  "updatedAt": "2026-12-29T16:31:00.000Z",
+  "updatedAt": "2026-12-29T18:30:22.623Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -1984,10 +1984,44 @@
           "evidence": "Plan: SIM-047 will remove only customer-facing goods-shopping routes, cart persistence/overlay, product discovery/detail components, product search/card/carousel code and product-only frontend types/tests; preserve the Moodboard tile/gesture foundation, provider network application, profile/guest lead paths and service discovery entrypoint. Update AGENTS.md and the active strategy documentation. Split admin commerce retirement into SIM-048 and product API/runtime retirement into SIM-049; sequence service taxonomy/Moodboard replacement in SIM-050, provider tenancy/request feed in SIM-051, commission ledger in SIM-052, guest lead/admin lifecycle in SIM-053, Intelligence in SIM-054, destructive DB reset in SIM-055, trust/safety in SIM-056 and analytics in SIM-057. Keep database tables, provider tenancy, reservation expiry and storage objects intact until their dependent tasks are complete. Owner's instruction 'Proceed' authorizes implementation of this service-only plan; no merge/deploy/protected-branch operation is included.",
           "approvedToImplement": true,
           "completedAt": "2026-12-29T16:27:00.000Z"
+        },
+        "implement": {
+          "evidence": "Removed the customer-facing goods-shopping routes and global cart persistence; removed product detail/discovery pages, product cards, product ranking, product catalogue API client, product predictive-search results, cart/checkout UI and their customer-only tests. Kinetic Moodboard retains its tile/gesture/category/subcategory foundation and now presents service-provider empty states with category-only search. Preserved profile, guest lead path, provider application and provider-service/booking systems. Admin commerce screens and backend handlers remain untouched for SIM-048/SIM-049. No database, auth, storage, environment or deployment changes were made."
         }
       },
       "checkpoints": [],
-      "changedFiles": [],
+      "changedFiles": [
+        "scripts/check-architecture.js",
+        "src/app/App.tsx",
+        "src/app/MarketplaceCartOverlay.css",
+        "src/shared/cart/CartContext.tsx",
+        "src/shared/marketplace/marketplaceProducts.ts",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/MarketplaceProductCard.tsx",
+        "src/systems/homepage/discover/MarketplaceProductMoodboard.tsx",
+        "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
+        "src/systems/homepage/discover/MoodboardSearchBar.tsx",
+        "src/systems/homepage/discover/RecommendedProductShowcase.tsx",
+        "src/systems/homepage/discover/discovery-engine.ts",
+        "src/systems/homepage/discover/marketplace-product-card.css",
+        "src/systems/homepage/discover/moodboard-search.css",
+        "src/systems/homepage/discover/search-bar-expansion.css",
+        "src/systems/homepage/index.ts",
+        "src/systems/homepage/pages/MarketplaceProductDetailPage.tsx",
+        "src/systems/homepage/pages/MarketplaceProductDiscoveryPage.tsx",
+        "src/systems/marketplace/cart/components/MarketplaceCheckoutModal.tsx",
+        "src/systems/marketplace/cart/components/RippleButton.tsx",
+        "src/systems/marketplace/cart/pages/MarketplaceCartPage.css",
+        "src/systems/marketplace/cart/pages/MarketplaceCartPage.tsx",
+        "src/systems/marketplace/index.ts",
+        "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/MarketplaceCartVariantPersistence.test.tsx",
+        "tests/unit/MarketplaceProductCard.test.tsx",
+        "tests/unit/MarketplaceProductDetailPage.test.tsx",
+        "tests/unit/MarketplaceProductMoodboard.test.tsx",
+        "tests/unit/discovery-engine.test.ts",
+        "tests/unit/marketplace-products-cache.test.ts"
+      ],
       "verification": {
         "checks": []
       },
@@ -1999,7 +2033,7 @@
         "Do not delete customer-account or guest lead paths until SIM-053 has inspected and preserved the lead-generation use case."
       ],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:27:00.000Z",
+      "updatedAt": "2026-12-29T18:30:22.623Z",
       "workstream": "service-marketplace",
       "queueSequence": 24,
       "blocksProduction": false,
