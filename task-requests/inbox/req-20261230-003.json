@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-003",
+  "command": "advance",
+  "taskId": "SIM-059",
+  "args": {
+    "evidence": "ASSESS complete. Selected the existing Simatu Build Verification workflow as the remote request entrypoint so the feature-branch workflow is already event-enabled and the normal CI gate runs first. The separate processor workflow was removed in favour of a serialized post-verification job with contents:write scoped to that job; the standard verify job retains read-only permissions. Requests are one strict version-1 JSON file per commit, owner-only, repository- and codex/simatu-work-restricted, processed from the exact before/after git diff, validated against command-specific schemas, and passed to the controller as argument arrays. The request file is restored before controller execution; task-requests paths are excluded from task source-scope accounting; all required checks run before bot commit; successful requests are archived with actor and run URL; failures leave inbox requests available. A real checkpoint request completed successfully in run 52630811782. No database, production, main or beta changes."
+  }
+}
