@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-047",
   "nextTaskId": "SIM-048",
-  "updatedAt": "2026-12-29T16:27:00.000Z",
+  "updatedAt": "2026-12-29T16:31:00.000Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -8431,6 +8431,56 @@
       "updatedAt": "2026-12-25T16:16:28.075Z",
       "blockedAt": "2026-12-29T16:05:00.000Z",
       "blockedReason": "Superseded/resequenced by the owner-approved service-only Simatu strategy. Do not resume the dual product/storefront/cart/checkout scope; use the new service-marketplace tasks."
+    },
+    {
+      "id": "SIM-058",
+      "title": "Complete Vercel runtime parity and retire legacy Netlify runtime code",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P1",
+      "dependsOn": [
+        "SIM-049",
+        "SIM-055"
+      ],
+      "scope": [
+        "api",
+        "server/functions",
+        "netlify",
+        "netlify.toml",
+        "vercel.json",
+        "scripts",
+        "tests",
+        "package.json",
+        "package-lock.json",
+        "docs/architecture",
+        "tasks/register.json"
+      ],
+      "objective": "Complete the previously approved Vercel-only runtime architecture after service APIs and the destructive product-data retirement are complete. Verify every remaining service/admin/auth route and scheduled operation on Vercel, then remove legacy Netlify runtime code and configuration. Do not deploy, cut over production, change domains/secrets or deactivate an external scheduler without its separately required approval.",
+      "acceptanceCriteria": [
+        "Inventory all remaining API routes, shared runtime modules, scheduled functions, CI workflows and local-development scripts; prove every required service/admin/auth route has a Vercel implementation.",
+        "Verify provider service, provider discovery, provider bookings, guest lead, admin invitation, notification, media and generic Intelligence endpoints on the Vercel runtime.",
+        "Confirm the legacy product reservation-expiry job is no longer required after SIM-055 and remove only its obsolete route/function/schedule references.",
+        "Remove Netlify function mirrors, Netlify-specific runtime dependencies, netlify.toml and Netlify CI references only after route parity and scheduler ownership are verified.",
+        "Keep Vercel as the only application/API runtime and retain the working local Vite 5173 plus Vercel API 3000 workflow.",
+        "Do not introduce NestJS, a second backend, a new branch or a production/Beta environment split.",
+        "No deployment, production cutover, domain/DNS change, hosted secret mutation or external Netlify cron deactivation is performed without separate explicit owner approval."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "External scheduler deactivation and any deployment/cutover require separate explicit approval."
+      ],
+      "createdAt": "2026-12-29T16:31:00.000Z",
+      "updatedAt": "2026-12-29T16:31:00.000Z",
+      "workstream": "service-marketplace",
+      "queueSequence": 35,
+      "blocksProduction": false
     }
   ],
   "programme": {
