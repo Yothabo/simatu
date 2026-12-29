@@ -59,8 +59,8 @@ export function validateRequest(value, expectedId) {
     case 'create':
       textValue(args.title, 'args.title', 160);
       if (!['P0', 'P1', 'P2'].includes(args.priority)) throw new Error('args.priority must be P0, P1 or P2.');
-      stringList(args.dependsOn ?? [], 'args.dependsOn', TASK_PATTERN, 20, 7);
-      stringList(args.scope ?? [], 'args.scope', /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9_./-]+$/, 40, 180);
+      if (args.dependsOn !== undefined) stringList(args.dependsOn, 'args.dependsOn', TASK_PATTERN, 20, 7);
+      if (args.scope !== undefined) stringList(args.scope, 'args.scope', /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9_./-]+$/, 40, 180);
       break;
     case 'advance':
       textValue(args.evidence, 'args.evidence', 5000);
