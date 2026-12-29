@@ -17,9 +17,6 @@
     "test:unit": "vitest run tests/unit",
     "check-architecture": "node scripts/check-architecture.js",
     "images:unsplash-curate": "node scripts/unsplash-curate-discovery.mjs",
-    "qa:marketplace:db": "node scripts/qa-marketplace-db.mjs",
-    "qa:marketplace:api": "node scripts/qa-marketplace-api.mjs",
-    "qa:marketplace:ui": "node tests/e2e/marketplace-discovery.e2e.mjs",
     "task:status": "node scripts/task-controller.mjs status",
     "task:create": "node scripts/task-controller.mjs create",
     "task:activate": "node scripts/task-controller.mjs activate",
@@ -34,7 +31,6 @@
     "task:guard": "node scripts/task-controller.mjs guard",
     "task:pause": "node scripts/task-controller.mjs pause",
     "task:resume": "node scripts/task-controller.mjs resume",
-    "fixtures:pharmaceuticals:generate": "node scripts/generate-pharmaceuticals-beta-fixtures.mjs",
     "task:guard:ui": "TASK_UI_MAINTENANCE=1 node scripts/task-controller.mjs guard",
     "dev:vercel": "set -a && . ./.env && set +a && npx --yes vercel dev --listen 3000"
   },
@@ -89,14 +85,9 @@
   },
   "keywords": [
     "simatu",
-    "commerce-platform",
-    "ecommerce",
-    "product-catalogue",
-    "inventory-management",
-    "order-management",
-    "business-administration",
     "react",
     "typescript",
-    "vite"
+    "vite",
+    "service-marketplace"
   ]
 }
