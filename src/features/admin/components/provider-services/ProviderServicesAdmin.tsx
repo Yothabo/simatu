@@ -244,7 +244,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
         <div>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--admin-text-tertiary)' }}>Provider catalogue</p>
           <h1 style={{ margin: '5px 0', fontSize: 25, fontWeight: 750, color: 'var(--admin-text-primary)' }}>Services</h1>
-          <p style={{ margin: 0, maxWidth: 560, fontSize: 13, lineHeight: 1.5, color: 'var(--admin-text-secondary)' }}>Create the services your provider offers. Physical products remain managed centrally by Simatu Marketplace.</p>
+          <p style={{ margin: 0, maxWidth: 560, fontSize: 13, lineHeight: 1.5, color: 'var(--admin-text-secondary)' }}>Create and manage the services your team delivers. Simatu is focused on independent service providers; product selling is not part of this platform.</p>
         </div>
         <button type="button" style={{ ...buttonStyle, background: 'var(--admin-text-primary)', color: 'var(--admin-surface)' }} onClick={() => { setShowForm((value) => !value); setError(''); }}>
           {showForm ? 'Close form' : 'Add service'}
