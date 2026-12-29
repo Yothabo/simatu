@@ -2,6 +2,8 @@ name: Simatu Build Verification
 on:
   push:
     branches: [codex/simatu-work]
+    paths-ignore:
+      - 'task-requests/**'
   pull_request:
     branches: [codex/simatu-work]
 permissions:

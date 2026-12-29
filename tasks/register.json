@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-049",
+  "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T21:38:30.113Z",
+  "updatedAt": "2026-12-29T22:22:43.128Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2413,7 +2413,7 @@
       "id": "SIM-049",
       "title": "Retire product-commerce APIs, runtime routes and backend-only modules",
       "taskType": "standard",
-      "status": "active",
+      "status": "paused",
       "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
@@ -2583,6 +2583,14 @@
             "tests/unit/vercel/api-route-map.test.mjs",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Owner approved prioritizing SIM-059 to establish remote-only task management before resuming SIM-049. Preserve SIM-049 at IMPLEMENT with all existing evidence and verification state.",
+          "stage": "implement",
+          "createdAt": "2026-12-29T22:22:43.128Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote task resequencing",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -2719,11 +2727,181 @@
         "Service discovery event semantics and the deterministic availability-first layout are finalized in SIM-050/SIM-057."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T21:18:45.093Z",
+      "updatedAt": "2026-12-29T22:22:43.128Z",
       "workstream": "service-marketplace",
       "queueSequence": 26,
       "blocksProduction": false,
-      "activatedAt": "2026-12-29T20:15:16.565Z"
+      "activatedAt": "2026-12-29T20:15:16.565Z",
+      "pausedState": {
+        "currentStage": "implement",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "INSPECT complete: Audited Vercel route map and all grouped API dispatchers; compared server/functions and Netlify mirrors; traced KineticMoodboard, admin Moodboard preview, ProviderServicesAdmin and provider-category participation. Identified product commerce handlers, product-only discovery ranking/settings, retired Business Center and orphaned platform marketing/admin APIs. Confirmed marketplace-categories and marketplace-subcategories remain live dependencies for provider service administration and admin Moodboard. Confirmed reservation expiry must remain until SIM-055. No source or hosted data changes.",
+            "completedAt": "2026-12-29T20:21:22.258Z"
+          },
+          "assess": {
+            "evidence": "ASSESS complete: The current runtime still exposes product/business discovery, product catalogue, customer directory, inventory, order/refund, store category assignment, purchase-ranked discovery layout, pharmaceutical/product validation, product order email, Business Center and platform advertising/campaign/service admin handlers. Provider discovery, service CRUD, availability, bookings, category participation, provider reviews, admin invitations/session, Moodboard taxonomy/media/tiles, customer account, generic event ingestion and Intelligence outbox are service-relevant or shared and must remain. Category/subcategory read APIs are transitional provider dependencies. No database cleanup or scheduler change belongs in SIM-049.",
+            "completedAt": "2026-12-29T20:21:22.258Z"
+          },
+          "plan": {
+            "evidence": "PLAN: Retire product-commerce and orphaned product/admin APIs from Vercel routes, grouped dispatch, server/functions and Netlify mirrors; delete product-only shared helpers, fixtures, scripts, tests and unused product-ranking code. Preserve provider APIs, admin security/invitations, guest/customer account, generic shared infrastructure, service taxonomy/media/tiles, discovery events and Intelligence outbox. Keep reservation expiry and its schedule until SIM-055. Update architecture guard, Vercel route-map tests, package scripts/keywords and service-only architecture documentation. Owner's approved service-only transition authorizes implementation. No database, hosted configuration, secrets, storage, scheduler, production or protected-branch changes.",
+            "completedAt": "2026-12-29T20:21:22.258Z",
+            "approvedToImplement": true
+          },
+          "implement": {
+            "evidence": "IMPLEMENT source batch is committed on codex/simatu-work at 33a91eb64aea48218056c800108df2c0d9acbdc9. Removed retired product/business discovery, catalogue, inventory, orders, customer-directory, store-category assignment, purchase-ranked layout, product discovery intelligence, Business Center, platform ads/campaign/service administration routes and grouped dispatchers; deleted corresponding server/Netlify handler mirrors, product-only shared helpers, fixture generator, QA scripts, order-email helper, product ranking engine and commerce-only tests. Preserved provider discovery/profile/services/prices/availability/bookings/category participation/media/reviews, admin auth/invitations/session/activity, guest customer-account, Moodboard taxonomy/media/tiles, discovery events, Intelligence events/outbox, shared Resend/TLS/pool telemetry/provider fixtures and reservation expiry. Added service-only API route/architecture regression checks and updated API architecture documentation. Initial CI exposed a stale workflow syntax-check step referencing the deleted fixture generator; removing that obsolete check is the only additional change in this checkpoint. No database, hosted secrets, storage, scheduler, production or protected-branch operations.",
+            "completedAt": "2026-12-29T20:41:00.000Z"
+          }
+        },
+        "verification": {
+          "checks": [
+            {
+              "name": "Retained Vercel route and handler inventory",
+              "status": "passed",
+              "details": "Static branch-tree audit: all 33 configured API routes map uniquely to an existing Vercel grouped entrypoint and server handler; all 33 server handlers are referenced; no retired product-commerce handler paths remain. Provider, admin, guest, discovery, Intelligence and reservation-expiry routes are retained."
+            },
+            {
+              "name": "Supabase read-only audit",
+              "status": "passed",
+              "details": "Supabase Read-Only Audit workflow run 52608360385 completed successfully; no database writes were performed."
+            },
+            {
+              "name": "Build verification workflow",
+              "status": "failed",
+              "details": "Run 52608360356 stopped at the pre-build syntax-check step because it referenced scripts/generate-pharmaceuticals-beta-fixtures.mjs, intentionally removed by SIM-049. The obsolete workflow step was removed in commit bace7e319195e8c52638f640d1d2c4266a107577; the connector did not produce a new Actions run for the API-created commits, so task validation, scope guard, task-controller tests, TypeScript, production build and unit tests remain unverified."
+            },
+            {
+              "name": "Vercel deployment status",
+              "status": "failed",
+              "details": "Vercel – simatu and Vercel – sandbox-desktops reported build-rate-limit failures. No successful Preview deployment or readiness claim is made."
+            },
+            {
+              "name": "TypeScript, architecture build and unit tests",
+              "status": "not-run",
+              "details": "The failed workflow stopped before these steps; run locally after pulling the latest codex/simatu-work commit."
+            }
+          ]
+        },
+        "changedFiles": [
+          ".github/workflows/simatu-build-verification.yml",
+          "api/admin-marketplace.mjs",
+          "api/core.mjs",
+          "api/marketplace-catalogue.mjs",
+          "api/marketplace-discovery.mjs",
+          "api/marketplace-operations.mjs",
+          "api/platform.mjs",
+          "docs/architecture/API_ARCHITECTURE.md",
+          "netlify/functions/_shared/marketplace-order-email.mjs",
+          "netlify/functions/_shared/organic-ranking.mjs",
+          "netlify/functions/_shared/pharmaceutical-eligibility.mjs",
+          "netlify/functions/_shared/product-validation.mjs",
+          "netlify/functions/admin-marketplace-discovery-intelligence.mjs",
+          "netlify/functions/admin-store-marketplace-taxonomy.mjs",
+          "netlify/functions/business-center.mjs",
+          "netlify/functions/marketplace-businesses.mjs",
+          "netlify/functions/marketplace-category-assignments.mjs",
+          "netlify/functions/marketplace-customers.mjs",
+          "netlify/functions/marketplace-discovery-layout.mjs",
+          "netlify/functions/marketplace-inventory.mjs",
+          "netlify/functions/marketplace-orders.mjs",
+          "netlify/functions/marketplace-products.mjs",
+          "netlify/functions/simatu-platform-ads.mjs",
+          "netlify/functions/simatu-platform-campaigns.mjs",
+          "netlify/functions/simatu-platform-services.mjs",
+          "package.json",
+          "scripts/check-architecture.js",
+          "scripts/check-inventory.mjs",
+          "scripts/generate-pharmaceuticals-beta-fixtures.mjs",
+          "scripts/marketplace-ownership-guard.mjs",
+          "scripts/qa-marketplace-api.mjs",
+          "scripts/qa-marketplace-db.mjs",
+          "server/functions/_shared/marketplace-order-email.mjs",
+          "server/functions/_shared/organic-ranking.mjs",
+          "server/functions/_shared/pharmaceutical-eligibility.mjs",
+          "server/functions/_shared/product-validation.mjs",
+          "server/functions/admin-marketplace-discovery-intelligence.mjs",
+          "server/functions/admin-store-marketplace-taxonomy.mjs",
+          "server/functions/business-center.mjs",
+          "server/functions/marketplace-businesses.mjs",
+          "server/functions/marketplace-category-assignments.mjs",
+          "server/functions/marketplace-customers.mjs",
+          "server/functions/marketplace-discovery-layout.mjs",
+          "server/functions/marketplace-inventory.mjs",
+          "server/functions/marketplace-orders.mjs",
+          "server/functions/marketplace-products.mjs",
+          "server/functions/simatu-platform-ads.mjs",
+          "server/functions/simatu-platform-campaigns.mjs",
+          "server/functions/simatu-platform-services.mjs",
+          "src/systems/homepage/discover/discovery-engine.ts",
+          "tasks/register.json",
+          "tests/e2e/marketplace-discovery.e2e.mjs",
+          "tests/integration/order-items-db.integration.mjs",
+          "tests/integration/orders-db.integration.mjs",
+          "tests/unit/admin-marketplace-discovery-intelligence.test.ts",
+          "tests/unit/discovery-engine.test.ts",
+          "tests/unit/marketplace-admin-test-refunds.test.ts",
+          "tests/unit/marketplace-attribute-validation.test.ts",
+          "tests/unit/marketplace-businesses-api.test.ts",
+          "tests/unit/marketplace-checkout-idempotency.test.ts",
+          "tests/unit/marketplace-checkout-payment.test.ts",
+          "tests/unit/marketplace-checkout-pharmaceutical.test.ts",
+          "tests/unit/marketplace-checkout-throttle.test.ts",
+          "tests/unit/marketplace-checkout-variant-integrity.test.ts",
+          "tests/unit/marketplace-customers-api.test.ts",
+          "tests/unit/marketplace-inventory-api.test.ts",
+          "tests/unit/marketplace-order-audit.test.ts",
+          "tests/unit/marketplace-order-email.test.ts",
+          "tests/unit/marketplace-order-state.test.ts",
+          "tests/unit/marketplace-ownership-guard.test.ts",
+          "tests/unit/marketplace-products-api.test.ts",
+          "tests/unit/marketplace-products-cache.test.ts",
+          "tests/unit/marketplace-simulated-refund.test.ts",
+          "tests/unit/organic-ranking.test.ts",
+          "tests/unit/pharmaceutical-attribute-catalogue-migration.test.ts",
+          "tests/unit/pharmaceutical-baby-care-attributes.test.ts",
+          "tests/unit/pharmaceutical-digestive-product-attributes.test.ts",
+          "tests/unit/pharmaceutical-ear-eye-attributes.test.ts",
+          "tests/unit/pharmaceutical-eligibility.test.ts",
+          "tests/unit/pharmaceutical-first-aid-attributes.test.ts",
+          "tests/unit/pharmaceutical-hair-scalp-attributes.test.ts",
+          "tests/unit/pharmaceutical-medical-device-attributes.test.ts",
+          "tests/unit/pharmaceutical-nasal-care-attributes.test.ts",
+          "tests/unit/pharmaceutical-oral-dental-attributes.test.ts",
+          "tests/unit/pharmaceutical-single-sku-variant-backfill.test.ts",
+          "tests/unit/pharmaceutical-skincare-catalogue-content.test.ts",
+          "tests/unit/pharmaceutical-skincare-public-content.test.ts",
+          "tests/unit/pharmaceutical-smoking-cessation-attributes.test.ts",
+          "tests/unit/pharmaceutical-supplement-attributes.test.ts",
+          "tests/unit/pharmaceutical-supplement-product-mapping.test.ts",
+          "tests/unit/pharmaceutical-support-demo-variant-pack-sizes.test.ts",
+          "tests/unit/pharmaceutical-support-device-attributes.test.ts",
+          "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts",
+          "tests/unit/product-validation.test.ts",
+          "tests/unit/vercel/api-route-map.test.mjs",
+          "vercel.json",
+          "tests/unit/vercel-database-tls.test.ts"
+        ],
+        "outstanding": [
+          "The existing reservation-expiry scheduler must remain until the product reservation records are cleared in SIM-055.",
+          "Service discovery event semantics and the deterministic availability-first layout are finalized in SIM-050/SIM-057."
+        ],
+        "checkpointCount": 3,
+        "pausedAt": "2026-12-29T22:22:43.128Z",
+        "reason": "Owner approved prioritizing SIM-059 to establish remote-only task management before resuming SIM-049. Preserve SIM-049 at IMPLEMENT with all existing evidence and verification state.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "remote task resequencing"
+      },
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-29T22:22:43.128Z",
+          "stage": "implement",
+          "reason": "Owner approved prioritizing SIM-059 to establish remote-only task management before resuming SIM-049. Preserve SIM-049 at IMPLEMENT with all existing evidence and verification state.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote task resequencing",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-29T22:22:43.128Z"
     },
     {
       "id": "SIM-050",
@@ -9106,18 +9284,18 @@
       "id": "SIM-059",
       "title": "Enable owner-controlled remote task management through GitHub Actions",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P1",
-      "dependsOn": [
-        "SIM-049"
-      ],
+      "dependsOn": [],
       "scope": [
         ".github/workflows/task-request-processor.yml",
         "scripts/process-task-request.mjs",
         "tests/unit/task-request-processor.test.mjs",
         "docs/engineering/REMOTE_TASK_CONTROL.md",
-        "tasks/register.json"
+        "tasks/register.json",
+        "scripts/task-controller.mjs",
+        "task-requests"
       ],
       "acceptanceCriteria": [
         "Provide a documented GitHub-based request-file interface for remote task lifecycle operations without requiring a local Termux checkout.",
@@ -9134,23 +9312,34 @@
         "Prevent recursive processing when the workflow commits the processed request deletion.",
         "Document how to submit a request through GitHub, the supported schema/commands, expected results, failure recovery and audit trail.",
         "Add automated tests for malformed requests, unsupported commands, unsafe arguments, branch/actor restrictions, request retention on failure and successful processing semantics.",
-        "Do not modify protected branches, repository rules, production deployments, hosted application secrets, database state or unrelated task state."
+        "Do not modify protected branches, repository rules, production deployments, hosted application secrets, database state or unrelated task state.",
+        "Only the repository owner account may submit or dispatch requests; reject all other actors, repositories and refs, and hard-fail outside codex/simatu-work.",
+        "Use one strict versioned JSON request per commit, an explicit command allowlist, exact per-command schemas, bounded inputs and argument-array execution without shell evaluation.",
+        "Archive successfully processed request IDs in a processed ledger to prevent replay; retain pending requests unchanged after any validation, controller, verification or push failure.",
+        "Keep request-file bookkeeping outside task scope accounting while ensuring mixed source changes remain subject to normal task scope guards.",
+        "Run task validation, scope guard, task-controller tests, TypeScript, architecture checks, production build and unit tests remotely before committing the task-state change.",
+        "Serialize processing, use minimum required permissions and a bot commit identity; GITHUB_TOKEN-generated commits must not recursively trigger the processor."
       ],
       "stageRecords": {},
       "checkpoints": [],
-      "changedFiles": [],
+      "changedFiles": [
+        ".github/workflows/task-request-processor.yml",
+        "scripts/process-task-request.mjs",
+        "scripts/task-controller.mjs",
+        "tests/unit/task-request-processor.test.mjs",
+        "docs/engineering/REMOTE_TASK_CONTROL.md"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [
-        "SIM-059 is queued behind active SIM-049; implementation must not begin until SIM-049 is complete and the task can be activated under the existing single-active-task rule."
-      ],
+      "outstanding": [],
       "createdAt": "2026-12-29T21:38:30.113Z",
-      "updatedAt": "2026-12-29T21:38:30.113Z",
+      "updatedAt": "2026-12-29T22:22:43.128Z",
       "workstream": "engineering-governance",
       "queueSequence": 27,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-29T22:22:43.128Z"
     }
   ],
   "programme": {

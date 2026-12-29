@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { assertRequestContext, buildControllerArgs, selectRequestPath, validateRequest } from '../../scripts/process-task-request.mjs';
+const request = (overrides = {}) => ({ version: 1, requestId: 'req-20261230-001', command: 'advance', taskId: 'SIM-059', args: { evidence: 'Inspection evidence recorded.' }, ...overrides });
+
+describe('remote task request schema', () => {
+  it('accepts a valid versioned request', () => expect(validateRequest(request(), 'req-20261230-001').taskId).toBe('SIM-059'));
+  it('rejects unsupported versions, commands, task IDs and unknown fields', () => {
+    expect(() => validateRequest(request({ version: 2 }), 'req-20261230-001')).toThrow(/version/);
+    expect(() => validateRequest(request({ command: 'exec' }), 'req-20261230-001')).toThrow(/Unsupported/);
+    expect(() => validateRequest(request({ taskId: 'main' }), 'req-20261230-001')).toThrow(/taskId/);
+    expect(() => validateRequest({ ...request(), shell: 'echo unsafe' }, 'req-20261230-001')).toThrow(/unsupported field/);
+  });
+  it('requires the request ID to match the committed filename', () => expect(() => validateRequest(request(), 'req-20261230-002')).toThrow(/match the inbox filename/));
+  it('rejects shell separators and control characters in controller values', () => {
+    expect(() => validateRequest(request({ args: { evidence: 'one;two' } }), 'req-20261230-001')).toThrow(/semicolons/);
+    expect(() => validateRequest(request({ args: { evidence: 'bad\nvalue' } }), 'req-20261230-001')).toThrow(/control characters/);
+  });
+  it('requires explicit approval before forwarding the implementation approval flag', () => {
+    const plan = request({ args: { evidence: 'Plan approved.', approved: true } });
+    expect(buildControllerArgs(validateRequest(plan, plan.requestId))).toEqual(['advance', 'SIM-059', '--evidence', 'Plan approved.', '--approved']);
+    expect(() => validateRequest(request({ args: { evidence: 'Plan.', approved: false } }), 'req-20261230-001')).toThrow(/only be true/);
+  });
+  it('validates create requests with bounded dependency and scope arrays', () => {
+    const create = request({ command: 'create', taskId: 'SIM-060', args: { title: 'New task', priority: 'P1', dependsOn: ['SIM-059'], scope: ['src/features'] } });
+    expect(buildControllerArgs(validateRequest(create, create.requestId))).toEqual(['create', 'SIM-060', 'New task', '--priority', 'P1', '--depends-on', 'SIM-059', '--scope', 'src/features']);
+    expect(() => validateRequest({ ...create, args: { ...create.args, scope: ['../outside'] } }, create.requestId)).toThrow(/invalid value/);
+  });
+  it('maps completion, verification and pause commands to argument arrays', () => {
+    const complete = request({ command: 'complete', args: { evidence: 'All checks passed.', outstanding: ['Follow-up one'] } });
+    expect(buildControllerArgs(validateRequest(complete, complete.requestId))).toEqual(['complete', 'SIM-059', '--evidence', 'All checks passed.', '--outstanding', 'Follow-up one']);
+    const check = request({ command: 'record-check', args: { name: 'CI', status: 'passed', details: 'Workflow passed.' } });
+    expect(buildControllerArgs(validateRequest(check, check.requestId))).toEqual(['record-check', 'SIM-059', '--name', 'CI', '--status', 'passed', '--details', 'Workflow passed.']);
+    const pause = request({ command: 'pause', args: { reason: 'Waiting for approval.' } });
+    expect(buildControllerArgs(validateRequest(pause, pause.requestId))).toEqual(['pause', 'SIM-059', '--reason', 'Waiting for approval.']);
+  });
+});
+describe('remote task request source and authorization', () => {
+  it('selects only one request file from a request-only push', () => {
+    const payload = { commits: [{ added: ['task-requests/inbox/req-20261230-001.json'], modified: [], removed: [] }] };
+    expect(selectRequestPath({ eventName: 'push', eventPayload: payload })).toBe('task-requests/inbox/req-20261230-001.json');
+  });
+  it('rejects mixed commits, multiple requests and deleted request files', () => {
+    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ added: ['task-requests/inbox/req-20261230-001.json', 'src/app.tsx'] }] } })).toThrow(/exactly one request file/);
+    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ added: ['task-requests/inbox/req-20261230-001.json'], removed: ['README.md'] }] } })).toThrow(/exactly one request file/);
+    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ removed: ['task-requests/inbox/req-20261230-001.json'] }] } })).toThrow(/exactly one request file/);
+  });
+  it('supports owner-dispatched retry of an existing request ID', () => expect(selectRequestPath({ eventName: 'workflow_dispatch', requestId: 'req-20261230-001' })).toBe('task-requests/inbox/req-20261230-001.json'));
+  it('rejects non-owner actors, other repositories and every branch except the work branch', () => {
+    expect(() => assertRequestContext({ actor: 'contributor', owner: 'Yothabo', repository: 'Yothabo/simatu', ref: 'refs/heads/codex/simatu-work' })).toThrow(/Only the repository owner/);
+    expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'other/repo', ref: 'refs/heads/codex/simatu-work' })).toThrow(/restricted to/);
+    for (const branch of ['refs/heads/main', 'refs/heads/beta', 'refs/heads/other']) expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'Yothabo/simatu', ref: branch })).toThrow(/restricted to refs/);
+    expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'Yothabo/simatu', ref: 'refs/heads/codex/simatu-work' })).not.toThrow();
+  });
+});

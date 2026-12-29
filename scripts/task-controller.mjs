@@ -221,7 +221,7 @@ export function validateRegister(data) {
 
 
 export function validateTaskChanges(data, paths, options = {}) {
-  const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json');
+  const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json' && !file.startsWith('task-requests/'));
   if (changedPaths.length === 0) return [];
   if (options.uiMaintenance === true) {
     const standing = data.tasks.find(item => isStandingTask(item) && item.status === 'standing');
