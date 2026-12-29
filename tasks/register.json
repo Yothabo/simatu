@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:54:59.309Z",
+  "updatedAt": "2026-12-29T22:57:41.848Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9285,7 +9285,7 @@
       "title": "Enable owner-controlled remote task management through GitHub Actions",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -9334,6 +9334,10 @@
           "evidence": "PLAN complete. The implementation is constrained to the existing codex branch build-verification workflow, a standalone Node request processor, task-controller scope filtering, focused tests, documentation and an inbox/processed audit trail. It must use the task controller as the sole lifecycle authority; enforce owner/repository/ref checks; accept one bounded versioned request per commit; pass arguments without a shell; restore a clean tree before controller execution; run full verification before bot commit; archive only after successful push; and never operate on main, beta, production, database state or hosted secrets. The plan was reviewed against the acceptance criteria and a real remote request has already passed end-to-end. Owner approval to prioritize and build SIM-059 was explicitly given; this request records that approval for the controller's PLAN-to-IMPLEMENT transition.",
           "completedAt": "2026-12-29T22:54:59.308Z",
           "approvedToImplement": true
+        },
+        "implement": {
+          "evidence": "IMPLEMENT complete on codex/simatu-work. Added scripts/process-task-request.mjs with strict version-1 schemas, command allowlist, bounded fields, target-task validation, branch/owner/repository guards, clean-tree restoration, array-based task-controller invocation, full remote verification, processed-request archive and bot commit/push. Updated scripts/task-controller.mjs so inbox/archive bookkeeping is excluded from source task-scope accounting. Integrated a post-verification, serialized owner-only processor job into .github/workflows/simatu-build-verification.yml; only that job receives contents:write, while the normal verification job remains read-only. Added focused request validation, authorization, target matching and diff-selection tests plus docs/engineering/REMOTE_TASK_CONTROL.md and request inbox/archive directories. Removed the redundant standalone processor workflow. End-to-end remote checkpoint and lifecycle requests were successfully processed and archived in runs 52630279900, 52630811782 and 52631179651. The latest full Build Verification run 52631520449 passed task governance, task-controller tests, TypeScript, architecture, production build and unit tests; the remote processor job also passed its own full validation sequence. No local checkout, database, production, main or beta changes.",
+          "completedAt": "2026-12-29T22:57:41.848Z"
         }
       },
       "checkpoints": [
@@ -9368,6 +9372,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-29T22:57:41.848Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -9384,7 +9396,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T21:38:30.113Z",
-      "updatedAt": "2026-12-29T22:54:59.308Z",
+      "updatedAt": "2026-12-29T22:57:41.848Z",
       "workstream": "engineering-governance",
       "queueSequence": 27,
       "blocksProduction": false,
