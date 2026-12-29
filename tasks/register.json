@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T21:18:45.093Z",
+  "updatedAt": "2026-12-29T21:38:30.113Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9100,6 +9100,56 @@
       "updatedAt": "2026-12-29T16:31:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 35,
+      "blocksProduction": false
+    },
+    {
+      "id": "SIM-059",
+      "title": "Enable owner-controlled remote task management through GitHub Actions",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P1",
+      "dependsOn": [
+        "SIM-049"
+      ],
+      "scope": [
+        ".github/workflows/task-request-processor.yml",
+        "scripts/process-task-request.mjs",
+        "tests/unit/task-request-processor.test.mjs",
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [
+        "Provide a documented GitHub-based request-file interface for remote task lifecycle operations without requiring a local Termux checkout.",
+        "Process requests only from codex/simatu-work and only when authored by the repository owner account; reject other branches and actors.",
+        "Use a strict versioned JSON schema, unique request IDs, bounded argument lengths/counts and an explicit command allowlist.",
+        "Invoke the existing task controller with argument arrays and no shell evaluation; preserve all existing dependency, approval, checkpoint, verification and lifecycle invariants.",
+        "Support queued task creation, activation, stage advancement, checkpoints, verification checks, diff review, pause, resume, block and completion through the existing controller.",
+        "Never execute Git operations against main or beta; the workflow must hard-fail unless the checked-out branch is codex/simatu-work.",
+        "Use minimum GitHub Actions permissions, serialized processing, safe bot commit identity and no secrets or credentials in request files or logs.",
+        "Keep a request available when validation or task-controller execution fails; remove it only after successful processing.",
+        "Ensure the task controller observes a clean working tree while processing a committed request so request-file bookkeeping is not captured as task work.",
+        "Validate the updated task register and run task-controller tests, TypeScript, architecture/build and unit tests before committing the processed request.",
+        "Avoid relying on GITHUB_TOKEN-generated pushes to trigger another workflow; perform all required verification in the processing workflow itself.",
+        "Prevent recursive processing when the workflow commits the processed request deletion.",
+        "Document how to submit a request through GitHub, the supported schema/commands, expected results, failure recovery and audit trail.",
+        "Add automated tests for malformed requests, unsupported commands, unsafe arguments, branch/actor restrictions, request retention on failure and successful processing semantics.",
+        "Do not modify protected branches, repository rules, production deployments, hosted application secrets, database state or unrelated task state."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "SIM-059 is queued behind active SIM-049; implementation must not begin until SIM-049 is complete and the task can be activated under the existing single-active-task rule."
+      ],
+      "createdAt": "2026-12-29T21:38:30.113Z",
+      "updatedAt": "2026-12-29T21:38:30.113Z",
+      "workstream": "engineering-governance",
+      "queueSequence": 27,
       "blocksProduction": false
     }
   ],
