@@ -16,6 +16,8 @@ const json = (data, status = 200) => Response.json(data, {
 });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_VARIANT_BYTES = 5 * 1024 * 1024;
+const MAX_TOTAL_VARIANT_BYTES = 4 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_TOTAL_VARIANT_BYTES + (256 * 1024);
 
 export function getJpegDimensions(bytes) {
   if (!isJpeg(bytes) || bytes.length < 4 || bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) {
@@ -67,6 +69,18 @@ export function validateDimensions(width, height, jpegDimensions) {
   return Number.isInteger(width) && Number.isInteger(height) &&
     width >= 1 && height >= 1 && width <= 6000 && height <= 6000 &&
     jpegDimensions?.width === width && jpegDimensions?.height === height;
+}
+
+export function isMarketplaceMediaUploadWithinLimit(jpegBytes, jxlBytes) {
+  return Number.isSafeInteger(jpegBytes) && Number.isSafeInteger(jxlBytes) &&
+    jpegBytes > 0 && jxlBytes > 0 &&
+    jpegBytes <= MAX_VARIANT_BYTES && jxlBytes <= MAX_VARIANT_BYTES &&
+    jpegBytes + jxlBytes <= MAX_TOTAL_VARIANT_BYTES;
+}
+
+export function isMarketplaceMediaRequestWithinLimit(contentLength) {
+  return Number.isSafeInteger(contentLength) && contentLength >= 0 &&
+    contentLength <= MAX_REQUEST_BYTES;
 }
 
 export function isJxl(bytes) {
@@ -137,9 +151,8 @@ export default async (request) => {
 
   // Reject oversized uploads before multipart parsing to limit memory pressure.
   const contentLength = Number(request.headers.get('content-length') || 0);
-  const MAX_REQUEST_BYTES = (MAX_VARIANT_BYTES * 2) + (256 * 1024);
-  if (contentLength > MAX_REQUEST_BYTES) {
-    return json({ error: 'Marketplace media upload exceeds the 10 MB request limit.' }, 413);
+  if (!isMarketplaceMediaRequestWithinLimit(contentLength)) {
+    return json({ error: 'Marketplace media upload exceeds the Vercel-safe 4.25 MB request limit.' }, 413);
   }
 
   let form;
@@ -164,8 +177,8 @@ export default async (request) => {
   if (!(jpegFile instanceof File) || !(jxlFile instanceof File)) {
     return json({ error: 'Both optimized JPEG and JPEG XL variants are required.' }, 400);
   }
-  if (jpegFile.size < 1 || jpegFile.size > MAX_VARIANT_BYTES || jxlFile.size < 1 || jxlFile.size > MAX_VARIANT_BYTES) {
-    return json({ error: 'Each optimized image variant must be between 1 byte and 5 MB.' }, 413);
+  if (!isMarketplaceMediaUploadWithinLimit(jpegFile.size, jxlFile.size)) {
+    return json({ error: 'The combined optimized JPEG and JPEG XL variants must not exceed 4 MB.' }, 413);
   }
 
   const [jpegBuffer, jxlBuffer] = await Promise.all([

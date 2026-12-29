@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('pg', () => ({ Pool: vi.fn() }));
 import {
   getJpegDimensions,
   isJxl,
   validateDimensions,
-} from '../../netlify/functions/admin-marketplace-media.mjs';
+  isMarketplaceMediaUploadWithinLimit,
+  isMarketplaceMediaRequestWithinLimit,
+} from '../../server/functions/admin-marketplace-media.mjs';
+import { isOptimizedMarketplaceImagePairWithinLimit } from '../../src/systems/media/marketplaceImageOptimizer';
 
 function makeJpeg({ width = 32, height = 16, endMarker = true } = {}) {
   const frame = Buffer.from([
@@ -98,5 +102,35 @@ describe('marketplace media validators', () => {
     it('rejects missing parsed frame dimensions', () => {
       expect(validateDimensions(640, 480, null)).toBe(false);
     });
+  });
+});
+
+
+describe('Vercel marketplace media ingress limits', () => {
+  const MiB = 1024 * 1024;
+
+  it('allows a JPEG/JXL pair up to the exact 4 MiB combined payload limit', () => {
+    expect(isMarketplaceMediaUploadWithinLimit(2 * MiB, 2 * MiB)).toBe(true);
+    expect(isMarketplaceMediaUploadWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
+    expect(isOptimizedMarketplaceImagePairWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
+  });
+
+  it('rejects a JPEG/JXL pair one byte above the combined limit', () => {
+    expect(isMarketplaceMediaUploadWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
+    expect(isOptimizedMarketplaceImagePairWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
+  });
+
+  it('rejects empty, invalid and individually oversized image variants', () => {
+    for (const pair of [[0, 1], [1, 0], [-1, 1], [1.5, 1], [5 * MiB + 1, 1]]) {
+      expect(isMarketplaceMediaUploadWithinLimit(pair[0], pair[1])).toBe(false);
+      expect(isOptimizedMarketplaceImagePairWithinLimit(pair[0], pair[1])).toBe(false);
+    }
+  });
+
+  it('caps the complete multipart request below Vercel’s 4.5 MB ingress ceiling', () => {
+    const safeRequestBytes = (4 * MiB) + (256 * 1024);
+    expect(isMarketplaceMediaRequestWithinLimit(safeRequestBytes)).toBe(true);
+    expect(isMarketplaceMediaRequestWithinLimit(safeRequestBytes + 1)).toBe(false);
+    expect(isMarketplaceMediaRequestWithinLimit(-1)).toBe(false);
   });
 });

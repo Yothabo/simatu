@@ -1,7 +1,15 @@
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 const MAX_VARIANT_BYTES = 5 * 1024 * 1024;
+const MAX_TOTAL_VARIANT_BYTES = 4 * 1024 * 1024;
 const MAX_DIMENSION = 1800;
 const ACCEPTED_INPUT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+
+export function isOptimizedMarketplaceImagePairWithinLimit(jpegBytes: number, jxlBytes: number): boolean {
+  return Number.isSafeInteger(jpegBytes) && Number.isSafeInteger(jxlBytes) &&
+    jpegBytes > 0 && jxlBytes > 0 &&
+    jpegBytes <= MAX_VARIANT_BYTES && jxlBytes <= MAX_VARIANT_BYTES &&
+    jpegBytes + jxlBytes <= MAX_TOTAL_VARIANT_BYTES;
+}
 
 export type OptimizedMarketplaceImage = {
   jpeg: File;
@@ -57,8 +65,8 @@ export async function optimizeMarketplaceImage(file: File): Promise<OptimizedMar
     const { encode } = await import('@jsquash/jxl');
     const jxlBuffer = await encode(imageData, { quality: 86, effort: 7 });
 
-    if (jpegBlob.size > MAX_VARIANT_BYTES || jxlBuffer.byteLength > MAX_VARIANT_BYTES) {
-      throw new Error('The optimized image exceeds the 5 MB per-format limit. Choose a smaller image.');
+    if (!isOptimizedMarketplaceImagePairWithinLimit(jpegBlob.size, jxlBuffer.byteLength)) {
+      throw new Error('The optimized JPEG and JPEG XL pair must total 4 MB or less to fit the Vercel upload limit. Choose a smaller image.');
     }
 
     const baseName = (file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 70) || 'marketplace-image');
