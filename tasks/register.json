@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T20:15:16.565Z",
+  "updatedAt": "2026-12-29T20:21:22.258Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2414,7 +2414,7 @@
       "title": "Retire product-commerce APIs, runtime routes and backend-only modules",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-047",
@@ -2422,31 +2422,59 @@
       ],
       "scope": [
         "api",
-        "server/functions",
-        "netlify/functions",
-        "vercel.json",
-        "package.json",
-        "package-lock.json",
-        "scripts",
-        "tests/unit",
-        "tests/integration",
         "docs/architecture",
-        "tasks/register.json"
+        "netlify/functions",
+        "package-lock.json",
+        "package.json",
+        "scripts",
+        "server/functions",
+        "src/systems/homepage/discover",
+        "tasks/register.json",
+        "tests/e2e",
+        "tests/integration",
+        "tests/unit",
+        "vercel.json"
       ],
       "objective": "Remove goods-commerce API handlers, Vercel/Netlify dispatch routes and product-only shared backend modules after customer and admin callers have been removed. Preserve provider discovery, provider service administration, provider bookings, category/subcategory taxonomy, provider media, admin authentication/invitations, shared Resend, database TLS, test-fixture isolation and generic Intelligence event infrastructure.",
       "acceptanceCriteria": [
         "Remove product catalogue, product variant/attribute, product inventory, marketplace order, simulated refund, product customer-directory and product-business storefront endpoints from Vercel route configuration and grouped API dispatch.",
         "Remove corresponding server/functions and Netlify function mirrors, plus product-only shared helpers for pharmaceutical eligibility, product validation, product ranking and marketplace order receipts.",
         "Remove the obsolete store-product taxonomy route and product discovery intelligence settings API; preserve admin taxonomy/media and discovery tile APIs used by the service Moodboard.",
+        "Preserve the public category and subcategory read APIs temporarily because provider service administration currently consumes them; SIM-050 replaces their underlying taxonomy contract with service categories.",
+        "Remove the product purchase/conversion discovery-layout endpoint and its unused frontend product-ranking engine; service discovery ordering is rebuilt under SIM-050 and Intelligence is rebaselined under SIM-054.",
         "Preserve provider discovery, provider profile, provider services, provider service prices, provider service availability, provider bookings, provider category participation, provider service media, admin provider network/reviews and administrator invitation/session routes.",
         "Preserve the marketplace reservation-expiry handler and its schedule only until SIM-055 clears the existing product inventory reservations and verifies the scheduler is no longer required; do not strand existing reservation records.",
         "Preserve generic shared database TLS/pool telemetry, admin auth, Resend transport, admin invitation email, provider fixture filtering and the Intelligence outbox/event foundation where service-relevant.",
-        "Remove product-specific fixture generators, product QA scripts, order-email templates and product-only tests; retain provider service, provider booking, admin invitation, generic event-ingestion and Vercel runtime tests.",
+        "Remove obsolete Business Center, store-category assignment, platform advertising/campaign and platform-owned service administration APIs whose only admin surfaces were retired in SIM-048; do not introduce paid placement, subscriptions or ads.",
+        "Remove product-specific fixture generators, product QA scripts, order-email templates and product-only tests; retain provider service, provider booking, admin invitation, generic event-ingestion, Moodboard and Vercel runtime tests.",
         "Update architecture guards so they reject reintroduction of product/cart/checkout APIs and no longer require product tables, product order endpoints or a cart provider.",
         "Do not drop database tables, delete records, revoke Auth identities, delete storage buckets, change hosted secrets or disable any scheduler in this task; those operations are sequenced in SIM-055."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT complete: Audited Vercel route map and all grouped API dispatchers; compared server/functions and Netlify mirrors; traced KineticMoodboard, admin Moodboard preview, ProviderServicesAdmin and provider-category participation. Identified product commerce handlers, product-only discovery ranking/settings, retired Business Center and orphaned platform marketing/admin APIs. Confirmed marketplace-categories and marketplace-subcategories remain live dependencies for provider service administration and admin Moodboard. Confirmed reservation expiry must remain until SIM-055. No source or hosted data changes.",
+          "completedAt": "2026-12-29T20:21:22.258Z"
+        },
+        "assess": {
+          "evidence": "ASSESS complete: The current runtime still exposes product/business discovery, product catalogue, customer directory, inventory, order/refund, store category assignment, purchase-ranked discovery layout, pharmaceutical/product validation, product order email, Business Center and platform advertising/campaign/service admin handlers. Provider discovery, service CRUD, availability, bookings, category participation, provider reviews, admin invitations/session, Moodboard taxonomy/media/tiles, customer account, generic event ingestion and Intelligence outbox are service-relevant or shared and must remain. Category/subcategory read APIs are transitional provider dependencies. No database cleanup or scheduler change belongs in SIM-049.",
+          "completedAt": "2026-12-29T20:21:22.258Z"
+        },
+        "plan": {
+          "evidence": "PLAN: Retire product-commerce and orphaned product/admin APIs from Vercel routes, grouped dispatch, server/functions and Netlify mirrors; delete product-only shared helpers, fixtures, scripts, tests and unused product-ranking code. Preserve provider APIs, admin security/invitations, guest/customer account, generic shared infrastructure, service taxonomy/media/tiles, discovery events and Intelligence outbox. Keep reservation expiry and its schedule until SIM-055. Update architecture guard, Vercel route-map tests, package scripts/keywords and service-only architecture documentation. Owner's approved service-only transition authorizes implementation. No database, hosted configuration, secrets, storage, scheduler, production or protected-branch changes.",
+          "completedAt": "2026-12-29T20:21:22.258Z",
+          "approvedToImplement": true
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT, ASSESS and PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-29T20:21:22.258Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "clean",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -2457,7 +2485,7 @@
         "Service discovery event semantics and the deterministic availability-first layout are finalized in SIM-050/SIM-057."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T16:27:00.000Z",
+      "updatedAt": "2026-12-29T20:21:22.258Z",
       "workstream": "service-marketplace",
       "queueSequence": 26,
       "blocksProduction": false,
