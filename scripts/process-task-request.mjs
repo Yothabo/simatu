@@ -140,11 +140,12 @@ function run(command, args, cwd, label) {
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(label + ' failed with exit code ' + result.status + '.');
 }
-function git(args, cwd, label = 'git ' + args[0]) { run('git', args, cwd, label); }
-export function processTaskRequest({ cwd = process.cwd(), env = process.env } = {}) {
+function git(args, cwd, label = 'git ' + args[0], runCommand = run) { runCommand('git', args, cwd, label); }
+export function processTaskRequest({ cwd = process.cwd(), env = process.env, runCommand = run } = {}) {
   assertRequestContext({ actor: env.GITHUB_ACTOR, owner: env.GITHUB_REPOSITORY_OWNER, repository: env.GITHUB_REPOSITORY, ref: env.GITHUB_REF });
   const branch = spawnSync('git', ['branch', '--show-current'], { cwd, encoding: 'utf8' });
   if (branch.status !== 0 || branch.stdout.trim() !== AUTHORIZED_BRANCH) throw new Error('Refusing to process requests outside ' + AUTHORIZED_BRANCH + '.');
+  const gitCommand = (args, label) => git(args, cwd, label, runCommand);
   const eventPayload = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
   if (!/^[a-f0-9]{40}$/.test(eventPayload.before || '') || !/^[a-f0-9]{40}$/.test(eventPayload.after || '')) {
     throw new Error('Push event must include valid before and after commit SHAs.');
@@ -167,12 +168,12 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   if (fs.existsSync(path.join(cwd, processedPath))) throw new Error('Request ID has already been processed: ' + requestId);
   const tracked = spawnSync('git', ['ls-files', '--error-unmatch', '--', requestPath], { cwd, encoding: 'utf8', stdio: 'ignore' });
   if (tracked.status !== 0) throw new Error('Request file must already be committed to the authorized branch.');
-  git(['restore', '--source=HEAD', '--staged', '--worktree', '--', requestPath], cwd, 'Restore committed request file');
+  gitCommand(['restore', '--source=HEAD', '--staged', '--worktree', '--', requestPath], 'Restore committed request file');
   const status = spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
   if (status.status !== 0 || status.stdout.trim()) throw new Error('Working tree must be clean before task-controller execution.');
   const register = JSON.parse(fs.readFileSync(path.join(cwd, 'tasks/register.json'), 'utf8'));
   assertTaskTarget(request, register);
-  run(process.execPath, [path.join(cwd, TASK_CONTROLLER), ...buildControllerArgs(request)], cwd, 'Task controller');
+  runCommand(process.execPath, [path.join(cwd, TASK_CONTROLLER), ...buildControllerArgs(request)], cwd, 'Task controller');
   const checks = [
     ['git', ['diff', '--check'], 'Whitespace diff check'],
     ['npm', ['run', 'task:validate'], 'Task register validation'],
@@ -183,7 +184,7 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
     ['npm', ['run', 'build'], 'Production build'],
     ['npm', ['run', 'test:unit'], 'Unit tests']
   ];
-  for (const [command, args, label] of checks) run(command, args, cwd, label);
+  for (const [command, args, label] of checks) runCommand(command, args, cwd, label);
   const archive = { ...request, processed: {
     status: 'success', processedAt: new Date().toISOString(), actor: env.GITHUB_ACTOR,
     workflowRunId: env.GITHUB_RUN_ID || null,
@@ -193,11 +194,11 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   fs.mkdirSync(path.dirname(path.join(cwd, processedPath)), { recursive: true });
   fs.writeFileSync(path.join(cwd, processedPath), JSON.stringify(archive, null, 2) + '\n');
   fs.unlinkSync(requestAbsolute);
-  git(['add', '--', 'tasks/register.json', requestPath, processedPath], cwd, 'Stage processed task request');
-  git(['config', 'user.name', 'github-actions[bot]'], cwd);
-  git(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], cwd);
-  git(['commit', '-m', 'chore(tasks): process remote request ' + requestId], cwd, 'Commit processed task request');
-  git(['push', 'origin', 'HEAD:refs/heads/' + AUTHORIZED_BRANCH], cwd, 'Push processed task request');
+  gitCommand(['add', '--', 'tasks/register.json', requestPath, processedPath], 'Stage processed task request');
+  gitCommand(['config', 'user.name', 'github-actions[bot]'], cwd);
+  gitCommand(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], cwd);
+  gitCommand(['commit', '-m', 'chore(tasks): process remote request ' + requestId], 'Commit processed task request');
+  gitCommand(['push', 'origin', 'HEAD:refs/heads/' + AUTHORIZED_BRANCH], 'Push processed task request');
   const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' });
   process.stdout.write('Processed request ' + requestId + ' on ' + AUTHORIZED_BRANCH + ' at ' + commit.stdout.trim() + '.\n');
 }
