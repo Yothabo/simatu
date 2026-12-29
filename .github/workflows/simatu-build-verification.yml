@@ -31,6 +31,8 @@ jobs:
         run: npm run task:validate
       - name: Enforce changed-file task scope
         run: npm run task:guard
+      - name: Check whitespace errors
+        run: git diff --check "$TASK_DIFF_BASE" HEAD
       - name: Test task controller
         run: npm run task:test
       - name: TypeScript check
