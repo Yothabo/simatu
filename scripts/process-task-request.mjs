@@ -102,20 +102,12 @@ export function buildControllerArgs(request) {
   }
   return result;
 }
-export function selectRequestPath({ eventName, eventPayload }) {
-  if (eventName !== 'push' || !plainObject(eventPayload) || !plainObject(eventPayload.head_commit)) {
-    throw new Error('Only push events with a committed request can process task requests.');
-  }
-  const commit = eventPayload.head_commit;
-  const changed = new Set();
-  for (const kind of ['added', 'modified', 'removed']) {
-    for (const file of Array.isArray(commit[kind]) ? commit[kind] : []) changed.add(file);
-  }
-  if (changed.size !== 1) throw new Error('Submit exactly one request file in a request-only commit.');
-  const [file] = [...changed];
-  const match = /^task-requests\/inbox\/([a-z0-9][a-z0-9-]{5,47})\.json$/.exec(file);
-  if (!match) throw new Error('Push must add or modify exactly one file under task-requests/inbox/.');
-  if ((commit.removed || []).includes(file)) throw new Error('Deleted request files cannot be processed.');
+export function selectRequestPath({ eventName, changes }) {
+  if (eventName !== 'push' || !Array.isArray(changes)) throw new Error('Only push events can process task requests.');
+  if (changes.length !== 1) throw new Error('Submit exactly one request file in a request-only commit.');
+  const [{ status, file }] = changes;
+  const match = /^task-requests\\/inbox\\/([a-z0-9][a-z0-9-]{5,47})\\.json$/.exec(file || '');
+  if (!match || !['A', 'M'].includes(status)) throw new Error('Push must add or modify exactly one file under task-requests/inbox/.');
   return file;
 }
 
@@ -150,7 +142,16 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   const branch = spawnSync('git', ['branch', '--show-current'], { cwd, encoding: 'utf8' });
   if (branch.status !== 0 || branch.stdout.trim() !== AUTHORIZED_BRANCH) throw new Error('Refusing to process requests outside ' + AUTHORIZED_BRANCH + '.');
   const eventPayload = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
-  const requestPath = selectRequestPath({ eventName: env.GITHUB_EVENT_NAME, eventPayload, requestId: env.TASK_REQUEST_ID });
+  if (!/^[a-f0-9]{40}$/.test(eventPayload.before || '') || !/^[a-f0-9]{40}$/.test(eventPayload.after || '')) {
+    throw new Error('Push event must include valid before and after commit SHAs.');
+  }
+  const diff = spawnSync('git', ['diff', '--name-status', eventPayload.before, eventPayload.after], { cwd, encoding: 'utf8' });
+  if (diff.status !== 0) throw new Error('Unable to inspect the request commit diff.');
+  const changes = diff.stdout.trim().split(/\\r?\\n/).filter(Boolean).map(line => {
+    const [status, ...paths] = line.split('\\t');
+    return { status, file: paths[paths.length - 1] };
+  });
+  const requestPath = selectRequestPath({ eventName: env.GITHUB_EVENT_NAME, changes });
   const requestAbsolute = path.resolve(cwd, requestPath);
   if (!requestAbsolute.startsWith(path.resolve(cwd) + path.sep)) throw new Error('Request path escapes the repository.');
   const stat = fs.lstatSync(requestAbsolute);

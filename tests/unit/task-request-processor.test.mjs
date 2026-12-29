@@ -35,14 +35,14 @@ describe('remote task request schema', () => {
   });
 });
 describe('remote task request source and authorization', () => {
-  it('selects only one request file from a request-only push', () => {
-    const payload = { head_commit: { added: ['task-requests/inbox/req-20261230-001.json'], modified: [], removed: [] } };
-    expect(selectRequestPath({ eventName: 'push', eventPayload: payload })).toBe('task-requests/inbox/req-20261230-001.json');
+  it('selects one added or modified request from the exact pushed commit diff', () => {
+    expect(selectRequestPath({ eventName: 'push', changes: [{ status: 'A', file: 'task-requests/inbox/req-20261230-001.json' }] })).toBe('task-requests/inbox/req-20261230-001.json');
+    expect(selectRequestPath({ eventName: 'push', changes: [{ status: 'M', file: 'task-requests/inbox/req-20261230-001.json' }] })).toBe('task-requests/inbox/req-20261230-001.json');
   });
-  it('rejects mixed commits, multiple requests and deleted request files', () => {
-    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { head_commit: { added: ['task-requests/inbox/req-20261230-001.json', 'src/app.tsx'] } } })).toThrow(/exactly one request file/);
-    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { head_commit: { added: ['task-requests/inbox/req-20261230-001.json'], removed: ['README.md'] } } })).toThrow(/exactly one request file/);
-    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { head_commit: { removed: ['task-requests/inbox/req-20261230-001.json'] } } })).toThrow(/exactly one request file/);
+  it('rejects mixed commits, multiple files, deletions and non-request paths', () => {
+    expect(() => selectRequestPath({ eventName: 'push', changes: [{ status: 'A', file: 'task-requests/inbox/req-20261230-001.json' }, { status: 'M', file: 'src/app.tsx' }] })).toThrow(/exactly one request file/);
+    expect(() => selectRequestPath({ eventName: 'push', changes: [{ status: 'D', file: 'task-requests/inbox/req-20261230-001.json' }] })).toThrow(/add or modify/);
+    expect(() => selectRequestPath({ eventName: 'push', changes: [{ status: 'M', file: 'README.md' }] })).toThrow(/add or modify/);
   });
 
   it('requires task-specific commands to target the actual lifecycle task', () => {
