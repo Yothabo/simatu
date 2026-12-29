@@ -180,14 +180,14 @@ Never fall back to DATABASE_URL, a local socket or a guessed database variable. 
 
 ## 12. Unified pre-pilot system and deployment rules
 
-Until the January 2027 pilot has been completed and evaluated, Simatu is one integrated pre-pilot system. Do not introduce a production environment split during this phase. The owner has explicitly approved the Netlify-to-Vercel application runtime migration described below; this is the sole hosting migration authorised within SIM-018.
+Until the January 2027 pilot has been completed and evaluated, Simatu is one integrated pre-pilot system. Do not introduce a production environment split during this phase. The owner has approved Vercel as the sole intended application/API runtime. The remaining route and scheduler parity review and Netlify runtime retirement are tracked under SIM-058; SIM-018 is historical and superseded.
 
 ### Current operating model
 - Maintain one application codebase and one frontend.
 - Maintain one backend/API system on Vercel. The owner has explicitly authorised complete retirement of Netlify. Migrate every request handler, shared runtime service, scheduled job, local-development workflow, CI integration and route before removing its Netlify implementation. Do not retain a Netlify compatibility adapter as the final architecture and do not introduce NestJS or a second backend.
 - Use one shared, non-production Supabase testing database for local development and deployed pilot testing. Confirm the configured project is the intended test project before any data-changing operation.
 - Vercel is the sole intended application hosting and backend runtime. Local development must use Vercel-compatible tooling. Do not use Netlify as a runtime, deployment target or API proxy after migration.
-- Complete the approved Netlify-to-Vercel architecture migration within SIM-018. This authorises code, configuration, documentation and test changes on `codex/simatu-work`, but does not authorise deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify cron deactivation or changes to protected branches. Those operations require separate explicit approval.
+- Complete the remaining Vercel runtime parity and Netlify code retirement under SIM-058 after service routes and required schedules have been verified. This authorises code, configuration, documentation and test changes on `codex/simatu-work`, but does not authorise deployment, production cutover, domain/DNS changes, hosted secret changes, Netlify cron deactivation or changes to protected branches. Those operations require separate explicit approval.
 - Use the existing deployment URL(s) for internal testing and pilot access. Do not create parallel Beta and Production release tracks.
 - Keep one stable, verified Resend sender-domain configuration across development and pilot. Do not rotate domains per deployment; keep credentials server-side and verify sender configuration before enabling transactional delivery.
 - Route administrator invitations, service booking notifications and requested guest-lead follow-ups through the Vercel-native shared email service using the verified sender identity. Do not send product-order receipts; no goods checkout remains in scope. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
