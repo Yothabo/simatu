@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T20:45:00.000Z",
+  "updatedAt": "2026-12-29T21:18:45.093Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2681,7 +2681,8 @@
         "tests/unit/pharmaceutical-womens-reproductive-attributes.test.ts",
         "tests/unit/product-validation.test.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
-        "vercel.json"
+        "vercel.json",
+        "tests/unit/vercel-database-tls.test.ts"
       ],
       "verification": {
         "checks": [
@@ -2718,7 +2719,7 @@
         "Service discovery event semantics and the deterministic availability-first layout are finalized in SIM-050/SIM-057."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T20:45:00.000Z",
+      "updatedAt": "2026-12-29T21:18:45.093Z",
       "workstream": "service-marketplace",
       "queueSequence": 26,
       "blocksProduction": false,
