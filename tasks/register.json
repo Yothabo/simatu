@@ -9384,7 +9384,6 @@
       ],
       "changedFiles": [
         ".github/workflows/simatu-build-verification.yml",
-        ".github/workflows/task-request-processor.yml",
         "docs/engineering/REMOTE_TASK_CONTROL.md",
         "scripts/process-task-request.mjs",
         "scripts/task-controller.mjs",
@@ -9403,7 +9402,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T21:38:30.113Z",
-      "updatedAt": "2026-12-29T22:57:41.848Z",
+      "updatedAt": "2026-12-29T23:14:47.006Z",
       "workstream": "engineering-governance",
       "queueSequence": 27,
       "blocksProduction": false,

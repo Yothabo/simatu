@@ -195,8 +195,8 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env, run
   fs.writeFileSync(path.join(cwd, processedPath), JSON.stringify(archive, null, 2) + '\n');
   fs.unlinkSync(requestAbsolute);
   gitCommand(['add', '--', 'tasks/register.json', requestPath, processedPath], 'Stage processed task request');
-  gitCommand(['config', 'user.name', 'github-actions[bot]'], cwd);
-  gitCommand(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], cwd);
+  gitCommand(['config', 'user.name', 'github-actions[bot]'], 'Configure bot name');
+  gitCommand(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], 'Configure bot email');
   gitCommand(['commit', '-m', 'chore(tasks): process remote request ' + requestId], 'Commit processed task request');
   gitCommand(['push', 'origin', 'HEAD:refs/heads/' + AUTHORIZED_BRANCH], 'Push processed task request');
   const commit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' });

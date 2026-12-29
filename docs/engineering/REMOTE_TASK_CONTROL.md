@@ -21,7 +21,7 @@ Simatu task lifecycle operations can be submitted through GitHub without a local
 4. Commit only that one request file to `codex/simatu-work`. The workflow starts automatically.
 5. Follow the **Simatu Build Verification** run and its **Process owner task request** job in GitHub Actions. On success, the request appears under `task-requests/processed/`; on failure, it remains in the inbox with the workflow log explaining the rejected request or failed check.
 
-To retry a failed request after correcting the cause, rerun the failed **Simatu Build Verification** workflow run or commit a corrected version of the same inbox file while it remains pending. Do not reuse a processed ID. Do not reuse a processed ID.
+To retry a failed request after correcting the cause, rerun the failed **Simatu Build Verification** workflow run or commit a corrected version of the same inbox file while it remains pending. Do not reuse a processed ID.
 
 ## Request schema and commands
 

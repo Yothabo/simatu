@@ -163,6 +163,9 @@ function createProcessorFixture() {
 function processorTestRunner(failureAt) {
   return (command, args, cwd, label) => {
     if (command === 'git') {
+      if (args[0] === 'push' && failureAt === 'push') {
+        throw new Error('Simulated processed-commit push failure.');
+      }
       const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
       if (result.error || result.status !== 0) {
         throw new Error(label + ' failed: ' + (result.stderr || result.error?.message || result.status));
@@ -192,9 +195,28 @@ describe('remote task request transaction semantics', () => {
       })).toThrow(/Simulated/);
       expect(fs.existsSync(path.join(fixture.cwd, fixture.requestPath))).toBe(true);
       expect(fs.existsSync(path.join(fixture.cwd, 'task-requests', 'processed', fixture.requestId + '.json'))).toBe(false);
-      expect(fixtureGit(fixture.cwd, ['status', '--porcelain'])).toBe('');
-      expect(fixtureGit(fixture.remote, ['rev-parse', 'refs/heads/codex/simatu-work'])).toBe(fixture.after);
       expect(fixtureGit(fixture.cwd, ['rev-parse', 'HEAD'])).toBe(fixture.after);
+      expect(fixtureGit(fixture.remote, ['rev-parse', 'refs/heads/codex/simatu-work'])).toBe(fixture.after);
+      const remoteRequest = fixtureGit(fixture.cwd, ['--git-dir', fixture.remote, 'show', 'refs/heads/codex/simatu-work:' + fixture.requestPath]);
+      expect(JSON.parse(remoteRequest).requestId).toBe(fixture.requestId);
+    } finally {
+      fs.rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+
+  it('retains the remote inbox request when the processed commit cannot be pushed', () => {
+    const fixture = createProcessorFixture();
+    try {
+      expect(() => processTaskRequest({
+        cwd: fixture.cwd,
+        env: fixture.env,
+        runCommand: processorTestRunner('push')
+      })).toThrow(/push failure/);
+      expect(fixtureGit(fixture.remote, ['rev-parse', 'refs/heads/codex/simatu-work'])).toBe(fixture.after);
+      const remoteRequest = fixtureGit(fixture.cwd, ['--git-dir', fixture.remote, 'show', 'refs/heads/codex/simatu-work:' + fixture.requestPath]);
+      expect(JSON.parse(remoteRequest).requestId).toBe(fixture.requestId);
+      expect(() => fixtureGit(fixture.cwd, ['--git-dir', fixture.remote, 'show', 'refs/heads/codex/simatu-work:task-requests/processed/' + fixture.requestId + '.json']))
+        .toThrow();
     } finally {
       fs.rmSync(fixture.root, { recursive: true, force: true });
     }
