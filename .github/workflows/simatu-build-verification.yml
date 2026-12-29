@@ -56,17 +56,16 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const commit = event.head_commit || {};
           const changed = new Set();
-          for (const commit of event.commits || []) {
-            for (const kind of ['added', 'modified', 'removed']) {
-              for (const file of commit[kind] || []) changed.add(file);
-            }
+          for (const kind of ['added', 'modified', 'removed']) {
+            for (const file of commit[kind] || []) changed.add(file);
           }
           const requests = [...changed].filter(file => /^task-requests\/inbox\/[a-z0-9][a-z0-9-]{5,47}\.json$/.test(file));
           if (requests.length === 0) {
             fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=false\n');
           } else if (requests.length !== 1 || changed.size !== 1
-            || event.commits.some(commit => (commit.removed || []).includes(requests[0]))) {
+            || (commit.removed || []).includes(requests[0])) {
             throw new Error('Submit exactly one added or modified request file in a request-only commit.');
           } else {
             fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_request=true\n');

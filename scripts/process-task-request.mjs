@@ -103,20 +103,19 @@ export function buildControllerArgs(request) {
   return result;
 }
 export function selectRequestPath({ eventName, eventPayload }) {
-  if (eventName !== 'push' || !plainObject(eventPayload) || !Array.isArray(eventPayload.commits)) {
-    throw new Error('Only push and workflow_dispatch events can process task requests.');
+  if (eventName !== 'push' || !plainObject(eventPayload) || !plainObject(eventPayload.head_commit)) {
+    throw new Error('Only push events with a committed request can process task requests.');
   }
+  const commit = eventPayload.head_commit;
   const changed = new Set();
-  for (const commit of eventPayload.commits) {
-    for (const kind of ['added', 'modified', 'removed']) {
-      for (const file of Array.isArray(commit[kind]) ? commit[kind] : []) changed.add(file);
-    }
+  for (const kind of ['added', 'modified', 'removed']) {
+    for (const file of Array.isArray(commit[kind]) ? commit[kind] : []) changed.add(file);
   }
   if (changed.size !== 1) throw new Error('Submit exactly one request file in a request-only commit.');
   const [file] = [...changed];
   const match = /^task-requests\/inbox\/([a-z0-9][a-z0-9-]{5,47})\.json$/.exec(file);
   if (!match) throw new Error('Push must add or modify exactly one file under task-requests/inbox/.');
-  if (eventPayload.commits.some(commit => (commit.removed || []).includes(file))) throw new Error('Deleted request files cannot be processed.');
+  if ((commit.removed || []).includes(file)) throw new Error('Deleted request files cannot be processed.');
   return file;
 }
 

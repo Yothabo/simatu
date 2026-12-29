@@ -36,13 +36,13 @@ describe('remote task request schema', () => {
 });
 describe('remote task request source and authorization', () => {
   it('selects only one request file from a request-only push', () => {
-    const payload = { commits: [{ added: ['task-requests/inbox/req-20261230-001.json'], modified: [], removed: [] }] };
+    const payload = { head_commit: { added: ['task-requests/inbox/req-20261230-001.json'], modified: [], removed: [] } };
     expect(selectRequestPath({ eventName: 'push', eventPayload: payload })).toBe('task-requests/inbox/req-20261230-001.json');
   });
   it('rejects mixed commits, multiple requests and deleted request files', () => {
-    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ added: ['task-requests/inbox/req-20261230-001.json', 'src/app.tsx'] }] } })).toThrow(/exactly one request file/);
-    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ added: ['task-requests/inbox/req-20261230-001.json'], removed: ['README.md'] }] } })).toThrow(/exactly one request file/);
-    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ removed: ['task-requests/inbox/req-20261230-001.json'] }] } })).toThrow(/exactly one request file/);
+    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { head_commit: { added: ['task-requests/inbox/req-20261230-001.json', 'src/app.tsx'] } } })).toThrow(/exactly one request file/);
+    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { head_commit: { added: ['task-requests/inbox/req-20261230-001.json'], removed: ['README.md'] } } })).toThrow(/exactly one request file/);
+    expect(() => selectRequestPath({ eventName: 'push', eventPayload: { head_commit: { removed: ['task-requests/inbox/req-20261230-001.json'] } } })).toThrow(/exactly one request file/);
   });
 
   it('requires task-specific commands to target the actual lifecycle task', () => {
