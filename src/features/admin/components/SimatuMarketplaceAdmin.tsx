@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaPalette, FaEllipsisV, FaHome } from 'react-icons/fa';
-import { FiSettings, FiArrowLeft } from 'react-icons/fi';
-import MarketplaceDiscoveryIntelligence from './MarketplaceDiscoveryIntelligence';
+import { FaPalette, FaEllipsisV } from 'react-icons/fa';
 import Modal from '../../../shared/components/Modal';
 import toast from 'react-hot-toast';
 import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
@@ -53,7 +51,6 @@ const addCardStyle: React.CSSProperties = {
 
 export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props) {
   const [activeMarket, setActiveMarket] = useState<CategoryDraft | null>(null);
-  const [marketplaceSettingsOpen, setMarketplaceSettingsOpen] = useState(false);
   const [categoryDraft, setCategoryDraft] = useState<CategoryDraft | null>(null);
   const [subcategoryDrafts, setSubcategoryDrafts] = useState<SubcategoryDraft[]>([]);
   const [isAddingSubcategory, setIsAddingSubcategory] = useState(false);
@@ -407,20 +404,18 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
 
   return (
     <>
-    <div className="admin-marketplace-moodboard" aria-label="Marketplace management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
-      {marketplaceSettingsOpen ? (
-        <main style={{ minHeight: '100dvh', width: '100%', background: 'var(--admin-page-bg, var(--admin-surface))', color: 'var(--admin-text-primary)', padding: 'clamp(16px, 3vw, 32px)', boxSizing: 'border-box' }}>
-          <div style={{ position: 'fixed', top: 16, left: 16, zIndex: 50, display: 'flex', gap: 10 }}>
-            <button type="button" onClick={onReturn} aria-label="Return to Admin overview" title="Admin overview" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', borderRadius: '50%', border: '1px solid var(--admin-border-subtle)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}><FaHome /></button>
-            <button type="button" onClick={() => setMarketplaceSettingsOpen(false)} aria-label="Back to Marketplace" title="Back to Marketplace" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', borderRadius: '50%', border: '1px solid var(--admin-border-subtle)', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}><FiArrowLeft /></button>
-          </div>
-          <section style={{ width: '100%', maxWidth: 1100, margin: '64px auto 0' }}>
-            <header style={{ marginBottom: 24 }}><h1 style={{ margin: 0, fontSize: 'clamp(28px, 5vw, 42px)' }}>Marketplace settings</h1><p style={{ marginTop: 8, color: 'var(--admin-text-secondary)' }}>Configuration for Marketplace discovery and intelligence.</p></header>
-            <MarketplaceDiscoveryIntelligence accessToken={accessToken} />
-          </section>
-        </main>
-      ) : !activeMarket || !categoryDraft ? (
-        <AdminMoodboardLayoutPreview items={managedMarkets} subcategories={allSubcategories} hiddenMarketIds={hiddenMarketIds} onReactivateCategory={reactivateCategory} onItemClick={openMarket} onAddCategory={openAddCategory} onOpenManual={() => setManualOpen(true)} onOpenSettings={() => setMarketplaceSettingsOpen(true)} onReturn={onReturn} />
+    <div className="admin-marketplace-moodboard" aria-label="Moodboard category management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
+      {!activeMarket || !categoryDraft ? (
+        <AdminMoodboardLayoutPreview
+          items={managedMarkets}
+          subcategories={allSubcategories}
+          hiddenMarketIds={hiddenMarketIds}
+          onReactivateCategory={reactivateCategory}
+          onItemClick={openMarket}
+          onAddCategory={openAddCategory}
+          onOpenManual={() => setManualOpen(true)}
+          onReturn={onReturn}
+        />
       ) : (
         <main style={{ height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column', background: '#111', color: '#f4f1ec', width: '100%', maxWidth: '100%', margin: 0, padding: 0, boxSizing: 'border-box' }}>
           <header className="admin-marketplace-category-header">
@@ -522,7 +517,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
     <Modal isOpen={manualOpen} onClose={() => setManualOpen(false)} maxWidth="max-w-md">
       <div className="admin-market-edit-modal">
         <div className="admin-market-edit-modal__header"><h2>Moodboard manual</h2></div>
-        <div className="admin-market-edit-modal__fields"><p>Choose an ad shape, select Add placement, then select a tile. Click a placed ad to remove it.</p><p>Use + Category to create a category. Select a category tile to edit its content and subcategories.</p><p>Scroll the page to move through the full Moodboard canvas. Published placements use the homepage scale.</p></div>
+        <div className="admin-market-edit-modal__fields"><p>Use + Category to add a service category. Select a category tile to edit its name, description, imagery and subcategories.</p><p>Categories and subcategories can be drafted, published, hidden or archived independently.</p><p>Scroll the page to move through the full Moodboard canvas. Published placements use the homepage scale.</p></div>
         <div className="admin-market-edit-modal__actions"><button type="button" onClick={() => setManualOpen(false)} className="admin-market-edit-modal__button admin-market-edit-modal__button--primary">Close</button></div>
       </div>
     </Modal>

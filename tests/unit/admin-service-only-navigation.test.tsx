@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import AdminBottomNavigation from '../../src/features/admin/components/AdminBottomNavigation';
+import AdminServiceOverview from '../../src/features/admin/components/overview/AdminServiceOverview';
+
+afterEach(cleanup);
+
+describe('service-only administrator navigation', () => {
+  it('gives provider administrators service, booking, activity and settings access only', () => {
+    render(<AdminBottomNavigation activeTab="overview" onTabChange={vi.fn()} adminRole="store_admin" />);
+    expect(screen.getByRole('button', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Services' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bookings' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'More admin sections' }));
+    const menu = screen.getByRole('menu', { name: 'More admin sections' });
+    expect(within(menu).getByRole('menuitem', { name: 'Activity' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Settings' })).toBeInTheDocument();
+    for (const retired of ['Products', 'Orders', 'Inventory', 'Customers', 'Business']) {
+      expect(within(menu).queryByText(retired)).not.toBeInTheDocument();
+    }
+  });
+
+  it('gives platform administrators Moodboard governance but no provider-owned service editor', () => {
+    render(<AdminBottomNavigation activeTab="overview" onTabChange={vi.fn()} adminRole="super_admin" />);
+    expect(screen.queryByRole('button', { name: 'Services' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bookings' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'More admin sections' }));
+    const menu = screen.getByRole('menu', { name: 'More admin sections' });
+    expect(within(menu).getByRole('menuitem', { name: 'Moodboard' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Activity' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Settings' })).toBeInTheDocument();
+    expect(within(menu).queryByText('Products')).not.toBeInTheDocument();
+    expect(within(menu).queryByText('Orders')).not.toBeInTheDocument();
+  });
+
+  it('shows service operations and routes to the selected section', () => {
+    const onNavigate = vi.fn();
+    render(<AdminServiceOverview adminRole="super_admin" userName="Platform Admin" onNavigate={onNavigate} />);
+    expect(screen.getByRole('heading', { name: 'Platform operations' })).toBeInTheDocument();
+    expect(screen.getByText('Moodboard and taxonomy')).toBeInTheDocument();
+    expect(screen.queryByText(/sales|products|inventory|orders/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Manage Moodboard/ }));
+    expect(onNavigate).toHaveBeenCalledWith('marketplace');
+  });
+}
