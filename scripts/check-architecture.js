@@ -169,7 +169,7 @@ const vercelConfigPath = path.resolve('vercel.json');
 if (fs.existsSync(vercelConfigPath)) {
   const config = JSON.parse(fs.readFileSync(vercelConfigPath, 'utf8'));
   for (const route of config.routes || []) {
-    const match = String(route.src || '').match(/^\\/api\\/([^/(]+)/);
+    const match = String(route.src || '').match(/^\/api\/([^/(]+)/);
     if (match && retiredApiRoutes.has(match[1])) {
       errors.push('Retired product-commerce API route must not be registered: ' + route.src);
     }
