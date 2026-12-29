@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-015",
+  "command": "record-check",
+  "taskId": "SIM-049",
+  "args": {
+    "name": "TypeScript, architecture build and unit tests",
+    "status": "passed",
+    "details": "Superseding the stale not-run entry: GitHub Actions Build Verification run 52640187381 completed successfully. Its Task governance, tests and production build job passed task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript check, production build and the complete unit-test step. A previous retry was rejected because the request ID did not match its inbox filename; this request uses matching filename and unique ID."
+  }
+}
