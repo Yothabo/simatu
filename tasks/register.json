@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-048",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T19:54:00.000Z",
+  "updatedAt": "2026-12-29T19:56:05.000Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2118,6 +2118,10 @@
         "implement": {
           "evidence": "IMPLEMENT complete: Removed the legacy product/order/inventory/customer administration UI, product forms and hooks, order/refund modals, commerce overview analytics, store Business Center subscription/commission/advertising/promotion workspaces, and obsolete commerce-only overview utilities. Preserved provider services, provider bookings, provider profile/configuration components, Moodboard taxonomy/media management, admin invitations, authorization, activity history and settings. Narrowed admin tab types and added a regression test rejecting persisted legacy commerce tabs. No backend handlers, database schema/data, hosted settings or production deployment changed. Follow-up source audit removed unused platform-owned service administration, platform campaign administration and product/order quick actions; corrected provider service copy to remove the obsolete central product marketplace reference. Expanded navigation regression coverage to verify legacy commerce tabs render only the retired-section fallback and provider service-menu access remains available.",
           "completedAt": "2026-12-29T19:50:07.223Z"
+        },
+        "verify": {
+          "evidence": "VERIFY complete: Latest Simatu Build Verification run 52601272541 passed task governance and changed-file scope, task-controller tests, TypeScript, production build, architecture boundaries, and 74 unit-test files / 581 tests. Supabase read-only audit run 52601272549 passed. Vercel commit checks returned build-rate-limit failures, so no Preview deployment readiness is claimed. No backend handlers, database schema/data, hosted settings or production deployment changed.",
+          "completedAt": "2026-12-29T19:56:05.000Z"
         }
       },
       "checkpoints": [
@@ -2153,6 +2157,14 @@
           "note": "Automatic checkpoint: IMPLEMENT completed (remote branch diff and CI verified)",
           "stage": "implement",
           "createdAt": "2026-12-29T19:50:07.223Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "clean at committed remote HEAD",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: VERIFY completed",
+          "stage": "verify",
+          "createdAt": "2026-12-29T19:56:05.000Z",
           "branch": "codex/simatu-work",
           "gitStatus": "clean at committed remote HEAD",
           "changedFiles": []
@@ -2347,38 +2359,38 @@
           {
             "name": "Task governance and changed-file scope",
             "status": "passed",
-            "details": "Task scope guard passed; SIM-048 records 178 changed paths.",
-            "recordedAt": "2026-12-29T19:50:07.223Z"
+            "details": "Build Verification run 52601272541 passed task register validation, changed-file scope and task-controller tests.",
+            "recordedAt": "2026-12-29T19:56:05.000Z"
           },
           {
             "name": "TypeScript",
             "status": "passed",
-            "details": "GitHub Actions TypeScript check completed successfully.",
-            "recordedAt": "2026-12-29T19:50:07.223Z"
+            "details": "Build Verification run 52601272541 completed successfully.",
+            "recordedAt": "2026-12-29T19:56:05.000Z"
           },
           {
             "name": "Architecture boundaries",
             "status": "passed",
-            "details": "Architecture boundary check passed.",
-            "recordedAt": "2026-12-29T19:50:07.223Z"
+            "details": "Build Verification run 52601272541 passed architecture checks.",
+            "recordedAt": "2026-12-29T19:56:05.000Z"
           },
           {
             "name": "Production build",
             "status": "passed",
-            "details": "Production build completed successfully.",
-            "recordedAt": "2026-12-29T19:50:07.223Z"
+            "details": "Build Verification run 52601272541 completed the production build successfully.",
+            "recordedAt": "2026-12-29T19:56:05.000Z"
           },
           {
             "name": "Unit tests",
             "status": "passed",
-            "details": "74 test files and 579 tests passed.",
-            "recordedAt": "2026-12-29T19:50:07.223Z"
+            "details": "Build Verification run 52601272541: 74 test files and 581 tests passed, including six service-only administration navigation tests.",
+            "recordedAt": "2026-12-29T19:56:05.000Z"
           },
           {
             "name": "Supabase read-only audit",
             "status": "passed",
-            "details": "Read-only audit workflow completed successfully; no hosted data changes made.",
-            "recordedAt": "2026-12-29T19:50:07.223Z"
+            "details": "Read-only audit workflow run 52601272549 completed successfully; no hosted data changes made.",
+            "recordedAt": "2026-12-29T19:56:05.000Z"
           }
         ]
       },
@@ -2388,7 +2400,7 @@
         "Guest lead inbox/retention is handled by SIM-053; do not restore customer lifetime-value reporting."
       ],
       "createdAt": "2026-12-29T16:27:00.000Z",
-      "updatedAt": "2026-12-29T19:54:00.000Z",
+      "updatedAt": "2026-12-29T19:56:05.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
       "blocksProduction": false,
