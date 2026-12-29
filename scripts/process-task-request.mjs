@@ -76,7 +76,7 @@ export function validateRequest(value, expectedId) {
     case 'pause': case 'block': textValue(args.reason, 'args.reason', 2000); break;
     case 'complete':
       textValue(args.evidence, 'args.evidence', 5000);
-      stringList(args.outstanding ?? [], 'args.outstanding', /^[^;]+$/, 20, 500);
+      if (args.outstanding !== undefined) stringList(args.outstanding, 'args.outstanding', /^[^;]+$/, 20, 500);
       break;
   }
   return value;
@@ -160,6 +160,7 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   if (!requestAbsolute.startsWith(path.resolve(cwd) + path.sep)) throw new Error('Request path escapes the repository.');
   const stat = fs.lstatSync(requestAbsolute);
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Request must be a regular tracked file.');
+  if (stat.size > 16 * 1024) throw new Error('Request file exceeds the 16 KiB size limit.');
   const requestId = path.basename(requestPath, '.json');
   const request = validateRequest(JSON.parse(fs.readFileSync(requestAbsolute, 'utf8')), requestId);
   const processedPath = PROCESSED_DIRECTORY + '/' + requestId + '.json';

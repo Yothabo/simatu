@@ -221,7 +221,18 @@ export function validateRegister(data) {
 
 
 export function validateTaskChanges(data, paths, options = {}) {
-  const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json' && !file.startsWith('task-requests/'));
+  function isTaskRequestArtifact(file) {
+  const prefixes = ['task-requests/inbox/', 'task-requests/processed/'];
+  const prefix = prefixes.find(value => file.startsWith(value));
+  if (!prefix) return false;
+  const name = file.slice(prefix.length);
+  if (name === '.gitkeep') return true;
+  if (!name.endsWith('.json')) return false;
+  const requestId = name.slice(0, -'.json'.length);
+  return /^[a-z0-9][a-z0-9-]{5,47}$/.test(requestId);
+}
+
+const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/register.json' && !isTaskRequestArtifact(file));
   if (changedPaths.length === 0) return [];
   if (options.uiMaintenance === true) {
     const standing = data.tasks.find(item => isStandingTask(item) && item.status === 'standing');

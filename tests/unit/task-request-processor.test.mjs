@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assertRequestContext, buildControllerArgs, selectRequestPath, validateRequest } from '../../scripts/process-task-request.mjs';
+import { validateTaskChanges } from '../../scripts/task-controller.mjs';
 const request = (overrides = {}) => ({ version: 1, requestId: 'req-20261230-001', command: 'advance', taskId: 'SIM-059', args: { evidence: 'Inspection evidence recorded.' }, ...overrides });
 
 describe('remote task request schema', () => {
@@ -61,5 +62,27 @@ describe('remote task request source and authorization', () => {
     expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'other/repo', ref: 'refs/heads/codex/simatu-work' })).toThrow(/restricted to/);
     for (const branch of ['refs/heads/main', 'refs/heads/beta', 'refs/heads/other']) expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'Yothabo/simatu', ref: branch })).toThrow(/restricted to refs/);
     expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'Yothabo/simatu', ref: 'refs/heads/codex/simatu-work' })).not.toThrow();
+  });
+});
+
+describe('remote task request scope accounting', () => {
+  const register = {
+    activeTaskId: 'SIM-059',
+    tasks: [{ id: 'SIM-059', status: 'active', scope: ['task-requests'], changedFiles: [] }]
+  };
+
+  it('excludes only valid inbox/archive request artifacts from source task scope', () => {
+    expect(validateTaskChanges(register, [
+      'task-requests/inbox/req-20261230-001.json',
+      'task-requests/processed/req-20261230-001.json',
+      'task-requests/inbox/.gitkeep',
+      'task-requests/processed/.gitkeep'
+    ])).toEqual([]);
+  });
+
+  it('does not exempt arbitrary files under task-requests from scope recording', () => {
+    expect(validateTaskChanges(register, ['task-requests/inbox/unsafe.mjs'])).toContain(
+      'Changed file is not recorded in the active task: task-requests/inbox/unsafe.mjs'
+    );
   });
 });

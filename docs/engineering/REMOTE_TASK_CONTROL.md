@@ -6,7 +6,7 @@ Simatu task lifecycle operations can be submitted through GitHub without a local
 
 - Requests are accepted only in `Yothabo/simatu`, from the repository owner account `Yothabo`, on `codex/simatu-work`.
 - The processor hard-fails on every other actor, repository or ref. It never checks out, writes, resets, merges, pushes or otherwise operates on `main` or `beta`.
-- Submit exactly one request file in a request-only commit. Do not put credentials, tokens, personal data or secrets in a request.
+- Submit exactly one request file in a request-only commit, and wait until it is archived before submitting the next request. Do not put credentials, tokens, personal data or secrets in a request.
 - Requests use a strict version-1 JSON schema and an explicit task-controller command allowlist. Values are passed as argument arrays; no shell command is evaluated.
 - Processing is serialized. The processor restores the committed request file before invoking the task controller so the controller sees a clean working tree.
 - A request remains in `task-requests/inbox/` if validation, task-controller execution, verification or push fails. It is moved to `task-requests/processed/` only after every required check passes and the processed commit is pushed.
