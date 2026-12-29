@@ -123,6 +123,22 @@ export function selectRequestPath({ eventName, eventPayload, requestId }) {
   if (eventPayload.commits.some(commit => (commit.removed || []).includes(file))) throw new Error('Deleted request files cannot be processed.');
   return file;
 }
+
+export function assertTaskTarget(request, register) {
+  const target = register.tasks.find(task => task.id === request.taskId);
+  if (request.command === 'create') {
+    if (target) throw new Error('Task ID already exists: ' + request.taskId);
+    return;
+  }
+  if (!target) throw new Error('Target task does not exist: ' + request.taskId);
+  if (request.command === 'activate' && target.status !== 'queued') throw new Error('Only a queued task can be activated: ' + request.taskId);
+  if (request.command === 'resume' && target.status !== 'paused') throw new Error('Only a paused task can be resumed: ' + request.taskId);
+  if (['advance', 'checkpoint', 'record-check', 'review-diff', 'pause', 'block', 'complete'].includes(request.command)
+    && (register.activeTaskId !== request.taskId || target.status !== 'active')) {
+    throw new Error('This command must target the currently active task: ' + request.taskId);
+  }
+}
+
 export function assertRequestContext({ actor, owner, repository, ref }) {
   if (!actor || !owner || actor.toLowerCase() !== owner.toLowerCase()) throw new Error('Only the repository owner may submit or dispatch task requests.');
   if (repository?.toLowerCase() !== REPOSITORY.toLowerCase()) throw new Error('Task requests are restricted to ' + REPOSITORY + '.');
@@ -153,6 +169,8 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env } = 
   git(['restore', '--source=HEAD', '--staged', '--worktree', '--', requestPath], cwd, 'Restore committed request file');
   const status = spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
   if (status.status !== 0 || status.stdout.trim()) throw new Error('Working tree must be clean before task-controller execution.');
+  const register = JSON.parse(fs.readFileSync(path.join(cwd, 'tasks/register.json'), 'utf8'));
+  assertTaskTarget(request, register);
   run(process.execPath, [path.join(cwd, TASK_CONTROLLER), ...buildControllerArgs(request)], cwd, 'Task controller');
   const checks = [
     ['npm', ['run', 'task:validate'], 'Task register validation'],

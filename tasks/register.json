@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-059",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T22:22:43.128Z",
+  "updatedAt": "2026-12-29T22:23:54.821Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9295,7 +9295,8 @@
         "docs/engineering/REMOTE_TASK_CONTROL.md",
         "tasks/register.json",
         "scripts/task-controller.mjs",
-        "task-requests"
+        "task-requests",
+        ".github/workflows/simatu-build-verification.yml"
       ],
       "acceptanceCriteria": [
         "Provide a documented GitHub-based request-file interface for remote task lifecycle operations without requiring a local Termux checkout.",
@@ -9323,11 +9324,12 @@
       "stageRecords": {},
       "checkpoints": [],
       "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
         ".github/workflows/task-request-processor.yml",
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
         "scripts/process-task-request.mjs",
         "scripts/task-controller.mjs",
-        "tests/unit/task-request-processor.test.mjs",
-        "docs/engineering/REMOTE_TASK_CONTROL.md"
+        "tests/unit/task-request-processor.test.mjs"
       ],
       "verification": {
         "checks": []

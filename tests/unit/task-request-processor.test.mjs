@@ -45,6 +45,16 @@ describe('remote task request source and authorization', () => {
     expect(() => selectRequestPath({ eventName: 'push', eventPayload: { commits: [{ removed: ['task-requests/inbox/req-20261230-001.json'] }] } })).toThrow(/exactly one request file/);
   });
   it('supports owner-dispatched retry of an existing request ID', () => expect(selectRequestPath({ eventName: 'workflow_dispatch', requestId: 'req-20261230-001' })).toBe('task-requests/inbox/req-20261230-001.json'));
+
+  it('requires task-specific commands to target the actual lifecycle task', () => {
+    const activeRegister = { activeTaskId: 'SIM-059', tasks: [{ id: 'SIM-059', status: 'active' }, { id: 'SIM-050', status: 'queued' }] };
+    expect(() => assertTaskTarget(request(), activeRegister)).not.toThrow();
+    expect(() => assertTaskTarget(request({ taskId: 'SIM-050' }), activeRegister)).toThrow(/currently active task/);
+    expect(() => assertTaskTarget(request({ command: 'activate', taskId: 'SIM-059', args: {} }), activeRegister)).toThrow(/queued task/);
+    expect(() => assertTaskTarget(request({ command: 'resume', taskId: 'SIM-050', args: {} }), activeRegister)).toThrow(/paused task/);
+    expect(() => assertTaskTarget(request({ command: 'create', taskId: 'SIM-059', args: { title: 'Duplicate', priority: 'P1' } }), activeRegister)).toThrow(/already exists/);
+  });
+
   it('rejects non-owner actors, other repositories and every branch except the work branch', () => {
     expect(() => assertRequestContext({ actor: 'contributor', owner: 'Yothabo', repository: 'Yothabo/simatu', ref: 'refs/heads/codex/simatu-work' })).toThrow(/Only the repository owner/);
     expect(() => assertRequestContext({ actor: 'Yothabo', owner: 'Yothabo', repository: 'other/repo', ref: 'refs/heads/codex/simatu-work' })).toThrow(/restricted to/);
