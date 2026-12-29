@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-013",
+  "command": "record-check",
+  "taskId": "SIM-049",
+  "args": {
+    "name": "Build verification workflow",
+    "status": "passed",
+    "details": "GitHub Actions Simatu Build Verification run 52638346604 completed successfully on codex/simatu-work. Task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and the complete unit-test step all passed. The remote task processor also passed and committed the request archive."
+  }
+}
