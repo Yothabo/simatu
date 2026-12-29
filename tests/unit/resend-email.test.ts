@@ -53,6 +53,25 @@ describe('shared Resend email delivery', () => {
     expect(options.signal.aborted).toBe(false);
   });
 
+  it('forwards a stable idempotency key to the Resend API', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: 'resend-idempotent-123' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(sendResendEmail({
+      to: ['customer@example.com'],
+      subject: 'Order received',
+      html: '<p>Order received</p>',
+      idempotencyKey: 'marketplace-order-confirmation/123e4567-e89b-42d3-a456-426614174000',
+      configuration: { apiKey: 're_test_key', from: 'Simatu <orders@example.com>' },
+    })).resolves.toEqual({ status: 'sent', id: 'resend-idempotent-123' });
+
+    expect(fetchMock.mock.calls[0][1].headers['Idempotency-Key'])
+      .toBe('marketplace-order-confirmation/123e4567-e89b-42d3-a456-426614174000');
+  });
+
   it('rejects malformed recipients and header-injection subjects before making a request', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

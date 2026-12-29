@@ -64,9 +64,11 @@ export default function MarketplaceCheckoutModal({ isOpen, onClose, items, onSuc
         }
         checkoutAttempt.current = attempt;
       }
+      const attemptKey = checkoutAttempt.current?.key;
+      if (!attemptKey) throw new Error('Unable to create a secure checkout attempt. Please try again.');
       const response = await fetch('/api/marketplace-orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': checkoutAttempt.current.key },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': attemptKey },
         body: JSON.stringify(payload),
       });
       const data = await response.json();
