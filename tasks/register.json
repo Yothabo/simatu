@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-047",
-  "nextTaskId": "SIM-048",
-  "updatedAt": "2026-12-29T18:36:05.148Z",
+  "activeTaskId": "SIM-048",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-29T18:52:53.910Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -1937,8 +1937,8 @@
       "id": "SIM-047",
       "title": "Retire product-commerce, storefront, cart and checkout application surfaces",
       "taskType": "standard",
-      "status": "active",
-      "currentStage": "implement",
+      "status": "complete",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-046"
@@ -1986,10 +1986,24 @@
           "completedAt": "2026-12-29T16:27:00.000Z"
         },
         "implement": {
-          "evidence": "Removed the customer-facing goods-shopping routes and global cart persistence; removed product detail/discovery pages, product cards, product merchandising/search results, cart/checkout UI and customer-only tests. Kinetic Moodboard retains its tile/gesture/category/subcategory foundation and now presents provider-service empty states with category-only search. Preserved the shared discovery engine and product cache module because administrator discovery intelligence and product-form mutation flows still depend on them; they are not imported by customer discovery and remain for the separately sequenced admin/backend retirement tasks. Preserved profile, guest lead path, provider application and provider-service/booking systems. No database, auth, storage, environment or deployment changes were made. Updated AGENTS.md and the active service-provider strategy to document the retired customer goods routes, the temporary Moodboard provider-listing state, the preserved admin-only shared modules and the SIM-050 taxonomy handoff."
+          "evidence": "SIM-047 verification: CI run 52587318756 passed task validation, TypeScript, architecture checks, production build and 85 unit files / 641 tests. Supabase read-only audit run 52587318856 passed. Vercel Simatu deployment status succeeded for f2971ab5. Owner accepted the customer-facing service-only transition and authorized continuation.",
+          "completedAt": "2026-12-29T18:52:48.640Z"
+        },
+        "verify": {
+          "evidence": "Customer product discovery, product detail, cart and checkout retirement verified. Moodboard foundation, profile, guest lead and provider entrypoints preserved. No database or hosted data changes.",
+          "completedAt": "2026-12-29T18:52:53.039Z"
         }
       },
-      "checkpoints": [],
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-29T18:52:48.640Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [
         "AGENTS.md",
         "docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md",
@@ -2025,28 +2039,44 @@
         "tests/unit/marketplace-products-cache.test.ts"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "CI build, architecture and unit tests",
+            "status": "passed",
+            "details": "85 test files and 641 tests passed; TypeScript, architecture, build and size checks passed.",
+            "recordedAt": "2026-12-29T18:52:49.588Z"
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Read-only audit workflow 52587318856 completed successfully.",
+            "recordedAt": "2026-12-29T18:52:50.477Z"
+          },
+          {
+            "name": "Vercel Preview deployment status",
+            "status": "passed",
+            "details": "Vercel Simatu commit status succeeded for f2971ab5.",
+            "recordedAt": "2026-12-29T18:52:51.356Z"
+          }
+        ]
       },
-      "finalDiffReviewed": false,
-      "outstanding": [
-        "Admin product/order/inventory/customer management surfaces are intentionally handled by SIM-048.",
-        "Product-commerce API handlers, runtime dispatch, Netlify mirrors and product-only shared backend modules are intentionally handled by SIM-049.",
-        "Service taxonomy, provider cards, service search and availability-first Moodboard results are implemented in SIM-050 after product surfaces are removed.",
-        "Do not delete customer-account or guest lead paths until SIM-053 has inspected and preserved the lead-generation use case."
-      ],
+      "finalDiffReviewed": true,
+      "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T18:36:05.148Z",
+      "updatedAt": "2026-12-29T18:52:48.640Z",
       "workstream": "service-marketplace",
       "queueSequence": 24,
       "blocksProduction": false,
-      "activatedAt": "2026-12-29T16:13:00.000Z"
+      "activatedAt": "2026-12-29T16:13:00.000Z",
+      "diffReviewedAt": "2026-12-29T18:52:52.177Z",
+      "completedAt": "2026-12-29T18:52:53.040Z"
     },
     {
       "id": "SIM-048",
       "title": "Retire product-commerce administration surfaces and preserve provider operations",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-047"
@@ -2086,7 +2116,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 25,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-29T18:52:53.907Z"
     },
     {
       "id": "SIM-049",
