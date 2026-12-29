@@ -1,9 +1,7 @@
 import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
-  'marketplace-businesses': () => import('../server/functions/marketplace-businesses.mjs'),
   'marketplace-categories': () => import('../server/functions/marketplace-categories.mjs'),
-  'marketplace-products': () => import('../server/functions/marketplace-products.mjs'),
   'marketplace-subcategories': () => import('../server/functions/marketplace-subcategories.mjs'),
 };
 
