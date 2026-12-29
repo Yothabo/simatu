@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-046",
+  "activeTaskId": null,
   "nextTaskId": "SIM-047",
-  "updatedAt": "2026-12-29T16:08:00.000Z",
+  "updatedAt": "2026-12-29T16:12:00.000Z",
   "tasks": [
     {
       "id": "SIM-001",
@@ -7792,8 +7792,8 @@
       "id": "SIM-046",
       "title": "Establish the service-only Simatu strategy and migration baseline",
       "taskType": "standard",
-      "status": "active",
-      "currentStage": "implement",
+      "status": "complete",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -7832,6 +7832,14 @@
           "evidence": "Owner approved proceeding with the service-only rebaseline. The implementation sequence is: (1) remove product/storefront/cart/checkout application surfaces while preserving provider booking/auth foundations; (2) rebuild the service taxonomy and Moodboard with launch switches; (3) establish provider tenancy and the inDrive-style request/booking flow; (4) implement one auditable provider commission ledger, reserve/capture/release lifecycle and monthly statements; (5) preserve guest lead capture and admin invitation/security boundaries; (6) rebaseline Intelligence for service discovery with no live LLM; (7) only after application dependencies are retired, clear synthetic product commerce data and drop obsolete schema in the verified non-production Simatu project. The active Super Admin and security/audit history are retained. The provider commission rate and allocation percentages remain open cost-model decisions. No client money passes through Simatu. The strategy and bounded task queue are recorded in the new architecture document.",
           "approvedToImplement": true,
           "completedAt": "2026-12-29T16:05:00.000Z"
+        },
+        "implement": {
+          "evidence": "Committed the service-only strategy baseline, 18-category taxonomy, provider commission and statement model, provider-direct customer payment policy, guest lead/admin preservation boundaries, staged data retirement sequence, updated README and current-state audit. Replaced the obsolete dual-commerce task queue with SIM-046–SIM-055 and blocked the superseded product/storefront/cart/checkout tasks. No source code, hosted database data, tables, Auth users, storage buckets, Vercel settings or deployments were changed in this task.",
+          "completedAt": "2026-12-29T16:12:00.000Z"
+        },
+        "verify": {
+          "evidence": "GitHub Actions Simatu Build Verification run 52581631139 passed task-register validation, changed-file scope guard, task-controller tests, TypeScript, production build and the complete unit-test step. Supabase Read-Only Audit run 52581631012 passed. Both Vercel commit statuses reported success. Independently parsed the committed task register: one active normal task before completion, SIM-UI remains standing, 18 service-category rows are present, there are no duplicate task IDs, missing dependencies or dependency cycles. Reviewed the complete strategy commit diff and the corrective duplicate-removal diff. No database or deployment mutation occurred.",
+          "completedAt": "2026-12-29T16:12:00.000Z"
         }
       },
       "checkpoints": [],
@@ -7842,9 +7850,30 @@
         "tasks/register.json"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "GitHub Actions build verification",
+            "status": "passed",
+            "details": "Run 52581631139: task register validation, changed-file scope guard, task-controller tests, TypeScript, production build and unit tests all passed."
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Run 52581631012 completed successfully."
+          },
+          {
+            "name": "Vercel commit statuses",
+            "status": "passed",
+            "details": "Vercel – simatu and Vercel – sandbox-desktops both reported success for commit 81807a232c4aa11b10afa61f9b7bf282c8f4327a."
+          },
+          {
+            "name": "Task register integrity",
+            "status": "passed",
+            "details": "No duplicate task IDs, missing dependencies or dependency cycles; all 18 service categories are recorded."
+          }
+        ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
         "Complete the source-level audit and code retirement in SIM-047; do not drop database tables before callers and runtime paths are removed.",
         "Complete service taxonomy/Moodboard and category launch switches in SIM-048.",
@@ -7856,11 +7885,13 @@
         "Confirm legal treatment of provider wallet credit, commission settlement, POPIA, CPA, provider classification and community-fund handling with South African legal/accounting professionals before launch."
       ],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:05:00.000Z",
+      "updatedAt": "2026-12-29T16:12:00.000Z",
       "activatedAt": "2026-12-29T16:05:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 23,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "diffReviewedAt": "2026-12-29T16:12:00.000Z",
+      "completedAt": "2026-12-29T16:12:00.000Z"
     },
     {
       "id": "SIM-047",
