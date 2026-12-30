@@ -25,7 +25,7 @@ describe('service marketplace discovery taxonomy', () => {
     const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
     const slugs = all.map((subcategory) => subcategory.id);
     expect(Object.keys(DISCOVERY_SUBCATEGORIES)).toHaveLength(18);
-    expect(all.length).toBe(171);
+    expect(all.length).toBe(172);
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('website-design');
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('web-development');
