@@ -5,5 +5,12 @@
   "taskId": "SIM-064",
   "args": {
     "evidence": "ASSESS completed. Root cause is the lack of a governed scope amendment operation: SIM-063 was paused because the two test files needed for verification were outside its initial scope, and direct register edits are prohibited. The new amendment operation is constrained to queued/paused tasks, validates relative paths and traversal, records an audit entry, and is exposed only through owner-authenticated request processing. Test and build pipeline passed for the new controller and processor implementation."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:12:32.443Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52850246231",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52850246231"
   }
 }

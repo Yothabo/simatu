@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-064",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T22:09:37.649Z",
+  "updatedAt": "2026-12-30T22:12:02.276Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10276,7 +10276,7 @@
       "title": "Repair governed task-scope amendments and close SIM-063 verification coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10294,6 +10294,10 @@
         "inspect": {
           "evidence": "Inspected task lifecycle and remote request processing. Identified that task scope was immutable after task creation, which blocked legitimate verification files from being added to paused SIM-063. Implemented an owner-only, audited scope amendment command with strict repository-relative path validation and request schema enforcement. Added controller and processor tests. CI caught and drove correction of a malformed regex; current source is syntactically valid.",
           "completedAt": "2026-12-30T22:09:37.648Z"
+        },
+        "assess": {
+          "evidence": "ASSESS completed. Root cause is the lack of a governed scope amendment operation: SIM-063 was paused because the two test files needed for verification were outside its initial scope, and direct register edits are prohibited. The new amendment operation is constrained to queued/paused tasks, validates relative paths and traversal, records an audit entry, and is exposed only through owner-authenticated request processing. Test and build pipeline passed for the new controller and processor implementation.",
+          "completedAt": "2026-12-30T22:12:02.276Z"
         }
       },
       "checkpoints": [
@@ -10301,6 +10305,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-30T22:09:37.648Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-30T22:12:02.276Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -10313,7 +10325,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T21:48:26.626Z",
-      "updatedAt": "2026-12-30T22:09:37.648Z",
+      "updatedAt": "2026-12-30T22:12:02.276Z",
       "activatedAt": "2026-12-30T22:02:51.248Z"
     }
   ],
