@@ -7,5 +7,12 @@
     "name": "GitHub Actions full verification at 7022c884",
     "status": "passed",
     "details": "Simatu Build Verification run 52791687980 passed task-register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests. Supabase Read-Only Audit run 52791688005 also passed. No database writes or migrations were applied."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T16:32:26.506Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52792142617",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52792142617"
   }
 }
