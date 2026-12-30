@@ -804,13 +804,13 @@ BEGIN
   WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_end;
 
   SELECT
-    COALESCE(SUM(o.commission_amount_minor) FILTER (WHERE o.obligation_status='captured'),0),
-    COALESCE(SUM(o.commission_amount_minor) FILTER (WHERE o.obligation_status='held'),0),
-    COALESCE(SUM(o.commission_amount_minor) FILTER (WHERE o.obligation_status='released'),0)
+    COALESCE(SUM(e.credit_minor) FILTER (WHERE t.source_type='booking_capture' AND e.account_code='platform_commission_clearing'),0),
+    COALESCE(SUM(e.credit_minor) FILTER (WHERE t.source_type='booking_hold' AND e.account_code='provider_held'),0),
+    COALESCE(SUM(e.credit_minor) FILTER (WHERE t.source_type='booking_release' AND e.account_code='provider_available'),0)
     INTO v_captured,v_held,v_released
-  FROM public.provider_commission_obligations o
-  JOIN public.provider_service_bookings b ON b.id=o.booking_id
-  WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_end;
+  FROM public.provider_commission_journal_transactions t
+  JOIN public.provider_commission_journal_entries e ON e.transaction_id=t.id
+  WHERE t.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end;
 
   SELECT COALESCE(SUM(amount_minor),0) INTO v_topups
   FROM public.provider_commission_topups
@@ -860,13 +860,29 @@ BEGIN
       WHEN 'booking_release' THEN COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
       WHEN 'booking_capture' THEN COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='platform_commission_clearing'),0)::bigint
       WHEN 'topup' THEN COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
-      ELSE COALESCE(SUM(e.debit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
+      ELSE COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='provider_available'),
+                    SUM(e.debit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
     END,
     jsonb_build_object('source_type',t.source_type)
   FROM public.provider_commission_journal_transactions t
   JOIN public.provider_commission_journal_entries e ON e.transaction_id=t.id
   WHERE t.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end
   GROUP BY t.id;
+
+  INSERT INTO public.provider_commission_statement_lines(statement_id,line_type,source_id,description,amount_minor,details)
+  SELECT v_statement_id,'allocation',a.capture_transaction_id,
+    CASE a.cost_centre
+      WHEN 'infrastructure_operations' THEN 'Infrastructure and operations allocation'
+      WHEN 'discovery_acquisition' THEN 'Discovery and acquisition allocation'
+      WHEN 'community_investment' THEN 'Community investment allocation'
+      WHEN 'promotions_benefits' THEN 'Promotions and benefits allocation'
+      ELSE 'Retained operating contribution allocation'
+    END,
+    SUM(a.amount_minor)::bigint,jsonb_build_object('cost_centre',a.cost_centre)
+  FROM public.provider_commission_allocations a
+  JOIN public.provider_commission_journal_transactions t ON t.id=a.capture_transaction_id
+  WHERE a.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end
+  GROUP BY a.capture_transaction_id,a.cost_centre;
 
   RETURN v_statement_id;
 END;
