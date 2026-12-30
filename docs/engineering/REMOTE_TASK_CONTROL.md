@@ -71,6 +71,7 @@ Other supported commands and their exact `args`:
 | --- | --- | --- |
 | `create` | `title`, `priority` | `dependsOn`, `scope` |
 | `checkpoint` | `note` | none |
+| `archive` | `ids`, `reason` | `supersededIds` (paused tasks explicitly superseded by product direction) |
 | `record-committed` | `base` (full 40-character commit SHA) | none |
 | `record-check` | `name`, `status` | `details` |
 | `review-diff` | `confirmed: true` | none |
