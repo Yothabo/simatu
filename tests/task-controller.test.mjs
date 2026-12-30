@@ -88,14 +88,14 @@ test('separates task governance, application build and Supabase audit workflow p
   const build = fs.readFileSync(path.join(process.cwd(), '.github/workflows/simatu-build-verification.yml'), 'utf8');
   const governance = fs.readFileSync(path.join(process.cwd(), '.github/workflows/task-governance.yml'), 'utf8');
   const supabase = fs.readFileSync(path.join(process.cwd(), '.github/workflows/supabase-readonly-audit.yml'), 'utf8');
-  expect(build).toContain('paths-ignore:');
-  expect(build).toContain("'tasks/**'");
-  expect(build).toContain("'task-requests/**'");
-  expect(governance).toContain("'tasks/**'");
-  expect(governance).toContain("'task-requests/inbox/**'");
-  expect(governance).toContain('npm run task:test');
-  expect(supabase).toContain("'database/**'");
-  expect(supabase).not.toContain("'tasks/**'");
+  assert.ok(build.includes('paths-ignore:'));
+  assert.ok(build.includes("'tasks/**'"));
+  assert.ok(build.includes("'task-requests/**'"));
+  assert.ok(governance.includes("'tasks/**'"));
+  assert.ok(governance.includes("'task-requests/inbox/**'"));
+  assert.ok(governance.includes('npm run task:test'));
+  assert.ok(supabase.includes("'database/**'"));
+  assert.equal(supabase.includes("'tasks/**'"), false);
 });
 
 test('accepts each supported task priority', () => {
