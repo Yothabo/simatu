@@ -906,7 +906,58 @@ BEGIN
     AND (b.starts_at - make_interval(mins => v_service.buffer_before_minutes)) < p_ends_at
     AND (b.ends_at + make_interval(mins => v_service.buffer_after_minutes)) > p_starts_at;
 
-  RETURN v_booked < v_capacity;
+  IF v_booked >= v_capacity THEN RETURN FALSE; END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.provider_service_assignments a
+    WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id
+      AND a.resource_id IS NOT NULL AND a.is_active IS TRUE
+  ) AND NOT EXISTS (
+    SELECT 1
+    FROM public.provider_service_assignments a
+    JOIN public.store_service_resources resource
+      ON resource.id = a.resource_id AND resource.provider_id = a.provider_id
+    WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id
+      AND a.resource_id IS NOT NULL AND a.is_active IS TRUE AND resource.is_active IS TRUE
+      AND (
+        SELECT COUNT(*) FROM public.provider_service_bookings b
+        JOIN public.provider_service_assignments used
+          ON used.service_id = b.service_id AND used.provider_id = b.provider_id
+         AND used.resource_id = a.resource_id AND used.is_active IS TRUE
+        WHERE b.provider_id = v_service.provider_id AND b.is_test_data IS FALSE
+          AND b.status IN ('requested','confirmed','in_progress')
+          AND b.id IS DISTINCT FROM p_exclude_booking_id
+          AND (b.starts_at - make_interval(mins => v_service.buffer_before_minutes)) < p_ends_at
+          AND (b.ends_at + make_interval(mins => v_service.buffer_after_minutes)) > p_starts_at
+      ) < resource.capacity
+  ) THEN RETURN FALSE; END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.provider_service_assignments a
+    WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id
+      AND a.person_id IS NOT NULL AND a.is_active IS TRUE
+  ) AND NOT EXISTS (
+    SELECT 1
+    FROM public.provider_service_assignments a
+    JOIN public.store_service_people person
+      ON person.id = a.person_id AND person.provider_id = a.provider_id
+    WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id
+      AND a.person_id IS NOT NULL AND a.is_active IS TRUE AND person.is_active IS TRUE
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.provider_service_bookings b
+        JOIN public.provider_service_assignments used
+          ON used.service_id = b.service_id AND used.provider_id = b.provider_id
+         AND used.person_id = a.person_id AND used.is_active IS TRUE
+        WHERE b.provider_id = v_service.provider_id AND b.is_test_data IS FALSE
+          AND b.status IN ('requested','confirmed','in_progress')
+          AND b.id IS DISTINCT FROM p_exclude_booking_id
+          AND (b.starts_at - make_interval(mins => v_service.buffer_before_minutes)) < p_ends_at
+          AND (b.ends_at + make_interval(mins => v_service.buffer_after_minutes)) > p_starts_at
+      )
+  ) THEN RETURN FALSE; END IF;
+
+  RETURN TRUE;
 END;
 $function$;
 
