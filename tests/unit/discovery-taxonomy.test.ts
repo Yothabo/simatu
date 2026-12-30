@@ -86,7 +86,46 @@ describe('service marketplace discovery taxonomy', () => {
     expect(migration).toContain('v_status_changed OR v_category_changed OR v_subcategory_changed');
     expect(migration).toContain('provider_service_prices_active_discovery_idx');
     expect(migration).toContain('CREATE OR REPLACE FUNCTION public.enforce_service_booking_request_capability()');
-    expect(migration).toContain('END $$;');
+    expect(migration).toContain('END $;');
+    const categoryTable = migration.slice(
+      migration.indexOf('CREATE TABLE IF NOT EXISTS public.service_taxonomy_categories'),
+      migration.indexOf('CREATE TABLE IF NOT EXISTS public.service_taxonomy_subcategories'),
+    );
+    const subcategoryTable = migration.slice(
+      migration.indexOf('CREATE TABLE IF NOT EXISTS public.service_taxonomy_subcategories'),
+      migration.indexOf('CREATE INDEX IF NOT EXISTS service_taxonomy_subcategories_category_order_idx'),
+    );
+    for (const capability of [
+      'discovery_visible',
+      'provider_onboarding_enabled',
+      'service_publishing_enabled',
+      'booking_request_enabled',
+      'waitlist_enabled',
+      'negotiation_enabled',
+    ]) {
+      expect(categoryTable).toMatch(new RegExp(`\\b${capability} BOOLEAN NOT NULL DEFAULT FALSE`));
+      expect(subcategoryTable).toMatch(new RegExp(`\\b${capability} BOOLEAN NOT NULL DEFAULT FALSE`));
+    }
+    const categoryConflict = migration.slice(
+      migration.indexOf('ON CONFLICT (slug) DO UPDATE'),
+      migration.indexOf('WITH categories(slug,subcategories)'),
+    );
+    const subcategoryConflict = migration.slice(
+      migration.indexOf('ON CONFLICT (slug) DO UPDATE', migration.indexOf('WITH categories(slug,subcategories)')),
+      migration.indexOf('CREATE OR REPLACE FUNCTION public.enforce_service_taxonomy_eligibility'),
+    );
+    for (const capability of [
+      'discovery_visible',
+      'provider_onboarding_enabled',
+      'service_publishing_enabled',
+      'booking_request_enabled',
+      'waitlist_enabled',
+      'negotiation_enabled',
+    ]) {
+      expect(categoryConflict).not.toMatch(new RegExp(`\\b${capability}\\s*=`));
+      expect(subcategoryConflict).not.toMatch(new RegExp(`\\b${capability}\\s*=`));
+    }
+
     expect(migration).not.toContain('END $;');
     expect(migration).toContain('REVOKE ALL ON TABLE public.service_taxonomy_categories');
     expect(migration).toContain('"handyman-services"');
