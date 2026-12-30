@@ -298,6 +298,58 @@ test('defers committed governance files only to the explicitly scoped SIM-060 ta
   assert.equal(task.checkpoints.at(-1).deferredToTask, 'SIM-060');
 });
 
+test('assigns deferred committed paths to the unique task whose declared scope owns them', () => {
+  const activeTask = {
+    ...makeTask(),
+    id: 'SIM-063',
+    currentStage: 'implement',
+    scope: ['database/migrations', 'server/functions/marketplace-discovery-tiles.mjs'],
+    stageRecords: { plan: { approvedToImplement: true } }
+  };
+  const governanceTask = {
+    id: 'SIM-064',
+    status: 'paused',
+    scope: ['scripts/task-controller.mjs', 'scripts/process-task-request.mjs', 'tests/task-controller.test.mjs']
+  };
+  const runGit = (_command, args) => {
+    if (args[0] === 'show') return 'chore(tasks): process remote request req-20261231-010';
+    if (args[0] === 'merge-base') return '';
+    if (args[0] === 'diff') return [
+      'database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql',
+      'scripts/task-controller.mjs',
+      'scripts/process-task-request.mjs'
+    ].join(String.fromCharCode(0));
+    throw new Error('Unexpected git command: ' + args[0]);
+  };
+  const paths = recordCommittedPaths(activeTask, 'a'.repeat(40), runGit, [activeTask, governanceTask]);
+  assert.deepEqual(paths, ['database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql']);
+  assert.deepEqual(activeTask.checkpoints.at(-1).deferredPaths, [
+    'scripts/process-task-request.mjs',
+    'scripts/task-controller.mjs'
+  ]);
+  assert.equal(activeTask.checkpoints.at(-1).deferredToTask, 'SIM-064');
+});
+
+test('rejects ambiguous delegated ownership when multiple tasks claim every deferred path', () => {
+  const activeTask = {
+    ...makeTask(),
+    id: 'SIM-063',
+    currentStage: 'implement',
+    scope: ['database/migrations'],
+    stageRecords: { plan: { approvedToImplement: true } }
+  };
+  const first = { id: 'SIM-064', status: 'paused', scope: ['scripts'] };
+  const second = { id: 'SIM-065', status: 'queued', scope: ['scripts'] };
+  const runGit = (_command, args) => {
+    if (args[0] === 'show') return 'chore(tasks): process remote request req-20261231-010';
+    if (args[0] === 'merge-base') return '';
+    if (args[0] === 'diff') return ['database/migrations/001.sql', 'scripts/task-controller.mjs'].join(String.fromCharCode(0));
+    throw new Error('Unexpected git command: ' + args[0]);
+  };
+  assert.throws(() => recordCommittedPaths(activeTask, 'a'.repeat(40), runGit, [activeTask, first, second]),
+    /outside SIM-063 and its explicitly delegated task scope/);
+});
+
 test('completion accepts verification evidence only when checks pass and diff is reviewed', () => {
   const task = makeTask();
   task.currentStage = 'verify';

@@ -12,9 +12,22 @@ function isStandingTask(task) { return task?.taskType === 'standing'; }
 
 const TASK_PRIORITIES = new Set(['P0', 'P1', 'P2']);
 
-export function resolveDelegatedTask(task, tasks) {
-  if (task?.id !== 'SIM-050' || !Array.isArray(tasks)) return null;
-  return tasks.find(candidate => candidate.id === 'SIM-060') || null;
+export function resolveDelegatedTask(task, tasks, deferredPaths = []) {
+  if (!task || !Array.isArray(tasks)) return null;
+  // Preserve the historical SIM-050/SIM-060 reconciliation contract.
+  if (task.id === 'SIM-050' && deferredPaths.length === 0) {
+    return tasks.find(candidate => candidate.id === 'SIM-060') || null;
+  }
+  if (!Array.isArray(deferredPaths) || deferredPaths.length === 0) return null;
+  const contains = (scope, file) => Array.isArray(scope)
+    && scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/'));
+  const candidates = tasks.filter(candidate => candidate.id !== task.id
+    && !isStandingTask(candidate)
+    && deferredPaths.every(file => contains(candidate.scope, file)));
+  if (candidates.length === 1) return candidates[0];
+  const recordedOwners = candidates.filter(candidate =>
+    deferredPaths.every(file => Array.isArray(candidate.changedFiles) && candidate.changedFiles.includes(file)));
+  return recordedOwners.length === 1 ? recordedOwners[0] : null;
 }
 
 export function getUnmetDependencies(data, task) {
@@ -360,7 +373,10 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
   const inTaskScope = file => scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/'));
   const recordedPaths = paths.filter(inTaskScope);
   const deferredPaths = paths.filter(file => !inTaskScope(file));
-  const delegatedScope = Array.isArray(delegatedTask?.scope) ? delegatedTask.scope : [];
+  const delegatedTarget = Array.isArray(delegatedTask)
+    ? resolveDelegatedTask(task, delegatedTask, deferredPaths)
+    : delegatedTask;
+  const delegatedScope = Array.isArray(delegatedTarget?.scope) ? delegatedTarget.scope : [];
   const unassigned = deferredPaths.filter(file => !delegatedScope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/')));
   if (unassigned.length) throw new Error('Committed implementation contains paths outside ' + task.id + ' and its explicitly delegated task scope: ' + unassigned.join(', '));
   if (!recordedPaths.length) throw new Error('No committed paths belong to the active task scope.');
@@ -372,7 +388,7 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
     branch: 'codex/simatu-work',
     gitStatus: 'committed range ' + baseSha + '..HEAD',
     changedFiles: recordedPaths,
-    ...(deferredPaths.length ? { deferredPaths, deferredToTask: delegatedTask.id } : {})
+    ...(deferredPaths.length ? { deferredPaths, deferredToTask: delegatedTarget.id } : {})
   });
   task.updatedAt = new Date().toISOString();
   return recordedPaths;
@@ -622,8 +638,7 @@ function execute(command, args) {
   }
 
   if (command === 'record-committed') {
-    const delegatedTask = resolveDelegatedTask(task, data.tasks);
-    const paths = recordCommittedPaths(task, required(values, 'base'), execFileSync, delegatedTask);
+    const paths = recordCommittedPaths(task, required(values, 'base'), execFileSync, data.tasks);
     write(data);
     console.log('Recorded ' + paths.length + ' committed implementation paths.');
     return;
