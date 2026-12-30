@@ -60,8 +60,8 @@ describe('service provider discovery API contract', () => {
     for (const field of ['discovery_visible', 'provider_onboarding_enabled', 'service_publishing_enabled', 'booking_request_enabled', 'waitlist_enabled', 'negotiation_enabled']) {
       expect(source).toContain(field);
     }
-    expect(source).toContain("body.type === 'service_category'");
-    expect(source).toContain("body.type === 'service_subcategory'");
+    expect(source).toContain("['service_category', 'service_subcategory'].includes(body?.type)");
+    expect(source).toContain("body.type === 'service_category' ? 'service_taxonomy_categories' : 'service_taxonomy_subcategories'");
     expect(source).toContain("admin.role !== 'super_admin'");
   });
 });
