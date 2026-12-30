@@ -62,7 +62,7 @@ export default async function handler(request) {
 
     if (view === 'statements') {
       const result = await pool.query(
-        `SELECT id, period_start, period_end, version, currency_code,
+        `SELECT id, period_start, period_end, journal_cutoff_at, version, currency_code,
                 opening_available_minor, closing_available_minor,
                 opening_held_minor, closing_held_minor, booking_count,
                 gross_service_value_minor, commission_captured_minor,
@@ -81,7 +81,7 @@ export default async function handler(request) {
       const statementId = url.searchParams.get('statementId') || '';
       if (!uuidPattern.test(statementId)) return json({ error: 'A valid statementId is required.' }, 400);
       const statement = await pool.query(
-        `SELECT id, period_start, period_end, version, supersedes_statement_id,
+        `SELECT id, period_start, period_end, journal_cutoff_at, version, supersedes_statement_id,
                 currency_code, opening_available_minor, closing_available_minor,
                 opening_held_minor, closing_held_minor, booking_count,
                 gross_service_value_minor, commission_captured_minor,
