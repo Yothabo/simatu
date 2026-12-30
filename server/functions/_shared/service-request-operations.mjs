@@ -516,6 +516,111 @@ async function createProviderService(request, pool, body) {
   }
 }
 
+
+async function saveProviderLocation(request, pool, body) {
+  const auth = await requireProviderMember(request, pool, {
+    providerId: String(body.providerId || ''), allowedRoles: ['owner', 'admin', 'operations'],
+  });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const locality = typeof body.locality === 'string' ? body.locality.trim() : '';
+  const countryCode = String(body.countryCode || 'ZA').toUpperCase();
+  const locationType = String(body.locationType || 'business');
+  const latitude = body.latitude == null || body.latitude === '' ? null : Number(body.latitude);
+  const longitude = body.longitude == null || body.longitude === '' ? null : Number(body.longitude);
+  if (name.length < 1 || name.length > 120 || locality.length < 1 || locality.length > 120
+    || !/^[A-Z]{2}$/.test(countryCode)
+    || !['business','venue','service_base','remote_contact'].includes(locationType)
+    || (latitude === null) !== (longitude === null)
+    || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90
+      || !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+    return json({ error: 'Location name, type, locality, country and optional coordinates are invalid.' }, 400);
+  }
+  if (locationType === 'remote_contact' && (body.addressLine1 || body.addressLine2)) {
+    return json({ error: 'Remote contact locations cannot contain a physical address.' }, 400);
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.store_service_locations (
+         store_id, provider_id, name, location_type, address_line_1, address_line_2,
+         locality, administrative_area, postal_code, country_code, public_address,
+         is_active, latitude, longitude
+       )
+       SELECT p.legacy_store_id, p.id, $2, $3, $4, $5, $6, $7, $8, $9,
+              FALSE, TRUE, $10, $11
+       FROM public.providers p WHERE p.id = $1
+       RETURNING id, provider_id, name, location_type, locality, administrative_area,
+                 postal_code, country_code, public_address, latitude IS NOT NULL AS has_coordinates`,
+      [
+        auth.membership.provider_id, name, locationType,
+        typeof body.addressLine1 === 'string' ? body.addressLine1.trim().slice(0, 240) || null : null,
+        typeof body.addressLine2 === 'string' ? body.addressLine2.trim().slice(0, 240) || null : null,
+        locality, typeof body.administrativeArea === 'string' ? body.administrativeArea.trim().slice(0, 120) || null : null,
+        typeof body.postalCode === 'string' ? body.postalCode.trim().slice(0, 20) || null : null,
+        countryCode, latitude, longitude,
+      ],
+    );
+    if (!result.rowCount) return json({ error: 'Provider not found.' }, 404);
+    return json({ location: result.rows[0] }, 201);
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
+async function saveServiceCoverage(request, pool, body) {
+  const auth = await requireProviderMember(request, pool, {
+    providerId: String(body.providerId || ''), allowedRoles: ['owner', 'admin', 'operations'],
+  });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.serviceId || ''))) return json({ error: 'A valid serviceId is required.' }, 400);
+  const coverageType = String(body.coverageType || '');
+  const countryCode = String(body.countryCode || 'ZA').toUpperCase();
+  const administrativeArea = typeof body.administrativeArea === 'string' ? body.administrativeArea.trim() : null;
+  const locality = typeof body.locality === 'string' ? body.locality.trim() : null;
+  const postalCode = typeof body.postalCode === 'string' ? body.postalCode.trim() : null;
+  const locationId = body.locationId == null || body.locationId === '' ? null : String(body.locationId);
+  if (!['location','country','administrative_area','locality','postal_code'].includes(coverageType)) {
+    return json({ error: 'A supported service coverage type is required.' }, 400);
+  }
+  if (coverageType === 'location' && !uuidPattern.test(String(locationId || ''))) return json({ error: 'A valid locationId is required.' }, 400);
+  if (coverageType !== 'location' && !/^[A-Z]{2}$/.test(countryCode)) return json({ error: 'A two-letter country code is required.' }, 400);
+  if (coverageType === 'administrative_area' && (!administrativeArea || administrativeArea.length > 120)
+    || coverageType === 'locality' && (!locality || locality.length > 120)
+    || coverageType === 'postal_code' && (!postalCode || postalCode.length > 20)) {
+    return json({ error: 'The selected coverage area is incomplete.' }, 400);
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.provider_service_coverage (
+         store_id, provider_id, service_id, location_id, coverage_type,
+         country_code, administrative_area, locality, postal_code, is_active
+       )
+       SELECT p.legacy_store_id, p.id, s.id, $3, $4,
+              CASE WHEN $4 = 'location' THEN NULL ELSE $5 END,
+              CASE WHEN $4 = 'administrative_area' THEN $6 ELSE NULL END,
+              CASE WHEN $4 = 'locality' THEN $7 ELSE NULL END,
+              CASE WHEN $4 = 'postal_code' THEN $8 ELSE NULL END,
+              TRUE
+       FROM public.providers p
+       JOIN public.provider_services s ON s.provider_id = p.id AND s.id = $2
+       WHERE p.id = $1
+         AND ($4 <> 'location' OR EXISTS (
+           SELECT 1 FROM public.store_service_locations l
+           WHERE l.id = $3 AND l.provider_id = p.id AND l.is_active IS TRUE
+         ))
+       RETURNING id, provider_id, service_id, location_id, coverage_type,
+                 country_code, administrative_area, locality, postal_code, is_active`,
+      [auth.membership.provider_id, body.serviceId, locationId, coverageType,
+        coverageType === 'location' ? null : countryCode,
+        administrativeArea, locality, postalCode],
+    );
+    if (!result.rowCount) return json({ error: 'Provider service or location not found.' }, 404);
+    return json({ coverage: result.rows[0] }, 201);
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
 async function saveProviderAvailability(request, pool, body) {
   const providerId = String(body.providerId || '');
   const auth = await requireProviderMember(request, pool, { providerId, allowedRoles: ['owner', 'admin', 'operations'] });
@@ -1206,6 +1311,12 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   }
   if (request.method === 'POST' && body?.action === 'create_service') {
     return createProviderService(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'save_provider_location') {
+    return saveProviderLocation(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'save_service_coverage') {
+    return saveServiceCoverage(request, pool, body);
   }
   if (request.method === 'POST' && body?.action === 'save_availability') {
     return saveProviderAvailability(request, pool, body);
