@@ -16,6 +16,7 @@ import '../../../systems/homepage/design-system/index.css';
 import './SimatuMarketplaceAdminModal.css';
 import { optimizeMarketplaceImage } from '../../../systems/media/marketplaceImageOptimizer';
 import { invalidateMarketplaceTaxonomyCache } from '../../../shared/api/marketplace-taxonomy-cache';
+import ServiceTaxonomyControls from './ServiceTaxonomyControls';
 
 type Props = { accessToken: string; onReturn: () => void; };
 
@@ -404,6 +405,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
 
   return (
     <>
+    {!activeMarket && <ServiceTaxonomyControls accessToken={accessToken} />}
     <div className="admin-marketplace-moodboard" aria-label="Moodboard category management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
       {!activeMarket || !categoryDraft ? (
         <AdminMoodboardLayoutPreview
