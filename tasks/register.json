@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T02:59:09.978Z",
+  "updatedAt": "2026-12-30T03:05:32.976Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9416,7 +9416,8 @@
         "plan": {
           "evidence": "Assessment complete. Implementation will (1) parse Git's committed path output with a NUL-delimited `git diff --name-only -z` contract, not a hand-escaped newline delimiter; (2) use NUL-delimited fixtures and add a temporary-repository integration test that invokes real Git with paths including spaces; (3) make the committed-path baseline explicit in the approved PLAN record for newly governed tasks, while retaining the existing pinned SIM-050 baseline check for its already-approved plan; (4) preserve strict task-scope filtering, delegated ownership and fail-closed handling of unassigned paths; (5) add processor coverage for the committed-path command and document the command, baseline and recovery sequence. No scope-guard exemptions, direct register edits, task-state bypasses, or branch-policy changes.",
           "completedAt": "2026-12-30T02:59:09.977Z",
-          "approvedToImplement": true
+          "approvedToImplement": true,
+          "implementationBaseSha": "53d098f61557ef8f6ae1a40b5c03b2b1cedb0f1d"
         }
       },
       "checkpoints": [
@@ -9443,16 +9444,34 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T03:05:32.975Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 53d098f61557ef8f6ae1a40b5c03b2b1cedb0f1d..HEAD",
+          "changedFiles": [
+            "docs/engineering/REMOTE_TASK_CONTROL.md",
+            "scripts/task-controller.mjs",
+            "tests/task-controller.test.mjs",
+            "tests/unit/task-request-processor.test.mjs"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs",
+        "tests/unit/task-request-processor.test.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T02:42:32.340Z",
-      "updatedAt": "2026-12-30T02:59:09.977Z",
+      "updatedAt": "2026-12-30T03:05:32.976Z",
       "activatedAt": "2026-12-30T02:50:30.947Z"
     }
   ],

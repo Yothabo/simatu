@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "requestId": "req-20261230-032",
-  "command": "record-committed",
-  "taskId": "SIM-060",
-  "args": {
-    "base": "53d098f61557ef8f6ae1a40b5c03b2b1cedb0f1d"
-  }
-}
