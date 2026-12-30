@@ -106,7 +106,7 @@ describe('service-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
 
     expect(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Home & Property:/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Home & Property: Repairs, maintenance, property care and home improvement services.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Technology & Digital: Technology, software, web, IT and digital expertise.' })).toBeInTheDocument();
     expect(screen.queryByText('Service discovery is temporarily unavailable. Please try again shortly.')).not.toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Lifestyle & Personal Assistance: Personal assistance, household support and concierge services.' })).toBeInTheDocument();
