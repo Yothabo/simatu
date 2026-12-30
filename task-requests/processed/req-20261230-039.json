@@ -6,5 +6,12 @@
   "args": {
     "evidence": "SIM-060 is complete. Committed-path recording now uses NUL-delimited Git output, stores and validates the approved implementation baseline, preserves SIM-050's pinned legacy approval baseline, and only records paths within the active task's scope or explicitly delegated scope. Regression tests cover actual Git output with spaces in filenames, baseline capture and mismatch rejection, SIM-050 delegation, and the remote processor transaction/archive contract. The final diff was reviewed and confirmed. Build verification run 52668267848 passed; remote task processor verification run 52668613471 passed including architecture checks; Supabase read-only audit run 52669210924 passed. All verification checks are recorded as passed. No hosted database writes, deployment, Beta changes or main-branch operations occurred.",
     "outstanding": []
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:22:33.712Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52670140755",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52670140755"
   }
 }
