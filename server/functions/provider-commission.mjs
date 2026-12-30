@@ -24,7 +24,7 @@ export default async function handler(request) {
 
   const auth = await requireProviderMember(request, pool, {
     providerId,
-    allowedRoles: ['owner', 'admin', 'operations'],
+    allowedRoles: ['owner', 'admin'],
   });
   if (auth.error) return json({ error: auth.error }, auth.status);
 
