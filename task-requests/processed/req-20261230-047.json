@@ -7,5 +7,12 @@
     "name": "Build and task processor verification",
     "status": "passed",
     "details": "Simatu Build Verification run 52673142415 passed task register validation, scope enforcement, whitespace, TypeScript, production build and unit tests; the owner task request processor also passed task-controller and architecture verification."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:46:52.930Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52673489463",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52673489463"
   }
 }
