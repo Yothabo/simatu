@@ -147,7 +147,7 @@ export default function ServiceTaxonomyControls({ accessToken }: Props) {
       <header style={{ display: 'grid', gap: 4 }}>
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 750 }}>Service taxonomy controls</h2>
         <p style={{ margin: 0, maxWidth: 900, fontSize: 12, lineHeight: 1.5, color: 'var(--admin-text-secondary)' }}>
-          Manage each category and subcategory independently. Discovery visibility controls Moodboard display; provider onboarding, service publishing and booking requests gate their respective workflows. Waitlist and negotiation remain disabled until those customer and provider flows are enabled.
+          Manage each category and subcategory independently. Discovery visibility controls public display. Provider onboarding gates new category assignments, service publishing gates new review/publication transitions, and booking requests independently controls whether customers may request a booking without hiding an otherwise discoverable service. Waitlist and negotiation are separate capabilities.
         </p>
       </header>
       {error && <p role="alert" style={{ margin: 0, color: '#c65b42', fontSize: 12 }}>{error}</p>}
