@@ -296,6 +296,33 @@ BEFORE UPDATE OR DELETE ON public.provider_commission_statement_lines
 FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
 
 
+
+CREATE OR REPLACE FUNCTION public.protect_approved_provider_commission_policy()
+RETURNS TRIGGER LANGUAGE plpgsql AS $function$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.provider_commission_policy_approvals a
+    WHERE a.policy_id=OLD.id AND a.approval_status='approved'
+  ) AND (
+    NEW.id IS DISTINCT FROM OLD.id
+    OR NEW.policy_name IS DISTINCT FROM OLD.policy_name
+    OR NEW.commission_basis_points IS DISTINCT FROM OLD.commission_basis_points
+    OR NEW.effective_from IS DISTINCT FROM OLD.effective_from
+    OR NEW.effective_until IS DISTINCT FROM OLD.effective_until
+    OR NEW.created_by IS DISTINCT FROM OLD.created_by
+    OR NEW.created_at IS DISTINCT FROM OLD.created_at
+  ) THEN
+    RAISE EXCEPTION 'Approved commission policy terms are immutable; create a new policy version.'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+DROP TRIGGER IF EXISTS provider_commission_policy_terms_guard ON public.provider_commission_policies;
+CREATE TRIGGER provider_commission_policy_terms_guard
+BEFORE UPDATE ON public.provider_commission_policies
+FOR EACH ROW EXECUTE FUNCTION public.protect_approved_provider_commission_policy();
+
 CREATE OR REPLACE FUNCTION public.protect_provider_commission_obligation_snapshot()
 RETURNS TRIGGER LANGUAGE plpgsql AS $function$
 BEGIN
