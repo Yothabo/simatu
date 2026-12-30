@@ -17,14 +17,17 @@ describe('service provider discovery API contract', () => {
     expect(source).toContain('radiusKm requires latitude and longitude');
   });
 
-  it('enforces category and subcategory capability switches and provider eligibility', () => {
+  it('enforces discovery visibility and projects independent workflow capabilities', () => {
     const source = read('../../server/functions/provider-discovery.mjs');
     expect(source).toContain('category.discovery_visible IS TRUE');
-    expect(source).toContain('category.service_publishing_enabled IS TRUE');
-    expect(source).toContain('category.booking_request_enabled IS TRUE');
     expect(source).toContain('subcategory.discovery_visible IS TRUE');
-    expect(source).toContain('subcategory.service_publishing_enabled IS TRUE');
-    expect(source).toContain('subcategory.booking_request_enabled IS TRUE');
+    expect(source).toContain('AS booking_request_enabled');
+    expect(source).toContain('AS waitlist_enabled');
+    expect(source).toContain('AS negotiation_enabled');
+    expect(source).not.toContain('category.service_publishing_enabled IS TRUE');
+    expect(source).not.toContain('category.booking_request_enabled IS TRUE');
+    expect(source).not.toContain('subcategory.service_publishing_enabled IS TRUE');
+    expect(source).not.toContain('subcategory.booking_request_enabled IS TRUE');
     expect(source).toContain("participation.participation_status = 'approved'");
     expect(source).toContain("p.profile_status = 'published'");
     expect(source).toContain("s.status = 'published'");
