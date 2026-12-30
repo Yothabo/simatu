@@ -5,5 +5,12 @@
   "taskId": "SIM-064",
   "args": {
     "evidence": "SIM-064 implementation and verification are complete. The owner-only amend-scope operation, strict repository-relative path validation, request schema enforcement, generic committed-path ownership resolution, ambiguity rejection, and regression tests are implemented. The governed processor run passed task validation, scope guard, controller tests, request-processor tests, TypeScript, architecture checks, production build and the full unit suite (309 passing). Final diff review is recorded. No hosted database writes, migrations, deployments or protected-branch operations were performed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:51:38.790Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52856388109",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52856388109"
   }
 }
