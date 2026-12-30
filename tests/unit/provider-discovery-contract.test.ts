@@ -50,7 +50,10 @@ describe('service provider discovery API contract', () => {
   it('serves tiles only from the canonical service taxonomy', () => {
     const source = read('../../server/functions/marketplace-discovery-tiles.mjs');
     expect(source).toContain('public.service_taxonomy_categories');
+    expect(source).toContain('visible_subcategory_slugs');
+    expect(source).toContain('subcategory.discovery_visible IS TRUE');
     expect(source).toContain('c.discovery_visible IS TRUE');
+    expect(source).toContain('subcategory.discovery_visible IS TRUE');
     expect(source).not.toContain('public.marketplace_categories');
     expect(source).not.toContain('public.marketplace_discovery_tiles');
   });
