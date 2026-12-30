@@ -179,8 +179,8 @@ async function createRequest(request, pool, body) {
          FROM public.provider_services s
          JOIN public.providers p ON p.id = s.provider_id AND p.status = 'approved'
          JOIN public.provider_profiles pp ON pp.provider_id = p.id AND pp.profile_status = 'published'
-         JOIN public.provider_categories pc
-           ON pc.provider_id = p.id AND pc.marketplace_category_id = s.marketplace_category_id
+         JOIN public.provider_service_taxonomy_categories pc
+           ON pc.provider_id = p.id AND pc.category_slug = s.service_category_slug
           AND pc.participation_status = 'approved'
          JOIN public.service_taxonomy_categories c
            ON c.slug = s.service_category_slug AND c.booking_request_enabled IS TRUE
