@@ -325,7 +325,7 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
     throw new Error('Committed-path base SHA must match the implementation baseline recorded in the approved plan.');
   }
   if (!recordedBaseline) {
-    if (task.id !== 'SIM-050' && !/^chore\\(tasks\\): (?:process remote request req-[a-z0-9-]+|approve .+ implementation plan)$/.test(subject)) {
+    if (task.id !== 'SIM-050' && !/^chore\(tasks\): (?:process remote request req-[a-z0-9-]+|approve .+ implementation plan)$/.test(subject)) {
       throw new Error('Base commit must be a recorded approved-plan or remote task-request processor commit.');
     }
     task.stageRecords.plan.implementationBaseSha = baseSha;
