@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-017",
+  "command": "create",
+  "taskId": "SIM-065",
+  "args": {
+    "title": "Simplify task register and lifecycle governance",
+    "priority": "P0",
+    "dependsOn": [
+      "SIM-064"
+    ],
+    "scope": [
+      "scripts/task-controller.mjs",
+      "scripts/process-task-request.mjs",
+      "tests/task-controller.test.mjs",
+      "tests/unit/task-request-processor.test.mjs",
+      "tasks/register.json",
+      "docs/engineering/REMOTE_TASK_CONTROL.md",
+      "README.md"
+    ]
+  }
+}
