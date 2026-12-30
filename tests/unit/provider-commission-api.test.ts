@@ -53,7 +53,7 @@ describe('provider commission API', () => {
     expect(response.status).toBe(200);
     expect(mocks.requireProviderMember).toHaveBeenCalledWith(
       expect.any(Request), expect.any(Object),
-      { providerId, allowedRoles: ['owner', 'admin', 'operations'] },
+      { providerId, allowedRoles: ['owner', 'admin'] },
     );
     expect(mocks.query.mock.calls[0][1]).toEqual([providerId]);
     expect(payload.account.available_minor).toBe(12500);
