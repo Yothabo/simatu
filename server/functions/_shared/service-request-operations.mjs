@@ -179,7 +179,8 @@ async function createRequest(request, pool, body) {
       `WITH eligible AS (
          SELECT DISTINCT ON (s.provider_id)
            s.provider_id, s.id AS service_id,
-           CASE WHEN $13::numeric IS NOT NULL AND loc.latitude IS NOT NULL
+           CASE WHEN $3 <> 'remote' AND s.delivery_mode <> 'remote'
+               AND $13::numeric IS NOT NULL AND loc.latitude IS NOT NULL
              THEN round((6371 * acos(LEAST(1.0, GREATEST(-1.0,
                sin(radians($13::numeric)) * sin(radians(loc.latitude))
                + cos(radians($13::numeric)) * cos(radians(loc.latitude))
@@ -422,7 +423,7 @@ async function createRequest(request, pool, body) {
       await client.query('COMMIT');
       return json({
         request: serviceRequest, recipient_count: 0, waitlist_count: waitlistCount,
-        matching: { distance_calculated: latitude !== null, exact_address_shared: false },
+        matching: { distance_calculated: latitude !== null && deliveryMode !== 'remote', exact_address_shared: false },
       }, 201);
     }
     await client.query(
