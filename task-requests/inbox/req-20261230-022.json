@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-022",
+  "command": "advance",
+  "taskId": "SIM-050",
+  "args": {
+    "evidence": "INSPECT complete on codex/simatu-work. Verified SIM-047, SIM-048 and SIM-049 are complete and reviewed their retained service-discovery boundaries. Audited the approved service-only strategy and provider/service model; current discovery taxonomy source and tests; KineticMoodboard and DiscoveryPage; public provider-discovery, discovery-tile and admin taxonomy handlers; provider profile/category participation, service catalogue and availability migrations; and live non-production Supabase taxonomy/schema using SELECT-only queries. Findings: frontend still hardcodes 19 legacy goods-oriented categories and product subcategories; live database has 19 published legacy categories and mixed product/service subcategories; the approved target is 18 service categories. Existing provider_services, provider_service_prices, provider profiles, category participation and availability rules are reusable, with 2 stores/profiles, 3 participation rows, 7 services/prices and 35 availability rules. Current category schema exposes active/publication fields only; provider service schema has publication status but no independent launch switches for onboarding, publishing, booking/request acceptance, waitlist or negotiation. Public provider discovery enforces published provider/service and approved participation, but sorts alphabetically by provider/service, has no availability-first or soonest-slot matching, no proximity input and no transparent ratings/reliability projection. Moodboard currently retains a provider-listing placeholder and category predictive search; tests explicitly assert legacy 19-category taxonomy and no provider results. No source, migration or database changes made; no hosted writes."
+  }
+}
