@@ -336,7 +336,9 @@ async function requestFeed(request, pool) {
                 THEN price.amount_minor - round(price.amount_minor * commission.commission_basis_points / 10000.0)::bigint
                 ELSE NULL END AS estimated_provider_net_minor,
               (s.negotiation_enabled AND c.negotiation_enabled
-                AND COALESCE(sc.negotiation_enabled, FALSE)) AS negotiation_enabled
+                AND COALESCE(sc.negotiation_enabled, FALSE)) AS negotiation_enabled,
+              counter.offer_id AS customer_counter_offer_id,
+              counter.amount_minor AS customer_counter_offer_minor
        FROM public.service_request_recipients rr
        JOIN public.service_requests r ON r.id = rr.request_id
        JOIN public.provider_services s ON s.id = rr.service_id AND s.provider_id = rr.provider_id
@@ -350,6 +352,13 @@ async function requestFeed(request, pool) {
            AND p.valid_from <= NOW() AND (p.valid_until IS NULL OR p.valid_until > NOW())
          ORDER BY p.valid_from DESC LIMIT 1
        ) price ON TRUE
+       LEFT JOIN LATERAL (
+         SELECT o.id AS offer_id, o.amount_minor
+         FROM public.service_request_offers o
+         WHERE o.request_id = r.id AND o.recipient_id = rr.id
+           AND o.created_by_type = 'customer' AND o.offer_status = 'proposed'
+         ORDER BY o.created_at DESC LIMIT 1
+       ) counter ON TRUE
        LEFT JOIN LATERAL (
          SELECT commission_basis_points FROM public.provider_commission_policies p
          WHERE p.is_active IS TRUE AND p.effective_from <= NOW()
