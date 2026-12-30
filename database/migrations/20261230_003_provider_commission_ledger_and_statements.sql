@@ -229,6 +229,7 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_statements (
   provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
   period_start TIMESTAMPTZ NOT NULL,
   period_end TIMESTAMPTZ NOT NULL,
+  journal_cutoff_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
   supersedes_statement_id UUID REFERENCES public.provider_commission_statements(id) ON DELETE RESTRICT,
   currency_code CHAR(3) NOT NULL DEFAULT 'ZAR' CHECK (currency_code = 'ZAR'),
@@ -832,6 +833,8 @@ AS $function$
 DECLARE
   v_start TIMESTAMPTZ;
   v_end TIMESTAMPTZ;
+  v_cutoff TIMESTAMPTZ;
+  v_effective_end TIMESTAMPTZ;
   v_statement_id UUID;
   v_open_available NUMERIC;
   v_open_held NUMERIC;
@@ -852,6 +855,8 @@ BEGIN
   END IF;
   v_start := (make_date(p_year,p_month,1)::timestamp AT TIME ZONE 'Africa/Johannesburg');
   v_end := ((make_date(p_year,p_month,1) + INTERVAL '1 month')::timestamp AT TIME ZONE 'Africa/Johannesburg');
+  v_cutoff := clock_timestamp();
+  v_effective_end := LEAST(v_end,v_cutoff);
 
   SELECT COALESCE(SUM(e.credit_minor-e.debit_minor) FILTER (WHERE e.account_code='provider_available'),0),
          COALESCE(SUM(e.credit_minor-e.debit_minor) FILTER (WHERE e.account_code='provider_held'),0)
@@ -865,13 +870,13 @@ BEGIN
     INTO v_close_available,v_close_held
   FROM public.provider_commission_journal_transactions t
   JOIN public.provider_commission_journal_entries e ON e.transaction_id=t.id
-  WHERE t.provider_id=p_provider_id AND t.created_at < v_end;
+  WHERE t.provider_id=p_provider_id AND t.created_at < v_effective_end;
 
   SELECT COUNT(*), COALESCE(SUM(o.gross_amount_minor),0)
     INTO v_count,v_gross
   FROM public.provider_commission_obligations o
   JOIN public.provider_service_bookings b ON b.id=o.booking_id
-  WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_end;
+  WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_effective_end;
 
   SELECT
     COALESCE(SUM(e.credit_minor) FILTER (WHERE t.source_type='booking_capture' AND e.account_code='platform_commission_clearing'),0),
@@ -880,12 +885,12 @@ BEGIN
     INTO v_captured,v_held,v_released
   FROM public.provider_commission_journal_transactions t
   JOIN public.provider_commission_journal_entries e ON e.transaction_id=t.id
-  WHERE t.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end;
+  WHERE t.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_effective_end;
 
   SELECT COALESCE(SUM(amount_minor),0) INTO v_topups
   FROM public.provider_commission_topups
   WHERE provider_id=p_provider_id AND topup_status='posted'
-    AND posted_at >= v_start AND posted_at < v_end;
+    AND posted_at >= v_start AND posted_at < v_effective_end;
 
   SELECT COALESCE(MAX(version),0)+1, (array_agg(id ORDER BY version DESC))[1]
     INTO v_version,v_previous
@@ -903,11 +908,11 @@ BEGIN
   ) allocation_totals;
 
   INSERT INTO public.provider_commission_statements(
-    provider_id,period_start,period_end,version,supersedes_statement_id,high_level_allocations,opening_available_minor,closing_available_minor,
+    provider_id,period_start,period_end,journal_cutoff_at,version,supersedes_statement_id,high_level_allocations,opening_available_minor,closing_available_minor,
     opening_held_minor,closing_held_minor,booking_count,gross_service_value_minor,
     commission_captured_minor,commission_held_minor,commission_released_minor,verified_topups_minor,issued_by
   ) VALUES (
-    p_provider_id,v_start,v_end,v_version,v_previous,v_allocations,v_open_available,v_close_available,v_open_held,v_close_held,
+    p_provider_id,v_start,v_end,v_cutoff,v_version,v_previous,v_allocations,v_open_available,v_close_available,v_open_held,v_close_held,
     v_count,v_gross,v_captured,v_held,v_released,v_topups,p_issued_by
   ) RETURNING id INTO v_statement_id;
 
