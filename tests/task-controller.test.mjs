@@ -223,7 +223,12 @@ test('defers committed governance files only to the explicitly scoped SIM-060 ta
     throw new Error('Unexpected git command.');
   };
   const paths = recordCommittedPaths(task, 'a'.repeat(40), runGit, governanceTask);
-  assert.deepEqual(paths, ['src/systems/homepage/discover/KineticMoodboard.tsx']);
+  assert.deepEqual(paths, [
+    'scripts/process-task-request.mjs',
+    'scripts/task-controller.mjs',
+    'src/systems/homepage/discover/KineticMoodboard.tsx'
+  ]);
+  assert.deepEqual(task.changedFiles, ['src/systems/homepage/discover/KineticMoodboard.tsx']);
   assert.deepEqual(task.checkpoints.at(-1).deferredPaths, [
     'scripts/process-task-request.mjs',
     'scripts/task-controller.mjs'
