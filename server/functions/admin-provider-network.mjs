@@ -69,34 +69,116 @@ export default async function handler(request) {
       const basisPoints = Number(body.commissionBasisPoints);
       const effectiveFrom = typeof body.effectiveFrom === 'string' ? body.effectiveFrom : '';
       const effectiveUntil = body.effectiveUntil == null || body.effectiveUntil === '' ? null : String(body.effectiveUntil);
-      const isActive = body.isActive === true;
+      if (body.isActive === true) {
+        return json({ error: 'Commission policies must be created as drafts and independently approved before activation.' }, 409);
+      }
       if (name.length < 2 || name.length > 120 || !Number.isInteger(basisPoints)
         || basisPoints < 0 || basisPoints > 10000 || !Number.isFinite(Date.parse(effectiveFrom))
         || (effectiveUntil !== null && (!Number.isFinite(Date.parse(effectiveUntil))
-          || Date.parse(effectiveUntil) <= Date.parse(effectiveFrom)))
-        || typeof body.isActive !== 'boolean') {
-        return json({ error: 'Commission policy name, basis points, effective dates and activation state are invalid.' }, 400);
+          || Date.parse(effectiveUntil) <= Date.parse(effectiveFrom)))) {
+        return json({ error: 'Commission policy name, basis points and effective dates are invalid.' }, 400);
+      }
+      const result = await pool.query(
+        \`INSERT INTO public.provider_commission_policies
+          (policy_name, commission_basis_points, effective_from, effective_until, is_active, created_by)
+         VALUES ($1,$2,$3,$4,FALSE,$5)
+         RETURNING id, policy_name, commission_basis_points, effective_from, effective_until, is_active\`,
+        [name, basisPoints, effectiveFrom, effectiveUntil, admin.id],
+      );
+      return json({ commissionPolicy: result.rows[0], approval_required: true }, 201);
+    }
+
+    if (body.action === 'approve_commission_policy') {
+      const policyId = String(body.policyId || '');
+      if (!uuidPattern.test(policyId)) return json({ error: 'A valid policyId is required.' }, 400);
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const policy = await client.query(
+          \`SELECT id, created_by, effective_from, effective_until, is_active
+           FROM public.provider_commission_policies WHERE id=$1 FOR UPDATE\`,
+          [policyId],
+        );
+        if (!policy.rowCount) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Commission policy not found.' }, 404);
+        }
+        if (policy.rows[0].created_by === admin.id) {
+          await client.query('ROLLBACK');
+          return json({ error: 'A different administrator must approve the commission policy.' }, 403);
+        }
+        if (policy.rows[0].effective_from > new Date()
+          || (policy.rows[0].effective_until && policy.rows[0].effective_until <= new Date())) {
+          await client.query('ROLLBACK');
+          return json({ error: 'The commission policy is outside its effective date window.' }, 409);
+        }
+        await client.query('UPDATE public.provider_commission_policies SET is_active=FALSE WHERE is_active IS TRUE');
+        await client.query('UPDATE public.provider_commission_policies SET is_active=TRUE WHERE id=$1', [policyId]);
+        await client.query(
+          \`INSERT INTO public.provider_commission_policy_approvals
+            (policy_id,approval_status,submitted_by,approved_by,approval_note)
+           VALUES ($1,'approved',$2,$3,$4)\`,
+          [policyId, policy.rows[0].created_by, admin.id,
+            typeof body.approvalNote === 'string' ? body.approvalNote.trim().slice(0,1000) : null],
+        );
+        await client.query('COMMIT');
+        return json({ approved: true, policyId, isActive: true });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] commission policy approval failed', error?.code || error?.message);
+        return json({ error: 'Unable to approve commission policy.' }, 500);
+      } finally {
+        client.release();
+      }
+    }
+
+    if (body.action === 'resolve_booking_dispute') {
+      const bookingId = String(body.bookingId || '');
+      const outcome = String(body.outcome || '');
+      const idempotencyKey = String(body.idempotencyKey || request.headers.get('idempotency-key') || '');
+      if (!uuidPattern.test(bookingId) || !['provider_favourable', 'customer_favourable', 'partial'].includes(outcome)
+        || idempotencyKey.length < 8 || idempotencyKey.length > 120) {
+        return json({ error: 'A valid booking, dispute outcome and Idempotency-Key are required.' }, 400);
+      }
+      if (outcome !== 'provider_favourable') {
+        return json({ error: 'Customer-favourable and partial dispute outcomes remain blocked until their commission treatment is explicitly approved.' }, 409);
       }
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        if (isActive) {
-          await client.query('UPDATE public.provider_commission_policies SET is_active = FALSE WHERE is_active IS TRUE');
+        const current = await client.query(
+          \`SELECT id,provider_id,status FROM public.provider_service_bookings
+           WHERE id=$1 FOR UPDATE\`, [bookingId],
+        );
+        if (!current.rowCount) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Booking not found.' }, 404);
         }
-        const result = await client.query(
-          `INSERT INTO public.provider_commission_policies
-            (policy_name, commission_basis_points, effective_from, effective_until, is_active, created_by)
-           VALUES ($1,$2,$3,$4,$5,$6)
-           RETURNING id, policy_name, commission_basis_points, effective_from, effective_until, is_active`,
-          [name, basisPoints, effectiveFrom, effectiveUntil, isActive, admin.id],
+        if (current.rows[0].status === 'cancelled') {
+          await client.query('COMMIT');
+          return json({ resolved: true, bookingId, outcome, idempotent_replay: true });
+        }
+        if (current.rows[0].status !== 'disputed') {
+          await client.query('ROLLBACK');
+          return json({ error: 'Only a disputed booking can be resolved.' }, 409);
+        }
+        await client.query(\`UPDATE public.provider_service_bookings SET status='cancelled',updated_at=NOW() WHERE id=$1\`, [bookingId]);
+        await client.query(
+          \`INSERT INTO public.provider_service_booking_events
+            (booking_id,provider_id,actor_type,actor_user_id,event_type,previous_status,next_status,event_payload,idempotency_key)
+           VALUES ($1,$2,'admin',$3,'booking.dispute_resolved','disputed','cancelled',$4::jsonb,$5)\`,
+          [bookingId,current.rows[0].provider_id,admin.id,
+            JSON.stringify({outcome,commission_action:'release_hold'}),idempotencyKey],
         );
         await client.query('COMMIT');
-        return json({ commissionPolicy: result.rows[0] }, 201);
+        return json({ resolved: true, bookingId, outcome, commission_action: 'release_hold' });
       } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
-        console.error('[admin-provider-network] commission policy update failed', error?.code || error?.message);
-        return json({ error: 'Unable to update provider commission policy.' }, 500);
-      } finally { client.release(); }
+        console.error('[admin-provider-network] dispute resolution failed', error?.code || error?.message);
+        return json({ error: 'Unable to resolve provider booking dispute.' }, 500);
+      } finally {
+        client.release();
+      }
     }
 
     if (body.action === 'review_provider') {
@@ -253,10 +335,12 @@ export default async function handler(request) {
        FROM public.service_request_policies WHERE id = 1`,
     );
     const commissionPolicies = await pool.query(
-      `SELECT id, policy_name, commission_basis_points, effective_from,
-              effective_until, is_active
-       FROM public.provider_commission_policies
-       ORDER BY effective_from DESC LIMIT 10`,
+      `SELECT p.id, p.policy_name, p.commission_basis_points, p.effective_from,
+              p.effective_until, p.is_active,
+              EXISTS (SELECT 1 FROM public.provider_commission_policy_approvals a
+                      WHERE a.policy_id=p.id AND a.approval_status='approved') AS is_approved
+       FROM public.provider_commission_policies p
+       ORDER BY p.effective_from DESC LIMIT 10`,
     );
     return json({
       providers: result.rows,
