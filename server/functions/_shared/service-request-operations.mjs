@@ -420,6 +420,11 @@ async function requestFeed(request, pool) {
          SET request_status = 'expired', updated_at = NOW()
          WHERE request_status IN ('open','offered') AND expires_at <= NOW()
          RETURNING id
+       ), expired_waitlist AS (
+         UPDATE public.service_waitlist_entries w
+         SET waitlist_status = 'expired', updated_at = NOW()
+         FROM expired e WHERE w.request_id = e.id AND w.waitlist_status = 'waiting'
+         RETURNING w.request_id
        ), expired_recipients AS (
          UPDATE public.service_request_recipients rr
          SET recipient_status = 'expired', responded_at = NOW()
@@ -765,6 +770,58 @@ async function providerAction(request, pool, body) {
   if (body.action !== 'submit_service_for_review' && !uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
+
+  if (body.action === 'claim_waitlist') {
+    if (!uuidPattern.test(String(body.waitlistId || ''))) return json({ error: 'A valid waitlistId is required.' }, 400);
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const waitlist = await client.query(
+        `SELECT w.id, w.request_id, w.service_id, w.waitlist_status,
+                r.request_status, r.requested_starts_at, r.requested_ends_at, r.expires_at
+         FROM public.service_waitlist_entries w
+         JOIN public.service_requests r ON r.id = w.request_id
+         WHERE w.id = $1 AND w.provider_id = $2
+         FOR UPDATE OF w, r`,
+        [body.waitlistId, provider],
+      );
+      if (!waitlist.rowCount || waitlist.rows[0].waitlist_status !== 'waiting'
+        || waitlist.rows[0].request_status !== 'open' || new Date(waitlist.rows[0].expires_at).getTime() <= Date.now()) {
+        await client.query('ROLLBACK');
+        return json({ error: 'This waitlist request is no longer available.' }, 409);
+      }
+      const row = waitlist.rows[0];
+      const available = await client.query(
+        'SELECT public.provider_service_slot_is_available($1,$2::timestamptz,$3::timestamptz) AS available',
+        [row.service_id, row.requested_starts_at, row.requested_ends_at],
+      );
+      if (!available.rows[0]?.available) {
+        await client.query('ROLLBACK');
+        return json({ error: 'The requested time is still unavailable.' }, 409);
+      }
+      await client.query(
+        `INSERT INTO public.service_request_recipients(request_id, provider_id, service_id)
+         VALUES ($1,$2,$3) ON CONFLICT (request_id, provider_id) DO NOTHING`,
+        [row.request_id, provider, row.service_id],
+      );
+      await client.query(
+        `UPDATE public.service_waitlist_entries
+         SET waitlist_status = 'offered', updated_at = NOW() WHERE id = $1`,
+        [row.id],
+      );
+      await client.query(
+        `INSERT INTO public.service_request_events
+          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
+         VALUES ($1,'provider',$2,$3,'waitlist.provider_offered',$4::jsonb)`,
+        [row.request_id, actor, provider, JSON.stringify({ waitlist_id: row.id })],
+      );
+      await client.query('COMMIT');
+      return json({ offered: true, request_id: row.request_id });
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      return publicError(error);
+    } finally { client.release(); }
+  }
 
   if (body.action === 'submit_service_for_review') {
     if (!uuidPattern.test(String(body.serviceId || ''))) return json({ error: 'A valid serviceId is required.' }, 400);
@@ -1123,6 +1180,26 @@ async function providerOverview(request, pool, view) {
       );
       return json({ locations: result.rows });
     }
+    if (view === 'waitlist_feed') {
+      const result = await pool.query(
+        `SELECT w.id AS waitlist_id, r.id AS request_id, w.service_id,
+                s.name AS service_name, c.name AS category_name, sc.name AS subcategory_name,
+                r.delivery_mode, r.locality, r.administrative_area, r.requested_starts_at,
+                r.requested_ends_at, r.timezone, r.public_budget_minor, r.public_notes,
+                r.expires_at, w.waitlist_status
+         FROM public.service_waitlist_entries w
+         JOIN public.service_requests r ON r.id = w.request_id
+         JOIN public.provider_services s ON s.id = w.service_id AND s.provider_id = w.provider_id
+         JOIN public.service_taxonomy_categories c ON c.slug = r.category_slug
+         LEFT JOIN public.service_taxonomy_subcategories sc
+           ON sc.category_slug = c.slug AND sc.slug = r.subcategory_slug
+         WHERE w.provider_id = $1 AND w.waitlist_status = 'waiting'
+           AND r.request_status = 'open' AND r.expires_at > NOW()
+         ORDER BY r.expires_at ASC, w.created_at ASC LIMIT 100`,
+        [id],
+      );
+      return json({ waitlist: result.rows });
+    }
     if (view === 'provider_categories') {
       const result = await pool.query(
         `SELECT pc.category_slug, c.name, pc.participation_status, pc.requested_at, pc.reviewed_at
@@ -1410,7 +1487,7 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   if (request.method === 'GET' && url.searchParams.get('view') === 'request_feed') {
     return requestFeed(request, pool);
   }
-  if (request.method === 'GET' && ['provider_categories','provider_services','provider_bookings','provider_locations'].includes(url.searchParams.get('view'))) {
+  if (request.method === 'GET' && ['provider_categories','provider_services','provider_bookings','provider_locations','waitlist_feed'].includes(url.searchParams.get('view'))) {
     return providerOverview(request, pool, url.searchParams.get('view'));
   }
   if (request.method === 'GET' && url.searchParams.get('view') === 'my_requests') {
@@ -1446,7 +1523,7 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   if (request.method === 'POST' && body?.action === 'cancel_request') {
     return cancelCustomerRequest(request, pool, body);
   }
-  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price', 'accept_offer', 'submit_service_for_review'].includes(body.action)) {
+  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price', 'accept_offer', 'submit_service_for_review', 'claim_waitlist'].includes(body.action)) {
     return providerAction(request, pool, body);
   }
   if (request.method === 'PATCH' && body && ['start_booking', 'complete_booking', 'cancel_booking', 'mark_no_show', 'dispute_booking', 'reschedule_booking'].includes(body.action)) {
