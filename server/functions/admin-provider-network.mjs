@@ -36,6 +36,68 @@ export default async function handler(request) {
   if (request.method === 'PATCH') {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'A valid provider review action is required.' }, 400);
+    if (body.action === 'configure_request_policy') {
+      const expiry = Number(body.requestExpiryMinutes);
+      const retention = body.guestRetentionDays == null || body.guestRetentionDays === '' ? null : Number(body.guestRetentionDays);
+      const maxRounds = Number(body.maxOfferRounds);
+      const isActive = body.isActive === true;
+      if (!Number.isInteger(expiry) || expiry < 5 || expiry > 10080
+        || (retention !== null && (!Number.isInteger(retention) || retention < 1 || retention > 3650))
+        || !Number.isInteger(maxRounds) || maxRounds < 1 || maxRounds > 10
+        || typeof body.isActive !== 'boolean') {
+        return json({ error: 'Request expiry, guest retention, offer rounds and activation state are invalid.' }, 400);
+      }
+      const result = await pool.query(
+        `INSERT INTO public.service_request_policies
+          (id, is_active, request_expiry_minutes, guest_retention_days, max_offer_rounds, updated_by, updated_at)
+         VALUES (1,$1,$2,$3,$4,$5,NOW())
+         ON CONFLICT (id) DO UPDATE SET
+           is_active = EXCLUDED.is_active,
+           request_expiry_minutes = EXCLUDED.request_expiry_minutes,
+           guest_retention_days = EXCLUDED.guest_retention_days,
+           max_offer_rounds = EXCLUDED.max_offer_rounds,
+           updated_by = EXCLUDED.updated_by,
+           updated_at = NOW()
+         RETURNING id, is_active, request_expiry_minutes, guest_retention_days, max_offer_rounds, updated_at`,
+        [isActive, expiry, retention, maxRounds, admin.id],
+      );
+      return json({ policy: result.rows[0] });
+    }
+    if (body.action === 'set_commission_policy') {
+      const name = typeof body.policyName === 'string' ? body.policyName.trim() : '';
+      const basisPoints = Number(body.commissionBasisPoints);
+      const effectiveFrom = typeof body.effectiveFrom === 'string' ? body.effectiveFrom : '';
+      const effectiveUntil = body.effectiveUntil == null || body.effectiveUntil === '' ? null : String(body.effectiveUntil);
+      const isActive = body.isActive === true;
+      if (name.length < 2 || name.length > 120 || !Number.isInteger(basisPoints)
+        || basisPoints < 0 || basisPoints > 10000 || !Number.isFinite(Date.parse(effectiveFrom))
+        || (effectiveUntil !== null && (!Number.isFinite(Date.parse(effectiveUntil))
+          || Date.parse(effectiveUntil) <= Date.parse(effectiveFrom)))
+        || typeof body.isActive !== 'boolean') {
+        return json({ error: 'Commission policy name, basis points, effective dates and activation state are invalid.' }, 400);
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        if (isActive) {
+          await client.query('UPDATE public.provider_commission_policies SET is_active = FALSE WHERE is_active IS TRUE');
+        }
+        const result = await client.query(
+          `INSERT INTO public.provider_commission_policies
+            (policy_name, commission_basis_points, effective_from, effective_until, is_active, created_by)
+           VALUES ($1,$2,$3,$4,$5,$6)
+           RETURNING id, policy_name, commission_basis_points, effective_from, effective_until, is_active`,
+          [name, basisPoints, effectiveFrom, effectiveUntil, isActive, admin.id],
+        );
+        await client.query('COMMIT');
+        return json({ commissionPolicy: result.rows[0] }, 201);
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] commission policy update failed', error?.code || error?.message);
+        return json({ error: 'Unable to update provider commission policy.' }, 500);
+      } finally { client.release(); }
+    }
+
     if (body.action === 'review_provider') {
       const providerId = String(body.providerId || '');
       const decision = String(body.decision || '');
