@@ -537,6 +537,11 @@ DECLARE
   v_debits NUMERIC;
   v_credits NUMERIC;
   v_count INTEGER;
+  v_existing_source_type TEXT;
+  v_existing_source_id UUID;
+  v_existing_description TEXT;
+  v_existing_entries JSONB;
+  v_requested_entries JSONB;
 BEGIN
   IF p_idempotency_key IS NULL OR length(p_idempotency_key) NOT BETWEEN 8 AND 180
      OR jsonb_typeof(p_entries) <> 'array' THEN
@@ -559,9 +564,29 @@ BEGIN
   RETURNING id INTO v_transaction_id;
 
   IF v_transaction_id IS NULL THEN
-    SELECT id INTO v_transaction_id
+    SELECT id,source_type,source_id,description
+      INTO v_transaction_id,v_existing_source_type,v_existing_source_id,v_existing_description
     FROM public.provider_commission_journal_transactions
     WHERE provider_id = p_provider_id AND idempotency_key = p_idempotency_key;
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'account_code',account_code,'debit_minor',debit_minor,'credit_minor',credit_minor
+    ) ORDER BY account_code,debit_minor,credit_minor),'[]'::jsonb)
+      INTO v_existing_entries
+    FROM public.provider_commission_journal_entries WHERE transaction_id=v_transaction_id;
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'account_code',entry.account_code,'debit_minor',entry.debit_minor,'credit_minor',entry.credit_minor
+    ) ORDER BY entry.account_code,entry.debit_minor,entry.credit_minor),'[]'::jsonb)
+      INTO v_requested_entries
+    FROM jsonb_to_recordset(p_entries) AS entry(
+      account_code TEXT,debit_minor BIGINT,credit_minor BIGINT
+    );
+    IF v_existing_source_type IS DISTINCT FROM p_source_type
+      OR v_existing_source_id IS DISTINCT FROM p_source_id
+      OR v_existing_description IS DISTINCT FROM p_description
+      OR v_existing_entries IS DISTINCT FROM v_requested_entries THEN
+      RAISE EXCEPTION 'Journal idempotency key was reused with a different source or entry payload.'
+        USING ERRCODE = '23505';
+    END IF;
     RETURN v_transaction_id;
   END IF;
 
