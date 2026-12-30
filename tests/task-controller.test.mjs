@@ -84,6 +84,20 @@ test('rejects duplicate archive IDs and duplicate archive entries', () => {
   assert.throws(() => archiveTasks(data, ['SIM-DONE'], 'Duplicate.', archive), /already present/);
 });
 
+test('separates task governance, application build and Supabase audit workflow paths', () => {
+  const build = fs.readFileSync(path.join(process.cwd(), '.github/workflows/simatu-build-verification.yml'), 'utf8');
+  const governance = fs.readFileSync(path.join(process.cwd(), '.github/workflows/task-governance.yml'), 'utf8');
+  const supabase = fs.readFileSync(path.join(process.cwd(), '.github/workflows/supabase-readonly-audit.yml'), 'utf8');
+  expect(build).toContain('paths-ignore:');
+  expect(build).toContain("'tasks/**'");
+  expect(build).toContain("'task-requests/**'");
+  expect(governance).toContain("'tasks/**'");
+  expect(governance).toContain("'task-requests/inbox/**'");
+  expect(governance).toContain('npm run task:test');
+  expect(supabase).toContain("'database/**'");
+  expect(supabase).not.toContain("'tasks/**'");
+});
+
 test('accepts each supported task priority', () => {
   for (const priority of ['P0', 'P1', 'P2']) {
     const task = makeQueuedTask('SIM-' + priority, { priority });
