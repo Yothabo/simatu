@@ -430,7 +430,7 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
   CONSTRAINT service_requests_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),
   CONSTRAINT service_requests_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
   CONSTRAINT service_requests_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
-  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),\n  CONSTRAINT service_requests_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),\n  CONSTRAINT service_requests_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),\n  CONSTRAINT service_requests_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),\n  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),
+  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),
   CONSTRAINT service_requests_expiry_valid CHECK (expires_at > created_at),
   CONSTRAINT service_requests_subcategory_fkey
     FOREIGN KEY (category_slug, subcategory_slug)
@@ -439,6 +439,9 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
 CREATE UNIQUE INDEX IF NOT EXISTS service_requests_requester_idempotency_idx
   ON public.service_requests(requester_auth_user_id, idempotency_key)
   WHERE requester_auth_user_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS service_requests_guest_idempotency_idx
+  ON public.service_requests(guest_lead_id, idempotency_key)
+  WHERE guest_lead_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS service_requests_open_feed_idx
   ON public.service_requests(category_slug, subcategory_slug, expires_at)
   WHERE request_status IN ('open', 'offered');
@@ -497,12 +500,20 @@ CREATE TABLE IF NOT EXISTS public.service_request_offers (
     CHECK (offer_status IN ('proposed', 'accepted', 'rejected', 'superseded', 'expired')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   responded_at TIMESTAMPTZ,
+  idempotency_key TEXT CHECK (idempotency_key IS NULL OR length(idempotency_key) BETWEEN 8 AND 120),
   CONSTRAINT service_request_offers_recipient_request_provider_fkey
     FOREIGN KEY (recipient_id, request_id, provider_id)
     REFERENCES public.service_request_recipients(id, request_id, provider_id) ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS service_request_offers_round_idx
   ON public.service_request_offers(request_id, recipient_id, offer_round DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS service_request_offers_round_unique_idx
+  ON public.service_request_offers(request_id, recipient_id, offer_round);
+CREATE UNIQUE INDEX IF NOT EXISTS service_request_offers_active_proposal_idx
+  ON public.service_request_offers(recipient_id) WHERE offer_status = 'proposed';
+CREATE UNIQUE INDEX IF NOT EXISTS service_request_offers_idempotency_idx
+  ON public.service_request_offers(recipient_id, created_by_type, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.service_request_events (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -512,9 +523,13 @@ CREATE TABLE IF NOT EXISTS public.service_request_events (
   provider_id UUID REFERENCES public.providers(id) ON DELETE RESTRICT,
   event_type TEXT NOT NULL,
   event_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  idempotency_key TEXT CHECK (idempotency_key IS NULL OR length(idempotency_key) BETWEEN 8 AND 120),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CHECK (length(event_type) BETWEEN 2 AND 80)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS service_request_events_idempotency_idx
+  ON public.service_request_events(request_id, actor_user_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.provider_service_booking_events (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
