@@ -302,7 +302,7 @@ export function canComplete(task, verifyEvidence = '') {
 }
 
 
-export function recordCommittedPaths(task, baseSha, runGit = execFileSync, delegatedTask = null) {
+export function recordCommittedPaths(task, baseSha, runGit = execFileSync, delegatedTask = null, cwd = ROOT) {
   if (!/^[a-f0-9]{40}$/i.test(baseSha || '')) throw new Error('Committed-path recording requires a full 40-character base commit SHA.');
   if (task.currentStage !== 'implement' || task.stageRecords?.plan?.approvedToImplement !== true) {
     throw new Error('Committed paths can only be recorded for an implementation with an approved plan.');
@@ -325,11 +325,11 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
   const deferredPaths = paths.filter(file => !inTaskScope(file));
   const delegatedScope = Array.isArray(delegatedTask?.scope) ? delegatedTask.scope : [];
   const unassigned = deferredPaths.filter(file => !delegatedScope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/')));
-  if (unassigned.length) throw new Error('Committed implementation contains paths outside both SIM-050 and the delegated governance task: ' + unassigned.join(', '));
+  if (unassigned.length) throw new Error('Committed implementation contains paths outside ' + task.id + ' and its explicitly delegated task scope: ' + unassigned.join(', '));
   if (!recordedPaths.length) throw new Error('No committed paths belong to the active task scope.');
   task.changedFiles = [...new Set([...(task.changedFiles || []), ...recordedPaths])].sort();
   task.checkpoints.push({
-    note: 'Committed implementation paths recorded from the approved plan baseline.',
+    note: 'Committed implementation paths recorded from the approved implementation baseline.',
     stage: task.currentStage,
     createdAt: new Date().toISOString(),
     branch: 'codex/simatu-work',
@@ -574,7 +574,7 @@ function execute(command, args) {
   }
 
   if (command === 'record-committed') {
-    const delegatedTask = data.tasks.find(item => item.id === 'SIM-060' && item.status !== 'complete');
+    const delegatedTask = task.id === 'SIM-050' ? data.tasks.find(item => item.id === 'SIM-060' && item.status !== 'complete') : null;
     const paths = recordCommittedPaths(task, required(values, 'base'), execFileSync, delegatedTask);
     write(data);
     console.log('Recorded ' + paths.length + ' committed implementation paths.');
