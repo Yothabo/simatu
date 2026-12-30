@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-004",
+  "command": "advance",
+  "taskId": "SIM-064",
+  "args": {
+    "evidence": "Approved plan committed at docs/architecture/SIM-064_GOVERNED_TASK_SCOPE_AMENDMENTS.md. It defines a constrained owner-only scope amendment operation, audit records, safe path validation, request processor schema and tests, then applies the mechanism to the two missing SIM-063 verification files and resumes SIM-063. Verification includes task governance, controller/processor tests, TypeScript, architecture, production build and full unit tests. Protected branches, hosted database writes and deployments are excluded.",
+    "approved": true
+  }
+}
