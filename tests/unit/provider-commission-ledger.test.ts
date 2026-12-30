@@ -54,6 +54,8 @@ describe('SIM-052 provider commission ledger migration contract', () => {
   it('creates immutable Johannesburg monthly statement snapshots with high-level allocations only', () => {
     expect(migration).toContain("AT TIME ZONE 'Africa/Johannesburg'");
     expect(migration).toContain('supersedes_statement_id');
+    expect(migration).toContain('journal_cutoff_at TIMESTAMPTZ NOT NULL');
+    expect(migration).toContain('v_effective_end := LEAST(v_end,v_cutoff)');
     expect(migration).toContain('high_level_allocations');
     expect(migration).toContain('provider_commission_statement_lines');
     expect(migration).not.toMatch(/vendor_name.*provider_commission_statement/i);
