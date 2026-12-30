@@ -173,13 +173,28 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env, run
   const requestPath = selectRequestPath({ eventName: env.GITHUB_EVENT_NAME, changes });
   const requestAbsolute = path.resolve(cwd, requestPath);
   if (!requestAbsolute.startsWith(path.resolve(cwd) + path.sep)) throw new Error('Request path escapes the repository.');
+  const requestId = path.basename(requestPath, '.json');
+  const processedPath = PROCESSED_DIRECTORY + '/' + requestId + '.json';
+  const archivedAbsolute = path.join(cwd, processedPath);
+  if (fs.existsSync(archivedAbsolute)) {
+    const original = spawnSync('git', ['show', eventPayload.after + ':' + requestPath], { cwd, encoding: 'utf8' });
+    if (original.status !== 0 || original.stdout.length > 16 * 1024) {
+      throw new Error('Unable to verify the original committed request for archived ID ' + requestId + '.');
+    }
+    const originalRequest = validateRequest(JSON.parse(original.stdout), requestId);
+    const archived = JSON.parse(fs.readFileSync(archivedAbsolute, 'utf8'));
+    const sameRequest = ['version', 'requestId', 'command', 'taskId', 'args']
+      .every(key => JSON.stringify(archived[key]) === JSON.stringify(originalRequest[key]));
+    if (!sameRequest || archived.processed?.status !== 'success') {
+      throw new Error('Archived request does not match the original successful request: ' + requestId);
+    }
+    process.stdout.write('Request ' + requestId + ' was already processed successfully; duplicate delivery is an idempotent no-op.\\n');
+    return { status: 'already-processed', requestId };
+  }
   const stat = fs.lstatSync(requestAbsolute);
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Request must be a regular tracked file.');
   if (stat.size > 16 * 1024) throw new Error('Request file exceeds the 16 KiB size limit.');
-  const requestId = path.basename(requestPath, '.json');
   const request = validateRequest(JSON.parse(fs.readFileSync(requestAbsolute, 'utf8')), requestId);
-  const processedPath = PROCESSED_DIRECTORY + '/' + requestId + '.json';
-  if (fs.existsSync(path.join(cwd, processedPath))) throw new Error('Request ID has already been processed: ' + requestId);
   const tracked = spawnSync('git', ['ls-files', '--error-unmatch', '--', requestPath], { cwd, encoding: 'utf8', stdio: 'ignore' });
   if (tracked.status !== 0) throw new Error('Request file must already be committed to the authorized branch.');
   gitCommand(['restore', '--source=HEAD', '--staged', '--worktree', '--', requestPath], 'Restore committed request file');
