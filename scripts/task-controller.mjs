@@ -302,7 +302,7 @@ export function canComplete(task, verifyEvidence = '') {
 }
 
 
-export function recordCommittedPaths(task, baseSha, runGit = execFileSync) {
+export function recordCommittedPaths(task, baseSha, runGit = execFileSync, delegatedTask = null) {
   if (!/^[a-f0-9]{40}$/i.test(baseSha || '')) throw new Error('Committed-path recording requires a full 40-character base commit SHA.');
   if (task.currentStage !== 'implement' || task.stageRecords?.plan?.approvedToImplement !== true) {
     throw new Error('Committed paths can only be recorded for an implementation with an approved plan.');
@@ -320,16 +320,22 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync) {
     .sort();
   if (!paths.length) throw new Error('No committed implementation paths were found after the approved plan commit.');
   const scope = Array.isArray(task.scope) ? task.scope : [];
-  const outside = paths.filter(file => !scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/')));
-  if (outside.length) throw new Error('Committed implementation contains out-of-scope paths: ' + outside.join(', '));
-  task.changedFiles = [...new Set([...(task.changedFiles || []), ...paths])].sort();
+  const inTaskScope = file => scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/'));
+  const recordedPaths = paths.filter(inTaskScope);
+  const deferredPaths = paths.filter(file => !inTaskScope(file));
+  const delegatedScope = Array.isArray(delegatedTask?.scope) ? delegatedTask.scope : [];
+  const unassigned = deferredPaths.filter(file => !delegatedScope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/')));
+  if (unassigned.length) throw new Error('Committed implementation contains paths outside both SIM-050 and the delegated governance task: ' + unassigned.join(', '));
+  if (!recordedPaths.length) throw new Error('No committed paths belong to the active task scope.');
+  task.changedFiles = [...new Set([...(task.changedFiles || []), ...recordedPaths])].sort();
   task.checkpoints.push({
     note: 'Committed implementation paths recorded from the approved plan baseline.',
     stage: task.currentStage,
     createdAt: new Date().toISOString(),
     branch: 'codex/simatu-work',
     gitStatus: 'committed range ' + baseSha + '..HEAD',
-    changedFiles: paths
+    changedFiles: recordedPaths,
+    ...(deferredPaths.length ? { deferredPaths, deferredToTask: delegatedTask.id } : {})
   });
   task.updatedAt = new Date().toISOString();
   return paths;
@@ -568,7 +574,8 @@ function execute(command, args) {
   }
 
   if (command === 'record-committed') {
-    const paths = recordCommittedPaths(task, required(values, 'base'));
+    const delegatedTask = data.tasks.find(item => item.id === 'SIM-060' && item.status !== 'complete');
+    const paths = recordCommittedPaths(task, required(values, 'base'), execFileSync, delegatedTask);
     write(data);
     console.log('Recorded ' + paths.length + ' committed implementation paths.');
     return;
