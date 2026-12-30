@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-031",
+  "command": "advance",
+  "taskId": "SIM-060",
+  "args": {
+    "evidence": "Assessment complete. Implementation will (1) parse Git's committed path output with a NUL-delimited `git diff --name-only -z` contract, not a hand-escaped newline delimiter; (2) use NUL-delimited fixtures and add a temporary-repository integration test that invokes real Git with paths including spaces; (3) make the committed-path baseline explicit in the approved PLAN record for newly governed tasks, while retaining the existing pinned SIM-050 baseline check for its already-approved plan; (4) preserve strict task-scope filtering, delegated ownership and fail-closed handling of unassigned paths; (5) add processor coverage for the committed-path command and document the command, baseline and recovery sequence. No scope-guard exemptions, direct register edits, task-state bypasses, or branch-policy changes."
+  }
+}
