@@ -40,6 +40,7 @@ export default async function handler(request) {
   if (!validInstant(requestedAt) || !validInstant(windowEnd) || (requestedAt && windowEnd && Date.parse(windowEnd) <= Date.parse(requestedAt))) return json({ error: 'Invalid requested time window.' }, 400, { 'Cache-Control': 'no-store' });
   if ((latitude !== null || longitude !== null) && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180)) return json({ error: 'A valid latitude and longitude pair is required.' }, 400, { 'Cache-Control': 'no-store' });
   if (radiusKm !== null && (!Number.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 100)) return json({ error: 'radiusKm must be between 1 and 100.' }, 400, { 'Cache-Control': 'no-store' });
+  if (radiusKm !== null && latitude === null) return json({ error: 'radiusKm requires latitude and longitude.' }, 400, { 'Cache-Control': 'no-store' });
   if ((latitude === null) !== (longitude === null)) return json({ error: 'latitude and longitude must be supplied together.' }, 400, { 'Cache-Control': 'no-store' });
 
   try {
@@ -84,7 +85,11 @@ export default async function handler(request) {
         NULL::numeric AS distance_km,
         NULL::numeric AS average_rating,
         0::integer AS rating_count,
-        TRUE AS is_new_provider
+        CASE WHEN EXISTS (
+          SELECT 1 FROM public.provider_service_bookings booking
+          WHERE booking.store_id = st.id AND booking.is_test_data IS FALSE
+            AND booking.status = 'completed'
+        ) THEN 'has_completed_live_bookings' ELSE 'no_completed_live_bookings' END AS provider_experience_state
       FROM public.provider_services s
       JOIN public.stores st ON st.id = s.store_id AND st.is_active IS TRUE
       JOIN public.store_provider_profiles p ON p.store_id = st.id AND p.profile_status = 'published'
