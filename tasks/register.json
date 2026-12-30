@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-052",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T18:53:44.027Z",
+  "updatedAt": "2026-12-30T19:25:52.874Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3294,16 +3294,52 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T19:25:52.874Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 69C3A1F926638FBCF8144D59EC64AB5342C1A721..HEAD",
+          "changedFiles": [
+            "database/migrations/20261230_003_provider_commission_ledger_and_statements.sql",
+            "docs/architecture/SIM-052_PROVIDER_COMMISSION_LEDGER_AND_STATEMENTS.md",
+            "server/functions/_shared/provider-commission-operations.mjs",
+            "server/functions/_shared/service-request-operations.mjs",
+            "server/functions/admin-provider-network.mjs",
+            "server/functions/provider-bookings.mjs",
+            "src/features/admin/components/provider-services/CanonicalProviderNetworkAdmin.tsx",
+            "src/features/provider/ProviderPortalPage.tsx",
+            "tests/unit/admin-provider-commission-controls.test.ts",
+            "tests/unit/provider-bookings-api.test.ts",
+            "tests/unit/provider-commission-api.test.ts",
+            "tests/unit/provider-commission-ledger.test.ts",
+            "tests/unit/service-request-operations.test.ts"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "database/migrations/20261230_003_provider_commission_ledger_and_statements.sql",
+        "docs/architecture/SIM-052_PROVIDER_COMMISSION_LEDGER_AND_STATEMENTS.md",
+        "server/functions/_shared/provider-commission-operations.mjs",
+        "server/functions/_shared/service-request-operations.mjs",
+        "server/functions/admin-provider-network.mjs",
+        "server/functions/provider-bookings.mjs",
+        "src/features/admin/components/provider-services/CanonicalProviderNetworkAdmin.tsx",
+        "src/features/provider/ProviderPortalPage.tsx",
+        "tests/unit/admin-provider-commission-controls.test.ts",
+        "tests/unit/provider-bookings-api.test.ts",
+        "tests/unit/provider-commission-api.test.ts",
+        "tests/unit/provider-commission-ledger.test.ts",
+        "tests/unit/service-request-operations.test.ts"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-30T18:53:44.027Z",
+      "updatedAt": "2026-12-30T19:25:52.874Z",
       "workstream": "service-marketplace",
       "queueSequence": 29,
       "blocksProduction": false,
