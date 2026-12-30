@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { customerSupabase } from '../customer-identity/customerAuth';
-import { DISCOVERY_MARKETS, getSubcategories } from '../homepage/discover/discovery-taxonomy';
+import { DISCOVERY_MARKETS, getSubcategories } from '../../domain/marketplace/service-taxonomy';
 
 type Offer = {
   id: string; provider_id: string; provider_name: string; amount_minor: number; currency_code: string;
