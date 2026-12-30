@@ -861,6 +861,105 @@ async function acceptOffer(request, pool, body) {
 }
 
 
+
+async function providerOverview(request, pool, view) {
+  const url = new URL(request.url);
+  const providerId = url.searchParams.get('providerId');
+  const auth = await requireProviderMember(request, pool, { providerId });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  const id = auth.membership.provider_id;
+  try {
+    if (view === 'provider_categories') {
+      const result = await pool.query(
+        `SELECT pc.category_slug, c.name, pc.participation_status, pc.requested_at, pc.reviewed_at
+         FROM public.provider_service_taxonomy_categories pc
+         JOIN public.service_taxonomy_categories c ON c.slug = pc.category_slug
+         WHERE pc.provider_id = $1 ORDER BY c.sort_order, c.name`,
+        [id],
+      );
+      return json({ categories: result.rows });
+    }
+    if (view === 'provider_services') {
+      const result = await pool.query(
+        `SELECT s.id, s.name, s.slug, s.description, s.service_category_slug,
+                c.name AS category_name, s.service_subcategory_slug,
+                sc.name AS subcategory_name, s.delivery_model, s.delivery_mode,
+                s.duration_minutes, s.status, s.negotiation_enabled,
+                COALESCE(prices.items,'[]'::json) AS prices,
+                EXISTS (SELECT 1 FROM public.service_availability_rules ar
+                  WHERE ar.service_id = s.id AND ar.provider_id = s.provider_id AND ar.is_active IS TRUE) AS has_availability
+         FROM public.provider_services s
+         JOIN public.service_taxonomy_categories c ON c.slug = s.service_category_slug
+         LEFT JOIN public.service_taxonomy_subcategories sc
+           ON sc.category_slug = c.slug AND sc.slug = s.service_subcategory_slug
+         LEFT JOIN LATERAL (
+           SELECT json_agg(json_build_object(
+             'id', p.id, 'price_type', p.price_type, 'amount_minor', p.amount_minor,
+             'currency_code', p.currency_code, 'is_primary', p.is_primary, 'is_active', p.is_active
+           ) ORDER BY p.is_primary DESC, p.created_at) AS items
+           FROM public.provider_service_prices p
+           WHERE p.service_id = s.id AND p.provider_id = s.provider_id
+         ) prices ON TRUE
+         WHERE s.provider_id = $1 ORDER BY s.created_at DESC`,
+        [id],
+      );
+      return json({ services: result.rows });
+    }
+    if (view === 'provider_bookings') {
+      const result = await pool.query(
+        `SELECT b.id, b.booking_number, b.service_id, s.name AS service_name,
+                b.customer_name, b.customer_email, b.customer_phone,
+                b.starts_at, b.ends_at, b.timezone, b.status, b.amount_minor,
+                b.currency_code, b.is_test_data, b.request_id, b.created_at
+         FROM public.provider_service_bookings b
+         JOIN public.provider_services s ON s.id = b.service_id AND s.provider_id = b.provider_id
+         WHERE b.provider_id = $1 AND b.is_test_data IS FALSE
+         ORDER BY b.starts_at DESC LIMIT 100`,
+        [id],
+      );
+      return json({ bookings: result.rows });
+    }
+  } catch (error) {
+    console.error('[service-requests] provider overview failed', error?.code || error?.message);
+    return publicError(error);
+  }
+  return json({ error: 'Unsupported provider overview.' }, 400);
+}
+
+async function customerRequests(request, pool) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  try {
+    const result = await pool.query(
+      `SELECT r.id, r.category_slug, c.name AS category_name,
+              r.subcategory_slug, sc.name AS subcategory_name, r.delivery_mode,
+              r.locality, r.administrative_area, r.requested_starts_at, r.requested_ends_at,
+              r.timezone, r.public_budget_minor, r.public_notes, r.request_status,
+              r.expires_at, r.accepted_provider_id, r.booking_id, r.created_at,
+              COALESCE(offers.items,'[]'::json) AS offers
+       FROM public.service_requests r
+       JOIN public.service_taxonomy_categories c ON c.slug = r.category_slug
+       LEFT JOIN public.service_taxonomy_subcategories sc
+         ON sc.category_slug = c.slug AND sc.slug = r.subcategory_slug
+       LEFT JOIN LATERAL (
+         SELECT json_agg(json_build_object(
+           'id', o.id, 'provider_id', o.provider_id, 'amount_minor', o.amount_minor,
+           'currency_code', o.currency_code, 'message', o.message,
+           'offer_round', o.offer_round, 'created_by_type', o.created_by_type,
+           'offer_status', o.offer_status, 'created_at', o.created_at
+         ) ORDER BY o.created_at DESC) AS items
+         FROM public.service_request_offers o WHERE o.request_id = r.id
+       ) offers ON TRUE
+       WHERE r.requester_auth_user_id = $1
+       ORDER BY r.created_at DESC LIMIT 100`,
+      [auth.user.id],
+    );
+    return json({ requests: result.rows });
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
 async function providerBookingAction(request, pool, body) {
   const providerId = String(body.providerId || '');
   const auth = await requireProviderMember(request, pool, { providerId });
@@ -1046,6 +1145,12 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   const url = new URL(request.url);
   if (request.method === 'GET' && url.searchParams.get('view') === 'request_feed') {
     return requestFeed(request, pool);
+  }
+  if (request.method === 'GET' && ['provider_categories','provider_services','provider_bookings'].includes(url.searchParams.get('view'))) {
+    return providerOverview(request, pool, url.searchParams.get('view'));
+  }
+  if (request.method === 'GET' && url.searchParams.get('view') === 'my_requests') {
+    return customerRequests(request, pool);
   }
   if (request.method === 'GET' && url.searchParams.get('view') === 'booking_private_details') {
     return bookingPrivateDetails(request, pool);
