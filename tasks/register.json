@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-052",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T17:55:11.841Z",
+  "updatedAt": "2026-12-30T18:48:55.686Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3271,6 +3271,14 @@
           "createdAt": "2026-12-30T17:55:11.841Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "SIM-052 PLAN artifact committed and verified at docs/architecture/SIM-052_PROVIDER_COMMISSION_LEDGER_AND_STATEMENTS.md. Plan defines ledger invariants, proposed schema, atomic booking holds, lifecycle unification, top-up/legal gates, internal allocation ledger, monthly statements, security boundaries and verification matrix. Awaiting owner review and explicit PLAN-to-IMPLEMENT approval; no implementation or database mutation authorized.",
+          "stage": "plan",
+          "createdAt": "2026-12-30T18:48:55.686Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
           "changedFiles": []
         }
       ],
