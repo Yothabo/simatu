@@ -15,6 +15,7 @@ type Membership = {
   profile_status: string | null;
 };
 type ProviderCategory = { category_slug: string; name: string; participation_status: string };
+type ProviderLocation = { id: string; name: string; location_type: string; locality: string; administrative_area: string | null; country_code: string; has_coordinates: boolean; public_address: boolean };
 type ProviderService = {
   id: string; name: string; status: string; service_category_slug: string;
   service_subcategory_slug: string | null; delivery_mode: string;
@@ -79,6 +80,7 @@ export default function ProviderPortalPage() {
   const [providerDescription, setProviderDescription] = useState('');
   const [providerType, setProviderType] = useState<'individual' | 'business'>('individual');
   const [categories, setCategories] = useState<ProviderCategory[]>([]);
+  const [locations, setLocations] = useState<ProviderLocation[]>([]);
   const [services, setServices] = useState<ProviderService[]>([]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -93,6 +95,17 @@ export default function ProviderPortalPage() {
   const [priceAmount, setPriceAmount] = useState('');
   const [negotiationEnabled, setNegotiationEnabled] = useState(false);
   const [availabilityServiceId, setAvailabilityServiceId] = useState('');
+  const [locationName, setLocationName] = useState('');
+  const [locationAddress, setLocationAddress] = useState('');
+  const [locationLocality, setLocationLocality] = useState('');
+  const [locationArea, setLocationArea] = useState('');
+  const [locationPostal, setLocationPostal] = useState('');
+  const [locationCoordinates, setLocationCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [coverageType, setCoverageType] = useState('locality');
+  const [coverageLocality, setCoverageLocality] = useState('');
+  const [coverageArea, setCoverageArea] = useState('');
+  const [coveragePostal, setCoveragePostal] = useState('');
+  const [coverageLocationId, setCoverageLocationId] = useState('');
   const [weekday, setWeekday] = useState('1');
   const [startLocalTime, setStartLocalTime] = useState('09:00');
   const [endLocalTime, setEndLocalTime] = useState('17:00');
@@ -142,13 +155,15 @@ export default function ProviderPortalPage() {
     setBusy(true);
     setError('');
     try {
-      const [categoryPayload, servicePayload, requestPayload, bookingPayload] = await Promise.all([
+      const [categoryPayload, locationPayload, servicePayload, requestPayload, bookingPayload] = await Promise.all([
         api('/api/provider-bookings?view=provider_categories&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-bookings?view=provider_locations&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_services&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=request_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_bookings&providerId=' + encodeURIComponent(providerId)),
       ]);
       setCategories(categoryPayload.categories || []);
+      setLocations(locationPayload.locations || []);
       setServices(servicePayload.services || []);
       setRequests(requestPayload.requests || []);
       setBookings(bookingPayload.bookings || []);
