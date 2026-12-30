@@ -247,7 +247,23 @@ export default async function handler(request) {
       ) services ON TRUE
       ORDER BY p.created_at DESC
     `);
-    return json({ providers: result.rows, canonicalProviders: canonical.rows });
+    const requestPolicy = await pool.query(
+      `SELECT id, is_active, request_expiry_minutes, guest_retention_days,
+              max_offer_rounds, updated_at
+       FROM public.service_request_policies WHERE id = 1`,
+    );
+    const commissionPolicies = await pool.query(
+      `SELECT id, policy_name, commission_basis_points, effective_from,
+              effective_until, is_active
+       FROM public.provider_commission_policies
+       ORDER BY effective_from DESC LIMIT 10`,
+    );
+    return json({
+      providers: result.rows,
+      canonicalProviders: canonical.rows,
+      serviceRequestPolicy: requestPolicy.rows[0] || null,
+      commissionPolicies: commissionPolicies.rows,
+    });
   } catch (error) {
     console.error('[admin-provider-network] listing failed', {
       code: error?.code || null,
