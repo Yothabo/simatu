@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-061",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-30T12:12:03.838Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-051",
+  "updatedAt": "2026-12-30T12:14:11.082Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9515,7 +9515,7 @@
       "id": "SIM-061",
       "title": "Preserve completed delegated scope for historical path reconciliation",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
@@ -9544,6 +9544,10 @@
         "implement": {
           "evidence": "Implementation complete. Added `resolveDelegatedTask`, which returns SIM-060's registered scope for SIM-050 historical path reconciliation regardless of SIM-060 lifecycle status. The CLI now uses this resolver rather than excluding completed tasks. Tests verify completed SIM-060 scope remains usable, missing SIM-060 returns null, non-SIM-050 tasks receive no delegation, and the existing delegated-path recorder still records completed-task paths. Documentation now states that completed task scope remains available for historical audit/reconciliation. Committed paths were recorded through the task controller and validated against SIM-061's declared scope.",
           "completedAt": "2026-12-30T03:44:10.589Z"
+        },
+        "verify": {
+          "evidence": "Final diff review has been explicitly recorded. Build Verification run 52747148114 passed task governance, changed-file scope enforcement, whitespace, task-controller tests, TypeScript, production build and unit tests. Supabase Read-Only Audit run 52747148110 passed. Earlier verification runs also passed. The change preserves completed SIM-060 scope for SIM-050 historical path reconciliation, adds regression coverage for completed/missing/non-delegated cases, and documents the historical scope rule. All changed files are within SIM-061's approved scope; no outstanding items.",
+          "completedAt": "2026-12-30T12:14:11.082Z"
         }
       },
       "checkpoints": [
@@ -9624,7 +9628,8 @@
       "createdAt": "2026-12-30T03:24:44.726Z",
       "updatedAt": "2026-12-30T03:44:10.589Z",
       "activatedAt": "2026-12-30T03:27:00.829Z",
-      "diffReviewedAt": "2026-12-30T12:12:03.838Z"
+      "diffReviewedAt": "2026-12-30T12:12:03.838Z",
+      "completedAt": "2026-12-30T12:14:11.082Z"
     }
   ],
   "programme": {
