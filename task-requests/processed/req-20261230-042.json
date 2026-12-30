@@ -5,5 +5,12 @@
   "taskId": "SIM-061",
   "args": {
     "evidence": "Inspected the committed-path controller, task register and SIM-050/SIM-060 scope records. Confirmed the recorder function itself accepts a delegated task's scope without checking its lifecycle status, but the CLI currently resolves SIM-060 only when its status is not complete. Because SIM-060 is now complete, SIM-050's historical committed range can no longer delegate the already-recorded governance paths to SIM-060, causing fail-closed rejection of those paths. The fix should preserve completed-task scope as historical audit evidence without reactivating or modifying SIM-060. No code changes made during inspection."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:29:49.201Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52671109375",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52671109375"
   }
 }
