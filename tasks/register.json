@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-051",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T14:06:25.058Z",
+  "updatedAt": "2026-12-30T14:17:41.109Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3048,7 +3048,7 @@
       "title": "Establish provider tenancy, request feed and service booking lifecycle",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P0",
       "dependsOn": [
         "SIM-050"
@@ -3074,8 +3074,22 @@
         "Preserve direct client-to-provider payment: cash, EFT or provider-controlled payment link; Simatu does not collect customer service funds.",
         "Add tenant isolation, concurrency, capacity, location privacy, expiry, booking state and regression tests."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "SIM-051 INSPECT findings on codex/simatu-work, no implementation changes made. The authoritative service-provider strategy supersedes the older data-model proposal to retain stores as provider tenants. Current schema uses public.stores as tenant root and admins.store_id plus store_admin/super_admin roles as the only dashboard boundary. There is no independent providers/provider_memberships model or individual-provider identity. Provider services, profiles, category participation, locations, coverage, people, resources, assignments, availability rules/exceptions and bookings are all store_id scoped, including composite tenant FKs. Service people/resources are delivery/capacity records, not authenticated members. The provider-bookings API is admin-only GET/PATCH. PATCH updates status under a row lock but has no append-only event history. There is no client request creation, provider broadcast/feed, offer/counter-offer, atomic first acceptance, waitlist, cancellation/reschedule/dispute command lifecycle or request privacy projection. Existing availability rules support IANA timezone, effective dates and optional person/resource scope. Exceptions support closed, extra_hours and capacity_override. However no authoritative slot reservation, booking conflict lock or aggregate capacity reservation exists. Coverage supports country/admin area/locality/postal code. Provider locations include locality and private address fields but no coordinates. Existing booking rows have contact/time/status/amount fields but no canonical provider ownership, request linkage, accepted terms/price/policy snapshots, commission basis or immutable lifecycle events. There is no service guest-lead table. Customer accounts are separate and should not be fabricated for guest requests. Intelligence outbox event types are product/order/inventory focused. No commission policy or provider wallet ledger exists, so do not hard-code a rate. Keep client-to-provider cash/EFT/provider payment links outside Simatu fund collection. Live schema has no PostGIS or pg_cron extension, so radius distance and database-scheduled expiry cannot be assumed. Scope excludes api/, vercel.json and Netlify mirrors. Existing /api/provider-bookings route may support nested commands through the existing server handler. Preserve active Super Admin and do not automatically convert inactive Store Admin. No source, schema or hosted data changed during inspection. Supabase audit was read-only.",
+          "completedAt": "2026-12-30T14:17:41.109Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-30T14:17:41.109Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -3083,7 +3097,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:27:00.000Z",
+      "updatedAt": "2026-12-30T14:17:41.109Z",
       "workstream": "service-marketplace",
       "queueSequence": 28,
       "blocksProduction": false,
