@@ -1,0 +1,66 @@
+# SIM-050 — Service taxonomy and Moodboard discovery implementation
+
+**Branch:** `codex/simatu-work`  
+**Task:** SIM-050  
+**Status:** Source implementation in progress; migration not applied to Supabase.
+
+## Canonical taxonomy
+
+The client manifest and database migration now define the approved 18 service categories and their subcategories. All categories use the shared `provider_services`, provider profile, price, media and availability model. African & Traditional includes traditional tailoring, made-to-measure traditional-wear manufacturing, craft commissions and handiwork. Home & Property includes handyman callouts. Technology & Digital includes website design and web development.
+
+Commissioned making, fitting, repair and alteration are service engagements. Ready-made goods, packaged products, inventory, product cards, cart and checkout are not part of this discovery taxonomy.
+
+## Database migration
+
+Apply `database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql` only through a separately authorised migration execution. It creates additive canonical service taxonomy tables and adds nullable canonical category/subcategory slugs plus a per-service negotiation switch to `provider_services`.
+
+Each category and subcategory has independent persisted controls for:
+- discovery visibility;
+- provider onboarding;
+- service publishing;
+- booking/request acceptance;
+- waitlist;
+- negotiation.
+
+The migration is idempotent for seeded slugs and does not delete or rewrite legacy category rows, provider records, bookings, stores, product tables or historical data. Existing provider services are deliberately not auto-mapped from mixed legacy taxonomy. They remain discoverable only after an administrator assigns a valid canonical service category and, where relevant, subcategory. This avoids guessing at the meaning of legacy product-oriented categories.
+
+The migration keeps the existing legacy category foreign keys intact for now. The canonical service slugs are additive references; broader tenant and booking ownership migration remains outside SIM-050.
+
+## Public API contracts
+
+### Discovery tiles
+
+`GET /api/marketplace-discovery-tiles` now reads only `service_taxonomy_categories` with `discovery_visible = true`, and resolves category media through the existing marketplace media asset table. It no longer queries product-era category or tile tables. The Moodboard's local canonical manifest remains the image fallback when a category has no managed media assigned.
+
+### Provider discovery
+
+`GET /api/provider-discovery` supports bounded optional filters:
+- `serviceId`, `categorySlug`, `subcategorySlug`;
+- `deliveryMode`;
+- `requestedAt`, `windowEnd`;
+- paired `latitude` and `longitude`, with optional `radiusKm`;
+- bounded text query and result limit.
+
+The query enforces published provider/service state, approved legacy provider participation, active pricing, and the new category/subcategory discovery, publishing and booking switches. The response omits provider/client contact details, private availability reasons, provider negotiation floors, client budget ceilings and internal moderation fields.
+
+The current schema cannot authoritatively calculate a live suitable slot or provider distance. Accordingly, the response never invents a slot or distance: `soonest_suitable_slot` and `distance_km` remain null, and location matching is explicitly reported as not calculated. A configured weekly schedule is labelled `schedule_configured_unverified`, not available. Ordering first separates services with a configured schedule from those without one, then applies deterministic daily rotation. True availability-first, soonest-slot and proximity ordering remain open until authoritative capacity, booking-conflict and provider-geolocation projections are implemented.
+
+No rating source is currently available in the audited provider schema. The response therefore reports a null average and zero rating count rather than inventing ratings. Provider experience is disclosed using whether completed non-test bookings exist; test bookings are excluded.
+
+### Admin taxonomy controls
+
+The existing Super Admin endpoint exposes:
+- `GET /api/admin-marketplace-taxonomy?serviceTaxonomy=1` for canonical category and subcategory records;
+- `PATCH /api/admin-marketplace-taxonomy` with `type: "service_category"` or `"service_subcategory"`, a canonical `slug`, and one or more boolean capability fields.
+
+Only the six allowlisted switches can be changed through this path. Existing legacy taxonomy CRUD remains separate.
+
+## Moodboard
+
+The static Moodboard manifest now contains 18 category tiles and 46 subcategory tiles in an 8×8 layout, with distinct deterministic imagery. Category pages request provider services and render provider/service name, service description, price, delivery mode, schedule-confirmation status and transparent experience/rating availability facts. Empty and error states are explicit. No product catalogue, goods card, shopping cart or checkout flow is reintroduced.
+
+## Verification and operational boundary
+
+Unit coverage checks the 18-category order, 172 canonical subcategories, commissioned-work taxonomy, unique 64-tile manifest, idempotent migration seeds and Moodboard provider-discovery empty state.
+
+The migration has **not** been applied to the hosted Supabase project. No hosted writes, data changes, secret changes, production/Beta activity or deployment are part of this implementation.
