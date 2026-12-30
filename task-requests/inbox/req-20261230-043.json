@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-043",
+  "command": "advance",
+  "taskId": "SIM-061",
+  "args": {
+    "evidence": "Assessment confirms that delegated ownership is a historical scope relationship, not a status-dependent permission. SIM-060's completion does not erase the task's recorded scope or invalidate its accepted changes. The SIM-050 committed-path recorder must continue to classify historical controller/test/documentation paths under the completed SIM-060 scope while still failing closed for any path not covered by SIM-050 or SIM-060. Implement a small resolver that returns the registered SIM-060 task for SIM-050 regardless of lifecycle status, test completed-task delegation and non-SIM-050 isolation, update the operator documentation, and preserve all other scope and approval guards. No code changes made during assessment."
+  }
+}
