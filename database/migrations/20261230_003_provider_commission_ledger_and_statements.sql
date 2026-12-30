@@ -407,6 +407,26 @@ DROP TRIGGER IF EXISTS provider_commission_internal_costs_immutable ON public.pr
 CREATE TRIGGER provider_commission_internal_costs_immutable
 BEFORE UPDATE OR DELETE ON public.provider_commission_internal_costs
 FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_internal_cost_approvals_immutable ON public.provider_commission_internal_cost_approvals;
+CREATE TRIGGER provider_commission_internal_cost_approvals_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_internal_cost_approvals
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_community_movement_approvals_immutable ON public.provider_commission_community_movement_approvals;
+CREATE TRIGGER provider_commission_community_movement_approvals_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_community_movement_approvals
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_adjustment_requests_immutable ON public.provider_commission_adjustment_requests;
+CREATE TRIGGER provider_commission_adjustment_requests_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_adjustment_requests
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_adjustment_approvals_immutable ON public.provider_commission_adjustment_approvals;
+CREATE TRIGGER provider_commission_adjustment_approvals_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_adjustment_approvals
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_adjustment_postings_immutable ON public.provider_commission_adjustment_postings;
+CREATE TRIGGER provider_commission_adjustment_postings_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_adjustment_postings
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
 DROP TRIGGER IF EXISTS provider_commission_community_movements_immutable ON public.provider_commission_community_movements;
 CREATE TRIGGER provider_commission_community_movements_immutable
 BEFORE UPDATE OR DELETE ON public.provider_commission_community_movements
@@ -1169,7 +1189,12 @@ ALTER TABLE public.provider_commission_topups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_allocation_configs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_allocations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_internal_costs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_commission_internal_cost_approvals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_community_movements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_commission_community_movement_approvals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_commission_adjustment_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_commission_adjustment_approvals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_commission_adjustment_postings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_controls ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_statements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_statement_lines ENABLE ROW LEVEL SECURITY;
@@ -1179,12 +1204,16 @@ REVOKE ALL ON TABLE
   public.provider_commission_journal_transactions, public.provider_commission_journal_entries,
   public.provider_commission_obligations, public.provider_commission_topups,
   public.provider_commission_allocation_configs, public.provider_commission_allocations,
-  public.provider_commission_internal_costs, public.provider_commission_community_movements,
-  public.provider_commission_controls, public.provider_commission_statements,
+  public.provider_commission_internal_costs, public.provider_commission_internal_cost_approvals,
+  public.provider_commission_community_movements, public.provider_commission_community_movement_approvals,
+  public.provider_commission_adjustment_requests, public.provider_commission_adjustment_approvals,
+  public.provider_commission_adjustment_postings, public.provider_commission_controls, public.provider_commission_statements,
   public.provider_commission_statement_lines
 FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION public.post_provider_commission_journal(UUID,TEXT,UUID,TEXT,TEXT,JSONB,UUID)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.post_provider_commission_adjustment(UUID,UUID)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.allocate_provider_commission_capture(UUID)
   FROM PUBLIC, anon, authenticated, service_role;
