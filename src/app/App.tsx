@@ -16,6 +16,8 @@ const NetworkApplicationPage = React.lazy(
   () => import('../systems/homepage').then(({ NetworkApplicationPage }) => ({ default: NetworkApplicationPage }))
 );
 const AdminPage = React.lazy(() => import('../pages/admin/AdminPage'));
+const ProviderPortalPage = React.lazy(() => import('../features/provider/ProviderPortalPage'));
+const ServiceRequestPage = React.lazy(() => import('../systems/marketplace/ServiceRequestPage'));
 
 class AdminErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -98,6 +100,8 @@ function AppRoutes() {
             <Route path="/profile" element={<CustomerProfilePage />} />
           </Route>
           <Route path="/join-network" element={<NetworkApplicationPage />} />
+          <Route path="/provider" element={<ProviderPortalPage />} />
+          <Route path="/request-service" element={<ServiceRequestPage />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/admin" element={<AdminErrorBoundary><Suspense fallback={<div style={{ color: 'white', padding: 30 }}>Loading admin module...</div>}><AdminPage /></Suspense></AdminErrorBoundary>} />
           <Route path="*" element={<NotFound />} />
