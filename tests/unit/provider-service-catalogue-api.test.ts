@@ -204,9 +204,21 @@ describe('public provider service discovery', () => {
     expect(sql).toContain('category.service_publishing_enabled IS TRUE');
     expect(sql).toContain('category.booking_request_enabled IS TRUE');
     expect(sql).toContain("s.slug NOT LIKE 'test-%'");
+    expect(mocks.query.mock.calls[0][1][7]).toBe(false);
     expect(sql).not.toMatch(/public_contact_email|public_contact_phone|contact_email|contact_phone/i);
     expect(sql).not.toContain('marketplace_products');
     expect(sql).not.toContain('public.products');
+  });
+
+  it('exposes provider service fixtures only under the explicit non-production test gate', async () => {
+    vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
+    vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+
+    const response = await providerDiscovery(new Request('https://example.test/api/provider-discovery'));
+
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][1][7]).toBe(true);
   });
 });
 
