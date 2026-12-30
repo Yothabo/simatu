@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-083",
+  "command": "complete",
+  "taskId": "SIM-062",
+  "args": {
+    "evidence": "SIM-062 completed on codex/simatu-work. Final diff review confirmed implementation is limited to AGENTS.md and vercel.json against approved baseline 656e4866e69e021482fc5152df2d53d9d73d9633. Vercel Git auto-deployment rule is beta-only; existing builds, routes and region preserved. GitHub Actions run 52804715802 passed task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and full unit tests. Supabase read-only audit run 52804715805 passed. No deployment, hosted setting change, database mutation or protected-branch operation.",
+    "outstanding": [
+      "Confirm Vercel Project Settings → Environments → Production → Branch Tracking shows Production Branch = beta before any deployment."
+    ]
+  }
+}
