@@ -535,7 +535,8 @@ FOR EACH ROW EXECUTE FUNCTION public.prevent_service_lifecycle_event_mutation();
 CREATE OR REPLACE FUNCTION public.provider_service_slot_is_available(
   p_service_id UUID,
   p_starts_at TIMESTAMPTZ,
-  p_ends_at TIMESTAMPTZ
+  p_ends_at TIMESTAMPTZ,
+  p_exclude_booking_id UUID DEFAULT NULL
 ) RETURNS BOOLEAN
 LANGUAGE plpgsql
 AS $function$
@@ -562,7 +563,8 @@ BEGIN
     WHERE r.service_id = p_service_id
       AND r.provider_id = v_service.provider_id
       AND r.is_active IS TRUE
-      AND r.person_id IS NULL AND r.resource_id IS NULL
+      AND (r.person_id IS NULL OR EXISTS (SELECT 1 FROM public.provider_service_assignments a WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id AND a.person_id = r.person_id AND a.is_active IS TRUE))
+      AND (r.resource_id IS NULL OR EXISTS (SELECT 1 FROM public.provider_service_assignments a WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id AND a.resource_id = r.resource_id AND a.is_active IS TRUE))
       AND (r.effective_from IS NULL OR (p_starts_at AT TIME ZONE r.timezone)::date >= r.effective_from)
       AND (r.effective_until IS NULL OR (p_starts_at AT TIME ZONE r.timezone)::date <= r.effective_until)
       AND r.weekday = EXTRACT(DOW FROM (p_starts_at AT TIME ZONE r.timezone))::smallint
@@ -584,7 +586,8 @@ BEGIN
     WHERE e.service_id = p_service_id AND e.provider_id = v_service.provider_id
       AND e.is_active IS TRUE AND e.exception_type = 'closed'
       AND e.starts_at < p_ends_at AND p_starts_at < e.ends_at
-      AND (e.person_id IS NULL AND e.resource_id IS NULL)
+      AND (e.person_id IS NULL OR EXISTS (SELECT 1 FROM public.provider_service_assignments a WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id AND a.person_id = e.person_id AND a.is_active IS TRUE))
+      AND (e.resource_id IS NULL OR EXISTS (SELECT 1 FROM public.provider_service_assignments a WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id AND a.resource_id = e.resource_id AND a.is_active IS TRUE))
   ) THEN RETURN FALSE; END IF;
 
   IF NOT v_has_schedule AND NOT v_extra_hours THEN RETURN FALSE; END IF;
@@ -595,7 +598,8 @@ BEGIN
   WHERE e.service_id = p_service_id AND e.provider_id = v_service.provider_id
     AND e.is_active IS TRUE AND e.exception_type = 'capacity_override'
     AND e.starts_at <= p_starts_at AND e.ends_at >= p_ends_at
-    AND e.person_id IS NULL AND e.resource_id IS NULL;
+    AND (e.person_id IS NULL OR EXISTS (SELECT 1 FROM public.provider_service_assignments a WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id AND a.person_id = e.person_id AND a.is_active IS TRUE))
+    AND (e.resource_id IS NULL OR EXISTS (SELECT 1 FROM public.provider_service_assignments a WHERE a.service_id = p_service_id AND a.provider_id = v_service.provider_id AND a.resource_id = e.resource_id AND a.is_active IS TRUE));
 
   SELECT COUNT(*)::integer INTO v_booked
   FROM public.provider_service_bookings b
@@ -603,6 +607,7 @@ BEGIN
     AND b.service_id = p_service_id
     AND b.is_test_data IS FALSE
     AND b.status IN ('requested', 'confirmed', 'in_progress')
+    AND b.id IS DISTINCT FROM p_exclude_booking_id
     AND (b.starts_at - make_interval(mins => v_service.buffer_before_minutes)) < p_ends_at
     AND (b.ends_at + make_interval(mins => v_service.buffer_after_minutes)) > p_starts_at;
 
@@ -750,7 +755,9 @@ BEGIN
   )
   VALUES (
     v_booking_id, v_booking_number, v_service.store_id, p_provider_id, v_service.id, p_request_id,
-    v_customer.contact_name, v_customer.contact_email, v_customer.contact_phone,
+    CASE WHEN v_customer.disclosure_consent IS TRUE THEN v_customer.contact_name ELSE 'Customer' END,
+    CASE WHEN v_customer.disclosure_consent IS TRUE THEN v_customer.contact_email ELSE NULL END,
+    CASE WHEN v_customer.disclosure_consent IS TRUE THEN v_customer.contact_phone ELSE NULL END,
     v_request.requested_starts_at, v_request.requested_ends_at, v_request.timezone,
     'confirmed', v_amount, v_amount, 'ZAR', v_request.public_notes,
     jsonb_build_object(
@@ -833,6 +840,10 @@ BEGIN
   END IF;
   UPDATE public.service_request_offers SET offer_status = 'accepted', responded_at = NOW()
   WHERE id = p_offer_id;
+  INSERT INTO public.service_request_events
+    (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
+  VALUES (p_request_id, 'customer', p_customer_user_id, v_offer.provider_id,
+    'offer.accepted', jsonb_build_object('offer_id', p_offer_id));
   SELECT auth_user_id INTO v_provider_user_id
   FROM public.provider_members
   WHERE provider_id = v_offer.provider_id AND membership_status = 'active'
@@ -870,7 +881,7 @@ REVOKE ALL ON TABLE public.providers, public.provider_profiles, public.provider_
   public.provider_service_booking_events, public.service_waitlist_entries
 FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON FUNCTION public.provider_service_slot_is_available(UUID, TIMESTAMPTZ, TIMESTAMPTZ)
+REVOKE ALL ON FUNCTION public.provider_service_slot_is_available(UUID, TIMESTAMPTZ, TIMESTAMPTZ, UUID)
   FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.accept_service_request(UUID, UUID, UUID, TEXT)
   FROM PUBLIC, anon, authenticated;
