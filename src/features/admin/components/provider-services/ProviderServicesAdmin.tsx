@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import ProviderProfileAdmin from './ProviderProfileAdmin';
+import CanonicalProviderNetworkAdmin from './CanonicalProviderNetworkAdmin';
 import ProviderServiceConfigurationPanel from './ProviderServiceConfigurationPanel';
 
 type CategoryParticipation = {
@@ -280,6 +281,8 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
           {showForm ? 'Close form' : 'Add service'}
         </button>
       </header>
+
+      <CanonicalProviderNetworkAdmin accessToken={accessToken} />
 
       <ProviderProfileAdmin accessToken={accessToken} />
 
