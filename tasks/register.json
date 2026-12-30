@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-050",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T02:42:32.340Z",
+  "updatedAt": "2026-12-30T02:45:51.521Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2840,16 +2840,28 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved plan baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T02:45:51.521Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 3577fefb6a521488824490e35c3cac011430c38c..HEAD",
+          "changedFiles": [
+            "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql\ndocs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md\nscripts/process-task-request.mjs\nscripts/task-controller.mjs\nserver/functions/admin-marketplace-taxonomy.mjs\nserver/functions/marketplace-discovery-tiles.mjs\nserver/functions/provider-discovery.mjs\nsrc/systems/homepage/discover/KineticMoodboard.tsx\nsrc/systems/homepage/discover/discovery-taxonomy.ts\ntask-requests/inbox/req-20261230-027.json\ntask-requests/processed/req-20261230-024.json\ntask-requests/processed/req-20261230-025.json\ntasks/register.json\ntests/task-controller.test.mjs\ntests/unit/KineticMoodboard.test.tsx\ntests/unit/discovery-taxonomy.test.ts\ntests/unit/provider-discovery-contract.test.ts\ntests/unit/provider-service-catalogue-api.test.ts\ntests/unit/task-request-processor.test.mjs\n"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql\ndocs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md\nscripts/process-task-request.mjs\nscripts/task-controller.mjs\nserver/functions/admin-marketplace-taxonomy.mjs\nserver/functions/marketplace-discovery-tiles.mjs\nserver/functions/provider-discovery.mjs\nsrc/systems/homepage/discover/KineticMoodboard.tsx\nsrc/systems/homepage/discover/discovery-taxonomy.ts\ntask-requests/inbox/req-20261230-027.json\ntask-requests/processed/req-20261230-024.json\ntask-requests/processed/req-20261230-025.json\ntasks/register.json\ntests/task-controller.test.mjs\ntests/unit/KineticMoodboard.test.tsx\ntests/unit/discovery-taxonomy.test.ts\ntests/unit/provider-discovery-contract.test.ts\ntests/unit/provider-service-catalogue-api.test.ts\ntests/unit/task-request-processor.test.mjs\n"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-30T00:52:50.846Z",
+      "updatedAt": "2026-12-30T02:45:51.521Z",
       "workstream": "service-marketplace",
       "queueSequence": 27,
       "blocksProduction": false,
