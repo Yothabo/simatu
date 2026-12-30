@@ -43,7 +43,7 @@ export function validateRequest(value, expectedId) {
   if (typeof value.requestId !== 'string' || !ID_PATTERN.test(value.requestId) || value.requestId !== expectedId) {
     throw new Error('Request ID must match the inbox filename and the supported lowercase ID format.');
   }
-  if (!['create', 'activate', 'advance', 'checkpoint', 'record-check', 'review-diff', 'pause', 'resume', 'block', 'complete'].includes(value.command)) {
+  if (!['create', 'activate', 'advance', 'checkpoint', 'record-committed', 'record-check', 'review-diff', 'pause', 'resume', 'block', 'complete'].includes(value.command)) {
     throw new Error('Unsupported task command.');
   }
   if (typeof value.taskId !== 'string' || !TASK_PATTERN.test(value.taskId)) throw new Error('taskId must use the SIM-NNN format.');
@@ -51,7 +51,7 @@ export function validateRequest(value, expectedId) {
   const args = value.args;
   const schemas = {
     create: ['title', 'priority', 'dependsOn', 'scope'], activate: [], advance: ['evidence', 'approved'],
-    checkpoint: ['note'], 'record-check': ['name', 'status', 'details'], 'review-diff': ['confirmed'],
+    checkpoint: ['note'], 'record-committed': ['base'], 'record-check': ['name', 'status', 'details'], 'review-diff': ['confirmed'],
     pause: ['reason'], resume: [], block: ['reason'], complete: ['evidence', 'outstanding']
   };
   exactKeys(args, schemas[value.command], 'args');
@@ -67,6 +67,9 @@ export function validateRequest(value, expectedId) {
       if (args.approved !== undefined && args.approved !== true) throw new Error('args.approved may only be true when explicitly approving implementation.');
       break;
     case 'checkpoint': textValue(args.note, 'args.note', 1000); break;
+    case 'record-committed':
+      if (typeof args.base !== 'string' || !/^[a-f0-9]{40}$/i.test(args.base)) throw new Error('args.base must be a full 40-character commit SHA.');
+      break;
     case 'record-check':
       textValue(args.name, 'args.name', 120);
       if (!['passed', 'failed', 'not-run'].includes(args.status)) throw new Error('args.status must be passed, failed or not-run.');
@@ -95,6 +98,7 @@ export function buildControllerArgs(request) {
   switch (command) {
     case 'advance': add('evidence', args.evidence); if (args.approved === true) result.push('--approved'); break;
     case 'checkpoint': add('note', args.note); break;
+    case 'record-committed': add('base', args.base); break;
     case 'record-check': add('name', args.name); add('status', args.status); if (args.details !== undefined) add('details', args.details); break;
     case 'review-diff': result.push('--confirmed'); break;
     case 'pause': case 'block': add('reason', args.reason); break;
