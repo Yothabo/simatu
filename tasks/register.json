@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-051",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-30T16:36:40.274Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-052",
+  "updatedAt": "2026-12-30T16:40:28.068Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3047,7 +3047,7 @@
       "id": "SIM-051",
       "title": "Establish provider tenancy, request feed and service booking lifecycle",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
@@ -3092,6 +3092,10 @@
         "implement": {
           "evidence": "SIM-051 implementation is committed on codex/simatu-work. The canonical provider identity and membership schema, legacy ownership bridge, provider authorization, customer service requests with privacy-separated details, matching and provider feed, bounded offers/negotiation, waitlist, idempotent request actions, atomic booking acceptance, booking lifecycle events, admin policy controls, provider/customer UI and architecture documentation are implemented. The changed-file inventory was recorded from the approved implementationBaseSha 26b598dd5dd475c83062c8b643e649b51bb96c03. Verification at commit f281927 passed task-register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests; Supabase read-only audit passed. No database migration or hosted data write was performed. No deployment, merge, or protected-branch operation was performed. Move SIM-051 from IMPLEMENT to VERIFY for final diff review and verification record.",
           "completedAt": "2026-12-30T16:26:25.076Z"
+        },
+        "verify": {
+          "evidence": "SIM-051 reached VERIFY. GitHub Actions full verification passed task-register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests; Supabase read-only audit passed. Final baseline-to-head source diff was reviewed and confirmed. No hosted migration/data writes or deployments were performed.",
+          "completedAt": "2026-12-30T16:40:28.067Z"
         }
       },
       "checkpoints": [
@@ -3196,14 +3200,17 @@
         ]
       },
       "finalDiffReviewed": true,
-      "outstanding": [],
+      "outstanding": [
+        "Three reviewed in-scope files are missing from SIM-051 changedFiles: server/functions/provider-discovery.mjs, tests/unit/provider-discovery-contract.test.ts, tests/unit/provider-service-catalogue-api.test.ts. Reconcile this ledger in a follow-up."
+      ],
       "createdAt": "2026-12-29T16:05:00.000Z",
       "updatedAt": "2026-12-30T16:26:25.076Z",
       "workstream": "service-marketplace",
       "queueSequence": 28,
       "blocksProduction": false,
       "activatedAt": "2026-12-30T14:06:25.057Z",
-      "diffReviewedAt": "2026-12-30T16:36:40.273Z"
+      "diffReviewedAt": "2026-12-30T16:36:40.273Z",
+      "completedAt": "2026-12-30T16:40:28.067Z"
     },
     {
       "id": "SIM-052",
