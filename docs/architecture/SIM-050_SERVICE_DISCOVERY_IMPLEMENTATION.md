@@ -6,7 +6,7 @@
 
 ## Canonical taxonomy
 
-The client manifest and database migration now define the approved 18 service categories and their subcategories. All categories use the shared `provider_services`, provider profile, price, media and availability model. African & Traditional includes traditional tailoring, made-to-measure traditional-wear manufacturing, craft commissions and handiwork. Home & Property includes handyman callouts. Technology & Digital includes website design and web development.
+The client manifest and database migration now define the approved 18 service categories and their subcategories. All categories use the shared `provider_services`, provider profile, price, media and availability model. African & Traditional includes traditional tailoring, made-to-measure traditional-wear manufacturing, craft commissions, handiwork and handyman services. Home & Property separately includes handyman callouts. Technology & Digital includes website design and web development.
 
 Commissioned making, fitting, repair and alteration are service engagements. Ready-made goods, packaged products, inventory, product cards, cart and checkout are not part of this discovery taxonomy.
 
