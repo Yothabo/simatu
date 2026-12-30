@@ -549,6 +549,23 @@ async function providerAction(request, pool, body) {
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
 
+  if (body.action === 'submit_service_for_review') {
+    if (!uuidPattern.test(String(body.serviceId || ''))) return json({ error: 'A valid serviceId is required.' }, 400);
+    try {
+      const result = await pool.query(
+        `UPDATE public.provider_services
+         SET status = 'pending_review', updated_at = NOW()
+         WHERE id = $1 AND provider_id = $2 AND status = 'draft'
+         RETURNING id, name, status, updated_at`,
+        [body.serviceId, provider],
+      );
+      if (!result.rowCount) return json({ error: 'Draft service not found or not eligible for review.' }, 409);
+      return json({ service: result.rows[0] }, 202);
+    } catch (error) {
+      return publicError(error);
+    }
+  }
+
   if (body.action === 'accept_offer') {
     if (!uuidPattern.test(String(body.offerId || ''))) return json({ error: 'A valid offerId is required.' }, 400);
     const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
@@ -1195,7 +1212,7 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   if (request.method === 'POST' && body?.action === 'cancel_request') {
     return cancelCustomerRequest(request, pool, body);
   }
-  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price', 'accept_offer'].includes(body.action)) {
+  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price', 'accept_offer', 'submit_service_for_review'].includes(body.action)) {
     return providerAction(request, pool, body);
   }
   if (request.method === 'PATCH' && body && ['start_booking', 'complete_booking', 'cancel_booking', 'mark_no_show', 'dispute_booking', 'reschedule_booking'].includes(body.action)) {
