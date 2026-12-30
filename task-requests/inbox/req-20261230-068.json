@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-068",
+  "command": "create",
+  "taskId": "SIM-062",
+  "args": {
+    "title": "Enforce beta-only Vercel Git deployment governance",
+    "priority": "P0",
+    "dependsOn": [
+      "SIM-051"
+    ],
+    "scope": [
+      "AGENTS.md",
+      "vercel.json"
+    ]
+  }
+}
