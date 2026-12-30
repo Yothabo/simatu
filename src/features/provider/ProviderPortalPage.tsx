@@ -295,6 +295,7 @@ export default function ProviderPortalPage() {
     try {
       await api('/api/provider-bookings', {
         method: 'PATCH',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
         body: JSON.stringify({ action, providerId, bookingId: booking.id }),
       });
       setNotice('Booking updated.');
