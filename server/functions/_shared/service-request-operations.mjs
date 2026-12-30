@@ -1318,7 +1318,10 @@ async function acceptOffer(request, pool, body) {
 async function providerOverview(request, pool, view) {
   const url = new URL(request.url);
   const providerId = url.searchParams.get('providerId');
-  const auth = await requireProviderMember(request, pool, { providerId });
+  const allowedRoles = view === 'provider_bookings'
+    ? ['owner', 'admin', 'operations', 'worker']
+    : view === 'provider_locations' ? ['owner', 'admin', 'operations'] : undefined;
+  const auth = await requireProviderMember(request, pool, { providerId, ...(allowedRoles ? { allowedRoles } : {}) });
   if (auth.error) return json({ error: auth.error }, auth.status);
   const id = auth.membership.provider_id;
   try {
