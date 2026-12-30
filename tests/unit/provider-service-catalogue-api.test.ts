@@ -20,6 +20,8 @@ vi.mock('../../server/functions/_shared/auth.mjs', () => ({
 
 import providerServices from '../../server/functions/provider-services.mjs';
 import providerDiscovery from '../../server/functions/provider-discovery.mjs';
+import marketplaceDiscoveryTiles from '../../server/functions/marketplace-discovery-tiles.mjs';
+import adminMarketplaceTaxonomy from '../../server/functions/admin-marketplace-taxonomy.mjs';
 import providerServicePrices from '../../server/functions/provider-service-prices.mjs';
 import providerServiceMedia from '../../server/functions/provider-service-media.mjs';
 import adminProviderServiceReviews from '../../server/functions/admin-provider-service-reviews.mjs';
@@ -173,6 +175,52 @@ describe('provider service catalogue API', () => {
     expect(response.status).toBe(422);
     expect(client.query).toHaveBeenCalledWith('ROLLBACK');
     expect(client.release).toHaveBeenCalledOnce();
+  });
+});
+
+describe('service taxonomy admin and discovery tile APIs', () => {
+  it('returns visible canonical subcategory slugs with category tiles', async () => {
+    mocks.query.mockResolvedValueOnce({
+      rowCount: 1,
+      rows: [{
+        category_slug: 'beauty-grooming',
+        category_name: 'Beauty & Grooming',
+        visible_subcategory_slugs: ['hair-styling-and-treatment'],
+        image_path: null,
+        image_jxl_path: null,
+        alt_text: 'Beauty & Grooming',
+      }],
+    });
+
+    const response = await marketplaceDiscoveryTiles(new Request('https://example.test/api/marketplace-discovery-tiles'));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.tiles[0].visible_subcategory_slugs).toEqual(['hair-styling-and-treatment']);
+    expect(mocks.query.mock.calls[0][0]).toContain('subcategory.discovery_visible IS TRUE');
+  });
+
+  it('restricts service taxonomy capability reads and writes to super admins', async () => {
+    const denied = await adminMarketplaceTaxonomy(new Request('https://example.test/api/admin-marketplace-taxonomy?serviceTaxonomy=1'));
+    expect(denied.status).toBe(403);
+    expect(mocks.query).not.toHaveBeenCalled();
+
+    mocks.requireAdmin.mockResolvedValue({
+      id: '423e4567-e89b-42d3-a456-426614174000',
+      role: 'super_admin',
+      store_id: null,
+      is_active: true,
+    });
+    mocks.query.mockResolvedValueOnce({ rowCount: 1, rows: [{ slug: 'beauty-grooming' }] });
+    const response = await adminMarketplaceTaxonomy(makeRequest('admin-marketplace-taxonomy?serviceTaxonomy=1', 'PATCH', {
+      type: 'service_category',
+      slug: 'beauty-grooming',
+      discovery_visible: false,
+    }));
+
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][0]).toContain('UPDATE public.service_taxonomy_categories');
+    expect(mocks.query.mock.calls[0][1]).toEqual(['beauty-grooming', false]);
   });
 });
 
