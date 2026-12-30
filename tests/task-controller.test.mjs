@@ -162,6 +162,19 @@ test('advances sequentially, requires evidence and owner approval, and checkpoin
 });
 
 
+test('pins the implementation base SHA in the approved PLAN record', () => {
+  const task = { ...makeTask(), currentStage: 'plan' };
+  const baseSha = 'a'.repeat(40);
+  advanceTask(task, 'Owner approved the implementation plan.', true, { headSha: baseSha });
+  assert.equal(task.currentStage, 'implement');
+  assert.deepEqual(task.stageRecords.plan, {
+    evidence: 'Owner approved the implementation plan.',
+    completedAt: task.stageRecords.plan.completedAt,
+    approvedToImplement: true,
+    implementationBaseSha: baseSha
+  });
+});
+
 test('records committed implementation paths only from the approved SIM-050 baseline and within task scope', () => {
   const task = {
     ...makeTask(),
@@ -215,12 +228,14 @@ test('records NUL-delimited paths from real Git output, including filenames with
       id: 'SIM-060',
       currentStage: 'implement',
       scope: ['scripts', 'tests'],
-      stageRecords: { plan: { approvedToImplement: true } }
+      stageRecords: { plan: { approvedToImplement: true, implementationBaseSha: base } }
     };
     const recorded = recordCommittedPaths(task, base, execFileSync, null, cwd);
     assert.deepEqual(recorded, ['scripts/task controller.mjs', 'tests/unit/controller.test.mjs']);
     assert.deepEqual(task.changedFiles, recorded);
     assert.deepEqual(task.checkpoints.at(-1).changedFiles, recorded);
+    const mismatchedTask = { ...task, stageRecords: { plan: { approvedToImplement: true, implementationBaseSha: 'b'.repeat(40) } } };
+    assert.throws(() => recordCommittedPaths(mismatchedTask, base, execFileSync, null, cwd), /must match the implementation baseline/);
   } finally {
     fs.rmSync(cwd, { recursive: true, force: true });
   }
