@@ -205,10 +205,34 @@ FROM public.providers p WHERE p.legacy_store_id = x.store_id AND x.provider_id I
 UPDATE public.provider_service_bookings x SET provider_id = p.id
 FROM public.providers p WHERE p.legacy_store_id = x.store_id AND x.provider_id IS NULL;
 
+-- Preserve reviewed legacy service-category participation where the old category
+-- slug maps to the canonical service taxonomy. Product-only categories do not map.
+INSERT INTO public.provider_service_taxonomy_categories(
+  provider_id, category_slug, participation_status, requested_at, reviewed_at, reviewed_by, review_note
+)
+SELECT DISTINCT p.id, canonical.slug,
+       CASE legacy.participation_status
+         WHEN 'approved' THEN 'approved'
+         WHEN 'suspended' THEN 'suspended'
+         WHEN 'rejected' THEN 'rejected'
+         ELSE 'pending'
+       END,
+       legacy.requested_at, legacy.reviewed_at, legacy.reviewed_by, legacy.review_note
+FROM public.store_marketplace_categories legacy
+JOIN public.providers p ON p.legacy_store_id = legacy.store_id
+JOIN public.marketplace_categories old_category ON old_category.id = legacy.marketplace_category_id
+JOIN public.service_taxonomy_categories canonical ON canonical.slug = old_category.slug
+ON CONFLICT (provider_id, category_slug) DO NOTHING;
+
+-- Service rows without a matching legacy participation record remain pending.
 INSERT INTO public.provider_service_taxonomy_categories(provider_id, category_slug, participation_status)
 SELECT DISTINCT s.provider_id, s.service_category_slug, 'pending'
 FROM public.provider_services s
 WHERE s.service_category_slug IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM public.provider_service_taxonomy_categories pc
+    WHERE pc.provider_id = s.provider_id AND pc.category_slug = s.service_category_slug
+  )
 ON CONFLICT (provider_id, category_slug) DO NOTHING;
 
 
