@@ -25,6 +25,7 @@ type ProviderDiscoveryService = {
   service_id: string; service_name: string; service_description?: string | null;
   delivery_mode: string; provider_name?: string; provider_display_name?: string;
   provider_experience_state?: string; availability_state?: string;
+  booking_request_enabled?: boolean; waitlist_enabled?: boolean; negotiation_enabled?: boolean;
   rating_count?: number; average_rating?: number | null;
   prices?: Array<{ amount_minor?: number | null; minimum_amount_minor?: number | null; currency_code: string }>;
   media?: Array<{ url: string; alt_text?: string | null }>;
@@ -949,6 +950,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                         {service.service_description && <p>{service.service_description}</p>}
                         <p className="kinetic-moodboard__provider-price">{priceLabel}</p>
                         <p className="kinetic-moodboard__provider-facts">{service.delivery_mode.replace(/_/g, ' ')} · {service.availability_state === 'schedule_configured_unverified' ? 'Schedule configured; slot unconfirmed' : 'Availability to be confirmed'}</p>
+                        <p className="kinetic-moodboard__provider-facts">{service.booking_request_enabled === false ? 'Booking requests paused' : 'Booking requests enabled'}{service.waitlist_enabled ? ' · Waitlist available' : ''}{service.negotiation_enabled ? ' · Negotiation available' : ''}</p>
                         <p className="kinetic-moodboard__provider-facts">{service.provider_experience_state === 'has_completed_live_bookings' ? 'Completed bookings' : 'No completed live bookings recorded'} · {service.rating_count ? `${service.rating_count} ratings` : 'No ratings yet'}</p>
                       </div>
                     </article>
