@@ -305,7 +305,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     return () => { cancelled = true; };
   }, [adminMode]);
   useEffect(() => {
-    if (decorativeOnly || items) return;
+    if (decorativeOnly || items || adminMode) return;
     let cancelled = false;
     fetch('/api/marketplace-discovery-tiles', { headers: { Accept: 'application/json' } })
       .then(async (response) => {
@@ -337,7 +337,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         if (!cancelled) {
           setMarketItems(managed);
           setVisibleSubcategorySlugsByCategory(visibleSlugs);
-          setMarketDataError('');
+          setMarketDataError(managed.length ? '' : 'No service categories are currently enabled.');
           setMarketDataLoaded(true);
         }
       })
@@ -351,7 +351,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       })
 
     return () => { cancelled = true; };
-  }, [decorativeOnly, items]);
+  }, [adminMode, decorativeOnly, items]);
   const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
 
 
@@ -744,10 +744,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     wheelFrameRef.current = requestAnimationFrame(step);
   };
 
+  if (!marketDataLoaded && !adminMode && !items && !decorativeOnly) {
+    return (
+      <section className={`kinetic-moodboard kinetic-moodboard--loading ${className}`} style={style} role="status" aria-label="Loading service categories">
+        <p>Loading service categories…</p>
+      </section>
+    );
+  }
+
   if (marketDataError && !adminMode && !items && marketItems.length === 0) {
     return (
       <section className={`kinetic-moodboard kinetic-moodboard--error ${className}`} style={style} role="status" aria-label="Service discovery unavailable">
-        <p>Service discovery is temporarily unavailable. Please try again shortly.</p>
+        <p>{marketDataError === 'No service categories are currently enabled.' ? 'Service categories will appear here when they are enabled.' : 'Service discovery is temporarily unavailable. Please try again shortly.'}</p>
       </section>
     );
   }
