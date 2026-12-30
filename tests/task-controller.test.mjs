@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { amendTaskScope, advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resolveDelegatedTask, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { amendTaskScope, archiveTasks, advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resolveDelegatedTask, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -38,6 +38,47 @@ function makeQueuedTask(id, overrides = {}) {
     ...overrides
   };
 }
+
+test('archives completed and superseded blocked tasks while pruning completed dependencies', () => {
+  const completed = makeQueuedTask('SIM-DONE', { status: 'complete', currentStage: 'verify', completedAt: '2026-12-30T00:00:00.000Z' });
+  const superseded = makeQueuedTask('SIM-OLD', { status: 'blocked', blockReason: 'Superseded programme.' });
+  const live = makeQueuedTask('SIM-LIVE', { dependsOn: ['SIM-DONE'] });
+  const data = { version: 1, activeTaskId: null, nextTaskId: 'SIM-LIVE', tasks: [completed, superseded, live] };
+  const archive = archiveTasks(data, ['SIM-DONE', 'SIM-OLD'], 'Completed history and superseded programme.');
+  assert.deepEqual(data.tasks.map(task => task.id), ['SIM-LIVE']);
+  assert.deepEqual(live.dependsOn, []);
+  assert.deepEqual(archive.entries.map(entry => entry.task.id), ['SIM-DONE', 'SIM-OLD']);
+  assert.equal(archive.entries[1].reason, 'Completed history and superseded programme.');
+  assert.deepEqual(validateRegister(data), []);
+});
+
+test('rejects archiving active, paused, queued or standing tasks', () => {
+  for (const task of [
+    makeQueuedTask('SIM-ACTIVE', { status: 'active', currentStage: 'implement' }),
+    makeQueuedTask('SIM-PAUSED', { status: 'paused', currentStage: 'implement' }),
+    makeQueuedTask('SIM-QUEUED'),
+    { ...makeQueuedTask('SIM-UI'), taskType: 'standing', status: 'standing', currentStage: null }
+  ]) {
+    const data = { version: 1, activeTaskId: task.status === 'active' ? task.id : null, tasks: [task] };
+    assert.throws(() => archiveTasks(data, [task.id], 'Not eligible.'), /Cannot archive an executable or standing task/);
+  }
+});
+
+test('rejects archiving an incomplete blocked dependency while a live task still references it', () => {
+  const blocked = makeQueuedTask('SIM-BLOCKED', { status: 'blocked' });
+  const live = makeQueuedTask('SIM-LIVE', { dependsOn: ['SIM-BLOCKED'] });
+  const data = { version: 1, activeTaskId: null, tasks: [blocked, live] };
+  assert.throws(() => archiveTasks(data, ['SIM-BLOCKED'], 'Superseded.'), /incomplete dependencies still referenced/);
+  assert.deepEqual(data.tasks.map(task => task.id), ['SIM-BLOCKED', 'SIM-LIVE']);
+});
+
+test('rejects duplicate archive IDs and duplicate archive entries', () => {
+  const task = makeQueuedTask('SIM-DONE', { status: 'complete' });
+  const data = { version: 1, activeTaskId: null, tasks: [task] };
+  assert.throws(() => archiveTasks(data, ['SIM-DONE', 'SIM-DONE'], 'Duplicate.'), /must be unique/);
+  const archive = { version: 1, entries: [{ task: { id: 'SIM-DONE' } }] };
+  assert.throws(() => archiveTasks(data, ['SIM-DONE'], 'Duplicate.', archive), /already present/);
+});
 
 test('accepts each supported task priority', () => {
   for (const priority of ['P0', 'P1', 'P2']) {
