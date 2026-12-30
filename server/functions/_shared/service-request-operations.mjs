@@ -226,10 +226,20 @@ async function createRequest(request, pool, body) {
              OR (($3 IN ('at_customer','venue') OR ($3 = 'hybrid' AND s.delivery_mode IN ('at_customer','venue','hybrid'))) AND EXISTS (
                SELECT 1 FROM public.provider_service_coverage cov
                WHERE cov.provider_id = p.id AND cov.service_id = s.id AND cov.is_active IS TRUE
-                 AND cov.country_code = $8
+                 AND (cov.country_code = $8 OR (cov.coverage_type = 'location' AND EXISTS (
+                   SELECT 1 FROM public.store_service_locations country_loc
+                   WHERE country_loc.id = cov.location_id AND country_loc.provider_id = p.id
+                     AND country_loc.country_code = $8
+                 )))
                  AND (
                    ($12::numeric IS NULL AND (
                      lower(cov.locality) = lower($6)
+                     OR (cov.coverage_type = 'location' AND EXISTS (
+                       SELECT 1 FROM public.store_service_locations locality_loc
+                       WHERE locality_loc.id = cov.location_id AND locality_loc.provider_id = p.id
+                         AND lower(locality_loc.locality) = lower($6)
+                         AND ($7::text IS NULL OR lower(locality_loc.administrative_area) = lower($7))
+                     ))
                      OR (cov.locality IS NULL AND $7::text IS NOT NULL
                        AND lower(cov.administrative_area) = lower($7))
                    ))
