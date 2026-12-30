@@ -646,6 +646,17 @@ function execute(command, args) {
       : { version: 1, entries: [] };
     const supersededIds = (values['superseded-ids'] || '').split(';').map(item => item.trim()).filter(Boolean);
     const archive = archiveTasks(data, ids, reason, existingArchive, { supersededIds });
+    const ownerTask = data.tasks.find(item => item.id === data.activeTaskId && item.status === 'active');
+    if (!ownerTask) throw new Error('Archive compaction requires an active task owner.');
+    ownerTask.changedFiles = [...new Set([...(ownerTask.changedFiles || []), 'tasks/archive.json'])].sort();
+    ownerTask.checkpoints.push({
+      note: 'Archived ' + ids.length + ' completed or superseded task records.',
+      stage: ownerTask.currentStage,
+      createdAt: new Date().toISOString(),
+      branch: snapshot.branch,
+      gitStatus: snapshot.status,
+      changedFiles: ['tasks/archive.json']
+    });
     write(data, archive);
     console.log('Archived ' + ids.length + ' task(s); live register now contains ' + data.tasks.length + '.');
     return;
