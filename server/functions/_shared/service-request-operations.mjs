@@ -1060,7 +1060,7 @@ async function providerBookingAction(request, pool, body) {
         (booking_id, provider_id, actor_type, actor_user_id, event_type,
          previous_status, next_status, event_payload, idempotency_key)
        VALUES ($1,$2,'provider',$3,$4,$5,$6,'{}'::jsonb,$7)`,
-      [booking.id, provider, actor, `booking.${body.action}`, booking.status, nextStatus],
+      [booking.id, provider, actor, `booking.${body.action}`, booking.status, nextStatus, idempotencyKey],
     );
     if (booking.request_id && nextStatus === 'cancelled') {
       await client.query("UPDATE public.service_requests SET request_status = 'cancelled', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
@@ -1126,7 +1126,7 @@ async function customerBookingAction(request, pool, body) {
         (booking_id, provider_id, actor_type, actor_user_id, event_type,
          previous_status, next_status, event_payload, idempotency_key)
        VALUES ($1,$2,'customer',$3,$4,$5,$6,'{}'::jsonb,$7)`,
-      [booking.id, booking.provider_id, auth.user.id, `booking.${body.action}`, booking.status, nextStatus],
+      [booking.id, booking.provider_id, auth.user.id, `booking.${body.action}`, booking.status, nextStatus, idempotencyKey],
     );
     await client.query('COMMIT');
     return json({ booking: updated.rows[0] });
