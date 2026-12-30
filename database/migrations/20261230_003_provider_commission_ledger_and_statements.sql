@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_topups (
   submitted_by UUID NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   verified_by UUID REFERENCES public.admins(id) ON DELETE RESTRICT,
   topup_status TEXT NOT NULL DEFAULT 'pending'
-    CHECK (topup_status IN ('pending', 'verified', 'rejected', 'posted', 'reversed')),
+    CHECK (topup_status IN ('pending', 'verified', 'rejected', 'posted')),
   journal_transaction_id UUID REFERENCES public.provider_commission_journal_transactions(id) ON DELETE RESTRICT,
   verification_note TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -526,7 +526,8 @@ CREATE OR REPLACE FUNCTION public.post_provider_commission_journal(
   p_idempotency_key TEXT,
   p_description TEXT,
   p_entries JSONB,
-  p_actor_admin_id UUID DEFAULT NULL
+  p_actor_admin_id UUID DEFAULT NULL,
+  p_reverses_transaction_id UUID DEFAULT NULL
 ) RETURNS UUID
 LANGUAGE plpgsql
 SECURITY INVOKER
@@ -540,6 +541,7 @@ DECLARE
   v_existing_source_type TEXT;
   v_existing_source_id UUID;
   v_existing_description TEXT;
+  v_existing_reverses_transaction_id UUID;
   v_existing_entries JSONB;
   v_requested_entries JSONB;
 BEGIN
@@ -558,14 +560,14 @@ BEGIN
   END IF;
 
   INSERT INTO public.provider_commission_journal_transactions(
-    provider_id, source_type, source_id, idempotency_key, description, actor_admin_id
-  ) VALUES (p_provider_id, p_source_type, p_source_id, p_idempotency_key, p_description, p_actor_admin_id)
+    provider_id, source_type, source_id, idempotency_key, description, actor_admin_id, reverses_transaction_id
+  ) VALUES (p_provider_id, p_source_type, p_source_id, p_idempotency_key, p_description, p_actor_admin_id, p_reverses_transaction_id)
   ON CONFLICT (provider_id, idempotency_key) DO NOTHING
   RETURNING id INTO v_transaction_id;
 
   IF v_transaction_id IS NULL THEN
-    SELECT id,source_type,source_id,description
-      INTO v_transaction_id,v_existing_source_type,v_existing_source_id,v_existing_description
+    SELECT id,source_type,source_id,description,reverses_transaction_id
+      INTO v_transaction_id,v_existing_source_type,v_existing_source_id,v_existing_description,v_existing_reverses_transaction_id
     FROM public.provider_commission_journal_transactions
     WHERE provider_id = p_provider_id AND idempotency_key = p_idempotency_key;
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
@@ -583,6 +585,7 @@ BEGIN
     IF v_existing_source_type IS DISTINCT FROM p_source_type
       OR v_existing_source_id IS DISTINCT FROM p_source_id
       OR v_existing_description IS DISTINCT FROM p_description
+      OR v_existing_reverses_transaction_id IS DISTINCT FROM p_reverses_transaction_id
       OR v_existing_entries IS DISTINCT FROM v_requested_entries THEN
       RAISE EXCEPTION 'Journal idempotency key was reused with a different source or entry payload.'
         USING ERRCODE = '23505';
@@ -830,6 +833,7 @@ AS $function$
 DECLARE
   v_obligation public.provider_commission_obligations%ROWTYPE;
   v_transaction_id UUID;
+  v_original_transaction_id UUID;
   v_type TEXT;
 BEGIN
   IF NEW.status IS NOT DISTINCT FROM OLD.status THEN RETURN NEW; END IF;
@@ -896,13 +900,20 @@ BEGIN
       RAISE EXCEPTION 'Provider commission captured balance is inconsistent.'
         USING ERRCODE = '23514';
     END IF;
+    SELECT id INTO v_original_transaction_id
+    FROM public.provider_commission_journal_transactions
+    WHERE provider_id=NEW.provider_id AND source_type='booking_capture' AND source_id=NEW.id;
+    IF v_original_transaction_id IS NULL THEN
+      RAISE EXCEPTION 'Original commission capture journal transaction is missing.'
+        USING ERRCODE='23514';
+    END IF;
     PERFORM public.post_provider_commission_journal(
       NEW.provider_id, 'reversal', NEW.id, 'booking-reversal:' || NEW.id::text,
       'Commission reversed after provider-favourable dispute resolution',
       jsonb_build_array(
         jsonb_build_object('account_code','platform_commission_clearing','debit_minor',v_obligation.commission_amount_minor,'credit_minor',0),
         jsonb_build_object('account_code','provider_available','debit_minor',0,'credit_minor',v_obligation.commission_amount_minor)
-      )
+      ), NULL, v_original_transaction_id
     );
     UPDATE public.provider_commission_obligations
     SET obligation_status = 'reversed', released_at = NOW()
@@ -1239,7 +1250,7 @@ REVOKE ALL ON TABLE
   public.provider_commission_statement_lines
 FROM PUBLIC, anon, authenticated, service_role;
 
-REVOKE ALL ON FUNCTION public.post_provider_commission_journal(UUID,TEXT,UUID,TEXT,TEXT,JSONB,UUID)
+REVOKE ALL ON FUNCTION public.post_provider_commission_journal(UUID,TEXT,UUID,TEXT,TEXT,JSONB,UUID,UUID)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.post_provider_commission_adjustment(UUID,UUID)
   FROM PUBLIC, anon, authenticated, service_role;
