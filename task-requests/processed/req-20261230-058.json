@@ -7,5 +7,12 @@
     "name": "SIM-050 full verification suite",
     "status": "passed",
     "details": "Final Build Verification 52764130075 passed task-register validation, changed-file scope enforcement, whitespace check, task-controller tests, TypeScript, production build and all 269 unit tests across 36 files. Supabase Read-Only Audit 52764130090 passed. Static UI and both SQL seed manifests match exactly: 18 categories and 173 subcategories. Regression coverage checks valid PostgreSQL dollar delimiters. Final migration remains unapplied; no hosted database writes or deployments."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T13:58:03.753Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52764510862",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52764510862"
   }
 }
