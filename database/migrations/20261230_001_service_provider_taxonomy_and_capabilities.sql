@@ -42,21 +42,34 @@ ALTER TABLE public.provider_services
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'provider_services_service_category_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.provider_services'::regclass AND conname = 'provider_services_service_category_fkey') THEN
     ALTER TABLE public.provider_services
       ADD CONSTRAINT provider_services_service_category_fkey
       FOREIGN KEY (service_category_slug)
       REFERENCES public.service_taxonomy_categories(slug) ON DELETE RESTRICT
       NOT VALID;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'provider_services_service_subcategory_fkey') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.provider_services'::regclass AND conname = 'provider_services_service_subcategory_fkey') THEN
     ALTER TABLE public.provider_services
       ADD CONSTRAINT provider_services_service_subcategory_fkey
       FOREIGN KEY (service_subcategory_slug)
       REFERENCES public.service_taxonomy_subcategories(slug) ON DELETE RESTRICT
       NOT VALID;
   END IF;
-END $$;
+END $;
+
+ALTER TABLE public.provider_services
+  VALIDATE CONSTRAINT provider_services_service_category_fkey;
+ALTER TABLE public.provider_services
+  VALIDATE CONSTRAINT provider_services_service_subcategory_fkey;
+
+CREATE INDEX IF NOT EXISTS provider_services_service_taxonomy_published_idx
+  ON public.provider_services(service_category_slug, service_subcategory_slug, store_id)
+  WHERE status = 'published' AND service_category_slug IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS provider_service_prices_active_discovery_idx
+  ON public.provider_service_prices(service_id, valid_from, valid_until)
+  WHERE is_active IS TRUE;
 
 WITH categories(slug,name,description,sort_order,subcategories) AS (
   VALUES
