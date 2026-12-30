@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
+import { handleServiceRequestRoute } from './_shared/service-request-operations.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
@@ -35,7 +36,15 @@ export function canTransitionProviderBooking(from, to) {
 }
 
 export default async function handler(request) {
-  if (!['GET', 'PATCH'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
+  if (!['GET', 'PATCH', 'POST'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
+
+  const url = new URL(request.url);
+  const body = ['PATCH', 'POST'].includes(request.method)
+    ? await request.json().catch(() => null)
+    : {};
+  const serviceRequestResponse = await handleServiceRequestRoute(request, pool, body);
+  if (serviceRequestResponse) return serviceRequestResponse;
+  if (request.method === 'POST') return json({ error: 'Unsupported provider booking action.' }, 400);
 
   let admin;
   try {
@@ -46,8 +55,6 @@ export default async function handler(request) {
   }
   if (!admin) return json({ error: 'Authentication required.' }, 401);
 
-  const url = new URL(request.url);
-  const body = request.method === 'GET' ? {} : await request.json().catch(() => null);
   if (request.method === 'PATCH' && (!body || typeof body !== 'object' || Array.isArray(body))) {
     return json({ error: 'A valid booking update is required.' }, 400);
   }
@@ -131,8 +138,15 @@ export default async function handler(request) {
         UPDATE public.provider_service_bookings
         SET status = $1, updated_at = NOW()
         WHERE id = $2 AND store_id = $3
-        RETURNING id, booking_number, status, starts_at, ends_at, is_test_data
+        RETURNING id, booking_number, status, starts_at, ends_at, is_test_data, provider_id
       `, [body.status, body.bookingId, storeId]);
+      await client.query(
+        `INSERT INTO public.provider_service_booking_events
+          (booking_id, provider_id, actor_type, actor_user_id, event_type,
+           previous_status, next_status, event_payload)
+         VALUES ($1,$2,'admin',$3,'booking.status_changed',$4,$5,'{}'::jsonb)`,
+        [body.bookingId, updated.rows[0].provider_id, admin.id, current.rows[0].status, body.status],
+      );
       await client.query('COMMIT');
       return json({ booking: updated.rows[0], allowed_next_statuses: transitions[body.status] || [] });
     } catch (error) {
