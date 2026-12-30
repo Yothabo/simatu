@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-016",
+  "command": "complete",
+  "taskId": "SIM-064",
+  "args": {
+    "evidence": "SIM-064 implementation and verification are complete. The owner-only amend-scope operation, strict repository-relative path validation, request schema enforcement, generic committed-path ownership resolution, ambiguity rejection, and regression tests are implemented. The governed processor run passed task validation, scope guard, controller tests, request-processor tests, TypeScript, architecture checks, production build and the full unit suite (309 passing). Final diff review is recorded. No hosted database writes, migrations, deployments or protected-branch operations were performed."
+  }
+}
