@@ -397,7 +397,7 @@ async function createRequest(request, pool, body) {
                      )
                  )
                )
-             ))
+             )
            ORDER BY s.provider_id, s.id
            ON CONFLICT (request_id, provider_id) DO NOTHING
            RETURNING id`,
