@@ -197,7 +197,7 @@ test('rejects committed-path recording for an unapproved plan or out-of-scope hi
     throw new Error('Unexpected git command.');
   };
   assert.throws(() => recordCommittedPaths({ ...task, stageRecords: {} }, 'a'.repeat(40), runGit), /approved plan/);
-  assert.throws(() => recordCommittedPaths(task, 'a'.repeat(40), runGit), /out-of-scope paths/);
+  assert.throws(() => recordCommittedPaths(task, 'a'.repeat(40), runGit), /outside both SIM-050 and the delegated governance task/);
   assert.throws(() => recordCommittedPaths(task, 'not-a-commit', runGit), /40-character/);
 });
 
