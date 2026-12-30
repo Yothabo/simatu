@@ -140,40 +140,7 @@ export default async function handler(request) {
       }
     }
     const values = fields.map((field) => typeof body[field] === 'string' ? body[field].trim() : body[field]);
-    const assignments = fields.map((field, index) => `${field} = $ ${index + 2}`.replace('$ ', '
-        `UPDATE public.provider_profiles
-         SET ${assignments.join(', ')},
-             profile_status = CASE WHEN profile_status = 'published' THEN 'pending_review' ELSE profile_status END,
-             updated_at = NOW()
-         WHERE provider_id = $1 AND profile_status IN ('draft','pending_review','published')
-         RETURNING provider_id, display_name, short_description, description,
-                   contact_email, contact_phone, website_url, public_contact_enabled, profile_status`,
-        [auth.membership.provider_id, ...values],
-      );
-      if (!result.rowCount) {
-        await client.query('ROLLBACK');
-        return json({ error: 'Provider profile not found.' }, 404);
-      }
-      await client.query(
-        `UPDATE public.providers SET status = CASE WHEN status = 'approved' THEN 'pending_review' ELSE status END,
-         updated_at = NOW() WHERE id = $1`,
-        [auth.membership.provider_id],
-      );
-      await client.query('COMMIT');
-      return json({ profile: result.rows[0] });
-    } catch (error) {
-      await client.query('ROLLBACK').catch(() => {});
-      console.error('[provider-profile] canonical profile update failed', error?.code || error?.message);
-      return json({ error: 'Provider profile is temporarily unavailable.' }, 500);
-    } finally { client.release(); }
-  }
-
-  if (request.method === 'POST' && body?.action === 'submit_provider_profile') {
-    const auth = await requireProviderMember(request, pool, {
-      providerId: String(body.providerId || ''),
-      allowedRoles: ['owner', 'admin'],
-    });
-    if (auth.error) return json({ error: auth.error }, auth.status);
+    const assignments = fields.map((field, index) => field + ' = $' + (index + 2));
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
