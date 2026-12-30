@@ -538,11 +538,16 @@ async function requestFeed(request, pool) {
          ORDER BY o.created_at DESC LIMIT 1
        ) counter ON TRUE
        LEFT JOIN LATERAL (
-         SELECT commission_basis_points FROM public.provider_commission_policies p
+         SELECT p.id AS commission_policy_id, p.commission_basis_points
+         FROM public.provider_commission_policies p
+         JOIN public.provider_commission_policy_approvals approval
+           ON approval.policy_id=p.id AND approval.approval_status='approved'
          WHERE p.is_active IS TRUE AND p.effective_from <= NOW()
            AND (p.effective_until IS NULL OR p.effective_until > NOW())
          ORDER BY p.effective_from DESC LIMIT 1
        ) commission ON TRUE
+       LEFT JOIN public.provider_commission_accounts commission_account
+         ON commission_account.provider_id=rr.provider_id AND commission_account.currency_code='ZAR'
        WHERE rr.provider_id = $1 AND rr.recipient_status = 'pending'
          AND r.request_status IN ('open','offered') AND r.expires_at > NOW()
        ORDER BY r.expires_at ASC, rr.matched_at ASC
