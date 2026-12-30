@@ -528,7 +528,8 @@ BEGIN
     RETURN NEW;
   END IF;
   v_gross := COALESCE(NEW.accepted_price_minor, NEW.amount_minor);
-  IF v_gross IS NULL OR v_gross < 0 OR NEW.provider_id IS NULL THEN
+  IF v_gross IS NULL OR v_gross < 0 OR NEW.provider_id IS NULL
+    OR COALESCE(NEW.currency_code,'ZAR') <> 'ZAR' THEN
     RAISE EXCEPTION 'A valid agreed service amount and provider are required for commission.'
       USING ERRCODE = '23514';
   END IF;
@@ -613,7 +614,7 @@ BEGIN
     SET available_minor = available_minor - NEW.commission_amount_minor_snapshot,
         held_minor = held_minor + NEW.commission_amount_minor_snapshot,
         version = version + 1, updated_at = NOW()
-    WHERE provider_id = NEW.provider_id AND currency_code = NEW.currency_code
+    WHERE provider_id = NEW.provider_id AND currency_code = COALESCE(NEW.currency_code,'ZAR')
       AND available_minor >= NEW.commission_amount_minor_snapshot;
     IF NOT FOUND THEN
       RAISE EXCEPTION 'Provider commission balance changed before hold posting.'
