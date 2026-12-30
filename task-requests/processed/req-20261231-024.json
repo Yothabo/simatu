@@ -11,5 +11,12 @@
       "tasks/ideas.md"
     ],
     "reason": "Owner-authorized extension to separate task-only governance verification from application build verification and Supabase metadata audits, and to add a lightweight side-idea queue independent of execution tasks."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:11:45.709Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52859367159",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52859367159"
   }
 }

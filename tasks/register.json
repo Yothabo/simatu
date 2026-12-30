@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:08:43.839Z",
+  "updatedAt": "2026-12-30T23:11:14.606Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10462,13 +10462,17 @@
         "SIM-064"
       ],
       "scope": [
-        "scripts/task-controller.mjs",
-        "scripts/process-task-request.mjs",
-        "tests/task-controller.test.mjs",
-        "tests/unit/task-request-processor.test.mjs",
-        "tasks/register.json",
+        ".github/workflows/simatu-build-verification.yml",
+        ".github/workflows/supabase-readonly-audit.yml",
+        ".github/workflows/task-governance.yml",
+        "README.md",
         "docs/engineering/REMOTE_TASK_CONTROL.md",
-        "README.md"
+        "scripts/process-task-request.mjs",
+        "scripts/task-controller.mjs",
+        "tasks/ideas.md",
+        "tasks/register.json",
+        "tests/task-controller.test.mjs",
+        "tests/unit/task-request-processor.test.mjs"
       ],
       "acceptanceCriteria": [],
       "stageRecords": {
@@ -10514,7 +10518,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T23:08:43.839Z",
+      "updatedAt": "2026-12-30T23:11:14.606Z",
       "activatedAt": "2026-12-30T23:00:21.831Z",
       "pausedState": {
         "currentStage": "plan",
@@ -10549,7 +10553,21 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-30T23:08:43.839Z"
+      "pausedAt": "2026-12-30T23:08:43.839Z",
+      "scopeAmendments": [
+        {
+          "added": [
+            ".github/workflows/simatu-build-verification.yml",
+            ".github/workflows/supabase-readonly-audit.yml",
+            ".github/workflows/task-governance.yml",
+            "tasks/ideas.md"
+          ],
+          "reason": "Owner-authorized extension to separate task-only governance verification from application build verification and Supabase metadata audits, and to add a lightweight side-idea queue independent of execution tasks.",
+          "amendedAt": "2026-12-30T23:11:14.605Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        }
+      ]
     }
   ],
   "programme": {
