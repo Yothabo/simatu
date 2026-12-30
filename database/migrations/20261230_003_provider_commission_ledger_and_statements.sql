@@ -612,6 +612,7 @@ BEGIN
     UPDATE public.provider_commission_obligations
     SET obligation_status = 'captured', captured_at = NOW()
     WHERE id = v_obligation.id;
+    PERFORM public.allocate_provider_commission_capture(v_transaction_id);
   ELSIF NEW.status = 'cancelled' AND v_obligation.obligation_status = 'held' THEN
     UPDATE public.provider_commission_accounts
     SET held_minor = held_minor - v_obligation.commission_amount_minor,
@@ -888,6 +889,69 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION public.allocate_provider_commission_capture(
+  p_capture_transaction_id UUID
+) RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+  v_provider_id UUID;
+  v_booking_id UUID;
+  v_capture_amount BIGINT;
+  v_config public.provider_commission_allocation_configs%ROWTYPE;
+BEGIN
+  SELECT provider_id,source_id INTO v_provider_id,v_booking_id
+  FROM public.provider_commission_journal_transactions
+  WHERE id=p_capture_transaction_id AND source_type='booking_capture';
+  IF v_provider_id IS NULL OR v_booking_id IS NULL THEN
+    RAISE EXCEPTION 'A booking capture journal transaction is required.' USING ERRCODE = '22023';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.provider_commission_allocations WHERE capture_transaction_id=p_capture_transaction_id) THEN
+    RETURN TRUE;
+  END IF;
+  SELECT * INTO v_config
+  FROM public.provider_commission_allocation_configs
+  WHERE config_status='active' AND effective_from <= NOW()
+    AND (effective_until IS NULL OR effective_until > NOW())
+  ORDER BY effective_from DESC LIMIT 1;
+  IF NOT FOUND THEN RETURN FALSE; END IF;
+  SELECT commission_amount_minor INTO v_capture_amount
+  FROM public.provider_commission_obligations
+  WHERE booking_id=v_booking_id AND obligation_status='captured';
+  IF v_capture_amount IS NULL THEN
+    RAISE EXCEPTION 'Captured commission obligation is unavailable.' USING ERRCODE = '23514';
+  END IF;
+
+  WITH percentages(cost_centre,bps,ordinal) AS (
+    VALUES
+      ('infrastructure_operations',v_config.infrastructure_operations_bps,1),
+      ('discovery_acquisition',v_config.discovery_acquisition_bps,2),
+      ('community_investment',v_config.community_investment_bps,3),
+      ('promotions_benefits',v_config.promotions_benefits_bps,4),
+      ('retained_operating',v_config.retained_operating_bps,5)
+  ), raw AS (
+    SELECT cost_centre,bps,ordinal,
+      (v_capture_amount::numeric*bps/10000)::bigint AS floor_amount,
+      (v_capture_amount::numeric*bps/10000)-floor(v_capture_amount::numeric*bps/10000) AS fractional
+    FROM percentages
+  ), ranked AS (
+    SELECT *, row_number() OVER (ORDER BY fractional DESC,ordinal) AS remainder_rank,
+      v_capture_amount-(SUM(floor_amount) OVER ()) AS remainder_minor
+    FROM raw
+  )
+  INSERT INTO public.provider_commission_allocations(
+    provider_id,capture_transaction_id,config_id,cost_centre,amount_minor
+  )
+  SELECT v_provider_id,p_capture_transaction_id,v_config.id,cost_centre,
+    floor_amount + CASE WHEN remainder_rank <= remainder_minor THEN 1 ELSE 0 END
+  FROM ranked;
+  RETURN TRUE;
+END;
+$function$;
+
 ALTER TABLE public.provider_commission_policy_approvals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_journal_transactions ENABLE ROW LEVEL SECURITY;
@@ -913,6 +977,8 @@ REVOKE ALL ON TABLE
 FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION public.post_provider_commission_journal(UUID,TEXT,UUID,TEXT,TEXT,JSONB,UUID)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.allocate_provider_commission_capture(UUID)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.post_verified_provider_commission_topup(UUID,UUID)
   FROM PUBLIC, anon, authenticated, service_role;
