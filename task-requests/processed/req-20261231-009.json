@@ -5,5 +5,12 @@
   "taskId": "SIM-063",
   "args": {
     "reason": "Pause briefly to repair the generic committed-path ownership resolver in SIM-064. The record-committed operation exposed a legacy hard-coded SIM-050/SIM-060 delegation that cannot assign SIM-063 and SIM-064 changes safely. Preserve SIM-063 implementation and verification scope; no application changes or hosted operations are being rolled back."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:34:32.872Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52853762904",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52853762904"
   }
 }
