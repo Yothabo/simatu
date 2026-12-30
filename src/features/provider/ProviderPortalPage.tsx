@@ -29,6 +29,8 @@ type RequestItem = {
   public_notes: string | null; expires_at: string; distance_km: number | null;
   price_type: string | null; service_amount_minor: number | null;
   estimated_commission_minor: number | null; estimated_provider_net_minor: number | null;
+  commission_available_minor: number; commission_topup_required_minor: number | null;
+  commission_policy_id: string | null; commission_basis_points: number | null;
   negotiation_enabled: boolean;
   customer_counter_offer_id: string | null;
   customer_counter_offer_minor: number | null;
@@ -695,15 +697,19 @@ export default function ProviderPortalPage() {
                           {item.public_notes && <p className="mt-2 text-sm text-zinc-400">{item.public_notes}</p>}
                           <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-zinc-400">
                             <span>Price: {money(item.service_amount_minor)}</span><span>Public budget: {money(item.public_budget_minor)}</span>
-                            <span>Est. commission: {money(item.estimated_commission_minor)}</span><span>Est. net: {money(item.estimated_provider_net_minor)}</span>
+                            <span>Platform commission: {money(item.estimated_commission_minor)}</span><span>Your net: {money(item.estimated_provider_net_minor)}</span>
+                            <span>Available commission balance: {money(item.commission_available_minor)}</span>
+                            <span>Top-up required: {item.commission_topup_required_minor == null ? 'Policy approval pending' : money(item.commission_topup_required_minor)}</span>
                           </div>
+                          {item.commission_topup_required_minor != null && item.commission_topup_required_minor > 0 && <p className="mt-2 text-xs text-amber-300">Insufficient commission balance. This booking cannot be accepted until the exact shortfall is funded. Live top-ups are not enabled yet.</p>}
+                          {!item.commission_policy_id && <p className="mt-2 text-xs text-amber-300">Commission terms are awaiting approval. Booking acceptance is paused.</p>}
                           <p className="mt-2 text-xs text-zinc-500">Expires {displayTime(item.expires_at, item.timezone)}</p>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            <button style={primary} disabled={busy || !canOperate || selectedMembership?.provider_status !== 'approved'} onClick={() => void requestAction(item, 'accept_request')}>Accept</button>
+                            <button style={primary} disabled={busy || !canOperate || selectedMembership?.provider_status !== 'approved' || !item.commission_policy_id || item.commission_topup_required_minor == null || item.commission_topup_required_minor > 0} onClick={() => void requestAction(item, 'accept_request')}>Accept</button>
                             <button style={secondary} disabled={busy || !canOperate} onClick={() => void requestAction(item, 'decline_request')}>Decline</button>
                           </div>
                           {item.customer_counter_offer_id && (
-                            <button style={primary} className="mt-3" disabled={busy || !canOperate} onClick={() => void api('/api/provider-bookings', {
+                            <button style={primary} className="mt-3" disabled={busy || !canOperate || !item.commission_policy_id || item.commission_topup_required_minor == null || item.commission_topup_required_minor > 0} onClick={() => void api('/api/provider-bookings', {
                               method: 'PATCH', body: JSON.stringify({ action: 'accept_offer', providerId, requestId: item.request_id, offerId: item.customer_counter_offer_id }),
                               headers: { 'Idempotency-Key': crypto.randomUUID() },
                             }).then(() => { setNotice('Customer counter-offer accepted.'); void refreshProvider(); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Offer acceptance failed.'))}>Accept customer counter-offer · {money(item.customer_counter_offer_minor)}</button>
