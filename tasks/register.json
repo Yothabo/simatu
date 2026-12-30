@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-051",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T16:34:21.367Z",
+  "updatedAt": "2026-12-30T16:36:40.274Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3195,14 +3195,15 @@
           }
         ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
       "updatedAt": "2026-12-30T16:26:25.076Z",
       "workstream": "service-marketplace",
       "queueSequence": 28,
       "blocksProduction": false,
-      "activatedAt": "2026-12-30T14:06:25.057Z"
+      "activatedAt": "2026-12-30T14:06:25.057Z",
+      "diffReviewedAt": "2026-12-30T16:36:40.273Z"
     },
     {
       "id": "SIM-052",
