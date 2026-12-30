@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-092",
+  "command": "advance",
+  "taskId": "SIM-063",
+  "args": {
+    "evidence": "INSPECT completed on codex/simatu-work. Confirmed the Moodboard currently starts with an empty marketItems array and marketDataLoaded=false for normal user rendering, waits for /api/marketplace-discovery-tiles, then clears marketItems and sets an error when the endpoint fails. The endpoint directly queries service_taxonomy_categories and service_taxonomy_subcategories and returns HTTP 500 on 42P01. The local frontend already contains the canonical 18-category catalogue, 173 subcategories and a 64-tile manifest, so this database dependency is unnecessary. Migration 20261230_001 creates the missing tables but its category and subcategory seed INSERTs explicitly set discovery_visible, provider_onboarding_enabled, service_publishing_enabled and booking_request_enabled to TRUE; this conflicts with disabled-by-default launch controls. Migration 20261230_002 creates canonical providers and provider_service_taxonomy_categories but also retains provider_categories and legacy marketplace_category_id/store_id bridges; these must remain compatibility-only until all dependants are audited. Existing provider/service/booking records and legacy store mappings must be preserved. No database changes or deployments performed."
+  }
+}
