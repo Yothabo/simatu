@@ -160,6 +160,29 @@ describe('provider service catalogue API', () => {
     expect(client.release).toHaveBeenCalledOnce();
   });
 
+  it('blocks provider service creation when taxonomy onboarding is disabled', async () => {
+    const client = { query: vi.fn(), release: vi.fn() };
+    client.query
+      .mockResolvedValueOnce({ command: 'BEGIN' })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ provider_onboarding_enabled: false, service_publishing_enabled: true, subcategory_slug: 'hair-styling-and-treatment', subcategory_onboarding_enabled: true, subcategory_publishing_enabled: true }] })
+      .mockResolvedValueOnce({ command: 'ROLLBACK' });
+    mocks.connect.mockResolvedValue(client);
+
+    const response = await providerServices(makeRequest('provider-services', 'POST', {
+      name: 'Hair styling',
+      slug: 'hair-styling',
+      marketplaceCategoryId: categoryId,
+      serviceCategorySlug: 'beauty-grooming',
+      serviceSubcategorySlug: 'hair-styling-and-treatment',
+      deliveryModel: 'appointment',
+      deliveryMode: 'at_provider',
+    }));
+
+    expect(response.status).toBe(422);
+    expect(client.query).not.toHaveBeenCalledWith(expect.stringContaining('INSERT INTO public.provider_services'), expect.anything());
+    expect(client.release).toHaveBeenCalledOnce();
+  });
+
   it('rejects a submission without a service price', async () => {
     const client = { query: vi.fn(), release: vi.fn() };
     client.query
