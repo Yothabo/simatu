@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T00:02:34.404Z",
+  "updatedAt": "2026-12-30T00:05:01.420Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2713,11 +2713,6 @@
             "details": "Supabase Read-Only Audit workflow run 52608360385 completed successfully; no database writes were performed."
           },
           {
-            "name": "Vercel deployment status",
-            "status": "failed",
-            "details": "Vercel – simatu and Vercel – sandbox-desktops reported build-rate-limit failures. No successful Preview deployment or readiness claim is made."
-          },
-          {
             "name": "Build verification workflow",
             "status": "passed",
             "details": "GitHub Actions Simatu Build Verification run 52638346604 completed successfully on codex/simatu-work. Task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and the complete unit-test step all passed. The remote task processor also passed and committed the request archive.",
@@ -2728,6 +2723,12 @@
             "status": "passed",
             "details": "SIM-049 verification: Build Verification run 52640443765 passed task governance, scope guard, whitespace, task-controller tests, TypeScript, production build and unit tests. Supabase Read-Only Audit run 52640443782 passed. Final source review confirmed the 33-route Vercel map and retained provider/admin/guest/discovery/Intelligence/reservation-expiry handlers; no database/schema or scheduler changes. Corrected stale API architecture section 27 to identify Vercel as the sole app/API runtime, Netlify functions as legacy pending SIM-058, and reservation-expiry scheduler as a temporary exception pending SIM-055/SIM-058. Documentation correction commit 426cf4dab18056a68c1aa6b993e61462ac552df7 is within SIM-049 scope. Preview deployment remains blocked by Vercel build-rate limits; no successful Preview or production deployment is claimed.",
             "recordedAt": "2026-12-30T00:00:29.196Z"
+          },
+          {
+            "name": "Vercel deployment status",
+            "status": "failed",
+            "details": "Preview deployment was not verified. Earlier Git integration attempts reported Vercel build-rate-limit failures. A direct retry was made only for project simatu (prj_ZvyqP0lgCNz7tUa83QZkeU0vOVbR), Hobby team yothabos-projects, branch codex/simatu-work, commit e8cb50a981f3786f88abfa74b91d1083b5778ec9, with the target defaulting to Preview. Vercel rejected POST /v13/deployments with HTTP 402 payment_required: resource api-deployments-free-per-day, more than 100 deployments, retryAfter 86400 seconds. No deployment was created. No plan, billing, production environment, database, scheduler or secrets were changed. Preview verification remains blocked pending the Vercel daily deployment allowance reset or an owner-approved plan/usage change.",
+            "recordedAt": "2026-12-30T00:05:01.419Z"
           }
         ]
       },
