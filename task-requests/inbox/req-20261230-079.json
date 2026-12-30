@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-079",
+  "command": "advance",
+  "taskId": "SIM-062",
+  "args": {
+    "evidence": "SIM-062 implementation complete on codex/simatu-work. Updated only AGENTS.md and vercel.json. Added Vercel git.deploymentEnabled {\"**\": false, \"beta\": true}; preserved all existing builds, 35 routes and dub1 region. Replaced conflicting pilot deployment guidance with local-only development, beta-only automatic Git deployments, prohibition on all manual deployment paths, explicit owner approval for beta deployment, and accurate caveats that the branch rule does not prevent Git event/source retrieval or manual deployment methods. Recorded committed implementation paths through the task controller from approved baseline 656e4866e69e021482fc5152df2d53d9d73d9633; changedFiles is exactly AGENTS.md and vercel.json. GitHub Actions build verification run 52797976152 passed task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and full unit tests. Supabase read-only audit run 52797976191 passed metadata and extended read-only security inventory. No Vercel deployment/project-setting change, database mutation, or protected-branch operation. Proceed to VERIFY for final recorded checks and diff review."
+  }
+}
