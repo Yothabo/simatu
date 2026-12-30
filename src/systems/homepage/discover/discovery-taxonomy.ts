@@ -578,6 +578,18 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
         "handiwork",
         "traditional handiwork"
       ]
+    },
+    {
+      "id": "handyman-services",
+      "title": "Handyman Services",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-handyman-services/900/900",
+      "alt": "Handyman Services",
+      "description": "Hands-on handyman and practical repair services in African and traditional community contexts.",
+      "terms": [
+        "handyman",
+        "handyman services",
+        "traditional home repairs"
+      ]
     }
   ],
   "fashion-textile-services": [
