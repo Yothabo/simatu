@@ -567,6 +567,17 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
         "african textile craft",
         "african textile craft"
       ]
+    },
+    {
+      "id": "handiwork",
+      "title": "Handiwork",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-handiwork/900/900",
+      "alt": "Handiwork",
+      "description": "Handiwork services from independent providers.",
+      "terms": [
+        "handiwork",
+        "traditional handiwork"
+      ]
     }
   ],
   "fashion-textile-services": [
