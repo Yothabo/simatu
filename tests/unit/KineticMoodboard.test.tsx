@@ -24,10 +24,10 @@ describe('service-first KineticMoodboard', () => {
   beforeEach(() => {
     vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
     vi.stubGlobal('ResizeObserver', TestResizeObserver);
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ tiles: [] }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    }));
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => new Response(
+      JSON.stringify(String(input).includes('/api/provider-discovery') ? { services: [] } : { tiles: [] }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
   });
 
   afterEach(() => {
