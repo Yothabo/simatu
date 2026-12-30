@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-017",
+  "command": "record-check",
+  "taskId": "SIM-049",
+  "args": {
+    "name": "Vercel deployment status",
+    "status": "failed",
+    "details": "Preview deployment was not verified. Earlier Git integration attempts reported Vercel build-rate-limit failures. A direct retry was made only for project simatu (prj_ZvyqP0lgCNz7tUa83QZkeU0vOVbR), Hobby team yothabos-projects, branch codex/simatu-work, commit e8cb50a981f3786f88abfa74b91d1083b5778ec9, with the target defaulting to Preview. Vercel rejected POST /v13/deployments with HTTP 402 payment_required: resource api-deployments-free-per-day, more than 100 deployments, retryAfter 86400 seconds. No deployment was created. No plan, billing, production environment, database, scheduler or secrets were changed. Preview verification remains blocked pending the Vercel daily deployment allowance reset or an owner-approved plan/usage change."
+  }
+}
