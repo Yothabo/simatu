@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-087",
+  "command": "checkpoint",
+  "taskId": "SIM-052",
+  "args": {
+    "note": "SIM-052 PLAN artifact committed and verified at docs/architecture/SIM-052_PROVIDER_COMMISSION_LEDGER_AND_STATEMENTS.md. Plan defines ledger invariants, proposed schema, atomic booking holds, lifecycle unification, top-up/legal gates, internal allocation ledger, monthly statements, security boundaries and verification matrix. Awaiting owner review and explicit PLAN-to-IMPLEMENT approval; no implementation or database mutation authorized."
+  }
+}
