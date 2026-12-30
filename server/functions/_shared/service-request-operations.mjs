@@ -540,6 +540,47 @@ async function providerAction(request, pool, body) {
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
 
+  if (body.action === 'accept_offer') {
+    if (!uuidPattern.test(String(body.offerId || ''))) return json({ error: 'A valid offerId is required.' }, 400);
+    const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const offer = await client.query(
+        `SELECT o.id, o.recipient_id, o.offer_status, o.created_by_type
+         FROM public.service_request_offers o
+         JOIN public.service_request_recipients rr
+           ON rr.id = o.recipient_id AND rr.provider_id = o.provider_id
+         JOIN public.service_requests r ON r.id = o.request_id
+         WHERE o.id = $1 AND o.request_id = $2 AND o.provider_id = $3
+           AND rr.recipient_status = 'pending' AND r.expires_at > NOW()
+         FOR UPDATE OF o, rr, r`,
+        [body.offerId, body.requestId, provider],
+      );
+      if (!offer.rowCount || offer.rows[0].offer_status !== 'proposed'
+        || offer.rows[0].created_by_type !== 'customer') {
+        await client.query('ROLLBACK');
+        return json({ error: 'A pending customer counter-offer is required.' }, 409);
+      }
+      await client.query(
+        "UPDATE public.service_request_offers SET offer_status = 'accepted', responded_at = NOW() WHERE id = $1",
+        [body.offerId],
+      );
+      const accepted = await client.query(
+        'SELECT public.accept_service_request($1,$2,$3,$4) AS booking_id',
+        [body.requestId, provider, actor, idempotencyKey],
+      );
+      await client.query('COMMIT');
+      return json({ accepted: true, booking_id: accepted.rows[0].booking_id });
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.error('[service-requests] customer counter-offer acceptance failed', error?.code || error?.message);
+      return publicError(error);
+    } finally {
+      client.release();
+    }
+  }
+
   if (body.action === 'accept_request') {
     const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
     try {
