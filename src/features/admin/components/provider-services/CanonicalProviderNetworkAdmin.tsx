@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 
 type Provider = {
   provider_id: string; provider_type: string; display_name: string;
@@ -95,7 +95,7 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
     } finally { setBusy(false); }
   }
 
-  async function saveRequestPolicy(event: React.FormEvent) {
+  async function saveRequestPolicy(event: FormEvent) {
     event.preventDefault();
     await patch('/api/admin-provider-network', {
       action: 'configure_request_policy',
@@ -106,7 +106,7 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
     });
   }
 
-  async function saveCommissionPolicy(event: React.FormEvent) {
+  async function saveCommissionPolicy(event: FormEvent) {
     event.preventDefault();
     await patch('/api/admin-provider-network', {
       action: 'set_commission_policy',
