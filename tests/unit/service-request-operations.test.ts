@@ -79,6 +79,9 @@ describe('service request operations', () => {
     expect(response?.status).toBe(200);
     const payload = await response?.json();
     expect(payload.requests).toHaveLength(1);
+    expect(pool.query.mock.calls[1][0]).toContain('provider_commission_policy_approvals');
+    expect(pool.query.mock.calls[1][0]).toContain('commission_available_minor');
+    expect(pool.query.mock.calls[1][0]).toContain('commission_topup_required_minor');
     expect(JSON.stringify(payload.requests)).not.toMatch(/exact_address|contact_phone|contact_email|private_budget/i);
     expect(payload.privacy).toEqual({
       exact_address_included: false,
