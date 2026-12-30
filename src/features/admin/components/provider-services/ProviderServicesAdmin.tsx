@@ -282,8 +282,8 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
       {categoryChoices.length > 0 && (
         <section style={{ display: 'grid', gap: 9, padding: 14, border: '1px solid var(--admin-border-subtle)', borderRadius: 14, background: 'var(--admin-surface)' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--admin-text-primary)' }}>Marketplace categories</h2>
-            <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>Request approval for the categories that match your services.</p>
+            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--admin-text-primary)' }}>Provider category approvals</h2>
+            <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>Request provider participation approval. Your public service classification is selected separately when creating a service.</p>
           </div>
           <div style={{ display: 'grid', gap: 7 }}>
             {categoryChoices.map((item) => {
