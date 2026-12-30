@@ -1364,10 +1364,7 @@ async function acceptOffer(request, pool, body) {
 async function providerOverview(request, pool, view) {
   const url = new URL(request.url);
   const providerId = url.searchParams.get('providerId');
-  const allowedRoles = view === 'provider_bookings'
-    ? ['owner', 'admin', 'operations', 'worker']
-    : view === 'provider_locations' ? ['owner', 'admin', 'operations'] : undefined;
-  const auth = await requireProviderMember(request, pool, { providerId, ...(allowedRoles ? { allowedRoles } : {}) });
+  const auth = await requireProviderMember(request, pool, { providerId });
   if (auth.error) return json({ error: auth.error }, auth.status);
   const id = auth.membership.provider_id;
   try {
@@ -1441,14 +1438,16 @@ async function providerOverview(request, pool, view) {
     if (view === 'provider_bookings') {
       const result = await pool.query(
         `SELECT b.id, b.booking_number, b.service_id, s.name AS service_name,
-                b.customer_name, b.customer_email, b.customer_phone,
+                CASE WHEN $2::text = 'assistant' THEN 'Customer' ELSE b.customer_name END AS customer_name,
+                CASE WHEN $2::text = 'assistant' THEN NULL ELSE b.customer_email END AS customer_email,
+                CASE WHEN $2::text = 'assistant' THEN NULL ELSE b.customer_phone END AS customer_phone,
                 b.starts_at, b.ends_at, b.timezone, b.status, b.amount_minor,
                 b.currency_code, b.is_test_data, b.request_id, b.created_at
          FROM public.provider_service_bookings b
          JOIN public.provider_services s ON s.id = b.service_id AND s.provider_id = b.provider_id
          WHERE b.provider_id = $1 AND b.is_test_data IS FALSE
          ORDER BY b.starts_at DESC LIMIT 100`,
-        [id],
+        [id, auth.membership.member_role],
       );
       return json({ bookings: result.rows });
     }
