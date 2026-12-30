@@ -6,5 +6,12 @@
   "args": {
     "evidence": "Assessment complete. Implement an exported resolver that returns the registered SIM-060 task for SIM-050 committed-path delegation regardless of whether SIM-060 is queued, active, paused or complete. Use the resolver in the CLI instead of filtering by status. Add regression tests for a completed SIM-060 task, absent SIM-060, and non-SIM-050 tasks; update documentation to clarify that completed task scope remains available for historical audit/reconciliation. Do not modify task statuses, expand SIM-050 scope, weaken fail-closed checks or reopen completed tasks.",
     "approved": true
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:36:22.066Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52672013072",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52672013072"
   }
 }
