@@ -165,6 +165,7 @@ test('advances sequentially, requires evidence and owner approval, and checkpoin
 test('records committed implementation paths only from the approved SIM-050 baseline and within task scope', () => {
   const task = {
     ...makeTask(),
+    id: 'SIM-050',
     currentStage: 'implement',
     scope: ['src/systems/homepage', 'tests', 'server/functions', 'database/migrations', 'docs/architecture'],
     stageRecords: { plan: { approvedToImplement: true } }
@@ -226,7 +227,7 @@ test('records NUL-delimited paths from real Git output, including filenames with
 });
 
 test('rejects committed-path recording for an unapproved plan or out-of-scope history', () => {
-  const task = { ...makeTask(), currentStage: 'implement', scope: ['src'], stageRecords: { plan: { approvedToImplement: true } } };
+  const task = { ...makeTask(), id: 'SIM-050', currentStage: 'implement', scope: ['src'], stageRecords: { plan: { approvedToImplement: true } } };
   const runGit = (_command, args) => {
     if (args[0] === 'show') return 'chore(tasks): approve SIM-050 implementation plan';
     if (args[0] === 'merge-base') return '';
@@ -234,7 +235,7 @@ test('rejects committed-path recording for an unapproved plan or out-of-scope hi
     throw new Error('Unexpected git command.');
   };
   assert.throws(() => recordCommittedPaths({ ...task, stageRecords: {} }, 'a'.repeat(40), runGit), /approved plan/);
-  assert.throws(() => recordCommittedPaths(task, 'a'.repeat(40), runGit), /outside both SIM-050 and the delegated governance task/);
+  assert.throws(() => recordCommittedPaths(task, 'a'.repeat(40), runGit), /outside SIM-050 and its explicitly delegated task scope/);
   assert.throws(() => recordCommittedPaths(task, 'not-a-commit', runGit), /40-character/);
 });
 
