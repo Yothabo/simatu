@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:49:17.605Z",
+  "updatedAt": "2026-12-30T23:50:21.723Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2129,6 +2129,12 @@
             "status": "passed",
             "details": "Simatu Task Governance CI passed task register validation, task scope guard, task-controller tests, request processor tests, archive compaction tests, idempotent replay tests and workflow path-separation regression tests.",
             "recordedAt": "2026-12-30T23:49:17.605Z"
+          },
+          {
+            "name": "Task archive integrity",
+            "status": "passed",
+            "details": "Verified tasks/archive.json contains 49 unique original task records, including the explicitly superseded paused SIM-043 record. The live register contains 16 current records, and completed dependencies were removed without leaving unknown references.",
+            "recordedAt": "2026-12-30T23:50:21.722Z"
           }
         ]
       },

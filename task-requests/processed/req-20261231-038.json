@@ -7,5 +7,12 @@
     "name": "Task archive integrity",
     "status": "passed",
     "details": "Verified tasks/archive.json contains 49 unique original task records, including the explicitly superseded paused SIM-043 record. The live register contains 16 current records, and completed dependencies were removed without leaving unknown references."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:50:22.163Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52865175119",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52865175119"
   }
 }
