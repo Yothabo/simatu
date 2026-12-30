@@ -900,7 +900,8 @@ async function providerAction(request, pool, body) {
       const row = waitlist.rows[0];
       const replay = await client.query(
         `SELECT id FROM public.service_request_events
-         WHERE request_id = $1 AND actor_user_id = $2 AND idempotency_key = $3 LIMIT 1`,
+         WHERE request_id = $1 AND actor_user_id = $2 AND event_type = 'waitlist.provider_offered'
+           AND idempotency_key = $3 LIMIT 1`,
         [row.request_id, actor, idempotencyKey],
       );
       if (replay.rowCount) {
@@ -1022,7 +1023,8 @@ async function providerAction(request, pool, body) {
       await client.query('BEGIN');
       const replay = await client.query(
         `SELECT id FROM public.service_request_events
-         WHERE request_id = $1 AND actor_user_id = $2 AND idempotency_key = $3 LIMIT 1`,
+         WHERE request_id = $1 AND actor_user_id = $2 AND event_type = 'recipient.declined'
+           AND idempotency_key = $3 LIMIT 1`,
         [body.requestId, actor, idempotencyKey],
       );
       if (replay.rowCount) {
@@ -1288,7 +1290,8 @@ async function cancelCustomerRequest(request, pool, body) {
     }
     const replay = await client.query(
       `SELECT id FROM public.service_request_events
-       WHERE request_id = $1 AND actor_user_id = $2 AND idempotency_key = $3 LIMIT 1`,
+       WHERE request_id = $1 AND actor_user_id = $2 AND event_type = 'request.cancelled'
+         AND idempotency_key = $3 LIMIT 1`,
       [body.requestId, auth.user.id, idempotencyKey],
     );
     if (replay.rowCount) {
@@ -1544,9 +1547,10 @@ async function providerBookingAction(request, pool, body) {
       return json({ error: 'Booking not found for this provider.' }, 404);
     }
     const booking = current.rows[0];
+    const expectedEventType = body.action === 'reschedule_booking' ? 'booking.rescheduled' : `booking.${body.action}`;
     const replay = await client.query(
-      'SELECT id FROM public.provider_service_booking_events WHERE booking_id = $1 AND idempotency_key = $2 LIMIT 1',
-      [booking.id, idempotencyKey],
+      'SELECT id FROM public.provider_service_booking_events WHERE booking_id = $1 AND event_type = $2 AND idempotency_key = $3 LIMIT 1',
+      [booking.id, expectedEventType, idempotencyKey],
     );
     if (replay.rowCount) {
       await client.query('COMMIT');
@@ -1697,8 +1701,8 @@ async function customerBookingAction(request, pool, body) {
     }
     const booking = current.rows[0];
     const replay = await client.query(
-      'SELECT id FROM public.provider_service_booking_events WHERE booking_id = $1 AND idempotency_key = $2 LIMIT 1',
-      [booking.id, idempotencyKey],
+      'SELECT id FROM public.provider_service_booking_events WHERE booking_id = $1 AND event_type = $2 AND idempotency_key = $3 LIMIT 1',
+      [booking.id, `booking.${body.action}`, idempotencyKey],
     );
     if (replay.rowCount) {
       await client.query('COMMIT');
