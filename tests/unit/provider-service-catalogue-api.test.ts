@@ -55,7 +55,7 @@ beforeEach(() => {
 
 describe('provider service catalogue API', () => {
   it('scopes service catalogue reads to the authenticated provider', async () => {
-    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] }).mockResolvedValueOnce({ rowCount: 1, rows: [{ categories: [], subcategories: [] }] });
     const request = new Request(
       'https://example.test/api/provider-services?storeId=' + categoryId,
       { method: 'GET' },
@@ -66,12 +66,13 @@ describe('provider service catalogue API', () => {
     expect(response.status).toBe(200);
     expect(mocks.query.mock.calls[0][1]).toEqual([storeId, false]);
     expect(mocks.query.mock.calls[0][0]).toContain("s.slug NOT LIKE 'test-%'");
+    expect(mocks.query.mock.calls[1][0]).toContain('service_taxonomy_categories');
   });
 
   it('exposes test services only when the explicit non-production testing fixture gate is enabled', async () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
     vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
-    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] }).mockResolvedValueOnce({ rowCount: 1, rows: [{ categories: [], subcategories: [] }] });
 
     const response = await providerServices(new Request(
       'https://example.test/api/provider-services',
@@ -85,7 +86,7 @@ describe('provider service catalogue API', () => {
     vi.stubEnv('MARKETPLACE_ENVIRONMENT', 'testing');
     vi.stubEnv('MARKETPLACE_TEST_FIXTURES_ENABLED', 'true');
     vi.stubEnv('CONTEXT', 'production');
-    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
+    mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] }).mockResolvedValueOnce({ rowCount: 1, rows: [{ categories: [], subcategories: [] }] });
 
     const response = await providerServices(new Request(
       'https://example.test/api/provider-services',
@@ -127,6 +128,33 @@ describe('provider service catalogue API', () => {
 
     expect(response.status).toBe(400);
     expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('persists the canonical service category and subcategory on new services', async () => {
+    const client = { query: vi.fn(), release: vi.fn() };
+    client.query
+      .mockResolvedValueOnce({ command: 'BEGIN' })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: serviceId }] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 'price-id' }] })
+      .mockResolvedValueOnce({ command: 'COMMIT' });
+    mocks.connect.mockResolvedValue(client);
+
+    const response = await providerServices(makeRequest('provider-services', 'POST', {
+      name: 'Hair styling',
+      slug: 'hair-styling',
+      marketplaceCategoryId: categoryId,
+      serviceCategorySlug: 'beauty-grooming',
+      serviceSubcategorySlug: 'hair-styling-and-treatment',
+      deliveryModel: 'appointment',
+      deliveryMode: 'at_provider',
+      price: { priceType: 'fixed', amountMinor: 25000, currencyCode: 'ZAR', billingUnit: 'session' },
+    }));
+
+    expect(response.status).toBe(201);
+    expect(client.query.mock.calls[1][0]).toContain('service_category_slug, service_subcategory_slug');
+    expect(client.query.mock.calls[1][1]).toContain('beauty-grooming');
+    expect(client.query.mock.calls[1][1]).toContain('hair-styling-and-treatment');
+    expect(client.release).toHaveBeenCalledOnce();
   });
 
   it('rejects a submission without a service price', async () => {
@@ -175,6 +203,7 @@ describe('public provider service discovery', () => {
     expect(sql).toContain('category.discovery_visible IS TRUE');
     expect(sql).toContain('category.service_publishing_enabled IS TRUE');
     expect(sql).toContain('category.booking_request_enabled IS TRUE');
+    expect(sql).toContain("s.slug NOT LIKE 'test-%'");
     expect(sql).not.toMatch(/public_contact_email|public_contact_phone|contact_email|contact_phone/i);
     expect(sql).not.toContain('marketplace_products');
     expect(sql).not.toContain('public.products');
