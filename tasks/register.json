@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-051",
-  "updatedAt": "2026-12-30T03:21:58.761Z",
+  "updatedAt": "2026-12-30T03:24:44.727Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9510,6 +9510,32 @@
       "activatedAt": "2026-12-30T02:50:30.947Z",
       "diffReviewedAt": "2026-12-30T03:19:36.602Z",
       "completedAt": "2026-12-30T03:21:58.761Z"
+    },
+    {
+      "id": "SIM-061",
+      "title": "Preserve completed delegated scope for historical path reconciliation",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P1",
+      "dependsOn": [],
+      "scope": [
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs",
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-30T03:24:44.726Z",
+      "updatedAt": "2026-12-30T03:24:44.726Z"
     }
   ],
   "programme": {
