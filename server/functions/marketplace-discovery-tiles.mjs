@@ -23,7 +23,13 @@ export default async (request) => {
       SELECT c.slug AS category_slug, c.name AS category_name,
              c.description AS subtitle, c.sort_order,
              media.jpeg_path AS image_path, media.jxl_path AS image_jxl_path,
-             media.alt_text AS alt_text
+             media.alt_text AS alt_text,
+             COALESCE((
+               SELECT json_agg(subcategory.slug ORDER BY subcategory.sort_order, subcategory.slug)
+               FROM public.service_taxonomy_subcategories subcategory
+               WHERE subcategory.category_slug = c.slug
+                 AND subcategory.discovery_visible IS TRUE
+             ), '[]'::json) AS visible_subcategory_slugs
       FROM public.service_taxonomy_categories c
       LEFT JOIN public.marketplace_content_media media
         ON media.id = c.image_media_id AND media.retired_at IS NULL
