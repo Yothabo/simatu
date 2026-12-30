@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-021",
+  "command": "advance",
+  "taskId": "SIM-065",
+  "args": {
+    "evidence": "INSPECT complete. The generic committed-path resolver currently selects any non-standing task whose declared scope contains every deferred path. It does not exclude queued tasks that have not started implementation. SIM-063 and completed SIM-064 share the governance file scopes, while newly queued SIM-065 also declares overlapping paths. That creates an ambiguous ownership result and prevents SIM-063 from recording its approved implementation paths. The safe rule is to consider only active, paused or completed tasks as eligible delegated owners; queued and blocked tasks have not established implementation ownership. Preserve the legacy SIM-050/SIM-060 path reconciliation behavior. No application, database or deployment changes are needed."
+  }
+}
