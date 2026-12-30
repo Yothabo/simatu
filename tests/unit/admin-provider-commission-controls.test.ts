@@ -118,6 +118,82 @@ describe('provider commission administration controls', () => {
     expect(mocks.query.mock.calls[0][0]).toContain('issue_provider_commission_statement');
   });
 
+  it('creates an adjustment request without directly mutating provider balance', async () => {
+    mocks.query.mockResolvedValueOnce({ rows: [{ id: policyId, provider_id: providerId }] });
+    const response = await adminProviderNetwork(request({
+      action: 'request_commission_adjustment', providerId, direction: 'credit',
+      amountMinor: 2500, reason: 'Verified duplicate commission debit correction',
+      evidenceReference: 'audit-case-2026-001',
+    }));
+    expect(response.status).toBe(201);
+    expect(mocks.query.mock.calls[0][0]).toContain('provider_commission_adjustment_requests');
+    expect(mocks.query.mock.calls[0][0]).not.toContain('UPDATE public.provider_commission_accounts');
+  });
+
+  it('prevents an adjustment requester from approving their own request', async () => {
+    const client = { query: vi.fn(), release: vi.fn() };
+    client.query.mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: policyId, requested_by: adminId }] })
+      .mockResolvedValueOnce({ rows: [] });
+    mocks.connect.mockResolvedValue(client);
+    const response = await adminProviderNetwork(request({
+      action: 'review_commission_adjustment', requestId: policyId, decision: 'approved',
+    }));
+    expect(response.status).toBe(403);
+    expect(client.query).toHaveBeenCalledWith('ROLLBACK');
+  });
+
+  it('posts an approved adjustment only through the ledger posting function', async () => {
+    mocks.query.mockResolvedValueOnce({ rows: [{ transaction_id: policyId }] });
+    const response = await adminProviderNetwork(request({
+      action: 'post_commission_adjustment', requestId: policyId,
+    }));
+    expect(response.status).toBe(200);
+    expect(mocks.query.mock.calls[0][0]).toContain('post_provider_commission_adjustment');
+  });
+
+  it('records detailed internal cost evidence and requires an independent reviewer', async () => {
+    mocks.query.mockResolvedValueOnce({ rows: [{ id: policyId }] });
+    const recorded = await adminProviderNetwork(request({
+      action: 'record_commission_internal_cost', costCentre: 'infrastructure_operations',
+      vendorName: 'Hosting supplier', description: 'Monthly compute invoice',
+      amountMinor: 19900, incurredOn: '2026-12-01', evidenceReference: 'invoice-2026-12',
+    }));
+    expect(recorded.status).toBe(201);
+    expect(mocks.query.mock.calls[0][0]).toContain('provider_commission_internal_costs');
+
+    const client = { query: vi.fn(), release: vi.fn() };
+    client.query.mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: policyId, recorded_by: adminId }] })
+      .mockResolvedValueOnce({ rows: [] });
+    mocks.connect.mockResolvedValue(client);
+    const reviewed = await adminProviderNetwork(request({
+      action: 'review_commission_internal_cost', costId: policyId, decision: 'approved',
+    }));
+    expect(reviewed.status).toBe(403);
+  });
+
+  it('records community fund movements and prevents self-approval', async () => {
+    mocks.query.mockResolvedValueOnce({ rows: [{ id: policyId }] });
+    const recorded = await adminProviderNetwork(request({
+      action: 'record_community_movement', movementType: 'outflow', amountMinor: 5000,
+      programmeName: 'Skills development', recipientOrSupplier: 'Local training partner',
+      purpose: 'Training materials for community programme', evidenceReference: 'receipt-2026-09',
+    }));
+    expect(recorded.status).toBe(201);
+    expect(mocks.query.mock.calls[0][0]).toContain('provider_commission_community_movements');
+
+    const client = { query: vi.fn(), release: vi.fn() };
+    client.query.mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: policyId, recorded_by: adminId }] })
+      .mockResolvedValueOnce({ rows: [] });
+    mocks.connect.mockResolvedValue(client);
+    const reviewed = await adminProviderNetwork(request({
+      action: 'review_community_movement', movementId: policyId, decision: 'approved',
+    }));
+    expect(reviewed.status).toBe(403);
+  });
+
   it('keeps top-up posting closed while legal/accounting activation is absent', async () => {
     const blocked = Object.assign(new Error('Provider top-up posting is disabled'), { code: '55000' });
     mocks.query.mockRejectedValueOnce(blocked);
