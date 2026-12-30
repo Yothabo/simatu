@@ -242,6 +242,7 @@ test('rejects committed-path recording for an unapproved plan or out-of-scope hi
 test('defers committed governance files only to the explicitly scoped SIM-060 task', () => {
   const task = {
     ...makeTask(),
+    id: 'SIM-050',
     currentStage: 'implement',
     scope: ['src/systems/homepage', 'tests', 'server/functions', 'database/migrations', 'docs/architecture'],
     stageRecords: { plan: { approvedToImplement: true } }
