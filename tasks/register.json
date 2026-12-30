@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T19:45:12.470Z",
+  "activeTaskId": "SIM-063",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-30T19:47:21.670Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10141,8 +10141,8 @@
       "id": "SIM-063",
       "title": "Realign service taxonomy and provider tenancy migrations with service-only marketplace architecture",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10163,7 +10163,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T17:36:38.156Z",
-      "updatedAt": "2026-12-30T17:36:38.156Z"
+      "updatedAt": "2026-12-30T17:36:38.156Z",
+      "activatedAt": "2026-12-30T19:47:21.670Z"
     }
   ],
   "programme": {
