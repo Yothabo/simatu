@@ -326,6 +326,9 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
   administrative_area TEXT,
   locality TEXT NOT NULL CHECK (length(btrim(locality)) BETWEEN 2 AND 120),
   postal_code TEXT,
+  latitude NUMERIC(9,6),
+  longitude NUMERIC(9,6),
+  radius_km NUMERIC(5,2),
   requested_starts_at TIMESTAMPTZ NOT NULL,
   requested_ends_at TIMESTAMPTZ NOT NULL,
   timezone TEXT NOT NULL DEFAULT 'Africa/Johannesburg',
@@ -345,7 +348,11 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
     (requester_auth_user_id IS NOT NULL AND guest_lead_id IS NULL)
     OR (requester_auth_user_id IS NULL AND guest_lead_id IS NOT NULL)
   ),
-  CONSTRAINT service_requests_time_valid CHECK (requested_ends_at > requested_starts_at),\n  CONSTRAINT service_requests_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),\n  CONSTRAINT service_requests_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),\n  CONSTRAINT service_requests_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),\n  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),
+  CONSTRAINT service_requests_time_valid CHECK (requested_ends_at > requested_starts_at),
+  CONSTRAINT service_requests_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),
+  CONSTRAINT service_requests_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+  CONSTRAINT service_requests_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
+  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),\n  CONSTRAINT service_requests_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),\n  CONSTRAINT service_requests_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),\n  CONSTRAINT service_requests_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),\n  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),
   CONSTRAINT service_requests_expiry_valid CHECK (expires_at > created_at),
   CONSTRAINT service_requests_subcategory_fkey
     FOREIGN KEY (category_slug, subcategory_slug)
@@ -383,6 +390,7 @@ CREATE TABLE IF NOT EXISTS public.service_request_recipients (
   request_id UUID NOT NULL REFERENCES public.service_requests(id) ON DELETE RESTRICT,
   provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
   service_id UUID NOT NULL,
+  distance_km NUMERIC(7,2),
   recipient_status TEXT NOT NULL DEFAULT 'pending'
     CHECK (recipient_status IN ('pending', 'declined', 'accepted', 'taken', 'expired', 'withdrawn')),
   matched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -715,6 +723,9 @@ BEGIN
   WHERE is_active IS TRUE AND effective_from <= NOW()
     AND (effective_until IS NULL OR effective_until > NOW())
   ORDER BY effective_from DESC LIMIT 1;
+  IF v_commission_bps IS NULL THEN
+    RAISE EXCEPTION 'Provider commission policy is not configured.' USING ERRCODE = '55000';
+  END IF;
 
   SELECT d.contact_name, d.contact_email, d.contact_phone,
          d.exact_address_line_1, d.exact_address_line_2,
