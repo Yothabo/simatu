@@ -239,7 +239,7 @@ ON public.provider_services FOR EACH ROW
 EXECUTE FUNCTION public.enforce_service_taxonomy_eligibility();
 
 CREATE OR REPLACE FUNCTION public.enforce_service_booking_request_capability()
-RETURNS TRIGGER LANGUAGE plpgsql AS $
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
   booking_enabled BOOLEAN;
 BEGIN
@@ -262,7 +262,7 @@ BEGIN
       USING ERRCODE='23514';
   END IF;
   RETURN NEW;
-END $;
+END $$;
 
 DROP TRIGGER IF EXISTS trg_enforce_service_booking_request_capability
   ON public.provider_service_bookings;
