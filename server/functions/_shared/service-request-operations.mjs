@@ -190,6 +190,14 @@ async function createRequest(request, pool, body) {
            SELECT l.latitude, l.longitude, l.locality, l.administrative_area
            FROM public.store_service_locations l
            WHERE l.provider_id = p.id AND l.is_active IS TRUE
+             AND EXISTS (
+               SELECT 1 FROM public.provider_service_coverage location_coverage
+               WHERE location_coverage.provider_id = p.id
+                 AND location_coverage.service_id = s.id
+                 AND location_coverage.location_id = l.id
+                 AND location_coverage.coverage_type = 'location'
+                 AND location_coverage.is_active IS TRUE
+             )
            ORDER BY l.created_at ASC LIMIT 1
          ) loc ON TRUE
          WHERE s.status = 'published'
@@ -1010,6 +1018,17 @@ async function providerOverview(request, pool, view) {
   if (auth.error) return json({ error: auth.error }, auth.status);
   const id = auth.membership.provider_id;
   try {
+    if (view === 'provider_locations') {
+      const result = await pool.query(
+        `SELECT id, name, location_type, locality, administrative_area, postal_code,
+                country_code, public_address, latitude IS NOT NULL AS has_coordinates,
+                is_active, created_at
+         FROM public.store_service_locations WHERE provider_id = $1
+         ORDER BY created_at DESC`,
+        [id],
+      );
+      return json({ locations: result.rows });
+    }
     if (view === 'provider_categories') {
       const result = await pool.query(
         `SELECT pc.category_slug, c.name, pc.participation_status, pc.requested_at, pc.reviewed_at
@@ -1297,7 +1316,7 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   if (request.method === 'GET' && url.searchParams.get('view') === 'request_feed') {
     return requestFeed(request, pool);
   }
-  if (request.method === 'GET' && ['provider_categories','provider_services','provider_bookings'].includes(url.searchParams.get('view'))) {
+  if (request.method === 'GET' && ['provider_categories','provider_services','provider_bookings','provider_locations'].includes(url.searchParams.get('view'))) {
     return providerOverview(request, pool, url.searchParams.get('view'));
   }
   if (request.method === 'GET' && url.searchParams.get('view') === 'my_requests') {
