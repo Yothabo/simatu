@@ -434,7 +434,10 @@ async function requestFeed(request, pool) {
        )
        INSERT INTO public.service_request_events(request_id, actor_type, event_type, event_payload)
        SELECT DISTINCT request_id, 'system', 'request.expired', '{}'::jsonb
-       FROM expired_recipients`,
+       FROM (
+         SELECT request_id FROM expired_recipients
+         UNION ALL SELECT request_id FROM expired_waitlist
+       ) expired_requests`,
     );
     const result = await pool.query(
       `SELECT r.id AS request_id, r.category_slug, c.name AS category_name,
@@ -767,7 +770,7 @@ async function providerAction(request, pool, body) {
   const providerId = String(body.providerId || '');
   const auth = await requireProviderMember(request, pool, { providerId, allowedRoles: ['owner', 'admin', 'operations', 'worker'] });
   if (auth.error) return json({ error: auth.error }, auth.status);
-  if (body.action !== 'submit_service_for_review' && !uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
+  if (!['submit_service_for_review', 'claim_waitlist'].includes(body.action) && !uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
 
