@@ -526,8 +526,12 @@ CREATE TABLE IF NOT EXISTS public.provider_service_booking_events (
   previous_status TEXT,
   next_status TEXT,
   event_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  idempotency_key TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS provider_service_booking_events_idempotency_idx
+  ON public.provider_service_booking_events(booking_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.service_waitlist_entries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -1111,7 +1115,7 @@ BEGIN
 
   INSERT INTO public.provider_service_bookings (
     id, booking_number, store_id, provider_id, service_id, request_id,
-    customer_name, customer_email, customer_phone,
+    customer_account_id, customer_name, customer_email, customer_phone,
     starts_at, ends_at, timezone, status, amount_minor, accepted_price_minor,
     currency_code, customer_note, accepted_terms_snapshot,
     commission_basis_points_snapshot, is_test_data, test_batch_id,
@@ -1119,6 +1123,7 @@ BEGIN
   )
   VALUES (
     v_booking_id, v_booking_number, v_service.store_id, p_provider_id, v_service.id, p_request_id,
+    v_request.customer_account_id,
     CASE WHEN v_customer.disclosure_consent IS TRUE THEN v_customer.contact_name ELSE 'Customer' END,
     CASE WHEN v_customer.disclosure_consent IS TRUE THEN v_customer.contact_email ELSE NULL END,
     CASE WHEN v_customer.disclosure_consent IS TRUE THEN v_customer.contact_phone ELSE NULL END,
@@ -1163,10 +1168,10 @@ BEGIN
   );
   INSERT INTO public.provider_service_booking_events (
     booking_id, provider_id, actor_type, actor_user_id, event_type,
-    previous_status, next_status, event_payload
+    previous_status, next_status, event_payload, idempotency_key
   ) VALUES (
     v_booking_id, p_provider_id, 'provider', p_actor_user_id, 'booking.created_from_request',
-    NULL, 'confirmed', jsonb_build_object('request_id', p_request_id)
+    NULL, 'confirmed', jsonb_build_object('request_id', p_request_id), p_idempotency_key
   );
 
   RETURN v_booking_id;
