@@ -6,5 +6,12 @@
   "args": {
     "approved": true,
     "evidence": "Owner explicitly approved the SIM-052 PLAN with 'Approved' on 2026-12-30. Authorization is limited to advancing PLAN to IMPLEMENT under the reviewed commission-ledger and monthly-statements plan. No commission rate, internal allocation split, legal/accounting treatment, live top-ups, hosted database execution, deployment, or protected-branch operation is approved."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T18:54:12.493Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52817351075",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52817351075"
   }
 }
