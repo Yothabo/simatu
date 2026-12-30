@@ -1,0 +1,524 @@
+import { requireProviderMember } from './provider-auth.mjs';
+import { requireVerifiedCustomer } from './customer-auth.mjs';
+
+const json = (data, status = 200) => Response.json(data, {
+  status,
+  headers: { 'Cache-Control': 'private, no-store' },
+});
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const deliveryModes = new Set(['at_provider', 'at_customer', 'remote', 'venue', 'hybrid']);
+const validInstant = (value) => typeof value === 'string' && value.length <= 40 && !Number.isNaN(Date.parse(value));
+
+function publicError(error) {
+  if (error?.code === '42501') return json({ error: 'You are not authorised for this provider operation.' }, 403);
+  if (error?.code === 'P0002') return json({ error: 'The requested service request was not found.' }, 404);
+  if (error?.code === '40001' || error?.code === '23505') return json({ error: error.message || 'The request has changed. Refresh and try again.' }, 409);
+  if (error?.code === '55000') return json({ error: 'Service requests are not enabled until the marketplace policies are configured.' }, 503);
+  if (error?.code === '22023' || error?.code === '23514') return json({ error: error.message || 'The supplied request details are invalid.' }, 400);
+  return json({ error: 'Service request operations are temporarily unavailable.' }, 500);
+}
+
+async function createRequest(request, pool, body) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+
+  const categorySlug = String(body.categorySlug || '');
+  const subcategorySlug = body.subcategorySlug == null || body.subcategorySlug === ''
+    ? null : String(body.subcategorySlug);
+  const deliveryMode = String(body.deliveryMode || '');
+  const locality = typeof body.locality === 'string' ? body.locality.trim() : '';
+  const administrativeArea = typeof body.administrativeArea === 'string' ? body.administrativeArea.trim() : null;
+  const countryCode = String(body.countryCode || 'ZA').toUpperCase();
+  const startsAt = body.startsAt;
+  const endsAt = body.endsAt;
+  const timezone = String(body.timezone || 'Africa/Johannesburg');
+  const radiusKm = body.radiusKm == null || body.radiusKm === '' ? null : Number(body.radiusKm);
+  const latitude = body.latitude == null || body.latitude === '' ? null : Number(body.latitude);
+  const longitude = body.longitude == null || body.longitude === '' ? null : Number(body.longitude);
+  const publicBudgetMinor = body.publicBudgetMinor == null ? null : Number(body.publicBudgetMinor);
+  const privateBudgetCeilingMinor = body.privateBudgetCeilingMinor == null ? null : Number(body.privateBudgetCeilingMinor);
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  const contactName = typeof body.contactName === 'string' ? body.contactName.trim() : '';
+  const exactAddress = typeof body.exactAddressLine1 === 'string' ? body.exactAddressLine1.trim() : '';
+  const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+  const disclosureConsent = body.disclosureConsent === true;
+
+  if (!slugPattern.test(categorySlug) || (subcategorySlug && !slugPattern.test(subcategorySlug))) {
+    return json({ error: 'A valid service category and subcategory are required.' }, 400);
+  }
+  if (!deliveryModes.has(deliveryMode)) return json({ error: 'A supported service delivery mode is required.' }, 400);
+  if (locality.length < 2 || locality.length > 120 || !/^[A-Z]{2}$/.test(countryCode)) {
+    return json({ error: 'A valid locality and two-letter country code are required.' }, 400);
+  }
+  if (!validInstant(startsAt) || !validInstant(endsAt) || Date.parse(endsAt) <= Date.parse(startsAt)
+    || Date.parse(startsAt) <= Date.now() || Date.parse(endsAt) - Date.parse(startsAt) > 7 * 24 * 60 * 60 * 1000) {
+    return json({ error: 'Choose a future service time window no longer than seven days.' }, 400);
+  }
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 120) {
+    return json({ error: 'An Idempotency-Key of 8 to 120 characters is required.' }, 400);
+  }
+  if (contactName.length < 2 || contactName.length > 120 || notes.length > 2000) {
+    return json({ error: 'Contact name or service notes are invalid.' }, 400);
+  }
+  if (deliveryMode === 'at_customer' && (exactAddress.length < 5 || exactAddress.length > 240)) {
+    return json({ error: 'An exact service address is required for an at-customer request.' }, 400);
+  }
+  if (exactAddress.length > 240) return json({ error: 'The exact address is too long.' }, 400);
+  if ((latitude === null) !== (longitude === null)
+    || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90
+      || !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+    return json({ error: 'A valid latitude and longitude pair is required.' }, 400);
+  }
+  if (radiusKm !== null && (!Number.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 100 || latitude === null)) {
+    return json({ error: 'A radius from 1 to 100 km requires a valid coordinate pair.' }, 400);
+  }
+  if (publicBudgetMinor !== null && (!Number.isSafeInteger(publicBudgetMinor) || publicBudgetMinor < 0)
+    || privateBudgetCeilingMinor !== null && (!Number.isSafeInteger(privateBudgetCeilingMinor) || privateBudgetCeilingMinor < 0)) {
+    return json({ error: 'Budget amounts must be non-negative integer minor units.' }, 400);
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const existing = await client.query(
+      `SELECT id, request_status, expires_at FROM public.service_requests
+       WHERE requester_auth_user_id = $1 AND idempotency_key = $2`,
+      [auth.user.id, idempotencyKey],
+    );
+    if (existing.rowCount) {
+      await client.query('COMMIT');
+      return json({ request: existing.rows[0], idempotent_replay: true });
+    }
+
+    const policy = await client.query(
+      `SELECT request_expiry_minutes, max_offer_rounds
+       FROM public.service_request_policies WHERE id = 1 AND is_active IS TRUE
+         AND request_expiry_minutes IS NOT NULL`,
+    );
+    const commission = await client.query(
+      `SELECT commission_basis_points FROM public.provider_commission_policies
+       WHERE is_active IS TRUE AND effective_from <= NOW()
+         AND (effective_until IS NULL OR effective_until > NOW())
+       ORDER BY effective_from DESC LIMIT 1`,
+    );
+    if (!policy.rowCount || !commission.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Service requests are not enabled until expiry and commission policies are configured.' }, 503);
+    }
+
+    const category = await client.query(
+      `SELECT c.slug FROM public.service_taxonomy_categories c
+       LEFT JOIN public.service_taxonomy_subcategories sc
+         ON sc.category_slug = c.slug AND sc.slug = $2
+       WHERE c.slug = $1 AND c.booking_request_enabled IS TRUE
+         AND ($2::text IS NULL OR (sc.slug IS NOT NULL AND sc.booking_request_enabled IS TRUE))`,
+      [categorySlug, subcategorySlug],
+    );
+    if (!category.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'This service category is not accepting booking requests.' }, 409);
+    }
+
+    const customerAccount = await client.query(
+      `SELECT id FROM public.customer_accounts
+       WHERE auth_user_id = $1 AND account_status = 'active' LIMIT 1`,
+      [auth.user.id],
+    );
+    const inserted = await client.query(
+      `INSERT INTO public.service_requests (
+         requester_auth_user_id, customer_account_id, category_slug, subcategory_slug,
+         delivery_mode, country_code, administrative_area, locality, postal_code,
+         latitude, longitude, radius_km, requested_starts_at, requested_ends_at, timezone,
+         public_budget_minor, public_notes, expires_at, idempotency_key
+       ) VALUES (
+         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,
+         NOW() + make_interval(mins => $18),$19
+       ) RETURNING id, request_status, expires_at, category_slug, subcategory_slug`,
+      [
+        auth.user.id, customerAccount.rows[0]?.id || null, categorySlug, subcategorySlug,
+        deliveryMode, countryCode, administrativeArea || null, locality,
+        typeof body.postalCode === 'string' ? body.postalCode.trim().slice(0, 20) || null : null,
+        latitude, longitude, radiusKm, startsAt, endsAt, timezone,
+        publicBudgetMinor, notes || null, policy.rows[0].request_expiry_minutes, idempotencyKey,
+      ],
+    );
+    const serviceRequest = inserted.rows[0];
+
+    await client.query(
+      `INSERT INTO public.service_request_private_details (
+         request_id, contact_name, contact_email, contact_phone, exact_address_line_1,
+         exact_address_line_2, private_budget_ceiling_minor, disclosure_consent
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [
+        serviceRequest.id, contactName, auth.user.email || null, auth.phone, exactAddress || null,
+        typeof body.exactAddressLine2 === 'string' ? body.exactAddressLine2.trim().slice(0, 240) || null : null,
+        privateBudgetCeilingMinor, disclosureConsent,
+      ],
+    );
+
+    const recipients = await client.query(
+      `WITH eligible AS (
+         SELECT DISTINCT ON (s.provider_id)
+           s.provider_id, s.id AS service_id,
+           CASE WHEN $13::numeric IS NOT NULL AND loc.latitude IS NOT NULL
+             THEN round((6371 * acos(LEAST(1.0, GREATEST(-1.0,
+               sin(radians($13::numeric)) * sin(radians(loc.latitude))
+               + cos(radians($13::numeric)) * cos(radians(loc.latitude))
+               * cos(radians(loc.longitude) - radians($14::numeric))
+             )))::numeric, 2) ELSE NULL END AS distance_km
+         FROM public.provider_services s
+         JOIN public.providers p ON p.id = s.provider_id AND p.status = 'approved'
+         JOIN public.provider_profiles pp ON pp.provider_id = p.id AND pp.profile_status = 'published'
+         JOIN public.provider_categories pc
+           ON pc.provider_id = p.id AND pc.marketplace_category_id = s.marketplace_category_id
+          AND pc.participation_status = 'approved'
+         JOIN public.service_taxonomy_categories c
+           ON c.slug = s.service_category_slug AND c.booking_request_enabled IS TRUE
+         LEFT JOIN public.service_taxonomy_subcategories sc
+           ON sc.category_slug = c.slug AND sc.slug = s.service_subcategory_slug
+         JOIN LATERAL (
+           SELECT l.latitude, l.longitude, l.locality, l.administrative_area
+           FROM public.store_service_locations l
+           WHERE l.provider_id = p.id AND l.is_active IS TRUE
+           ORDER BY l.created_at ASC LIMIT 1
+         ) loc ON TRUE
+         WHERE s.status = 'published'
+           AND s.service_category_slug = $1
+           AND ($2::text IS NULL OR s.service_subcategory_slug = $2)
+           AND (s.delivery_mode = $3 OR s.delivery_mode = 'hybrid')
+           AND (s.service_subcategory_slug IS NULL OR (
+             sc.slug IS NOT NULL AND sc.booking_request_enabled IS TRUE
+           ))
+           AND EXISTS (
+             SELECT 1 FROM public.provider_members m
+             WHERE m.provider_id = p.id AND m.membership_status = 'active'
+               AND m.member_role IN ('owner','admin','operations','worker')
+           )
+           AND EXISTS (
+             SELECT 1 FROM public.provider_service_prices price
+             WHERE price.service_id = s.id AND price.provider_id = s.provider_id
+               AND price.is_active IS TRUE AND price.valid_from <= NOW()
+               AND (price.valid_until IS NULL OR price.valid_until > NOW())
+           )
+           AND public.provider_service_slot_is_available(s.id, $4::timestamptz, $5::timestamptz)
+           AND (
+             $3 = 'remote'
+             OR ($3 = 'at_provider' AND (
+               ($12::numeric IS NOT NULL AND loc.latitude IS NOT NULL
+                 AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
+                   sin(radians($12::numeric)) * sin(radians(loc.latitude))
+                   + cos(radians($12::numeric)) * cos(radians(loc.latitude))
+                   * cos(radians(loc.longitude) - radians($13::numeric))
+                 ))) <= $15::numeric)
+               OR ($12::numeric IS NULL AND lower(loc.locality) = lower($6)
+                 AND ($7::text IS NULL OR lower(loc.administrative_area) = lower($7)))
+             ))
+             OR ($3 IN ('at_customer','venue') AND EXISTS (
+               SELECT 1 FROM public.provider_service_coverage cov
+               WHERE cov.provider_id = p.id AND cov.service_id = s.id AND cov.is_active IS TRUE
+                 AND cov.country_code = $8
+                 AND (
+                   ($12::numeric IS NULL AND (
+                     lower(cov.locality) = lower($6)
+                     OR (cov.locality IS NULL AND $7::text IS NOT NULL
+                       AND lower(cov.administrative_area) = lower($7))
+                   ))
+                   OR ($12::numeric IS NOT NULL AND cov.location_id IS NOT NULL AND EXISTS (
+                     SELECT 1 FROM public.store_service_locations cl
+                     WHERE cl.id = cov.location_id AND cl.provider_id = p.id
+                       AND cl.latitude IS NOT NULL AND cl.longitude IS NOT NULL
+                       AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
+                         sin(radians($12::numeric)) * sin(radians(cl.latitude))
+                         + cos(radians($12::numeric)) * cos(radians(cl.latitude))
+                         * cos(radians(cl.longitude) - radians($13::numeric))
+                       ))) <= $15::numeric
+                   ))
+                 )
+             ))
+           )
+         ORDER BY s.provider_id, s.id
+       )
+       INSERT INTO public.service_request_recipients (request_id, provider_id, service_id, distance_km)
+       SELECT $9, provider_id, service_id, distance_km FROM eligible
+       RETURNING id, provider_id, service_id`,
+      [
+        categorySlug, subcategorySlug, deliveryMode, startsAt, endsAt, locality,
+        administrativeArea || null, countryCode, serviceRequest.id, null, null,
+        radiusKm, latitude, longitude, radiusKm,
+      ],
+    );
+
+    if (!recipients.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'No eligible provider currently matches this service, area and time. No request was created.' }, 422);
+    }
+    await client.query(
+      `INSERT INTO public.service_request_events
+        (request_id, actor_type, actor_user_id, event_type, event_payload)
+       VALUES ($1,'customer',$2,'request.created',$3::jsonb)`,
+      [serviceRequest.id, auth.user.id, JSON.stringify({
+        category_slug: categorySlug,
+        subcategory_slug: subcategorySlug,
+        delivery_mode: deliveryMode,
+        locality,
+        recipient_count: recipients.rowCount,
+      })],
+    );
+    await client.query('COMMIT');
+    return json({
+      request: serviceRequest,
+      recipient_count: recipients.rowCount,
+      matching: { distance_calculated: latitude !== null, exact_address_shared: false },
+    }, 201);
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    if (error?.code === '23505') {
+      const replay = await pool.query(
+        'SELECT id, request_status, expires_at FROM public.service_requests WHERE requester_auth_user_id = $1 AND idempotency_key = $2',
+        [auth.user.id, idempotencyKey],
+      ).catch(() => ({ rows: [] }));
+      if (replay.rows[0]) return json({ request: replay.rows[0], idempotent_replay: true });
+    }
+    console.error('[service-requests] create failed', error?.code || error?.message);
+    return publicError(error);
+  } finally {
+    client.release();
+  }
+}
+
+async function requestFeed(request, pool) {
+  const url = new URL(request.url);
+  const providerId = url.searchParams.get('providerId');
+  const auth = await requireProviderMember(request, pool, { providerId });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  try {
+    const result = await pool.query(
+      `SELECT r.id AS request_id, r.category_slug, c.name AS category_name,
+              r.subcategory_slug, sc.name AS subcategory_name, r.delivery_mode,
+              r.country_code, r.administrative_area, r.locality, r.postal_code,
+              r.requested_starts_at, r.requested_ends_at, r.timezone,
+              r.public_budget_minor, r.public_notes, r.expires_at,
+              rr.id AS recipient_id, rr.recipient_status, rr.distance_km,
+              s.id AS service_id, s.name AS service_name,
+              price.price_type, price.amount_minor AS service_amount_minor,
+              commission.commission_basis_points,
+              CASE WHEN price.amount_minor IS NOT NULL AND commission.commission_basis_points IS NOT NULL
+                THEN round(price.amount_minor * commission.commission_basis_points / 10000.0)::bigint
+                ELSE NULL END AS estimated_commission_minor,
+              CASE WHEN price.amount_minor IS NOT NULL AND commission.commission_basis_points IS NOT NULL
+                THEN price.amount_minor - round(price.amount_minor * commission.commission_basis_points / 10000.0)::bigint
+                ELSE NULL END AS estimated_provider_net_minor,
+              (s.negotiation_enabled AND c.negotiation_enabled
+                AND COALESCE(sc.negotiation_enabled, FALSE)) AS negotiation_enabled
+       FROM public.service_request_recipients rr
+       JOIN public.service_requests r ON r.id = rr.request_id
+       JOIN public.provider_services s ON s.id = rr.service_id AND s.provider_id = rr.provider_id
+       JOIN public.service_taxonomy_categories c ON c.slug = r.category_slug
+       LEFT JOIN public.service_taxonomy_subcategories sc
+         ON sc.category_slug = c.slug AND sc.slug = r.subcategory_slug
+       LEFT JOIN LATERAL (
+         SELECT price_type, amount_minor FROM public.provider_service_prices p
+         WHERE p.service_id = s.id AND p.provider_id = s.provider_id
+           AND p.is_active IS TRUE AND p.is_primary IS TRUE
+           AND p.valid_from <= NOW() AND (p.valid_until IS NULL OR p.valid_until > NOW())
+         ORDER BY p.valid_from DESC LIMIT 1
+       ) price ON TRUE
+       LEFT JOIN LATERAL (
+         SELECT commission_basis_points FROM public.provider_commission_policies p
+         WHERE p.is_active IS TRUE AND p.effective_from <= NOW()
+           AND (p.effective_until IS NULL OR p.effective_until > NOW())
+         ORDER BY p.effective_from DESC LIMIT 1
+       ) commission ON TRUE
+       WHERE rr.provider_id = $1 AND rr.recipient_status = 'pending'
+         AND r.request_status IN ('open','offered') AND r.expires_at > NOW()
+       ORDER BY r.expires_at ASC, rr.matched_at ASC
+       LIMIT 100`,
+      [auth.membership.provider_id],
+    );
+    return json({
+      requests: result.rows,
+      provider: { id: auth.membership.provider_id, role: auth.membership.member_role },
+      privacy: { exact_address_included: false, contact_details_included: false, private_budget_included: false },
+      matching: { radius_distance_is_estimate: true, no_coordinates_label: 'Distance unavailable' },
+    });
+  } catch (error) {
+    console.error('[service-requests] feed failed', error?.code || error?.message);
+    return publicError(error);
+  }
+}
+
+async function providerAction(request, pool, body) {
+  const providerId = String(body.providerId || '');
+  const auth = await requireProviderMember(request, pool, { providerId });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
+  const provider = auth.membership.provider_id;
+  const actor = auth.user.id;
+
+  if (body.action === 'accept_request') {
+    const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+    try {
+      const result = await pool.query(
+        'SELECT public.accept_service_request($1,$2,$3,$4) AS booking_id',
+        [body.requestId, provider, actor, idempotencyKey],
+      );
+      return json({ accepted: true, booking_id: result.rows[0].booking_id });
+    } catch (error) {
+      console.error('[service-requests] accept failed', error?.code || error?.message);
+      return publicError(error);
+    }
+  }
+
+  if (body.action === 'decline_request') {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const recipient = await client.query(
+        `UPDATE public.service_request_recipients rr
+         SET recipient_status = 'declined', responded_at = NOW()
+         FROM public.service_requests r
+         WHERE rr.request_id = r.id AND rr.request_id = $1 AND rr.provider_id = $2
+           AND rr.recipient_status = 'pending' AND r.request_status IN ('open','offered')
+           AND r.expires_at > NOW()
+         RETURNING rr.id`,
+        [body.requestId, provider],
+      );
+      if (!recipient.rowCount) {
+        await client.query('ROLLBACK');
+        return json({ error: 'This request is no longer available to this provider.' }, 409);
+      }
+      await client.query(
+        `INSERT INTO public.service_request_events
+          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
+         VALUES ($1,'provider',$2,$3,'recipient.declined','{}'::jsonb)`,
+        [body.requestId, actor, provider],
+      );
+      await client.query('COMMIT');
+      return json({ declined: true });
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      return publicError(error);
+    } finally { client.release(); }
+  }
+
+  if (body.action === 'propose_price') {
+    const amount = Number(body.amountMinor);
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
+    if (!Number.isSafeInteger(amount) || amount < 0 || message.length > 1000) {
+      return json({ error: 'A valid ZAR amount and optional short message are required.' }, 400);
+    }
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const eligible = await client.query(
+        `SELECT rr.id AS recipient_id, rr.service_id, r.request_status, r.expires_at,
+                s.negotiation_enabled, c.negotiation_enabled AS category_negotiation,
+                COALESCE(sc.negotiation_enabled,FALSE) AS subcategory_negotiation,
+                policy.max_offer_rounds,
+                setting.minimum_offer_minor, setting.maximum_offer_minor
+         FROM public.service_request_recipients rr
+         JOIN public.service_requests r ON r.id = rr.request_id
+         JOIN public.provider_services s ON s.id = rr.service_id AND s.provider_id = rr.provider_id
+         JOIN public.service_taxonomy_categories c ON c.slug = r.category_slug
+         LEFT JOIN public.service_taxonomy_subcategories sc
+           ON sc.category_slug = c.slug AND sc.slug = r.subcategory_slug
+         JOIN public.service_request_policies policy ON policy.id = 1 AND policy.is_active IS TRUE
+         LEFT JOIN public.provider_service_negotiation_settings setting
+           ON setting.provider_id = rr.provider_id AND setting.service_id = s.id
+         WHERE rr.request_id = $1 AND rr.provider_id = $2
+           AND rr.recipient_status = 'pending' AND r.expires_at > NOW()
+         FOR UPDATE OF rr, r`,
+        [body.requestId, provider],
+      );
+      if (!eligible.rowCount) {
+        await client.query('ROLLBACK');
+        return json({ error: 'This request is no longer available to this provider.' }, 409);
+      }
+      const row = eligible.rows[0];
+      if (!row.negotiation_enabled || !row.category_negotiation || !row.subcategory_negotiation) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Negotiation is not enabled for this service.' }, 403);
+      }
+      if (row.minimum_offer_minor !== null && amount < Number(row.minimum_offer_minor)
+        || row.maximum_offer_minor !== null && amount > Number(row.maximum_offer_minor)) {
+        await client.query('ROLLBACK');
+        return json({ error: 'The proposed amount is outside the provider’s configured offer range.' }, 400);
+      }
+      const rounds = await client.query(
+        'SELECT count(*)::integer AS total FROM public.service_request_offers WHERE request_id = $1 AND recipient_id = $2',
+        [body.requestId, row.recipient_id],
+      );
+      const nextRound = rounds.rows[0].total + 1;
+      if (nextRound > row.max_offer_rounds) {
+        await client.query('ROLLBACK');
+        return json({ error: 'The maximum number of negotiation rounds has been reached.' }, 409);
+      }
+      await client.query(
+        `UPDATE public.service_request_offers SET offer_status = 'superseded', responded_at = NOW()
+         WHERE request_id = $1 AND recipient_id = $2 AND offer_status = 'proposed'`,
+        [body.requestId, row.recipient_id],
+      );
+      const offer = await client.query(
+        `INSERT INTO public.service_request_offers
+          (request_id, recipient_id, provider_id, created_by_type, created_by_user_id,
+           offer_round, amount_minor, message)
+         VALUES ($1,$2,$3,'provider',$4,$5,$6,$7)
+         RETURNING id, offer_round, amount_minor, currency_code, offer_status, created_at`,
+        [body.requestId, row.recipient_id, provider, actor, nextRound, amount, message || null],
+      );
+      await client.query(
+        "UPDATE public.service_requests SET request_status = 'offered', updated_at = NOW() WHERE id = $1",
+        [body.requestId],
+      );
+      await client.query(
+        `INSERT INTO public.service_request_events
+          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
+         VALUES ($1,'provider',$2,$3,'offer.proposed',$4::jsonb)`,
+        [body.requestId, actor, provider, JSON.stringify({ offer_id: offer.rows[0].id, round: nextRound })],
+      );
+      await client.query('COMMIT');
+      return json({ offer: offer.rows[0] }, 201);
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      return publicError(error);
+    } finally { client.release(); }
+  }
+  return json({ error: 'Unsupported provider request action.' }, 400);
+}
+
+async function acceptOffer(request, pool, body) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.requestId || '')) || !uuidPattern.test(String(body.offerId || ''))) {
+    return json({ error: 'A valid requestId and offerId are required.' }, 400);
+  }
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  try {
+    const result = await pool.query(
+      'SELECT public.accept_service_request_offer($1,$2,$3,$4) AS booking_id',
+      [body.requestId, body.offerId, auth.user.id, idempotencyKey],
+    );
+    return json({ accepted: true, booking_id: result.rows[0].booking_id });
+  } catch (error) {
+    console.error('[service-requests] offer acceptance failed', error?.code || error?.message);
+    return publicError(error);
+  }
+}
+
+export async function handleServiceRequestRoute(request, pool, body = null) {
+  const url = new URL(request.url);
+  if (request.method === 'GET' && url.searchParams.get('view') === 'request_feed') {
+    return requestFeed(request, pool);
+  }
+  if (request.method === 'POST' && body?.action === 'create_request') {
+    return createRequest(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'accept_offer') {
+    return acceptOffer(request, pool, body);
+  }
+  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price'].includes(body.action)) {
+    return providerAction(request, pool, body);
+  }
+  return null;
+}
