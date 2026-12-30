@@ -206,13 +206,6 @@ BEGIN
     RAISE EXCEPTION 'A service cannot be published in a hidden category.'
       USING ERRCODE='23514';
   END IF;
-  IF NEW.status='published'
-     AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
-     AND NOT category_row.booking_request_enabled THEN
-    RAISE EXCEPTION 'Booking and requests are disabled for this category.'
-      USING ERRCODE='23514';
-  END IF;
-
   IF NEW.service_subcategory_slug IS NOT NULL THEN
     SELECT * INTO subcategory_row FROM public.service_taxonomy_subcategories
       WHERE slug=NEW.service_subcategory_slug AND category_slug=NEW.service_category_slug;
@@ -232,8 +225,8 @@ BEGIN
     END IF;
     IF NEW.status='published'
        AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
-       AND (NOT subcategory_row.discovery_visible OR NOT subcategory_row.booking_request_enabled) THEN
-      RAISE EXCEPTION 'This subcategory is not available for public booking discovery.'
+       AND NOT subcategory_row.discovery_visible THEN
+      RAISE EXCEPTION 'This subcategory is hidden from public discovery.'
         USING ERRCODE='23514';
     END IF;
   END IF;
