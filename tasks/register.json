@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-051",
-  "updatedAt": "2026-12-30T02:48:26.708Z",
+  "activeTaskId": "SIM-060",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-30T02:50:30.947Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9391,8 +9391,8 @@
       "id": "SIM-060",
       "title": "Harden committed-path task checkpoint recording with passing regression coverage",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -9413,7 +9413,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T02:42:32.340Z",
-      "updatedAt": "2026-12-30T02:42:32.340Z"
+      "updatedAt": "2026-12-30T02:42:32.340Z",
+      "activatedAt": "2026-12-30T02:50:30.947Z"
     }
   ],
   "programme": {
