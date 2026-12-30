@@ -29,7 +29,13 @@ describe('service provider discovery API contract', () => {
     expect(source).toContain('subcategory.service_publishing_enabled IS TRUE');
     expect(source).not.toContain('subcategory.booking_request_enabled IS TRUE');
     expect(source).toContain("participation.participation_status = 'approved'");
-    expect(source).toContain("p.profile_status = 'published'");
+    expect(source).toContain("profile.profile_status = 'published'");
+    expect(source).toContain('public.providers p');
+    expect(source).toContain('public.provider_profiles profile');
+    expect(source).toContain('public.provider_service_taxonomy_categories participation');
+    expect(source).not.toContain('public.stores');
+    expect(source).not.toContain('public.store_provider_profiles');
+    expect(source).not.toContain('public.store_marketplace_categories');
     expect(source).toContain("s.status = 'published'");
   });
 
