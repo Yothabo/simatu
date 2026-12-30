@@ -85,7 +85,7 @@ describe('service-first KineticMoodboard', () => {
 
     const categoryTile = await screen.findByRole('button', { name: 'Beauty & Grooming: Beauty services' });
     expect(categoryTile).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Home & Property:/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Home & Property: Repairs, maintenance, property care and home improvement services.' })).toBeInTheDocument();
 
     fireEvent.click(categoryTile);
     expect(await screen.findByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
@@ -105,11 +105,11 @@ describe('service-first KineticMoodboard', () => {
 
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
 
-    expect(screen.getByRole('button', { name: /Beauty & Grooming:/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Home & Property:/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Technology & Digital:/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Technology & Digital: Technology, software, web, IT and digital expertise.' })).toBeInTheDocument();
     expect(screen.queryByText('Service discovery is temporarily unavailable. Please try again shortly.')).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: /Lifestyle & Personal Assistance:/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Lifestyle & Personal Assistance: Personal assistance, household support and concierge services.' })).toBeInTheDocument();
   });
 
   it('offers category-only predictive search', () => {
