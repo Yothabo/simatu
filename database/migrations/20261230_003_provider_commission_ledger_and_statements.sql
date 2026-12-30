@@ -212,8 +212,8 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_community_movements (
 
 CREATE TABLE IF NOT EXISTS public.provider_commission_controls (
   id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  live_topups_enabled BOOLEAN NOT NULL DEFAULT FALSE CHECK (live_topups_enabled IS FALSE),
-  legal_review_approved BOOLEAN NOT NULL DEFAULT FALSE CHECK (legal_review_approved IS FALSE),
+  live_topups_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  legal_review_approved BOOLEAN NOT NULL DEFAULT FALSE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 INSERT INTO public.provider_commission_controls(id) VALUES (1)
@@ -578,6 +578,57 @@ CREATE TRIGGER provider_commission_booking_lifecycle
 AFTER UPDATE OF status ON public.provider_service_bookings
 FOR EACH ROW EXECUTE FUNCTION public.post_provider_commission_booking_lifecycle();
 
+
+CREATE OR REPLACE FUNCTION public.post_verified_provider_commission_topup(
+  p_topup_id UUID, p_posting_admin_id UUID
+) RETURNS UUID
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+  v_topup public.provider_commission_topups%ROWTYPE;
+  v_enabled BOOLEAN;
+  v_transaction_id UUID;
+BEGIN
+  SELECT live_topups_enabled AND legal_review_approved INTO v_enabled
+  FROM public.provider_commission_controls WHERE id=1 FOR SHARE;
+  IF COALESCE(v_enabled,FALSE) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Provider top-up posting is disabled pending legal/accounting approval and owner activation.'
+      USING ERRCODE = '55000';
+  END IF;
+  SELECT * INTO v_topup FROM public.provider_commission_topups
+  WHERE id=p_topup_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Provider top-up not found.' USING ERRCODE = 'P0002'; END IF;
+  IF v_topup.topup_status='posted' THEN RETURN v_topup.journal_transaction_id; END IF;
+  IF v_topup.topup_status <> 'verified' OR v_topup.verified_by IS NULL
+     OR v_topup.verified_by::text = p_posting_admin_id::text
+     OR v_topup.submitted_by::text = p_posting_admin_id::text THEN
+    RAISE EXCEPTION 'A verified top-up and independent posting administrator are required.'
+      USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.provider_commission_accounts(provider_id,currency_code)
+  VALUES (v_topup.provider_id,v_topup.currency_code)
+  ON CONFLICT (provider_id,currency_code) DO NOTHING;
+  UPDATE public.provider_commission_accounts
+  SET available_minor=available_minor+v_topup.amount_minor,
+      version=version+1,updated_at=NOW()
+  WHERE provider_id=v_topup.provider_id AND currency_code=v_topup.currency_code;
+  v_transaction_id := public.post_provider_commission_journal(
+    v_topup.provider_id,'topup',v_topup.id,'topup-post:'||v_topup.id::text,
+    'Independently verified provider commission funding',
+    jsonb_build_array(
+      jsonb_build_object('account_code','external_funding_clearing','debit_minor',v_topup.amount_minor,'credit_minor',0),
+      jsonb_build_object('account_code','provider_available','debit_minor',0,'credit_minor',v_topup.amount_minor)
+    ),p_posting_admin_id
+  );
+  UPDATE public.provider_commission_topups
+  SET topup_status='posted',journal_transaction_id=v_transaction_id,posted_at=NOW()
+  WHERE id=v_topup.id;
+  RETURN v_transaction_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.reconcile_provider_commission_account(p_provider_id UUID)
 RETURNS TABLE (
   provider_id UUID, currency_code CHAR(3),
@@ -604,7 +655,7 @@ AS $function$
     a.captured_minor, COALESCE(ca.net_minor,0)::numeric,
     a.available_minor = COALESCE(av.net_minor,0)
     AND a.held_minor = COALESCE(he.net_minor,0)
-    AND a.captured_minor = -COALESCE(ca.net_minor,0)
+    AND a.captured_minor = COALESCE(ca.net_minor,0)
   FROM public.provider_commission_accounts a
   LEFT JOIN totals av ON av.provider_id = a.provider_id AND av.account_code = 'provider_available'
   LEFT JOIN totals he ON he.provider_id = a.provider_id AND he.account_code = 'provider_held'
@@ -633,6 +684,9 @@ DECLARE
   v_held BIGINT;
   v_released BIGINT;
   v_topups BIGINT;
+  v_version INTEGER;
+  v_previous UUID;
+  v_allocations JSONB;
 BEGIN
   IF p_year < 2000 OR p_year > 2200 OR p_month NOT BETWEEN 1 AND 12 THEN
     RAISE EXCEPTION 'A valid statement year and month are required.' USING ERRCODE = '22023';
@@ -674,12 +728,27 @@ BEGIN
   WHERE provider_id=p_provider_id AND topup_status='posted'
     AND posted_at >= v_start AND posted_at < v_end;
 
+  SELECT COALESCE(MAX(version),0)+1, (array_agg(id ORDER BY version DESC))[1]
+    INTO v_version,v_previous
+  FROM public.provider_commission_statements
+  WHERE provider_id=p_provider_id AND period_start=v_start AND period_end=v_end;
+
+  SELECT COALESCE(jsonb_object_agg(cost_centre, amount_minor), '{}'::jsonb)
+    INTO v_allocations
+  FROM (
+    SELECT a.cost_centre, SUM(a.amount_minor)::bigint AS amount_minor
+    FROM public.provider_commission_allocations a
+    JOIN public.provider_commission_journal_transactions t ON t.id=a.capture_transaction_id
+    WHERE a.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end
+    GROUP BY a.cost_centre
+  ) allocation_totals;
+
   INSERT INTO public.provider_commission_statements(
-    provider_id,period_start,period_end,opening_available_minor,closing_available_minor,
+    provider_id,period_start,period_end,version,supersedes_statement_id,high_level_allocations,opening_available_minor,closing_available_minor,
     opening_held_minor,closing_held_minor,booking_count,gross_service_value_minor,
     commission_captured_minor,commission_held_minor,commission_released_minor,verified_topups_minor,issued_by
   ) VALUES (
-    p_provider_id,v_start,v_end,v_open_available,v_close_available,v_open_held,v_close_held,
+    p_provider_id,v_start,v_end,v_version,v_previous,v_allocations,v_open_available,v_close_available,v_open_held,v_close_held,
     v_count,v_gross,v_captured,v_held,v_released,v_topups,p_issued_by
   ) RETURNING id INTO v_statement_id;
 
@@ -697,7 +766,13 @@ BEGIN
     CASE t.source_type WHEN 'booking_hold' THEN 'hold' WHEN 'booking_release' THEN 'release'
       WHEN 'booking_capture' THEN 'capture' WHEN 'topup' THEN 'verified_topup' ELSE 'adjustment' END,
     t.source_id,t.description,
-    COALESCE(SUM(e.credit_minor-e.debit_minor),0)::bigint,
+    CASE t.source_type
+      WHEN 'booking_hold' THEN COALESCE(SUM(e.debit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
+      WHEN 'booking_release' THEN COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
+      WHEN 'booking_capture' THEN COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='platform_commission_clearing'),0)::bigint
+      WHEN 'topup' THEN COALESCE(SUM(e.credit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
+      ELSE COALESCE(SUM(e.debit_minor) FILTER (WHERE e.account_code='provider_available'),0)::bigint
+    END,
     jsonb_build_object('source_type',t.source_type)
   FROM public.provider_commission_journal_transactions t
   JOIN public.provider_commission_journal_entries e ON e.transaction_id=t.id
@@ -733,6 +808,8 @@ REVOKE ALL ON TABLE
 FROM PUBLIC, anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION public.post_provider_commission_journal(UUID,TEXT,UUID,TEXT,TEXT,JSONB,UUID)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.post_verified_provider_commission_topup(UUID,UUID)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.reconcile_provider_commission_account(UUID)
   FROM PUBLIC, anon, authenticated, service_role;
