@@ -97,6 +97,8 @@ export default function ProviderPortalPage() {
   const [priceType, setPriceType] = useState('fixed');
   const [priceAmount, setPriceAmount] = useState('');
   const [negotiationEnabled, setNegotiationEnabled] = useState(false);
+  const [minimumOffer, setMinimumOffer] = useState('');
+  const [maximumOffer, setMaximumOffer] = useState('');
   const [availabilityServiceId, setAvailabilityServiceId] = useState('');
   const [locationName, setLocationName] = useState('');
   const [locationAddress, setLocationAddress] = useState('');
@@ -260,7 +262,7 @@ export default function ProviderPortalPage() {
   async function createService(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      await api('/api/provider-bookings', {
+      const created = await api('/api/provider-bookings', {
         method: 'POST',
         body: JSON.stringify({
           action: 'create_service', providerId, categorySlug, subcategorySlug,
@@ -270,7 +272,17 @@ export default function ProviderPortalPage() {
           negotiationEnabled,
         }),
       });
-      setServiceName(''); setServiceDescription(''); setNotice('Draft service created. It remains unpublished until provider and category reviews are complete.');
+      if (negotiationEnabled && (minimumOffer !== '' || maximumOffer !== '')) {
+        await api('/api/provider-bookings', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'set_negotiation_bounds', providerId, serviceId: created.service.id,
+            minimumOfferMinor: minimumOffer === '' ? null : Math.round(Number(minimumOffer) * 100),
+            maximumOfferMinor: maximumOffer === '' ? null : Math.round(Number(maximumOffer) * 100),
+          }),
+        });
+      }
+      setServiceName(''); setServiceDescription(''); setMinimumOffer(''); setMaximumOffer(''); setNotice('Draft service created. It remains unpublished until provider and category reviews are complete.');
       await refreshProvider();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Service creation failed.'); }
     finally { setBusy(false); }
@@ -575,6 +587,14 @@ export default function ProviderPortalPage() {
                         <input type="checkbox" checked={negotiationEnabled} onChange={(event) => setNegotiationEnabled(event.target.checked)} />
                         Enable negotiation if this category permits it
                       </label>
+                      {negotiationEnabled && <div className="grid grid-cols-2 gap-3">
+                        <label className="block text-sm">Private minimum offer (ZAR)
+                          <input style={field} className="mt-1" type="number" min="0" step="0.01" value={minimumOffer} onChange={(event) => setMinimumOffer(event.target.value)} />
+                        </label>
+                        <label className="block text-sm">Private maximum offer (ZAR)
+                          <input style={field} className="mt-1" type="number" min="0" step="0.01" value={maximumOffer} onChange={(event) => setMaximumOffer(event.target.value)} />
+                        </label>
+                      </div>}
                       <button style={primary} disabled={busy}>Create draft service</button>
                     </form>
                   </section>
