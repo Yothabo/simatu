@@ -15,5 +15,12 @@
       "docs",
       "tasks/register.json"
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T17:37:13.551Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52803850519",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52803850519"
   }
 }
