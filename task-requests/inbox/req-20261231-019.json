@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-019",
+  "command": "pause",
+  "taskId": "SIM-063",
+  "args": {
+    "reason": "Pause briefly while SIM-065 hardens delegated task ownership to ignore queued tasks that have not begun implementation. SIM-063's committed-path reconciliation is ready and requires SIM-064 to be selected as the sole historical owner rather than a newly queued overlapping task. Preserve all implementation and regression evidence."
+  }
+}
