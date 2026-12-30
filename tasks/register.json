@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T03:05:32.976Z",
+  "updatedAt": "2026-12-30T03:08:28.336Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9392,7 +9392,7 @@
       "title": "Harden committed-path task checkpoint recording with passing regression coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -9418,6 +9418,10 @@
           "completedAt": "2026-12-30T02:59:09.977Z",
           "approvedToImplement": true,
           "implementationBaseSha": "53d098f61557ef8f6ae1a40b5c03b2b1cedb0f1d"
+        },
+        "implement": {
+          "evidence": "Implementation complete. The controller now reads committed paths through `git diff --name-only -z` and splits on NUL delimiters, preserving filenames containing whitespace and avoiding the former literal-newline defect. Approved PLAN transitions capture the current HEAD SHA as `implementationBaseSha`; committed-path recording validates that baseline, preserves the legacy pinned SIM-050 approval commit, and records the baseline when backfilling the already-approved SIM-060 plan. Delegated SIM-050 governance paths remain explicitly scoped to SIM-060; non-SIM-050 tasks do not inherit that delegation. Added a real temporary-Git-repository regression test, baseline pin/mismatch tests, NUL-delimited unit fixtures, processor transaction coverage for `record-committed`, and operator documentation. The committed paths were recorded by the task controller and verified against SIM-060 scope.",
+          "completedAt": "2026-12-30T03:08:28.336Z"
         }
       },
       "checkpoints": [
@@ -9457,6 +9461,14 @@
             "tests/task-controller.test.mjs",
             "tests/unit/task-request-processor.test.mjs"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-30T03:08:28.336Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -9471,7 +9483,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T02:42:32.340Z",
-      "updatedAt": "2026-12-30T03:05:32.976Z",
+      "updatedAt": "2026-12-30T03:08:28.336Z",
       "activatedAt": "2026-12-30T02:50:30.947Z"
     }
   ],

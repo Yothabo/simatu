@@ -5,5 +5,12 @@
   "taskId": "SIM-060",
   "args": {
     "evidence": "Implementation complete. The controller now reads committed paths through `git diff --name-only -z` and splits on NUL delimiters, preserving filenames containing whitespace and avoiding the former literal-newline defect. Approved PLAN transitions capture the current HEAD SHA as `implementationBaseSha`; committed-path recording validates that baseline, preserves the legacy pinned SIM-050 approval commit, and records the baseline when backfilling the already-approved SIM-060 plan. Delegated SIM-050 governance paths remain explicitly scoped to SIM-060; non-SIM-050 tasks do not inherit that delegation. Added a real temporary-Git-repository regression test, baseline pin/mismatch tests, NUL-delimited unit fixtures, processor transaction coverage for `record-committed`, and operator documentation. The committed paths were recorded by the task controller and verified against SIM-060 scope."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:09:02.447Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52668267848",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52668267848"
   }
 }
