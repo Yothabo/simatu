@@ -63,7 +63,8 @@ export function validateRequest(value, expectedId) {
       if (args.scope !== undefined) stringList(args.scope, 'args.scope', /^[A-Za-z0-9_./-]+$/, 40, 180);
       break;
     case 'amend-scope':
-      stringList(args.add, 'args.add', /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9_./-]+$/, 20, 180);
+      const amendmentPaths = stringList(args.add, 'args.add', /^[A-Za-z0-9_./-]+$/, 20, 180);
+      if (amendmentPaths.some(item => item.startsWith('/') || item.split('/').includes('..') || item.endsWith('/'))) throw new Error('args.add contains an unsafe repository path.');
       textValue(args.reason, 'args.reason', 2000);
       break;
     case 'advance':
