@@ -9,6 +9,8 @@ let databaseQuery;
 beforeEach(async () => {
   vi.resetModules();
   vi.stubEnv('SUPABASE_DB_RUNTIME_URL', 'postgresql://postgres:test@db.example.test:6543/postgres');
+  vi.stubEnv('SUPABASE_URL', '');
+  vi.stubEnv('VITE_SUPABASE_URL', '');
   databaseQuery = vi.fn();
   Pool.mockImplementation(() => ({ query: databaseQuery }));
   ({ default: handler } = await import('../../../server/functions/marketplace-discovery-tiles.mjs'));
