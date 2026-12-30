@@ -65,7 +65,7 @@ export default async function handler(request) {
     const providerId = body.providerId;
     const decision = body.decision;
     const note = typeof body.reviewNote === 'string' ? body.reviewNote.trim().slice(0, 1000) : null;
-    if (!uuidPattern.test(providerId) || !['published', 'draft', 'suspended'].includes(decision)) {
+    if (!uuidPattern.test(providerId) || !['published', 'draft', 'suspended', 'retired'].includes(decision)) {
       return json({ error: 'Valid canonical provider review details are required.' }, 400);
     }
     const client = await pool.connect();
@@ -87,7 +87,7 @@ export default async function handler(request) {
         await client.query('ROLLBACK');
         return json({ error: 'Only a submitted profile can be published.' }, 409);
       }
-      const providerStatus = decision === 'published' ? 'approved' : decision === 'suspended' ? 'suspended' : 'draft';
+      const providerStatus = decision === 'published' ? 'approved' : decision === 'suspended' ? 'suspended' : decision === 'retired' ? 'retired' : 'draft';
       await client.query(
         'UPDATE public.providers SET status = $1, reviewed_by = $2, reviewed_at = NOW(), review_note = $3, updated_at = NOW() WHERE id = $4',
         [providerStatus, admin.id, note, providerId],
