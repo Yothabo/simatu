@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-012",
+  "command": "advance",
+  "taskId": "SIM-064",
+  "args": {
+    "evidence": "IMPLEMENT complete. Added generic committed-path ownership resolution: record-committed now receives the task register, records paths within the active task scope, and assigns all deferred paths only when exactly one other declared task scope owns them. Preserved the historical SIM-050/SIM-060 reconciliation contract. Added tests for unique delegation and ambiguous ownership rejection. The record-committed request was processed successfully and the full task processor verification sequence passed, including task validation/guard, task-controller tests, TypeScript, architecture, production build and unit tests."
+  }
+}
