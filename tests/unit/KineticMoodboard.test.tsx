@@ -55,7 +55,7 @@ describe('service-first KineticMoodboard', () => {
     expect(screen.getByRole('heading', { name: 'Beauty & Care' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nails' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Beauty Treatments' })).toBeInTheDocument();
-    expect(screen.getByText(/Provider listings for this category will appear here/i)).toBeInTheDocument();
+    expect(screen.getByText(/No published providers match this service category yet/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cart' })).not.toBeInTheDocument();
     expect(screen.queryByText(/products|checkout|shopping cart/i)).not.toBeInTheDocument();
