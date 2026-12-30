@@ -306,8 +306,8 @@ export default function ServiceRequestPage() {
                   <textarea style={field} className="mt-1 min-h-24" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={2000} placeholder="Describe the work you need done." />
                 </label>
                 <label className="flex items-start gap-2 text-sm text-zinc-300 md:col-span-2">
-                  <input type="checkbox" checked={disclosureConsent} onChange={(event) => setDisclosureConsent(event.target.checked)} />
-                  I consent to releasing my contact details and exact address to the provider who wins this request, after acceptance.
+                  <input type="checkbox" checked={disclosureConsent} required={deliveryMode === 'at_customer'} onChange={(event) => setDisclosureConsent(event.target.checked)} />
+                  I consent to releasing my contact details and exact address to the provider who wins this request, after acceptance. Required for home visits.
                 </label>
                 <div className="md:col-span-2">
                   <button style={primary} disabled={busy}>Send service request</button>
