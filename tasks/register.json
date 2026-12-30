@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-052",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T17:47:18.376Z",
+  "updatedAt": "2026-12-30T17:51:53.677Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3217,7 +3217,7 @@
       "title": "Implement auditable provider commission ledger and monthly statements",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P0",
       "dependsOn": [
         "SIM-051"
@@ -3246,8 +3246,22 @@
         "Add reconciliation, idempotency, dispute, cancellation, monthly statement, allocation-sum and tamper-evidence tests.",
         "Confirm South African legal/accounting treatment of stored provider credit, refunds, tax and community allocations before enabling live top-ups."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT complete on codex/simatu-work. Read the SIM-052 acceptance criteria, SIM-051 architecture record, provider booking/request API, service-request lifecycle operations, booking foundation migration, canonical provider identity/request/booking migration, admin commission-policy endpoint, finance architecture and finance/legal role boundaries. Findings: (1) provider_commission_policies is the only existing commission-specific schema; it stores one globally active effective-dated basis-point policy, has no seeded rate, and is mutable by the Super Admin policy endpoint. (2) request creation and matching read the active policy; the provider feed computes estimated commission and provider net. (3) accept_service_request locks request/provider/service/recipient, resolves the mutually accepted ZAR price, snapshots commission_basis_points_snapshot on provider_service_bookings and creates a confirmed booking, but creates no commission obligation, provider balance, hold, journal or allocation. (4) provider and customer booking lifecycle commands update status and append immutable booking events; completion, cancellation, no-show and dispute currently have no ledger side effects or dispute-resolution command. (5) the legacy provider-bookings admin PATCH path independently updates provider_service_bookings status and also has no commission handling, so all Simatu-origin booking entry paths must be mapped before implementation. (6) client service payment is explicitly direct to provider via cash/EFT/provider-controlled link; SIM-051 states SIM-052 owns provider balances/holds/ledger and does not implement a wallet. (7) finance architecture requires balanced immutable journals, traceable reversals, effective-dated approved agreements, separation of platform/provider funds and professional review of accounting/tax treatment. No commission ledger, provider-funded balance, top-up, cost-centre allocation ledger or monthly statement implementation was found in the inspected scope. Existing request/booking flows are idempotent and booking lifecycle events are append-only. No files, database schema/data, hosted configuration or deployments changed during INSPECT. References: database/migrations/20261230_002_provider_identity_requests_and_booking_lifecycle.sql; server/functions/_shared/service-request-operations.mjs; server/functions/provider-bookings.mjs; server/functions/admin-provider-network.mjs; docs/architecture/SIM-051_PROVIDER_IDENTITY_REQUEST_AND_BOOKING_LIFECYCLE.md; docs/architecture/FINANCE_ARCHITECTURE.md; docs/architecture/FINANCE_LEGAL_AND_COMPLIANCE_ROLES.md.",
+          "completedAt": "2026-12-30T17:51:53.676Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-30T17:51:53.676Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -3255,7 +3269,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:27:00.000Z",
+      "updatedAt": "2026-12-30T17:51:53.676Z",
       "workstream": "service-marketplace",
       "queueSequence": 29,
       "blocksProduction": false,
