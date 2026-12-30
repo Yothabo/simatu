@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - codex/simatu-work
+    paths:
+      - 'database/**'
   workflow_dispatch:
 
 permissions:
