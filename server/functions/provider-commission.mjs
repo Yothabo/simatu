@@ -16,22 +16,26 @@ const json = (data, status = 200) => Response.json(data, {
 });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export default async function handler(request) {
-  if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405);
+export async function handleProviderCommissionRoute(request, databasePool = pool) {
   const url = new URL(request.url);
+  const requestedView = url.searchParams.get('view') || '';
+  const dedicatedRoute = url.pathname.includes('/provider-commission');
+  const view = dedicatedRoute ? (requestedView || 'account') : requestedView.replace(/^commission_/, '');
+  if (!dedicatedRoute && !requestedView.startsWith('commission_')) return null;
+  if (!['account', 'statements', 'statement'].includes(view)) return null;
+  if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405);
   const providerId = url.searchParams.get('providerId') || '';
   if (!uuidPattern.test(providerId)) return json({ error: 'A valid providerId is required.' }, 400);
 
-  const auth = await requireProviderMember(request, pool, {
+  const auth = await requireProviderMember(request, databasePool, {
     providerId,
     allowedRoles: ['owner', 'admin'],
   });
   if (auth.error) return json({ error: auth.error }, auth.status);
 
-  const view = url.searchParams.get('view') || 'account';
   try {
     if (view === 'account') {
-      const result = await pool.query(
+      const result = await databasePool.query(
         `SELECT a.provider_id, a.currency_code, a.available_minor, a.held_minor,
                 a.captured_minor, a.version, a.updated_at,
                 COALESCE(r.is_reconciled, TRUE) AS is_reconciled,
@@ -107,4 +111,8 @@ export default async function handler(request) {
     console.error('[provider-commission] request failed', error?.code || error?.message);
     return json({ error: 'Unable to load provider commission records.' }, 500);
   }
+}
+
+export default async function handler(request) {
+  return handleProviderCommissionRoute(request, pool);
 }
