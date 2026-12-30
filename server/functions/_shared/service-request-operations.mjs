@@ -1129,6 +1129,11 @@ async function cancelCustomerRequest(request, pool, body) {
       [body.requestId],
     );
     await client.query(
+      `UPDATE public.service_waitlist_entries SET waitlist_status = 'withdrawn', updated_at = NOW()
+       WHERE request_id = $1 AND waitlist_status IN ('waiting','offered')`,
+      [body.requestId],
+    );
+    await client.query(
       `INSERT INTO public.service_request_events
         (request_id, actor_type, actor_user_id, event_type, event_payload)
        VALUES ($1,'customer',$2,'request.cancelled','{}'::jsonb)`,
@@ -1270,7 +1275,8 @@ async function customerRequests(request, pool) {
               r.locality, r.administrative_area, r.requested_starts_at, r.requested_ends_at,
               r.timezone, r.public_budget_minor, r.public_notes, r.request_status,
               r.expires_at, r.accepted_provider_id, r.booking_id, r.created_at,
-              COALESCE(offers.items,'[]'::json) AS offers
+              COALESCE(offers.items,'[]'::json) AS offers,
+              COALESCE(waitlist.provider_count,0)::integer AS waitlist_provider_count
        FROM public.service_requests r
        JOIN public.service_taxonomy_categories c ON c.slug = r.category_slug
        LEFT JOIN public.service_taxonomy_subcategories sc
@@ -1284,6 +1290,10 @@ async function customerRequests(request, pool) {
          ) ORDER BY o.created_at DESC) AS items
          FROM public.service_request_offers o WHERE o.request_id = r.id
        ) offers ON TRUE
+       LEFT JOIN LATERAL (
+         SELECT count(*) AS provider_count FROM public.service_waitlist_entries w
+         WHERE w.request_id = r.id AND w.waitlist_status IN ('waiting','offered')
+       ) waitlist ON TRUE
        WHERE r.requester_auth_user_id = $1
        ORDER BY r.created_at DESC LIMIT 100`,
       [auth.user.id],
