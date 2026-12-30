@@ -66,8 +66,8 @@ export default async function handler(request) {
         const providerStatus = decision === 'approve' ? 'approved' : decision === 'suspend' ? 'suspended' : 'draft';
         const profileStatus = decision === 'approve' ? 'published' : decision === 'suspend' ? 'suspended' : 'draft';
         await client.query(
-          'UPDATE public.providers SET status = $1, updated_at = NOW() WHERE id = $2',
-          [providerStatus, providerId],
+          'UPDATE public.providers SET status = $1, reviewed_by = $2, reviewed_at = NOW(), review_note = $3, updated_at = NOW() WHERE id = $4',
+          [providerStatus, admin.id, note, providerId],
         );
         await client.query(
           'UPDATE public.provider_profiles SET profile_status = $1, updated_at = NOW() WHERE provider_id = $2',
