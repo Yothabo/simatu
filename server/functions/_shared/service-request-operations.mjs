@@ -976,6 +976,8 @@ async function providerBookingAction(request, pool, body) {
   if (!uuidPattern.test(String(body.bookingId || ''))) return json({ error: 'A valid bookingId is required.' }, 400);
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 120) return json({ error: 'An Idempotency-Key is required.' }, 400);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -1020,7 +1022,7 @@ async function providerBookingAction(request, pool, body) {
         [booking.id, provider, actor, booking.status, JSON.stringify({
           previous_starts_at: booking.starts_at, previous_ends_at: booking.ends_at,
           starts_at: body.startsAt, ends_at: body.endsAt,
-        })],
+        }), idempotencyKey],
       );
       await client.query('COMMIT');
       return json({ booking: updated.rows[0] });
@@ -1060,6 +1062,12 @@ async function providerBookingAction(request, pool, body) {
        VALUES ($1,$2,'provider',$3,$4,$5,$6,'{}'::jsonb)`,
       [booking.id, provider, actor, `booking.${body.action}`, booking.status, nextStatus],
     );
+    if (booking.request_id && nextStatus === 'cancelled') {
+      await client.query("UPDATE public.service_requests SET request_status = 'cancelled', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
+    }
+    if (booking.request_id && nextStatus === 'completed') {
+      await client.query("UPDATE public.service_requests SET request_status = 'completed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
+    }
     await client.query('COMMIT');
     return json({ booking: updated.rows[0] });
   } catch (error) {
@@ -1078,6 +1086,8 @@ async function customerBookingAction(request, pool, body) {
   const nextStatus = body.action === 'customer_cancel_booking' ? 'cancelled'
     : body.action === 'customer_dispute_booking' ? 'disputed' : null;
   if (!nextStatus) return json({ error: 'Unsupported customer booking action.' }, 400);
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 120) return json({ error: 'An Idempotency-Key is required.' }, 400);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
