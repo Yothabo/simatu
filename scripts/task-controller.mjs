@@ -255,7 +255,10 @@ const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/
   for (const file of changedPaths) {
     const inScope = scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/'));
     if (!inScope) errors.push('Changed file is outside active task scope: ' + file);
-    if (!recorded.has(file)) errors.push('Changed file is not recorded in the active task: ' + file);
+    const planArtifact = task.currentStage === 'plan'
+      && file.startsWith('docs/architecture/')
+      && /^docs\/architecture\/SIM-\\d{3}_[A-Za-z0-9_-]+\\.md$/.test(file);
+    if (!recorded.has(file) && !planArtifact) errors.push('Changed file is not recorded in the active task: ' + file);
   }
   return errors;
 }
