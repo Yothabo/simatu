@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-062",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T17:03:58.079Z",
+  "updatedAt": "2026-12-30T17:06:14.036Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9887,7 +9887,7 @@
       "title": "Enforce beta-only Vercel Git deployment governance",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-051"
@@ -9911,6 +9911,10 @@
           "completedAt": "2026-12-30T16:56:34.088Z",
           "approvedToImplement": true,
           "implementationBaseSha": "656e4866e69e021482fc5152df2d53d9d73d9633"
+        },
+        "implement": {
+          "evidence": "SIM-062 implementation complete on codex/simatu-work. Updated only AGENTS.md and vercel.json. Added Vercel git.deploymentEnabled {\"**\": false, \"beta\": true}; preserved all existing builds, 35 routes and dub1 region. Replaced conflicting pilot deployment guidance with local-only development, beta-only automatic Git deployments, prohibition on all manual deployment paths, explicit owner approval for beta deployment, and accurate caveats that the branch rule does not prevent Git event/source retrieval or manual deployment methods. Recorded committed implementation paths through the task controller from approved baseline 656e4866e69e021482fc5152df2d53d9d73d9633; changedFiles is exactly AGENTS.md and vercel.json. GitHub Actions build verification run 52797976152 passed task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and full unit tests. Supabase read-only audit run 52797976191 passed metadata and extended read-only security inventory. No Vercel deployment/project-setting change, database mutation, or protected-branch operation. Proceed to VERIFY for final recorded checks and diff review.",
+          "completedAt": "2026-12-30T17:06:14.035Z"
         }
       },
       "checkpoints": [
@@ -9948,6 +9952,14 @@
             "AGENTS.md",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-30T17:06:14.035Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -9960,7 +9972,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T16:42:49.666Z",
-      "updatedAt": "2026-12-30T17:03:58.079Z",
+      "updatedAt": "2026-12-30T17:06:14.035Z",
       "activatedAt": "2026-12-30T16:45:03.532Z"
     }
   ],
