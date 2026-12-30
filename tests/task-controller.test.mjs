@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceTask, canComplete, getUnmetDependencies, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -155,6 +155,50 @@ test('advances sequentially, requires evidence and owner approval, and checkpoin
   advanceTask(task, 'Owner approved the implementation plan.', true);
   assert.equal(task.currentStage, 'implement');
   assert.equal(task.checkpoints.length, 3);
+});
+
+
+test('records committed implementation paths only from the approved SIM-050 baseline and within task scope', () => {
+  const task = {
+    ...makeTask(),
+    currentStage: 'implement',
+    scope: ['src/systems/homepage', 'tests', 'server/functions', 'database/migrations', 'docs/architecture'],
+    stageRecords: { plan: { approvedToImplement: true } }
+  };
+  const calls = [];
+  const runGit = (_command, args) => {
+    calls.push(args);
+    if (args[0] === 'show') return 'chore(tasks): approve SIM-050 implementation plan';
+    if (args[0] === 'merge-base') return '';
+    if (args[0] === 'diff') return [
+      'src/systems/homepage/discover/KineticMoodboard.tsx',
+      'tests/unit/provider-discovery-contract.test.ts',
+      'tasks/register.json',
+      'task-requests/processed/req-20261230-024.json'
+    ].join('\\n');
+    throw new Error('Unexpected git command: ' + args[0]);
+  };
+  const paths = recordCommittedPaths(task, 'a'.repeat(40), runGit);
+  assert.deepEqual(paths, [
+    'src/systems/homepage/discover/KineticMoodboard.tsx',
+    'tests/unit/provider-discovery-contract.test.ts'
+  ]);
+  assert.deepEqual(task.changedFiles, paths);
+  assert.deepEqual(task.checkpoints.at(-1).changedFiles, paths);
+  assert.ok(calls.some(args => args[0] === 'merge-base'));
+});
+
+test('rejects committed-path recording for an unapproved plan or out-of-scope history', () => {
+  const task = { ...makeTask(), currentStage: 'implement', scope: ['src'], stageRecords: { plan: { approvedToImplement: true } } };
+  const runGit = (_command, args) => {
+    if (args[0] === 'show') return 'chore(tasks): approve SIM-050 implementation plan';
+    if (args[0] === 'merge-base') return '';
+    if (args[0] === 'diff') return 'README.md';
+    throw new Error('Unexpected git command.');
+  };
+  assert.throws(() => recordCommittedPaths({ ...task, stageRecords: {} }, 'a'.repeat(40), runGit), /approved plan/);
+  assert.throws(() => recordCommittedPaths(task, 'a'.repeat(40), runGit), /out-of-scope paths/);
+  assert.throws(() => recordCommittedPaths(task, 'not-a-commit', runGit), /40-character/);
 });
 
 test('completion accepts verification evidence only when checks pass and diff is reviewed', () => {
