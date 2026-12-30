@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-096",
+  "command": "create",
+  "taskId": "SIM-064",
+  "args": {
+    "title": "Repair governed task-scope amendments and close SIM-063 verification coverage",
+    "priority": "P0",
+    "dependsOn": [],
+    "scope": [
+      "scripts/task-controller.mjs",
+      "scripts/process-task-request.mjs",
+      "tests/task-controller.test.mjs",
+      "tests/unit/task-request-processor.test.mjs",
+      "tests/unit/discovery-taxonomy.test.ts",
+      "tests/unit/vercel/marketplace-discovery-tiles.test.mjs",
+      "docs/architecture",
+      "tasks/register.json"
+    ]
+  }
+}
