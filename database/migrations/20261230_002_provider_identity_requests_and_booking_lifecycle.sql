@@ -111,21 +111,48 @@ FROM public.store_marketplace_categories smc
 JOIN public.providers p ON p.legacy_store_id = smc.store_id
 ON CONFLICT (provider_id, marketplace_category_id) DO NOTHING;
 
+CREATE TABLE IF NOT EXISTS public.provider_service_taxonomy_categories (
+  provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
+  category_slug TEXT NOT NULL REFERENCES public.service_taxonomy_categories(slug) ON DELETE RESTRICT,
+  participation_status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (participation_status IN ('pending', 'approved', 'rejected', 'suspended')),
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ,
+  reviewed_by UUID REFERENCES public.admins(id) ON DELETE SET NULL,
+  review_note TEXT,
+  PRIMARY KEY (provider_id, category_slug)
+);
+
+INSERT INTO public.provider_service_taxonomy_categories(provider_id, category_slug, participation_status)
+SELECT DISTINCT s.provider_id, s.service_category_slug, 'pending'
+FROM public.provider_services s
+WHERE s.service_category_slug IS NOT NULL
+ON CONFLICT (provider_id, category_slug) DO NOTHING;
+
 -- Add canonical ownership without removing the legacy store_id compatibility
 -- keys. All backfills are deterministic through providers.legacy_store_id.
 ALTER TABLE public.store_provider_profiles ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.store_marketplace_categories ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.provider_services ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.provider_services ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.provider_service_prices ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.provider_service_media ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.store_service_locations ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.store_service_locations ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.provider_service_coverage ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.provider_service_coverage ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.store_service_people ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.store_service_people ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.store_service_resources ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.store_service_resources ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.provider_service_assignments ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.provider_service_assignments ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.service_availability_rules ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.service_availability_rules ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.service_availability_exceptions ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.service_availability_exceptions ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.provider_service_bookings ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.provider_service_bookings ALTER COLUMN store_id DROP NOT NULL;
 
 UPDATE public.store_provider_profiles x SET provider_id = p.id
 FROM public.providers p WHERE p.legacy_store_id = x.store_id AND x.provider_id IS NULL;
@@ -516,6 +543,110 @@ ALTER TABLE public.service_requests
   ADD CONSTRAINT service_requests_booking_fkey
   FOREIGN KEY (booking_id) REFERENCES public.provider_service_bookings(id) ON DELETE RESTRICT;
 
+CREATE OR REPLACE FUNCTION public.enforce_provider_service_eligibility()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_provider_status TEXT;
+  v_profile_status TEXT;
+  v_store_active BOOLEAN;
+BEGIN
+  IF TG_OP = 'UPDATE' AND (
+    NEW.provider_id IS DISTINCT FROM OLD.provider_id
+    OR NEW.store_id IS DISTINCT FROM OLD.store_id
+  ) THEN
+    RAISE EXCEPTION 'Provider service ownership is immutable.'
+      USING ERRCODE = '23514';
+  END IF;
+
+  SELECT status INTO v_provider_status
+  FROM public.providers WHERE id = NEW.provider_id;
+  IF v_provider_status IS NULL THEN
+    RAISE EXCEPTION 'A canonical provider identity is required.'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF NEW.service_category_slug IS NOT NULL THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.service_taxonomy_categories c
+      JOIN public.provider_service_taxonomy_categories pc
+        ON pc.category_slug = c.slug AND pc.provider_id = NEW.provider_id
+       AND pc.participation_status = 'approved'
+      WHERE c.slug = NEW.service_category_slug
+        AND c.service_publishing_enabled IS TRUE
+    ) THEN
+      RAISE EXCEPTION 'Canonical provider category participation must be approved before creating a service.'
+        USING ERRCODE = '23514';
+    END IF;
+    IF NEW.service_subcategory_slug IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.service_taxonomy_subcategories sc
+      WHERE sc.slug = NEW.service_subcategory_slug
+        AND sc.category_slug = NEW.service_category_slug
+        AND sc.service_publishing_enabled IS TRUE
+    ) THEN
+      RAISE EXCEPTION 'The selected service subcategory is not accepting service publishing.'
+        USING ERRCODE = '23503';
+    END IF;
+    SELECT profile_status INTO v_profile_status
+    FROM public.provider_profiles WHERE provider_id = NEW.provider_id;
+    IF NEW.status IN ('pending_review', 'published')
+       AND (v_provider_status <> 'approved' OR v_profile_status <> 'published') THEN
+      RAISE EXCEPTION 'Provider identity and profile approval are required before service review or publication.'
+        USING ERRCODE = '23514';
+    END IF;
+  ELSE
+    SELECT is_active INTO v_store_active FROM public.stores WHERE id = NEW.store_id;
+    IF v_store_active IS DISTINCT FROM TRUE THEN
+      RAISE EXCEPTION 'A legacy provider store must remain active while legacy category mapping is used.'
+        USING ERRCODE = '23503';
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.store_marketplace_categories smc
+      JOIN public.marketplace_categories mc ON mc.id = smc.marketplace_category_id
+      WHERE smc.store_id = NEW.store_id
+        AND smc.marketplace_category_id = NEW.marketplace_category_id
+        AND smc.participation_status = 'approved'
+        AND mc.is_active IS TRUE AND mc.publication_status = 'published'
+        AND mc.audience_policy = 'general'
+    ) THEN
+      RAISE EXCEPTION 'Legacy provider category participation must be approved before a service can use this category.'
+        USING ERRCODE = '23514';
+    END IF;
+    IF NEW.marketplace_subcategory_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.marketplace_subcategories msc
+      WHERE msc.id = NEW.marketplace_subcategory_id
+        AND msc.marketplace_category_id = NEW.marketplace_category_id
+        AND msc.is_active IS TRUE AND msc.publication_status = 'published'
+    ) THEN
+      RAISE EXCEPTION 'The selected legacy provider service subcategory is unavailable.'
+        USING ERRCODE = '23503';
+    END IF;
+    IF NEW.status IN ('pending_review', 'published') THEN
+      SELECT profile_status INTO v_profile_status
+      FROM public.store_provider_profiles WHERE store_id = NEW.store_id;
+      IF v_profile_status IS DISTINCT FROM 'published' THEN
+        RAISE EXCEPTION 'The legacy provider profile must be published before a service can be submitted or published.'
+          USING ERRCODE = '23514';
+      END IF;
+    END IF;
+  END IF;
+
+  IF NEW.status = 'published' AND NOT EXISTS (
+    SELECT 1 FROM public.provider_service_prices
+    WHERE service_id = NEW.id AND provider_id = NEW.provider_id
+      AND is_active IS TRUE AND valid_from <= NOW()
+      AND (valid_until IS NULL OR valid_until > NOW())
+  ) THEN
+    RAISE EXCEPTION 'A service requires an active price before publication.'
+      USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.prevent_service_lifecycle_event_mutation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -864,6 +995,7 @@ ALTER TABLE public.providers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_service_taxonomy_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_request_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_commission_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_guest_leads ENABLE ROW LEVEL SECURITY;
@@ -876,7 +1008,7 @@ ALTER TABLE public.provider_service_booking_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_waitlist_entries ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public.providers, public.provider_profiles, public.provider_members,
-  public.provider_categories, public.service_request_policies, public.provider_commission_policies,
+  public.provider_categories, public.provider_service_taxonomy_categories, public.service_request_policies, public.provider_commission_policies,
   public.service_guest_leads, public.service_requests, public.service_request_private_details,
   public.service_request_recipients, public.service_request_offers, public.service_request_events,
   public.provider_service_booking_events, public.service_waitlist_entries
@@ -891,6 +1023,8 @@ REVOKE ALL ON FUNCTION public.accept_service_request_offer(UUID, UUID, UUID, TEX
 
 COMMENT ON TABLE public.providers IS
   'Canonical service provider identity for individuals and businesses; legacy_store_id is a temporary migration bridge.';
+COMMENT ON TABLE public.provider_service_taxonomy_categories IS
+  'Canonical provider service-category participation and governance; separate from the legacy storefront category bridge.';
 COMMENT ON TABLE public.provider_members IS
   'Authenticated provider team membership. Delivery people and resources are not dashboard members.';
 COMMENT ON TABLE public.service_requests IS
