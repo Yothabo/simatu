@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-063",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T20:01:09.865Z",
+  "updatedAt": "2026-12-30T20:10:46.324Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10142,7 +10142,7 @@
       "title": "Realign service taxonomy and provider tenancy migrations with service-only marketplace architecture",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10162,6 +10162,12 @@
         "assess": {
           "evidence": "ASSESS completed. The primary Moodboard defect has been corrected through the SIM-UI standing lane: local 18-category/64-tile rendering is immediate and taxonomy API failure no longer clears the board. The SIM-063 plan is committed at docs/architecture/SIM-063_MOODBOARD_RESILIENCE_AND_SERVICE_TAXONOMY_ALIGNMENT.md. It covers a fail-soft optional metadata endpoint, false-by-default taxonomy capability seeds that preserve operator toggles on conflict, canonical provider tenancy, legacy bridge retention, safe exact-slug mapping, and read-only verification. No hosted schema/data changes or deployments are authorized.",
           "completedAt": "2026-12-30T20:01:09.865Z"
+        },
+        "plan": {
+          "evidence": "Owner instruction 'Proceed' given in direct response to the SIM-063 plan approval request. Approved plan: docs/architecture/SIM-063_MOODBOARD_RESILIENCE_AND_SERVICE_TAXONOMY_ALIGNMENT.md. Approval is limited to repository implementation on codex/simatu-work and verification. It does not authorize hosted Supabase DDL/DML, migration execution, category activation, provider publishing activation, deployments, or operations on beta/main.",
+          "completedAt": "2026-12-30T20:10:46.323Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "0419754d0e7ce09430e1a90ba33b281106914f54"
         }
       },
       "checkpoints": [
@@ -10180,6 +10186,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-30T20:10:46.323Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -10189,7 +10203,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T17:36:38.156Z",
-      "updatedAt": "2026-12-30T20:01:09.865Z",
+      "updatedAt": "2026-12-30T20:10:46.323Z",
       "activatedAt": "2026-12-30T19:47:21.670Z"
     }
   ],
