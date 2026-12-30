@@ -274,7 +274,7 @@ describe('public provider service discovery', () => {
 
     expect(response.status).toBe(200);
     const sql = mocks.query.mock.calls[0][0] as string;
-    expect(sql).toContain("p.profile_status = 'published'");
+    expect(sql).toContain("profile.profile_status = 'published'");
     expect(sql).toContain("s.status = 'published'");
     expect(sql).toContain("participation.participation_status = 'approved'");
     expect(sql).toContain('category.discovery_visible IS TRUE');
