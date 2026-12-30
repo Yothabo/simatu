@@ -418,7 +418,7 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
   public_budget_minor BIGINT CHECK (public_budget_minor IS NULL OR public_budget_minor >= 0),
   public_notes TEXT CHECK (public_notes IS NULL OR length(public_notes) <= 2000),
   request_status TEXT NOT NULL DEFAULT 'open'
-    CHECK (request_status IN ('open', 'offered', 'accepted', 'cancelled', 'expired', 'completed', 'disputed')),
+    CHECK (request_status IN ('open', 'offered', 'accepted', 'cancelled', 'expired', 'completed', 'no_show', 'disputed')),
   accepted_provider_id UUID REFERENCES public.providers(id) ON DELETE RESTRICT,
   accepted_recipient_id UUID,
   booking_id UUID,
