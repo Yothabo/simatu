@@ -892,8 +892,7 @@ async function providerAction(request, pool, body) {
          FOR UPDATE OF w, r`,
         [body.waitlistId, provider],
       );
-      if (!waitlist.rowCount || waitlist.rows[0].waitlist_status !== 'waiting'
-        || waitlist.rows[0].request_status !== 'open' || new Date(waitlist.rows[0].expires_at).getTime() <= Date.now()) {
+      if (!waitlist.rowCount) {
         await client.query('ROLLBACK');
         return json({ error: 'This waitlist request is no longer available.' }, 409);
       }
@@ -907,6 +906,11 @@ async function providerAction(request, pool, body) {
       if (replay.rowCount) {
         await client.query('COMMIT');
         return json({ offered: true, request_id: row.request_id, idempotent_replay: true });
+      }
+      if (row.waitlist_status !== 'waiting' || row.request_status !== 'open'
+        || new Date(row.expires_at).getTime() <= Date.now()) {
+        await client.query('ROLLBACK');
+        return json({ error: 'This waitlist request is no longer available.' }, 409);
       }
       const available = await client.query(
         'SELECT public.provider_service_slot_is_available($1,$2::timestamptz,$3::timestamptz) AS available',
@@ -1750,12 +1754,6 @@ async function customerBookingAction(request, pool, body) {
       );
     }
     if (booking.request_id && nextStatus === 'disputed') {
-      await client.query(
-        "UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
-        [booking.request_id],
-      );
-    }
-    if (nextStatus === 'disputed' && booking.request_id) {
       await client.query(
         "UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
         [booking.request_id],
