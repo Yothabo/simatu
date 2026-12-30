@@ -338,7 +338,7 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
     ...(deferredPaths.length ? { deferredPaths, deferredToTask: delegatedTask.id } : {})
   });
   task.updatedAt = new Date().toISOString();
-  return paths;
+  return recordedPaths;
 }
 
 function read() {
