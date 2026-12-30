@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-061",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T03:41:45.443Z",
+  "updatedAt": "2026-12-30T03:44:10.589Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9516,7 +9516,7 @@
       "title": "Preserve completed delegated scope for historical path reconciliation",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -9540,6 +9540,10 @@
           "completedAt": "2026-12-30T03:36:00.209Z",
           "approvedToImplement": true,
           "implementationBaseSha": "090b937da349d5e5910b56933ec16d354aefad9a"
+        },
+        "implement": {
+          "evidence": "Implementation complete. Added `resolveDelegatedTask`, which returns SIM-060's registered scope for SIM-050 historical path reconciliation regardless of SIM-060 lifecycle status. The CLI now uses this resolver rather than excluding completed tasks. Tests verify completed SIM-060 scope remains usable, missing SIM-060 returns null, non-SIM-050 tasks receive no delegation, and the existing delegated-path recorder still records completed-task paths. Documentation now states that completed task scope remains available for historical audit/reconciliation. Committed paths were recorded through the task controller and validated against SIM-061's declared scope.",
+          "completedAt": "2026-12-30T03:44:10.589Z"
         }
       },
       "checkpoints": [
@@ -9578,6 +9582,14 @@
             "scripts/task-controller.mjs",
             "tests/task-controller.test.mjs"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-30T03:44:10.589Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -9591,7 +9603,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T03:24:44.726Z",
-      "updatedAt": "2026-12-30T03:41:45.443Z",
+      "updatedAt": "2026-12-30T03:44:10.589Z",
       "activatedAt": "2026-12-30T03:27:00.829Z"
     }
   ],
