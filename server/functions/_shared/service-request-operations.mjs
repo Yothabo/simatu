@@ -545,7 +545,7 @@ async function providerAction(request, pool, body) {
   const providerId = String(body.providerId || '');
   const auth = await requireProviderMember(request, pool, { providerId, allowedRoles: ['owner', 'admin', 'operations', 'worker'] });
   if (auth.error) return json({ error: auth.error }, auth.status);
-  if (!uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
+  if (body.action !== 'submit_service_for_review' && !uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
 
