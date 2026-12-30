@@ -64,6 +64,26 @@ describe('remote task request schema', () => {
       tasks: [{ id: 'SIM-065', status: 'active' }]
     })).not.toThrow();
   });
+  it('validates and forwards historical task archive reconstruction', () => {
+    const archive = request({
+      command: 'archive-history',
+      taskId: 'SIM-065',
+      args: {
+        ids: ['SIM-001', 'SIM-043'],
+        reason: 'Rebuild the archive from the pre-compaction register.',
+        source: '8aea119cc241ff1cd86dce08feaabf3611987e96',
+        supersededIds: ['SIM-043']
+      }
+    });
+    expect(buildControllerArgs(validateRequest(archive, archive.requestId))).toEqual([
+      'archive-history', 'SIM-065', '--ids', 'SIM-001;SIM-043',
+      '--reason', 'Rebuild the archive from the pre-compaction register.',
+      '--source', '8aea119cc241ff1cd86dce08feaabf3611987e96',
+      '--superseded-ids', 'SIM-043'
+    ]);
+    expect(() => validateRequest({ ...archive, args: { ...archive.args, source: 'short' } }, archive.requestId))
+      .toThrow(/full 40-character commit SHA/);
+  });
   it('validates and forwards owner-authorized task scope amendments', () => {
     const amendment = request({
       command: 'amend-scope',
