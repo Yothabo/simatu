@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-035",
+  "command": "record-check",
+  "taskId": "SIM-060",
+  "args": {
+    "name": "Remote task processor verification",
+    "status": "passed",
+    "details": "Process owner task request job in Simatu Build Verification run 52668613471 passed, including task-controller execution, scope and register checks, architecture checks, TypeScript, production build and unit tests; request req-20261230-034 was archived only after all checks passed."
+  }
+}
