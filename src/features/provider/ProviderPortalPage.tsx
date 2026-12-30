@@ -589,7 +589,7 @@ export default function ProviderPortalPage() {
                           <p className="text-xs font-medium text-zinc-300">High-level commission allocations</p>
                           {Object.entries(selectedCommissionStatement.high_level_allocations).map(([category,amount]) => (
                             <div key={category} className="flex justify-between gap-3 text-xs text-zinc-400">
-                              <span>{category.replaceAll('_',' ')}</span><span>{money(amount)}</span>
+                              <span>{category.replace(/_/g,' ')}</span><span>{money(amount)}</span>
                             </div>
                           ))}
                         </div>
