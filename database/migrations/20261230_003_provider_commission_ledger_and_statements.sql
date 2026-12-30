@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_obligations (
     (obligation_status = 'held' AND captured_at IS NULL AND released_at IS NULL)
     OR (obligation_status = 'captured' AND captured_at IS NOT NULL AND released_at IS NULL)
     OR (obligation_status = 'released' AND captured_at IS NULL AND released_at IS NOT NULL)
+    OR (obligation_status = 'reversed' AND captured_at IS NOT NULL AND released_at IS NOT NULL)
     OR (obligation_status = 'no_charge' AND commission_amount_minor = 0 AND captured_at IS NULL AND released_at IS NULL)
   )
 );
@@ -293,6 +294,72 @@ DROP TRIGGER IF EXISTS provider_commission_statement_lines_immutable ON public.p
 CREATE TRIGGER provider_commission_statement_lines_immutable
 BEFORE UPDATE OR DELETE ON public.provider_commission_statement_lines
 FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+
+
+CREATE OR REPLACE FUNCTION public.protect_provider_commission_obligation_snapshot()
+RETURNS TRIGGER LANGUAGE plpgsql AS $function$
+BEGIN
+  IF NEW.booking_id IS DISTINCT FROM OLD.booking_id
+    OR NEW.provider_id IS DISTINCT FROM OLD.provider_id
+    OR NEW.policy_id IS DISTINCT FROM OLD.policy_id
+    OR NEW.policy_approval_id IS DISTINCT FROM OLD.policy_approval_id
+    OR NEW.currency_code IS DISTINCT FROM OLD.currency_code
+    OR NEW.gross_amount_minor IS DISTINCT FROM OLD.gross_amount_minor
+    OR NEW.commission_basis_points IS DISTINCT FROM OLD.commission_basis_points
+    OR NEW.commission_amount_minor IS DISTINCT FROM OLD.commission_amount_minor
+    OR NEW.provider_net_minor IS DISTINCT FROM OLD.provider_net_minor
+    OR NOT (
+      (OLD.obligation_status='held' AND NEW.obligation_status IN ('captured','released'))
+      OR (OLD.obligation_status='captured' AND NEW.obligation_status='reversed')
+    ) THEN
+    RAISE EXCEPTION 'Commission obligation snapshots are immutable; only valid lifecycle transitions are permitted.'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+DROP TRIGGER IF EXISTS provider_commission_obligation_snapshot_guard ON public.provider_commission_obligations;
+CREATE TRIGGER provider_commission_obligation_snapshot_guard
+BEFORE UPDATE ON public.provider_commission_obligations
+FOR EACH ROW EXECUTE FUNCTION public.protect_provider_commission_obligation_snapshot();
+
+DROP TRIGGER IF EXISTS provider_commission_policy_approvals_immutable ON public.provider_commission_policy_approvals;
+CREATE TRIGGER provider_commission_policy_approvals_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_policy_approvals
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_internal_costs_immutable ON public.provider_commission_internal_costs;
+CREATE TRIGGER provider_commission_internal_costs_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_internal_costs
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+DROP TRIGGER IF EXISTS provider_commission_community_movements_immutable ON public.provider_commission_community_movements;
+CREATE TRIGGER provider_commission_community_movements_immutable
+BEFORE UPDATE OR DELETE ON public.provider_commission_community_movements
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+
+CREATE OR REPLACE FUNCTION public.protect_provider_commission_topup()
+RETURNS TRIGGER LANGUAGE plpgsql AS $function$
+BEGIN
+  IF NEW.id IS DISTINCT FROM OLD.id OR NEW.provider_id IS DISTINCT FROM OLD.provider_id
+    OR NEW.amount_minor IS DISTINCT FROM OLD.amount_minor
+    OR NEW.currency_code IS DISTINCT FROM OLD.currency_code
+    OR NEW.bank_reference IS DISTINCT FROM OLD.bank_reference
+    OR NEW.evidence_reference IS DISTINCT FROM OLD.evidence_reference
+    OR NEW.submitted_by IS DISTINCT FROM OLD.submitted_by
+    OR NEW.created_at IS DISTINCT FROM OLD.created_at
+    OR NOT (
+      (OLD.topup_status='pending' AND NEW.topup_status IN ('verified','rejected'))
+      OR (OLD.topup_status='verified' AND NEW.topup_status='posted')
+    ) THEN
+    RAISE EXCEPTION 'Provider top-up evidence is immutable; only verified state transitions are permitted.'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+DROP TRIGGER IF EXISTS provider_commission_topup_guard ON public.provider_commission_topups;
+CREATE TRIGGER provider_commission_topup_guard
+BEFORE UPDATE ON public.provider_commission_topups
+FOR EACH ROW EXECUTE FUNCTION public.protect_provider_commission_topup();
 
 CREATE OR REPLACE FUNCTION public.assert_provider_commission_journal_balanced()
 RETURNS TRIGGER LANGUAGE plpgsql AS $function$
@@ -520,9 +587,9 @@ BEGIN
   FROM public.provider_commission_obligations
   WHERE booking_id = NEW.id
   FOR UPDATE;
-  IF NOT FOUND OR v_obligation.obligation_status <> 'held' THEN RETURN NEW; END IF;
+  IF NOT FOUND THEN RETURN NEW; END IF;
 
-  IF NEW.status = 'completed' THEN
+  IF NEW.status = 'completed' AND v_obligation.obligation_status = 'held' THEN
     UPDATE public.provider_commission_accounts
     SET held_minor = held_minor - v_obligation.commission_amount_minor,
         captured_minor = captured_minor + v_obligation.commission_amount_minor,
@@ -545,7 +612,7 @@ BEGIN
     UPDATE public.provider_commission_obligations
     SET obligation_status = 'captured', captured_at = NOW()
     WHERE id = v_obligation.id;
-  ELSIF NEW.status = 'cancelled' THEN
+  ELSIF NEW.status = 'cancelled' AND v_obligation.obligation_status = 'held' THEN
     UPDATE public.provider_commission_accounts
     SET held_minor = held_minor - v_obligation.commission_amount_minor,
         available_minor = available_minor + v_obligation.commission_amount_minor,
@@ -566,6 +633,28 @@ BEGIN
     );
     UPDATE public.provider_commission_obligations
     SET obligation_status = 'released', released_at = NOW()
+    WHERE id = v_obligation.id;
+  ELSIF NEW.status = 'cancelled' AND v_obligation.obligation_status = 'captured' THEN
+    UPDATE public.provider_commission_accounts
+    SET captured_minor = captured_minor - v_obligation.commission_amount_minor,
+        available_minor = available_minor + v_obligation.commission_amount_minor,
+        version = version + 1, updated_at = NOW()
+    WHERE provider_id = NEW.provider_id AND currency_code = v_obligation.currency_code
+      AND captured_minor >= v_obligation.commission_amount_minor;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Provider commission captured balance is inconsistent.'
+        USING ERRCODE = '23514';
+    END IF;
+    PERFORM public.post_provider_commission_journal(
+      NEW.provider_id, 'reversal', NEW.id, 'booking-reversal:' || NEW.id::text,
+      'Commission reversed after provider-favourable dispute resolution',
+      jsonb_build_array(
+        jsonb_build_object('account_code','platform_commission_clearing','debit_minor',v_obligation.commission_amount_minor,'credit_minor',0),
+        jsonb_build_object('account_code','provider_available','debit_minor',0,'credit_minor',v_obligation.commission_amount_minor)
+      )
+    );
+    UPDATE public.provider_commission_obligations
+    SET obligation_status = 'reversed', released_at = NOW()
     WHERE id = v_obligation.id;
   END IF;
   -- Disputes and no-shows retain the hold until an explicit resolution/policy.
