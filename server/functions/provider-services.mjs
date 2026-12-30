@@ -36,6 +36,7 @@ const fieldMap = {
   capacityPerSlot: 'capacity_per_slot',
   minimumParticipants: 'minimum_participants',
   maximumParticipants: 'maximum_participants',
+  negotiationEnabled: 'negotiation_enabled',
 };
 
 function resolveStore(admin, request, body = {}) {
@@ -87,6 +88,7 @@ function validateCore(body) {
     if (body[field] !== undefined && body[field] !== null && (!Number.isSafeInteger(body[field]) || body[field] < 0)) return field + ' must be a non-negative integer.';
   }
   if (body.requiresApproval !== undefined && typeof body.requiresApproval !== 'boolean') return 'requiresApproval must be a boolean.';
+  if (body.negotiationEnabled !== undefined && typeof body.negotiationEnabled !== 'boolean') return 'negotiationEnabled must be a boolean.';
   if (body.description != null && (typeof body.description !== 'string' || body.description.length > 10000)) return 'description must be 10000 characters or fewer.';
   if (body.price !== undefined) {
     const price = body.price;
@@ -136,7 +138,7 @@ export default async function handler(request) {
               s.delivery_model, s.delivery_mode, s.duration_minutes,
               s.buffer_before_minutes, s.buffer_after_minutes, s.requires_approval,
               s.lead_time_minutes, s.booking_window_days, s.capacity_per_slot,
-              s.minimum_participants, s.maximum_participants, s.status,
+              s.minimum_participants, s.maximum_participants, s.negotiation_enabled, s.status,
               s.created_at, s.updated_at,
               COALESCE((SELECT json_agg(json_build_object(
                 'id', p.id, 'price_type', p.price_type, 'amount_minor', p.amount_minor,
@@ -255,8 +257,8 @@ export default async function handler(request) {
           return json({ error: eligibility.error }, 422);
         }
         const inserted = await client.query(
-          'INSERT INTO public.provider_services (store_id, name, slug, description, marketplace_category_id, marketplace_subcategory_id, service_category_slug, service_subcategory_slug, delivery_model, delivery_mode, duration_minutes, buffer_before_minutes, buffer_after_minutes, requires_approval, lead_time_minutes, booking_window_days, capacity_per_slot, minimum_participants, maximum_participants) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING *',
-          [storeId, body.name.trim(), body.slug, body.description ?? null, body.marketplaceCategoryId, body.marketplaceSubcategoryId ?? null, body.serviceCategorySlug, body.serviceSubcategorySlug ?? null, body.deliveryModel, body.deliveryMode, body.durationMinutes ?? null, body.bufferBeforeMinutes ?? 0, body.bufferAfterMinutes ?? 0, body.requiresApproval ?? true, body.leadTimeMinutes ?? 0, body.bookingWindowDays ?? null, body.capacityPerSlot ?? null, body.minimumParticipants ?? null, body.maximumParticipants ?? null],
+          'INSERT INTO public.provider_services (store_id, name, slug, description, marketplace_category_id, marketplace_subcategory_id, service_category_slug, service_subcategory_slug, delivery_model, delivery_mode, duration_minutes, buffer_before_minutes, buffer_after_minutes, requires_approval, lead_time_minutes, booking_window_days, capacity_per_slot, minimum_participants, maximum_participants, negotiation_enabled) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20) RETURNING *',
+          [storeId, body.name.trim(), body.slug, body.description ?? null, body.marketplaceCategoryId, body.marketplaceSubcategoryId ?? null, body.serviceCategorySlug, body.serviceSubcategorySlug ?? null, body.deliveryModel, body.deliveryMode, body.durationMinutes ?? null, body.bufferBeforeMinutes ?? 0, body.bufferAfterMinutes ?? 0, body.requiresApproval ?? true, body.leadTimeMinutes ?? 0, body.bookingWindowDays ?? null, body.capacityPerSlot ?? null, body.minimumParticipants ?? null, body.maximumParticipants ?? null, body.negotiationEnabled === true],
         );
         if (body.price && typeof body.price === 'object') {
           const price = body.price;
