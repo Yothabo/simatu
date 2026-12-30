@@ -112,7 +112,7 @@ WITH categories(slug,name,description,sort_order,subcategories) AS (
 )
 INSERT INTO public.service_taxonomy_categories
   (slug,name,description,sort_order,discovery_visible,provider_onboarding_enabled,service_publishing_enabled,booking_request_enabled,waitlist_enabled,negotiation_enabled)
-SELECT slug,name,description,sort_order,TRUE,TRUE,TRUE,TRUE,FALSE,FALSE
+SELECT slug,name,description,sort_order,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
 FROM categories
 ON CONFLICT (slug) DO UPDATE SET
   name=EXCLUDED.name, description=EXCLUDED.description, sort_order=EXCLUDED.sort_order,
@@ -144,7 +144,7 @@ INSERT INTO public.service_taxonomy_subcategories
 SELECT item.slug, categories.slug,
        initcap(replace(item.slug,'-',' ')),
        item.ordinality::integer,
-       TRUE,TRUE,TRUE,TRUE,FALSE,FALSE
+       FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
 FROM categories
 CROSS JOIN LATERAL jsonb_array_elements_text(categories.subcategories) WITH ORDINALITY AS item(slug,ordinality)
 ON CONFLICT (slug) DO UPDATE SET
