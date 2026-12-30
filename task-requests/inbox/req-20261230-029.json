@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-029",
+  "command": "advance",
+  "taskId": "SIM-060",
+  "args": {
+    "evidence": "Inspected the task controller's committed-path recorder, remote request processor, regression tests and remote-control documentation. Confirmed the production recorder splits git diff --name-only output on a literal backslash-n string, while existing unit fixtures use the same literal delimiter and therefore mask the defect. Confirmed delegated path recording is intended to assign SIM-050 implementation files to SIM-050 and controller/processor files to the explicitly scoped SIM-060 governance task. Confirmed remote requests accept record-committed with a full baseline SHA, but the documentation omits that command. No source changes made during inspection."
+  }
+}
