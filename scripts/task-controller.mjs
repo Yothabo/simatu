@@ -301,6 +301,40 @@ export function canComplete(task, verifyEvidence = '') {
     && task.finalDiffReviewed === true;
 }
 
+
+export function recordCommittedPaths(task, baseSha, runGit = execFileSync) {
+  if (!/^[a-f0-9]{40}$/i.test(baseSha || '')) throw new Error('Committed-path recording requires a full 40-character base commit SHA.');
+  if (task.currentStage !== 'implement' || task.stageRecords?.plan?.approvedToImplement !== true) {
+    throw new Error('Committed paths can only be recorded for an implementation with an approved plan.');
+  }
+  const subject = runGit('git', ['show', '-s', '--format=%s', baseSha], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  if (subject !== 'chore(tasks): approve SIM-050 implementation plan') {
+    throw new Error('Base commit must be the recorded SIM-050 implementation approval commit.');
+  }
+  runGit('git', ['merge-base', '--is-ancestor', baseSha, 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const output = runGit('git', ['diff', '--name-only', baseSha, 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const paths = [...new Set(output.split('\\n').filter(Boolean))]
+    .filter(file => file !== 'tasks/register.json'
+      && !file.startsWith('task-requests/inbox/')
+      && !file.startsWith('task-requests/processed/'))
+    .sort();
+  if (!paths.length) throw new Error('No committed implementation paths were found after the approved plan commit.');
+  const scope = Array.isArray(task.scope) ? task.scope : [];
+  const outside = paths.filter(file => !scope.some(entry => file === entry || file.startsWith(entry.endsWith('/') ? entry : entry + '/')));
+  if (outside.length) throw new Error('Committed implementation contains out-of-scope paths: ' + outside.join(', '));
+  task.changedFiles = [...new Set([...(task.changedFiles || []), ...paths])].sort();
+  task.checkpoints.push({
+    note: 'Committed implementation paths recorded from the approved plan baseline.',
+    stage: task.currentStage,
+    createdAt: new Date().toISOString(),
+    branch: 'codex/simatu-work',
+    gitStatus: 'committed range ' + baseSha + '..HEAD',
+    changedFiles: paths
+  });
+  task.updatedAt = new Date().toISOString();
+  return paths;
+}
+
 function read() {
   return JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
 }
@@ -533,6 +567,13 @@ function execute(command, args) {
     return;
   }
 
+  if (command === 'record-committed') {
+    const paths = recordCommittedPaths(task, required(values, 'base'));
+    write(data);
+    console.log('Recorded ' + paths.length + ' committed implementation paths.');
+    return;
+  }
+
   if (command === 'checkpoint') {
     task.checkpoints.push({
       note: required(values, 'note'),
@@ -605,7 +646,7 @@ function execute(command, args) {
     return;
   }
 
-  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, pause, resume, advance, checkpoint, record-check, review-diff, complete, block.');
+  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, pause, resume, advance, checkpoint, record-committed, record-check, review-diff, complete, block.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
