@@ -20,25 +20,31 @@ export default async (request) => {
   try {
     const queryStartedAt = performance.now();
     const result = await pool.query(`
-      SELECT t.id,t.title,t.image_url,t.alt_text,t.subtitle,t.destination_path,t.sort_order,
-             c.name AS category_name,c.slug AS category_slug
-      FROM public.marketplace_discovery_tiles t
-      JOIN public.marketplace_categories c ON c.id=t.marketplace_category_id
-      WHERE t.is_active IS TRUE
-        AND c.is_active IS TRUE
-        AND c.publication_status='published'
-        AND c.audience_policy='general'
-      ORDER BY t.sort_order,t.title
+      SELECT c.slug AS category_slug, c.name AS category_name,
+             c.description AS subtitle, c.sort_order,
+             media.jpeg_path AS image_path, media.jxl_path AS image_jxl_path,
+             media.alt_text AS alt_text
+      FROM public.service_taxonomy_categories c
+      LEFT JOIN public.marketplace_content_media media
+        ON media.id = c.image_media_id AND media.retired_at IS NULL
+      WHERE c.discovery_visible IS TRUE
+      ORDER BY c.sort_order, c.slug
     `);
+    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+    const publicMediaUrl = (path) => path && storageBase
+      ? `${storageBase}/storage/v1/object/public/marketplace-media/${path.split('/').map(encodeURIComponent).join('/')}`
+      : null;
+    const tiles = result.rows.map(({ image_path, image_jxl_path, ...tile }) => ({
+      ...tile,
+      image_url: publicMediaUrl(image_path),
+      image_jxl_url: publicMediaUrl(image_jxl_path),
+    }));
     const queryDurationMs = Math.round(performance.now() - queryStartedAt);
-    // Discovery tiles own their imagery and alt text. Category imagery belongs
-    // to category cards and must not override tile-specific content.
-    const tiles = result.rows;
     return Response.json({ tiles }, {
       headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600', 'Server-Timing': `db;dur=${queryDurationMs}` },
     });
   } catch (error) {
-    console.error('[marketplace-discovery-tiles] read failed', error?.code || error?.message);
+    console.error('[marketplace-discovery-tiles] service taxonomy read failed', error?.code || error?.message);
     return Response.json({ error: 'Discovery tiles unavailable.' }, {
       status: 500,
       headers: { 'Cache-Control': 'no-store' },
