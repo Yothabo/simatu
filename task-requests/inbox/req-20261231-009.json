@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-009",
+  "command": "pause",
+  "taskId": "SIM-063",
+  "args": {
+    "reason": "Pause briefly to repair the generic committed-path ownership resolver in SIM-064. The record-committed operation exposed a legacy hard-coded SIM-050/SIM-060 delegation that cannot assign SIM-063 and SIM-064 changes safely. Preserve SIM-063 implementation and verification scope; no application changes or hosted operations are being rolled back."
+  }
+}
