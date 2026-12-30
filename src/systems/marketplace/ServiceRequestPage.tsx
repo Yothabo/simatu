@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { customerSupabase } from '../customer-identity/customerAuth';
@@ -16,10 +17,10 @@ type CustomerRequest = {
   public_budget_minor: number | null; public_notes: string | null;
   request_status: string; expires_at: string; offers: Offer[];
 };
-const panel: React.CSSProperties = { border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18 };
-const field: React.CSSProperties = { width: '100%', border: '1px solid #3a3c43', borderRadius: 10, background: '#111216', color: '#fff', padding: '11px 12px' };
-const primary: React.CSSProperties = { border: 0, borderRadius: 10, background: '#d9f99d', color: '#111216', padding: '10px 14px', fontWeight: 700, cursor: 'pointer' };
-const secondary: React.CSSProperties = { border: '1px solid #42454d', borderRadius: 10, background: '#22242a', color: '#f4f4f5', padding: '9px 12px', fontWeight: 600, cursor: 'pointer' };
+const panel: CSSProperties = { border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18 };
+const field: CSSProperties = { width: '100%', border: '1px solid #3a3c43', borderRadius: 10, background: '#111216', color: '#fff', padding: '11px 12px' };
+const primary: CSSProperties = { border: 0, borderRadius: 10, background: '#d9f99d', color: '#111216', padding: '10px 14px', fontWeight: 700, cursor: 'pointer' };
+const secondary: CSSProperties = { border: '1px solid #42454d', borderRadius: 10, background: '#22242a', color: '#f4f4f5', padding: '9px 12px', fontWeight: 600, cursor: 'pointer' };
 const money = (minor: number | null) => minor == null ? 'Not shared' : new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(minor / 100);
 const displayTime = (value: string, timezone: string) => new Intl.DateTimeFormat('en-ZA', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(value));
 
