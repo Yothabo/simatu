@@ -56,7 +56,7 @@ BEGIN
       REFERENCES public.service_taxonomy_subcategories(slug) ON DELETE RESTRICT
       NOT VALID;
   END IF;
-END $;
+END $$;
 
 ALTER TABLE public.provider_services
   VALIDATE CONSTRAINT provider_services_service_category_fkey;
