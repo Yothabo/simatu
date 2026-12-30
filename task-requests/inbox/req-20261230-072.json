@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-072",
+  "command": "complete",
+  "taskId": "SIM-051",
+  "args": {
+    "evidence": "SIM-051 reached VERIFY. GitHub Actions full verification passed task-register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests; Supabase read-only audit passed. Final baseline-to-head source diff was reviewed and confirmed. No hosted migration/data writes or deployments were performed.",
+    "outstanding": [
+      "Reconcile SIM-051 changedFiles ledger: three reviewed in-scope files were absent from the recorded list—server/functions/provider-discovery.mjs, tests/unit/provider-discovery-contract.test.ts, tests/unit/provider-service-catalogue-api.test.ts. Their content was reviewed; this is a task metadata audit gap, not an out-of-scope code change."
+    ]
+  }
+}
