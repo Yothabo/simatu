@@ -74,6 +74,7 @@ export default async function handler(request) {
           ) ORDER BY media.sort_order)
           FROM public.provider_service_media media WHERE media.service_id = s.id
         ), '[]'::json) AS media,
+        (category.booking_request_enabled AND COALESCE(subcategory.booking_request_enabled, TRUE)) AS booking_request_enabled,
         (category.waitlist_enabled AND COALESCE(subcategory.waitlist_enabled, TRUE)) AS waitlist_enabled,
         (s.negotiation_enabled AND category.negotiation_enabled
           AND COALESCE(subcategory.negotiation_enabled, TRUE)) AS negotiation_enabled,
@@ -97,8 +98,6 @@ export default async function handler(request) {
       JOIN public.service_taxonomy_categories category
         ON category.slug = s.service_category_slug
        AND category.discovery_visible IS TRUE
-       AND category.service_publishing_enabled IS TRUE
-       AND category.booking_request_enabled IS TRUE
       LEFT JOIN public.service_taxonomy_subcategories subcategory
         ON subcategory.slug = s.service_subcategory_slug
        AND subcategory.category_slug = category.slug
@@ -111,8 +110,6 @@ export default async function handler(request) {
         AND (s.service_subcategory_slug IS NULL OR (
           subcategory.slug IS NOT NULL
           AND subcategory.discovery_visible IS TRUE
-          AND subcategory.service_publishing_enabled IS TRUE
-          AND subcategory.booking_request_enabled IS TRUE
         ))
         AND ($1::uuid IS NULL OR s.id = $1)
         AND ($2::text IS NULL OR category.slug = $2)
