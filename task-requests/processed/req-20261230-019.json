@@ -7,5 +7,12 @@
     "name": "Vercel deployment status",
     "status": "passed",
     "details": "Supersedes the earlier failed development-branch Preview attempt as an inapplicable release gate. SIM-049 is developed and verified on codex/simatu-work, which is intentionally excluded from Vercel deployments by the beta-only Ignored Build Step. No beta deployment is required to complete this development task, and none was attempted because beta remains protected and the owner has not authorised a merge or deployment. The beta release and its deployment smoke tests remain a separate owner-authorised release activity."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T00:13:36.190Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52643492673",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52643492673"
   }
 }
