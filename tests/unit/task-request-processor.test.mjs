@@ -118,7 +118,7 @@ function fixtureGit(cwd, args) {
   return result.stdout.trim();
 }
 
-function createProcessorFixture() {
+function createProcessorFixture({ command = 'checkpoint', taskId = 'SIM-059', args: requestArgs } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'simatu-remote-task-'));
   const cwd = path.join(root, 'repo');
   const remote = path.join(root, 'remote.git');
@@ -132,8 +132,8 @@ function createProcessorFixture() {
   fs.mkdirSync(path.join(cwd, 'task-requests', 'inbox'), { recursive: true });
   fs.writeFileSync(path.join(cwd, 'scripts', 'task-controller.mjs'), '// Stubbed by the processor transaction test.\n');
   fs.writeFileSync(path.join(cwd, 'tasks', 'register.json'), JSON.stringify({
-    activeTaskId: 'SIM-059',
-    tasks: [{ id: 'SIM-059', status: 'active' }]
+    activeTaskId: taskId,
+    tasks: [{ id: taskId, status: 'active' }]
   }, null, 2) + '\n');
   fixtureGit(cwd, ['add', '.']);
   fixtureGit(cwd, ['commit', '-m', 'test fixture baseline']);
@@ -146,9 +146,9 @@ function createProcessorFixture() {
   fs.writeFileSync(path.join(cwd, requestPath), JSON.stringify({
     version: 1,
     requestId,
-    command: 'checkpoint',
-    taskId: 'SIM-059',
-    args: { note: 'Exercise remote processor transaction semantics.' }
+    command,
+    taskId,
+    args: typeof requestArgs === 'function' ? requestArgs({ before }) : (requestArgs || { note: 'Exercise remote processor transaction semantics.' })
   }, null, 2) + '\n');
   fixtureGit(cwd, ['add', requestPath]);
   fixtureGit(cwd, ['commit', '-m', 'submit processor transaction test request']);
@@ -167,10 +167,10 @@ function createProcessorFixture() {
     GITHUB_RUN_ID: '987654321',
     GITHUB_SERVER_URL: 'https://github.com'
   };
-  return { root, cwd, remote, requestId, requestPath, after, env };
+  return { root, cwd, remote, requestId, requestPath, before, after, env };
 }
 
-function processorTestRunner(failureAt) {
+function processorTestRunner(failureAt, controllerCalls = []) {
   return (command, args, cwd, label) => {
     if (command === 'git') {
       if (args[0] === 'push' && failureAt === 'push') {
@@ -183,6 +183,7 @@ function processorTestRunner(failureAt) {
       return;
     }
     if (command === process.execPath) {
+      controllerCalls.push(args);
       if (failureAt === 'controller') throw new Error('Simulated task-controller failure.');
       return;
     }
@@ -209,6 +210,32 @@ describe('remote task request transaction semantics', () => {
       expect(fixtureGit(fixture.remote, ['rev-parse', 'refs/heads/codex/simatu-work'])).toBe(fixture.after);
       const remoteRequest = fixtureGit(fixture.cwd, ['--git-dir', fixture.remote, 'show', 'refs/heads/codex/simatu-work:' + fixture.requestPath]);
       expect(JSON.parse(remoteRequest).requestId).toBe(fixture.requestId);
+    } finally {
+      fs.rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+
+  it('forwards record-committed through the controller and archives it only after verification', () => {
+    const fixture = createProcessorFixture({
+      command: 'record-committed',
+      taskId: 'SIM-060',
+      args: ({ before }) => ({ base: before })
+    });
+    const controllerCalls = [];
+    try {
+      processTaskRequest({
+        cwd: fixture.cwd,
+        env: fixture.env,
+        runCommand: processorTestRunner(null, controllerCalls)
+      });
+      expect(controllerCalls).toHaveLength(1);
+      expect(controllerCalls[0].slice(1)).toEqual([
+        'record-committed', 'SIM-060', '--base', fixture.before
+      ]);
+      const archivePath = path.join(fixture.cwd, 'task-requests', 'processed', fixture.requestId + '.json');
+      expect(fs.existsSync(path.join(fixture.cwd, fixture.requestPath))).toBe(false);
+      expect(fs.existsSync(archivePath)).toBe(true);
+      expect(JSON.parse(fs.readFileSync(archivePath, 'utf8')).command).toBe('record-committed');
     } finally {
       fs.rmSync(fixture.root, { recursive: true, force: true });
     }
