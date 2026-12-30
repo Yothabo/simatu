@@ -43,7 +43,17 @@ export default async function handler(request) {
          WHERE p.profile_status = 'pending_review'
          ORDER BY p.updated_at ASC`,
       );
-      return json({ profiles: result.rows });
+      const canonical = await pool.query(
+        `SELECT p.id AS provider_id, p.provider_type, p.display_name AS provider_name,
+                p.status AS provider_status, pp.display_name, pp.short_description,
+                pp.description, pp.contact_email, pp.contact_phone, pp.website_url,
+                pp.profile_status, pp.updated_at
+         FROM public.providers p
+         JOIN public.provider_profiles pp ON pp.provider_id = p.id
+         WHERE pp.profile_status = 'pending_review'
+         ORDER BY pp.updated_at ASC`,
+      );
+      return json({ profiles: result.rows, canonicalProfiles: canonical.rows });
     } catch (error) {
       console.error('[admin-provider-profile-reviews] queue failed', error?.code || error?.message);
       return json({ error: 'Provider profile review queue is unavailable.' }, 500);
@@ -51,6 +61,50 @@ export default async function handler(request) {
   }
 
   const body = await request.json().catch(() => null);
+  if (typeof body?.providerId === 'string') {
+    const providerId = body.providerId;
+    const decision = body.decision;
+    const note = typeof body.reviewNote === 'string' ? body.reviewNote.trim().slice(0, 1000) : null;
+    if (!uuidPattern.test(providerId) || !['published', 'draft', 'suspended'].includes(decision)) {
+      return json({ error: 'Valid canonical provider review details are required.' }, 400);
+    }
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const current = await client.query(
+        'SELECT status FROM public.providers WHERE id = $1 FOR UPDATE',
+        [providerId],
+      );
+      const profile = await client.query(
+        'SELECT profile_status FROM public.provider_profiles WHERE provider_id = $1 FOR UPDATE',
+        [providerId],
+      );
+      if (!current.rowCount || !profile.rowCount) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Canonical provider profile not found.' }, 404);
+      }
+      if (decision === 'published' && profile.rows[0].profile_status !== 'pending_review') {
+        await client.query('ROLLBACK');
+        return json({ error: 'Only a submitted profile can be published.' }, 409);
+      }
+      const providerStatus = decision === 'published' ? 'approved' : decision === 'suspended' ? 'suspended' : 'draft';
+      await client.query(
+        'UPDATE public.providers SET status = $1, reviewed_by = $2, reviewed_at = NOW(), review_note = $3, updated_at = NOW() WHERE id = $4',
+        [providerStatus, admin.id, note, providerId],
+      );
+      await client.query(
+        'UPDATE public.provider_profiles SET profile_status = $1, updated_at = NOW() WHERE provider_id = $2',
+        [decision, providerId],
+      );
+      await client.query('COMMIT');
+      return json({ reviewed: true, provider_id: providerId, provider_status: providerStatus, profile_status: decision });
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.error('[admin-provider-profile-reviews] canonical decision failed', error?.code || error?.message);
+      return json({ error: 'Unable to update canonical provider profile.' }, 500);
+    } finally { client.release(); }
+  }
+
   const storeId = typeof body?.storeId === 'string' ? body.storeId : '';
   const decision = body?.decision;
   if (!uuidPattern.test(storeId)) return json({ error: 'A valid storeId is required.' }, 400);
