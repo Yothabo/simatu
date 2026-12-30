@@ -277,8 +277,102 @@ async function createRequest(request, pool, body) {
     );
 
     if (!recipients.rowCount) {
-      await client.query('ROLLBACK');
-      return json({ error: 'No eligible provider currently matches this service, area and time. No request was created.' }, 422);
+      const waitlistCapability = await client.query(
+        `SELECT c.waitlist_enabled AS category_waitlist,
+                COALESCE(sc.waitlist_enabled, FALSE) AS subcategory_waitlist
+         FROM public.service_taxonomy_categories c
+         LEFT JOIN public.service_taxonomy_subcategories sc
+           ON sc.category_slug = c.slug AND sc.slug = $2
+         WHERE c.slug = $1`,
+        [categorySlug, subcategorySlug],
+      );
+      let waitlistCount = 0;
+      if (waitlistCapability.rows[0]?.category_waitlist
+        && (subcategorySlug === null || waitlistCapability.rows[0]?.subcategory_waitlist)) {
+        const waitlisted = await client.query(
+          `INSERT INTO public.service_waitlist_entries(request_id, provider_id, service_id)
+           SELECT DISTINCT ON (s.provider_id) $1, s.provider_id, s.id
+           FROM public.provider_services s
+           JOIN public.providers p ON p.id = s.provider_id AND p.status = 'approved'
+           JOIN public.provider_profiles pp ON pp.provider_id = p.id AND pp.profile_status = 'published'
+           JOIN public.provider_service_taxonomy_categories pc
+             ON pc.provider_id = p.id AND pc.category_slug = s.service_category_slug
+            AND pc.participation_status = 'approved'
+           JOIN public.service_taxonomy_categories c
+             ON c.slug = s.service_category_slug AND c.waitlist_enabled IS TRUE
+           LEFT JOIN public.service_taxonomy_subcategories sc
+             ON sc.category_slug = c.slug AND sc.slug = s.service_subcategory_slug
+           WHERE s.status = 'published'
+             AND s.service_category_slug = $2
+             AND ($3::text IS NULL OR s.service_subcategory_slug = $3)
+             AND ($4 = 'hybrid' OR s.delivery_mode = $4 OR s.delivery_mode = 'hybrid')
+             AND (s.service_subcategory_slug IS NULL OR sc.waitlist_enabled IS TRUE)
+             AND EXISTS (
+               SELECT 1 FROM public.provider_members m
+               WHERE m.provider_id = p.id AND m.membership_status = 'active'
+                 AND m.member_role IN ('owner','admin','operations','worker')
+             )
+             AND EXISTS (
+               SELECT 1 FROM public.provider_service_prices price
+               WHERE price.service_id = s.id AND price.provider_id = s.provider_id
+                 AND price.is_active IS TRUE AND price.valid_from <= NOW()
+                 AND (price.valid_until IS NULL OR price.valid_until > NOW())
+             )
+             AND NOT public.provider_service_slot_is_available(s.id, $5::timestamptz, $6::timestamptz)
+             AND (
+               $4 = 'remote'
+               OR ($4 = 'at_provider' AND EXISTS (
+                 SELECT 1 FROM public.provider_service_coverage cov
+                 JOIN public.store_service_locations l
+                   ON l.id = cov.location_id AND l.provider_id = cov.provider_id
+                 WHERE cov.provider_id = p.id AND cov.service_id = s.id
+                   AND cov.coverage_type = 'location' AND cov.is_active IS TRUE
+                   AND lower(l.locality) = lower($7)
+               ))
+               OR ($4 IN ('at_customer','venue') AND EXISTS (
+                 SELECT 1 FROM public.provider_service_coverage cov
+                 WHERE cov.provider_id = p.id AND cov.service_id = s.id AND cov.is_active IS TRUE
+                   AND (
+                     (cov.country_code = $8 AND (
+                       lower(cov.locality) = lower($7)
+                       OR (cov.locality IS NULL AND $9::text IS NOT NULL
+                         AND lower(cov.administrative_area) = lower($9))
+                     ))
+                     OR (cov.coverage_type = 'location' AND EXISTS (
+                       SELECT 1 FROM public.store_service_locations l
+                       WHERE l.id = cov.location_id AND l.provider_id = p.id
+                         AND l.country_code = $8 AND lower(l.locality) = lower($7)
+                     ))
+                   )
+               ))
+               OR ($4 = 'hybrid' AND s.delivery_mode = 'remote')
+             )
+           ORDER BY s.provider_id, s.id
+           ON CONFLICT (request_id, provider_id) DO NOTHING
+           RETURNING id`,
+          [serviceRequest.id, categorySlug, subcategorySlug, deliveryMode, startsAt, endsAt,
+            locality, countryCode, administrativeArea || null],
+        );
+        waitlistCount = waitlisted.rowCount;
+      }
+      if (!waitlistCount) {
+        await client.query('ROLLBACK');
+        return json({ error: 'No eligible provider currently matches this service, area and time. No request was created.' }, 422);
+      }
+      await client.query(
+        `INSERT INTO public.service_request_events
+          (request_id, actor_type, actor_user_id, event_type, event_payload)
+         VALUES ($1,'customer',$2,'request.waitlisted',$3::jsonb)`,
+        [serviceRequest.id, auth.user.id, JSON.stringify({
+          category_slug: categorySlug, subcategory_slug: subcategorySlug,
+          delivery_mode: deliveryMode, locality, waitlist_count: waitlistCount,
+        })],
+      );
+      await client.query('COMMIT');
+      return json({
+        request: serviceRequest, recipient_count: 0, waitlist_count: waitlistCount,
+        matching: { distance_calculated: latitude !== null, exact_address_shared: false },
+      }, 201);
     }
     await client.query(
       `INSERT INTO public.service_request_events
