@@ -10,6 +10,7 @@ type Offer = {
   message: string | null; offer_round: number; created_by_type: 'customer' | 'provider';
   offer_status: string; created_at: string;
 };
+type CustomerBooking = { id: string; booking_number: string; service_name: string; provider_name: string; starts_at: string; ends_at: string; timezone: string; status: string; amount_minor: number | null; currency_code: string; request_id: string };
 type CustomerRequest = {
   id: string; category_name: string; subcategory_name: string | null;
   delivery_mode: string; locality: string; administrative_area: string | null;
@@ -33,6 +34,7 @@ export default function ServiceRequestPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
+  const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
   const [subcategorySlug, setSubcategorySlug] = useState('nails-and-nail-art');
   const [deliveryMode, setDeliveryMode] = useState('at_customer');
@@ -78,8 +80,12 @@ export default function ServiceRequestPage() {
   const loadRequests = useCallback(async () => {
     if (!session) return;
     try {
-      const payload = await api('/api/provider-bookings?view=my_requests');
+      const [payload, bookingPayload] = await Promise.all([
+        api('/api/provider-bookings?view=my_requests'),
+        api('/api/provider-bookings?view=my_bookings'),
+      ]);
       setRequests(Array.isArray(payload.requests) ? payload.requests : []);
+      setBookings(Array.isArray(bookingPayload.bookings) ? bookingPayload.bookings : []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load your requests.');
     }
@@ -156,6 +162,21 @@ export default function ServiceRequestPage() {
       setNotice(body.action === 'accept_offer' ? 'Provider offer accepted. The booking has been created.' : 'Counter-offer sent to the provider.');
       await loadRequests();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Request update failed.'); }
+    finally { setBusy(false); }
+  }
+
+
+  async function customerBookingAction(booking: CustomerBooking, action: string) {
+    setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'PATCH',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({ action, bookingId: booking.id }),
+      });
+      setNotice('Booking updated.');
+      await loadRequests();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Booking update failed.'); }
     finally { setBusy(false); }
   }
 
@@ -292,6 +313,30 @@ export default function ServiceRequestPage() {
                   <button style={primary} disabled={busy}>Send service request</button>
                 </div>
               </form>
+            </section>
+
+
+            <section style={panel} className="space-y-4">
+              <h2 className="text-xl font-semibold">Your service bookings</h2>
+              {!bookings.length ? <p className="text-sm text-zinc-500">Accepted requests will appear here as bookings.</p> : (
+                <div className="space-y-3">
+                  {bookings.map((booking) => (
+                    <article key={booking.id} className="rounded-xl border border-zinc-700 bg-[#111216] p-4">
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <h3 className="font-semibold">{booking.service_name}</h3>
+                        <span className="text-sm capitalize text-lime-200">{booking.status.replace('_', ' ')}</span>
+                      </div>
+                      <p className="mt-1 text-sm text-zinc-400">Provider: {booking.provider_name} · {booking.booking_number}</p>
+                      <p className="mt-1 text-sm">{displayTime(booking.starts_at, booking.timezone)} – {displayTime(booking.ends_at, booking.timezone)}</p>
+                      <p className="mt-1 text-sm text-zinc-400">{money(booking.amount_minor)}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {['requested','confirmed'].includes(booking.status) && <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking, 'customer_cancel_booking')}>Cancel booking</button>}
+                        {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking, 'customer_dispute_booking')}>Raise dispute</button>}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </section>
 
             <section style={panel} className="space-y-4">
