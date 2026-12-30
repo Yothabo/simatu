@@ -2,13 +2,17 @@ import { Pool } from 'pg';
 import { requireProviderMember } from './_shared/provider-auth.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
-const pool = new Pool({
-  connectionString: runtimeDatabaseUrl(),
-  ssl: marketplaceDbSsl(),
-  max: 2,
-  idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 10000,
-});
+let defaultPool;
+function getDefaultPool() {
+  if (!defaultPool) defaultPool = new Pool({
+    connectionString: runtimeDatabaseUrl(),
+    ssl: marketplaceDbSsl(),
+    max: 2,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
+  });
+  return defaultPool;
+}
 
 const json = (data, status = 200) => Response.json(data, {
   status,
@@ -114,5 +118,5 @@ export async function handleProviderCommissionRoute(request, databasePool = pool
 }
 
 export default async function handler(request) {
-  return handleProviderCommissionRoute(request, pool);
+  return handleProviderCommissionRoute(request, getDefaultPool());
 }
