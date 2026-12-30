@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-064",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T22:36:10.426Z",
+  "updatedAt": "2026-12-30T22:39:47.758Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10370,16 +10370,30 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T22:39:47.757Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 4179a6f94419ea146270a4b9fe4ba4e7ec27db9f..HEAD",
+          "changedFiles": [
+            "scripts/task-controller.mjs",
+            "tests/task-controller.test.mjs"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T21:48:26.626Z",
-      "updatedAt": "2026-12-30T22:36:10.425Z",
+      "updatedAt": "2026-12-30T22:39:47.757Z",
       "activatedAt": "2026-12-30T22:02:51.248Z",
       "pauseHistory": [
         {
