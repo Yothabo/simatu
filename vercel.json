@@ -96,10 +96,6 @@
       "dest": "/api/marketplace-discovery.mjs?__simatu_route=marketplace-discovery-tiles$1"
     },
     {
-      "src": "/api/provider-commission(/.*)?",
-      "dest": "/api/provider-account.mjs?__simatu_route=provider-commission$1"
-    },
-    {
       "src": "/api/provider-category-participation(/.*)?",
       "dest": "/api/provider-account.mjs?__simatu_route=provider-category-participation$1"
     },
