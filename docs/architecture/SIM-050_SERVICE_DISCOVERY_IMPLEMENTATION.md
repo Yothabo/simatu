@@ -65,6 +65,6 @@ The static Moodboard manifest now contains 18 category tiles and 46 curated subc
 
 ## Verification and operational boundary
 
-Unit coverage checks the 18-category order, 172 canonical subcategories, commissioned-work taxonomy, unique 64-tile manifest, idempotent migration seeds and Moodboard provider-discovery empty state.
+Unit coverage checks the 18-category order, 173 canonical subcategories, parity between both SQL seed manifests, valid PL/pgSQL dollar delimiters, commissioned-work taxonomy, unique 64-tile manifest, idempotent migration seeds and Moodboard provider-discovery empty state.
 
 The migration has **not** been applied to the hosted Supabase project. No hosted writes, data changes, secret changes, production/Beta activity or deployment are part of this implementation.
