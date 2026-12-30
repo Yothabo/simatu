@@ -17,7 +17,7 @@ const NetworkApplicationPage = React.lazy(
 );
 const AdminPage = React.lazy(() => import('../pages/admin/AdminPage'));
 const ProviderPortalPage = React.lazy(() => import('../features/provider/ProviderPortalPage'));
-const ServiceRequestPage = React.lazy(() => import('../systems/marketplace/ServiceRequestPage'));
+const ServiceRequestPage = React.lazy(() => import('../systems/marketplace').then(({ ServiceRequestPage }) => ({ default: ServiceRequestPage })));
 
 class AdminErrorBoundary extends React.Component<
   { children: React.ReactNode },
