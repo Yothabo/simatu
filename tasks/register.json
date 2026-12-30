@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-063",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T20:31:50.357Z",
+  "updatedAt": "2026-12-30T21:48:26.627Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10219,6 +10219,36 @@
       "createdAt": "2026-12-30T17:36:38.156Z",
       "updatedAt": "2026-12-30T20:31:50.357Z",
       "activatedAt": "2026-12-30T19:47:21.670Z"
+    },
+    {
+      "id": "SIM-064",
+      "title": "Repair governed task-scope amendments and close SIM-063 verification coverage",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [],
+      "scope": [
+        "scripts/task-controller.mjs",
+        "scripts/process-task-request.mjs",
+        "tests/task-controller.test.mjs",
+        "tests/unit/task-request-processor.test.mjs",
+        "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/vercel/marketplace-discovery-tiles.test.mjs",
+        "docs/architecture",
+        "tasks/register.json"
+      ],
+      "acceptanceCriteria": [],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-30T21:48:26.626Z",
+      "updatedAt": "2026-12-30T21:48:26.627Z"
     }
   ],
   "programme": {
