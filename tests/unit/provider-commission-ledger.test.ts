@@ -20,7 +20,7 @@ describe('SIM-052 provider commission ledger migration contract', () => {
   });
 
   it('creates a single immutable booking obligation and atomically holds provider-funded balance', () => {
-    expect(migration).toContain('UNIQUE (booking_id)');
+    expect(migration).toContain('booking_id UUID NOT NULL UNIQUE');
     expect(migration).toContain('prepare_provider_commission_booking');
     expect(migration).toContain('post_provider_commission_booking_hold');
     expect(migration).toContain('Insufficient provider commission balance');
