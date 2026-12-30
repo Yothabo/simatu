@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resolveDelegatedTask, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -254,6 +254,17 @@ test('rejects committed-path recording for an unapproved plan or out-of-scope hi
   assert.throws(() => recordCommittedPaths(task, 'not-a-commit', runGit), /40-character/);
 });
 
+test('resolves completed SIM-060 scope for SIM-050 historical path reconciliation', () => {
+  const completedGovernanceTask = {
+    id: 'SIM-060',
+    status: 'complete',
+    scope: ['scripts/task-controller.mjs', 'tests/task-controller.test.mjs', 'docs/engineering']
+  };
+  expect(resolveDelegatedTask({ id: 'SIM-050' }, [completedGovernanceTask])).toBe(completedGovernanceTask);
+  expect(resolveDelegatedTask({ id: 'SIM-050' }, [])).toBeNull();
+  expect(resolveDelegatedTask({ id: 'SIM-051' }, [completedGovernanceTask])).toBeNull();
+});
+
 test('defers committed governance files only to the explicitly scoped SIM-060 task', () => {
   const task = {
     ...makeTask(),
@@ -264,6 +275,7 @@ test('defers committed governance files only to the explicitly scoped SIM-060 ta
   };
   const governanceTask = {
     id: 'SIM-060',
+    status: 'complete',
     scope: ['scripts/task-controller.mjs', 'scripts/process-task-request.mjs', 'tests', 'docs/engineering']
   };
   const runGit = (_command, args) => {
