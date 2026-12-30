@@ -21,6 +21,11 @@ CREATE TABLE IF NOT EXISTS public.providers (
 INSERT INTO public.providers (id, provider_type, display_name, status, legacy_store_id)
 SELECT s.id, 'business', s.name, 'draft', s.id
 FROM public.stores s
+WHERE EXISTS (
+  SELECT 1 FROM public.store_provider_profiles sp WHERE sp.store_id = s.id
+) OR EXISTS (
+  SELECT 1 FROM public.provider_services legacy_service WHERE legacy_service.store_id = s.id
+)
 ON CONFLICT (id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS public.provider_profiles (
