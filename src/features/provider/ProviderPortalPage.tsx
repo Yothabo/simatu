@@ -161,13 +161,16 @@ export default function ProviderPortalPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load provider memberships.');
     }
-  }, [api, providerId, session]);
+  }, [api, memberships, providerId, session]);
 
   const refreshProvider = useCallback(async () => {
     if (!providerId || !session) return;
     setBusy(true);
     setError('');
     try {
+      const canViewCommission = ['owner', 'admin'].includes(
+        memberships.find((membership) => membership.provider_id === providerId)?.member_role || '',
+      );
       const [categoryPayload, locationPayload, servicePayload, requestPayload, waitlistPayload, bookingPayload, commissionPayload, statementPayload] = await Promise.all([
         api('/api/provider-bookings?view=provider_categories&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_locations&providerId=' + encodeURIComponent(providerId)),
@@ -175,8 +178,8 @@ export default function ProviderPortalPage() {
         api('/api/provider-bookings?view=request_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=waitlist_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_bookings&providerId=' + encodeURIComponent(providerId)),
-        api('/api/provider-commission?view=account&providerId=' + encodeURIComponent(providerId)),
-        api('/api/provider-commission?view=statements&providerId=' + encodeURIComponent(providerId)),
+        canViewCommission ? api('/api/provider-commission?view=account&providerId=' + encodeURIComponent(providerId)) : Promise.resolve({ account: null }),
+        canViewCommission ? api('/api/provider-commission?view=statements&providerId=' + encodeURIComponent(providerId)) : Promise.resolve({ statements: [] }),
       ]);
       setCategories(categoryPayload.categories || []);
       setLocations(locationPayload.locations || []);
@@ -542,7 +545,7 @@ export default function ProviderPortalPage() {
                   </form>
                 </section>
 
-                <section style={panel} className="space-y-4">
+                {canManageProvider && <section style={panel} className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-semibold">Commission balance and statements</h2>
@@ -581,7 +584,7 @@ export default function ProviderPortalPage() {
                       {commissionStatementLines.map((line,index) => <div key={index} className="flex justify-between gap-3 border-t border-zinc-800 pt-2 text-xs"><span>{line.description}</span><span>{money(line.amount_minor)}</span></div>)}
                     </div>
                   )}
-                </section>
+                </section>}
 
                 <div className="grid gap-6 lg:grid-cols-2">
                   <section style={panel} className="space-y-4">
