@@ -505,13 +505,13 @@ async function requestFeed(request, pool) {
               r.public_budget_minor, r.public_notes, r.expires_at,
               rr.id AS recipient_id, rr.recipient_status, rr.distance_km,
               s.id AS service_id, s.name AS service_name,
-              price.price_type, price.amount_minor AS service_amount_minor,
+              price.price_type, COALESCE(counter.amount_minor, price.amount_minor) AS service_amount_minor,
               commission.commission_basis_points,
-              CASE WHEN price.amount_minor IS NOT NULL AND commission.commission_basis_points IS NOT NULL
-                THEN round(price.amount_minor * commission.commission_basis_points / 10000.0)::bigint
+              CASE WHEN COALESCE(counter.amount_minor, price.amount_minor) IS NOT NULL AND commission.commission_basis_points IS NOT NULL
+                THEN round(COALESCE(counter.amount_minor, price.amount_minor) * commission.commission_basis_points / 10000.0)::bigint
                 ELSE NULL END AS estimated_commission_minor,
-              CASE WHEN price.amount_minor IS NOT NULL AND commission.commission_basis_points IS NOT NULL
-                THEN price.amount_minor - round(price.amount_minor * commission.commission_basis_points / 10000.0)::bigint
+              CASE WHEN COALESCE(counter.amount_minor, price.amount_minor) IS NOT NULL AND commission.commission_basis_points IS NOT NULL
+                THEN COALESCE(counter.amount_minor, price.amount_minor) - round(COALESCE(counter.amount_minor, price.amount_minor) * commission.commission_basis_points / 10000.0)::bigint
                 ELSE NULL END AS estimated_provider_net_minor,
               (s.negotiation_enabled AND c.negotiation_enabled
                 AND COALESCE(sc.negotiation_enabled, FALSE)) AS negotiation_enabled,
