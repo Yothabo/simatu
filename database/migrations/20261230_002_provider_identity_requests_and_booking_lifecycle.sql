@@ -1243,12 +1243,14 @@ ALTER TABLE public.service_request_offers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_request_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.provider_service_booking_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_waitlist_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.provider_service_negotiation_settings ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public.providers, public.provider_profiles, public.provider_members,
   public.provider_categories, public.provider_service_taxonomy_categories, public.service_request_policies, public.provider_commission_policies,
   public.service_guest_leads, public.service_requests, public.service_request_private_details,
   public.service_request_recipients, public.service_request_offers, public.service_request_events,
-  public.provider_service_booking_events, public.service_waitlist_entries
+  public.provider_service_booking_events, public.service_waitlist_entries,
+  public.provider_service_negotiation_settings
 FROM PUBLIC, anon, authenticated;
 
 REVOKE ALL ON FUNCTION public.provider_service_slot_is_available(UUID, TIMESTAMPTZ, TIMESTAMPTZ, UUID)
@@ -1272,6 +1274,8 @@ COMMENT ON TABLE public.service_request_events IS
   'Append-only service request audit history. Payloads must not contain private contact, exact address or private budgets.';
 COMMENT ON TABLE public.provider_service_booking_events IS
   'Append-only provider booking lifecycle audit history.';
+COMMENT ON TABLE public.provider_service_negotiation_settings IS
+  'Restricted provider negotiation bounds. Minimum offers are never included in customer or public projections.';
 COMMENT ON TABLE public.provider_commission_policies IS
   'Effective-dated provider commission policy. No rate is seeded; booking/request actions stay gated until configured.';
 
