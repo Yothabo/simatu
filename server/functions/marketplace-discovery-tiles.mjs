@@ -36,7 +36,7 @@ export default async (request) => {
       WHERE c.discovery_visible IS TRUE
       ORDER BY c.sort_order, c.slug
     `);
-    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+    const storageBase = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
     const publicMediaUrl = (path) => path && storageBase
       ? `${storageBase}/storage/v1/object/public/marketplace-media/${path.split('/').map(encodeURIComponent).join('/')}`
       : null;
