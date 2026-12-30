@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:50:21.723Z",
+  "updatedAt": "2026-12-30T23:51:54.708Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2138,7 +2138,7 @@
           }
         ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
       "updatedAt": "2026-12-30T23:47:57.669Z",
@@ -2187,7 +2187,8 @@
           "actor": "repository-owner"
         }
       ],
-      "resumedAt": "2026-12-30T23:29:19.376Z"
+      "resumedAt": "2026-12-30T23:29:19.376Z",
+      "diffReviewedAt": "2026-12-30T23:51:54.708Z"
     }
   ],
   "programme": {
