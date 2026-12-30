@@ -910,8 +910,9 @@ BEGIN
   INSERT INTO public.provider_commission_statement_lines(statement_id,line_type,source_id,description,amount_minor,details)
   SELECT v_statement_id,'booking_commission',o.booking_id,'Commission obligation for booking',
     o.commission_amount_minor,
-    jsonb_build_object('gross_service_value_minor',o.gross_amount_minor,'commission_basis_points',o.commission_basis_points,
-      'provider_net_minor',o.provider_net_minor,'status',o.obligation_status)
+    jsonb_build_object('booking_number',b.booking_number,'gross_service_value_minor',o.gross_amount_minor,
+      'commission_basis_points',o.commission_basis_points,'provider_net_minor',o.provider_net_minor,
+      'status',o.obligation_status)
   FROM public.provider_commission_obligations o
   JOIN public.provider_service_bookings b ON b.id=o.booking_id
   WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_end;
