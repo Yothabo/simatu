@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T21:54:26.156Z",
+  "activeTaskId": "SIM-064",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-30T22:02:51.248Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10275,8 +10275,8 @@
       "id": "SIM-064",
       "title": "Repair governed task-scope amendments and close SIM-063 verification coverage",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10299,7 +10299,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T21:48:26.626Z",
-      "updatedAt": "2026-12-30T21:48:26.627Z"
+      "updatedAt": "2026-12-30T21:48:26.627Z",
+      "activatedAt": "2026-12-30T22:02:51.248Z"
     }
   ],
   "programme": {
