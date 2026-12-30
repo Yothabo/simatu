@@ -59,6 +59,12 @@
     "supersededIds": [
       "SIM-043"
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:42:11.231Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52863941258",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52863941258"
   }
 }
-
