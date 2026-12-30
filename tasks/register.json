@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-052",
-  "updatedAt": "2026-12-30T16:40:28.068Z",
+  "updatedAt": "2026-12-30T16:42:49.666Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9881,6 +9881,32 @@
       "activatedAt": "2026-12-30T03:27:00.829Z",
       "diffReviewedAt": "2026-12-30T12:12:03.838Z",
       "completedAt": "2026-12-30T12:14:11.082Z"
+    },
+    {
+      "id": "SIM-062",
+      "title": "Enforce beta-only Vercel Git deployment governance",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-051"
+      ],
+      "scope": [
+        "AGENTS.md",
+        "vercel.json"
+      ],
+      "acceptanceCriteria": [],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-30T16:42:49.666Z",
+      "updatedAt": "2026-12-30T16:42:49.666Z"
     }
   ],
   "programme": {
