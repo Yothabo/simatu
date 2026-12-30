@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_journal_transactions (
   currency_code CHAR(3) NOT NULL DEFAULT 'ZAR' CHECK (currency_code = 'ZAR'),
   source_type TEXT NOT NULL CHECK (source_type IN (
     'topup', 'booking_hold', 'booking_capture', 'booking_release',
-    'adjustment', 'reversal', 'internal_allocation'
+    'adjustment', 'reversal', 'fee', 'settlement', 'internal_allocation'
   )),
   source_id UUID,
   idempotency_key TEXT NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 180),
