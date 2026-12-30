@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-050",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T12:36:50.550Z",
+  "updatedAt": "2026-12-30T13:01:42.111Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2893,12 +2893,48 @@
             "scripts/task-controller.mjs"
           ],
           "deferredToTask": "SIM-060"
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T13:01:42.110Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 3577fefb6a521488824490e35c3cac011430c38c..HEAD",
+          "changedFiles": [
+            "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
+            "docs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md",
+            "docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md",
+            "server/functions/admin-marketplace-taxonomy.mjs",
+            "server/functions/admin-provider-service-reviews.mjs",
+            "server/functions/marketplace-discovery-tiles.mjs",
+            "server/functions/provider-discovery.mjs",
+            "server/functions/provider-services.mjs",
+            "src/features/admin/components/ServiceTaxonomyControls.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/provider-services/ProviderServicesAdmin.tsx",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "tests/task-controller.test.mjs",
+            "tests/unit/KineticMoodboard.test.tsx",
+            "tests/unit/ServiceTaxonomyControls.test.tsx",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/provider-discovery-contract.test.ts",
+            "tests/unit/provider-service-catalogue-api.test.ts",
+            "tests/unit/task-request-processor.test.mjs"
+          ],
+          "deferredPaths": [
+            "docs/engineering/REMOTE_TASK_CONTROL.md",
+            "scripts/process-task-request.mjs",
+            "scripts/task-controller.mjs"
+          ],
+          "deferredToTask": "SIM-060"
         }
       ],
       "changedFiles": [
         "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
         "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql\ndocs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md\nscripts/process-task-request.mjs\nscripts/task-controller.mjs\nserver/functions/admin-marketplace-taxonomy.mjs\nserver/functions/marketplace-discovery-tiles.mjs\nserver/functions/provider-discovery.mjs\nsrc/systems/homepage/discover/KineticMoodboard.tsx\nsrc/systems/homepage/discover/discovery-taxonomy.ts\ntask-requests/inbox/req-20261230-027.json\ntask-requests/processed/req-20261230-024.json\ntask-requests/processed/req-20261230-025.json\ntasks/register.json\ntests/task-controller.test.mjs\ntests/unit/KineticMoodboard.test.tsx\ntests/unit/discovery-taxonomy.test.ts\ntests/unit/provider-discovery-contract.test.ts\ntests/unit/provider-service-catalogue-api.test.ts\ntests/unit/task-request-processor.test.mjs\n",
         "docs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md",
+        "docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md",
         "server/functions/admin-marketplace-taxonomy.mjs",
         "server/functions/admin-provider-service-reviews.mjs",
         "server/functions/marketplace-discovery-tiles.mjs",
@@ -2923,7 +2959,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-30T12:36:50.549Z",
+      "updatedAt": "2026-12-30T13:01:42.110Z",
       "workstream": "service-marketplace",
       "queueSequence": 27,
       "blocksProduction": false,
