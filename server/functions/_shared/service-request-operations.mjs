@@ -59,8 +59,8 @@ async function createRequest(request, pool, body) {
     return json({ error: 'An Idempotency-Key of 8 to 120 characters is required.' }, 400);
   }
   if (contactName.length < 2 || contactName.length > 120 || notes.length > 2000
-    || /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|https?:\\/\\/|\\+?\\d[\\d\\s()\\-]{6,}\\d/i.test(notes)
-    || /\\b(?:street|road|avenue|drive|unit|flat)\\s+\\w+/i.test(notes)) {
+    || /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/|\+?\d[\d\s()\-]{6,}\d/i.test(notes)
+    || /\b(?:street|road|avenue|drive|unit|flat)\s+\w+/i.test(notes)) {
     return json({ error: 'Contact name or service notes are invalid.' }, 400);
   }
   if (deliveryMode === 'at_customer' && (exactAddress.length < 5 || exactAddress.length > 240)) {
