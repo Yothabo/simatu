@@ -51,11 +51,18 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_journal_transactions (
   description TEXT NOT NULL CHECK (length(btrim(description)) BETWEEN 2 AND 240),
   reverses_transaction_id UUID REFERENCES public.provider_commission_journal_transactions(id) ON DELETE RESTRICT,
   actor_admin_id UUID REFERENCES public.admins(id) ON DELETE RESTRICT,
+  CONSTRAINT provider_commission_reversal_reference_valid CHECK (
+    (source_type='reversal' AND reverses_transaction_id IS NOT NULL)
+    OR (source_type<>'reversal' AND reverses_transaction_id IS NULL)
+  ),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (provider_id, idempotency_key)
 );
 CREATE INDEX IF NOT EXISTS provider_commission_journal_provider_created_idx
   ON public.provider_commission_journal_transactions(provider_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS provider_commission_journal_single_reversal_idx
+  ON public.provider_commission_journal_transactions(reverses_transaction_id)
+  WHERE reverses_transaction_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.provider_commission_journal_entries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -544,6 +551,7 @@ DECLARE
   v_existing_reverses_transaction_id UUID;
   v_existing_entries JSONB;
   v_requested_entries JSONB;
+  v_original_provider_id UUID;
 BEGIN
   IF p_idempotency_key IS NULL OR length(p_idempotency_key) NOT BETWEEN 8 AND 180
      OR jsonb_typeof(p_entries) <> 'array' THEN
@@ -557,6 +565,18 @@ BEGIN
   IF v_count < 2 OR v_debits <= 0 OR v_debits <> v_credits THEN
     RAISE EXCEPTION 'Journal entries must contain at least two positive, balanced sides.'
       USING ERRCODE = '23514';
+  END IF;
+  IF p_source_type='reversal' THEN
+    SELECT provider_id INTO v_original_provider_id
+    FROM public.provider_commission_journal_transactions
+    WHERE id=p_reverses_transaction_id AND source_type IN ('booking_capture','topup','adjustment');
+    IF v_original_provider_id IS NULL OR v_original_provider_id <> p_provider_id THEN
+      RAISE EXCEPTION 'A reversal must reference an existing source transaction for the same provider.'
+        USING ERRCODE='23514';
+    END IF;
+  ELSIF p_reverses_transaction_id IS NOT NULL THEN
+    RAISE EXCEPTION 'Only reversal transactions may reference a transaction being reversed.'
+      USING ERRCODE='23514';
   END IF;
 
   INSERT INTO public.provider_commission_journal_transactions(
