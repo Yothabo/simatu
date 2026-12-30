@@ -346,6 +346,193 @@ export default async function handler(request) {
       }
     }
 
+    if (body.action === 'record_commission_internal_cost') {
+      const costCentre = String(body.costCentre || '');
+      const vendorName = String(body.vendorName || '').trim();
+      const description = String(body.description || '').trim();
+      const amountMinor = Number(body.amountMinor);
+      const incurredOn = String(body.incurredOn || '');
+      const evidenceReference = String(body.evidenceReference || '').trim();
+      const allowedCentres = ['infrastructure_operations','discovery_acquisition','community_investment','promotions_benefits','retained_operating'];
+      if (!allowedCentres.includes(costCentre) || vendorName.length < 2 || vendorName.length > 160
+        || description.length < 2 || description.length > 500 || !Number.isSafeInteger(amountMinor) || amountMinor < 0
+        || !/^\d{4}-\d{2}-\d{2}$/.test(incurredOn) || evidenceReference.length < 4 || evidenceReference.length > 500) {
+        return json({ error: 'Internal cost centre, vendor, amount, incurred date and evidence are required.' }, 400);
+      }
+      const result = await pool.query(
+        `INSERT INTO public.provider_commission_internal_costs
+          (cost_centre,vendor_name,description,amount_minor,incurred_on,evidence_reference,recorded_by)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)
+         RETURNING id,cost_centre,vendor_name,description,amount_minor,incurred_on,created_at`,
+        [costCentre,vendorName,description,amountMinor,incurredOn,evidenceReference,admin.id],
+      );
+      return json({ internalCost: result.rows[0], independent_review_required: true }, 201);
+    }
+
+    if (body.action === 'review_commission_internal_cost') {
+      const costId = String(body.costId || '');
+      const decision = String(body.decision || '');
+      if (!uuidPattern.test(costId) || !['approved','rejected'].includes(decision)) {
+        return json({ error: 'A valid costId and approval decision are required.' }, 400);
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const cost = await client.query(
+          `SELECT id,recorded_by FROM public.provider_commission_internal_costs WHERE id=$1 FOR UPDATE`,
+          [costId],
+        );
+        if (!cost.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Internal cost not found.' }, 404); }
+        if (cost.rows[0].recorded_by === admin.id) {
+          await client.query('ROLLBACK');
+          return json({ error: 'A different administrator must review this cost record.' }, 403);
+        }
+        await client.query(
+          `INSERT INTO public.provider_commission_internal_cost_approvals
+            (cost_id,decision,recorded_by,reviewed_by,approval_note)
+           VALUES ($1,$2,$3,$4,$5)`,
+          [costId,decision,cost.rows[0].recorded_by,admin.id,
+            typeof body.note === 'string' ? body.note.trim().slice(0,1000) : null],
+        );
+        await client.query('COMMIT');
+        return json({ reviewed: true, costId, decision });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] internal cost review failed', error?.code || error?.message);
+        return json({ error: 'Unable to review internal cost.' }, 500);
+      } finally { client.release(); }
+    }
+
+    if (body.action === 'record_community_movement') {
+      const movementType = String(body.movementType || '');
+      const amountMinor = Number(body.amountMinor);
+      const programmeName = String(body.programmeName || '').trim();
+      const recipientOrSupplier = String(body.recipientOrSupplier || '').trim();
+      const purpose = String(body.purpose || '').trim();
+      const evidenceReference = String(body.evidenceReference || '').trim();
+      if (!['inflow','outflow'].includes(movementType) || !Number.isSafeInteger(amountMinor) || amountMinor <= 0
+        || programmeName.length < 2 || programmeName.length > 160
+        || recipientOrSupplier.length < 2 || recipientOrSupplier.length > 160
+        || purpose.length < 2 || purpose.length > 500
+        || evidenceReference.length < 4 || evidenceReference.length > 500) {
+        return json({ error: 'Community movement type, positive amount, programme, recipient, purpose and evidence are required.' }, 400);
+      }
+      const result = await pool.query(
+        `INSERT INTO public.provider_commission_community_movements
+          (movement_type,amount_minor,programme_name,recipient_or_supplier,purpose,evidence_reference,recorded_by)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)
+         RETURNING id,movement_type,amount_minor,programme_name,recipient_or_supplier,purpose,created_at`,
+        [movementType,amountMinor,programmeName,recipientOrSupplier,purpose,evidenceReference,admin.id],
+      );
+      return json({ communityMovement: result.rows[0], independent_review_required: true }, 201);
+    }
+
+    if (body.action === 'review_community_movement') {
+      const movementId = String(body.movementId || '');
+      const decision = String(body.decision || '');
+      if (!uuidPattern.test(movementId) || !['approved','rejected'].includes(decision)) {
+        return json({ error: 'A valid movementId and approval decision are required.' }, 400);
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const movement = await client.query(
+          `SELECT id,recorded_by FROM public.provider_commission_community_movements WHERE id=$1 FOR UPDATE`,
+          [movementId],
+        );
+        if (!movement.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Community movement not found.' }, 404); }
+        if (movement.rows[0].recorded_by === admin.id) {
+          await client.query('ROLLBACK');
+          return json({ error: 'A different administrator must review this community movement.' }, 403);
+        }
+        await client.query(
+          `INSERT INTO public.provider_commission_community_movement_approvals
+            (movement_id,decision,recorded_by,reviewed_by,approval_note)
+           VALUES ($1,$2,$3,$4,$5)`,
+          [movementId,decision,movement.rows[0].recorded_by,admin.id,
+            typeof body.note === 'string' ? body.note.trim().slice(0,1000) : null],
+        );
+        await client.query('COMMIT');
+        return json({ reviewed: true, movementId, decision });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] community movement review failed', error?.code || error?.message);
+        return json({ error: 'Unable to review community movement.' }, 500);
+      } finally { client.release(); }
+    }
+
+    if (body.action === 'request_commission_adjustment') {
+      const providerId = String(body.providerId || '');
+      const direction = String(body.direction || '');
+      const amountMinor = Number(body.amountMinor);
+      const reason = String(body.reason || '').trim();
+      const evidenceReference = String(body.evidenceReference || '').trim();
+      if (!uuidPattern.test(providerId) || !['credit','debit'].includes(direction)
+        || !Number.isSafeInteger(amountMinor) || amountMinor <= 0
+        || reason.length < 8 || reason.length > 1000
+        || evidenceReference.length < 4 || evidenceReference.length > 500) {
+        return json({ error: 'Provider, adjustment direction, positive amount, reason and evidence are required.' }, 400);
+      }
+      const result = await pool.query(
+        `INSERT INTO public.provider_commission_adjustment_requests
+          (provider_id,adjustment_direction,amount_minor,reason,evidence_reference,requested_by)
+         VALUES ($1,$2,$3,$4,$5,$6)
+         RETURNING id,provider_id,adjustment_direction,amount_minor,created_at`,
+        [providerId,direction,amountMinor,reason,evidenceReference,admin.id],
+      );
+      return json({ adjustmentRequest: result.rows[0], independent_review_and_posting_required: true }, 201);
+    }
+
+    if (body.action === 'review_commission_adjustment') {
+      const requestId = String(body.requestId || '');
+      const decision = String(body.decision || '');
+      if (!uuidPattern.test(requestId) || !['approved','rejected'].includes(decision)) {
+        return json({ error: 'A valid requestId and approval decision are required.' }, 400);
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const adjustment = await client.query(
+          `SELECT id,requested_by FROM public.provider_commission_adjustment_requests WHERE id=$1 FOR UPDATE`,
+          [requestId],
+        );
+        if (!adjustment.rowCount) { await client.query('ROLLBACK'); return json({ error: 'Adjustment request not found.' }, 404); }
+        if (adjustment.rows[0].requested_by === admin.id) {
+          await client.query('ROLLBACK');
+          return json({ error: 'A different administrator must approve this adjustment.' }, 403);
+        }
+        await client.query(
+          `INSERT INTO public.provider_commission_adjustment_approvals
+            (request_id,decision,requested_by,reviewed_by,approval_note)
+           VALUES ($1,$2,$3,$4,$5)`,
+          [requestId,decision,adjustment.rows[0].requested_by,admin.id,
+            typeof body.note === 'string' ? body.note.trim().slice(0,1000) : null],
+        );
+        await client.query('COMMIT');
+        return json({ reviewed: true, requestId, decision });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] adjustment review failed', error?.code || error?.message);
+        return json({ error: 'Unable to review commission adjustment.' }, 500);
+      } finally { client.release(); }
+    }
+
+    if (body.action === 'post_commission_adjustment') {
+      const requestId = String(body.requestId || '');
+      if (!uuidPattern.test(requestId)) return json({ error: 'A valid requestId is required.' }, 400);
+      try {
+        const result = await pool.query(
+          'SELECT public.post_provider_commission_adjustment($1,$2) AS transaction_id',
+          [requestId,admin.id],
+        );
+        return json({ posted: true, transactionId: result.rows[0].transaction_id });
+      } catch (error) {
+        console.error('[admin-provider-network] adjustment posting failed', error?.code || error?.message);
+        const status = ['42501','55000'].includes(error?.code) ? 409 : error?.code === 'P0001' ? 409 : 500;
+        return json({ error: error?.message || 'Unable to post commission adjustment.' }, status);
+      }
+    }
+
     if (body.action === 'review_provider') {
       const providerId = String(body.providerId || '');
       const decision = String(body.decision || '');
