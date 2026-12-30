@@ -4,6 +4,6 @@
   "command": "record-committed",
   "taskId": "SIM-050",
   "args": {
-    "base": "3577fefb6a521488824490e35c3cac011430c38"
+    "base": "3577fefb6a521488824490e35c3cac011430c38c"
   }
 }
