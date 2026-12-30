@@ -21,7 +21,7 @@ type ServiceApplication = {
   price_type: string | null; amount_minor: number | null; currency_code: string | null;
 };
 type RequestPolicy = { is_active: boolean; request_expiry_minutes: number; guest_retention_days: number | null; max_offer_rounds: number; updated_at: string };
-type CommissionPolicy = { id: string; policy_name: string; commission_basis_points: number; effective_from: string; effective_until: string | null; is_active: boolean };
+type CommissionPolicy = { id: string; policy_name: string; commission_basis_points: number; effective_from: string; effective_until: string | null; is_active: boolean; is_approved: boolean };
 type Props = { accessToken: string };
 const panel: CSSProperties = { border: '1px solid var(--admin-border-subtle)', borderRadius: 14, padding: 14, background: 'var(--admin-surface)' };
 const field: CSSProperties = { width: '100%', minHeight: 38, border: '1px solid var(--admin-border-subtle)', borderRadius: 8, padding: '7px 9px', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', fontSize: 12 };
@@ -43,7 +43,6 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
   const [commissionBps, setCommissionBps] = useState('');
   const [commissionFrom, setCommissionFrom] = useState('');
   const [commissionUntil, setCommissionUntil] = useState('');
-  const [commissionActive, setCommissionActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -116,9 +115,17 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
       commissionBasisPoints: Number(commissionBps),
       effectiveFrom: new Date(commissionFrom).toISOString(),
       effectiveUntil: commissionUntil ? new Date(commissionUntil).toISOString() : null,
-      isActive: commissionActive,
+      isActive: false,
     });
     setCommissionName(''); setCommissionBps(''); setCommissionFrom(''); setCommissionUntil('');
+  }
+
+  async function approveCommissionPolicy(policyId: string) {
+    await patch('/api/admin-provider-network', {
+      action: 'approve_commission_policy',
+      policyId,
+      approvalNote: 'Independently reviewed commission policy approval.',
+    });
   }
 
   return (
@@ -226,13 +233,16 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
       <div style={panel}>
         <h3 style={{ margin: '0 0 10px', fontSize: 14 }}>Provider-funded commission policy</h3>
         <p style={{ margin: '0 0 10px', fontSize: 11, color: 'var(--admin-text-secondary)' }}>
-          No commission percentage is assumed. Configure an explicit effective-dated basis-point policy before accepting service requests.
+          No commission percentage is assumed. New policies remain inactive drafts until a different Super Admin independently approves them. Booking acceptance stays paused until an approved policy and provider balance are available.
         </p>
         <div style={{ display: 'grid', gap: 5, marginBottom: 10 }}>
           {commissionPolicies.map((item) => (
-            <p key={item.id} style={{ margin: 0, fontSize: 11, color: 'var(--admin-text-secondary)' }}>
-              {item.policy_name} · {item.commission_basis_points / 100}% · {item.is_active ? 'Active' : 'Inactive'} · from {item.effective_from}
-            </p>
+            <div key={item.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <p style={{ margin: 0, fontSize: 11, color: 'var(--admin-text-secondary)' }}>
+                {item.policy_name} · {item.commission_basis_points / 100}% · {item.is_active ? 'Active' : 'Inactive'} · {item.is_approved ? 'Approved' : 'Draft'} · from {item.effective_from}
+              </p>
+              {!item.is_approved && !item.is_active && <button type="button" style={button} disabled={busy} onClick={() => void approveCommissionPolicy(item.id)}>Approve (second admin)</button>}
+            </div>
           ))}
         </div>
         <form onSubmit={saveCommissionPolicy} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
@@ -240,7 +250,6 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
           <label style={{ fontSize: 11 }}>Commission (basis points)<input style={field} type="number" min="0" max="10000" value={commissionBps} onChange={(event) => setCommissionBps(event.target.value)} required /></label>
           <label style={{ fontSize: 11 }}>Effective from<input style={field} type="datetime-local" value={commissionFrom} onChange={(event) => setCommissionFrom(event.target.value)} required /></label>
           <label style={{ fontSize: 11 }}>Effective until (optional)<input style={field} type="datetime-local" value={commissionUntil} onChange={(event) => setCommissionUntil(event.target.value)} /></label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}><input type="checkbox" checked={commissionActive} onChange={(event) => setCommissionActive(event.target.checked)} />Activate commission policy</label>
           <button style={button} disabled={busy}>Save commission policy</button>
         </form>
       </div>
