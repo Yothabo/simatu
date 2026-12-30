@@ -7,5 +7,12 @@
     "name": "Remote task processor verification",
     "status": "passed",
     "details": "Process owner task request job in Simatu Build Verification run 52668613471 passed, including task-controller execution, scope and register checks, architecture checks, TypeScript, production build and unit tests; request req-20261230-034 was archived only after all checks passed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:13:26.141Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52668958020",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52668958020"
   }
 }

@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T03:11:00.195Z",
+  "updatedAt": "2026-12-30T03:13:05.810Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9484,6 +9484,12 @@
             "status": "passed",
             "details": "Simatu Build Verification run 52668267848 passed task register validation, changed-file scope guard, whitespace checks, task-controller tests, TypeScript, production build and unit tests.",
             "recordedAt": "2026-12-30T03:11:00.195Z"
+          },
+          {
+            "name": "Remote task processor verification",
+            "status": "passed",
+            "details": "Process owner task request job in Simatu Build Verification run 52668613471 passed, including task-controller execution, scope and register checks, architecture checks, TypeScript, production build and unit tests; request req-20261230-034 was archived only after all checks passed.",
+            "recordedAt": "2026-12-30T03:13:05.810Z"
           }
         ]
       },
