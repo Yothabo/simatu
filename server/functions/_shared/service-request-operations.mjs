@@ -1556,6 +1556,11 @@ async function providerBookingAction(request, pool, body) {
       return json({ booking, idempotent_replay: true });
     }
 
+    if (body.action === 'mark_no_show' && Date.parse(booking.ends_at) > Date.now()) {
+      await client.query('ROLLBACK');
+      return json({ error: 'A booking can only be marked no-show after its scheduled end time.' }, 409);
+    }
+
     if (body.action === 'reschedule_booking') {
       if (booking.status !== 'confirmed' || !validInstant(body.startsAt) || !validInstant(body.endsAt)
         || Date.parse(body.endsAt) <= Date.parse(body.startsAt) || Date.parse(body.startsAt) <= Date.now()) {
@@ -1660,6 +1665,12 @@ async function providerBookingAction(request, pool, body) {
     if (booking.request_id && nextStatus === 'completed') {
       await client.query("UPDATE public.service_requests SET request_status = 'completed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
     }
+    if (booking.request_id && nextStatus === 'no_show') {
+      await client.query("UPDATE public.service_requests SET request_status = 'no_show', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
+    }
+    if (booking.request_id && nextStatus === 'disputed') {
+      await client.query("UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
+    }
     if (booking.request_id && nextStatus === 'disputed') {
       await client.query("UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
     }
@@ -1718,9 +1729,15 @@ async function customerBookingAction(request, pool, body) {
       'UPDATE public.provider_service_bookings SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING id, status',
       [nextStatus, booking.id],
     );
-    if (nextStatus === 'cancelled' && booking.request_id) {
+    if (booking.request_id && nextStatus === 'cancelled') {
       await client.query(
         "UPDATE public.service_requests SET request_status = 'cancelled', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
+        [booking.request_id],
+      );
+    }
+    if (booking.request_id && nextStatus === 'disputed') {
+      await client.query(
+        "UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
         [booking.request_id],
       );
     }
