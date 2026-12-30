@@ -47,7 +47,7 @@ type ReleasedDetails = {
   exact_address_line_1: string | null; exact_address_line_2: string | null;
 };
 type CommissionAccount = { currency_code: string; available_minor: number; held_minor: number; captured_minor: number; is_reconciled: boolean; topups_enabled: boolean };
-type CommissionStatement = { id: string; period_start: string; period_end: string; version: number; booking_count: number; gross_service_value_minor: number; commission_captured_minor: number; commission_held_minor: number; commission_released_minor: number; opening_available_minor: number; closing_available_minor: number; opening_held_minor: number; closing_held_minor: number; high_level_allocations: Record<string, number> };
+type CommissionStatement = { id: string; period_start: string; period_end: string; version: number; booking_count: number; gross_service_value_minor: number; commission_captured_minor: number; commission_held_minor: number; commission_released_minor: number; verified_topups_minor: number; opening_available_minor: number; closing_available_minor: number; opening_held_minor: number; closing_held_minor: number; high_level_allocations: Record<string, number> };
 
 const panel: CSSProperties = {
   border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18,
@@ -582,6 +582,7 @@ export default function ProviderPortalPage() {
                         <span>Captured this month: {money(selectedCommissionStatement.commission_captured_minor)}</span>
                         <span>Holds created: {money(selectedCommissionStatement.commission_held_minor)}</span>
                         <span>Released: {money(selectedCommissionStatement.commission_released_minor)}</span>
+                        <span>Verified top-ups: {money(selectedCommissionStatement.verified_topups_minor)}</span>
                       </div>
                       {!!Object.keys(selectedCommissionStatement.high_level_allocations || {}).length && (
                         <div className="space-y-1 border-t border-zinc-800 pt-2">
