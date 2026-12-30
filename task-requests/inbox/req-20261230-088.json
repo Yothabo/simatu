@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-088",
+  "command": "advance",
+  "taskId": "SIM-052",
+  "args": {
+    "approved": true,
+    "evidence": "Owner explicitly approved the SIM-052 PLAN with 'Approved' on 2026-12-30. Authorization is limited to advancing PLAN to IMPLEMENT under the reviewed commission-ledger and monthly-statements plan. No commission rate, internal allocation split, legal/accounting treatment, live top-ups, hosted database execution, deployment, or protected-branch operation is approved."
+  }
+}
