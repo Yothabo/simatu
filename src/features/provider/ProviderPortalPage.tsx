@@ -29,6 +29,8 @@ type RequestItem = {
   price_type: string | null; service_amount_minor: number | null;
   estimated_commission_minor: number | null; estimated_provider_net_minor: number | null;
   negotiation_enabled: boolean;
+  customer_counter_offer_id: string | null;
+  customer_counter_offer_minor: number | null;
 };
 type Booking = {
   id: string; booking_number: string; service_name: string; customer_name: string;
@@ -527,6 +529,12 @@ export default function ProviderPortalPage() {
                             <button style={primary} disabled={busy || selectedMembership?.provider_status !== 'approved'} onClick={() => void requestAction(item, 'accept_request')}>Accept</button>
                             <button style={secondary} disabled={busy} onClick={() => void requestAction(item, 'decline_request')}>Decline</button>
                           </div>
+                          {item.customer_counter_offer_id && (
+                            <button style={primary} className="mt-3" disabled={busy} onClick={() => void api('/api/provider-bookings', {
+                              method: 'PATCH', body: JSON.stringify({ action: 'accept_offer', providerId, requestId: item.request_id, offerId: item.customer_counter_offer_id }),
+                              headers: { 'Idempotency-Key': crypto.randomUUID() },
+                            }).then(() => { setNotice('Customer counter-offer accepted.'); void refreshProvider(); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Offer acceptance failed.'))}>Accept customer counter-offer · {money(item.customer_counter_offer_minor)}</button>
+                          )}
                           {item.negotiation_enabled && (
                             <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); void requestAction(item, 'propose_price'); }}>
                               <input style={field} type="number" min="0" step="0.01" placeholder="Offer (ZAR)" value={proposalAmounts[item.request_id] || ''} onChange={(event) => setProposalAmounts((current) => ({ ...current, [item.request_id]: event.target.value }))} />
