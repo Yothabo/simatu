@@ -54,5 +54,8 @@ export async function requireProviderMember(request, pool, {
   if (!providerId && result.rowCount > 1) {
     return { error: 'Select a provider membership before continuing.', status: 409 };
   }
+  if (['suspended', 'retired'].includes(result.rows[0].provider_status)) {
+    return { error: 'This provider account is suspended or retired.', status: 403 };
+  }
   return { user, membership: result.rows[0] };
 }
