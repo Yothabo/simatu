@@ -302,6 +302,23 @@ async function requestFeed(request, pool) {
   const auth = await requireProviderMember(request, pool, { providerId });
   if (auth.error) return json({ error: auth.error }, auth.status);
   try {
+    await pool.query(
+      `WITH expired AS (
+         UPDATE public.service_requests
+         SET request_status = 'expired', updated_at = NOW()
+         WHERE request_status IN ('open','offered') AND expires_at <= NOW()
+         RETURNING id
+       ), expired_recipients AS (
+         UPDATE public.service_request_recipients rr
+         SET recipient_status = 'expired', responded_at = NOW()
+         FROM expired e
+         WHERE rr.request_id = e.id AND rr.recipient_status = 'pending'
+         RETURNING rr.request_id
+       )
+       INSERT INTO public.service_request_events(request_id, actor_type, event_type, event_payload)
+       SELECT DISTINCT request_id, 'system', 'request.expired', '{}'::jsonb
+       FROM expired_recipients`,
+    );
     const result = await pool.query(
       `SELECT r.id AS request_id, r.category_slug, c.name AS category_name,
               r.subcategory_slug, sc.name AS subcategory_name, r.delivery_mode,
@@ -515,10 +532,195 @@ async function acceptOffer(request, pool, body) {
   }
 }
 
+
+async function providerBookingAction(request, pool, body) {
+  const providerId = String(body.providerId || '');
+  const auth = await requireProviderMember(request, pool, { providerId });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.bookingId || ''))) return json({ error: 'A valid bookingId is required.' }, 400);
+  const provider = auth.membership.provider_id;
+  const actor = auth.user.id;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const current = await client.query(
+      `SELECT id, service_id, request_id, status, starts_at, ends_at, timezone
+       FROM public.provider_service_bookings
+       WHERE id = $1 AND provider_id = $2 AND is_test_data IS FALSE
+       FOR UPDATE`,
+      [body.bookingId, provider],
+    );
+    if (!current.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Booking not found for this provider.' }, 404);
+    }
+    const booking = current.rows[0];
+
+    if (body.action === 'reschedule_booking') {
+      if (booking.status !== 'confirmed' || !validInstant(body.startsAt) || !validInstant(body.endsAt)
+        || Date.parse(body.endsAt) <= Date.parse(body.startsAt) || Date.parse(body.startsAt) <= Date.now()) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Only a confirmed booking can be rescheduled to a valid future time.' }, 409);
+      }
+      const available = await client.query(
+        'SELECT public.provider_service_slot_is_available($1,$2::timestamptz,$3::timestamptz,$4) AS available',
+        [booking.service_id, body.startsAt, body.endsAt, booking.id],
+      );
+      if (!available.rows[0]?.available) {
+        await client.query('ROLLBACK');
+        return json({ error: 'The replacement time is not available.' }, 409);
+      }
+      const updated = await client.query(
+        `UPDATE public.provider_service_bookings
+         SET starts_at = $1, ends_at = $2, updated_at = NOW()
+         WHERE id = $3 RETURNING id, starts_at, ends_at, timezone, status`,
+        [body.startsAt, body.endsAt, booking.id],
+      );
+      await client.query(
+        `INSERT INTO public.provider_service_booking_events
+          (booking_id, provider_id, actor_type, actor_user_id, event_type,
+           previous_status, next_status, event_payload)
+         VALUES ($1,$2,'provider',$3,'booking.rescheduled',$4,$4,$5::jsonb)`,
+        [booking.id, provider, actor, booking.status, JSON.stringify({
+          previous_starts_at: booking.starts_at, previous_ends_at: booking.ends_at,
+          starts_at: body.startsAt, ends_at: body.endsAt,
+        })],
+      );
+      await client.query('COMMIT');
+      return json({ booking: updated.rows[0] });
+    }
+
+    const nextStatus = {
+      start_booking: 'in_progress',
+      complete_booking: 'completed',
+      cancel_booking: 'cancelled',
+      mark_no_show: 'no_show',
+      dispute_booking: 'disputed',
+    }[body.action];
+    const allowed = {
+      requested: [],
+      confirmed: ['in_progress', 'cancelled', 'no_show', 'disputed'],
+      in_progress: ['completed', 'cancelled', 'disputed'],
+      completed: ['disputed'],
+      cancelled: [],
+      declined: [],
+      no_show: ['disputed'],
+      disputed: [],
+    };
+    if (!nextStatus || !allowed[booking.status]?.includes(nextStatus)) {
+      await client.query('ROLLBACK');
+      return json({ error: 'This booking transition is not permitted.' }, 409);
+    }
+    const updated = await client.query(
+      `UPDATE public.provider_service_bookings
+       SET status = $1, updated_at = NOW()
+       WHERE id = $2 RETURNING id, status, starts_at, ends_at`,
+      [nextStatus, booking.id],
+    );
+    await client.query(
+      `INSERT INTO public.provider_service_booking_events
+        (booking_id, provider_id, actor_type, actor_user_id, event_type,
+         previous_status, next_status, event_payload)
+       VALUES ($1,$2,'provider',$3,$4,$5,$6,'{}'::jsonb)`,
+      [booking.id, provider, actor, `booking.${body.action}`, booking.status, nextStatus],
+    );
+    await client.query('COMMIT');
+    return json({ booking: updated.rows[0] });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('[service-requests] booking transition failed', error?.code || error?.message);
+    return publicError(error);
+  } finally {
+    client.release();
+  }
+}
+
+async function customerBookingAction(request, pool, body) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.bookingId || ''))) return json({ error: 'A valid bookingId is required.' }, 400);
+  const nextStatus = body.action === 'customer_cancel_booking' ? 'cancelled'
+    : body.action === 'customer_dispute_booking' ? 'disputed' : null;
+  if (!nextStatus) return json({ error: 'Unsupported customer booking action.' }, 400);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const current = await client.query(
+      `SELECT b.id, b.provider_id, b.status, b.starts_at, b.request_id
+       FROM public.provider_service_bookings b
+       JOIN public.service_requests r ON r.id = b.request_id
+       WHERE b.id = $1 AND r.requester_auth_user_id = $2 AND b.is_test_data IS FALSE
+       FOR UPDATE OF b`,
+      [body.bookingId, auth.user.id],
+    );
+    if (!current.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Booking not found for this customer.' }, 404);
+    }
+    const booking = current.rows[0];
+    const allowed = nextStatus === 'cancelled'
+      ? ['requested', 'confirmed'].includes(booking.status) && new Date(booking.starts_at).getTime() > Date.now()
+      : ['confirmed', 'in_progress', 'completed', 'no_show'].includes(booking.status);
+    if (!allowed) {
+      await client.query('ROLLBACK');
+      return json({ error: 'This booking transition is not permitted.' }, 409);
+    }
+    const updated = await client.query(
+      'UPDATE public.provider_service_bookings SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING id, status',
+      [nextStatus, booking.id],
+    );
+    if (nextStatus === 'cancelled' && booking.request_id) {
+      await client.query(
+        "UPDATE public.service_requests SET request_status = 'cancelled', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
+        [booking.request_id],
+      );
+    }
+    await client.query(
+      `INSERT INTO public.provider_service_booking_events
+        (booking_id, provider_id, actor_type, actor_user_id, event_type,
+         previous_status, next_status, event_payload)
+       VALUES ($1,$2,'customer',$3,$4,$5,$6,'{}'::jsonb)`,
+      [booking.id, booking.provider_id, auth.user.id, `booking.${body.action}`, booking.status, nextStatus],
+    );
+    await client.query('COMMIT');
+    return json({ booking: updated.rows[0] });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    return publicError(error);
+  } finally {
+    client.release();
+  }
+}
+
+async function bookingPrivateDetails(request, pool) {
+  const url = new URL(request.url);
+  const providerId = url.searchParams.get('providerId');
+  const bookingId = url.searchParams.get('bookingId');
+  if (!uuidPattern.test(String(bookingId || ''))) return json({ error: 'A valid bookingId is required.' }, 400);
+  const auth = await requireProviderMember(request, pool, { providerId });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  const result = await pool.query(
+    `SELECT d.contact_name, d.contact_email, d.contact_phone,
+            d.exact_address_line_1, d.exact_address_line_2,
+            d.released_at
+     FROM public.provider_service_bookings b
+     JOIN public.service_request_private_details d ON d.request_id = b.request_id
+     WHERE b.id = $1 AND b.provider_id = $2
+       AND d.released_to_provider_id = $2 AND d.released_at IS NOT NULL
+     LIMIT 1`,
+    [bookingId, auth.membership.provider_id],
+  );
+  if (!result.rowCount) return json({ error: 'Private customer details have not been released for this booking.' }, 404);
+  return json({ details: result.rows[0] });
+}
+
 export async function handleServiceRequestRoute(request, pool, body = null) {
   const url = new URL(request.url);
   if (request.method === 'GET' && url.searchParams.get('view') === 'request_feed') {
     return requestFeed(request, pool);
+  }
+  if (request.method === 'GET' && url.searchParams.get('view') === 'booking_private_details') {
+    return bookingPrivateDetails(request, pool);
   }
   if (request.method === 'POST' && body?.action === 'create_request') {
     return createRequest(request, pool, body);
@@ -528,6 +730,12 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   }
   if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price'].includes(body.action)) {
     return providerAction(request, pool, body);
+  }
+  if (request.method === 'PATCH' && body && ['start_booking', 'complete_booking', 'cancel_booking', 'mark_no_show', 'dispute_booking', 'reschedule_booking'].includes(body.action)) {
+    return providerBookingAction(request, pool, body);
+  }
+  if (request.method === 'PATCH' && body && ['customer_cancel_booking', 'customer_dispute_booking'].includes(body.action)) {
+    return customerBookingAction(request, pool, body);
   }
   return null;
 }
