@@ -901,9 +901,10 @@ DECLARE
   v_provider_id UUID;
   v_booking_id UUID;
   v_capture_amount BIGINT;
+  v_capture_at TIMESTAMPTZ;
   v_config public.provider_commission_allocation_configs%ROWTYPE;
 BEGIN
-  SELECT provider_id,source_id INTO v_provider_id,v_booking_id
+  SELECT provider_id,source_id,created_at INTO v_provider_id,v_booking_id,v_capture_at
   FROM public.provider_commission_journal_transactions
   WHERE id=p_capture_transaction_id AND source_type='booking_capture';
   IF v_provider_id IS NULL OR v_booking_id IS NULL THEN
@@ -914,8 +915,8 @@ BEGIN
   END IF;
   SELECT * INTO v_config
   FROM public.provider_commission_allocation_configs
-  WHERE config_status='active' AND effective_from <= NOW()
-    AND (effective_until IS NULL OR effective_until > NOW())
+  WHERE config_status='active' AND effective_from <= v_capture_at
+    AND (effective_until IS NULL OR effective_until > v_capture_at)
   ORDER BY effective_from DESC LIMIT 1;
   IF NOT FOUND THEN RETURN FALSE; END IF;
   SELECT commission_amount_minor INTO v_capture_amount
