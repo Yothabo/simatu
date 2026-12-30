@@ -86,7 +86,7 @@ describe('service marketplace discovery taxonomy', () => {
     expect(migration).toContain('v_status_changed OR v_category_changed OR v_subcategory_changed');
     expect(migration).toContain('provider_service_prices_active_discovery_idx');
     expect(migration).toContain('CREATE OR REPLACE FUNCTION public.enforce_service_booking_request_capability()');
-    expect(migration).toContain('END $;');
+    expect(migration).toContain('END $$;');
     const categoryTable = migration.slice(
       migration.indexOf('CREATE TABLE IF NOT EXISTS public.service_taxonomy_categories'),
       migration.indexOf('CREATE TABLE IF NOT EXISTS public.service_taxonomy_subcategories'),
