@@ -30,11 +30,13 @@ The migration keeps the existing legacy category foreign keys intact for now. Th
 
 ### Discovery tiles
 
-`GET /api/marketplace-discovery-tiles` now reads only `service_taxonomy_categories` with `discovery_visible = true`, and resolves category media through the existing marketplace media asset table. It no longer queries product-era category or tile tables. The Moodboard's local canonical manifest remains the image fallback when a category has no managed media assigned.
+`GET /api/marketplace-discovery-tiles` now reads only `service_taxonomy_categories` with `discovery_visible = true`, returns the visible canonical subcategory slugs for each category, and resolves category media through the existing marketplace media asset table. It no longer queries product-era category or tile tables. The public Moodboard fails closed on taxonomy fetch errors and filters both category and subcategory tiles against the server-controlled visibility switches. The local canonical manifest supplies image fallbacks only; it does not override server visibility.
 
 ### Provider discovery
 
-`GET /api/provider-discovery` supports bounded optional filters:
+`GET /api/provider-discovery` supports bounded optional filters and excludes `test-*` provider service fixtures unless the explicit non-production test-fixture gate is enabled. Provider service creation now requires a canonical service category slug and accepts an optional canonical subcategory slug; the existing provider participation approval classification remains a separate transitional eligibility record and is not used as the public service classification.
+
+It supports these bounded optional filters:
 - `serviceId`, `categorySlug`, `subcategorySlug`;
 - `deliveryMode`;
 - `requestedAt`, `windowEnd`;
