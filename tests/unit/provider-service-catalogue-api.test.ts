@@ -151,7 +151,7 @@ describe('provider service catalogue API', () => {
 describe('public provider service discovery', () => {
   it('rejects subcategory-only filters', async () => {
     const request = new Request(
-      'https://example.test/api/provider-discovery?subcategoryId=' + categoryId,
+      'https://example.test/api/provider-discovery?subcategorySlug=hair-styling,
     );
 
     const response = await providerDiscovery(request);
@@ -172,8 +172,10 @@ describe('public provider service discovery', () => {
     expect(sql).toContain("p.profile_status = 'published'");
     expect(sql).toContain("s.status = 'published'");
     expect(sql).toContain("participation.participation_status = 'approved'");
-    expect(sql).toContain("mc.audience_policy = 'general'");
-    expect(sql).toContain('CASE WHEN p.public_contact_enabled');
+    expect(sql).toContain('category.discovery_visible IS TRUE');
+    expect(sql).toContain('category.service_publishing_enabled IS TRUE');
+    expect(sql).toContain('category.booking_request_enabled IS TRUE');
+    expect(sql).not.toMatch(/public_contact_email|public_contact_phone|contact_email|contact_phone/i);
     expect(sql).not.toContain('marketplace_products');
     expect(sql).not.toContain('public.products');
   });
