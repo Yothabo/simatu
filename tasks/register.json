@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-29T23:54:48.459Z",
+  "updatedAt": "2026-12-30T00:00:29.197Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2726,8 +2726,8 @@
           {
             "name": "TypeScript, architecture build and unit tests",
             "status": "passed",
-            "details": "Superseding the stale not-run entry: GitHub Actions Build Verification run 52640187381 completed successfully. Its Task governance, tests and production build job passed task validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript check, production build and the complete unit-test step. A previous retry was rejected because the request ID did not match its inbox filename; this request uses matching filename and unique ID.",
-            "recordedAt": "2026-12-29T23:54:48.459Z"
+            "details": "SIM-049 verification: Build Verification run 52640443765 passed task governance, scope guard, whitespace, task-controller tests, TypeScript, production build and unit tests. Supabase Read-Only Audit run 52640443782 passed. Final source review confirmed the 33-route Vercel map and retained provider/admin/guest/discovery/Intelligence/reservation-expiry handlers; no database/schema or scheduler changes. Corrected stale API architecture section 27 to identify Vercel as the sole app/API runtime, Netlify functions as legacy pending SIM-058, and reservation-expiry scheduler as a temporary exception pending SIM-055/SIM-058. Documentation correction commit 426cf4dab18056a68c1aa6b993e61462ac552df7 is within SIM-049 scope. Preview deployment remains blocked by Vercel build-rate limits; no successful Preview or production deployment is claimed.",
+            "recordedAt": "2026-12-30T00:00:29.196Z"
           }
         ]
       },
