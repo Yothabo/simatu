@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resolveDelegatedTask, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
+import { amendTaskScope, advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resolveDelegatedTask, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
   return {
@@ -364,4 +364,28 @@ test('normal task guard remains mandatory when UI maintenance mode is not explic
   const active = { ...makeTask(), scope: ['netlify/functions'], changedFiles: [] };
   const data = { version: 1, activeTaskId: active.id, tasks: [active, makeStandingUiTask()] };
   assert.ok(validateTaskChanges(data, ['src/pages/Admin.tsx']).some(error => error.includes('outside active task scope')));
+});
+
+
+test('amends queued or paused task scope with an owner audit record', () => {
+  const task = { ...makeQueuedTask('SIM-063'), scope: ['server/functions'] };
+  const added = amendTaskScope(task, ['tests/unit/discovery-taxonomy.test.ts', 'tests/unit/vercel/marketplace-discovery-tiles.test.mjs'],
+    'Include required SIM-063 discovery resilience verification suites.');
+  assert.deepEqual(added, ['tests/unit/discovery-taxonomy.test.ts', 'tests/unit/vercel/marketplace-discovery-tiles.test.mjs']);
+  assert.deepEqual(task.scope, [
+    'server/functions',
+    'tests/unit/discovery-taxonomy.test.ts',
+    'tests/unit/vercel/marketplace-discovery-tiles.test.mjs'
+  ]);
+  assert.equal(task.scopeAmendments.length, 1);
+  assert.equal(task.scopeAmendments[0].actor, 'repository-owner');
+  assert.equal(task.scopeAmendments[0].statusAtAmendment, 'queued');
+});
+
+test('rejects unsafe, duplicate, empty or active-task scope amendments', () => {
+  const paused = { ...makeQueuedTask('SIM-063'), status: 'paused' };
+  assert.throws(() => amendTaskScope(paused, ['../outside'], 'reason'), /invalid repository-relative path/);
+  assert.throws(() => amendTaskScope(paused, ['tests/a', 'tests/a'], 'reason'), /must be unique/);
+  assert.throws(() => amendTaskScope(paused, [], 'reason'), /at least one path/);
+  assert.throws(() => amendTaskScope({ ...paused, status: 'active' }, ['tests/a'], 'reason'), /queued or paused/);
 });
