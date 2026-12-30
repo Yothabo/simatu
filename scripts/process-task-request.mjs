@@ -43,14 +43,14 @@ export function validateRequest(value, expectedId) {
   if (typeof value.requestId !== 'string' || !ID_PATTERN.test(value.requestId) || value.requestId !== expectedId) {
     throw new Error('Request ID must match the inbox filename and the supported lowercase ID format.');
   }
-  if (!['create', 'activate', 'amend-scope', 'advance', 'checkpoint', 'record-committed', 'record-check', 'review-diff', 'pause', 'resume', 'block', 'complete'].includes(value.command)) {
+  if (!['create', 'activate', 'amend-scope', 'archive', 'advance', 'checkpoint', 'record-committed', 'record-check', 'review-diff', 'pause', 'resume', 'block', 'complete'].includes(value.command)) {
     throw new Error('Unsupported task command.');
   }
   if (typeof value.taskId !== 'string' || !TASK_PATTERN.test(value.taskId)) throw new Error('taskId must use the SIM-NNN format.');
   if (!plainObject(value.args)) throw new Error('args must be a JSON object.');
   const args = value.args;
   const schemas = {
-    create: ['title', 'priority', 'dependsOn', 'scope'], activate: [], 'amend-scope': ['add', 'reason'], advance: ['evidence', 'approved'],
+    create: ['title', 'priority', 'dependsOn', 'scope'], activate: [], 'amend-scope': ['add', 'reason'], archive: ['ids', 'reason', 'supersededIds'], advance: ['evidence', 'approved'],
     checkpoint: ['note'], 'record-committed': ['base'], 'record-check': ['name', 'status', 'details'], 'review-diff': ['confirmed'],
     pause: ['reason'], resume: [], block: ['reason'], complete: ['evidence', 'outstanding']
   };
@@ -69,6 +69,14 @@ export function validateRequest(value, expectedId) {
       const amendmentPaths = stringList(args.add, 'args.add', /^[A-Za-z0-9_./-]+$/, 20, 180);
       if (amendmentPaths.some(item => item.startsWith('/') || item.split('/').includes('..') || item.endsWith('/'))) throw new Error('args.add contains an unsafe repository path.');
       textValue(args.reason, 'args.reason', 2000);
+      break;
+    case 'archive':
+      stringList(args.ids, 'args.ids', TASK_PATTERN, 65, 7);
+      textValue(args.reason, 'args.reason', 2000);
+      if (args.supersededIds !== undefined) {
+        stringList(args.supersededIds, 'args.supersededIds', TASK_PATTERN, 65, 7);
+        if (args.supersededIds.some(id => !args.ids.includes(id))) throw new Error('args.supersededIds must be included in args.ids.');
+      }
       break;
     case 'advance':
       textValue(args.evidence, 'args.evidence', 5000);
@@ -105,6 +113,7 @@ export function buildControllerArgs(request) {
   const add = (flag, value) => result.push('--' + flag, String(value));
   switch (command) {
     case 'amend-scope': add('add', args.add.join(';')); add('reason', args.reason); break;
+    case 'archive': add('ids', args.ids.join(';')); add('reason', args.reason); if (args.supersededIds?.length) add('superseded-ids', args.supersededIds.join(';')); break;
     case 'advance': add('evidence', args.evidence); if (args.approved === true) result.push('--approved'); break;
     case 'checkpoint': add('note', args.note); break;
     case 'record-committed': add('base', args.base); break;
@@ -138,7 +147,7 @@ export function assertTaskTarget(request, register) {
   if (request.command === 'activate' && target.status !== 'queued') throw new Error('Only a queued task can be activated: ' + request.taskId);
   if (request.command === 'resume' && target.status !== 'paused') throw new Error('Only a paused task can be resumed: ' + request.taskId);
   if (request.command === 'amend-scope' && !['queued', 'paused'].includes(target.status)) throw new Error('Scope amendments require a queued or paused task: ' + request.taskId);
-  if (['advance', 'checkpoint', 'record-committed', 'record-check', 'review-diff', 'pause', 'block', 'complete'].includes(request.command)
+  if (['archive', 'advance', 'checkpoint', 'record-committed', 'record-check', 'review-diff', 'pause', 'block', 'complete'].includes(request.command)
     && (register.activeTaskId !== request.taskId || target.status !== 'active')) {
     throw new Error('This command must target the currently active task: ' + request.taskId);
   }
