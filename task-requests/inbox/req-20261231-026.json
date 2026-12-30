@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-026",
+  "command": "advance",
+  "taskId": "SIM-065",
+  "args": {
+    "approved": true,
+    "evidence": "PLAN approved under the owner's standing authorization for necessary repository and task-governance corrections. Implementation will: (1) compact tasks/register.json to the current execution set, retaining active, paused, queued, still-relevant blocked and standing tasks while retiring completed history and superseded product-commerce tasks; preserve the Git/CI audit trail and repair dependencies when completed tasks are retired; (2) preserve minimal resumable state for paused tasks; (3) add tasks/ideas.md as a separate non-executable side-idea queue; (4) make duplicate delivery of already processed request IDs idempotent by validating the archived record and returning success without mutating state; (5) split task-only governance CI from application build and Supabase read-only audit workflows using precise path filters; (6) update remote task-control documentation and README. Keep the task controller as the only writer of tasks/register.json, keep request processing owner-only and restricted to codex/simatu-work, preserve branch safety, and do not perform database writes or deployments. Add regression tests for archive compaction, dependency cleanup, idempotent request replay, and workflow path selection."
+  }
+}
