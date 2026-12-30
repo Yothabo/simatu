@@ -161,7 +161,7 @@ export default function ProviderPortalPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load provider memberships.');
     }
-  }, [api, memberships, providerId, session]);
+  }, [api, providerId, session]);
 
   const refreshProvider = useCallback(async () => {
     if (!providerId || !session) return;
@@ -194,7 +194,7 @@ export default function ProviderPortalPage() {
     } finally {
       setBusy(false);
     }
-  }, [api, providerId, session]);
+  }, [api, memberships, providerId, session]);
 
   useEffect(() => { void loadMemberships(); }, [loadMemberships]);
   useEffect(() => { void refreshProvider(); }, [refreshProvider]);
