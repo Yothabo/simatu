@@ -260,6 +260,21 @@ const changedPaths = [...new Set(paths)].filter(file => file && file !== 'tasks/
   return errors;
 }
 
+export function amendTaskScope(task, additions, reason) {
+  if (!task || !['queued', 'paused'].includes(task.status)) throw new Error('Scope amendments are limited to queued or paused tasks.');
+  if (!Array.isArray(additions) || additions.length === 0) throw new Error('Scope amendment requires at least one path.');
+  if (typeof reason !== 'string' || !reason.trim()) throw new Error('Scope amendment requires a non-empty reason.');
+  const validPath = value => typeof value === 'string' && value.trim() === value && value.length <= 180
+    && /^(?!\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))[A-Za-z0-9_./-]+$/.test(value) && !value.endsWith('/');
+  if (additions.some(value => !validPath(value))) throw new Error('Scope amendment contains an invalid repository-relative path.');
+  if (new Set(additions).size !== additions.length) throw new Error('Scope amendment paths must be unique.');
+  const existing = Array.isArray(task.scope) ? task.scope : [];
+  const added = additions.filter(value => !existing.includes(value));
+  task.scope = [...existing, ...added].sort();
+  task.scopeAmendments = [...(task.scopeAmendments || []), { added, reason: reason.trim(), amendedAt: new Date().toISOString(), statusAtAmendment: task.status, actor: 'repository-owner' }];
+  task.updatedAt = new Date().toISOString();
+  return added;
+}
 export function advanceTask(task, evidence, approved = false, snapshot = {}) {
   if (typeof evidence !== 'string' || !evidence.trim()) {
     throw new Error('Stage advancement requires non-empty evidence.');
@@ -546,6 +561,16 @@ function execute(command, args) {
     });
     write(data);
     console.log('Created queued task ' + id + '.');
+    return;
+  }
+
+  if (command === 'amend-scope') {
+    const target = data.tasks.find(item => item.id === args[0]);
+    if (!target) throw new Error('Task not found: ' + (args[0] || ''));
+    const additions = required(values, 'add').split(';').map(item => item.trim()).filter(Boolean);
+    const added = amendTaskScope(target, additions, required(values, 'reason'));
+    write(data);
+    console.log('Amended ' + target.id + ' scope; added ' + added.length + ' path(s).');
     return;
   }
 
