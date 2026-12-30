@@ -2,11 +2,11 @@
 
 **Branch:** `codex/simatu-work`  
 **Task:** SIM-050  
-**Status:** Source implementation in progress; migration not applied to Supabase.
+**Status:** Source implementation verified on `codex/simatu-work`; migration not applied to Supabase.
 
 ## Canonical taxonomy
 
-The client manifest and database migration now define the approved 18 service categories and their subcategories. All categories use the shared `provider_services`, provider profile, price, media and availability model. African & Traditional includes traditional tailoring, made-to-measure traditional-wear manufacturing, craft commissions, handiwork and handyman services. Home & Property separately includes handyman callouts. Technology & Digital includes website design and web development.
+The client manifest and database migration now define the approved 18 service categories and matching 173 subcategories. All categories use the shared `provider_services`, provider profile, price, media and availability model. African & Traditional includes traditional tailoring, made-to-measure traditional-wear manufacturing, craft commissions, handiwork and handyman services. Home & Property separately includes handyman callouts. Technology & Digital includes website design and web development.
 
 Commissioned making, fitting, repair and alteration are service engagements. Ready-made goods, packaged products, inventory, product cards, cart and checkout are not part of this discovery taxonomy.
 
@@ -24,7 +24,7 @@ Each category and subcategory has independent persisted controls for:
 
 The migration is idempotent for seeded slugs and does not delete or rewrite legacy category rows, provider records, bookings, stores, product tables or historical data. Existing provider services are deliberately not auto-mapped from mixed legacy taxonomy. They remain discoverable only after an administrator assigns a valid canonical service category and, where relevant, subcategory. This avoids guessing at the meaning of legacy product-oriented categories.
 
-Provider service creation checks the category and subcategory onboarding switches inside the write transaction; providers may separately opt a service into negotiation, but the database trigger accepts that only when both applicable taxonomy negotiation switches are enabled. Service submission checks the publishing switches. service submission checks the publishing switches. A database trigger independently enforces the publication rules and prevents new service-booking rows unless the service is published and both applicable booking-request switches are enabled. Existing booking status transitions remain available so providers can complete or resolve bookings already accepted.
+Provider service creation checks the category and subcategory onboarding switches inside the write transaction; providers may separately opt a service into negotiation, but the database trigger accepts that only when both applicable taxonomy negotiation switches are enabled. Service submission checks the publishing switches. A database trigger independently enforces the publication rules and prevents new service-booking rows unless the service is published and both applicable booking-request switches are enabled. Existing booking status transitions remain available so providers can complete or resolve bookings already accepted.
 
 The migration keeps the existing legacy category foreign keys intact for now. The canonical service slugs are additive references; broader tenant and booking ownership migration remains outside SIM-050.
 
@@ -61,7 +61,7 @@ Only the six allowlisted switches can be changed through this path. Existing leg
 
 ## Moodboard
 
-The static Moodboard manifest now contains 18 category tiles and 46 subcategory tiles in an 8×8 layout, with distinct deterministic imagery. Category pages request provider services and render provider/service name, service description, price, delivery mode, schedule-confirmation status and transparent experience/rating availability facts. Empty and error states are explicit. No product catalogue, goods card, shopping cart or checkout flow is reintroduced.
+The static Moodboard manifest now contains 18 category tiles and 46 curated subcategory entry tiles in an 8×8 layout, with distinct deterministic image URLs. The full taxonomy contains 173 subcategories; the tile manifest is a compact category/subcategory entry surface, not an exhaustive rendering of every subcategory. Category pages request provider services and render provider/service name, service description, price, delivery mode, schedule-confirmation status and transparent experience/rating availability facts. Empty and error states are explicit. No product catalogue, goods card, shopping cart or checkout flow is reintroduced.
 
 ## Verification and operational boundary
 
