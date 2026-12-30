@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
@@ -127,6 +128,7 @@ export default async function handler(request) {
             AND price.valid_from <= NOW()
             AND (price.valid_until IS NULL OR price.valid_until > NOW())
         )
+        AND ($8::boolean IS TRUE OR s.slug NOT LIKE 'test-%')
       ORDER BY
         CASE WHEN EXISTS (
           SELECT 1 FROM public.service_availability_rules availability
@@ -135,7 +137,7 @@ export default async function handler(request) {
         ) THEN 0 ELSE 1 END,
         md5(s.id::text || date_trunc('day', NOW())::date::text || COALESCE($6::text, ''))
       LIMIT $7
-    `, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit]);
+    `, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);
 
     return json({
       services: result.rows.map((row) => ({
