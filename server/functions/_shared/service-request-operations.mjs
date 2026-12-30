@@ -1358,6 +1358,12 @@ async function providerBookingAction(request, pool, body) {
          WHERE id = $3 RETURNING id, starts_at, ends_at, timezone, status`,
         [body.startsAt, body.endsAt, booking.id],
       );
+      if (booking.request_id) {
+        await client.query(
+          'UPDATE public.service_requests SET requested_starts_at = $1, requested_ends_at = $2, updated_at = NOW() WHERE id = $3',
+          [body.startsAt, body.endsAt, booking.request_id],
+        );
+      }
       await client.query(
         `INSERT INTO public.provider_service_booking_events
           (booking_id, provider_id, actor_type, actor_user_id, event_type,
@@ -1412,6 +1418,9 @@ async function providerBookingAction(request, pool, body) {
     if (booking.request_id && nextStatus === 'completed') {
       await client.query("UPDATE public.service_requests SET request_status = 'completed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
     }
+    if (booking.request_id && nextStatus === 'disputed') {
+      await client.query("UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'", [booking.request_id]);
+    }
     await client.query('COMMIT');
     return json({ booking: updated.rows[0] });
   } catch (error) {
@@ -1462,6 +1471,12 @@ async function customerBookingAction(request, pool, body) {
     if (nextStatus === 'cancelled' && booking.request_id) {
       await client.query(
         "UPDATE public.service_requests SET request_status = 'cancelled', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
+        [booking.request_id],
+      );
+    }
+    if (nextStatus === 'disputed' && booking.request_id) {
+      await client.query(
+        "UPDATE public.service_requests SET request_status = 'disputed', updated_at = NOW() WHERE id = $1 AND request_status = 'accepted'",
         [booking.request_id],
       );
     }
