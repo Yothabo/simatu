@@ -44,6 +44,36 @@ function resolveStore(admin, request, body = {}) {
   return typeof candidate === 'string' && uuidPattern.test(candidate) ? candidate : null;
 }
 
+async function serviceTaxonomyEligibility(client, categorySlug, subcategorySlug, capability) {
+  const result = await client.query(
+    `SELECT category.provider_onboarding_enabled, category.service_publishing_enabled,
+        subcategory.slug AS subcategory_slug,
+        subcategory.provider_onboarding_enabled AS subcategory_onboarding_enabled,
+        subcategory.service_publishing_enabled AS subcategory_publishing_enabled
+      FROM public.service_taxonomy_categories category
+      LEFT JOIN public.service_taxonomy_subcategories subcategory
+        ON subcategory.category_slug = category.slug
+       AND subcategory.slug = $2
+      WHERE category.slug = $1
+      FOR SHARE OF category`,
+    [categorySlug, subcategorySlug || null],
+  );
+  if (!result.rowCount) return { ok: false, error: 'The selected service category is unavailable.' };
+  const taxonomy = result.rows[0];
+  if (subcategorySlug && !taxonomy.subcategory_slug) return { ok: false, error: 'The selected subcategory does not belong to this service category.' };
+  if (capability === 'provider_onboarding'
+      && (!taxonomy.provider_onboarding_enabled
+        || (subcategorySlug && !taxonomy.subcategory_onboarding_enabled))) {
+    return { ok: false, error: 'Provider onboarding is paused for the selected service classification.' };
+  }
+  if (capability === 'service_publishing'
+      && (!taxonomy.service_publishing_enabled
+        || (subcategorySlug && !taxonomy.subcategory_publishing_enabled))) {
+    return { ok: false, error: 'Service publishing is paused for the selected service classification.' };
+  }
+  return { ok: true };
+}
+
 function validateCore(body) {
   if (typeof body.name !== 'string' || body.name.trim().length < 2 || body.name.trim().length > 160) return 'Service name must contain 2 to 160 characters.';
   if (typeof body.slug !== 'string' || !slugPattern.test(body.slug)) return 'Service slug must use lowercase letters, numbers and hyphens.';
@@ -172,6 +202,21 @@ export default async function handler(request) {
           await client.query('ROLLBACK');
           return json({ error: 'Draft service not found or no longer eligible for submission.' }, 409);
         }
+        const taxonomy = await client.query(
+          `SELECT s.service_category_slug, s.service_subcategory_slug
+            FROM public.provider_services s WHERE s.id = $1 AND s.store_id = $2`,
+          [serviceId, storeId],
+        );
+        const eligibility = await serviceTaxonomyEligibility(
+          client,
+          taxonomy.rows[0]?.service_category_slug,
+          taxonomy.rows[0]?.service_subcategory_slug,
+          'service_publishing',
+        );
+        if (!eligibility.ok) {
+          await client.query('ROLLBACK');
+          return json({ error: eligibility.error }, 409);
+        }
         const price = await client.query(
           'SELECT 1 FROM public.provider_service_prices WHERE service_id = $1 AND is_active IS TRUE AND valid_from <= NOW() AND (valid_until IS NULL OR valid_until > NOW()) LIMIT 1',
           [serviceId],
@@ -202,6 +247,13 @@ export default async function handler(request) {
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
+        const eligibility = await serviceTaxonomyEligibility(
+          client, body.serviceCategorySlug, body.serviceSubcategorySlug, 'provider_onboarding',
+        );
+        if (!eligibility.ok) {
+          await client.query('ROLLBACK');
+          return json({ error: eligibility.error }, 422);
+        }
         const inserted = await client.query(
           'INSERT INTO public.provider_services (store_id, name, slug, description, marketplace_category_id, marketplace_subcategory_id, service_category_slug, service_subcategory_slug, delivery_model, delivery_mode, duration_minutes, buffer_before_minutes, buffer_after_minutes, requires_approval, lead_time_minutes, booking_window_days, capacity_per_slot, minimum_participants, maximum_participants) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING *',
           [storeId, body.name.trim(), body.slug, body.description ?? null, body.marketplaceCategoryId, body.marketplaceSubcategoryId ?? null, body.serviceCategorySlug, body.serviceSubcategorySlug ?? null, body.deliveryModel, body.deliveryMode, body.durationMinutes ?? null, body.bufferBeforeMinutes ?? 0, body.bufferAfterMinutes ?? 0, body.requiresApproval ?? true, body.leadTimeMinutes ?? 0, body.bookingWindowDays ?? null, body.capacityPerSlot ?? null, body.minimumParticipants ?? null, body.maximumParticipants ?? null],
@@ -236,7 +288,35 @@ export default async function handler(request) {
     if (Object.hasOwn(body, 'serviceCategorySlug') && (typeof body.serviceCategorySlug !== 'string' || !slugPattern.test(body.serviceCategorySlug))) return json({ error: 'serviceCategorySlug must be a valid canonical slug.' }, 400);
     if (Object.hasOwn(body, 'serviceSubcategorySlug') && body.serviceSubcategorySlug !== null && (typeof body.serviceSubcategorySlug !== 'string' || !slugPattern.test(body.serviceSubcategorySlug))) return json({ error: 'serviceSubcategorySlug must be a valid canonical slug or null.' }, 400);
 
-    const assignments = fields.map((field, index) => fieldMap[field] + ' = $' + (index + 3));
+    if (Object.hasOwn(body, 'serviceCategorySlug') || Object.hasOwn(body, 'serviceSubcategorySlug')) {
+      const current = await pool.query(
+        'SELECT service_category_slug, service_subcategory_slug FROM public.provider_services WHERE id = $1 AND store_id = $2 AND status = \'draft\'',
+        [serviceId, storeId],
+      );
+      if (!current.rowCount) return json({ error: 'Draft service not found or no longer editable.' }, 404);
+      const categorySlug = body.serviceCategorySlug ?? current.rows[0].service_category_slug;
+      const subcategorySlug = Object.hasOwn(body, 'serviceSubcategorySlug')
+        ? body.serviceSubcategorySlug
+        : current.rows[0].service_subcategory_slug;
+      const eligibility = await serviceTaxonomyEligibility(pool, categorySlug, subcategorySlug, 'provider_onboarding');
+      if (!eligibility.ok) return json({ error: eligibility.error }, 422);
+    }
+
+    const assignments = fields.map((field, index) => fieldMap[field] + ' = 
+    const values = fields.map((field) => body[field]);
+    const result = await pool.query(
+      'UPDATE public.provider_services SET ' + assignments.join(', ') + ', updated_at = NOW() WHERE id = $1 AND store_id = $2 AND status = \'draft\' RETURNING *',
+      [serviceId, storeId, ...values],
+    );
+    if (!result.rowCount) return json({ error: 'Draft service not found or no longer editable.' }, 404);
+    return json({ service: result.rows[0] });
+  } catch (error) {
+    if (['23514', '23503', '23502', '22P02', '22003'].includes(error?.code)) return json({ error: error.message }, 422);
+    console.error('[provider-services] request failed', error?.code || error?.message);
+    return json({ error: 'Provider services are temporarily unavailable.' }, 500);
+  }
+}
+ + (index + 3));
     const values = fields.map((field) => body[field]);
     const result = await pool.query(
       'UPDATE public.provider_services SET ' + assignments.join(', ') + ', updated_at = NOW() WHERE id = $1 AND store_id = $2 AND status = \'draft\' RETURNING *',
