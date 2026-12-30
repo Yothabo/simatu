@@ -340,8 +340,8 @@ export default function ServiceRequestPage() {
                       <p className="mt-1 text-sm">{displayTime(booking.starts_at, booking.timezone)} – {displayTime(booking.ends_at, booking.timezone)}</p>
                       <p className="mt-1 text-sm text-zinc-400">{money(booking.amount_minor)}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {['requested','confirmed'].includes(booking.status) && <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking, 'customer_cancel_booking')}>Cancel booking</button>}
-                        {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking, 'customer_dispute_booking')}>Raise dispute</button>}
+                        {['requested','confirmed'].includes(booking.status) && <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking.id, 'customer_cancel_booking')}>Cancel booking</button>}
+                        {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking.id, 'customer_dispute_booking')}>Raise dispute</button>}
                       </div>
                     </article>
                   ))}
