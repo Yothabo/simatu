@@ -934,7 +934,7 @@ BEGIN
       ('retained_operating',v_config.retained_operating_bps,5)
   ), raw AS (
     SELECT cost_centre,bps,ordinal,
-      (v_capture_amount::numeric*bps/10000)::bigint AS floor_amount,
+      floor(v_capture_amount::numeric*bps/10000)::bigint AS floor_amount,
       (v_capture_amount::numeric*bps/10000)-floor(v_capture_amount::numeric*bps/10000) AS fractional
     FROM percentages
   ), ranked AS (
