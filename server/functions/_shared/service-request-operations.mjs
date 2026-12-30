@@ -341,37 +341,68 @@ async function createRequest(request, pool, body) {
              AND NOT public.provider_service_slot_is_available(s.id, $5::timestamptz, $6::timestamptz)
              AND (
                $4 = 'remote'
-               OR ($4 = 'at_provider' AND EXISTS (
-                 SELECT 1 FROM public.provider_service_coverage cov
-                 JOIN public.store_service_locations l
-                   ON l.id = cov.location_id AND l.provider_id = cov.provider_id
-                 WHERE cov.provider_id = p.id AND cov.service_id = s.id
-                   AND cov.coverage_type = 'location' AND cov.is_active IS TRUE
-                   AND lower(l.locality) = lower($7)
-               ))
-               OR ($4 IN ('at_customer','venue') AND EXISTS (
-                 SELECT 1 FROM public.provider_service_coverage cov
-                 WHERE cov.provider_id = p.id AND cov.service_id = s.id AND cov.is_active IS TRUE
-                   AND (
-                     (cov.country_code = $8 AND (
-                       lower(cov.locality) = lower($7)
-                       OR (cov.locality IS NULL AND $9::text IS NOT NULL
-                         AND lower(cov.administrative_area) = lower($9))
-                     ))
-                     OR (cov.coverage_type = 'location' AND EXISTS (
-                       SELECT 1 FROM public.store_service_locations l
-                       WHERE l.id = cov.location_id AND l.provider_id = p.id
-                         AND l.country_code = $8 AND lower(l.locality) = lower($7)
-                     ))
-                   )
-               ))
                OR ($4 = 'hybrid' AND s.delivery_mode = 'remote')
-             )
+               OR (
+                 ($4 = 'at_provider' OR ($4 = 'hybrid' AND s.delivery_mode IN ('at_provider','hybrid')))
+                 AND EXISTS (
+                   SELECT 1 FROM public.provider_service_coverage cov
+                   JOIN public.store_service_locations l
+                     ON l.id = cov.location_id AND l.provider_id = cov.provider_id
+                   WHERE cov.provider_id = p.id AND cov.service_id = s.id
+                     AND cov.coverage_type = 'location' AND cov.is_active IS TRUE
+                     AND l.country_code = $8
+                     AND (
+                       ($10::numeric IS NULL AND lower(l.locality) = lower($7)
+                         AND ($9::text IS NULL OR lower(l.administrative_area) = lower($9)))
+                       OR ($10::numeric IS NOT NULL AND $11::numeric IS NOT NULL
+                         AND l.latitude IS NOT NULL AND l.longitude IS NOT NULL
+                         AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
+                           sin(radians($11::numeric)) * sin(radians(l.latitude))
+                           + cos(radians($11::numeric)) * cos(radians(l.latitude))
+                           * cos(radians(l.longitude) - radians($12::numeric))
+                         ))) <= $10::numeric)
+                     )
+                 )
+               )
+               OR (
+                 ($4 IN ('at_customer','venue') OR ($4 = 'hybrid' AND s.delivery_mode IN ('at_customer','venue','hybrid')))
+                 AND EXISTS (
+                   SELECT 1 FROM public.provider_service_coverage cov
+                   WHERE cov.provider_id = p.id AND cov.service_id = s.id AND cov.is_active IS TRUE
+                     AND (
+                       ($10::numeric IS NULL AND (
+                         (cov.country_code = $8 AND (
+                           lower(cov.locality) = lower($7)
+                           OR (cov.locality IS NULL AND $9::text IS NOT NULL
+                             AND lower(cov.administrative_area) = lower($9))
+                         ))
+                         OR (cov.coverage_type = 'location' AND EXISTS (
+                           SELECT 1 FROM public.store_service_locations l
+                           WHERE l.id = cov.location_id AND l.provider_id = p.id
+                             AND l.country_code = $8 AND lower(l.locality) = lower($7)
+                             AND ($9::text IS NULL OR lower(l.administrative_area) = lower($9))
+                         ))
+                       ))
+                       OR ($10::numeric IS NOT NULL AND $11::numeric IS NOT NULL
+                         AND cov.coverage_type = 'location' AND EXISTS (
+                           SELECT 1 FROM public.store_service_locations l
+                           WHERE l.id = cov.location_id AND l.provider_id = p.id
+                             AND l.country_code = $8 AND l.latitude IS NOT NULL AND l.longitude IS NOT NULL
+                             AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
+                               sin(radians($11::numeric)) * sin(radians(l.latitude))
+                               + cos(radians($11::numeric)) * cos(radians(l.latitude))
+                               * cos(radians(l.longitude) - radians($12::numeric))
+                             ))) <= $10::numeric
+                         ))
+                     )
+                 )
+               )
+             ))
            ORDER BY s.provider_id, s.id
            ON CONFLICT (request_id, provider_id) DO NOTHING
            RETURNING id`,
           [serviceRequest.id, categorySlug, subcategorySlug, deliveryMode, startsAt, endsAt,
-            locality, countryCode, administrativeArea || null],
+            locality, countryCode, administrativeArea || null, radiusKm, latitude, longitude],
         );
         waitlistCount = waitlisted.rowCount;
       }
