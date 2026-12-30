@@ -12,6 +12,11 @@ function isStandingTask(task) { return task?.taskType === 'standing'; }
 
 const TASK_PRIORITIES = new Set(['P0', 'P1', 'P2']);
 
+export function resolveDelegatedTask(task, tasks) {
+  if (task?.id !== 'SIM-050' || !Array.isArray(tasks)) return null;
+  return tasks.find(candidate => candidate.id === 'SIM-060') || null;
+}
+
 export function getUnmetDependencies(data, task) {
   return (Array.isArray(task?.dependsOn) ? task.dependsOn : [])
     .map(id => data.tasks.find(candidate => candidate.id === id))
@@ -587,7 +592,7 @@ function execute(command, args) {
   }
 
   if (command === 'record-committed') {
-    const delegatedTask = task.id === 'SIM-050' ? data.tasks.find(item => item.id === 'SIM-060' && item.status !== 'complete') : null;
+    const delegatedTask = resolveDelegatedTask(task, data.tasks);
     const paths = recordCommittedPaths(task, required(values, 'base'), execFileSync, delegatedTask);
     write(data);
     console.log('Recorded ' + paths.length + ' committed implementation paths.');
