@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS public.provider_profiles (
   website_url TEXT,
   public_contact_enabled BOOLEAN NOT NULL DEFAULT FALSE,
   profile_status TEXT NOT NULL DEFAULT 'draft'
-    CHECK (profile_status IN ('draft', 'pending_review', 'published', 'suspended')),
+    CHECK (profile_status IN ('draft', 'pending_review', 'published', 'suspended', 'retired')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -72,6 +72,7 @@ SET status = CASE pp.profile_status
   WHEN 'published' THEN 'approved'
   WHEN 'pending_review' THEN 'pending_review'
   WHEN 'suspended' THEN 'suspended'
+  WHEN 'retired' THEN 'retired'
   ELSE 'draft'
 END,
 updated_at = NOW()
