@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-061",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T03:36:00.209Z",
+  "updatedAt": "2026-12-30T03:41:45.443Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9566,16 +9566,32 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T03:41:45.442Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 090b937da349d5e5910b56933ec16d354aefad9a..HEAD",
+          "changedFiles": [
+            "docs/engineering/REMOTE_TASK_CONTROL.md",
+            "scripts/task-controller.mjs",
+            "tests/task-controller.test.mjs"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
+        "scripts/task-controller.mjs",
+        "tests/task-controller.test.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T03:24:44.726Z",
-      "updatedAt": "2026-12-30T03:36:00.209Z",
+      "updatedAt": "2026-12-30T03:41:45.443Z",
       "activatedAt": "2026-12-30T03:27:00.829Z"
     }
   ],
