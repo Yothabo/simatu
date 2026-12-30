@@ -1176,10 +1176,10 @@ BEGIN
   END IF;
 
   INSERT INTO public.service_request_events (
-    request_id, actor_type, actor_user_id, provider_id, event_type, event_payload
+    request_id, actor_type, actor_user_id, provider_id, event_type, event_payload, idempotency_key
   ) VALUES (
     p_request_id, 'provider', p_actor_user_id, p_provider_id, 'request.accepted',
-    jsonb_build_object('recipient_id', v_recipient.id, 'booking_id', v_booking_id)
+    jsonb_build_object('recipient_id', v_recipient.id, 'booking_id', v_booking_id), p_idempotency_key
   );
   INSERT INTO public.provider_service_booking_events (
     booking_id, provider_id, actor_type, actor_user_id, event_type,
@@ -1204,19 +1204,31 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $function$
 DECLARE
+  v_request public.service_requests%ROWTYPE;
   v_offer public.service_request_offers%ROWTYPE;
   v_provider_user_id UUID;
+  v_booking_id UUID;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM public.service_requests r
-    WHERE r.id = p_request_id AND r.requester_auth_user_id = p_customer_user_id
-  ) THEN
+  IF p_idempotency_key IS NULL OR length(p_idempotency_key) NOT BETWEEN 8 AND 120 THEN
+    RAISE EXCEPTION 'A valid idempotency key is required.' USING ERRCODE = '22023';
+  END IF;
+  SELECT * INTO v_request FROM public.service_requests
+  WHERE id = p_request_id AND requester_auth_user_id = p_customer_user_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'Customer does not own this request.' USING ERRCODE = '42501';
   END IF;
   SELECT * INTO v_offer FROM public.service_request_offers
   WHERE id = p_offer_id AND request_id = p_request_id
   FOR UPDATE;
-  IF NOT FOUND OR v_offer.offer_status <> 'proposed' THEN
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Offer is not available for acceptance.' USING ERRCODE = '40001';
+  END IF;
+  IF v_request.request_status = 'accepted' AND v_request.accepted_provider_id = v_offer.provider_id THEN
+    SELECT id INTO v_booking_id FROM public.provider_service_bookings WHERE request_id = p_request_id;
+    IF v_booking_id IS NOT NULL THEN RETURN v_booking_id; END IF;
+  END IF;
+  IF v_offer.offer_status <> 'proposed' THEN
     RAISE EXCEPTION 'Offer is not available for acceptance.' USING ERRCODE = '40001';
   END IF;
   IF v_offer.created_by_type <> 'provider' THEN
@@ -1225,9 +1237,9 @@ BEGIN
   UPDATE public.service_request_offers SET offer_status = 'accepted', responded_at = NOW()
   WHERE id = p_offer_id;
   INSERT INTO public.service_request_events
-    (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
+    (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload, idempotency_key)
   VALUES (p_request_id, 'customer', p_customer_user_id, v_offer.provider_id,
-    'offer.accepted', jsonb_build_object('offer_id', p_offer_id));
+    'offer.accepted', jsonb_build_object('offer_id', p_offer_id), p_idempotency_key);
   SELECT auth_user_id INTO v_provider_user_id
   FROM public.provider_members
   WHERE provider_id = v_offer.provider_id AND membership_status = 'active'
