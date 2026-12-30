@@ -96,11 +96,66 @@ export default async function handler(request) {
 
   try {
     if (request.method === 'GET') {
-      const result = await pool.query(
-        'SELECT s.id, s.store_id, s.name, s.slug, s.description, s.marketplace_category_id, mc.name AS category_name, mc.slug AS category_slug, s.marketplace_subcategory_id, msc.name AS subcategory_name, msc.slug AS subcategory_slug, s.delivery_model, s.delivery_mode, s.duration_minutes, s.buffer_before_minutes, s.buffer_after_minutes, s.requires_approval, s.lead_time_minutes, s.booking_window_days, s.capacity_per_slot, s.minimum_participants, s.maximum_participants, s.status, s.created_at, s.updated_at, COALESCE((SELECT json_agg(json_build_object(\'id\', p.id, \'price_type\', p.price_type, \'amount_minor\', p.amount_minor, \'minimum_amount_minor\', p.minimum_amount_minor, \'maximum_amount_minor\', p.maximum_amount_minor, \'currency_code\', p.currency_code, \'billing_unit\', p.billing_unit, \'is_primary\', p.is_primary, \'is_active\', p.is_active) ORDER BY p.is_primary DESC, p.created_at) FROM public.provider_service_prices p WHERE p.service_id = s.id), \'[]\'::json) AS prices, COALESCE((SELECT json_agg(json_build_object(\'id\', m.id, \'media_url\', m.media_url, \'alt_text\', m.alt_text, \'caption\', m.caption, \'sort_order\', m.sort_order) ORDER BY m.sort_order) FROM public.provider_service_media m WHERE m.service_id = s.id), \'[]\'::json) AS media FROM public.provider_services s JOIN public.marketplace_categories mc ON mc.id = s.marketplace_category_id LEFT JOIN public.marketplace_subcategories msc ON msc.id = s.marketplace_subcategory_id WHERE s.store_id = $1 AND ($2::boolean IS TRUE OR s.slug NOT LIKE \'test-%\') ORDER BY s.updated_at DESC, s.name',
-        [storeId, canViewMarketplaceTestFixtures()],
-      );
-      return json({ services: result.rows });
+      const [result, taxonomy] = await Promise.all([
+        pool.query(
+          `SELECT s.id, s.store_id, s.name, s.slug, s.description,
+              s.marketplace_category_id, mc.name AS provider_approval_category_name,
+              mc.slug AS provider_approval_category_slug, s.marketplace_subcategory_id,
+              s.service_category_slug, service_category.name AS category_name,
+              s.service_subcategory_slug, service_subcategory.name AS subcategory_name,
+              s.delivery_model, s.delivery_mode, s.duration_minutes,
+              s.buffer_before_minutes, s.buffer_after_minutes, s.requires_approval,
+              s.lead_time_minutes, s.booking_window_days, s.capacity_per_slot,
+              s.minimum_participants, s.maximum_participants, s.status,
+              s.created_at, s.updated_at,
+              COALESCE((SELECT json_agg(json_build_object(
+                'id', p.id, 'price_type', p.price_type, 'amount_minor', p.amount_minor,
+                'minimum_amount_minor', p.minimum_amount_minor, 'maximum_amount_minor', p.maximum_amount_minor,
+                'currency_code', p.currency_code, 'billing_unit', p.billing_unit,
+                'is_primary', p.is_primary, 'is_active', p.is_active
+              ) ORDER BY p.is_primary DESC, p.created_at)
+              FROM public.provider_service_prices p WHERE p.service_id = s.id), '[]'::json) AS prices,
+              COALESCE((SELECT json_agg(json_build_object(
+                'id', m.id, 'media_url', m.media_url, 'alt_text', m.alt_text,
+                'caption', m.caption, 'sort_order', m.sort_order
+              ) ORDER BY m.sort_order)
+              FROM public.provider_service_media m WHERE m.service_id = s.id), '[]'::json) AS media
+            FROM public.provider_services s
+            JOIN public.marketplace_categories mc ON mc.id = s.marketplace_category_id
+            LEFT JOIN public.service_taxonomy_categories service_category
+              ON service_category.slug = s.service_category_slug
+            LEFT JOIN public.service_taxonomy_subcategories service_subcategory
+              ON service_subcategory.slug = s.service_subcategory_slug
+             AND service_subcategory.category_slug = service_category.slug
+            WHERE s.store_id = $1 AND ($2::boolean IS TRUE OR s.slug NOT LIKE 'test-%')
+            ORDER BY s.updated_at DESC, s.name`,
+          [storeId, canViewMarketplaceTestFixtures()],
+        ),
+        pool.query(`
+          SELECT
+            COALESCE((SELECT json_agg(json_build_object(
+              'slug', category.slug, 'name', category.name, 'description', category.description,
+              'sort_order', category.sort_order,
+              'service_publishing_enabled', category.service_publishing_enabled
+            ) ORDER BY category.sort_order, category.slug)
+            FROM public.service_taxonomy_categories category
+            WHERE category.provider_onboarding_enabled IS TRUE), '[]'::json) AS categories,
+            COALESCE((SELECT json_agg(json_build_object(
+              'slug', subcategory.slug, 'category_slug', subcategory.category_slug,
+              'name', subcategory.name, 'sort_order', subcategory.sort_order,
+              'service_publishing_enabled', subcategory.service_publishing_enabled
+            ) ORDER BY subcategory.category_slug, subcategory.sort_order, subcategory.slug)
+            FROM public.service_taxonomy_subcategories subcategory
+            JOIN public.service_taxonomy_categories category
+              ON category.slug = subcategory.category_slug
+            WHERE subcategory.provider_onboarding_enabled IS TRUE
+              AND category.provider_onboarding_enabled IS TRUE), '[]'::json) AS subcategories
+        `),
+      ]);
+      return json({
+        services: result.rows,
+        serviceTaxonomy: taxonomy.rows[0] || { categories: [], subcategories: [] },
+      });
     }
 
     if (request.method === 'POST' && body.action === 'submit') {
