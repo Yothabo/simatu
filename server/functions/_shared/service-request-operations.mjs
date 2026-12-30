@@ -816,6 +816,11 @@ async function providerAction(request, pool, body) {
   if (!['submit_service_for_review', 'claim_waitlist'].includes(body.action) && !uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
   const provider = auth.membership.provider_id;
   const actor = auth.user.id;
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  if (['claim_waitlist', 'accept_offer', 'accept_request', 'decline_request', 'propose_price'].includes(body.action)
+    && (idempotencyKey.length < 8 || idempotencyKey.length > 120)) {
+    return json({ error: 'An Idempotency-Key is required.' }, 400);
+  }
 
   if (body.action === 'claim_waitlist') {
     if (!uuidPattern.test(String(body.waitlistId || ''))) return json({ error: 'A valid waitlistId is required.' }, 400);
@@ -837,6 +842,15 @@ async function providerAction(request, pool, body) {
         return json({ error: 'This waitlist request is no longer available.' }, 409);
       }
       const row = waitlist.rows[0];
+      const replay = await client.query(
+        `SELECT id FROM public.service_request_events
+         WHERE request_id = $1 AND actor_user_id = $2 AND idempotency_key = $3 LIMIT 1`,
+        [row.request_id, actor, idempotencyKey],
+      );
+      if (replay.rowCount) {
+        await client.query('COMMIT');
+        return json({ offered: true, request_id: row.request_id, idempotent_replay: true });
+      }
       const available = await client.query(
         'SELECT public.provider_service_slot_is_available($1,$2::timestamptz,$3::timestamptz) AS available',
         [row.service_id, row.requested_starts_at, row.requested_ends_at],
@@ -857,9 +871,9 @@ async function providerAction(request, pool, body) {
       );
       await client.query(
         `INSERT INTO public.service_request_events
-          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
-         VALUES ($1,'provider',$2,$3,'waitlist.provider_offered',$4::jsonb)`,
-        [row.request_id, actor, provider, JSON.stringify({ waitlist_id: row.id })],
+          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload, idempotency_key)
+         VALUES ($1,'provider',$2,$3,'waitlist.provider_offered',$4::jsonb,$5)`,
+        [row.request_id, actor, provider, JSON.stringify({ waitlist_id: row.id }), idempotencyKey],
       );
       await client.query('COMMIT');
       return json({ offered: true, request_id: row.request_id });
@@ -888,23 +902,29 @@ async function providerAction(request, pool, body) {
 
   if (body.action === 'accept_offer') {
     if (!uuidPattern.test(String(body.offerId || ''))) return json({ error: 'A valid offerId is required.' }, 400);
-    const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
       const offer = await client.query(
-        `SELECT o.id, o.recipient_id, o.offer_status, o.created_by_type
+        `SELECT o.id, o.recipient_id, o.offer_status, o.created_by_type,
+                rr.recipient_status, r.request_status, r.accepted_provider_id, r.booking_id, r.expires_at
          FROM public.service_request_offers o
          JOIN public.service_request_recipients rr
            ON rr.id = o.recipient_id AND rr.provider_id = o.provider_id
          JOIN public.service_requests r ON r.id = o.request_id
          WHERE o.id = $1 AND o.request_id = $2 AND o.provider_id = $3
-           AND rr.recipient_status = 'pending' AND r.expires_at > NOW()
          FOR UPDATE OF o, rr, r`,
         [body.offerId, body.requestId, provider],
       );
+      if (offer.rowCount && offer.rows[0].request_status === 'accepted'
+        && offer.rows[0].accepted_provider_id === provider && offer.rows[0].booking_id) {
+        await client.query('COMMIT');
+        return json({ accepted: true, booking_id: offer.rows[0].booking_id, idempotent_replay: true });
+      }
       if (!offer.rowCount || offer.rows[0].offer_status !== 'proposed'
-        || offer.rows[0].created_by_type !== 'customer') {
+        || offer.rows[0].created_by_type !== 'customer'
+        || offer.rows[0].recipient_status !== 'pending'
+        || new Date(offer.rows[0].expires_at).getTime() <= Date.now()) {
         await client.query('ROLLBACK');
         return json({ error: 'A pending customer counter-offer is required.' }, 409);
       }
@@ -928,7 +948,6 @@ async function providerAction(request, pool, body) {
   }
 
   if (body.action === 'accept_request') {
-    const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
     try {
       const result = await pool.query(
         'SELECT public.accept_service_request($1,$2,$3,$4) AS booking_id',
@@ -945,6 +964,15 @@ async function providerAction(request, pool, body) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      const replay = await client.query(
+        `SELECT id FROM public.service_request_events
+         WHERE request_id = $1 AND actor_user_id = $2 AND idempotency_key = $3 LIMIT 1`,
+        [body.requestId, actor, idempotencyKey],
+      );
+      if (replay.rowCount) {
+        await client.query('COMMIT');
+        return json({ declined: true, idempotent_replay: true });
+      }
       const recipient = await client.query(
         `UPDATE public.service_request_recipients rr
          SET recipient_status = 'declined', responded_at = NOW()
@@ -966,9 +994,9 @@ async function providerAction(request, pool, body) {
       );
       await client.query(
         `INSERT INTO public.service_request_events
-          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
-         VALUES ($1,'provider',$2,$3,'recipient.declined','{}'::jsonb)`,
-        [body.requestId, actor, provider],
+          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload, idempotency_key)
+         VALUES ($1,'provider',$2,$3,'recipient.declined','{}'::jsonb,$4)`,
+        [body.requestId, actor, provider, idempotencyKey],
       );
       await client.query('COMMIT');
       return json({ declined: true });
@@ -1012,6 +1040,16 @@ async function providerAction(request, pool, body) {
         return json({ error: 'This request is no longer available to this provider.' }, 409);
       }
       const row = eligible.rows[0];
+      const replay = await client.query(
+        `SELECT id, offer_round, amount_minor, currency_code, offer_status, created_at
+         FROM public.service_request_offers
+         WHERE recipient_id = $1 AND created_by_type = 'provider' AND idempotency_key = $2 LIMIT 1`,
+        [row.recipient_id, idempotencyKey],
+      );
+      if (replay.rowCount) {
+        await client.query('COMMIT');
+        return json({ offer: replay.rows[0], idempotent_replay: true });
+      }
       if (!row.negotiation_enabled || !row.category_negotiation || !row.subcategory_negotiation) {
         await client.query('ROLLBACK');
         return json({ error: 'Negotiation is not enabled for this service.' }, 403);
@@ -1038,10 +1076,10 @@ async function providerAction(request, pool, body) {
       const offer = await client.query(
         `INSERT INTO public.service_request_offers
           (request_id, recipient_id, provider_id, created_by_type, created_by_user_id,
-           offer_round, amount_minor, message)
-         VALUES ($1,$2,$3,'provider',$4,$5,$6,$7)
+           offer_round, amount_minor, message, idempotency_key)
+         VALUES ($1,$2,$3,'provider',$4,$5,$6,$7,$8)
          RETURNING id, offer_round, amount_minor, currency_code, offer_status, created_at`,
-        [body.requestId, row.recipient_id, provider, actor, nextRound, amount, message || null],
+        [body.requestId, row.recipient_id, provider, actor, nextRound, amount, message || null, idempotencyKey],
       );
       await client.query(
         "UPDATE public.service_requests SET request_status = 'offered', updated_at = NOW() WHERE id = $1",
@@ -1049,9 +1087,9 @@ async function providerAction(request, pool, body) {
       );
       await client.query(
         `INSERT INTO public.service_request_events
-          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
-         VALUES ($1,'provider',$2,$3,'offer.proposed',$4::jsonb)`,
-        [body.requestId, actor, provider, JSON.stringify({ offer_id: offer.rows[0].id, round: nextRound })],
+          (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload, idempotency_key)
+         VALUES ($1,'provider',$2,$3,'offer.proposed',$4::jsonb,$5)`,
+        [body.requestId, actor, provider, JSON.stringify({ offer_id: offer.rows[0].id, round: nextRound }), idempotencyKey],
       );
       await client.query('COMMIT');
       return json({ offer: offer.rows[0] }, 201);
