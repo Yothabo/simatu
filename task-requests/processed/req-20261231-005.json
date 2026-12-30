@@ -9,5 +9,12 @@
       "tests/unit/vercel/marketplace-discovery-tiles.test.mjs"
     ],
     "reason": "Owner-authorized corrective scope amendment. Both tests directly verify the approved service-taxonomy migration defaults and the requirement that discovery tiles remain available when optional taxonomy metadata tables are absent or the database is unavailable."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:25:43.667Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52852418278",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52852418278"
   }
 }
