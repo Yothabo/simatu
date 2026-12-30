@@ -163,8 +163,10 @@ describe('provider service catalogue API', () => {
   it('rejects a submission without a service price', async () => {
     const client = { query: vi.fn(), release: vi.fn() };
     client.query
-      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
+      .mockResolvedValueOnce({ command: 'BEGIN' })
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: serviceId, status: 'draft' }] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ service_category_slug: 'beauty-grooming', service_subcategory_slug: 'hair-styling-and-treatment' }] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ provider_onboarding_enabled: true, service_publishing_enabled: true, subcategory_slug: 'hair-styling-and-treatment', subcategory_onboarding_enabled: true, subcategory_publishing_enabled: true }] })
       .mockResolvedValueOnce({ rowCount: 0, rows: [] });
     mocks.connect.mockResolvedValue(client);
 
