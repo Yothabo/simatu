@@ -9,5 +9,12 @@
       "Keep the existing product reservation-expiry scheduler until SIM-055 clears the legacy product reservation records and verifies that the scheduler is no longer required.",
       "Finalize service discovery event semantics and deterministic availability-first ordering in SIM-050/SIM-057."
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T00:16:41.033Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52643965243",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52643965243"
   }
 }
