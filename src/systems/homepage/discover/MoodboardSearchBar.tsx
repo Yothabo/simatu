@@ -72,6 +72,11 @@ export default function MoodboardSearchBar({
                 <a href="/join-network" className="kinetic-moodboard__discover-tool"><FaUsers aria-hidden="true" /><span>Join Network</span></a>
               </div>
               <div className="kinetic-moodboard__discover-group">
+                <div className="kinetic-moodboard__discover-group-heading"><strong>Service tools</strong><small>Request work or manage a provider profile</small></div>
+                <a href="/request-service" className="kinetic-moodboard__discover-tool"><span>Request a Service</span></a>
+                <a href="/provider" className="kinetic-moodboard__discover-tool"><span>Provider Workspace</span></a>
+              </div>
+              <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Discovery</strong><small>Find something different</small></div>
                 <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { onRandomDiscovery?.(); onMenuClick?.(); }}><FaRandom aria-hidden="true" /><span>Explore Randomly</span></button>
                 </div>
