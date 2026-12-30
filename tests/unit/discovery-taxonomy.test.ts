@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   DISCOVERY_MARKETS,
@@ -66,7 +67,7 @@ describe('service marketplace discovery taxonomy', () => {
   });
 
   it('seeds the same canonical 18-category service taxonomy idempotently in SQL', () => {
-    const migration = readFileSync(new URL('../../database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql', import.meta.url), 'utf8');
+    const migration = readFileSync(resolve(process.cwd(), 'database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql'), 'utf8');
     expect(migration.match(/\('(?:beauty-grooming|home-property|technology-digital|african-traditional|fashion-textile-services|automotive|events-entertainment|food-catering|education-skills|health-wellness|professional-business|transport-moving|kids-family|pets-animal-care|creative-media|cleaning-hygiene|agriculture-outdoor|lifestyle-personal-assistance)'/g)).toHaveLength(36);
     expect(migration).toContain('ON CONFLICT (slug) DO UPDATE');
     expect(migration).toContain('provider_onboarding_enabled');
