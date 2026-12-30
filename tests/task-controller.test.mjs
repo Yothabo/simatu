@@ -256,7 +256,7 @@ test('defers committed governance files only to the explicitly scoped SIM-060 ta
       'src/systems/homepage/discover/KineticMoodboard.tsx',
       'scripts/task-controller.mjs',
       'scripts/process-task-request.mjs'
-    ].join('\\n');
+    ].join(String.fromCharCode(0));
     throw new Error('Unexpected git command.');
   };
   const paths = recordCommittedPaths(task, 'a'.repeat(40), runGit, governanceTask);
