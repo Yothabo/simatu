@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-026",
+  "command": "pause",
+  "taskId": "SIM-050",
+  "args": {
+    "reason": "Temporarily pause SIM-050 while SIM-060 repairs committed-path checkpoint recording; implementation work and approval remain preserved."
+  }
+}
