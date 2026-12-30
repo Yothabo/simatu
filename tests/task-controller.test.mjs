@@ -52,16 +52,20 @@ test('archives completed and superseded blocked tasks while pruning completed de
   assert.deepEqual(validateRegister(data), []);
 });
 
-test('rejects archiving active, paused, queued or standing tasks', () => {
+test('rejects archiving active, queued or standing tasks and requires explicit supersession for paused work', () => {
   for (const task of [
     makeQueuedTask('SIM-ACTIVE', { status: 'active', currentStage: 'implement' }),
-    makeQueuedTask('SIM-PAUSED', { status: 'paused', currentStage: 'implement' }),
     makeQueuedTask('SIM-QUEUED'),
     { ...makeQueuedTask('SIM-UI'), taskType: 'standing', status: 'standing', currentStage: null }
   ]) {
     const data = { version: 1, activeTaskId: task.status === 'active' ? task.id : null, tasks: [task] };
     assert.throws(() => archiveTasks(data, [task.id], 'Not eligible.'), /Cannot archive an executable or standing task/);
   }
+  const paused = makeQueuedTask('SIM-PAUSED', { status: 'paused', currentStage: 'implement' });
+  const pausedData = { version: 1, activeTaskId: null, tasks: [paused] };
+  assert.throws(() => archiveTasks(pausedData, ['SIM-PAUSED'], 'Superseded.'), /explicitly marked superseded/);
+  const archive = archiveTasks(pausedData, ['SIM-PAUSED'], 'Superseded.', null, { supersededIds: ['SIM-PAUSED'] });
+  assert.equal(archive.entries[0].task.status, 'paused');
 });
 
 test('rejects archiving an incomplete blocked dependency while a live task still references it', () => {
