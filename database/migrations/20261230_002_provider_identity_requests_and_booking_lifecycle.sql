@@ -647,6 +647,119 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.enforce_provider_availability_scope()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_service_status TEXT;
+  v_timezone_valid BOOLEAN;
+BEGIN
+  SELECT status INTO v_service_status
+  FROM public.provider_services
+  WHERE id = NEW.service_id AND provider_id = NEW.provider_id
+  FOR UPDATE;
+
+  IF v_service_status IS NULL THEN
+    RAISE EXCEPTION 'A provider-owned service is required for availability.'
+      USING ERRCODE = '23503';
+  END IF;
+  IF NEW.is_active IS TRUE AND v_service_status NOT IN ('draft', 'pending_review', 'published') THEN
+    RAISE EXCEPTION 'Availability can only be activated for an eligible service.'
+      USING ERRCODE = '23514';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_timezone_names
+    WHERE name = NEW.timezone AND (position('/' IN name) > 0 OR name = 'UTC')
+  ) INTO v_timezone_valid;
+  IF NOT v_timezone_valid THEN
+    RAISE EXCEPTION 'A valid IANA timezone is required.' USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.is_active IS TRUE AND NEW.person_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.provider_service_assignments
+    WHERE service_id = NEW.service_id AND provider_id = NEW.provider_id
+      AND person_id = NEW.person_id AND is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Availability person must be actively assigned to this service.' USING ERRCODE = '23514';
+  END IF;
+  IF NEW.is_active IS TRUE AND NEW.resource_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.provider_service_assignments
+    WHERE service_id = NEW.service_id AND provider_id = NEW.provider_id
+      AND resource_id = NEW.resource_id AND is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Availability resource must be actively assigned to this service.' USING ERRCODE = '23514';
+  END IF;
+
+  IF NEW.is_active IS TRUE AND EXISTS (
+    SELECT 1 FROM public.service_availability_rules r
+    WHERE r.service_id = NEW.service_id AND r.provider_id = NEW.provider_id
+      AND r.weekday = NEW.weekday AND r.is_active IS TRUE AND r.id <> NEW.id
+      AND r.person_id IS NOT DISTINCT FROM NEW.person_id
+      AND r.resource_id IS NOT DISTINCT FROM NEW.resource_id
+      AND (r.effective_until IS NULL OR NEW.effective_from IS NULL OR r.effective_until >= NEW.effective_from)
+      AND (NEW.effective_until IS NULL OR r.effective_from IS NULL OR NEW.effective_until >= r.effective_from)
+      AND r.start_local_time < NEW.end_local_time
+      AND NEW.start_local_time < r.end_local_time
+  ) THEN
+    RAISE EXCEPTION 'Availability rules cannot overlap for the same provider service and delivery scope.'
+      USING ERRCODE = '23505';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.enforce_provider_exception_scope()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_service_status TEXT;
+BEGIN
+  SELECT status INTO v_service_status
+  FROM public.provider_services
+  WHERE id = NEW.service_id AND provider_id = NEW.provider_id
+  FOR UPDATE;
+  IF v_service_status IS NULL THEN
+    RAISE EXCEPTION 'A provider-owned service is required for an availability exception.'
+      USING ERRCODE = '23503';
+  END IF;
+  IF NEW.is_active IS TRUE AND v_service_status NOT IN ('draft', 'pending_review', 'published') THEN
+    RAISE EXCEPTION 'Availability exceptions can only be activated for an eligible service.'
+      USING ERRCODE = '23514';
+  END IF;
+  IF NEW.is_active IS TRUE AND NEW.person_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.provider_service_assignments
+    WHERE service_id = NEW.service_id AND provider_id = NEW.provider_id
+      AND person_id = NEW.person_id AND is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Availability exception person must be actively assigned to this service.'
+      USING ERRCODE = '23514';
+  END IF;
+  IF NEW.is_active IS TRUE AND NEW.resource_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.provider_service_assignments
+    WHERE service_id = NEW.service_id AND provider_id = NEW.provider_id
+      AND resource_id = NEW.resource_id AND is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Availability exception resource must be actively assigned to this service.'
+      USING ERRCODE = '23514';
+  END IF;
+  IF NEW.is_active IS TRUE AND EXISTS (
+    SELECT 1 FROM public.service_availability_exceptions e
+    WHERE e.service_id = NEW.service_id AND e.provider_id = NEW.provider_id
+      AND e.is_active IS TRUE AND e.id <> NEW.id
+      AND e.person_id IS NOT DISTINCT FROM NEW.person_id
+      AND e.resource_id IS NOT DISTINCT FROM NEW.resource_id
+      AND e.starts_at < NEW.ends_at AND NEW.starts_at < e.ends_at
+  ) THEN
+    RAISE EXCEPTION 'Availability exceptions cannot overlap for the same provider service and delivery scope.'
+      USING ERRCODE = '23505';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.prevent_service_lifecycle_event_mutation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
