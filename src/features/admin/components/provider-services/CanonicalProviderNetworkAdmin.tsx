@@ -20,6 +20,8 @@ type ServiceApplication = {
   category_name: string; subcategory_name: string | null; delivery_mode: string;
   price_type: string | null; amount_minor: number | null; currency_code: string | null;
 };
+type RequestPolicy = { is_active: boolean; request_expiry_minutes: number; guest_retention_days: number | null; max_offer_rounds: number; updated_at: string };
+type CommissionPolicy = { id: string; policy_name: string; commission_basis_points: number; effective_from: string; effective_until: string | null; is_active: boolean };
 type Props = { accessToken: string };
 const panel: CSSProperties = { border: '1px solid var(--admin-border-subtle)', borderRadius: 14, padding: 14, background: 'var(--admin-surface)' };
 const field: CSSProperties = { width: '100%', minHeight: 38, border: '1px solid var(--admin-border-subtle)', borderRadius: 8, padding: '7px 9px', background: 'var(--admin-surface)', color: 'var(--admin-text-primary)', fontSize: 12 };
@@ -31,8 +33,8 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
   const [categories, setCategories] = useState<CategoryApplication[]>([]);
   const [profiles, setProfiles] = useState<ProfileApplication[]>([]);
   const [services, setServices] = useState<ServiceApplication[]>([]);
-  const [requestPolicy, setRequestPolicy] = useState<Record<string, unknown> | null>(null);
-  const [commissionPolicies, setCommissionPolicies] = useState<Array<Record<string, unknown>>>([]);
+  const [requestPolicy, setRequestPolicy] = useState<RequestPolicy | null>(null);
+  const [commissionPolicies, setCommissionPolicies] = useState<CommissionPolicy[]>([]);
   const [expiryMinutes, setExpiryMinutes] = useState('');
   const [retentionDays, setRetentionDays] = useState('');
   const [maxOfferRounds, setMaxOfferRounds] = useState('');
@@ -228,8 +230,8 @@ export default function CanonicalProviderNetworkAdmin({ accessToken }: Props) {
         </p>
         <div style={{ display: 'grid', gap: 5, marginBottom: 10 }}>
           {commissionPolicies.map((item) => (
-            <p key={String(item.id)} style={{ margin: 0, fontSize: 11, color: 'var(--admin-text-secondary)' }}>
-              {String(item.policy_name)} · {Number(item.commission_basis_points) / 100}% · {item.is_active ? 'Active' : 'Inactive'} · from {String(item.effective_from)}
+            <p key={item.id} style={{ margin: 0, fontSize: 11, color: 'var(--admin-text-secondary)' }}>
+              {item.policy_name} · {item.commission_basis_points / 100}% · {item.is_active ? 'Active' : 'Inactive'} · from {item.effective_from}
             </p>
           ))}
         </div>
