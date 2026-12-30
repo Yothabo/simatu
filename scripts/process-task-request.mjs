@@ -128,7 +128,7 @@ export function assertTaskTarget(request, register) {
   if (!target) throw new Error('Target task does not exist: ' + request.taskId);
   if (request.command === 'activate' && target.status !== 'queued') throw new Error('Only a queued task can be activated: ' + request.taskId);
   if (request.command === 'resume' && target.status !== 'paused') throw new Error('Only a paused task can be resumed: ' + request.taskId);
-  if (['advance', 'checkpoint', 'record-check', 'review-diff', 'pause', 'block', 'complete'].includes(request.command)
+  if (['advance', 'checkpoint', 'record-committed', 'record-check', 'review-diff', 'pause', 'block', 'complete'].includes(request.command)
     && (register.activeTaskId !== request.taskId || target.status !== 'active')) {
     throw new Error('This command must target the currently active task: ' + request.taskId);
   }
