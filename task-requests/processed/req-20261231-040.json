@@ -6,5 +6,12 @@
   "args": {
     "evidence": "Final verification passed. Dedicated task-governance CI completed successfully after the final diff review. Register validation, scope guard, task-controller and request-processor regression suites passed. Archive integrity confirmed 49 unique historical records preserved in tasks/archive.json with 16 live execution records and no dangling dependencies. Workflow path-separation tests passed. Final diff review confirmed changes are limited to SIM-065 scope and task request audit artifacts; no application code, database schema/data, hosted configuration, deployments, main or beta were changed.",
     "outstanding": []
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:53:01.381Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52865542347",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52865542347"
   }
 }

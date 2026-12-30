@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-065",
+  "activeTaskId": null,
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:51:54.708Z",
+  "updatedAt": "2026-12-30T23:53:00.865Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -1970,7 +1970,7 @@
       "id": "SIM-065",
       "title": "Simplify task register and lifecycle governance",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [],
@@ -2007,6 +2007,10 @@
         "implement": {
           "evidence": "Implementation complete. The live register is compacted to 16 current execution records; 49 completed or superseded records are preserved verbatim in tasks/archive.json, including the explicitly superseded paused SIM-043 record. Completed dependencies were pruned from live tasks. A separate non-executable ideas queue was added. Duplicate successful request delivery is idempotent. Task-only governance CI is separated from application build verification, and the Supabase read-only audit is restricted to database changes or manual dispatch. The request processor stages the archive and register together. Task-controller, request-processor and workflow path-separation regression tests pass.",
           "completedAt": "2026-12-30T23:47:57.669Z"
+        },
+        "verify": {
+          "evidence": "Final verification passed. Dedicated task-governance CI completed successfully after the final diff review. Register validation, scope guard, task-controller and request-processor regression suites passed. Archive integrity confirmed 49 unique historical records preserved in tasks/archive.json with 16 live execution records and no dangling dependencies. Workflow path-separation tests passed. Final diff review confirmed changes are limited to SIM-065 scope and task request audit artifacts; no application code, database schema/data, hosted configuration, deployments, main or beta were changed.",
+          "completedAt": "2026-12-30T23:53:00.865Z"
         }
       },
       "checkpoints": [
@@ -2188,7 +2192,8 @@
         }
       ],
       "resumedAt": "2026-12-30T23:29:19.376Z",
-      "diffReviewedAt": "2026-12-30T23:51:54.708Z"
+      "diffReviewedAt": "2026-12-30T23:51:54.708Z",
+      "completedAt": "2026-12-30T23:53:00.865Z"
     }
   ],
   "programme": {
