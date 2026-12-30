@@ -249,8 +249,12 @@ describe('public provider service discovery', () => {
     expect(sql).toContain("s.status = 'published'");
     expect(sql).toContain("participation.participation_status = 'approved'");
     expect(sql).toContain('category.discovery_visible IS TRUE');
-    expect(sql).toContain('category.service_publishing_enabled IS TRUE');
-    expect(sql).toContain('category.booking_request_enabled IS TRUE');
+    expect(sql).toContain('AS booking_request_enabled');
+    expect(sql).toContain('AS waitlist_enabled');
+    expect(sql).toContain('AS negotiation_enabled');
+    expect(sql).not.toContain('category.service_publishing_enabled IS TRUE');
+    expect(sql).not.toContain('category.booking_request_enabled IS TRUE');
+    expect(sql).not.toContain('subcategory.booking_request_enabled IS TRUE');
     expect(sql).toContain("s.slug NOT LIKE 'test-%'");
     expect(mocks.query.mock.calls[0][1][7]).toBe(false);
     expect(sql).not.toMatch(/public_contact_email|public_contact_phone|contact_email|contact_phone/i);
