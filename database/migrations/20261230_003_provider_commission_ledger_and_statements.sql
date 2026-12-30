@@ -556,6 +556,93 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION public.post_provider_commission_adjustment(
+  p_request_id UUID, p_posting_admin_id UUID
+) RETURNS UUID
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+  v_request public.provider_commission_adjustment_requests%ROWTYPE;
+  v_approval public.provider_commission_adjustment_approvals%ROWTYPE;
+  v_account public.provider_commission_accounts%ROWTYPE;
+  v_existing UUID;
+  v_transaction_id UUID;
+  v_entries JSONB;
+BEGIN
+  SELECT journal_transaction_id INTO v_existing
+  FROM public.provider_commission_adjustment_postings
+  WHERE request_id=p_request_id;
+  IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+
+  SELECT * INTO v_request FROM public.provider_commission_adjustment_requests
+  WHERE id=p_request_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Commission adjustment request not found.' USING ERRCODE='P0002'; END IF;
+  SELECT * INTO v_approval FROM public.provider_commission_adjustment_approvals
+  WHERE request_id=p_request_id;
+  IF NOT FOUND OR v_approval.decision <> 'approved'
+    OR p_posting_admin_id=v_request.requested_by
+    OR p_posting_admin_id=v_approval.reviewed_by THEN
+    RAISE EXCEPTION 'Approved adjustment and independent posting administrator are required.'
+      USING ERRCODE='42501';
+  END IF;
+
+  INSERT INTO public.provider_commission_accounts(provider_id,currency_code)
+  VALUES (v_request.provider_id,v_request.currency_code)
+  ON CONFLICT (provider_id,currency_code) DO NOTHING;
+  SELECT * INTO v_account FROM public.provider_commission_accounts
+  WHERE provider_id=v_request.provider_id AND currency_code=v_request.currency_code
+  FOR UPDATE;
+
+  IF v_request.adjustment_direction='debit'
+    AND v_account.available_minor < v_request.amount_minor THEN
+    RAISE EXCEPTION 'Insufficient provider commission balance for approved adjustment. Required top-up: % minor units.',
+      v_request.amount_minor-v_account.available_minor
+      USING ERRCODE='P0001',
+      DETAIL=jsonb_build_object(
+        'required_minor',v_request.amount_minor,
+        'available_minor',v_account.available_minor,
+        'shortfall_minor',v_request.amount_minor-v_account.available_minor,
+        'currency_code',v_request.currency_code
+      )::text;
+  END IF;
+
+  IF v_request.adjustment_direction='credit' THEN
+    UPDATE public.provider_commission_accounts
+    SET available_minor=available_minor+v_request.amount_minor,
+        version=version+1,updated_at=NOW()
+    WHERE provider_id=v_request.provider_id AND currency_code=v_request.currency_code;
+    v_entries:=jsonb_build_array(
+      jsonb_build_object('account_code','provider_adjustment','debit_minor',v_request.amount_minor,'credit_minor',0),
+      jsonb_build_object('account_code','provider_available','debit_minor',0,'credit_minor',v_request.amount_minor)
+    );
+  ELSE
+    UPDATE public.provider_commission_accounts
+    SET available_minor=available_minor-v_request.amount_minor,
+        version=version+1,updated_at=NOW()
+    WHERE provider_id=v_request.provider_id AND currency_code=v_request.currency_code
+      AND available_minor>=v_request.amount_minor;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Provider balance changed before adjustment posting.' USING ERRCODE='40001'; END IF;
+    v_entries:=jsonb_build_array(
+      jsonb_build_object('account_code','provider_available','debit_minor',v_request.amount_minor,'credit_minor',0),
+      jsonb_build_object('account_code','provider_adjustment','debit_minor',0,'credit_minor',v_request.amount_minor)
+    );
+  END IF;
+
+  v_transaction_id:=public.post_provider_commission_journal(
+    v_request.provider_id,'adjustment',v_request.id,'adjustment:'||v_request.id::text,
+    'Approved provider commission balance adjustment: '||v_request.reason,
+    v_entries,p_posting_admin_id
+  );
+  INSERT INTO public.provider_commission_adjustment_postings(
+    request_id,journal_transaction_id,posted_by
+  ) VALUES (v_request.id,v_transaction_id,p_posting_admin_id);
+  RETURN v_transaction_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.prepare_provider_commission_booking()
 RETURNS TRIGGER
 LANGUAGE plpgsql
