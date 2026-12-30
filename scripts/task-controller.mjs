@@ -320,14 +320,16 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
   if (task.id === 'SIM-050' && subject !== 'chore(tasks): approve SIM-050 implementation plan') {
     throw new Error('Base commit must be the recorded SIM-050 implementation approval commit.');
   }
-  if (task.id !== 'SIM-050' && !/^chore\(tasks\): process remote request req-[a-z0-9-]+$/.test(subject)) {
-    throw new Error('Base commit must be a verified remote task-request processing commit.');
-  }
   const recordedBaseline = task.stageRecords.plan.implementationBaseSha;
   if (recordedBaseline && recordedBaseline.toLowerCase() !== baseSha.toLowerCase()) {
     throw new Error('Committed-path base SHA must match the implementation baseline recorded in the approved plan.');
   }
-  if (!recordedBaseline) task.stageRecords.plan.implementationBaseSha = baseSha;
+  if (!recordedBaseline) {
+    if (task.id !== 'SIM-050' && !/^chore\\(tasks\\): (?:process remote request req-[a-z0-9-]+|approve .+ implementation plan)$/.test(subject)) {
+      throw new Error('Base commit must be a recorded approved-plan or remote task-request processor commit.');
+    }
+    task.stageRecords.plan.implementationBaseSha = baseSha;
+  }
   runGit('git', ['merge-base', '--is-ancestor', baseSha, 'HEAD'], gitOptions);
   const output = runGit('git', ['diff', '--name-only', '-z', baseSha, 'HEAD'], gitOptions);
   const paths = [...new Set(output.split(String.fromCharCode(0)).filter(Boolean))]
