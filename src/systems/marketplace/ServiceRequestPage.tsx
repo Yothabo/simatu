@@ -11,6 +11,11 @@ type Offer = {
   offer_status: string; created_at: string;
 };
 type CustomerBooking = { id: string; booking_number: string; service_name: string; provider_name: string; starts_at: string; ends_at: string; timezone: string; status: string; amount_minor: number | null; currency_code: string; request_id: string };
+type CustomerBooking = {
+  id: string; booking_number: string; service_name: string; provider_name: string;
+  starts_at: string; ends_at: string; timezone: string; status: string;
+  amount_minor: number; currency_code: string;
+};
 type CustomerRequest = {
   id: string; category_name: string; subcategory_name: string | null;
   delivery_mode: string; locality: string; administrative_area: string | null;
@@ -34,6 +39,7 @@ export default function ServiceRequestPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
+  const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
   const [subcategorySlug, setSubcategorySlug] = useState('nails-and-nail-art');
@@ -90,7 +96,17 @@ export default function ServiceRequestPage() {
       setError(cause instanceof Error ? cause.message : 'Unable to load your requests.');
     }
   }, [api, session]);
-  useEffect(() => { void loadRequests(); }, [loadRequests]);
+  useEffect(() => { void loadRequests(); void loadBookings(); }, [loadRequests, loadBookings]);
+
+  const loadBookings = useCallback(async () => {
+    if (!session) return;
+    try {
+      const payload = await api('/api/provider-bookings?view=my_bookings');
+      setBookings(Array.isArray(payload.bookings) ? payload.bookings : []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to load your bookings.');
+    }
+  }, [api, session]);
 
   const subcategories = useMemo(() => getSubcategories(categorySlug), [categorySlug]);
 
@@ -160,7 +176,7 @@ export default function ServiceRequestPage() {
     try {
       await api('/api/provider-bookings', { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify(body) });
       setNotice(body.action === 'accept_offer' ? 'Provider offer accepted. The booking has been created.' : 'Counter-offer sent to the provider.');
-      await loadRequests();
+      await Promise.all([loadRequests(), loadBookings()]);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Request update failed.'); }
     finally { setBusy(false); }
   }
@@ -180,6 +196,20 @@ export default function ServiceRequestPage() {
     finally { setBusy(false); }
   }
 
+  async function customerBookingAction(bookingId: string, action: 'customer_cancel_booking' | 'customer_dispute_booking') {
+    setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'PATCH',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({ action, bookingId }),
+      });
+      setNotice(action === 'customer_cancel_booking' ? 'Booking cancelled.' : 'Booking dispute opened.');
+      await Promise.all([loadBookings(), loadRequests()]);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Booking update failed.'); }
+    finally { setBusy(false); }
+  }
+
   async function cancelRequest(requestId: string) {
     setBusy(true); setError('');
     try {
@@ -192,7 +222,7 @@ export default function ServiceRequestPage() {
 
   async function signOut() {
     await customerSupabase.auth.signOut();
-    setSession(null); setRequests([]);
+    setSession(null); setRequests([]); setBookings([]);
   }
 
   return (
@@ -380,6 +410,38 @@ export default function ServiceRequestPage() {
                       {['open','offered'].includes(item.request_status) && (
                         <button className="mt-3" style={secondary} disabled={busy} onClick={() => void cancelRequest(item.id)}>Cancel request</button>
                       )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section style={panel} className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-semibold">Your confirmed bookings</h2>
+                <button style={secondary} onClick={() => void loadBookings()}>Refresh</button>
+              </div>
+              {!bookings.length ? <p className="text-sm text-zinc-500">Accepted service requests will appear here as bookings.</p> : (
+                <div className="space-y-3">
+                  {bookings.map((booking) => (
+                    <article key={booking.id} className="rounded-xl border border-zinc-700 bg-[#111216] p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-semibold">{booking.service_name}</h3>
+                          <p className="text-sm text-zinc-400">{booking.provider_name} · {booking.booking_number}</p>
+                        </div>
+                        <span className="text-xs capitalize text-lime-200">{booking.status.replace('_', ' ')}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-zinc-400">{displayTime(booking.starts_at, booking.timezone)} – {displayTime(booking.ends_at, booking.timezone)}</p>
+                      <p className="mt-1 text-sm">{money(booking.amount_minor)}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {booking.status === 'confirmed' && new Date(booking.starts_at).getTime() > Date.now() && (
+                          <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking.id, 'customer_cancel_booking')}>Cancel booking</button>
+                        )}
+                        {['confirmed','in_progress','completed','no_show'].includes(booking.status) && (
+                          <button style={secondary} disabled={busy} onClick={() => void customerBookingAction(booking.id, 'customer_dispute_booking')}>Raise a dispute</button>
+                        )}
+                      </div>
                     </article>
                   ))}
                 </div>
