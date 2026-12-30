@@ -57,14 +57,14 @@ describe('service taxonomy capability controls', () => {
       '/api/admin-marketplace-taxonomy?serviceTaxonomy=1',
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer admin-token' }) }),
     );
-    expect(screen.getByLabelText('Discovery visibility')).toBeChecked();
-    expect(screen.getByLabelText('Waitlist')).not.toBeChecked();
+    expect(screen.getAllByLabelText('Discovery visibility')[0]).toBeChecked();
+    expect(screen.getAllByLabelText('Waitlist')[0]).not.toBeChecked();
   });
 
   it('persists a category capability change through the super-admin endpoint', async () => {
     render(<ServiceTaxonomyControls accessToken="admin-token" />);
 
-    const discoverySwitch = await screen.findByLabelText('Discovery visibility');
+    const discoverySwitch = (await screen.findAllByLabelText('Discovery visibility'))[0];
     fireEvent.click(discoverySwitch);
 
     await waitFor(() => {
