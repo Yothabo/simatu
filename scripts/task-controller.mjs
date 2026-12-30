@@ -307,13 +307,17 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
   if (task.currentStage !== 'implement' || task.stageRecords?.plan?.approvedToImplement !== true) {
     throw new Error('Committed paths can only be recorded for an implementation with an approved plan.');
   }
-  const subject = runGit('git', ['show', '-s', '--format=%s', baseSha], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  if (subject !== 'chore(tasks): approve SIM-050 implementation plan') {
+  const gitOptions = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
+  const subject = runGit('git', ['show', '-s', '--format=%s', baseSha], gitOptions).trim();
+  if (task.id === 'SIM-050' && subject !== 'chore(tasks): approve SIM-050 implementation plan') {
     throw new Error('Base commit must be the recorded SIM-050 implementation approval commit.');
   }
-  runGit('git', ['merge-base', '--is-ancestor', baseSha, 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const output = runGit('git', ['diff', '--name-only', baseSha, 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const paths = [...new Set(output.split('\\n').filter(Boolean))]
+  if (task.id !== 'SIM-050' && !/^chore\\(tasks\\): process remote request req-[a-z0-9-]+$/.test(subject)) {
+    throw new Error('Base commit must be a verified remote task-request processing commit.');
+  }
+  runGit('git', ['merge-base', '--is-ancestor', baseSha, 'HEAD'], gitOptions);
+  const output = runGit('git', ['diff', '--name-only', '-z', baseSha, 'HEAD'], gitOptions);
+  const paths = [...new Set(output.split(String.fromCharCode(0)).filter(Boolean))]
     .filter(file => file !== 'tasks/register.json'
       && !file.startsWith('task-requests/inbox/')
       && !file.startsWith('task-requests/processed/'))
