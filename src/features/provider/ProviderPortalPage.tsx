@@ -731,7 +731,7 @@ export default function ProviderPortalPage() {
                           <p className="text-sm text-zinc-400">{displayTime(item.requested_starts_at, item.timezone)}</p>
                           <p className="mt-1 text-xs text-zinc-500">Expires {displayTime(item.expires_at, item.timezone)}</p>
                           <button className="mt-3" style={primary} disabled={busy || selectedMembership?.provider_status !== 'approved'} onClick={() => void api('/api/provider-bookings', {
-                            method: 'PATCH', body: JSON.stringify({ action: 'claim_waitlist', providerId, waitlistId: item.waitlist_id }),
+                            method: 'PATCH', headers: { 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ action: 'claim_waitlist', providerId, waitlistId: item.waitlist_id }),
                           }).then(() => { setNotice('The customer has been invited. Review the request in your matching feed.'); void refreshProvider(); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Unable to invite from waitlist.'))}>Invite when available</button>
                         </article>
                       ))}
