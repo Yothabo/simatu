@@ -286,6 +286,33 @@ describe('remote task request transaction semantics', () => {
     }
   });
 
+  it('treats duplicate delivery of an already archived request as an idempotent no-op', () => {
+    const fixture = createProcessorFixture();
+    const controllerCalls = [];
+    try {
+      processTaskRequest({
+        cwd: fixture.cwd,
+        env: fixture.env,
+        runCommand: processorTestRunner(null, controllerCalls)
+      });
+      const headAfterFirstRun = fixtureGit(fixture.cwd, ['rev-parse', 'HEAD']);
+      const remoteAfterFirstRun = fixtureGit(fixture.remote, ['rev-parse', 'refs/heads/codex/simatu-work']);
+      const result = processTaskRequest({
+        cwd: fixture.cwd,
+        env: fixture.env,
+        runCommand: processorTestRunner(null, controllerCalls)
+      });
+      expect(result).toEqual({ status: 'already-processed', requestId: fixture.requestId });
+      expect(controllerCalls).toHaveLength(1);
+      expect(fixtureGit(fixture.cwd, ['rev-parse', 'HEAD'])).toBe(headAfterFirstRun);
+      expect(fixtureGit(fixture.remote, ['rev-parse', 'refs/heads/codex/simatu-work'])).toBe(remoteAfterFirstRun);
+      expect(fs.existsSync(path.join(fixture.cwd, fixture.requestPath))).toBe(false);
+      expect(fs.existsSync(path.join(fixture.cwd, 'task-requests', 'processed', fixture.requestId + '.json'))).toBe(true);
+    } finally {
+      fs.rmSync(fixture.root, { recursive: true, force: true });
+    }
+  });
+
   it('archives and pushes a successful request only after every verification command passes', () => {
     const fixture = createProcessorFixture();
     try {
