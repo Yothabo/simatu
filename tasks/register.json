@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-062",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T16:48:22.019Z",
+  "updatedAt": "2026-12-30T16:50:23.683Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9887,7 +9887,7 @@
       "title": "Enforce beta-only Vercel Git deployment governance",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [
         "SIM-051"
@@ -9901,6 +9901,10 @@
         "inspect": {
           "evidence": "SIM-062 INSPECT complete on codex/simatu-work. Read root AGENTS.md and vercel.json in full. AGENTS.md section 12 currently says to use existing deployment URLs for internal testing, says not to create separate Beta and Production tracks, and instructs pilot deployment through the existing hosting arrangement; these conflict with the owner's beta-only Git deployment and no-manual-deployment policy. vercel.json has no git.deploymentEnabled rule. Inspected task controller activation/scope behavior. Vercel project simatu is linked to Yothabo/simatu on Hobby; recent deployment history contains canceled codex/simatu-work previews, while beta history contains a READY production deployment and an ERROR deployment. Official Vercel docs confirm git.deploymentEnabled supports minimatch branch maps, unspecified branches default true, and any matching true rule permits deployment; production branch tracking is configured separately in Project Settings > Environments > Production > Branch Tracking. Manual CLI, dashboard, API, Deploy Hook and Vercel Drop deployments are separate from Git auto-deployment controls; Deployment Policies require Pro or Enterprise. No files modified, Vercel settings changed, deployments created, branches touched or hosted data written.",
           "completedAt": "2026-12-30T16:48:22.018Z"
+        },
+        "assess": {
+          "evidence": "SIM-062 ASSESS conclusion. Enforce automatic Git deployments with Vercel's documented git.deploymentEnabled branch map: {\"**\": false, \"beta\": true}. Vercel docs state unspecified branches default to true and any matching true rule wins; beta therefore remains enabled while all other branches are disabled. Preserve all existing builds/routes/regions. Replace conflicting AGENTS.md pilot guidance with: local-only development; beta is the only permitted Git deployment source and must be the Vercel Production Branch; no previews/deployments from codex/simatu-work or other branches; no manual CLI/API/dashboard/Deploy Hook/Vercel Drop/external-CI deployments; beta integration/deployment still requires explicit owner authorization. Clearly document that git.deploymentEnabled suppresses automatic Git deployments only; it does not prevent Vercel Git event processing/source retrieval or manual deployment methods. The current Hobby plan cannot use Vercel Deployment Policies (Pro/Enterprise feature), so the manual-deploy prohibition is operational policy, not a technical block. Production Branch is a separate dashboard setting and is not exposed by the available project API; require owner/dashboard confirmation rather than claiming it is set. Remove the existing pilot URL/parallel-track conflict and revise pilot deployment step. No Vercel project setting changes or deployment actions are in scope.",
+          "completedAt": "2026-12-30T16:50:23.683Z"
         }
       },
       "checkpoints": [
@@ -9908,6 +9912,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-30T16:48:22.018Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-30T16:50:23.683Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -9920,7 +9932,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T16:42:49.666Z",
-      "updatedAt": "2026-12-30T16:48:22.018Z",
+      "updatedAt": "2026-12-30T16:50:23.683Z",
       "activatedAt": "2026-12-30T16:45:03.532Z"
     }
   ],
