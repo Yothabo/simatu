@@ -1272,6 +1272,28 @@ async function providerOverview(request, pool, view) {
   return json({ error: 'Unsupported provider overview.' }, 400);
 }
 
+async function customerBookings(request, pool) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  try {
+    const result = await pool.query(
+      `SELECT b.id, b.booking_number, b.service_id, s.name AS service_name,
+              p.display_name AS provider_name, b.starts_at, b.ends_at, b.timezone,
+              b.status, b.amount_minor, b.currency_code, b.request_id, b.created_at
+       FROM public.provider_service_bookings b
+       JOIN public.service_requests r ON r.id = b.request_id
+       JOIN public.provider_services s ON s.id = b.service_id AND s.provider_id = b.provider_id
+       JOIN public.providers p ON p.id = b.provider_id
+       WHERE r.requester_auth_user_id = $1 AND b.is_test_data IS FALSE
+       ORDER BY b.starts_at DESC LIMIT 100`,
+      [auth.user.id],
+    );
+    return json({ bookings: result.rows });
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
 async function customerRequests(request, pool) {
   const auth = await requireVerifiedCustomer(request);
   if (auth.error) return json({ error: auth.error }, auth.status);
@@ -1553,6 +1575,9 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   }
   if (request.method === 'GET' && url.searchParams.get('view') === 'my_requests') {
     return customerRequests(request, pool);
+  }
+  if (request.method === 'GET' && url.searchParams.get('view') === 'my_bookings') {
+    return customerBookings(request, pool);
   }
   if (request.method === 'GET' && url.searchParams.get('view') === 'booking_private_details') {
     return bookingPrivateDetails(request, pool);
