@@ -1108,6 +1108,8 @@ async function customerCounterOffer(request, pool, body) {
   if (!uuidPattern.test(String(body.requestId || '')) || !uuidPattern.test(String(body.offerId || ''))) {
     return json({ error: 'A valid requestId and offerId are required.' }, 400);
   }
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 120) return json({ error: 'An Idempotency-Key is required.' }, 400);
   const amount = Number(body.amountMinor);
   const message = typeof body.message === 'string' ? body.message.trim() : '';
   if (!Number.isSafeInteger(amount) || amount < 0 || message.length > 1000) {
@@ -1116,6 +1118,17 @@ async function customerCounterOffer(request, pool, body) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const replay = await client.query(
+      `SELECT id, offer_round, amount_minor, currency_code, offer_status, created_at
+       FROM public.service_request_offers
+       WHERE request_id = $1 AND created_by_user_id = $2
+         AND created_by_type = 'customer' AND idempotency_key = $3 LIMIT 1`,
+      [body.requestId, auth.user.id, idempotencyKey],
+    );
+    if (replay.rowCount) {
+      await client.query('COMMIT');
+      return json({ offer: replay.rows[0], idempotent_replay: true });
+    }
     const source = await client.query(
       `SELECT r.id, r.request_status, r.expires_at, o.recipient_id, o.provider_id,
               o.offer_status, o.created_by_type, policy.max_offer_rounds,
@@ -1168,21 +1181,31 @@ async function customerCounterOffer(request, pool, body) {
     const offer = await client.query(
       `INSERT INTO public.service_request_offers
         (request_id, recipient_id, provider_id, created_by_type, created_by_user_id,
-         offer_round, amount_minor, message)
-       VALUES ($1,$2,$3,'customer',$4,$5,$6,$7)
+         offer_round, amount_minor, message, idempotency_key)
+       VALUES ($1,$2,$3,'customer',$4,$5,$6,$7,$8)
        RETURNING id, offer_round, amount_minor, currency_code, offer_status, created_at`,
-      [body.requestId, row.recipient_id, row.provider_id, auth.user.id, nextRound, amount, message || null],
+      [body.requestId, row.recipient_id, row.provider_id, auth.user.id, nextRound, amount, message || null, idempotencyKey],
     );
     await client.query(
       `INSERT INTO public.service_request_events
-        (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
-       VALUES ($1,'customer',$2,$3,'offer.countered',$4::jsonb)`,
-      [body.requestId, auth.user.id, row.provider_id, JSON.stringify({ offer_id: offer.rows[0].id, round: nextRound })],
+        (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload, idempotency_key)
+       VALUES ($1,'customer',$2,$3,'offer.countered',$4::jsonb,$5)`,
+      [body.requestId, auth.user.id, row.provider_id, JSON.stringify({ offer_id: offer.rows[0].id, round: nextRound }), idempotencyKey],
     );
     await client.query('COMMIT');
     return json({ offer: offer.rows[0] }, 201);
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
+    if (error?.code === '23505') {
+      const replay = await pool.query(
+        `SELECT id, offer_round, amount_minor, currency_code, offer_status, created_at
+         FROM public.service_request_offers
+         WHERE request_id = $1 AND created_by_user_id = $2
+           AND created_by_type = 'customer' AND idempotency_key = $3 LIMIT 1`,
+        [body.requestId, auth.user.id, idempotencyKey],
+      ).catch(() => ({ rows: [] }));
+      if (replay.rows[0]) return json({ offer: replay.rows[0], idempotent_replay: true });
+    }
     return publicError(error);
   } finally {
     client.release();
