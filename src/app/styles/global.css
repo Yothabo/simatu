@@ -26,6 +26,7 @@
 }
 
 html {
+  /* Prevent horizontal layout shifts when document scrollbars appear. */
   scrollbar-gutter: stable;
   min-width: 320px;
   scroll-behavior: smooth;
