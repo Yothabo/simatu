@@ -638,6 +638,37 @@ function execute(command, args) {
     return;
   }
 
+  if (command === 'archive-history') {
+    const ids = required(values, 'ids').split(';').map(item => item.trim()).filter(Boolean);
+    const reason = required(values, 'reason');
+    const sourceSha = required(values, 'source');
+    if (!/^[a-f0-9]{40}$/i.test(sourceSha)) throw new Error('Historical archive source requires a full 40-character commit SHA.');
+    execFileSync('git', ['merge-base', '--is-ancestor', sourceSha, 'HEAD'], { cwd: ROOT, stdio: 'ignore' });
+    const sourceText = execFileSync('git', ['show', sourceSha + ':tasks/register.json'], { cwd: ROOT, encoding: 'utf8' });
+    const sourceData = JSON.parse(sourceText);
+    const sourceErrors = validateRegister(sourceData);
+    if (sourceErrors.length) throw new Error('Historical source register is invalid: ' + sourceErrors.join('\\n'));
+    const existingArchive = fs.existsSync(ARCHIVE)
+      ? JSON.parse(fs.readFileSync(ARCHIVE, 'utf8'))
+      : { version: 1, entries: [] };
+    const historicalData = { version: 1, activeTaskId: null, tasks: sourceData.tasks.filter(item => ids.includes(item.id)) };
+    const supersededIds = (values['superseded-ids'] || '').split(';').map(item => item.trim()).filter(Boolean);
+    const archive = archiveTasks(historicalData, ids, reason, existingArchive, { supersededIds });
+    const ownerTask = active(data);
+    ownerTask.changedFiles = [...new Set([...(ownerTask.changedFiles || []), 'tasks/archive.json'])].sort();
+    ownerTask.checkpoints.push({
+      note: 'Rebuilt the task audit archive from verified historical register ' + sourceSha + '.',
+      stage: ownerTask.currentStage,
+      createdAt: new Date().toISOString(),
+      branch: snapshot.branch,
+      gitStatus: snapshot.status,
+      changedFiles: ['tasks/archive.json']
+    });
+    write(data, archive);
+    console.log('Archived ' + ids.length + ' historical task record(s) from ' + sourceSha + '.');
+    return;
+  }
+
   if (command === 'archive') {
     const ids = required(values, 'ids').split(';').map(item => item.trim()).filter(Boolean);
     const reason = required(values, 'reason');
@@ -795,7 +826,7 @@ function execute(command, args) {
     return;
   }
 
-  throw new Error('Unknown command. Supported: status, validate, guard, create, amend-scope, archive, activate, pause, resume, advance, checkpoint, record-committed, record-check, review-diff, complete, block.');
+  throw new Error('Unknown command. Supported: status, validate, guard, create, amend-scope, archive, archive-history, activate, pause, resume, advance, checkpoint, record-committed, record-check, review-diff, complete, block.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
