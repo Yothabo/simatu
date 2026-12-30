@@ -215,7 +215,7 @@ test('records NUL-delimited paths from real Git output, including filenames with
     git('config', 'user.email', 'task-controller-test@example.invalid');
     fs.writeFileSync(path.join(cwd, 'README.md'), 'baseline\n');
     git('add', '.');
-    git('commit', '-m', 'chore(tasks): process remote request req-20261230-030');
+    git('commit', '-m', 'chore(tasks): approve SIM-061 implementation plan');
     const base = git('rev-parse', 'HEAD').trim();
     fs.mkdirSync(path.join(cwd, 'scripts'));
     fs.mkdirSync(path.join(cwd, 'tests', 'unit'), { recursive: true });
