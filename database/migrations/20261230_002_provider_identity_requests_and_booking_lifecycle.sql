@@ -134,6 +134,7 @@ ON CONFLICT (provider_id, category_slug) DO NOTHING;
 ALTER TABLE public.store_provider_profiles ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.store_marketplace_categories ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.provider_services ADD COLUMN IF NOT EXISTS provider_id UUID;
+ALTER TABLE public.provider_services ALTER COLUMN marketplace_category_id DROP NOT NULL;
 ALTER TABLE public.provider_services ALTER COLUMN store_id DROP NOT NULL;
 ALTER TABLE public.provider_service_prices ADD COLUMN IF NOT EXISTS provider_id UUID;
 ALTER TABLE public.provider_service_media ADD COLUMN IF NOT EXISTS provider_id UUID;
@@ -195,6 +196,46 @@ BEGIN
     EXECUTE format('ALTER TABLE public.%I ALTER COLUMN provider_id SET NOT NULL', v_table);
   END LOOP;
 END $$;
+
+ALTER TABLE public.store_provider_profiles
+  ADD CONSTRAINT store_provider_profiles_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.store_marketplace_categories
+  ADD CONSTRAINT store_marketplace_categories_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.provider_services
+  ADD CONSTRAINT provider_services_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.store_service_locations
+  ADD CONSTRAINT store_service_locations_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.store_service_locations
+  ADD CONSTRAINT store_service_locations_id_provider_unique UNIQUE (id, provider_id);
+ALTER TABLE public.provider_service_coverage
+  ADD CONSTRAINT provider_service_coverage_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.provider_service_coverage
+  ADD CONSTRAINT provider_service_coverage_provider_location_fkey
+  FOREIGN KEY (location_id, provider_id)
+  REFERENCES public.store_service_locations(id, provider_id) ON DELETE RESTRICT;
+ALTER TABLE public.store_service_people
+  ADD CONSTRAINT store_service_people_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.store_service_resources
+  ADD CONSTRAINT store_service_resources_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.provider_service_assignments
+  ADD CONSTRAINT provider_service_assignments_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.service_availability_rules
+  ADD CONSTRAINT service_availability_rules_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.service_availability_exceptions
+  ADD CONSTRAINT service_availability_exceptions_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
+ALTER TABLE public.provider_service_bookings
+  ADD CONSTRAINT provider_service_bookings_provider_fkey FOREIGN KEY (provider_id)
+  REFERENCES public.providers(id) ON DELETE RESTRICT;
 
 ALTER TABLE public.provider_services
   ADD CONSTRAINT provider_services_id_provider_unique UNIQUE (id, provider_id);
