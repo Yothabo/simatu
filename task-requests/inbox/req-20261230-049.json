@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-049",
+  "command": "record-check",
+  "taskId": "SIM-061",
+  "args": {
+    "name": "Final post-review build verification",
+    "status": "passed",
+    "details": "Simatu Build Verification run 52674118571 passed after the final documentation correction; scope guard, TypeScript, production build and unit tests remained green."
+  }
+}
