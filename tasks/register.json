@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T03:13:05.810Z",
+  "updatedAt": "2026-12-30T03:15:12.887Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9490,6 +9490,12 @@
             "status": "passed",
             "details": "Process owner task request job in Simatu Build Verification run 52668613471 passed, including task-controller execution, scope and register checks, architecture checks, TypeScript, production build and unit tests; request req-20261230-034 was archived only after all checks passed.",
             "recordedAt": "2026-12-30T03:13:05.810Z"
+          },
+          {
+            "name": "Supabase read-only audit",
+            "status": "passed",
+            "details": "Supabase Read-Only Audit run 52668957942 completed successfully. SIM-060 changed only task-controller code, tests and remote task-control documentation; no hosted database writes or schema changes were performed.",
+            "recordedAt": "2026-12-30T03:15:12.887Z"
           }
         ]
       },

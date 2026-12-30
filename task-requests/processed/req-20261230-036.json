@@ -7,5 +7,12 @@
     "name": "Supabase read-only audit",
     "status": "passed",
     "details": "Supabase Read-Only Audit run 52668957942 completed successfully. SIM-060 changed only task-controller code, tests and remote task-control documentation; no hosted database writes or schema changes were performed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:15:35.473Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52669211009",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52669211009"
   }
 }
