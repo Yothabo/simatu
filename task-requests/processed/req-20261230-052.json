@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-052",
+  "command": "resume",
+  "taskId": "SIM-050",
+  "args": {},
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T12:17:23.215Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52747963693",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52747963693"
+  }
+}
