@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-050",
-  "updatedAt": "2026-12-30T00:16:07.322Z",
+  "activeTaskId": "SIM-050",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-30T00:18:52.160Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2773,8 +2773,8 @@
       "id": "SIM-050",
       "title": "Rebuild the Moodboard taxonomy and service-provider discovery",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-047",
@@ -2813,7 +2813,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 27,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-30T00:18:52.160Z"
     },
     {
       "id": "SIM-051",
