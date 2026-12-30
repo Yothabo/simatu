@@ -389,3 +389,12 @@ test('rejects unsafe, duplicate, empty or active-task scope amendments', () => {
   assert.throws(() => amendTaskScope(paused, [], 'reason'), /at least one path/);
   assert.throws(() => amendTaskScope({ ...paused, status: 'active' }, ['tests/a'], 'reason'), /queued or paused/);
 });
+
+
+test('allows scoped architecture plan artifacts during PLAN without implementation path recording', () => {
+  const task = { ...makeTask(), currentStage: 'plan', scope: ['docs/architecture'], changedFiles: [] };
+  const data = { version: 1, activeTaskId: task.id, tasks: [task] };
+  assert.deepEqual(validateTaskChanges(data, ['docs/architecture/SIM-064_GOVERNED_TASK_SCOPE_AMENDMENTS.md']), []);
+  assert.ok(validateTaskChanges(data, ['docs/architecture/other-not-a-task-plan.md'])
+    .some(error => error.includes('not recorded')));
+});
