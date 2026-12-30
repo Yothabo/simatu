@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-029",
+  "command": "pause",
+  "taskId": "SIM-065",
+  "args": {
+    "reason": "Pause briefly to add the task archive path to the approved SIM-065 scope before implementing controller-owned register compaction. Preserve all current implementation and verification evidence."
+  }
+}
