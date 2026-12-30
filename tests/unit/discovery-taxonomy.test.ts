@@ -71,6 +71,9 @@ describe('service marketplace discovery taxonomy', () => {
     const migration = readFileSync(resolve(process.cwd(), 'database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql'), 'utf8');
     expect(migration.match(/\('(?:beauty-grooming|home-property|technology-digital|african-traditional|fashion-textile-services|automotive|events-entertainment|food-catering|education-skills|health-wellness|professional-business|transport-moving|kids-family|pets-animal-care|creative-media|cleaning-hygiene|agriculture-outdoor|lifestyle-personal-assistance)'/g)).toHaveLength(36);
     expect(migration).toContain('ON CONFLICT (slug) DO UPDATE');
+    expect(migration).toContain('SELECT slug,name,description,sort_order,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE');
+    expect(migration).toContain('FALSE,FALSE,FALSE,FALSE,FALSE,FALSE');
+    expect(migration).not.toMatch(/SELECT slug,name,description,sort_order,TRUE,TRUE,TRUE,TRUE/);
     expect(migration).toContain('provider_onboarding_enabled');
     expect(migration).toContain('service_publishing_enabled');
     expect(migration).toContain('booking_request_enabled');
