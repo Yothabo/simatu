@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-090",
+  "command": "pause",
+  "taskId": "SIM-052",
+  "args": {
+    "reason": "Owner explicitly authorized pausing SIM-052 and prioritising SIM-063 to fix the Moodboard. Preserve SIM-052 implementation progress and resume it after the Moodboard correction."
+  }
+}
