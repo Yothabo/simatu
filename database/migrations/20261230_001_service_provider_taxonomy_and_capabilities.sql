@@ -255,6 +255,39 @@ BEFORE INSERT OR UPDATE OF service_category_slug,service_subcategory_slug,negoti
 ON public.provider_services FOR EACH ROW
 EXECUTE FUNCTION public.enforce_service_taxonomy_eligibility();
 
+CREATE OR REPLACE FUNCTION public.enforce_service_booking_request_capability()
+RETURNS TRIGGER LANGUAGE plpgsql AS $
+DECLARE
+  booking_enabled BOOLEAN;
+BEGIN
+  SELECT category.booking_request_enabled
+      AND (NEW.service_id IS NOT NULL)
+      AND (service.service_subcategory_slug IS NULL OR subcategory.booking_request_enabled)
+    INTO booking_enabled
+  FROM public.provider_services service
+  JOIN public.service_taxonomy_categories category
+    ON category.slug = service.service_category_slug
+  LEFT JOIN public.service_taxonomy_subcategories subcategory
+    ON subcategory.slug = service.service_subcategory_slug
+   AND subcategory.category_slug = category.slug
+  WHERE service.id = NEW.service_id
+    AND service.store_id = NEW.store_id
+    AND service.status = 'published';
+
+  IF booking_enabled IS DISTINCT FROM TRUE THEN
+    RAISE EXCEPTION 'Booking requests are disabled for this service classification or the service is not published.'
+      USING ERRCODE='23514';
+  END IF;
+  RETURN NEW;
+END $;
+
+DROP TRIGGER IF EXISTS trg_enforce_service_booking_request_capability
+  ON public.provider_service_bookings;
+CREATE TRIGGER trg_enforce_service_booking_request_capability
+BEFORE INSERT OR UPDATE OF service_id, store_id
+ON public.provider_service_bookings FOR EACH ROW
+EXECUTE FUNCTION public.enforce_service_booking_request_capability();
+
 ALTER TABLE public.service_taxonomy_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_taxonomy_subcategories ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.service_taxonomy_categories FROM PUBLIC,anon,authenticated;
