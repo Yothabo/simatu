@@ -16,7 +16,7 @@ const json = (data, status = 200) => Response.json(data, {
 });
 
 export default async function handler(request) {
-  if (request.method !== 'GET') {
+  if (!['GET', 'PATCH'].includes(request.method)) {
     return json({ error: 'Method not allowed.' }, 405);
   }
 
@@ -31,6 +31,77 @@ export default async function handler(request) {
   if (!admin) return json({ error: 'Authentication required.' }, 401);
   if (admin.role !== 'super_admin') {
     return json({ error: 'Platform administrator access is required.' }, 403);
+  }
+
+  if (request.method === 'PATCH') {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'A valid provider review action is required.' }, 400);
+    if (body.action === 'review_provider') {
+      const providerId = String(body.providerId || '');
+      const decision = String(body.decision || '');
+      const note = typeof body.note === 'string' ? body.note.trim().slice(0, 1000) : null;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(providerId)
+        || !['approve', 'reject', 'suspend'].includes(decision)) {
+        return json({ error: 'A valid provider and review decision are required.' }, 400);
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const current = await client.query(
+          'SELECT status FROM public.providers WHERE id = $1 FOR UPDATE',
+          [providerId],
+        );
+        const profile = await client.query(
+          'SELECT profile_status FROM public.provider_profiles WHERE provider_id = $1 FOR UPDATE',
+          [providerId],
+        );
+        if (!current.rowCount || !profile.rowCount) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Provider not found.' }, 404);
+        }
+        if (decision === 'approve' && profile.rows[0].profile_status !== 'pending_review') {
+          await client.query('ROLLBACK');
+          return json({ error: 'Only a submitted provider profile can be approved.' }, 409);
+        }
+        const providerStatus = decision === 'approve' ? 'approved' : decision === 'suspend' ? 'suspended' : 'draft';
+        const profileStatus = decision === 'approve' ? 'published' : decision === 'suspend' ? 'suspended' : 'draft';
+        await client.query(
+          'UPDATE public.providers SET status = $1, updated_at = NOW() WHERE id = $2',
+          [providerStatus, providerId],
+        );
+        await client.query(
+          'UPDATE public.provider_profiles SET profile_status = $1, updated_at = NOW() WHERE provider_id = $2',
+          [profileStatus, providerId],
+        );
+        await client.query('COMMIT');
+        return json({ reviewed: true, provider_id: providerId, provider_status: providerStatus, profile_status: profileStatus, review_note: note });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] provider review failed', error?.code || error?.message);
+        return json({ error: 'Unable to update provider review status.' }, 500);
+      } finally { client.release(); }
+    }
+    if (body.action === 'review_category') {
+      const providerId = String(body.providerId || '');
+      const categorySlug = String(body.categorySlug || '');
+      const decision = String(body.decision || '');
+      const status = decision === 'approve' ? 'approved' : decision === 'reject' ? 'rejected' : decision === 'suspend' ? 'suspended' : '';
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(providerId)
+        || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug) || !status) {
+        return json({ error: 'A valid provider category review decision is required.' }, 400);
+      }
+      const result = await pool.query(
+        `UPDATE public.provider_service_taxonomy_categories
+         SET participation_status = $1, reviewed_at = NOW(), reviewed_by = $2,
+             review_note = $3
+         WHERE provider_id = $4 AND category_slug = $5
+         RETURNING provider_id, category_slug, participation_status, reviewed_at`,
+        [status, admin.id, typeof body.note === 'string' ? body.note.trim().slice(0, 1000) : null, providerId, categorySlug],
+      );
+      if (!result.rowCount) return json({ error: 'Provider category application not found.' }, 404);
+      return json({ participation: result.rows[0] });
+    }
+    return json({ error: 'Unsupported provider review action.' }, 400);
   }
 
   try {
@@ -84,7 +155,36 @@ export default async function handler(request) {
       ORDER BY s.is_active DESC, p.updated_at DESC NULLS LAST, s.name ASC
     `);
 
-    return json({ providers: result.rows });
+    const canonical = await pool.query(`
+      SELECT p.id AS provider_id, p.provider_type, p.display_name, p.status AS provider_status,
+             p.legacy_store_id, p.created_at, pp.profile_status, pp.short_description,
+             COALESCE(categories.items, '[]'::json) AS service_categories,
+             COALESCE(services.total, 0)::integer AS services_total,
+             COALESCE(services.draft, 0)::integer AS services_draft,
+             COALESCE(services.pending_review, 0)::integer AS services_pending_review,
+             COALESCE(services.published, 0)::integer AS services_published,
+             COALESCE(services.suspended, 0)::integer AS services_suspended
+      FROM public.providers p
+      LEFT JOIN public.provider_profiles pp ON pp.provider_id = p.id
+      LEFT JOIN LATERAL (
+        SELECT json_agg(json_build_object(
+          'slug', c.slug, 'name', c.name, 'participation_status', pc.participation_status
+        ) ORDER BY c.sort_order, c.name) AS items
+        FROM public.provider_service_taxonomy_categories pc
+        JOIN public.service_taxonomy_categories c ON c.slug = pc.category_slug
+        WHERE pc.provider_id = p.id
+      ) categories ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*) AS total,
+          COUNT(*) FILTER (WHERE status = 'draft') AS draft,
+          COUNT(*) FILTER (WHERE status = 'pending_review') AS pending_review,
+          COUNT(*) FILTER (WHERE status = 'published') AS published,
+          COUNT(*) FILTER (WHERE status = 'suspended') AS suspended
+        FROM public.provider_services WHERE provider_id = p.id
+      ) services ON TRUE
+      ORDER BY p.created_at DESC
+    `);
+    return json({ providers: result.rows, canonicalProviders: canonical.rows });
   } catch (error) {
     console.error('[admin-provider-network] listing failed', {
       code: error?.code || null,
