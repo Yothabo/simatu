@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-061",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T03:29:18.659Z",
+  "updatedAt": "2026-12-30T03:31:50.065Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9516,7 +9516,7 @@
       "title": "Preserve completed delegated scope for historical path reconciliation",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -9530,6 +9530,10 @@
         "inspect": {
           "evidence": "Inspected the committed-path controller, task register and SIM-050/SIM-060 scope records. Confirmed the recorder function itself accepts a delegated task's scope without checking its lifecycle status, but the CLI currently resolves SIM-060 only when its status is not complete. Because SIM-060 is now complete, SIM-050's historical committed range can no longer delegate the already-recorded governance paths to SIM-060, causing fail-closed rejection of those paths. The fix should preserve completed-task scope as historical audit evidence without reactivating or modifying SIM-060. No code changes made during inspection.",
           "completedAt": "2026-12-30T03:29:18.659Z"
+        },
+        "assess": {
+          "evidence": "Assessment confirms that delegated ownership is a historical scope relationship, not a status-dependent permission. SIM-060's completion does not erase the task's recorded scope or invalidate its accepted changes. The SIM-050 committed-path recorder must continue to classify historical controller/test/documentation paths under the completed SIM-060 scope while still failing closed for any path not covered by SIM-050 or SIM-060. Implement a small resolver that returns the registered SIM-060 task for SIM-050 regardless of lifecycle status, test completed-task delegation and non-SIM-050 isolation, update the operator documentation, and preserve all other scope and approval guards. No code changes made during assessment.",
+          "completedAt": "2026-12-30T03:31:50.065Z"
         }
       },
       "checkpoints": [
@@ -9537,6 +9541,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-30T03:29:18.659Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-30T03:31:50.065Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -9549,7 +9561,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T03:24:44.726Z",
-      "updatedAt": "2026-12-30T03:29:18.659Z",
+      "updatedAt": "2026-12-30T03:31:50.065Z",
       "activatedAt": "2026-12-30T03:27:00.829Z"
     }
   ],
