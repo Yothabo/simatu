@@ -151,7 +151,7 @@ describe('provider service catalogue API', () => {
 describe('public provider service discovery', () => {
   it('rejects subcategory-only filters', async () => {
     const request = new Request(
-      'https://example.test/api/provider-discovery?subcategorySlug=hair-styling,
+      'https://example.test/api/provider-discovery?subcategorySlug=hair-styling'
     );
 
     const response = await providerDiscovery(request);
