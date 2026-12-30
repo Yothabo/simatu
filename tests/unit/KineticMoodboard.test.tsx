@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import KineticMoodboard from '../../src/systems/homepage/discover/KineticMoodboard';
 
@@ -35,7 +35,7 @@ describe('service-first KineticMoodboard', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps category and subcategory navigation without loading goods or exposing cart actions', () => {
+  it('keeps category and subcategory navigation without loading goods or exposing cart actions', async () => {
     const beautyTile = {
       id: 'beauty-grooming',
       image: '/beauty.jpg',
@@ -55,7 +55,7 @@ describe('service-first KineticMoodboard', () => {
     expect(screen.getByRole('heading', { name: 'Beauty & Grooming' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skincare Treatments' })).toBeInTheDocument();
-    expect(screen.getByText(/No published providers match this service category yet/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/No published providers match this service category yet/i)).toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cart' })).not.toBeInTheDocument();
     expect(screen.queryByText(/products|checkout|shopping cart/i)).not.toBeInTheDocument();
