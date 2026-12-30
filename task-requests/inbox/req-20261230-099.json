@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-099",
+  "command": "advance",
+  "taskId": "SIM-064",
+  "args": {
+    "evidence": "INSPECT complete. Reviewed task-controller.mjs and process-task-request.mjs plus their tests. The remote request schema supports only create/activate/advance/checkpoint/record-committed/record-check/review-diff/pause/resume/block/complete; there is no controlled scope-amendment command. validateTaskChanges rejects any changed file not present in the active task scope and changedFiles. SIM-063 is paused at IMPLEMENT with a saved checkpoint; its approved implementation changes are recorded for the migration and discovery handler, but the approved test files are absent from scope. SIM-064 is active at INSPECT and its own scope includes the controller, request processor and tests needed to add a safe owner-authorized scope append operation. A prior request ID collision was traced to an existing archived request, and a new unique activation request was processed successfully. No hosted DB writes or deployments."
+  }
+}
