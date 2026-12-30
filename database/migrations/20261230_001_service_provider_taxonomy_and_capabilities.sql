@@ -35,6 +35,11 @@ CREATE TABLE IF NOT EXISTS public.service_taxonomy_subcategories (
 CREATE INDEX IF NOT EXISTS service_taxonomy_subcategories_category_order_idx
   ON public.service_taxonomy_subcategories(category_slug, sort_order);
 
+ALTER TABLE public.service_taxonomy_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.service_taxonomy_subcategories ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.service_taxonomy_categories FROM anon, authenticated;
+REVOKE ALL ON public.service_taxonomy_subcategories FROM anon, authenticated;
+
 ALTER TABLE public.provider_services
   ADD COLUMN IF NOT EXISTS service_category_slug TEXT,
   ADD COLUMN IF NOT EXISTS service_subcategory_slug TEXT,
