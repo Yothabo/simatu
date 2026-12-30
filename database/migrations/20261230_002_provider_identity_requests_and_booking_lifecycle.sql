@@ -1043,6 +1043,24 @@ BEGIN
     RAISE EXCEPTION 'Service taxonomy no longer permits booking requests.' USING ERRCODE = '42501';
   END IF;
 
+  PERFORM resource.id
+  FROM public.store_service_resources resource
+  JOIN public.provider_service_assignments a
+    ON a.resource_id = resource.id AND a.provider_id = resource.provider_id
+  WHERE a.service_id = v_service.id AND a.provider_id = p_provider_id
+    AND a.is_active IS TRUE AND resource.is_active IS TRUE
+  ORDER BY resource.id
+  FOR UPDATE OF resource;
+
+  PERFORM person.id
+  FROM public.store_service_people person
+  JOIN public.provider_service_assignments a
+    ON a.person_id = person.id AND a.provider_id = person.provider_id
+  WHERE a.service_id = v_service.id AND a.provider_id = p_provider_id
+    AND a.is_active IS TRUE AND person.is_active IS TRUE
+  ORDER BY person.id
+  FOR UPDATE OF person;
+
   IF NOT public.provider_service_slot_is_available(
     v_service.id, v_request.requested_starts_at, v_request.requested_ends_at
   ) THEN
