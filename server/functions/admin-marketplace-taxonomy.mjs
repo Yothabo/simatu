@@ -33,6 +33,19 @@ export default async (request) => {
   if (!admin) return json({ error: 'Authentication required.' }, 401);
   if (admin.role !== 'super_admin') return json({ error: 'Only platform administrators may manage marketplace taxonomy.' }, 403);
 
+  if (request.method === 'GET' && new URL(request.url).searchParams.get('serviceTaxonomy') === '1') {
+    try {
+      const [categories, subcategories] = await Promise.all([
+        pool.query('SELECT * FROM public.service_taxonomy_categories ORDER BY sort_order, slug'),
+        pool.query('SELECT * FROM public.service_taxonomy_subcategories ORDER BY category_slug, sort_order, slug'),
+      ]);
+      return json({ categories: categories.rows, subcategories: subcategories.rows, taxonomy_version: 1 });
+    } catch (error) {
+      console.error('[admin-marketplace-taxonomy] service taxonomy read failed', error?.code || error?.message);
+      return json({ error: 'Unable to load service taxonomy.' }, 500);
+    }
+  }
+
   if (request.method === 'GET') {
     try {
       const [categories, subcategories] = await Promise.all([
