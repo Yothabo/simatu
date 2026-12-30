@@ -386,7 +386,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
                 <div style={{ minWidth: 0 }}>
                   <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--admin-text-primary)' }}>{service.name}</h2>
-                  <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>{service.category_name}{service.subcategory_name ? ' · ' + service.subcategory_name : ''}</p>
+                  <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--admin-text-secondary)' }}>{service.category_name || service.provider_approval_category_name || 'Unclassified service'}{service.subcategory_name ? ' · ' + service.subcategory_name : ''}</p>
                 </div>
                 <span style={{ flexShrink: 0, borderRadius: 99, padding: '4px 9px', background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', fontSize: 11, fontWeight: 700 }}>{service.status.replace('_', ' ')}</span>
               </div>
