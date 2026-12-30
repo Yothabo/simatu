@@ -90,7 +90,7 @@ describe('service marketplace discovery taxonomy', () => {
     const categorySeedStart = migration.indexOf('WITH categories(slug,name,description,sort_order,subcategories)');
     const subcategorySeedStart = migration.indexOf('WITH categories(slug,subcategories)');
     const subcategoryInsertStart = migration.indexOf('INSERT INTO public.service_taxonomy_subcategories', subcategorySeedStart);
-    const parseSeed = (section: string) => [...section.matchAll(/^\\s*\\('([^']+)',(?:'[^']*','[^']*',\\d+,)?\\s*'(\\[[^\\n]*\\])'::jsonb\\),?$/gm)]
+    const parseSeed = (section: string) => [...section.matchAll(/^\s*\('([^']+)',(?:'[^']*','[^']*',\d+,)?\s*'(\[[^\n]*\])'::jsonb\),?$/gm)]
       .map((match) => [match[1], JSON.parse(match[2])]);
     const categorySeed = parseSeed(migration.slice(categorySeedStart, subcategorySeedStart));
     const subcategorySeed = parseSeed(migration.slice(subcategorySeedStart, subcategoryInsertStart));
