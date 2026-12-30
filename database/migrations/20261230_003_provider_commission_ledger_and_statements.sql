@@ -600,6 +600,9 @@ BEGIN
   SELECT * INTO v_request FROM public.provider_commission_adjustment_requests
   WHERE id=p_request_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Commission adjustment request not found.' USING ERRCODE='P0002'; END IF;
+  SELECT journal_transaction_id INTO v_existing
+  FROM public.provider_commission_adjustment_postings WHERE request_id=p_request_id;
+  IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
   SELECT * INTO v_approval FROM public.provider_commission_adjustment_approvals
   WHERE request_id=p_request_id;
   IF NOT FOUND OR v_approval.decision <> 'approved'
