@@ -80,7 +80,7 @@ WITH categories(slug,name,description,sort_order,subcategories) AS (
   ('technology-digital','Technology & Digital','Technology, software, web, IT and digital expertise.',3,
    '["website-design","web-development","software-and-app-development","it-support","computer-and-phone-repair","networking-and-wi-fi","cybersecurity","cloud-and-hosting-support","data-and-automation","digital-setup-and-training"]'::jsonb),
   ('african-traditional','African & Traditional','Commissioned traditional making, cultural craft and heritage services.',4,
-   '["traditional-tailoring","traditional-wear-design-and-made-to-measure-manufacturing","beadwork","cultural-attire-styling","traditional-craft-commissions","ceremonial-preparation","cultural-event-services","heritage-and-cultural-consulting","african-textile-craft","handiwork","handyman-services"]'::jsonb),
+   '["traditional-tailoring","traditional-wear-design-and-made-to-measure-manufacturing","beadwork","cultural-attire-styling","traditional-craft-commissions","ceremonial-preparation","cultural-event-services","heritage-and-cultural-consulting","african-textile-craft","handiwork"]'::jsonb),
   ('fashion-textile-services','Fashion & Textile Services','Commissioned tailoring, garment construction, alterations and textile work.',5,
    '["clothing-alterations","bespoke-tailoring","garment-construction","pattern-making","sewing-services","embroidery","textile-repair","fashion-design","wardrobe-styling","costume-design","garment-fitting"]'::jsonb),
   ('automotive','Automotive','Vehicle maintenance, repair, recovery and detailing services.',6,
