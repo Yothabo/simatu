@@ -11,11 +11,6 @@ type Offer = {
   offer_status: string; created_at: string;
 };
 type CustomerBooking = { id: string; booking_number: string; service_name: string; provider_name: string; starts_at: string; ends_at: string; timezone: string; status: string; amount_minor: number | null; currency_code: string; request_id: string };
-type CustomerBooking = {
-  id: string; booking_number: string; service_name: string; provider_name: string;
-  starts_at: string; ends_at: string; timezone: string; status: string;
-  amount_minor: number; currency_code: string;
-};
 type CustomerRequest = {
   id: string; category_name: string; subcategory_name: string | null;
   delivery_mode: string; locality: string; administrative_area: string | null;
@@ -39,7 +34,6 @@ export default function ServiceRequestPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [requests, setRequests] = useState<CustomerRequest[]>([]);
-  const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
   const [subcategorySlug, setSubcategorySlug] = useState('nails-and-nail-art');
@@ -96,7 +90,7 @@ export default function ServiceRequestPage() {
       setError(cause instanceof Error ? cause.message : 'Unable to load your requests.');
     }
   }, [api, session]);
-  useEffect(() => { void loadRequests(); void loadBookings(); }, [loadRequests, loadBookings]);
+  useEffect(() => { void loadRequests(); }, [loadRequests]);
 
   const loadBookings = useCallback(async () => {
     if (!session) return;
@@ -181,20 +175,6 @@ export default function ServiceRequestPage() {
     finally { setBusy(false); }
   }
 
-
-  async function customerBookingAction(booking: CustomerBooking, action: string) {
-    setBusy(true); setError('');
-    try {
-      await api('/api/provider-bookings', {
-        method: 'PATCH',
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
-        body: JSON.stringify({ action, bookingId: booking.id }),
-      });
-      setNotice('Booking updated.');
-      await loadRequests();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Booking update failed.'); }
-    finally { setBusy(false); }
-  }
 
   async function customerBookingAction(bookingId: string, action: 'customer_cancel_booking' | 'customer_dispute_booking') {
     setBusy(true); setError('');
