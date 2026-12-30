@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-020",
+  "command": "complete",
+  "taskId": "SIM-049",
+  "args": {
+    "evidence": "SIM-049 VERIFY complete on codex/simatu-work. The retained 33-route Vercel route/handler inventory, Supabase read-only audit, TypeScript, architecture checks, production build, unit tests, final diff review and beta-only Vercel branch policy checks are all recorded as passed. GitHub Build Verification run 52643492673 completed successfully: both the task governance/build job and the owner task-request processor job passed; request req-20261230-019 was archived successfully. The obsolete development-branch Preview failure was correctly superseded because codex/simatu-work is intentionally excluded from Vercel deployments and beta release smoke tests require separate owner authorization. No database/schema changes, scheduler changes, beta merge/deployment or main operations were performed.",
+    "outstanding": [
+      "Keep the existing product reservation-expiry scheduler until SIM-055 clears the legacy product reservation records and verifies that the scheduler is no longer required.",
+      "Finalize service discovery event semantics and deterministic availability-first ordering in SIM-050/SIM-057."
+    ]
+  }
+}
