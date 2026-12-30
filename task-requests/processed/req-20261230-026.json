@@ -5,5 +5,12 @@
   "taskId": "SIM-050",
   "args": {
     "reason": "Temporarily pause SIM-050 while SIM-060 repairs committed-path checkpoint recording; implementation work and approval remain preserved."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T02:48:47.750Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52665643878",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52665643878"
   }
 }
