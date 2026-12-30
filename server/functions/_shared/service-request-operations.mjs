@@ -1051,6 +1051,15 @@ async function providerAction(request, pool, body) {
         [recipient.rows[0].id],
       );
       await client.query(
+        `UPDATE public.service_requests r SET request_status = 'open', updated_at = NOW()
+         WHERE r.id = $1 AND r.request_status = 'offered'
+           AND NOT EXISTS (
+             SELECT 1 FROM public.service_request_offers o
+             WHERE o.request_id = r.id AND o.offer_status = 'proposed'
+           )`,
+        [body.requestId],
+      );
+      await client.query(
         `UPDATE public.service_waitlist_entries SET waitlist_status = 'withdrawn', updated_at = NOW()
          WHERE request_id = $1 AND provider_id = $2 AND waitlist_status = 'offered'`,
         [body.requestId, provider],
