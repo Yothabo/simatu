@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-051",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T15:40:00.539Z",
+  "updatedAt": "2026-12-30T16:26:25.077Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3048,7 +3048,7 @@
       "title": "Establish provider tenancy, request feed and service booking lifecycle",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
         "SIM-050"
@@ -3088,6 +3088,10 @@
           "completedAt": "2026-12-30T14:36:50.015Z",
           "approvedToImplement": true,
           "implementationBaseSha": "26b598dd5dd475c83062c8b643e649b51bb96c03"
+        },
+        "implement": {
+          "evidence": "SIM-051 implementation is committed on codex/simatu-work. The canonical provider identity and membership schema, legacy ownership bridge, provider authorization, customer service requests with privacy-separated details, matching and provider feed, bounded offers/negotiation, waitlist, idempotent request actions, atomic booking acceptance, booking lifecycle events, admin policy controls, provider/customer UI and architecture documentation are implemented. The changed-file inventory was recorded from the approved implementationBaseSha 26b598dd5dd475c83062c8b643e649b51bb96c03. Verification at commit f281927 passed task-register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests; Supabase read-only audit passed. No database migration or hosted data write was performed. No deployment, merge, or protected-branch operation was performed. Move SIM-051 from IMPLEMENT to VERIFY for final diff review and verification record.",
+          "completedAt": "2026-12-30T16:26:25.076Z"
         }
       },
       "checkpoints": [
@@ -3143,6 +3147,14 @@
             "src/systems/marketplace/index.ts",
             "tests/unit/service-request-operations.test.ts"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-30T16:26:25.076Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -3173,7 +3185,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-30T15:40:00.539Z",
+      "updatedAt": "2026-12-30T16:26:25.076Z",
       "workstream": "service-marketplace",
       "queueSequence": 28,
       "blocksProduction": false,
