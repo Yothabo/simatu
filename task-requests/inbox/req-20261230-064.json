@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-064",
+  "command": "advance",
+  "taskId": "SIM-051",
+  "args": {
+    "approved": true,
+    "evidence": "Owner explicitly approved SIM-051 implementation by saying “Proceed” after reviewing the complete plan. This authorizes implementation on codex/simatu-work within the existing task scope only. Implement canonical provider identity and provider memberships; migrate legacy store-owned provider records with immutable mapping and compatibility FKs; add membership-scoped authorization; implement service requests, privacy-separated details, matching, offers, atomic acceptance, booking lifecycle events, capacity/availability revalidation and required UI/tests. Preserve all existing records and inactive/active admin identities as assessed. Do not apply migrations to Supabase, change excluded api/, vercel.json or Netlify files, enable live features before policy configuration, deploy, merge to beta, or touch main."
+  }
+}
