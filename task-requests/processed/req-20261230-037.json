@@ -7,5 +7,12 @@
     "name": "Supabase read-only audit",
     "status": "passed",
     "details": "Supabase Read-Only Audit run 52669210924 completed successfully; no hosted database writes were performed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:17:46.102Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52669515881",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52669515881"
   }
 }
