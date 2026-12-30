@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:44:26.851Z",
+  "updatedAt": "2026-12-30T23:47:57.669Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -1971,7 +1971,7 @@
       "title": "Simplify task register and lifecycle governance",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -2003,6 +2003,10 @@
           "completedAt": "2026-12-30T23:16:32.023Z",
           "approvedToImplement": true,
           "implementationBaseSha": "d76230a0f005c430f4403398bff6f3f58a9c8c09"
+        },
+        "implement": {
+          "evidence": "Implementation complete. The live register is compacted to 16 current execution records; 49 completed or superseded records are preserved verbatim in tasks/archive.json, including the explicitly superseded paused SIM-043 record. Completed dependencies were pruned from live tasks. A separate non-executable ideas queue was added. Duplicate successful request delivery is idempotent. Task-only governance CI is separated from application build verification, and the Supabase read-only audit is restricted to database changes or manual dispatch. The request processor stages the archive and register together. Task-controller, request-processor and workflow path-separation regression tests pass.",
+          "completedAt": "2026-12-30T23:47:57.669Z"
         }
       },
       "checkpoints": [
@@ -2095,6 +2099,14 @@
           "changedFiles": [
             "tasks/archive.json"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-30T23:47:57.669Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -2116,7 +2128,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T23:35:31.899Z",
+      "updatedAt": "2026-12-30T23:47:57.669Z",
       "activatedAt": "2026-12-30T23:00:21.831Z",
       "pauseHistory": [
         {

@@ -5,5 +5,12 @@
   "taskId": "SIM-065",
   "args": {
     "evidence": "Implementation complete. The live register is compacted to 16 current execution records; 49 completed or superseded records are preserved verbatim in tasks/archive.json, including the explicitly superseded paused SIM-043 record. Completed dependencies were pruned from live tasks. A separate non-executable ideas queue was added. Duplicate successful request delivery is idempotent. Task-only governance CI is separated from application build verification, and the Supabase read-only audit is restricted to database changes or manual dispatch. The request processor stages the archive and register together. Task-controller, request-processor and workflow path-separation regression tests pass."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:47:58.215Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52864794972",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52864794972"
   }
 }
