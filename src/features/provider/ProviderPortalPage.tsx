@@ -33,6 +33,7 @@ type RequestItem = {
   customer_counter_offer_id: string | null;
   customer_counter_offer_minor: number | null;
 };
+type WaitlistItem = { waitlist_id: string; request_id: string; service_id: string; service_name: string; category_name: string; subcategory_name: string | null; delivery_mode: string; locality: string; administrative_area: string | null; requested_starts_at: string; requested_ends_at: string; timezone: string; public_budget_minor: number | null; public_notes: string | null; expires_at: string; waitlist_status: string };
 type Booking = {
   id: string; booking_number: string; service_name: string; customer_name: string;
   customer_email: string | null; customer_phone: string | null; starts_at: string;
@@ -83,6 +84,7 @@ export default function ProviderPortalPage() {
   const [locations, setLocations] = useState<ProviderLocation[]>([]);
   const [services, setServices] = useState<ProviderService[]>([]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [waitlist, setWaitlist] = useState<WaitlistItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [released, setReleased] = useState<Record<string, ReleasedDetails>>({});
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
@@ -155,17 +157,19 @@ export default function ProviderPortalPage() {
     setBusy(true);
     setError('');
     try {
-      const [categoryPayload, locationPayload, servicePayload, requestPayload, bookingPayload] = await Promise.all([
+      const [categoryPayload, locationPayload, servicePayload, requestPayload, waitlistPayload, bookingPayload] = await Promise.all([
         api('/api/provider-bookings?view=provider_categories&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_locations&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_services&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=request_feed&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-bookings?view=waitlist_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_bookings&providerId=' + encodeURIComponent(providerId)),
       ]);
       setCategories(categoryPayload.categories || []);
       setLocations(locationPayload.locations || []);
       setServices(servicePayload.services || []);
       setRequests(requestPayload.requests || []);
+      setWaitlist(waitlistPayload.waitlist || []);
       setBookings(bookingPayload.bookings || []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to refresh provider operations.');
@@ -659,6 +663,28 @@ export default function ProviderPortalPage() {
                               <button style={secondary} disabled={busy || !proposalAmounts[item.request_id]}>Propose</button>
                             </form>
                           )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+
+                <section style={panel} className="space-y-4">
+                  <h2 className="text-lg font-semibold">Separate service waitlist</h2>
+                  <p className="text-sm text-zinc-400">These requests are not bookings. Invite a customer only when the requested slot becomes available.</p>
+                  {!waitlist.length ? <p className="text-sm text-zinc-500">No waiting requests for your services.</p> : (
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {waitlist.map((item) => (
+                        <article key={item.waitlist_id} className="rounded-xl border border-zinc-700 bg-[#111216] p-4">
+                          <h3 className="font-semibold">{item.service_name}</h3>
+                          <p className="mt-1 text-sm text-zinc-400">{item.category_name}{item.subcategory_name ? ' · ' + item.subcategory_name : ''}</p>
+                          <p className="mt-2 text-sm">{item.locality}{item.administrative_area ? ', ' + item.administrative_area : ''}</p>
+                          <p className="text-sm text-zinc-400">{displayTime(item.requested_starts_at, item.timezone)}</p>
+                          <p className="mt-1 text-xs text-zinc-500">Expires {displayTime(item.expires_at, item.timezone)}</p>
+                          <button className="mt-3" style={primary} disabled={busy || selectedMembership?.provider_status !== 'approved'} onClick={() => void api('/api/provider-bookings', {
+                            method: 'PATCH', body: JSON.stringify({ action: 'claim_waitlist', providerId, waitlistId: item.waitlist_id }),
+                          }).then(() => { setNotice('The customer has been invited. Review the request in your matching feed.'); void refreshProvider(); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Unable to invite from waitlist.'))}>Invite when available</button>
                         </article>
                       ))}
                     </div>
