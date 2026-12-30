@@ -34,6 +34,8 @@ describe('SIM-052 provider commission ledger migration contract', () => {
     expect(migration).toContain('DEFERRABLE INITIALLY DEFERRED');
     expect(migration).toContain('Posted provider commission financial records are immutable');
     expect(migration).toContain('reconcile_provider_commission_account');
+    expect(migration).toContain('provider_commission_adjustment_requests');
+    expect(migration).toContain('post_provider_commission_adjustment');
   });
 
   it('captures only on completion, releases cancellation, and reverses provider-favourable disputes', () => {
@@ -58,6 +60,8 @@ describe('SIM-052 provider commission ledger migration contract', () => {
     expect(migration).toContain('v_effective_end := LEAST(v_end,v_cutoff)');
     expect(migration).toContain('high_level_allocations');
     expect(migration).toContain('provider_commission_statement_lines');
+    expect(migration).toContain('provider_commission_internal_cost_approvals');
+    expect(migration).toContain('provider_commission_community_movement_approvals');
     expect(migration).not.toMatch(/vendor_name.*provider_commission_statement/i);
   });
 
