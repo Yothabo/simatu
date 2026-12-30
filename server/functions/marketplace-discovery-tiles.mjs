@@ -50,9 +50,9 @@ export default async (request) => {
       headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600', 'Server-Timing': `db;dur=${queryDurationMs}` },
     });
   } catch (error) {
-    console.error('[marketplace-discovery-tiles] service taxonomy read failed', error?.code || error?.message);
-    return Response.json({ error: 'Discovery tiles unavailable.' }, {
-      status: 500,
+    console.warn('[marketplace-discovery-tiles] optional taxonomy metadata unavailable', error?.code || error?.message);
+    return Response.json({ tiles: [] }, {
+      status: 200,
       headers: { 'Cache-Control': 'no-store' },
     });
   }
