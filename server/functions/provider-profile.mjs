@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { requireAdmin } from './_shared/auth.mjs';
 import { requireVerifiedCustomer } from './_shared/customer-auth.mjs';
+import { requireProviderMember } from './_shared/provider-auth.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
@@ -39,7 +40,7 @@ export default async function handler(request) {
     return json({ error: 'Method not allowed.' }, 405);
   }
 
-  const body = request.method === 'POST' ? await request.json().catch(() => null) : null;
+  const body = ['POST', 'PATCH'].includes(request.method) ? await request.json().catch(() => null) : null;
   if (request.method === 'POST' && body?.action === 'create_provider') {
     const auth = await requireVerifiedCustomer(request);
     if (auth.error) return json({ error: auth.error }, auth.status);
@@ -92,6 +93,110 @@ export default async function handler(request) {
     } finally {
       client.release();
     }
+  }
+
+  const url = new URL(request.url);
+  if (request.method === 'GET' && url.searchParams.get('view') === 'memberships') {
+    const auth = await requireVerifiedCustomer(request);
+    if (auth.error) return json({ error: auth.error }, auth.status);
+    try {
+      const memberships = await pool.query(
+        `SELECT m.provider_id, m.member_role, m.membership_status,
+                p.provider_type, p.display_name, p.status AS provider_status,
+                pp.profile_status
+         FROM public.provider_members m
+         JOIN public.providers p ON p.id = m.provider_id
+         LEFT JOIN public.provider_profiles pp ON pp.provider_id = p.id
+         WHERE m.auth_user_id = $1
+         ORDER BY m.created_at ASC`,
+        [auth.user.id],
+      );
+      return json({ memberships: memberships.rows });
+    } catch (error) {
+      console.error('[provider-profile] memberships failed', error?.code || error?.message);
+      return json({ error: 'Provider memberships are temporarily unavailable.' }, 500);
+    }
+  }
+
+  if (request.method === 'PATCH' && body?.action === 'update_provider_profile') {
+    const auth = await requireProviderMember(request, pool, {
+      providerId: String(body.providerId || ''),
+      allowedRoles: ['owner', 'admin'],
+    });
+    if (auth.error) return json({ error: auth.error }, auth.status);
+    const allowed = ['display_name', 'short_description', 'description', 'logo_url', 'cover_url',
+      'contact_email', 'contact_phone', 'website_url', 'public_contact_enabled'];
+    const fields = allowed.filter((field) => Object.hasOwn(body, field));
+    if (!fields.length || (Object.hasOwn(body, 'public_contact_enabled') && typeof body.public_contact_enabled !== 'boolean')) {
+      return json({ error: 'Valid provider profile fields are required.' }, 400);
+    }
+    for (const field of ['display_name', 'short_description', 'description', 'contact_email', 'contact_phone', 'website_url', 'logo_url', 'cover_url']) {
+      if (Object.hasOwn(body, field) && body[field] !== null
+        && (typeof body[field] !== 'string' || body[field].length > (field === 'description' ? 10000 : 2000))) {
+        return json({ error: field + ' is invalid.' }, 400);
+      }
+    }
+    const values = fields.map((field) => typeof body[field] === 'string' ? body[field].trim() : body[field]);
+    const assignments = fields.map((field, index) => `${field} = ${index + 2}`);
+    try {
+      const result = await pool.query(
+        `UPDATE public.provider_profiles
+         SET ${assignments.join(', ')},
+             profile_status = CASE WHEN profile_status = 'published' THEN 'pending_review' ELSE profile_status END,
+             updated_at = NOW()
+         WHERE provider_id = $1 AND profile_status IN ('draft','pending_review','published')
+         RETURNING provider_id, display_name, short_description, description,
+                   contact_email, contact_phone, website_url, public_contact_enabled, profile_status`,
+        [auth.membership.provider_id, ...values],
+      );
+      if (!result.rowCount) return json({ error: 'Provider profile not found.' }, 404);
+      await pool.query(
+        `UPDATE public.providers SET status = CASE WHEN status = 'approved' THEN 'pending_review' ELSE status END,
+         updated_at = NOW() WHERE id = $1`,
+        [auth.membership.provider_id],
+      );
+      return json({ profile: result.rows[0] });
+    } catch (error) {
+      console.error('[provider-profile] canonical profile update failed', error?.code || error?.message);
+      return json({ error: 'Provider profile is temporarily unavailable.' }, 500);
+    }
+  }
+
+  if (request.method === 'POST' && body?.action === 'submit_provider_profile') {
+    const auth = await requireProviderMember(request, pool, {
+      providerId: String(body.providerId || ''),
+      allowedRoles: ['owner', 'admin'],
+    });
+    if (auth.error) return json({ error: auth.error }, auth.status);
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const current = await client.query(
+        'SELECT display_name, description, profile_status FROM public.provider_profiles WHERE provider_id = $1 FOR UPDATE',
+        [auth.membership.provider_id],
+      );
+      if (!current.rowCount || !current.rows[0].display_name?.trim() || !current.rows[0].description?.trim()) {
+        await client.query('ROLLBACK');
+        return json({ error: 'Add a provider name and description before submitting for review.' }, 422);
+      }
+      if (current.rows[0].profile_status !== 'draft') {
+        await client.query('ROLLBACK');
+        return json({ error: 'This provider profile is already submitted or is not eligible for submission.' }, 409);
+      }
+      await client.query(
+        "UPDATE public.provider_profiles SET profile_status = 'pending_review', updated_at = NOW() WHERE provider_id = $1",
+        [auth.membership.provider_id],
+      );
+      await client.query(
+        "UPDATE public.providers SET status = 'pending_review', updated_at = NOW() WHERE id = $1 AND status = 'draft'",
+        [auth.membership.provider_id],
+      );
+      await client.query('COMMIT');
+      return json({ submitted: true, profile_status: 'pending_review' }, 202);
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      return json({ error: 'Provider profile submission is temporarily unavailable.' }, 500);
+    } finally { client.release(); }
   }
 
   let admin;
@@ -161,7 +266,6 @@ export default async function handler(request) {
       return json({ profile: result.rows[0] || null, store: store.rows[0] });
     }
 
-    const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return json({ error: 'A valid profile object is required.' }, 400);
     }
