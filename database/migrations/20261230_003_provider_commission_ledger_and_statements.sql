@@ -903,7 +903,7 @@ BEGIN
     SELECT a.cost_centre, SUM(a.amount_minor)::bigint AS amount_minor
     FROM public.provider_commission_allocations a
     JOIN public.provider_commission_journal_transactions t ON t.id=a.capture_transaction_id
-    WHERE a.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end
+    WHERE a.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_effective_end
     GROUP BY a.cost_centre
   ) allocation_totals;
 
@@ -924,7 +924,7 @@ BEGIN
       'status',o.obligation_status)
   FROM public.provider_commission_obligations o
   JOIN public.provider_service_bookings b ON b.id=o.booking_id
-  WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_end;
+  WHERE o.provider_id=p_provider_id AND b.created_at >= v_start AND b.created_at < v_effective_end;
 
   INSERT INTO public.provider_commission_statement_lines(statement_id,line_type,source_id,description,amount_minor,details)
   SELECT v_statement_id,
@@ -942,7 +942,7 @@ BEGIN
     jsonb_build_object('source_type',t.source_type)
   FROM public.provider_commission_journal_transactions t
   JOIN public.provider_commission_journal_entries e ON e.transaction_id=t.id
-  WHERE t.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end
+  WHERE t.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_effective_end
   GROUP BY t.id;
 
   INSERT INTO public.provider_commission_statement_lines(statement_id,line_type,source_id,description,amount_minor,details)
@@ -957,7 +957,7 @@ BEGIN
     SUM(a.amount_minor)::bigint,jsonb_build_object('cost_centre',a.cost_centre)
   FROM public.provider_commission_allocations a
   JOIN public.provider_commission_journal_transactions t ON t.id=a.capture_transaction_id
-  WHERE a.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_end
+  WHERE a.provider_id=p_provider_id AND t.created_at >= v_start AND t.created_at < v_effective_end
   GROUP BY a.capture_transaction_id,a.cost_centre;
 
   RETURN v_statement_id;
