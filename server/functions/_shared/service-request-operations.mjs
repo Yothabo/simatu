@@ -11,6 +11,17 @@ const deliveryModes = new Set(['at_provider', 'at_customer', 'remote', 'venue', 
 const validInstant = (value) => typeof value === 'string' && value.length <= 40 && !Number.isNaN(Date.parse(value));
 
 function publicError(error) {
+  if (error?.code === 'P0001' && String(error?.message || '').includes('Insufficient provider commission balance')) {
+    let commission = {};
+    try { commission = JSON.parse(error.detail || '{}'); } catch {}
+    const shortfall = Number(commission.shortfall_minor);
+    return json({
+      error: Number.isSafeInteger(shortfall) && shortfall >= 0
+        ? `Insufficient commission balance. Top-up required: R${(shortfall / 100).toFixed(2)}.`
+        : 'Insufficient provider commission balance.',
+      commission,
+    }, 409);
+  }
   if (error?.code === '42501') return json({ error: 'You are not authorised for this provider operation.' }, 403);
   if (error?.code === 'P0002') return json({ error: 'The requested service request was not found.' }, 404);
   if (error?.code === '40001' || error?.code === '23505') return json({ error: error.message || 'The request has changed. Refresh and try again.' }, 409);
