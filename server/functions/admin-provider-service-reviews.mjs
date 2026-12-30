@@ -30,7 +30,7 @@ export default async function handler(request) {
   if (request.method === 'GET') {
     try {
       const result = await pool.query(
-        "SELECT s.id, s.store_id, st.name AS provider_name, st.slug AS provider_slug, s.name, s.slug, s.description, s.delivery_model, s.delivery_mode, s.status, s.updated_at, mc.name AS category_name FROM public.provider_services s JOIN public.stores st ON st.id = s.store_id JOIN public.marketplace_categories mc ON mc.id = s.marketplace_category_id WHERE s.status = 'pending_review' ORDER BY s.updated_at ASC",
+        "SELECT s.id, s.store_id, st.name AS provider_name, st.slug AS provider_slug, s.name, s.slug, s.description, s.delivery_model, s.delivery_mode, s.status, s.updated_at, s.service_category_slug, s.service_subcategory_slug, COALESCE(service_category.name, mc.name) AS category_name, service_subcategory.name AS subcategory_name FROM public.provider_services s JOIN public.stores st ON st.id = s.store_id JOIN public.marketplace_categories mc ON mc.id = s.marketplace_category_id LEFT JOIN public.service_taxonomy_categories service_category ON service_category.slug = s.service_category_slug LEFT JOIN public.service_taxonomy_subcategories service_subcategory ON service_subcategory.slug = s.service_subcategory_slug AND service_subcategory.category_slug = service_category.slug WHERE s.status = 'pending_review' ORDER BY s.updated_at ASC",
       );
       return json({ services: result.rows });
     } catch (error) {
