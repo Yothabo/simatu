@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-050",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T12:16:56.724Z",
+  "updatedAt": "2026-12-30T12:36:50.550Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2813,7 +2813,8 @@
         "plan": {
           "evidence": "PLAN complete; owner has explicitly authorized implementation by directing us to proceed after the approval gate was stated. Implementation is confined to codex/simatu-work and SIM-050 scope. Design: (1) treat docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md as the authoritative 18-category taxonomy and subcategory manifest; replace the legacy 19-category/product-oriented client manifest and legacy category-tile source without restoring any product catalogue/cart/checkout code. (2) Use one shared service/provider model across all categories. Add a versioned, idempotent database migration for service taxonomy and independently persisted category/subcategory controls for discovery visibility, provider onboarding, service publishing, booking/request acceptance, waitlisting and negotiation; service-level negotiation remains separately opt-in. Keep legacy mixed taxonomy rows until service foreign keys are safely remapped; do not drop or delete legacy product schema/data in SIM-050. (3) Add server-side category/service eligibility enforcement so public discovery and provider actions honor all relevant parent/child/service switches; default new capabilities conservatively off where required, with explicit seed configuration for the approved launch state. Preserve RLS/revokes and admin authorization patterns. (4) Extend provider-discovery request contract with optional service/category/subcategory, delivery mode, requested time/window and coarse location/radius inputs; validate and bound all inputs. Project public provider/service fields, disclosed rating plus sample size, new-provider state and reliable availability facts only. Exclude private provider/client contact, private availability reasons, provider price floors, client budget ceilings and internal moderation notes. (5) Compute eligible matches first, then availability state, soonest suitable slot, distance, and stable deterministic rotation only within equivalent buckets. Do not introduce a hidden score, paid placement, ranking penalty, invented slot or false promise of real-time capacity. Where the current schema cannot authoritatively calculate a suitable slot, return an explicit unknown/unavailable state rather than fabricate one and document the limitation. (6) Replace public discovery tile queries tied to marketplace_categories/product tile data with the canonical service taxonomy projection and category media; retain existing Moodboard kinetic layout, dark visual direction, solid-icon/no-Lucide constraint and responsive interaction patterns. (7) Implement in dependency order: migration/schema and seed; shared taxonomy/query helpers; public/admin API contracts and validation; provider-discovery eligibility/availability ordering; client taxonomy and service result rendering; tests and docs. Tests cover exact 18-category/subcategory seed, rerun idempotency, parent/child/service switch combinations, publication/participation eligibility, request validation, stable ordering/tie rotation, rating sample-size/new-provider semantics, no private-field leakage, legacy product endpoint absence and responsive Moodboard regressions. (8) Keep SIM-051 provider-tenancy/booking lifecycle, SIM-055 destructive product-schema retirement, commission/wallet work, live LLM inference, production, Beta, Vercel deployment and external provider/payment changes out of scope. Preserve all existing provider, service, price, media, availability, booking, admin identity and audit data. Verify with task governance, architecture checks, TypeScript, production build, unit/integration tests and read-only Supabase audit; no hosted writes during implementation unless a separately authorized migration execution is explicitly requested.",
           "completedAt": "2026-12-30T00:52:50.846Z",
-          "approvedToImplement": true
+          "approvedToImplement": true,
+          "implementationBaseSha": "3577fefb6a521488824490e35c3cac011430c38c"
         }
       },
       "checkpoints": [
@@ -2858,10 +2859,63 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T12:36:50.549Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 3577fefb6a521488824490e35c3cac011430c38c..HEAD",
+          "changedFiles": [
+            "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
+            "docs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md",
+            "server/functions/admin-marketplace-taxonomy.mjs",
+            "server/functions/admin-provider-service-reviews.mjs",
+            "server/functions/marketplace-discovery-tiles.mjs",
+            "server/functions/provider-discovery.mjs",
+            "server/functions/provider-services.mjs",
+            "src/features/admin/components/ServiceTaxonomyControls.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/features/admin/components/provider-services/ProviderServicesAdmin.tsx",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/discovery-taxonomy.ts",
+            "tests/task-controller.test.mjs",
+            "tests/unit/KineticMoodboard.test.tsx",
+            "tests/unit/ServiceTaxonomyControls.test.tsx",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "tests/unit/provider-discovery-contract.test.ts",
+            "tests/unit/provider-service-catalogue-api.test.ts",
+            "tests/unit/task-request-processor.test.mjs"
+          ],
+          "deferredPaths": [
+            "docs/engineering/REMOTE_TASK_CONTROL.md",
+            "scripts/process-task-request.mjs",
+            "scripts/task-controller.mjs"
+          ],
+          "deferredToTask": "SIM-060"
         }
       ],
       "changedFiles": [
-        "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql\ndocs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md\nscripts/process-task-request.mjs\nscripts/task-controller.mjs\nserver/functions/admin-marketplace-taxonomy.mjs\nserver/functions/marketplace-discovery-tiles.mjs\nserver/functions/provider-discovery.mjs\nsrc/systems/homepage/discover/KineticMoodboard.tsx\nsrc/systems/homepage/discover/discovery-taxonomy.ts\ntask-requests/inbox/req-20261230-027.json\ntask-requests/processed/req-20261230-024.json\ntask-requests/processed/req-20261230-025.json\ntasks/register.json\ntests/task-controller.test.mjs\ntests/unit/KineticMoodboard.test.tsx\ntests/unit/discovery-taxonomy.test.ts\ntests/unit/provider-discovery-contract.test.ts\ntests/unit/provider-service-catalogue-api.test.ts\ntests/unit/task-request-processor.test.mjs\n"
+        "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
+        "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql\ndocs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md\nscripts/process-task-request.mjs\nscripts/task-controller.mjs\nserver/functions/admin-marketplace-taxonomy.mjs\nserver/functions/marketplace-discovery-tiles.mjs\nserver/functions/provider-discovery.mjs\nsrc/systems/homepage/discover/KineticMoodboard.tsx\nsrc/systems/homepage/discover/discovery-taxonomy.ts\ntask-requests/inbox/req-20261230-027.json\ntask-requests/processed/req-20261230-024.json\ntask-requests/processed/req-20261230-025.json\ntasks/register.json\ntests/task-controller.test.mjs\ntests/unit/KineticMoodboard.test.tsx\ntests/unit/discovery-taxonomy.test.ts\ntests/unit/provider-discovery-contract.test.ts\ntests/unit/provider-service-catalogue-api.test.ts\ntests/unit/task-request-processor.test.mjs\n",
+        "docs/architecture/SIM-050_SERVICE_DISCOVERY_IMPLEMENTATION.md",
+        "server/functions/admin-marketplace-taxonomy.mjs",
+        "server/functions/admin-provider-service-reviews.mjs",
+        "server/functions/marketplace-discovery-tiles.mjs",
+        "server/functions/provider-discovery.mjs",
+        "server/functions/provider-services.mjs",
+        "src/features/admin/components/ServiceTaxonomyControls.tsx",
+        "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+        "src/features/admin/components/provider-services/ProviderServicesAdmin.tsx",
+        "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/discovery-taxonomy.ts",
+        "tests/task-controller.test.mjs",
+        "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/ServiceTaxonomyControls.test.tsx",
+        "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/provider-discovery-contract.test.ts",
+        "tests/unit/provider-service-catalogue-api.test.ts",
+        "tests/unit/task-request-processor.test.mjs"
       ],
       "verification": {
         "checks": []
@@ -2869,7 +2923,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-30T12:16:56.724Z",
+      "updatedAt": "2026-12-30T12:36:50.549Z",
       "workstream": "service-marketplace",
       "queueSequence": 27,
       "blocksProduction": false,
