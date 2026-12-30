@@ -14,6 +14,20 @@ type Subcategory = {
   name: string;
   category_name: string;
 };
+type ServiceTaxonomyCategory = {
+  slug: string;
+  name: string;
+  description: string;
+  sort_order: number;
+  service_publishing_enabled: boolean;
+};
+type ServiceTaxonomySubcategory = {
+  slug: string;
+  category_slug: string;
+  name: string;
+  sort_order: number;
+  service_publishing_enabled: boolean;
+};
 type ServicePrice = {
   price_type: string;
   amount_minor: number | null;
@@ -29,8 +43,11 @@ type ProviderService = {
   delivery_model: string;
   delivery_mode: string;
   duration_minutes: number | null;
-  category_name: string;
+  category_name: string | null;
   subcategory_name: string | null;
+  service_category_slug: string | null;
+  service_subcategory_slug: string | null;
+  provider_approval_category_name?: string;
   prices: ServicePrice[];
 };
 
@@ -65,6 +82,8 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
   const [services, setServices] = useState<ProviderService[]>([]);
   const [categories, setCategories] = useState<CategoryParticipation[]>([]);
   const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
+  const [serviceCategories, setServiceCategories] = useState<ServiceTaxonomyCategory[]>([]);
+  const [serviceSubcategories, setServiceSubcategories] = useState<ServiceTaxonomySubcategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -75,7 +94,8 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [subcategoryId, setSubcategoryId] = useState('');
+  const [serviceCategorySlug, setServiceCategorySlug] = useState('');
+  const [serviceSubcategorySlug, setServiceSubcategorySlug] = useState('');
   const [deliveryModel, setDeliveryModel] = useState('appointment');
   const [deliveryMode, setDeliveryMode] = useState('at_provider');
   const [duration, setDuration] = useState('60');
@@ -109,6 +129,8 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
       setServices(Array.isArray(serviceData.services) ? serviceData.services : []);
       setCategories(Array.isArray(participationData.participation) ? participationData.participation : []);
       setSubcategories(Array.isArray(taxonomyData.subcategories) ? taxonomyData.subcategories : []);
+      setServiceCategories(Array.isArray(serviceData.serviceTaxonomy?.categories) ? serviceData.serviceTaxonomy.categories : []);
+      setServiceSubcategories(Array.isArray(serviceData.serviceTaxonomy?.subcategories) ? serviceData.serviceTaxonomy.subcategories : []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Provider services are unavailable.');
     } finally {
@@ -128,16 +150,18 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
     return Array.from(unique.values());
   }, [subcategories]);
 
-  const availableSubcategories = useMemo(
-    () => subcategories.filter((item) => item.category_id === categoryId),
-    [subcategories, categoryId],
+  const availableServiceSubcategories = useMemo(
+    () => serviceSubcategories.filter((item) => item.category_slug === serviceCategorySlug),
+    [serviceSubcategories, serviceCategorySlug],
   );
 
   const resetForm = () => {
     setName('');
     setSlug('');
     setDescription('');
-    setSubcategoryId('');
+    setCategoryId('');
+    setServiceCategorySlug('');
+    setServiceSubcategorySlug('');
     setDeliveryModel('appointment');
     setDeliveryMode('at_provider');
     setDuration('60');
@@ -166,7 +190,9 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
           slug: slug.trim(),
           description: description.trim() || null,
           marketplaceCategoryId: categoryId,
-          marketplaceSubcategoryId: subcategoryId || null,
+          marketplaceSubcategoryId: null,
+          serviceCategorySlug,
+          serviceSubcategorySlug: serviceSubcategorySlug || null,
           deliveryModel,
           deliveryMode,
           durationMinutes: duration === '' ? null : Number(duration),
@@ -288,16 +314,22 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
             <label style={labelStyle}>URL slug
               <input required pattern="[a-z0-9]+(-[a-z0-9]+)*" style={fieldStyle} value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="hair-styling" />
             </label>
-            <label style={labelStyle}>Marketplace category
-              <select required style={fieldStyle} value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setSubcategoryId(''); }}>
-                <option value="">Select approved category</option>
+            <label style={labelStyle}>Provider approval category
+              <select required style={fieldStyle} value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+                <option value="">Select approved provider category</option>
                 {approvedCategories.map((item) => <option key={item.marketplace_category_id} value={item.marketplace_category_id}>{item.name}</option>)}
               </select>
             </label>
-            <label style={labelStyle}>Subcategory
-              <select style={fieldStyle} value={subcategoryId} onChange={(event) => setSubcategoryId(event.target.value)} disabled={!categoryId}>
+            <label style={labelStyle}>Service category
+              <select required style={fieldStyle} value={serviceCategorySlug} onChange={(event) => { setServiceCategorySlug(event.target.value); setServiceSubcategorySlug(''); }}>
+                <option value="">Select canonical service category</option>
+                {serviceCategories.map((item) => <option key={item.slug} value={item.slug}>{item.name}{item.service_publishing_enabled ? '' : ' · publishing paused'}</option>)}
+              </select>
+            </label>
+            <label style={labelStyle}>Service subcategory
+              <select style={fieldStyle} value={serviceSubcategorySlug} onChange={(event) => setServiceSubcategorySlug(event.target.value)} disabled={!serviceCategorySlug}>
                 <option value="">No subcategory</option>
-                {availableSubcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {availableServiceSubcategories.map((item) => <option key={item.slug} value={item.slug}>{item.name}{item.service_publishing_enabled ? '' : ' · publishing paused'}</option>)}
               </select>
             </label>
             <label style={labelStyle}>Delivery model
@@ -337,9 +369,11 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
           </label>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <button type="button" style={buttonStyle} onClick={() => { setShowForm(false); resetForm(); }}>Cancel</button>
-            <button type="submit" disabled={saving || !approvedCategories.length} style={{ ...buttonStyle, background: 'var(--admin-text-primary)', color: 'var(--admin-surface)', opacity: saving || !approvedCategories.length ? 0.5 : 1 }}>{saving ? 'Saving…' : 'Save draft service'}</button>
+            <button type="submit" disabled={saving || !approvedCategories.length || !serviceCategories.length || !serviceCategorySlug} style={{ ...buttonStyle, background: 'var(--admin-text-primary)', color: 'var(--admin-surface)', opacity: saving || !approvedCategories.length || !serviceCategories.length || !serviceCategorySlug ? 0.5 : 1 }}>{saving ? 'Saving…' : 'Save draft service'}</button>
           </div>
-          {!approvedCategories.length && <p style={{ margin: 0, fontSize: 12, color: 'var(--admin-text-secondary)' }}>Your provider account needs an approved marketplace category before services can be created.</p>}
+          <p style={{ margin: 0, fontSize: 11, color: 'var(--admin-text-secondary)' }}>The provider approval category preserves the existing approval record. The canonical service category and subcategory determine how customers find this service.</p>
+          {!approvedCategories.length && <p style={{ margin: 0, fontSize: 12, color: 'var(--admin-text-secondary)' }}>Your provider account needs an approved provider category before services can be created.</p>}
+          {!serviceCategories.length && <p style={{ margin: 0, fontSize: 12, color: 'var(--admin-text-secondary)' }}>No service categories are currently open for provider onboarding.</p>}
         </form>
       )}
 
