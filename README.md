@@ -33,7 +33,9 @@ For the integrated local application and API workflow, install the Vercel CLI an
 ## Engineering task lifecycle
 Every engineering task is tracked in `tasks/register.json` and follows five stages: INSPECT, ASSESS, PLAN, IMPLEMENT and VERIFY. The task controller requires evidence to advance each stage; moving from PLAN to IMPLEMENT requires explicit owner approval. Completion requires VERIFY evidence, passing recorded checks and final diff review.
 
-The active strategy and implementation sequence are recorded in `tasks/register.json`. The previous dual product-commerce programme is superseded. The authorized implementation branch is `codex/simatu-work`; `main` is strictly prohibited and `beta` remains protected.
+The active execution sequence is recorded in `tasks/register.json`; non-executable follow-up ideas are kept separately in `tasks/ideas.md`. Completed task history is intended to remain auditable through Git commits and CI runs rather than expanding the live register. The authorized implementation branch is `codex/simatu-work`; `main` is strictly prohibited and `beta` remains protected.
+
+Task-only governance changes use the dedicated **Simatu Task Governance** workflow. Application changes use **Simatu Build Verification**, and the Supabase read-only metadata audit runs only for database-path changes or manual dispatch. Replaying an already successful task request is idempotent and does not execute its command twice.
 
 ## Development commands
 | Command | Description |
