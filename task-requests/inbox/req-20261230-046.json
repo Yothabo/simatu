@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-046",
+  "command": "advance",
+  "taskId": "SIM-061",
+  "args": {
+    "evidence": "Implementation complete. Added `resolveDelegatedTask`, which returns SIM-060's registered scope for SIM-050 historical path reconciliation regardless of SIM-060 lifecycle status. The CLI now uses this resolver rather than excluding completed tasks. Tests verify completed SIM-060 scope remains usable, missing SIM-060 returns null, non-SIM-050 tasks receive no delegation, and the existing delegated-path recorder still records completed-task paths. Documentation now states that completed task scope remains available for historical audit/reconciliation. Committed paths were recorded through the task controller and validated against SIM-061's declared scope."
+  }
+}
