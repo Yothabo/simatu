@@ -155,6 +155,16 @@ export default async function handler(request) {
           return json({ error: 'Booking not found.' }, 404);
         }
         if (current.rows[0].status === 'cancelled') {
+          const priorResolution = await client.query(
+            `SELECT 1 FROM public.provider_service_booking_events
+             WHERE booking_id=$1 AND event_type='booking.dispute_resolved' AND idempotency_key=$2
+             LIMIT 1`,
+            [bookingId,idempotencyKey],
+          );
+          if (!priorResolution.rowCount) {
+            await client.query('ROLLBACK');
+            return json({ error: 'Only a disputed booking can be resolved.' }, 409);
+          }
           await client.query('COMMIT');
           return json({ resolved: true, bookingId, outcome, idempotent_replay: true });
         }
