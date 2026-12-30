@@ -273,7 +273,10 @@ export function advanceTask(task, evidence, approved = false, snapshot = {}) {
   task.stageRecords[completedStage] = {
     evidence: evidence.trim(),
     completedAt: timestamp,
-    ...(completedStage === 'plan' ? { approvedToImplement: true } : {})
+    ...(completedStage === 'plan' ? {
+      approvedToImplement: true,
+      ...(typeof snapshot.headSha === 'string' && /^[a-f0-9]{40}$/i.test(snapshot.headSha) ? { implementationBaseSha: snapshot.headSha } : {})
+    } : {})
   };
 
   // Every stage transition creates its own durable checkpoint automatically.
@@ -315,6 +318,11 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
   if (task.id !== 'SIM-050' && !/^chore\(tasks\): process remote request req-[a-z0-9-]+$/.test(subject)) {
     throw new Error('Base commit must be a verified remote task-request processing commit.');
   }
+  const recordedBaseline = task.stageRecords.plan.implementationBaseSha;
+  if (recordedBaseline && recordedBaseline.toLowerCase() !== baseSha.toLowerCase()) {
+    throw new Error('Committed-path base SHA must match the implementation baseline recorded in the approved plan.');
+  }
+  if (!recordedBaseline) task.stageRecords.plan.implementationBaseSha = baseSha;
   runGit('git', ['merge-base', '--is-ancestor', baseSha, 'HEAD'], gitOptions);
   const output = runGit('git', ['diff', '--name-only', '-z', baseSha, 'HEAD'], gitOptions);
   const paths = [...new Set(output.split(String.fromCharCode(0)).filter(Boolean))]
@@ -409,6 +417,7 @@ function gitState() {
   return {
     branch: run(['branch', '--show-current']),
     status,
+    headSha: run(['rev-parse', 'HEAD']),
     files: [...new Set(names.split('\n').filter(Boolean))].sort()
   };
 }
