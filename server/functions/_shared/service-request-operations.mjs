@@ -1491,6 +1491,14 @@ async function providerBookingAction(request, pool, body) {
       return json({ error: 'Booking not found for this provider.' }, 404);
     }
     const booking = current.rows[0];
+    const replay = await client.query(
+      'SELECT id FROM public.provider_service_booking_events WHERE booking_id = $1 AND idempotency_key = $2 LIMIT 1',
+      [booking.id, idempotencyKey],
+    );
+    if (replay.rowCount) {
+      await client.query('COMMIT');
+      return json({ booking, idempotent_replay: true });
+    }
 
     if (body.action === 'reschedule_booking') {
       if (booking.status !== 'confirmed' || !validInstant(body.startsAt) || !validInstant(body.endsAt)
@@ -1635,6 +1643,14 @@ async function customerBookingAction(request, pool, body) {
       return json({ error: 'Booking not found for this customer.' }, 404);
     }
     const booking = current.rows[0];
+    const replay = await client.query(
+      'SELECT id FROM public.provider_service_booking_events WHERE booking_id = $1 AND idempotency_key = $2 LIMIT 1',
+      [booking.id, idempotencyKey],
+    );
+    if (replay.rowCount) {
+      await client.query('COMMIT');
+      return json({ booking, idempotent_replay: true });
+    }
     const allowed = nextStatus === 'cancelled'
       ? ['requested', 'confirmed'].includes(booking.status) && new Date(booking.starts_at).getTime() > Date.now()
       : ['confirmed', 'in_progress', 'completed', 'no_show'].includes(booking.status);
