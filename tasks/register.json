@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:47:57.669Z",
+  "updatedAt": "2026-12-30T23:49:17.605Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2123,7 +2123,14 @@
         "tests/unit/task-request-processor.test.mjs"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "Governance regression suite",
+            "status": "passed",
+            "details": "Simatu Task Governance CI passed task register validation, task scope guard, task-controller tests, request processor tests, archive compaction tests, idempotent replay tests and workflow path-separation regression tests.",
+            "recordedAt": "2026-12-30T23:49:17.605Z"
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [],

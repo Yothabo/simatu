@@ -7,5 +7,12 @@
     "name": "Governance regression suite",
     "status": "passed",
     "details": "Simatu Task Governance CI passed task register validation, task scope guard, task-controller tests, request processor tests, archive compaction tests, idempotent replay tests and workflow path-separation regression tests."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:49:18.150Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52865024199",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52865024199"
   }
 }
