@@ -908,7 +908,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                         <h2>{service.service_name}</h2>
                         {service.service_description && <p>{service.service_description}</p>}
                         <p className="kinetic-moodboard__provider-price">{priceLabel}</p>
-                        <p className="kinetic-moodboard__provider-facts">{service.delivery_mode.replaceAll('_', ' ')} · {service.availability_state === 'schedule_configured_unverified' ? 'Schedule configured; slot unconfirmed' : 'Availability to be confirmed'}</p>
+                        <p className="kinetic-moodboard__provider-facts">{service.delivery_mode.replace(/_/g, ' ')} · {service.availability_state === 'schedule_configured_unverified' ? 'Schedule configured; slot unconfirmed' : 'Availability to be confirmed'}</p>
                         <p className="kinetic-moodboard__provider-facts">{service.provider_experience_state === 'has_completed_live_bookings' ? 'Completed bookings' : 'No completed live bookings recorded'} · {service.rating_count ? `${service.rating_count} ratings` : 'No ratings yet'}</p>
                       </div>
                     </article>
