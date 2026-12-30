@@ -1344,6 +1344,30 @@ async function providerBookingAction(request, pool, body) {
         await client.query('ROLLBACK');
         return json({ error: 'Only a confirmed booking can be rescheduled to a valid future time.' }, 409);
       }
+      await client.query(
+        'SELECT id FROM public.provider_services WHERE id = $1 AND provider_id = $2 FOR UPDATE',
+        [booking.service_id, provider],
+      );
+      await client.query(
+        `SELECT resource.id
+         FROM public.store_service_resources resource
+         JOIN public.provider_service_assignments a
+           ON a.resource_id = resource.id AND a.provider_id = resource.provider_id
+         WHERE a.service_id = $1 AND a.provider_id = $2
+           AND a.is_active IS TRUE AND resource.is_active IS TRUE
+         ORDER BY resource.id FOR UPDATE OF resource`,
+        [booking.service_id, provider],
+      );
+      await client.query(
+        `SELECT person.id
+         FROM public.store_service_people person
+         JOIN public.provider_service_assignments a
+           ON a.person_id = person.id AND a.provider_id = person.provider_id
+         WHERE a.service_id = $1 AND a.provider_id = $2
+           AND a.is_active IS TRUE AND person.is_active IS TRUE
+         ORDER BY person.id FOR UPDATE OF person`,
+        [booking.service_id, provider],
+      );
       const available = await client.query(
         'SELECT public.provider_service_slot_is_available($1,$2::timestamptz,$3::timestamptz,$4) AS available',
         [booking.service_id, body.startsAt, body.endsAt, booking.id],
