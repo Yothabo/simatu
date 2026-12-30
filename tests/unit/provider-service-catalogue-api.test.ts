@@ -150,13 +150,16 @@ describe('provider service catalogue API', () => {
       serviceSubcategorySlug: 'hair-styling-and-treatment',
       deliveryModel: 'appointment',
       deliveryMode: 'at_provider',
+      negotiationEnabled: true,
       price: { priceType: 'fixed', amountMinor: 25000, currencyCode: 'ZAR', billingUnit: 'session' },
     }));
 
     expect(response.status).toBe(201);
     expect(client.query.mock.calls[2][0]).toContain('service_category_slug, service_subcategory_slug');
+    expect(client.query.mock.calls[2][0]).toContain('negotiation_enabled');
     expect(client.query.mock.calls[2][1]).toContain('beauty-grooming');
     expect(client.query.mock.calls[2][1]).toContain('hair-styling-and-treatment');
+    expect(client.query.mock.calls[2][1]).toContain(true);
     expect(client.release).toHaveBeenCalledOnce();
   });
 
