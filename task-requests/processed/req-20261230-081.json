@@ -7,5 +7,12 @@
     "name": "CI build, TypeScript, architecture, task governance and unit tests",
     "status": "passed",
     "details": "The implementation verification workflow passed task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, architecture checks, production build and full unit tests on codex/simatu-work."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T17:39:53.023Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52804293805",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52804293805"
   }
 }
