@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-080",
+  "command": "create",
+  "taskId": "SIM-063",
+  "args": {
+    "title": "Realign service taxonomy and provider tenancy migrations with service-only marketplace architecture",
+    "priority": "P0",
+    "dependsOn": [],
+    "scope": [
+      "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
+      "database/migrations/20261230_002_provider_identity_requests_and_booking_lifecycle.sql",
+      "database/migrations",
+      "server/functions/marketplace-discovery-tiles.mjs",
+      "docs",
+      "tasks/register.json"
+    ]
+  }
+}
