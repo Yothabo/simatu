@@ -155,12 +155,17 @@ RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
   category_row public.service_taxonomy_categories%ROWTYPE;
   subcategory_row public.service_taxonomy_subcategories%ROWTYPE;
-  v_category_changed BOOLEAN := TG_OP = 'INSERT';
-  v_subcategory_changed BOOLEAN := TG_OP = 'INSERT';
-  v_status_changed BOOLEAN := TG_OP = 'INSERT';
-  v_negotiation_changed BOOLEAN := TG_OP = 'INSERT';
+  v_category_changed BOOLEAN := FALSE;
+  v_subcategory_changed BOOLEAN := FALSE;
+  v_status_changed BOOLEAN := FALSE;
+  v_negotiation_changed BOOLEAN := FALSE;
 BEGIN
-  IF TG_OP = 'UPDATE' THEN
+  IF TG_OP = 'INSERT' THEN
+    v_category_changed := TRUE;
+    v_subcategory_changed := TRUE;
+    v_status_changed := TRUE;
+    v_negotiation_changed := TRUE;
+  ELSE
     v_category_changed := NEW.service_category_slug IS DISTINCT FROM OLD.service_category_slug;
     v_subcategory_changed := NEW.service_subcategory_slug IS DISTINCT FROM OLD.service_subcategory_slug;
     v_status_changed := NEW.status IS DISTINCT FROM OLD.status;
