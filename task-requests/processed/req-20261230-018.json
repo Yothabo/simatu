@@ -7,5 +7,12 @@
     "name": "Vercel deployment branch policy",
     "status": "passed",
     "details": "Configured the existing Simatu Vercel project's Ignored Build Step to continue a build only when VERCEL_GIT_COMMIT_REF is exactly 'beta' (exit 1); all other branches, including codex/simatu-work, are skipped (exit 0). This is the deployment policy check, not a beta deployment. Development validation remains on GitHub Actions. No beta merge, beta branch update, main operation, or deployment was performed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T00:11:15.304Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52643167841",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52643167841"
   }
 }
