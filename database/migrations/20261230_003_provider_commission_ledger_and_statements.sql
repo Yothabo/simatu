@@ -361,6 +361,44 @@ CREATE TRIGGER provider_commission_topup_guard
 BEFORE UPDATE ON public.provider_commission_topups
 FOR EACH ROW EXECUTE FUNCTION public.protect_provider_commission_topup();
 
+
+CREATE OR REPLACE FUNCTION public.protect_provider_commission_allocation_config()
+RETURNS TRIGGER LANGUAGE plpgsql AS $function$
+BEGIN
+  IF NEW.id IS DISTINCT FROM OLD.id
+    OR NEW.infrastructure_operations_bps IS DISTINCT FROM OLD.infrastructure_operations_bps
+    OR NEW.discovery_acquisition_bps IS DISTINCT FROM OLD.discovery_acquisition_bps
+    OR NEW.community_investment_bps IS DISTINCT FROM OLD.community_investment_bps
+    OR NEW.promotions_benefits_bps IS DISTINCT FROM OLD.promotions_benefits_bps
+    OR NEW.retained_operating_bps IS DISTINCT FROM OLD.retained_operating_bps
+    OR NEW.created_by IS DISTINCT FROM OLD.created_by
+    OR NEW.created_at IS DISTINCT FROM OLD.created_at
+    OR NOT (
+      (OLD.config_status='draft' AND NEW.config_status='approved')
+      OR (OLD.config_status='approved' AND NEW.config_status='active')
+      OR (OLD.config_status='active' AND NEW.config_status='retired')
+    )
+    OR (OLD.config_status <> 'draft' AND (
+      NEW.approved_by IS DISTINCT FROM OLD.approved_by
+      OR NEW.approved_at IS DISTINCT FROM OLD.approved_at
+      OR NEW.effective_from IS DISTINCT FROM OLD.effective_from
+      OR NEW.effective_until IS DISTINCT FROM OLD.effective_until
+    )) THEN
+    RAISE EXCEPTION 'Approved commission allocation percentages and approval evidence are immutable.'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+DROP TRIGGER IF EXISTS provider_commission_allocation_config_guard ON public.provider_commission_allocation_configs;
+CREATE TRIGGER provider_commission_allocation_config_guard
+BEFORE UPDATE ON public.provider_commission_allocation_configs
+FOR EACH ROW EXECUTE FUNCTION public.protect_provider_commission_allocation_config();
+DROP TRIGGER IF EXISTS provider_commission_topups_immutable_delete ON public.provider_commission_topups;
+CREATE TRIGGER provider_commission_topups_immutable_delete
+BEFORE DELETE ON public.provider_commission_topups
+FOR EACH ROW EXECUTE FUNCTION public.reject_provider_commission_ledger_mutation();
+
 CREATE OR REPLACE FUNCTION public.assert_provider_commission_journal_balanced()
 RETURNS TRIGGER LANGUAGE plpgsql AS $function$
 DECLARE
