@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { advanceTask, canComplete, getUnmetDependencies, recordCommittedPaths, resumeTask, validateRegister, validateTaskChanges } from '../scripts/task-controller.mjs';
 
 function makeTask() {
@@ -175,7 +179,7 @@ test('records committed implementation paths only from the approved SIM-050 base
       'tests/unit/provider-discovery-contract.test.ts',
       'tasks/register.json',
       'task-requests/processed/req-20261230-024.json'
-    ].join('\\n');
+    ].join(String.fromCharCode(0));
     throw new Error('Unexpected git command: ' + args[0]);
   };
   const paths = recordCommittedPaths(task, 'a'.repeat(40), runGit);
@@ -186,6 +190,39 @@ test('records committed implementation paths only from the approved SIM-050 base
   assert.deepEqual(task.changedFiles, paths);
   assert.deepEqual(task.checkpoints.at(-1).changedFiles, paths);
   assert.ok(calls.some(args => args[0] === 'merge-base'));
+});
+
+test('records NUL-delimited paths from real Git output, including filenames with spaces', () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'simatu-committed-paths-'));
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    git('init', '-b', 'codex/simatu-work');
+    git('config', 'user.name', 'Task Controller Test');
+    git('config', 'user.email', 'task-controller-test@example.invalid');
+    fs.writeFileSync(path.join(cwd, 'README.md'), 'baseline\n');
+    git('add', '.');
+    git('commit', '-m', 'chore(tasks): process remote request req-20261230-030');
+    const base = git('rev-parse', 'HEAD').trim();
+    fs.mkdirSync(path.join(cwd, 'scripts'));
+    fs.mkdirSync(path.join(cwd, 'tests', 'unit'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'scripts', 'task controller.mjs'), 'export {};\n');
+    fs.writeFileSync(path.join(cwd, 'tests', 'unit', 'controller.test.mjs'), 'test("ok", () => {});\n');
+    git('add', '.');
+    git('commit', '-m', 'fix(tasks): update committed path recorder');
+    const task = {
+      ...makeTask(),
+      id: 'SIM-060',
+      currentStage: 'implement',
+      scope: ['scripts', 'tests'],
+      stageRecords: { plan: { approvedToImplement: true } }
+    };
+    const recorded = recordCommittedPaths(task, base, execFileSync, null, cwd);
+    assert.deepEqual(recorded, ['scripts/task controller.mjs', 'tests/unit/controller.test.mjs']);
+    assert.deepEqual(task.changedFiles, recorded);
+    assert.deepEqual(task.checkpoints.at(-1).changedFiles, recorded);
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
 });
 
 test('rejects committed-path recording for an unapproved plan or out-of-scope history', () => {
