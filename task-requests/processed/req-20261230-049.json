@@ -7,5 +7,12 @@
     "name": "Final post-review build verification",
     "status": "passed",
     "details": "Simatu Build Verification run 52674118571 passed after the final documentation correction; scope guard, TypeScript, production build and unit tests remained green."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T03:53:37.737Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52674358250",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52674358250"
   }
 }
