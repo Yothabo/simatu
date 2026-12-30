@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-064",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T22:39:47.758Z",
+  "updatedAt": "2026-12-30T22:41:51.663Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10308,7 +10308,7 @@
       "title": "Repair governed task-scope amendments and close SIM-063 verification coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10336,6 +10336,10 @@
           "completedAt": "2026-12-30T22:14:50.145Z",
           "approvedToImplement": true,
           "implementationBaseSha": "4179a6f94419ea146270a4b9fe4ba4e7ec27db9f"
+        },
+        "implement": {
+          "evidence": "IMPLEMENT complete. Added generic committed-path ownership resolution: record-committed now receives the task register, records paths within the active task scope, and assigns all deferred paths only when exactly one other declared task scope owns them. Preserved the historical SIM-050/SIM-060 reconciliation contract. Added tests for unique delegation and ambiguous ownership rejection. The record-committed request was processed successfully and the full task processor verification sequence passed, including task validation/guard, task-controller tests, TypeScript, architecture, production build and unit tests.",
+          "completedAt": "2026-12-30T22:41:51.662Z"
         }
       },
       "checkpoints": [
@@ -10381,6 +10385,14 @@
             "scripts/task-controller.mjs",
             "tests/task-controller.test.mjs"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-30T22:41:51.662Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -10393,7 +10405,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T21:48:26.626Z",
-      "updatedAt": "2026-12-30T22:39:47.757Z",
+      "updatedAt": "2026-12-30T22:41:51.662Z",
       "activatedAt": "2026-12-30T22:02:51.248Z",
       "pauseHistory": [
         {
