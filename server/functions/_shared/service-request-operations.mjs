@@ -195,7 +195,7 @@ async function createRequest(request, pool, body) {
          WHERE s.status = 'published'
            AND s.service_category_slug = $1
            AND ($2::text IS NULL OR s.service_subcategory_slug = $2)
-           AND (s.delivery_mode = $3 OR s.delivery_mode = 'hybrid')
+           AND ($3 = 'hybrid' OR s.delivery_mode = $3 OR s.delivery_mode = 'hybrid')
            AND (s.service_subcategory_slug IS NULL OR (
              sc.slug IS NOT NULL AND sc.booking_request_enabled IS TRUE
            ))
@@ -212,8 +212,8 @@ async function createRequest(request, pool, body) {
            )
            AND public.provider_service_slot_is_available(s.id, $4::timestamptz, $5::timestamptz)
            AND (
-             $3 = 'remote'
-             OR ($3 = 'at_provider' AND (
+             ($3 = 'remote' OR ($3 = 'hybrid' AND s.delivery_mode = 'remote'))
+             OR (($3 = 'at_provider' OR ($3 = 'hybrid' AND s.delivery_mode = 'at_provider')) AND (
                ($12::numeric IS NOT NULL AND loc.latitude IS NOT NULL
                  AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
                    sin(radians($13::numeric)) * sin(radians(loc.latitude))
@@ -223,7 +223,7 @@ async function createRequest(request, pool, body) {
                OR ($12::numeric IS NULL AND lower(loc.locality) = lower($6)
                  AND ($7::text IS NULL OR lower(loc.administrative_area) = lower($7)))
              ))
-             OR ($3 IN ('at_customer','venue') AND EXISTS (
+             OR (($3 IN ('at_customer','venue') OR ($3 = 'hybrid' AND s.delivery_mode IN ('at_customer','venue','hybrid'))) AND EXISTS (
                SELECT 1 FROM public.provider_service_coverage cov
                WHERE cov.provider_id = p.id AND cov.service_id = s.id AND cov.is_active IS TRUE
                  AND cov.country_code = $8
