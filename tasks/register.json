@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-051",
-  "updatedAt": "2026-12-30T14:03:57.032Z",
+  "activeTaskId": "SIM-051",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-30T14:06:25.058Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3047,8 +3047,8 @@
       "id": "SIM-051",
       "title": "Establish provider tenancy, request feed and service booking lifecycle",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-050"
@@ -3086,7 +3086,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 28,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-30T14:06:25.057Z"
     },
     {
       "id": "SIM-052",
