@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-023",
+  "command": "pause",
+  "taskId": "SIM-065",
+  "args": {
+    "reason": "Pause briefly to extend the approved governance task scope to include workflow path filters and a separate ideas queue. These are required to stop full application builds and Supabase audits on task-only changes, and to capture side ideas without creating execution tasks."
+  }
+}
