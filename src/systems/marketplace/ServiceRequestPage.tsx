@@ -15,7 +15,7 @@ type CustomerRequest = {
   delivery_mode: string; locality: string; administrative_area: string | null;
   requested_starts_at: string; requested_ends_at: string; timezone: string;
   public_budget_minor: number | null; public_notes: string | null;
-  request_status: string; expires_at: string; offers: Offer[];
+  request_status: string; expires_at: string; offers: Offer[]; waitlist_provider_count: number;
 };
 const panel: CSSProperties = { border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18 };
 const field: CSSProperties = { width: '100%', border: '1px solid #3a3c43', borderRadius: 10, background: '#111216', color: '#fff', padding: '11px 12px' };
@@ -311,6 +311,7 @@ export default function ServiceRequestPage() {
                       <p className="text-sm text-zinc-400">{displayTime(item.requested_starts_at, item.timezone)} – {displayTime(item.requested_ends_at, item.timezone)}</p>
                       {item.public_notes && <p className="mt-2 text-sm">{item.public_notes}</p>}
                       <p className="mt-2 text-xs text-zinc-500">Public budget: {money(item.public_budget_minor)} · Expires {displayTime(item.expires_at, item.timezone)}</p>
+                      {item.waitlist_provider_count > 0 && <p className="mt-1 text-xs text-lime-200">Waiting with {item.waitlist_provider_count} provider(s). This is not a confirmed booking.</p>}
                       {item.offers?.length > 0 && (
                         <div className="mt-3 space-y-2">
                           {item.offers.map((offer) => (
