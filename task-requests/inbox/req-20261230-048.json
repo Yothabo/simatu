@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-048",
+  "command": "record-check",
+  "taskId": "SIM-061",
+  "args": {
+    "name": "Supabase read-only audit",
+    "status": "passed",
+    "details": "Supabase Read-Only Audit run 52673489569 completed successfully; no hosted database writes were performed."
+  }
+}
