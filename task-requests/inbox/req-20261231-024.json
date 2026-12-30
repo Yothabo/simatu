@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-024",
+  "command": "amend-scope",
+  "taskId": "SIM-065",
+  "args": {
+    "add": [
+      ".github/workflows/simatu-build-verification.yml",
+      ".github/workflows/supabase-readonly-audit.yml",
+      ".github/workflows/task-governance.yml",
+      "tasks/ideas.md"
+    ],
+    "reason": "Owner-authorized extension to separate task-only governance verification from application build verification and Supabase metadata audits, and to add a lightweight side-idea queue independent of execution tasks."
+  }
+}
