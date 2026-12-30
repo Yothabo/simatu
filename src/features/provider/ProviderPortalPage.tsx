@@ -548,6 +548,56 @@ export default function ProviderPortalPage() {
                   </section>
                 </div>
 
+
+                <section style={panel} className="space-y-4">
+                  <h2 className="text-lg font-semibold">Provider locations and service coverage</h2>
+                  <p className="text-sm text-zinc-400">Street addresses and coordinates remain private. Use a location for at-provider services, or define locality coverage for home visits.</p>
+                  <form onSubmit={saveLocation} className="grid gap-3 md:grid-cols-2">
+                    <input style={field} value={locationName} onChange={(event) => setLocationName(event.target.value)} placeholder="Location name" required maxLength={120} />
+                    <input style={field} value={locationAddress} onChange={(event) => setLocationAddress(event.target.value)} placeholder="Private street address" maxLength={240} />
+                    <input style={field} value={locationLocality} onChange={(event) => setLocationLocality(event.target.value)} placeholder="Locality / suburb" required maxLength={120} />
+                    <input style={field} value={locationArea} onChange={(event) => setLocationArea(event.target.value)} placeholder="City / administrative area" maxLength={120} />
+                    <input style={field} value={locationPostal} onChange={(event) => setLocationPostal(event.target.value)} placeholder="Postal code" maxLength={20} />
+                    <div className="flex items-center gap-2">
+                      <button type="button" style={secondary} onClick={useProviderLocation}>Use approximate coordinates</button>
+                      <span className="text-xs text-zinc-500">{locationCoordinates ? 'Coordinates ready' : 'Optional'}</span>
+                    </div>
+                    <button style={primary} disabled={busy}>Save private location</button>
+                  </form>
+                  <div className="space-y-2">
+                    {locations.map((location) => <div key={location.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-[#111216] p-3 text-sm">
+                      <span>{location.name} · {location.locality}, {location.country_code}</span>
+                      <span className="text-xs text-zinc-500">{location.has_coordinates ? 'Coordinates configured' : 'Locality only'} · {location.public_address ? 'Public address' : 'Private address'}</span>
+                    </div>)}
+                  </div>
+                  <form onSubmit={saveCoverage} className="grid gap-3 md:grid-cols-3">
+                    <select style={field} value={availabilityServiceId} onChange={(event) => setAvailabilityServiceId(event.target.value)} required>
+                      <option value="">Select service</option>
+                      {services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}
+                    </select>
+                    <select style={field} value={coverageType} onChange={(event) => setCoverageType(event.target.value)}>
+                      <option value="locality">Home visit · locality</option>
+                      <option value="administrative_area">Home visit · city / area</option>
+                      <option value="postal_code">Home visit · postal code</option>
+                      <option value="country">Remote / country-wide</option>
+                      <option value="location">At provider · saved location</option>
+                    </select>
+                    {coverageType === 'location' ? (
+                      <select style={field} value={coverageLocationId} onChange={(event) => setCoverageLocationId(event.target.value)} required>
+                        <option value="">Select private location</option>
+                        {locations.map((location) => <option key={location.id} value={location.id}>{location.name} · {location.locality}</option>)}
+                      </select>
+                    ) : coverageType === 'locality' ? (
+                      <input style={field} value={coverageLocality} onChange={(event) => setCoverageLocality(event.target.value)} placeholder="Coverage locality" required />
+                    ) : coverageType === 'administrative_area' ? (
+                      <input style={field} value={coverageArea} onChange={(event) => setCoverageArea(event.target.value)} placeholder="Coverage city / area" required />
+                    ) : coverageType === 'postal_code' ? (
+                      <input style={field} value={coveragePostal} onChange={(event) => setCoveragePostal(event.target.value)} placeholder="Coverage postal code" required />
+                    ) : <span className="text-xs text-zinc-500">All South African areas</span>}
+                    <button style={primary} disabled={busy}>Save service coverage</button>
+                  </form>
+                </section>
+
                 <section style={panel} className="space-y-4">
                   <h2 className="text-lg font-semibold">Weekly availability</h2>
                   <form onSubmit={saveAvailability} className="grid gap-3 sm:grid-cols-5">
