@@ -107,6 +107,15 @@ async function createRequest(request, pool, body) {
       return json({ error: 'Service requests are not enabled until expiry and commission policies are configured.' }, 503);
     }
 
+    const timezoneCheck = await client.query(
+      'SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name = $1 AND (position(\'/\' IN name) > 0 OR name = \'UTC\')) AS valid',
+      [timezone],
+    );
+    if (!timezoneCheck.rows[0]?.valid) {
+      await client.query('ROLLBACK');
+      return json({ error: 'A valid IANA timezone is required.' }, 400);
+    }
+
     const category = await client.query(
       `SELECT c.slug FROM public.service_taxonomy_categories c
        LEFT JOIN public.service_taxonomy_subcategories sc
@@ -177,7 +186,7 @@ async function createRequest(request, pool, body) {
            ON c.slug = s.service_category_slug AND c.booking_request_enabled IS TRUE
          LEFT JOIN public.service_taxonomy_subcategories sc
            ON sc.category_slug = c.slug AND sc.slug = s.service_subcategory_slug
-         JOIN LATERAL (
+         LEFT JOIN LATERAL (
            SELECT l.latitude, l.longitude, l.locality, l.administrative_area
            FROM public.store_service_locations l
            WHERE l.provider_id = p.id AND l.is_active IS TRUE
@@ -224,14 +233,14 @@ async function createRequest(request, pool, body) {
                      OR (cov.locality IS NULL AND $7::text IS NOT NULL
                        AND lower(cov.administrative_area) = lower($7))
                    ))
-                   OR ($12::numeric IS NOT NULL AND cov.location_id IS NOT NULL AND EXISTS (
+                   OR ($13::numeric IS NOT NULL AND cov.location_id IS NOT NULL AND EXISTS (
                      SELECT 1 FROM public.store_service_locations cl
                      WHERE cl.id = cov.location_id AND cl.provider_id = p.id
                        AND cl.latitude IS NOT NULL AND cl.longitude IS NOT NULL
                        AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
-                         sin(radians($12::numeric)) * sin(radians(cl.latitude))
-                         + cos(radians($12::numeric)) * cos(radians(cl.latitude))
-                         * cos(radians(cl.longitude) - radians($13::numeric))
+                         sin(radians($13::numeric)) * sin(radians(cl.latitude))
+                         + cos(radians($13::numeric)) * cos(radians(cl.latitude))
+                         * cos(radians(cl.longitude) - radians($14::numeric))
                        ))) <= $15::numeric
                    ))
                  )
