@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-030",
+  "command": "amend-scope",
+  "taskId": "SIM-065",
+  "args": {
+    "add": [
+      "tasks/archive.json"
+    ],
+    "reason": "SIM-065 approved plan includes moving completed and superseded legacy task records into a separate immutable audit archive while keeping the live register compact. The task controller remains the only writer of the live register and archive."
+  }
+}
