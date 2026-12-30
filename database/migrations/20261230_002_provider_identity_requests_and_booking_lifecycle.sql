@@ -123,12 +123,6 @@ CREATE TABLE IF NOT EXISTS public.provider_service_taxonomy_categories (
   PRIMARY KEY (provider_id, category_slug)
 );
 
-INSERT INTO public.provider_service_taxonomy_categories(provider_id, category_slug, participation_status)
-SELECT DISTINCT s.provider_id, s.service_category_slug, 'pending'
-FROM public.provider_services s
-WHERE s.service_category_slug IS NOT NULL
-ON CONFLICT (provider_id, category_slug) DO NOTHING;
-
 -- Add canonical ownership without removing the legacy store_id compatibility
 -- keys. All backfills are deterministic through providers.legacy_store_id.
 ALTER TABLE public.store_provider_profiles ADD COLUMN IF NOT EXISTS provider_id UUID;
@@ -181,6 +175,13 @@ UPDATE public.service_availability_exceptions x SET provider_id = p.id
 FROM public.providers p WHERE p.legacy_store_id = x.store_id AND x.provider_id IS NULL;
 UPDATE public.provider_service_bookings x SET provider_id = p.id
 FROM public.providers p WHERE p.legacy_store_id = x.store_id AND x.provider_id IS NULL;
+
+INSERT INTO public.provider_service_taxonomy_categories(provider_id, category_slug, participation_status)
+SELECT DISTINCT s.provider_id, s.service_category_slug, 'pending'
+FROM public.provider_services s
+WHERE s.service_category_slug IS NOT NULL
+ON CONFLICT (provider_id, category_slug) DO NOTHING;
+
 
 DO $$
 DECLARE
