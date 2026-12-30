@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-064",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T22:43:55.958Z",
+  "updatedAt": "2026-12-30T22:46:24.941Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10409,7 +10409,7 @@
           }
         ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [],
       "createdAt": "2026-12-30T21:48:26.626Z",
       "updatedAt": "2026-12-30T22:41:51.662Z",
@@ -10426,7 +10426,8 @@
         }
       ],
       "pausedAt": "2026-12-30T22:27:08.194Z",
-      "resumedAt": "2026-12-30T22:36:10.425Z"
+      "resumedAt": "2026-12-30T22:36:10.425Z",
+      "diffReviewedAt": "2026-12-30T22:46:24.941Z"
     }
   ],
   "programme": {
