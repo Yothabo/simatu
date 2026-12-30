@@ -374,6 +374,164 @@ async function requestFeed(request, pool) {
   }
 }
 
+
+async function requestProviderCategory(request, pool, body) {
+  const providerId = String(body.providerId || '');
+  const auth = await requireProviderMember(request, pool, { providerId, allowedRoles: ['owner', 'admin'] });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  const categorySlug = String(body.categorySlug || '');
+  if (!slugPattern.test(categorySlug)) return json({ error: 'A valid categorySlug is required.' }, 400);
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.provider_service_taxonomy_categories(provider_id, category_slug, participation_status)
+       SELECT $1, c.slug, 'pending'
+       FROM public.service_taxonomy_categories c
+       WHERE c.slug = $2 AND c.provider_onboarding_enabled IS TRUE
+       ON CONFLICT (provider_id, category_slug) DO UPDATE
+         SET requested_at = CASE WHEN provider_service_taxonomy_categories.participation_status = 'rejected'
+           THEN NOW() ELSE provider_service_taxonomy_categories.requested_at END,
+             participation_status = CASE WHEN provider_service_taxonomy_categories.participation_status = 'rejected'
+           THEN 'pending' ELSE provider_service_taxonomy_categories.participation_status END
+       RETURNING provider_id, category_slug, participation_status, requested_at`,
+      [auth.membership.provider_id, categorySlug],
+    );
+    if (!result.rowCount) return json({ error: 'This category is not currently accepting provider applications.' }, 409);
+    return json({ participation: result.rows[0] }, 202);
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
+async function createProviderService(request, pool, body) {
+  const providerId = String(body.providerId || '');
+  const auth = await requireProviderMember(request, pool, { providerId, allowedRoles: ['owner', 'admin', 'operations'] });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  const categorySlug = String(body.categorySlug || '');
+  const subcategorySlug = body.subcategorySlug == null || body.subcategorySlug === '' ? null : String(body.subcategorySlug);
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  const deliveryMode = String(body.deliveryMode || '');
+  const deliveryModel = String(body.deliveryModel || 'appointment');
+  const durationMinutes = body.durationMinutes == null ? null : Number(body.durationMinutes);
+  const priceType = String(body.priceType || '');
+  const amountMinor = body.amountMinor == null || body.amountMinor === '' ? null : Number(body.amountMinor);
+  const negotiationEnabled = body.negotiationEnabled === true;
+  const slug = name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120);
+  if (!slugPattern.test(categorySlug) || (subcategorySlug && !slugPattern.test(subcategorySlug))
+    || name.length < 2 || name.length > 160 || description.length > 10000
+    || !deliveryModes.has(deliveryMode)
+    || !['appointment', 'on_demand', 'consultation', 'project', 'recurring', 'experience'].includes(deliveryModel)
+    || (durationMinutes !== null && (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 10080))
+    || !['fixed', 'starting_at', 'hourly', 'per_person', 'package', 'recurring', 'quote_required', 'free'].includes(priceType)
+    || (priceType === 'quote_required' ? amountMinor !== null : !Number.isSafeInteger(amountMinor) || amountMinor < 0)
+    || (priceType === 'free' && amountMinor !== 0)) {
+    return json({ error: 'Service name, category, delivery, duration or price details are invalid.' }, 400);
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const provider = await client.query(
+      'SELECT id, legacy_store_id, status FROM public.providers WHERE id = $1 FOR UPDATE',
+      [auth.membership.provider_id],
+    );
+    if (!provider.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Provider not found.' }, 404);
+    }
+    const capabilities = await client.query(
+      `SELECT c.negotiation_enabled AS category_negotiation,
+              COALESCE(sc.negotiation_enabled,FALSE) AS subcategory_negotiation
+       FROM public.service_taxonomy_categories c
+       LEFT JOIN public.service_taxonomy_subcategories sc
+         ON sc.category_slug = c.slug AND sc.slug = $2
+       JOIN public.provider_service_taxonomy_categories pc
+         ON pc.provider_id = $3 AND pc.category_slug = c.slug
+        AND pc.participation_status = 'approved'
+       WHERE c.slug = $1 AND c.service_publishing_enabled IS TRUE
+         AND ($2::text IS NULL OR (
+           sc.slug IS NOT NULL AND sc.service_publishing_enabled IS TRUE
+         ))`,
+      [categorySlug, subcategorySlug, auth.membership.provider_id],
+    );
+    if (!capabilities.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Provider category participation must be approved before adding services.' }, 409);
+    }
+    if (negotiationEnabled && (!capabilities.rows[0].category_negotiation || !capabilities.rows[0].subcategory_negotiation)) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Negotiation is not enabled for this service category.' }, 403);
+    }
+    const created = await client.query(
+      `INSERT INTO public.provider_services (
+         store_id, provider_id, name, slug, description, marketplace_category_id,
+         marketplace_subcategory_id, service_category_slug, service_subcategory_slug,
+         delivery_model, delivery_mode, duration_minutes, requires_approval,
+         status, negotiation_enabled
+       ) VALUES ($1,$2,$3,$4,$5,NULL,NULL,$6,$7,$8,$9,$10,TRUE,'draft',$11)
+       RETURNING id, provider_id, name, slug, description, service_category_slug,
+                 service_subcategory_slug, delivery_model, delivery_mode,
+                 duration_minutes, status, negotiation_enabled, created_at`,
+      [
+        provider.rows[0].legacy_store_id, auth.membership.provider_id, name, slug,
+        description || null, categorySlug, subcategorySlug, deliveryModel,
+        deliveryMode, durationMinutes, negotiationEnabled,
+      ],
+    );
+    const service = created.rows[0];
+    await client.query(
+      `INSERT INTO public.provider_service_prices (
+         service_id, provider_id, price_type, amount_minor, currency_code,
+         is_primary, is_active, valid_from
+       ) VALUES ($1,$2,$3,$4,'ZAR',TRUE,TRUE,NOW())`,
+      [service.id, auth.membership.provider_id, priceType, amountMinor],
+    );
+    await client.query('COMMIT');
+    return json({ service }, 201);
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('[service-requests] service creation failed', error?.code || error?.message);
+    return publicError(error);
+  } finally {
+    client.release();
+  }
+}
+
+async function saveProviderAvailability(request, pool, body) {
+  const providerId = String(body.providerId || '');
+  const auth = await requireProviderMember(request, pool, { providerId, allowedRoles: ['owner', 'admin', 'operations'] });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.serviceId || ''))) return json({ error: 'A valid serviceId is required.' }, 400);
+  const weekday = Number(body.weekday);
+  const startTime = String(body.startLocalTime || '');
+  const endTime = String(body.endLocalTime || '');
+  const timezone = String(body.timezone || 'Africa/Johannesburg');
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6
+    || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)
+    || !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)
+    || endTime <= startTime) {
+    return json({ error: 'A valid weekday and same-day availability interval are required.' }, 400);
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.service_availability_rules (
+         store_id, provider_id, service_id, weekday, start_local_time, end_local_time,
+         timezone, is_active
+       )
+       SELECT p.legacy_store_id, p.id, s.id, $3, $4::time, $5::time, $6, TRUE
+       FROM public.providers p
+       JOIN public.provider_services s ON s.provider_id = p.id AND s.id = $2
+       WHERE p.id = $1 AND s.status IN ('draft','pending_review','published')
+       RETURNING id, service_id, weekday, start_local_time, end_local_time, timezone, is_active`,
+      [auth.membership.provider_id, body.serviceId, weekday, startTime, endTime, timezone],
+    );
+    if (!result.rowCount) return json({ error: 'Provider service not found.' }, 404);
+    return json({ availability: result.rows[0] }, 201);
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
 async function providerAction(request, pool, body) {
   const providerId = String(body.providerId || '');
   const auth = await requireProviderMember(request, pool, { providerId });
@@ -722,13 +880,22 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   if (request.method === 'GET' && url.searchParams.get('view') === 'booking_private_details') {
     return bookingPrivateDetails(request, pool);
   }
+  if (request.method === 'POST' && body?.action === 'request_service_category') {
+    return requestProviderCategory(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'create_service') {
+    return createProviderService(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'save_availability') {
+    return saveProviderAvailability(request, pool, body);
+  }
   if (request.method === 'POST' && body?.action === 'create_request') {
     return createRequest(request, pool, body);
   }
   if (request.method === 'POST' && body?.action === 'accept_offer') {
     return acceptOffer(request, pool, body);
   }
-  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price'].includes(body.action)) {
+  if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price', 'accept_offer'].includes(body.action)) {
     return providerAction(request, pool, body);
   }
   if (request.method === 'PATCH' && body && ['start_booking', 'complete_booking', 'cancel_booking', 'mark_no_show', 'dispute_booking', 'reschedule_booking'].includes(body.action)) {
