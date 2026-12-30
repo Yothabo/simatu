@@ -487,7 +487,11 @@ export default function ProviderPortalPage() {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
-    const period = new Date(statement.period_start).toISOString().slice(0, 7);
+    const periodParts = new Intl.DateTimeFormat('en', {
+      year: 'numeric', month: '2-digit', timeZone: 'Africa/Johannesburg',
+    }).formatToParts(new Date(statement.period_start));
+    const period = periodParts.find((part) => part.type === 'year')?.value + '-'
+      + periodParts.find((part) => part.type === 'month')?.value;
     anchor.href = objectUrl;
     anchor.download = 'simatu-commission-statement-' + period + '-v' + statement.version + '.csv';
     document.body.appendChild(anchor);
