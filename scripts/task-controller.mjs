@@ -312,7 +312,7 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
   if (task.id === 'SIM-050' && subject !== 'chore(tasks): approve SIM-050 implementation plan') {
     throw new Error('Base commit must be the recorded SIM-050 implementation approval commit.');
   }
-  if (task.id !== 'SIM-050' && !/^chore\\(tasks\\): process remote request req-[a-z0-9-]+$/.test(subject)) {
+  if (task.id !== 'SIM-050' && !/^chore\(tasks\): process remote request req-[a-z0-9-]+$/.test(subject)) {
     throw new Error('Base commit must be a verified remote task-request processing commit.');
   }
   runGit('git', ['merge-base', '--is-ancestor', baseSha, 'HEAD'], gitOptions);
