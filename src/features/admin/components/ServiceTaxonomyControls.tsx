@@ -32,6 +32,8 @@ const panelStyle: CSSProperties = {
   display: 'grid',
   gap: 12,
   padding: 16,
+  maxHeight: '42vh',
+  overflowY: 'auto',
   border: '1px solid var(--admin-border-subtle)',
   borderRadius: 14,
   background: 'var(--admin-surface)',
