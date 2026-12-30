@@ -136,7 +136,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "hair-styling-and-treatment",
       "title": "Hair Styling And Treatment",
-      "image": "https://images.unsplash.com/photo-1522335789203-8c0f9f9d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-hair-styling-and-treatment/900/900",
       "alt": "Hair Styling And Treatment",
       "description": "Hair Styling And Treatment services from independent providers.",
       "terms": [
@@ -147,7 +147,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "barbering",
       "title": "Barbering",
-      "image": "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-barbering/900/900",
       "alt": "Barbering",
       "description": "Barbering services from independent providers.",
       "terms": [
@@ -158,7 +158,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "braiding-and-protective-styles",
       "title": "Braiding And Protective Styles",
-      "image": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-braiding-and-protective-styles/900/900",
       "alt": "Braiding And Protective Styles",
       "description": "Braiding And Protective Styles services from independent providers.",
       "terms": [
@@ -169,7 +169,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "nails-and-nail-art",
       "title": "Nails And Nail Art",
-      "image": "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-nails-and-nail-art/900/900",
       "alt": "Nails And Nail Art",
       "description": "Nails And Nail Art services from independent providers.",
       "terms": [
@@ -180,7 +180,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "makeup",
       "title": "Makeup",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-makeup/900/900",
       "alt": "Makeup",
       "description": "Makeup services from independent providers.",
       "terms": [
@@ -191,7 +191,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "skincare-treatments",
       "title": "Skincare Treatments",
-      "image": "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-skincare-treatments/900/900",
       "alt": "Skincare Treatments",
       "description": "Skincare Treatments services from independent providers.",
       "terms": [
@@ -202,7 +202,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "lashes-and-brows",
       "title": "Lashes And Brows",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-lashes-and-brows/900/900",
       "alt": "Lashes And Brows",
       "description": "Lashes And Brows services from independent providers.",
       "terms": [
@@ -213,7 +213,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "waxing-and-grooming",
       "title": "Waxing And Grooming",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-waxing-and-grooming/900/900",
       "alt": "Waxing And Grooming",
       "description": "Waxing And Grooming services from independent providers.",
       "terms": [
@@ -224,7 +224,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "massage-and-beauty-therapy",
       "title": "Massage And Beauty Therapy",
-      "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-beauty-grooming-massage-and-beauty-therapy/900/900",
       "alt": "Massage And Beauty Therapy",
       "description": "Massage And Beauty Therapy services from independent providers.",
       "terms": [
@@ -237,7 +237,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "plumbing",
       "title": "Plumbing",
-      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-plumbing/900/900",
       "alt": "Plumbing",
       "description": "Plumbing services from independent providers.",
       "terms": [
@@ -248,7 +248,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "electrical",
       "title": "Electrical",
-      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-electrical/900/900",
       "alt": "Electrical",
       "description": "Electrical services from independent providers.",
       "terms": [
@@ -259,7 +259,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "handyman-callouts",
       "title": "Handyman Callouts",
-      "image": "https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-handyman-callouts/900/900",
       "alt": "Handyman Callouts",
       "description": "Handyman Callouts services from independent providers.",
       "terms": [
@@ -270,7 +270,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "carpentry-and-joinery",
       "title": "Carpentry And Joinery",
-      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-carpentry-and-joinery/900/900",
       "alt": "Carpentry And Joinery",
       "description": "Carpentry And Joinery services from independent providers.",
       "terms": [
@@ -281,7 +281,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "painting",
       "title": "Painting",
-      "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-painting/900/900",
       "alt": "Painting",
       "description": "Painting services from independent providers.",
       "terms": [
@@ -292,7 +292,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "roofing-and-waterproofing",
       "title": "Roofing And Waterproofing",
-      "image": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-roofing-and-waterproofing/900/900",
       "alt": "Roofing And Waterproofing",
       "description": "Roofing And Waterproofing services from independent providers.",
       "terms": [
@@ -303,7 +303,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "appliance-repair",
       "title": "Appliance Repair",
-      "image": "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-appliance-repair/900/900",
       "alt": "Appliance Repair",
       "description": "Appliance Repair services from independent providers.",
       "terms": [
@@ -314,7 +314,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "furniture-assembly",
       "title": "Furniture Assembly",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-furniture-assembly/900/900",
       "alt": "Furniture Assembly",
       "description": "Furniture Assembly services from independent providers.",
       "terms": [
@@ -325,7 +325,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "interior-design",
       "title": "Interior Design",
-      "image": "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-interior-design/900/900",
       "alt": "Interior Design",
       "description": "Interior Design services from independent providers.",
       "terms": [
@@ -336,7 +336,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "property-maintenance",
       "title": "Property Maintenance",
-      "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-property-maintenance/900/900",
       "alt": "Property Maintenance",
       "description": "Property Maintenance services from independent providers.",
       "terms": [
@@ -347,7 +347,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "pest-control",
       "title": "Pest Control",
-      "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-home-property-pest-control/900/900",
       "alt": "Pest Control",
       "description": "Pest Control services from independent providers.",
       "terms": [
@@ -360,7 +360,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "website-design",
       "title": "Website Design",
-      "image": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-website-design/900/900",
       "alt": "Website Design",
       "description": "Website Design services from independent providers.",
       "terms": [
@@ -371,7 +371,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "web-development",
       "title": "Web Development",
-      "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-web-development/900/900",
       "alt": "Web Development",
       "description": "Web Development services from independent providers.",
       "terms": [
@@ -382,7 +382,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "software-and-app-development",
       "title": "Software And App Development",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-software-and-app-development/900/900",
       "alt": "Software And App Development",
       "description": "Software And App Development services from independent providers.",
       "terms": [
@@ -393,7 +393,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "it-support",
       "title": "It Support",
-      "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-it-support/900/900",
       "alt": "It Support",
       "description": "It Support services from independent providers.",
       "terms": [
@@ -404,7 +404,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "computer-and-phone-repair",
       "title": "Computer And Phone Repair",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-computer-and-phone-repair/900/900",
       "alt": "Computer And Phone Repair",
       "description": "Computer And Phone Repair services from independent providers.",
       "terms": [
@@ -415,7 +415,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "networking-and-wi-fi",
       "title": "Networking And Wi Fi",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-networking-and-wi-fi/900/900",
       "alt": "Networking And Wi Fi",
       "description": "Networking And Wi Fi services from independent providers.",
       "terms": [
@@ -426,7 +426,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "cybersecurity",
       "title": "Cybersecurity",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-cybersecurity/900/900",
       "alt": "Cybersecurity",
       "description": "Cybersecurity services from independent providers.",
       "terms": [
@@ -437,7 +437,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "cloud-and-hosting-support",
       "title": "Cloud And Hosting Support",
-      "image": "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-cloud-and-hosting-support/900/900",
       "alt": "Cloud And Hosting Support",
       "description": "Cloud And Hosting Support services from independent providers.",
       "terms": [
@@ -448,7 +448,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "data-and-automation",
       "title": "Data And Automation",
-      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-data-and-automation/900/900",
       "alt": "Data And Automation",
       "description": "Data And Automation services from independent providers.",
       "terms": [
@@ -459,7 +459,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "digital-setup-and-training",
       "title": "Digital Setup And Training",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-technology-digital-digital-setup-and-training/900/900",
       "alt": "Digital Setup And Training",
       "description": "Digital Setup And Training services from independent providers.",
       "terms": [
@@ -472,7 +472,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "traditional-tailoring",
       "title": "Traditional Tailoring",
-      "image": "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-tailoring/900/900",
       "alt": "Traditional Tailoring",
       "description": "Traditional Tailoring services from independent providers.",
       "terms": [
@@ -483,7 +483,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "traditional-wear-design-and-made-to-measure-manufacturing",
       "title": "Traditional Wear Design And Made To Measure Manufacturing",
-      "image": "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-wear-design-and-made-to-measure-manufacturing/900/900",
       "alt": "Traditional Wear Design And Made To Measure Manufacturing",
       "description": "Traditional Wear Design And Made To Measure Manufacturing services from independent providers.",
       "terms": [
@@ -494,7 +494,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "beadwork",
       "title": "Beadwork",
-      "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-beadwork/900/900",
       "alt": "Beadwork",
       "description": "Beadwork services from independent providers.",
       "terms": [
@@ -505,7 +505,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "cultural-attire-styling",
       "title": "Cultural Attire Styling",
-      "image": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-cultural-attire-styling/900/900",
       "alt": "Cultural Attire Styling",
       "description": "Cultural Attire Styling services from independent providers.",
       "terms": [
@@ -516,7 +516,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "traditional-craft-commissions",
       "title": "Traditional Craft Commissions",
-      "image": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-craft-commissions/900/900",
       "alt": "Traditional Craft Commissions",
       "description": "Traditional Craft Commissions services from independent providers.",
       "terms": [
@@ -527,7 +527,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "ceremonial-preparation",
       "title": "Ceremonial Preparation",
-      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-ceremonial-preparation/900/900",
       "alt": "Ceremonial Preparation",
       "description": "Ceremonial Preparation services from independent providers.",
       "terms": [
@@ -538,7 +538,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "cultural-event-services",
       "title": "Cultural Event Services",
-      "image": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-cultural-event-services/900/900",
       "alt": "Cultural Event Services",
       "description": "Cultural Event Services services from independent providers.",
       "terms": [
@@ -549,7 +549,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "heritage-and-cultural-consulting",
       "title": "Heritage And Cultural Consulting",
-      "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-heritage-and-cultural-consulting/900/900",
       "alt": "Heritage And Cultural Consulting",
       "description": "Heritage And Cultural Consulting services from independent providers.",
       "terms": [
@@ -560,7 +560,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "african-textile-craft",
       "title": "African Textile Craft",
-      "image": "https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-african-traditional-african-textile-craft/900/900",
       "alt": "African Textile Craft",
       "description": "African Textile Craft services from independent providers.",
       "terms": [
@@ -573,7 +573,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "clothing-alterations",
       "title": "Clothing Alterations",
-      "image": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-clothing-alterations/900/900",
       "alt": "Clothing Alterations",
       "description": "Clothing Alterations services from independent providers.",
       "terms": [
@@ -584,7 +584,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "bespoke-tailoring",
       "title": "Bespoke Tailoring",
-      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-bespoke-tailoring/900/900",
       "alt": "Bespoke Tailoring",
       "description": "Bespoke Tailoring services from independent providers.",
       "terms": [
@@ -595,7 +595,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "garment-construction",
       "title": "Garment Construction",
-      "image": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-garment-construction/900/900",
       "alt": "Garment Construction",
       "description": "Garment Construction services from independent providers.",
       "terms": [
@@ -606,7 +606,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "pattern-making",
       "title": "Pattern Making",
-      "image": "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-pattern-making/900/900",
       "alt": "Pattern Making",
       "description": "Pattern Making services from independent providers.",
       "terms": [
@@ -617,7 +617,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "sewing-services",
       "title": "Sewing Services",
-      "image": "https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-sewing-services/900/900",
       "alt": "Sewing Services",
       "description": "Sewing Services services from independent providers.",
       "terms": [
@@ -628,7 +628,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "embroidery",
       "title": "Embroidery",
-      "image": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-embroidery/900/900",
       "alt": "Embroidery",
       "description": "Embroidery services from independent providers.",
       "terms": [
@@ -639,7 +639,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "textile-repair",
       "title": "Textile Repair",
-      "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-textile-repair/900/900",
       "alt": "Textile Repair",
       "description": "Textile Repair services from independent providers.",
       "terms": [
@@ -650,7 +650,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "fashion-design",
       "title": "Fashion Design",
-      "image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-fashion-design/900/900",
       "alt": "Fashion Design",
       "description": "Fashion Design services from independent providers.",
       "terms": [
@@ -661,7 +661,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "wardrobe-styling",
       "title": "Wardrobe Styling",
-      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-wardrobe-styling/900/900",
       "alt": "Wardrobe Styling",
       "description": "Wardrobe Styling services from independent providers.",
       "terms": [
@@ -672,7 +672,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "costume-design",
       "title": "Costume Design",
-      "image": "https://images.unsplash.com/photo-1522335789203-8c0f9f9d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-costume-design/900/900",
       "alt": "Costume Design",
       "description": "Costume Design services from independent providers.",
       "terms": [
@@ -683,7 +683,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "garment-fitting",
       "title": "Garment Fitting",
-      "image": "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-fashion-textile-services-garment-fitting/900/900",
       "alt": "Garment Fitting",
       "description": "Garment Fitting services from independent providers.",
       "terms": [
@@ -696,7 +696,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "mechanical-repairs",
       "title": "Mechanical Repairs",
-      "image": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-mechanical-repairs/900/900",
       "alt": "Mechanical Repairs",
       "description": "Mechanical Repairs services from independent providers.",
       "terms": [
@@ -707,7 +707,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "vehicle-diagnostics",
       "title": "Vehicle Diagnostics",
-      "image": "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-vehicle-diagnostics/900/900",
       "alt": "Vehicle Diagnostics",
       "description": "Vehicle Diagnostics services from independent providers.",
       "terms": [
@@ -718,7 +718,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "auto-electrical",
       "title": "Auto Electrical",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-auto-electrical/900/900",
       "alt": "Auto Electrical",
       "description": "Auto Electrical services from independent providers.",
       "terms": [
@@ -729,7 +729,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "tyre-and-wheel-services",
       "title": "Tyre And Wheel Services",
-      "image": "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-tyre-and-wheel-services/900/900",
       "alt": "Tyre And Wheel Services",
       "description": "Tyre And Wheel Services services from independent providers.",
       "terms": [
@@ -740,7 +740,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "mobile-detailing",
       "title": "Mobile Detailing",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-mobile-detailing/900/900",
       "alt": "Mobile Detailing",
       "description": "Mobile Detailing services from independent providers.",
       "terms": [
@@ -751,7 +751,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "car-washing",
       "title": "Car Washing",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-car-washing/900/900",
       "alt": "Car Washing",
       "description": "Car Washing services from independent providers.",
       "terms": [
@@ -762,7 +762,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "vehicle-inspections",
       "title": "Vehicle Inspections",
-      "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-vehicle-inspections/900/900",
       "alt": "Vehicle Inspections",
       "description": "Vehicle Inspections services from independent providers.",
       "terms": [
@@ -773,7 +773,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "roadside-assistance",
       "title": "Roadside Assistance",
-      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-roadside-assistance/900/900",
       "alt": "Roadside Assistance",
       "description": "Roadside Assistance services from independent providers.",
       "terms": [
@@ -784,7 +784,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "towing",
       "title": "Towing",
-      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-towing/900/900",
       "alt": "Towing",
       "description": "Towing services from independent providers.",
       "terms": [
@@ -795,7 +795,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "vehicle-customisation",
       "title": "Vehicle Customisation",
-      "image": "https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-automotive-vehicle-customisation/900/900",
       "alt": "Vehicle Customisation",
       "description": "Vehicle Customisation services from independent providers.",
       "terms": [
@@ -808,7 +808,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "event-planning",
       "title": "Event Planning",
-      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-event-planning/900/900",
       "alt": "Event Planning",
       "description": "Event Planning services from independent providers.",
       "terms": [
@@ -819,7 +819,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "coordination",
       "title": "Coordination",
-      "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-coordination/900/900",
       "alt": "Coordination",
       "description": "Coordination services from independent providers.",
       "terms": [
@@ -830,7 +830,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "dj-services",
       "title": "Dj Services",
-      "image": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-dj-services/900/900",
       "alt": "Dj Services",
       "description": "Dj Services services from independent providers.",
       "terms": [
@@ -841,7 +841,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "mc-and-hosting",
       "title": "Mc And Hosting",
-      "image": "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-mc-and-hosting/900/900",
       "alt": "Mc And Hosting",
       "description": "Mc And Hosting services from independent providers.",
       "terms": [
@@ -852,7 +852,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "sound-and-lighting",
       "title": "Sound And Lighting",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-sound-and-lighting/900/900",
       "alt": "Sound And Lighting",
       "description": "Sound And Lighting services from independent providers.",
       "terms": [
@@ -863,7 +863,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "event-setup",
       "title": "Event Setup",
-      "image": "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-event-setup/900/900",
       "alt": "Event Setup",
       "description": "Event Setup services from independent providers.",
       "terms": [
@@ -874,7 +874,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "decor-and-styling",
       "title": "Decor And Styling",
-      "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-decor-and-styling/900/900",
       "alt": "Decor And Styling",
       "description": "Decor And Styling services from independent providers.",
       "terms": [
@@ -885,7 +885,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "venue-coordination",
       "title": "Venue Coordination",
-      "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-venue-coordination/900/900",
       "alt": "Venue Coordination",
       "description": "Venue Coordination services from independent providers.",
       "terms": [
@@ -896,7 +896,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "performers",
       "title": "Performers",
-      "image": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-performers/900/900",
       "alt": "Performers",
       "description": "Performers services from independent providers.",
       "terms": [
@@ -907,7 +907,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "event-equipment-operation",
       "title": "Event Equipment Operation",
-      "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-events-entertainment-event-equipment-operation/900/900",
       "alt": "Event Equipment Operation",
       "description": "Event Equipment Operation services from independent providers.",
       "terms": [
@@ -920,7 +920,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "event-catering",
       "title": "Event Catering",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-event-catering/900/900",
       "alt": "Event Catering",
       "description": "Event Catering services from independent providers.",
       "terms": [
@@ -931,7 +931,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "private-chef",
       "title": "Private Chef",
-      "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-private-chef/900/900",
       "alt": "Private Chef",
       "description": "Private Chef services from independent providers.",
       "terms": [
@@ -942,7 +942,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "meal-preparation",
       "title": "Meal Preparation",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-meal-preparation/900/900",
       "alt": "Meal Preparation",
       "description": "Meal Preparation services from independent providers.",
       "terms": [
@@ -953,7 +953,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "baking-for-events",
       "title": "Baking For Events",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-baking-for-events/900/900",
       "alt": "Baking For Events",
       "description": "Baking For Events services from independent providers.",
       "terms": [
@@ -964,7 +964,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "mobile-food-service",
       "title": "Mobile Food Service",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-mobile-food-service/900/900",
       "alt": "Mobile Food Service",
       "description": "Mobile Food Service services from independent providers.",
       "terms": [
@@ -975,7 +975,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "barista-service",
       "title": "Barista Service",
-      "image": "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-barista-service/900/900",
       "alt": "Barista Service",
       "description": "Barista Service services from independent providers.",
       "terms": [
@@ -986,7 +986,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "food-preparation-classes",
       "title": "Food Preparation Classes",
-      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-food-preparation-classes/900/900",
       "alt": "Food Preparation Classes",
       "description": "Food Preparation Classes services from independent providers.",
       "terms": [
@@ -997,7 +997,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "kitchen-staffing",
       "title": "Kitchen Staffing",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-food-catering-kitchen-staffing/900/900",
       "alt": "Kitchen Staffing",
       "description": "Kitchen Staffing services from independent providers.",
       "terms": [
@@ -1010,7 +1010,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "academic-tutoring",
       "title": "Academic Tutoring",
-      "image": "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-academic-tutoring/900/900",
       "alt": "Academic Tutoring",
       "description": "Academic Tutoring services from independent providers.",
       "terms": [
@@ -1021,7 +1021,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "exam-preparation",
       "title": "Exam Preparation",
-      "image": "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-exam-preparation/900/900",
       "alt": "Exam Preparation",
       "description": "Exam Preparation services from independent providers.",
       "terms": [
@@ -1032,7 +1032,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "language-lessons",
       "title": "Language Lessons",
-      "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-language-lessons/900/900",
       "alt": "Language Lessons",
       "description": "Language Lessons services from independent providers.",
       "terms": [
@@ -1043,7 +1043,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "music-lessons",
       "title": "Music Lessons",
-      "image": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-music-lessons/900/900",
       "alt": "Music Lessons",
       "description": "Music Lessons services from independent providers.",
       "terms": [
@@ -1054,7 +1054,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "coding-and-digital-literacy",
       "title": "Coding And Digital Literacy",
-      "image": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-coding-and-digital-literacy/900/900",
       "alt": "Coding And Digital Literacy",
       "description": "Coding And Digital Literacy services from independent providers.",
       "terms": [
@@ -1065,7 +1065,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "vocational-training",
       "title": "Vocational Training",
-      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-vocational-training/900/900",
       "alt": "Vocational Training",
       "description": "Vocational Training services from independent providers.",
       "terms": [
@@ -1076,7 +1076,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "professional-coaching",
       "title": "Professional Coaching",
-      "image": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-professional-coaching/900/900",
       "alt": "Professional Coaching",
       "description": "Professional Coaching services from independent providers.",
       "terms": [
@@ -1087,7 +1087,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "skills-workshops",
       "title": "Skills Workshops",
-      "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-skills-workshops/900/900",
       "alt": "Skills Workshops",
       "description": "Skills Workshops services from independent providers.",
       "terms": [
@@ -1098,7 +1098,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "mentorship",
       "title": "Mentorship",
-      "image": "https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-education-skills-mentorship/900/900",
       "alt": "Mentorship",
       "description": "Mentorship services from independent providers.",
       "terms": [
@@ -1111,7 +1111,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "licensed-clinical-services",
       "title": "Licensed Clinical Services",
-      "image": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-licensed-clinical-services/900/900",
       "alt": "Licensed Clinical Services",
       "description": "Licensed Clinical Services services from independent providers.",
       "terms": [
@@ -1122,7 +1122,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "physiotherapy",
       "title": "Physiotherapy",
-      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-physiotherapy/900/900",
       "alt": "Physiotherapy",
       "description": "Physiotherapy services from independent providers.",
       "terms": [
@@ -1133,7 +1133,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "counselling-and-therapy",
       "title": "Counselling And Therapy",
-      "image": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-counselling-and-therapy/900/900",
       "alt": "Counselling And Therapy",
       "description": "Counselling And Therapy services from independent providers.",
       "terms": [
@@ -1144,7 +1144,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "occupational-therapy",
       "title": "Occupational Therapy",
-      "image": "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-occupational-therapy/900/900",
       "alt": "Occupational Therapy",
       "description": "Occupational Therapy services from independent providers.",
       "terms": [
@@ -1155,7 +1155,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "personal-training",
       "title": "Personal Training",
-      "image": "https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-personal-training/900/900",
       "alt": "Personal Training",
       "description": "Personal Training services from independent providers.",
       "terms": [
@@ -1166,7 +1166,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "fitness-coaching",
       "title": "Fitness Coaching",
-      "image": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-fitness-coaching/900/900",
       "alt": "Fitness Coaching",
       "description": "Fitness Coaching services from independent providers.",
       "terms": [
@@ -1177,7 +1177,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "wellness-consultations",
       "title": "Wellness Consultations",
-      "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-wellness-consultations/900/900",
       "alt": "Wellness Consultations",
       "description": "Wellness Consultations services from independent providers.",
       "terms": [
@@ -1188,7 +1188,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "nutrition-services",
       "title": "Nutrition Services",
-      "image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-nutrition-services/900/900",
       "alt": "Nutrition Services",
       "description": "Nutrition Services services from independent providers.",
       "terms": [
@@ -1199,7 +1199,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "massage-therapy",
       "title": "Massage Therapy",
-      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-health-wellness-massage-therapy/900/900",
       "alt": "Massage Therapy",
       "description": "Massage Therapy services from independent providers.",
       "terms": [
@@ -1212,7 +1212,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "accounting",
       "title": "Accounting",
-      "image": "https://images.unsplash.com/photo-1522335789203-8c0f9f9d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-accounting/900/900",
       "alt": "Accounting",
       "description": "Accounting services from independent providers.",
       "terms": [
@@ -1223,7 +1223,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "bookkeeping",
       "title": "Bookkeeping",
-      "image": "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-bookkeeping/900/900",
       "alt": "Bookkeeping",
       "description": "Bookkeeping services from independent providers.",
       "terms": [
@@ -1234,7 +1234,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "tax-preparation",
       "title": "Tax Preparation",
-      "image": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-tax-preparation/900/900",
       "alt": "Tax Preparation",
       "description": "Tax Preparation services from independent providers.",
       "terms": [
@@ -1245,7 +1245,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "legal-consultation",
       "title": "Legal Consultation",
-      "image": "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-legal-consultation/900/900",
       "alt": "Legal Consultation",
       "description": "Legal Consultation services from independent providers.",
       "terms": [
@@ -1256,7 +1256,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "business-registration-support",
       "title": "Business Registration Support",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-business-registration-support/900/900",
       "alt": "Business Registration Support",
       "description": "Business Registration Support services from independent providers.",
       "terms": [
@@ -1267,7 +1267,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "hr-services",
       "title": "Hr Services",
-      "image": "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-hr-services/900/900",
       "alt": "Hr Services",
       "description": "Hr Services services from independent providers.",
       "terms": [
@@ -1278,7 +1278,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "recruitment",
       "title": "Recruitment",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-recruitment/900/900",
       "alt": "Recruitment",
       "description": "Recruitment services from independent providers.",
       "terms": [
@@ -1289,7 +1289,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "business-consulting",
       "title": "Business Consulting",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-business-consulting/900/900",
       "alt": "Business Consulting",
       "description": "Business Consulting services from independent providers.",
       "terms": [
@@ -1300,7 +1300,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "admin-support",
       "title": "Admin Support",
-      "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-admin-support/900/900",
       "alt": "Admin Support",
       "description": "Admin Support services from independent providers.",
       "terms": [
@@ -1311,7 +1311,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "compliance-services",
       "title": "Compliance Services",
-      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-professional-business-compliance-services/900/900",
       "alt": "Compliance Services",
       "description": "Compliance Services services from independent providers.",
       "terms": [
@@ -1324,7 +1324,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "local-transport",
       "title": "Local Transport",
-      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-local-transport/900/900",
       "alt": "Local Transport",
       "description": "Local Transport services from independent providers.",
       "terms": [
@@ -1335,7 +1335,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "private-driver",
       "title": "Private Driver",
-      "image": "https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-private-driver/900/900",
       "alt": "Private Driver",
       "description": "Private Driver services from independent providers.",
       "terms": [
@@ -1346,7 +1346,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "airport-transfer",
       "title": "Airport Transfer",
-      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-airport-transfer/900/900",
       "alt": "Airport Transfer",
       "description": "Airport Transfer services from independent providers.",
       "terms": [
@@ -1357,7 +1357,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "moving-services",
       "title": "Moving Services",
-      "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-moving-services/900/900",
       "alt": "Moving Services",
       "description": "Moving Services services from independent providers.",
       "terms": [
@@ -1368,7 +1368,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "furniture-removal",
       "title": "Furniture Removal",
-      "image": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-furniture-removal/900/900",
       "alt": "Furniture Removal",
       "description": "Furniture Removal services from independent providers.",
       "terms": [
@@ -1379,7 +1379,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "courier-services",
       "title": "Courier Services",
-      "image": "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-courier-services/900/900",
       "alt": "Courier Services",
       "description": "Courier Services services from independent providers.",
       "terms": [
@@ -1390,7 +1390,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "delivery-services",
       "title": "Delivery Services",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-delivery-services/900/900",
       "alt": "Delivery Services",
       "description": "Delivery Services services from independent providers.",
       "terms": [
@@ -1401,7 +1401,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "vehicle-with-driver-hire",
       "title": "Vehicle With Driver Hire",
-      "image": "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-vehicle-with-driver-hire/900/900",
       "alt": "Vehicle With Driver Hire",
       "description": "Vehicle With Driver Hire services from independent providers.",
       "terms": [
@@ -1412,7 +1412,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "packing-and-relocation-assistance",
       "title": "Packing And Relocation Assistance",
-      "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-transport-moving-packing-and-relocation-assistance/900/900",
       "alt": "Packing And Relocation Assistance",
       "description": "Packing And Relocation Assistance services from independent providers.",
       "terms": [
@@ -1425,7 +1425,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "babysitting",
       "title": "Babysitting",
-      "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-babysitting/900/900",
       "alt": "Babysitting",
       "description": "Babysitting services from independent providers.",
       "terms": [
@@ -1436,7 +1436,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "nanny-services",
       "title": "Nanny Services",
-      "image": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-nanny-services/900/900",
       "alt": "Nanny Services",
       "description": "Nanny Services services from independent providers.",
       "terms": [
@@ -1447,7 +1447,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "childcare",
       "title": "Childcare",
-      "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-childcare/900/900",
       "alt": "Childcare",
       "description": "Childcare services from independent providers.",
       "terms": [
@@ -1458,7 +1458,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "after-school-care",
       "title": "After School Care",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-after-school-care/900/900",
       "alt": "After School Care",
       "description": "After School Care services from independent providers.",
       "terms": [
@@ -1469,7 +1469,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "maternity-and-newborn-support",
       "title": "Maternity And Newborn Support",
-      "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-maternity-and-newborn-support/900/900",
       "alt": "Maternity And Newborn Support",
       "description": "Maternity And Newborn Support services from independent providers.",
       "terms": [
@@ -1480,7 +1480,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "family-assistance",
       "title": "Family Assistance",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-family-assistance/900/900",
       "alt": "Family Assistance",
       "description": "Family Assistance services from independent providers.",
       "terms": [
@@ -1491,7 +1491,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "elderly-companionship",
       "title": "Elderly Companionship",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-elderly-companionship/900/900",
       "alt": "Elderly Companionship",
       "description": "Elderly Companionship services from independent providers.",
       "terms": [
@@ -1502,7 +1502,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "supervised-activity-services",
       "title": "Supervised Activity Services",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-kids-family-supervised-activity-services/900/900",
       "alt": "Supervised Activity Services",
       "description": "Supervised Activity Services services from independent providers.",
       "terms": [
@@ -1515,7 +1515,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "pet-grooming",
       "title": "Pet Grooming",
-      "image": "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-pet-grooming/900/900",
       "alt": "Pet Grooming",
       "description": "Pet Grooming services from independent providers.",
       "terms": [
@@ -1526,7 +1526,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "dog-walking",
       "title": "Dog Walking",
-      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-dog-walking/900/900",
       "alt": "Dog Walking",
       "description": "Dog Walking services from independent providers.",
       "terms": [
@@ -1537,7 +1537,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "pet-sitting",
       "title": "Pet Sitting",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-pet-sitting/900/900",
       "alt": "Pet Sitting",
       "description": "Pet Sitting services from independent providers.",
       "terms": [
@@ -1548,7 +1548,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "pet-training",
       "title": "Pet Training",
-      "image": "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-pet-training/900/900",
       "alt": "Pet Training",
       "description": "Pet Training services from independent providers.",
       "terms": [
@@ -1559,7 +1559,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "boarding",
       "title": "Boarding",
-      "image": "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-boarding/900/900",
       "alt": "Boarding",
       "description": "Boarding services from independent providers.",
       "terms": [
@@ -1570,7 +1570,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "animal-transport",
       "title": "Animal Transport",
-      "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-animal-transport/900/900",
       "alt": "Animal Transport",
       "description": "Animal Transport services from independent providers.",
       "terms": [
@@ -1581,7 +1581,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "licensed-veterinary-services",
       "title": "Licensed Veterinary Services",
-      "image": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-licensed-veterinary-services/900/900",
       "alt": "Licensed Veterinary Services",
       "description": "Licensed Veterinary Services services from independent providers.",
       "terms": [
@@ -1592,7 +1592,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "basic-animal-care",
       "title": "Basic Animal Care",
-      "image": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-pets-animal-care-basic-animal-care/900/900",
       "alt": "Basic Animal Care",
       "description": "Basic Animal Care services from independent providers.",
       "terms": [
@@ -1605,7 +1605,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "photography",
       "title": "Photography",
-      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-photography/900/900",
       "alt": "Photography",
       "description": "Photography services from independent providers.",
       "terms": [
@@ -1616,7 +1616,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "videography",
       "title": "Videography",
-      "image": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-videography/900/900",
       "alt": "Videography",
       "description": "Videography services from independent providers.",
       "terms": [
@@ -1627,7 +1627,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "editing",
       "title": "Editing",
-      "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-editing/900/900",
       "alt": "Editing",
       "description": "Editing services from independent providers.",
       "terms": [
@@ -1638,7 +1638,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "graphic-design",
       "title": "Graphic Design",
-      "image": "https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-graphic-design/900/900",
       "alt": "Graphic Design",
       "description": "Graphic Design services from independent providers.",
       "terms": [
@@ -1649,7 +1649,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "branding",
       "title": "Branding",
-      "image": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-branding/900/900",
       "alt": "Branding",
       "description": "Branding services from independent providers.",
       "terms": [
@@ -1660,7 +1660,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "illustration",
       "title": "Illustration",
-      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-illustration/900/900",
       "alt": "Illustration",
       "description": "Illustration services from independent providers.",
       "terms": [
@@ -1671,7 +1671,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "copywriting",
       "title": "Copywriting",
-      "image": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-copywriting/900/900",
       "alt": "Copywriting",
       "description": "Copywriting services from independent providers.",
       "terms": [
@@ -1682,7 +1682,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "content-production",
       "title": "Content Production",
-      "image": "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-content-production/900/900",
       "alt": "Content Production",
       "description": "Content Production services from independent providers.",
       "terms": [
@@ -1693,7 +1693,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "music-production",
       "title": "Music Production",
-      "image": "https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-music-production/900/900",
       "alt": "Music Production",
       "description": "Music Production services from independent providers.",
       "terms": [
@@ -1704,7 +1704,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "voice-over",
       "title": "Voice Over",
-      "image": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-voice-over/900/900",
       "alt": "Voice Over",
       "description": "Voice Over services from independent providers.",
       "terms": [
@@ -1715,7 +1715,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "animation",
       "title": "Animation",
-      "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-animation/900/900",
       "alt": "Animation",
       "description": "Animation services from independent providers.",
       "terms": [
@@ -1726,7 +1726,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "printing-coordination",
       "title": "Printing Coordination",
-      "image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-creative-media-printing-coordination/900/900",
       "alt": "Printing Coordination",
       "description": "Printing Coordination services from independent providers.",
       "terms": [
@@ -1739,7 +1739,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "home-cleaning",
       "title": "Home Cleaning",
-      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-home-cleaning/900/900",
       "alt": "Home Cleaning",
       "description": "Home Cleaning services from independent providers.",
       "terms": [
@@ -1750,7 +1750,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "office-cleaning",
       "title": "Office Cleaning",
-      "image": "https://images.unsplash.com/photo-1522335789203-8c0f9f9d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-office-cleaning/900/900",
       "alt": "Office Cleaning",
       "description": "Office Cleaning services from independent providers.",
       "terms": [
@@ -1761,7 +1761,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "deep-cleaning",
       "title": "Deep Cleaning",
-      "image": "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-deep-cleaning/900/900",
       "alt": "Deep Cleaning",
       "description": "Deep Cleaning services from independent providers.",
       "terms": [
@@ -1772,7 +1772,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "move-in-move-out-cleaning",
       "title": "Move In Move Out Cleaning",
-      "image": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-move-in-move-out-cleaning/900/900",
       "alt": "Move In Move Out Cleaning",
       "description": "Move In Move Out Cleaning services from independent providers.",
       "terms": [
@@ -1783,7 +1783,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "laundry-and-ironing",
       "title": "Laundry And Ironing",
-      "image": "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-laundry-and-ironing/900/900",
       "alt": "Laundry And Ironing",
       "description": "Laundry And Ironing services from independent providers.",
       "terms": [
@@ -1794,7 +1794,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "upholstery-cleaning",
       "title": "Upholstery Cleaning",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-upholstery-cleaning/900/900",
       "alt": "Upholstery Cleaning",
       "description": "Upholstery Cleaning services from independent providers.",
       "terms": [
@@ -1805,7 +1805,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "sanitation",
       "title": "Sanitation",
-      "image": "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-sanitation/900/900",
       "alt": "Sanitation",
       "description": "Sanitation services from independent providers.",
       "terms": [
@@ -1816,7 +1816,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "waste-removal",
       "title": "Waste Removal",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-waste-removal/900/900",
       "alt": "Waste Removal",
       "description": "Waste Removal services from independent providers.",
       "terms": [
@@ -1827,7 +1827,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "hygiene-services",
       "title": "Hygiene Services",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-cleaning-hygiene-hygiene-services/900/900",
       "alt": "Hygiene Services",
       "description": "Hygiene Services services from independent providers.",
       "terms": [
@@ -1840,7 +1840,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "gardening",
       "title": "Gardening",
-      "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-gardening/900/900",
       "alt": "Gardening",
       "description": "Gardening services from independent providers.",
       "terms": [
@@ -1851,7 +1851,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "landscaping",
       "title": "Landscaping",
-      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-landscaping/900/900",
       "alt": "Landscaping",
       "description": "Landscaping services from independent providers.",
       "terms": [
@@ -1862,7 +1862,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "lawn-care",
       "title": "Lawn Care",
-      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-lawn-care/900/900",
       "alt": "Lawn Care",
       "description": "Lawn Care services from independent providers.",
       "terms": [
@@ -1873,7 +1873,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "tree-care",
       "title": "Tree Care",
-      "image": "https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-tree-care/900/900",
       "alt": "Tree Care",
       "description": "Tree Care services from independent providers.",
       "terms": [
@@ -1884,7 +1884,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "irrigation",
       "title": "Irrigation",
-      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-irrigation/900/900",
       "alt": "Irrigation",
       "description": "Irrigation services from independent providers.",
       "terms": [
@@ -1895,7 +1895,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "fencing",
       "title": "Fencing",
-      "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-fencing/900/900",
       "alt": "Fencing",
       "description": "Fencing services from independent providers.",
       "terms": [
@@ -1906,7 +1906,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "farm-labour",
       "title": "Farm Labour",
-      "image": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-farm-labour/900/900",
       "alt": "Farm Labour",
       "description": "Farm Labour services from independent providers.",
       "terms": [
@@ -1917,7 +1917,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "crop-support",
       "title": "Crop Support",
-      "image": "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-crop-support/900/900",
       "alt": "Crop Support",
       "description": "Crop Support services from independent providers.",
       "terms": [
@@ -1928,7 +1928,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "outdoor-maintenance",
       "title": "Outdoor Maintenance",
-      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-outdoor-maintenance/900/900",
       "alt": "Outdoor Maintenance",
       "description": "Outdoor Maintenance services from independent providers.",
       "terms": [
@@ -1939,7 +1939,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "agricultural-equipment-operation",
       "title": "Agricultural Equipment Operation",
-      "image": "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-agricultural-equipment-operation/900/900",
       "alt": "Agricultural Equipment Operation",
       "description": "Agricultural Equipment Operation services from independent providers.",
       "terms": [
@@ -1952,7 +1952,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "personal-assistant",
       "title": "Personal Assistant",
-      "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-personal-assistant/900/900",
       "alt": "Personal Assistant",
       "description": "Personal Assistant services from independent providers.",
       "terms": [
@@ -1963,7 +1963,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "errands",
       "title": "Errands",
-      "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-errands/900/900",
       "alt": "Errands",
       "description": "Errands services from independent providers.",
       "terms": [
@@ -1974,7 +1974,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "home-organisation",
       "title": "Home Organisation",
-      "image": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-home-organisation/900/900",
       "alt": "Home Organisation",
       "description": "Home Organisation services from independent providers.",
       "terms": [
@@ -1985,7 +1985,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "concierge",
       "title": "Concierge",
-      "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-concierge/900/900",
       "alt": "Concierge",
       "description": "Concierge services from independent providers.",
       "terms": [
@@ -1996,7 +1996,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "event-assistance",
       "title": "Event Assistance",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-event-assistance/900/900",
       "alt": "Event Assistance",
       "description": "Event Assistance services from independent providers.",
       "terms": [
@@ -2007,7 +2007,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "personal-shopping-as-a-service",
       "title": "Personal Shopping As A Service",
-      "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-personal-shopping-as-a-service/900/900",
       "alt": "Personal Shopping As A Service",
       "description": "Personal Shopping As A Service services from independent providers.",
       "terms": [
@@ -2018,7 +2018,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "travel-planning",
       "title": "Travel Planning",
-      "image": "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-travel-planning/900/900",
       "alt": "Travel Planning",
       "description": "Travel Planning services from independent providers.",
       "terms": [
@@ -2029,7 +2029,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "household-support",
       "title": "Household Support",
-      "image": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-household-support/900/900",
       "alt": "Household Support",
       "description": "Household Support services from independent providers.",
       "terms": [
@@ -2040,7 +2040,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     {
       "id": "non-clinical-personal-assistance",
       "title": "Non Clinical Personal Assistance",
-      "image": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85",
+      "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-non-clinical-personal-assistance/900/900",
       "alt": "Non Clinical Personal Assistance",
       "description": "Non Clinical Personal Assistance services from independent providers.",
       "terms": [
