@@ -11,5 +11,12 @@
       "Existing provider services are intentionally not auto-mapped from mixed legacy categories, Super Admins must assign canonical service taxonomy before those services become discoverable.",
       "The additive service taxonomy migration remains unapplied to Supabase and requires separate explicit authorization before execution."
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T14:04:31.864Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52765563487",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52765563487"
   }
 }

@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-050",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-30T13:59:49.057Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-051",
+  "updatedAt": "2026-12-30T14:03:57.032Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2773,7 +2773,7 @@
       "id": "SIM-050",
       "title": "Rebuild the Moodboard taxonomy and service-provider discovery",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
@@ -2819,6 +2819,10 @@
         "implement": {
           "evidence": "SIM-050 implementation is ready for VERIFY. Implemented the 18-category service-only taxonomy and 172 subcategories, including African & Traditional handiwork and commissioned tailoring; additive idempotent migration with independently persisted category/subcategory discovery, onboarding, publishing, booking-request, waitlist and negotiation switches; provider service creation and submission gates; database enforcement for service publishing, per-service negotiation opt-in and new booking requests; Super Admin taxonomy controls; canonical taxonomy selection in provider service creation; provider discovery API with approved-provider/published-service/active-price eligibility, public visibility/publishing gates, fixture isolation and explicit availability/distance/rating limitations; Moodboard taxonomy integration and provider-service results; tests and implementation documentation. Latest Build Verification run 52755133514 passed task governance, changed-file scope, TypeScript, production build and unit tests; Supabase Read-Only Audit run 52755133471 passed. Migration remains unapplied; no hosted database writes or deployment performed. Known documented limitations: no authoritative suitable-slot, distance or rating source; schedules are labelled unverified, and legacy provider services remain unclassified until explicit canonical mapping.",
           "completedAt": "2026-12-30T13:07:40.050Z"
+        },
+        "verify": {
+          "evidence": "SIM-050 implementation and verification are complete on codex/simatu-work. Final Build Verification 52764510862 passed task governance, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all 269 unit tests across 36 files. Supabase Read-Only Audit 52764510964 passed. Final diff review was recorded by req-20261230-059. The canonical client and SQL seeds match exactly at 18 service categories and 173 subcategories. Service-only taxonomy, independent capability controls, provider service onboarding/publishing and negotiation opt-in, database booking-request enforcement, Super Admin taxonomy controls, provider discovery projections, Moodboard integration and regression coverage are committed. No database migration was applied, no hosted writes occurred, and no deployment or Beta/main operation occurred.",
+          "completedAt": "2026-12-30T14:03:57.032Z"
         }
       },
       "checkpoints": [
@@ -3011,7 +3015,12 @@
         ]
       },
       "finalDiffReviewed": true,
-      "outstanding": [],
+      "outstanding": [
+        "Authoritative live suitable-slot, capacity, exception, timezone and booking-conflict calculations are not yet implemented, discovery labels configured schedules as unverified and does not claim confirmed availability. Continue with the provider booking lifecycle work in SIM-051.",
+        "Provider geolocation and a governed rating/review projection are not available in the audited schema, distance and average rating remain null, while completed non-test booking experience is disclosed.",
+        "Existing provider services are intentionally not auto-mapped from mixed legacy categories, Super Admins must assign canonical service taxonomy before those services become discoverable.",
+        "The additive service taxonomy migration remains unapplied to Supabase and requires separate explicit authorization before execution."
+      ],
       "createdAt": "2026-12-29T16:05:00.000Z",
       "updatedAt": "2026-12-30T13:07:40.050Z",
       "workstream": "service-marketplace",
@@ -3031,7 +3040,8 @@
       ],
       "pausedAt": "2026-12-30T02:48:26.707Z",
       "resumedAt": "2026-12-30T12:16:56.724Z",
-      "diffReviewedAt": "2026-12-30T13:59:49.056Z"
+      "diffReviewedAt": "2026-12-30T13:59:49.056Z",
+      "completedAt": "2026-12-30T14:03:57.032Z"
     },
     {
       "id": "SIM-051",
