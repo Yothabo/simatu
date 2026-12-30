@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-037",
+  "command": "record-check",
+  "taskId": "SIM-065",
+  "args": {
+    "name": "Governance regression suite",
+    "status": "passed",
+    "details": "Simatu Task Governance CI passed task register validation, task scope guard, task-controller tests, request processor tests, archive compaction tests, idempotent replay tests and workflow path-separation regression tests."
+  }
+}
