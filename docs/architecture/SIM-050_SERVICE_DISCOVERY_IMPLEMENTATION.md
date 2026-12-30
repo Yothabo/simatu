@@ -24,6 +24,8 @@ Each category and subcategory has independent persisted controls for:
 
 The migration is idempotent for seeded slugs and does not delete or rewrite legacy category rows, provider records, bookings, stores, product tables or historical data. Existing provider services are deliberately not auto-mapped from mixed legacy taxonomy. They remain discoverable only after an administrator assigns a valid canonical service category and, where relevant, subcategory. This avoids guessing at the meaning of legacy product-oriented categories.
 
+Provider service creation checks the category and subcategory onboarding switches inside the write transaction; service submission checks the publishing switches. A database trigger independently enforces the publication rules and prevents new service-booking rows unless the service is published and both applicable booking-request switches are enabled. Existing booking status transitions remain available so providers can complete or resolve bookings already accepted.
+
 The migration keeps the existing legacy category foreign keys intact for now. The canonical service slugs are additive references; broader tenant and booking ownership migration remains outside SIM-050.
 
 ## Public API contracts
@@ -43,7 +45,7 @@ It supports these bounded optional filters:
 - paired `latitude` and `longitude`, with optional `radiusKm`;
 - bounded text query and result limit.
 
-The query enforces published provider/service state, approved legacy provider participation, active pricing, and the new category/subcategory discovery, publishing and booking switches. The response omits provider/client contact details, private availability reasons, provider negotiation floors, client budget ceilings and internal moderation fields.
+The query enforces published provider/service state, approved legacy provider participation, active pricing, and category/subcategory discovery and publishing switches. It returns the booking-request, waitlist and negotiation capabilities as explicit service facts; the database write trigger enforces booking-request eligibility. The response omits provider/client contact details, private availability reasons, provider negotiation floors, client budget ceilings and internal moderation fields.
 
 The current schema cannot authoritatively calculate a live suitable slot or provider distance. Accordingly, the response never invents a slot or distance: `soonest_suitable_slot` and `distance_km` remain null, and location matching is explicitly reported as not calculated. A configured weekly schedule is labelled `schedule_configured_unverified`, not available. Ordering first separates services with a configured schedule from those without one, then applies deterministic daily rotation. True availability-first, soonest-slot and proximity ordering remain open until authoritative capacity, booking-conflict and provider-geolocation projections are implemented.
 
