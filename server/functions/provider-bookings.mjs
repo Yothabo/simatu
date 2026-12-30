@@ -2,7 +2,7 @@ import { Pool } from 'pg';
 import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 import { handleServiceRequestRoute } from './_shared/service-request-operations.mjs';
-import { handleProviderCommissionRoute } from './provider-commission.mjs';
+import { handleProviderCommissionRoute } from './_shared/provider-commission-operations.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
