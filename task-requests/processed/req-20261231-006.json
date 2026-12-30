@@ -5,5 +5,12 @@
   "taskId": "SIM-064",
   "args": {
     "reason": "SIM-064's immediate governance objective is satisfied: the existing owner-authorized amend-scope command and request validation are active and verified by CI. Pause this follow-up task while SIM-063 resumes and completes the Moodboard resilience implementation and regression verification. Preserve SIM-064 progress for any later hardening of workflow concurrency."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:27:31.833Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52852768945",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52852768945"
   }
 }
