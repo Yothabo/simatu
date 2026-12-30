@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-060",
+  "command": "advance",
+  "taskId": "SIM-051",
+  "args": {
+    "evidence": "SIM-051 implementation is committed on codex/simatu-work. The provider identity and membership model, canonical provider ownership bridge, provider authorization, customer service requests, privacy-separated request details, provider request feed, matching, waitlist and bounded negotiation, idempotent request actions, atomic booking acceptance and lifecycle event handling, admin policy controls, provider/customer UI, migration, tests and architecture documentation are implemented. No migration was applied, no hosted data was written, and no deployment occurred. Advance to VERIFY and run the complete remote verification suite before any completion decision."
+  }
+}
