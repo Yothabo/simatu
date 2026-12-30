@@ -107,9 +107,11 @@ export default async function handler(request) {
        AND participation.participation_status = 'approved'
       WHERE s.status = 'published'
         AND s.service_category_slug IS NOT NULL
+        AND category.service_publishing_enabled IS TRUE
         AND (s.service_subcategory_slug IS NULL OR (
           subcategory.slug IS NOT NULL
           AND subcategory.discovery_visible IS TRUE
+          AND subcategory.service_publishing_enabled IS TRUE
         ))
         AND ($1::uuid IS NULL OR s.id = $1)
         AND ($2::text IS NULL OR category.slug = $2)
