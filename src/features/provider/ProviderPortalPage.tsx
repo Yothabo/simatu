@@ -93,7 +93,7 @@ export default function ProviderPortalPage() {
   const [commissionAccount, setCommissionAccount] = useState<CommissionAccount | null>(null);
   const [commissionStatements, setCommissionStatements] = useState<CommissionStatement[]>([]);
   const [selectedCommissionStatement, setSelectedCommissionStatement] = useState<CommissionStatement | null>(null);
-  const [commissionStatementLines, setCommissionStatementLines] = useState<Array<{ line_type: string; description: string; amount_minor: number; details: Record<string, unknown> }>>([]);
+  const [commissionStatementLines, setCommissionStatementLines] = useState<Array<{ line_type: string; source_id: string | null; description: string; amount_minor: number; details: Record<string, unknown> }>>([]);
   const [released, setReleased] = useState<Record<string, ReleasedDetails>>({});
   const [rescheduleValues, setRescheduleValues] = useState<Record<string, string>>({});
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
@@ -579,9 +579,21 @@ export default function ProviderPortalPage() {
                         <span>Closing available: {money(selectedCommissionStatement.closing_available_minor)}</span>
                         <span>Opening held: {money(selectedCommissionStatement.opening_held_minor)}</span>
                         <span>Held at close: {money(selectedCommissionStatement.closing_held_minor)}</span>
+                        <span>Captured this month: {money(selectedCommissionStatement.commission_captured_minor)}</span>
+                        <span>Holds created: {money(selectedCommissionStatement.commission_held_minor)}</span>
                         <span>Released: {money(selectedCommissionStatement.commission_released_minor)}</span>
                       </div>
-                      {commissionStatementLines.map((line,index) => <div key={index} className="flex justify-between gap-3 border-t border-zinc-800 pt-2 text-xs"><span>{line.description}</span><span>{money(line.amount_minor)}</span></div>)}
+                      {!!Object.keys(selectedCommissionStatement.high_level_allocations || {}).length && (
+                        <div className="space-y-1 border-t border-zinc-800 pt-2">
+                          <p className="text-xs font-medium text-zinc-300">High-level commission allocations</p>
+                          {Object.entries(selectedCommissionStatement.high_level_allocations).map(([category,amount]) => (
+                            <div key={category} className="flex justify-between gap-3 text-xs text-zinc-400">
+                              <span>{category.replaceAll('_',' ')}</span><span>{money(amount)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {commissionStatementLines.map((line,index) => <div key={index} className="flex justify-between gap-3 border-t border-zinc-800 pt-2 text-xs"><span>{line.line_type === 'booking_commission' ? 'Booking ' + String(line.details.booking_number || line.source_id || '') + ' · ' : ''}{line.description}</span><span>{money(line.amount_minor)}</span></div>)}
                     </div>
                   )}
                 </section>}
