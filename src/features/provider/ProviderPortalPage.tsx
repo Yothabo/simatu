@@ -1,0 +1,580 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { customerSupabase } from '../../systems/customer-identity/customerAuth';
+import { DISCOVERY_MARKETS, getSubcategories } from '../../systems/homepage/discover/discovery-taxonomy';
+
+type Membership = {
+  provider_id: string;
+  provider_type: 'individual' | 'business';
+  display_name: string;
+  member_role: string;
+  membership_status: string;
+  provider_status: string;
+  profile_status: string | null;
+};
+type ProviderCategory = { category_slug: string; name: string; participation_status: string };
+type ProviderService = {
+  id: string; name: string; status: string; service_category_slug: string;
+  service_subcategory_slug: string | null; delivery_mode: string;
+  has_availability: boolean; prices: Array<{ price_type: string; amount_minor: number | null }>;
+};
+type RequestItem = {
+  request_id: string; recipient_id: string; service_id: string; service_name: string;
+  category_name: string; subcategory_name: string | null; delivery_mode: string;
+  locality: string; administrative_area: string | null; requested_starts_at: string;
+  requested_ends_at: string; timezone: string; public_budget_minor: number | null;
+  public_notes: string | null; expires_at: string; distance_km: number | null;
+  price_type: string | null; service_amount_minor: number | null;
+  estimated_commission_minor: number | null; estimated_provider_net_minor: number | null;
+  negotiation_enabled: boolean;
+};
+type Booking = {
+  id: string; booking_number: string; service_name: string; customer_name: string;
+  customer_email: string | null; customer_phone: string | null; starts_at: string;
+  ends_at: string; timezone: string; status: string; amount_minor: number | null;
+  currency_code: string; request_id: string | null;
+};
+type ReleasedDetails = {
+  contact_name: string; contact_email: string | null; contact_phone: string | null;
+  exact_address_line_1: string | null; exact_address_line_2: string | null;
+};
+
+const panel: React.CSSProperties = {
+  border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18,
+};
+const field: React.CSSProperties = {
+  width: '100%', border: '1px solid #3a3c43', borderRadius: 10, background: '#111216',
+  color: '#fff', padding: '11px 12px', outline: 'none',
+};
+const primary: React.CSSProperties = {
+  border: 0, borderRadius: 10, background: '#d9f99d', color: '#111216',
+  padding: '10px 14px', fontWeight: 700, cursor: 'pointer',
+};
+const secondary: React.CSSProperties = {
+  border: '1px solid #42454d', borderRadius: 10, background: '#22242a',
+  color: '#f4f4f5', padding: '9px 12px', fontWeight: 600, cursor: 'pointer',
+};
+const money = (minor: number | null | undefined) => minor == null
+  ? 'Not configured'
+  : new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(minor / 100);
+const displayTime = (value: string, timezone: string) => new Intl.DateTimeFormat('en-ZA', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: timezone,
+}).format(new Date(value));
+
+export default function ProviderPortalPage() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [phone, setPhone] = useState('+27');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [providerId, setProviderId] = useState('');
+  const [providerName, setProviderName] = useState('');
+  const [providerType, setProviderType] = useState<'individual' | 'business'>('individual');
+  const [categories, setCategories] = useState<ProviderCategory[]>([]);
+  const [services, setServices] = useState<ProviderService[]>([]);
+  const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [released, setReleased] = useState<Record<string, ReleasedDetails>>({});
+  const [categorySlug, setCategorySlug] = useState('beauty-grooming');
+  const [subcategorySlug, setSubcategorySlug] = useState('nails-and-nail-art');
+  const [serviceName, setServiceName] = useState('');
+  const [serviceDescription, setServiceDescription] = useState('');
+  const [deliveryMode, setDeliveryMode] = useState('at_provider');
+  const [durationMinutes, setDurationMinutes] = useState('60');
+  const [priceType, setPriceType] = useState('fixed');
+  const [priceAmount, setPriceAmount] = useState('');
+  const [negotiationEnabled, setNegotiationEnabled] = useState(false);
+  const [availabilityServiceId, setAvailabilityServiceId] = useState('');
+  const [weekday, setWeekday] = useState('1');
+  const [startLocalTime, setStartLocalTime] = useState('09:00');
+  const [endLocalTime, setEndLocalTime] = useState('17:00');
+  const [proposalAmounts, setProposalAmounts] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    void customerSupabase.auth.getSession().then(({ data }) => {
+      if (active) setSession(data.session);
+    });
+    const { data: { subscription } } = customerSupabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  const api = useCallback(async (url: string, options: RequestInit = {}) => {
+    if (!session?.access_token) throw new Error('Sign in with a verified phone number first.');
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: 'Bearer ' + session.access_token,
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {}),
+      },
+      cache: 'no-store',
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Provider operation failed.');
+    return payload;
+  }, [session]);
+
+  const loadMemberships = useCallback(async () => {
+    if (!session) return;
+    try {
+      const payload = await api('/api/provider-profile?view=memberships');
+      const rows = Array.isArray(payload.memberships) ? payload.memberships as Membership[] : [];
+      setMemberships(rows);
+      if (!providerId && rows.length === 1) setProviderId(rows[0].provider_id);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to load provider memberships.');
+    }
+  }, [api, providerId, session]);
+
+  const refreshProvider = useCallback(async () => {
+    if (!providerId || !session) return;
+    setBusy(true);
+    setError('');
+    try {
+      const [categoryPayload, servicePayload, requestPayload, bookingPayload] = await Promise.all([
+        api('/api/provider-bookings?view=provider_categories&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-bookings?view=provider_services&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-bookings?view=request_feed&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-bookings?view=provider_bookings&providerId=' + encodeURIComponent(providerId)),
+      ]);
+      setCategories(categoryPayload.categories || []);
+      setServices(servicePayload.services || []);
+      setRequests(requestPayload.requests || []);
+      setBookings(bookingPayload.bookings || []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to refresh provider operations.');
+    } finally {
+      setBusy(false);
+    }
+  }, [api, providerId, session]);
+
+  useEffect(() => { void loadMemberships(); }, [loadMemberships]);
+  useEffect(() => { void refreshProvider(); }, [refreshProvider]);
+
+  const selectedMembership = useMemo(
+    () => memberships.find((item) => item.provider_id === providerId) || null,
+    [memberships, providerId],
+  );
+  const subcategories = getSubcategories(categorySlug);
+
+  async function sendOtp(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    const result = await customerSupabase.auth.signInWithOtp({ phone: phone.trim() });
+    if (result.error) setError(result.error.message);
+    else { setOtpSent(true); setNotice('A verification code has been sent to your phone.'); }
+    setBusy(false);
+  }
+
+  async function verifyOtp(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError('');
+    const result = await customerSupabase.auth.verifyOtp({ phone: phone.trim(), token: otp.trim(), type: 'sms' });
+    if (result.error) setError(result.error.message);
+    else { setSession(result.data.session); setOtpSent(false); setOtp(''); }
+    setBusy(false);
+  }
+
+  async function createProvider(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    try {
+      await api('/api/provider-profile', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({ action: 'create_provider', providerType, displayName: providerName }),
+      });
+      setNotice('Provider identity created in draft. Apply for service categories and submit the profile for review.');
+      await loadMemberships();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Provider onboarding failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function applyCategory(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'POST', body: JSON.stringify({ action: 'request_service_category', providerId, categorySlug }),
+      });
+      setNotice('Category application submitted for platform review.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Category application failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function saveProfile(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/provider-profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'update_provider_profile', providerId, display_name: providerName }),
+      });
+      setNotice('Provider profile saved.');
+      await loadMemberships();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Profile update failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function submitProfile() {
+    setBusy(true); setError('');
+    try {
+      await api('/api/provider-profile', {
+        method: 'POST', body: JSON.stringify({ action: 'submit_provider_profile', providerId }),
+      });
+      setNotice('Provider profile submitted for review.');
+      await loadMemberships();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Profile submission failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function createService(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'create_service', providerId, categorySlug, subcategorySlug,
+          name: serviceName, description: serviceDescription, deliveryMode,
+          deliveryModel: 'appointment', durationMinutes: Number(durationMinutes),
+          priceType, amountMinor: priceType === 'quote_required' ? null : Math.round(Number(priceAmount) * 100),
+          negotiationEnabled,
+        }),
+      });
+      setServiceName(''); setServiceDescription(''); setNotice('Draft service created. It remains unpublished until provider and category reviews are complete.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Service creation failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function saveAvailability(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'save_availability', providerId, serviceId: availabilityServiceId,
+          weekday: Number(weekday), startLocalTime, endLocalTime, timezone: 'Africa/Johannesburg',
+        }),
+      });
+      setNotice('Weekly availability rule saved.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Availability update failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function requestAction(item: RequestItem, action: string) {
+    setBusy(true); setError('');
+    try {
+      const amount = Number(proposalAmounts[item.request_id]);
+      await api('/api/provider-bookings', {
+        method: 'PATCH',
+        headers: action === 'accept_request' || action === 'accept_offer' ? { 'Idempotency-Key': crypto.randomUUID() } : {},
+        body: JSON.stringify({
+          action, providerId, requestId: item.request_id,
+          ...(action === 'propose_price' ? { amountMinor: Math.round(amount * 100) } : {}),
+        }),
+      });
+      setNotice(action === 'decline_request' ? 'Request declined.' : 'Request action completed.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Request action failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function bookingAction(booking: Booking, action: string) {
+    setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'PATCH',
+        body: JSON.stringify({ action, providerId, bookingId: booking.id }),
+      });
+      setNotice('Booking updated.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Booking update failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function showPrivateDetails(booking: Booking) {
+    setError('');
+    try {
+      const payload = await api('/api/provider-bookings?view=booking_private_details&providerId='
+        + encodeURIComponent(providerId) + '&bookingId=' + encodeURIComponent(booking.id));
+      setReleased((current) => ({ ...current, [booking.id]: payload.details }));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Private details are not available.'); }
+  }
+
+  async function signOut() {
+    await customerSupabase.auth.signOut();
+    setSession(null); setMemberships([]); setProviderId('');
+  }
+
+  return (
+    <main className="min-h-screen bg-[#111216] px-4 py-8 text-white sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-200">Simatu provider network</p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight">Provider workspace</h1>
+            <p className="mt-2 text-sm text-zinc-400">Manage your services, availability, requests and bookings.</p>
+          </div>
+          <div className="flex gap-2">
+            <a href="/" style={secondary}>Marketplace</a>
+            {session && <button type="button" style={secondary} onClick={() => void signOut()}>Sign out</button>}
+          </div>
+        </header>
+
+        {error && <p role="alert" className="rounded-xl border border-rose-900 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</p>}
+        {notice && <p role="status" className="rounded-xl border border-lime-900 bg-lime-950/30 p-3 text-sm text-lime-100">{notice}</p>}
+
+        {!session ? (
+          <section style={panel} className="max-w-xl space-y-4">
+            <h2 className="text-xl font-semibold">Verify your phone</h2>
+            <p className="text-sm text-zinc-400">Provider access uses your verified Simatu identity. This does not create a customer account.</p>
+            {!otpSent ? (
+              <form onSubmit={sendOtp} className="space-y-3">
+                <label className="block text-sm">Mobile number
+                  <input style={field} className="mt-1" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+27..." autoComplete="tel" />
+                </label>
+                <button style={primary} disabled={busy}>Send verification code</button>
+              </form>
+            ) : (
+              <form onSubmit={verifyOtp} className="space-y-3">
+                <label className="block text-sm">Verification code
+                  <input style={field} className="mt-1" value={otp} onChange={(event) => setOtp(event.target.value)} inputMode="numeric" autoComplete="one-time-code" />
+                </label>
+                <button style={primary} disabled={busy}>Verify and continue</button>
+              </form>
+            )}
+          </section>
+        ) : (
+          <>
+            {memberships.length === 0 ? (
+              <section style={panel} className="max-w-xl space-y-4">
+                <h2 className="text-xl font-semibold">Create your provider identity</h2>
+                <form onSubmit={createProvider} className="space-y-3">
+                  <label className="block text-sm">Provider type
+                    <select style={field} className="mt-1" value={providerType} onChange={(event) => setProviderType(event.target.value as 'individual' | 'business')}>
+                      <option value="individual">Individual provider</option>
+                      <option value="business">Provider business</option>
+                    </select>
+                  </label>
+                  <label className="block text-sm">Public provider name
+                    <input style={field} className="mt-1" value={providerName} onChange={(event) => setProviderName(event.target.value)} minLength={2} maxLength={160} required />
+                  </label>
+                  <button style={primary} disabled={busy}>Create provider identity</button>
+                </form>
+              </section>
+            ) : (
+              <>
+                <section style={panel} className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-semibold">Your provider identity</h2>
+                      <p className="text-sm text-zinc-400">Provider access is controlled by active membership, not a storefront administrator account.</p>
+                    </div>
+                    <select style={field} className="max-w-sm" value={providerId} onChange={(event) => setProviderId(event.target.value)}>
+                      {memberships.map((membership) => (
+                        <option key={membership.provider_id} value={membership.provider_id}>
+                          {membership.display_name} · {membership.provider_type} · {membership.provider_status}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {selectedMembership && (
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="rounded-full border border-zinc-700 px-3 py-1">{selectedMembership.member_role}</span>
+                      <span className="rounded-full border border-zinc-700 px-3 py-1">Provider: {selectedMembership.provider_status}</span>
+                      <span className="rounded-full border border-zinc-700 px-3 py-1">Profile: {selectedMembership.profile_status || 'draft'}</span>
+                    </div>
+                  )}
+                  <form onSubmit={saveProfile} className="flex flex-wrap gap-2">
+                    <input style={field} className="min-w-[220px] flex-1" aria-label="Provider display name" value={providerName || selectedMembership?.display_name || ''} onChange={(event) => setProviderName(event.target.value)} placeholder="Provider display name" />
+                    <button style={secondary} disabled={busy}>Save name</button>
+                    <button type="button" style={primary} disabled={busy} onClick={() => void submitProfile()}>Submit profile for review</button>
+                  </form>
+                </section>
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <section style={panel} className="space-y-4">
+                    <h2 className="text-lg font-semibold">Service categories</h2>
+                    <form onSubmit={applyCategory} className="flex flex-wrap gap-2">
+                      <select style={field} className="min-w-[220px] flex-1" value={categorySlug} onChange={(event) => setCategorySlug(event.target.value)}>
+                        {DISCOVERY_MARKETS.map((item) => <option key={item.id} value={item.id}>{item.category}</option>)}
+                      </select>
+                      <button style={primary} disabled={busy}>Apply for category</button>
+                    </form>
+                    <div className="space-y-2">
+                      {categories.map((category) => (
+                        <div key={category.category_slug} className="flex justify-between gap-3 rounded-lg bg-[#111216] p-3 text-sm">
+                          <span>{category.name}</span><span className="text-zinc-400">{category.participation_status.replace('_', ' ')}</span>
+                        </div>
+                      ))}
+                      {!categories.length && <p className="text-sm text-zinc-500">No category applications yet.</p>}
+                    </div>
+                  </section>
+
+                  <section style={panel} className="space-y-4">
+                    <h2 className="text-lg font-semibold">Create a draft service</h2>
+                    <form onSubmit={createService} className="space-y-3">
+                      <label className="block text-sm">Category
+                        <select style={field} className="mt-1" value={categorySlug} onChange={(event) => {
+                          setCategorySlug(event.target.value);
+                          setSubcategorySlug(getSubcategories(event.target.value)[0]?.id || '');
+                        }}>
+                          {DISCOVERY_MARKETS.map((item) => <option key={item.id} value={item.id}>{item.category}</option>)}
+                        </select>
+                      </label>
+                      <label className="block text-sm">Subcategory
+                        <select style={field} className="mt-1" value={subcategorySlug} onChange={(event) => setSubcategorySlug(event.target.value)}>
+                          <option value="">General service</option>
+                          {subcategories.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                        </select>
+                      </label>
+                      <label className="block text-sm">Service name
+                        <input style={field} className="mt-1" value={serviceName} onChange={(event) => setServiceName(event.target.value)} required minLength={2} maxLength={160} />
+                      </label>
+                      <label className="block text-sm">Description
+                        <textarea style={field} className="mt-1 min-h-20" value={serviceDescription} onChange={(event) => setServiceDescription(event.target.value)} maxLength={10000} />
+                      </label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="block text-sm">Delivery
+                          <select style={field} className="mt-1" value={deliveryMode} onChange={(event) => setDeliveryMode(event.target.value)}>
+                            <option value="at_provider">At provider</option><option value="at_customer">At customer</option>
+                            <option value="remote">Remote</option><option value="venue">At venue</option><option value="hybrid">Hybrid</option>
+                          </select>
+                        </label>
+                        <label className="block text-sm">Duration (minutes)
+                          <input style={field} className="mt-1" type="number" min="1" max="10080" value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} />
+                        </label>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="block text-sm">Price type
+                          <select style={field} className="mt-1" value={priceType} onChange={(event) => setPriceType(event.target.value)}>
+                            <option value="fixed">Fixed</option><option value="starting_at">Starting at</option>
+                            <option value="hourly">Hourly</option><option value="package">Package</option>
+                            <option value="quote_required">Quote required</option><option value="free">Free</option>
+                          </select>
+                        </label>
+                        {priceType !== 'quote_required' && (
+                          <label className="block text-sm">Price (ZAR)
+                            <input style={field} className="mt-1" type="number" min="0" step="0.01" value={priceAmount} onChange={(event) => setPriceAmount(event.target.value)} required />
+                          </label>
+                        )}
+                      </div>
+                      <label className="flex items-center gap-2 text-sm text-zinc-300">
+                        <input type="checkbox" checked={negotiationEnabled} onChange={(event) => setNegotiationEnabled(event.target.checked)} />
+                        Enable negotiation if this category permits it
+                      </label>
+                      <button style={primary} disabled={busy}>Create draft service</button>
+                    </form>
+                  </section>
+                </div>
+
+                <section style={panel} className="space-y-4">
+                  <h2 className="text-lg font-semibold">Weekly availability</h2>
+                  <form onSubmit={saveAvailability} className="grid gap-3 sm:grid-cols-5">
+                    <select style={field} value={availabilityServiceId} onChange={(event) => setAvailabilityServiceId(event.target.value)} required>
+                      <option value="">Select service</option>
+                      {services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}
+                    </select>
+                    <select style={field} value={weekday} onChange={(event) => setWeekday(event.target.value)}>
+                      {['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((day, index) => <option key={day} value={index}>{day}</option>)}
+                    </select>
+                    <input style={field} type="time" value={startLocalTime} onChange={(event) => setStartLocalTime(event.target.value)} required />
+                    <input style={field} type="time" value={endLocalTime} onChange={(event) => setEndLocalTime(event.target.value)} required />
+                    <button style={primary} disabled={busy}>Save availability</button>
+                  </form>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {services.map((service) => (
+                      <p key={service.id} className="rounded-lg bg-[#111216] p-3 text-sm">
+                        {service.name} · {service.has_availability ? 'Schedule configured' : 'No schedule'}
+                      </p>
+                    ))}
+                  </div>
+                </section>
+
+                <section style={panel} className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-semibold">Matching service requests</h2>
+                    <button type="button" style={secondary} onClick={() => void refreshProvider()} disabled={busy}>Refresh</button>
+                  </div>
+                  {!requests.length ? <p className="text-sm text-zinc-500">No eligible requests are currently available. Only approved providers with published services and verified availability receive requests.</p> : (
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {requests.map((item) => (
+                        <article key={item.request_id} className="rounded-xl border border-zinc-700 bg-[#111216] p-4">
+                          <div className="flex justify-between gap-2">
+                            <h3 className="font-semibold">{item.service_name}</h3>
+                            <span className="text-xs text-zinc-400">{item.distance_km == null ? 'Distance unavailable' : item.distance_km + ' km'}</span>
+                          </div>
+                          <p className="mt-1 text-sm text-zinc-400">{item.category_name}{item.subcategory_name ? ' · ' + item.subcategory_name : ''}</p>
+                          <p className="mt-3 text-sm">{item.locality}{item.administrative_area ? ', ' + item.administrative_area : ''}</p>
+                          <p className="mt-1 text-sm text-zinc-300">{displayTime(item.requested_starts_at, item.timezone)} – {displayTime(item.requested_ends_at, item.timezone)}</p>
+                          {item.public_notes && <p className="mt-2 text-sm text-zinc-400">{item.public_notes}</p>}
+                          <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-zinc-400">
+                            <span>Price: {money(item.service_amount_minor)}</span><span>Public budget: {money(item.public_budget_minor)}</span>
+                            <span>Est. commission: {money(item.estimated_commission_minor)}</span><span>Est. net: {money(item.estimated_provider_net_minor)}</span>
+                          </div>
+                          <p className="mt-2 text-xs text-zinc-500">Expires {displayTime(item.expires_at, item.timezone)}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <button style={primary} disabled={busy || selectedMembership?.provider_status !== 'approved'} onClick={() => void requestAction(item, 'accept_request')}>Accept</button>
+                            <button style={secondary} disabled={busy} onClick={() => void requestAction(item, 'decline_request')}>Decline</button>
+                          </div>
+                          {item.negotiation_enabled && (
+                            <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); void requestAction(item, 'propose_price'); }}>
+                              <input style={field} type="number" min="0" step="0.01" placeholder="Offer (ZAR)" value={proposalAmounts[item.request_id] || ''} onChange={(event) => setProposalAmounts((current) => ({ ...current, [item.request_id]: event.target.value }))} />
+                              <button style={secondary} disabled={busy || !proposalAmounts[item.request_id]}>Propose</button>
+                            </form>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section style={panel} className="space-y-4">
+                  <h2 className="text-lg font-semibold">Service bookings</h2>
+                  {!bookings.length ? <p className="text-sm text-zinc-500">No live bookings yet.</p> : (
+                    <div className="space-y-3">
+                      {bookings.map((booking) => (
+                        <article key={booking.id} className="rounded-xl border border-zinc-700 bg-[#111216] p-4">
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <div><h3 className="font-semibold">{booking.service_name}</h3><p className="text-xs text-zinc-500">{booking.booking_number}</p></div>
+                            <span className="text-sm capitalize text-lime-200">{booking.status.replace('_', ' ')}</span>
+                          </div>
+                          <p className="mt-2 text-sm">{booking.customer_name} · {money(booking.amount_minor)}</p>
+                          <p className="text-sm text-zinc-400">{displayTime(booking.starts_at, booking.timezone)} – {displayTime(booking.ends_at, booking.timezone)}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {booking.status === 'confirmed' && <button style={secondary} onClick={() => void bookingAction(booking, 'start_booking')}>Start</button>}
+                            {booking.status === 'in_progress' && <button style={primary} onClick={() => void bookingAction(booking, 'complete_booking')}>Complete</button>}
+                            {['confirmed','in_progress'].includes(booking.status) && <button style={secondary} onClick={() => void bookingAction(booking, 'cancel_booking')}>Cancel</button>}
+                            {booking.status === 'confirmed' && <button style={secondary} onClick={() => void bookingAction(booking, 'mark_no_show')}>No-show</button>}
+                            {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} onClick={() => void bookingAction(booking, 'dispute_booking')}>Dispute</button>}
+                            {booking.request_id && <button style={secondary} onClick={() => void showPrivateDetails(booking)}>Released customer details</button>}
+                          </div>
+                          {released[booking.id] && (
+                            <div className="mt-3 rounded-lg border border-lime-900 bg-lime-950/20 p-3 text-sm">
+                              <p className="font-semibold">Customer details released with consent</p>
+                              <p>{released[booking.id].contact_name}</p>
+                              {released[booking.id].contact_phone && <p>{released[booking.id].contact_phone}</p>}
+                              {released[booking.id].contact_email && <p>{released[booking.id].contact_email}</p>}
+                              {released[booking.id].exact_address_line_1 && <p>{released[booking.id].exact_address_line_1} {released[booking.id].exact_address_line_2 || ''}</p>}
+                            </div>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
