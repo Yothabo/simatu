@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   query: vi.fn(),
   connect: vi.fn(),
   canViewFixtures: vi.fn(),
+  requireProviderMember: vi.fn(),
 }));
 
 vi.mock('pg', () => ({
@@ -13,6 +14,7 @@ vi.mock('pg', () => ({
   },
 }));
 vi.mock('../../server/functions/_shared/auth.mjs', () => ({ requireAdmin: mocks.requireAdmin }));
+vi.mock('../../server/functions/_shared/provider-auth.mjs', () => ({ requireProviderMember: mocks.requireProviderMember }));
 vi.mock('../../server/functions/_shared/marketplace-test-fixtures.mjs', () => ({
   canViewMarketplaceTestFixtures: mocks.canViewFixtures,
 }));
@@ -35,6 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.canViewFixtures.mockReturnValue(false);
   mocks.requireAdmin.mockResolvedValue({ id: adminId, role: 'store_admin', store_id: storeId, is_active: true });
+  mocks.requireProviderMember.mockResolvedValue({ user: { id: adminId }, membership: { provider_id: storeId, member_role: 'owner' } });
 });
 
 describe('provider booking status lifecycle', () => {
@@ -48,6 +51,21 @@ describe('provider booking status lifecycle', () => {
 });
 
 describe('provider booking administration API', () => {
+  it('serves owner-scoped commission balances through the existing provider booking route', async () => {
+    mocks.query.mockResolvedValueOnce({ rows: [{
+      currency_code: 'ZAR', available_minor: 10000, held_minor: 2000,
+      captured_minor: 3000, version: 2, is_reconciled: true, topups_enabled: false,
+    }] });
+    const response = await providerBookings(request('GET', undefined,
+      '?view=commission_account&providerId=' + storeId));
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.account.available_minor).toBe(10000);
+    expect(mocks.requireProviderMember).toHaveBeenCalledWith(
+      expect.any(Request), expect.any(Object), { providerId: storeId, allowedRoles: ['owner', 'admin'] },
+    );
+  });
+
   it('scopes reads and applies server-side filters and pagination', async () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
     const response = await providerBookings(request('GET', undefined, '?storeId=' + bookingId + '&search=clean&status=requested&page=2&limit=10'));
