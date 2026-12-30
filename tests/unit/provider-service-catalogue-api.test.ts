@@ -136,6 +136,7 @@ describe('provider service catalogue API', () => {
     const client = { query: vi.fn(), release: vi.fn() };
     client.query
       .mockResolvedValueOnce({ command: 'BEGIN' })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ provider_onboarding_enabled: true, service_publishing_enabled: true, subcategory_slug: 'hair-styling-and-treatment', subcategory_onboarding_enabled: true, subcategory_publishing_enabled: true }] })
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: serviceId }] })
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 'price-id' }] })
       .mockResolvedValueOnce({ command: 'COMMIT' });
@@ -153,9 +154,9 @@ describe('provider service catalogue API', () => {
     }));
 
     expect(response.status).toBe(201);
-    expect(client.query.mock.calls[1][0]).toContain('service_category_slug, service_subcategory_slug');
-    expect(client.query.mock.calls[1][1]).toContain('beauty-grooming');
-    expect(client.query.mock.calls[1][1]).toContain('hair-styling-and-treatment');
+    expect(client.query.mock.calls[2][0]).toContain('service_category_slug, service_subcategory_slug');
+    expect(client.query.mock.calls[2][1]).toContain('beauty-grooming');
+    expect(client.query.mock.calls[2][1]).toContain('hair-styling-and-treatment');
     expect(client.release).toHaveBeenCalledOnce();
   });
 
