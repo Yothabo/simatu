@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-025",
+  "command": "create",
+  "taskId": "SIM-060",
+  "args": {
+    "title": "Record committed implementation paths in governed task checkpoints",
+    "priority": "P0",
+    "dependsOn": [],
+    "scope": [
+      "scripts/task-controller.mjs",
+      "scripts/process-task-request.mjs",
+      "tests/task-controller.test.mjs",
+      "tests/unit/task-request-processor.test.mjs",
+      "docs/engineering/REMOTE_TASK_CONTROL.md",
+      "tasks/register.json"
+    ]
+  }
+}
