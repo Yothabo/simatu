@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-094",
+  "command": "advance",
+  "taskId": "SIM-063",
+  "args": {
+    "approved": true,
+    "evidence": "Owner instruction 'Proceed' given in direct response to the SIM-063 plan approval request. Approved plan: docs/architecture/SIM-063_MOODBOARD_RESILIENCE_AND_SERVICE_TAXONOMY_ALIGNMENT.md. Approval is limited to repository implementation on codex/simatu-work and verification. It does not authorize hosted Supabase DDL/DML, migration execution, category activation, provider publishing activation, deployments, or operations on beta/main."
+  }
+}
