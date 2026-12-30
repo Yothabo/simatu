@@ -48,7 +48,7 @@ describe('provider commission API', () => {
         captured_minor: 4500, version: 4, is_reconciled: true, topups_enabled: false,
       }],
     });
-    const response = await providerCommission(request('GET', '?view=account&providerId=' + providerId), { query: mocks.query });
+    const response = await handleProviderCommissionRoute(request('GET', '?view=account&providerId=' + providerId), { query: mocks.query });
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(mocks.requireProviderMember).toHaveBeenCalledWith(
@@ -63,7 +63,7 @@ describe('provider commission API', () => {
 
   it('lists statements scoped to the authenticated provider', async () => {
     mocks.query.mockResolvedValueOnce({ rows: [{ id: statementId, booking_count: 2 }] });
-    const response = await providerCommission(request('GET', '?view=statements&providerId=' + providerId), { query: mocks.query });
+    const response = await handleProviderCommissionRoute(request('GET', '?view=statements&providerId=' + providerId), { query: mocks.query });
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(mocks.query.mock.calls[0][0]).toContain('WHERE provider_id=$1');
@@ -73,7 +73,7 @@ describe('provider commission API', () => {
 
   it('does not return a statement belonging to another provider', async () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
-    const response = await providerCommission(request(
+    const response = await handleProviderCommissionRoute(request(
       'GET', '?view=statement&providerId=' + providerId + '&statementId=' + statementId,
     ), { query: mocks.query });
     expect(response.status).toBe(404);
