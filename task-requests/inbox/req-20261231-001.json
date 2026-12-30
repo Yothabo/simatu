@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-001",
+  "command": "advance",
+  "taskId": "SIM-064",
+  "args": {
+    "evidence": "Inspected task controller lifecycle, remote request processor, task register, CI workflow behavior and both SIM-063 verification suites. Confirmed task controller currently has no owner-authorized scope amendment command; SIM-063 was paused because its committed verification test files fall outside the registered scope. SIM-064 is the active P0 governance repair task on codex/simatu-work."
+  }
+}
