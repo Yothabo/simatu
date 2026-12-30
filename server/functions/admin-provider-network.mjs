@@ -79,10 +79,10 @@ export default async function handler(request) {
         return json({ error: 'Commission policy name, basis points and effective dates are invalid.' }, 400);
       }
       const result = await pool.query(
-        \`INSERT INTO public.provider_commission_policies
+        `INSERT INTO public.provider_commission_policies
           (policy_name, commission_basis_points, effective_from, effective_until, is_active, created_by)
          VALUES ($1,$2,$3,$4,FALSE,$5)
-         RETURNING id, policy_name, commission_basis_points, effective_from, effective_until, is_active\`,
+         RETURNING id, policy_name, commission_basis_points, effective_from, effective_until, is_active`,
         [name, basisPoints, effectiveFrom, effectiveUntil, admin.id],
       );
       return json({ commissionPolicy: result.rows[0], approval_required: true }, 201);
@@ -95,8 +95,8 @@ export default async function handler(request) {
       try {
         await client.query('BEGIN');
         const policy = await client.query(
-          \`SELECT id, created_by, effective_from, effective_until, is_active
-           FROM public.provider_commission_policies WHERE id=$1 FOR UPDATE\`,
+          `SELECT id, created_by, effective_from, effective_until, is_active
+           FROM public.provider_commission_policies WHERE id=$1 FOR UPDATE`,
           [policyId],
         );
         if (!policy.rowCount) {
@@ -115,9 +115,9 @@ export default async function handler(request) {
         await client.query('UPDATE public.provider_commission_policies SET is_active=FALSE WHERE is_active IS TRUE');
         await client.query('UPDATE public.provider_commission_policies SET is_active=TRUE WHERE id=$1', [policyId]);
         await client.query(
-          \`INSERT INTO public.provider_commission_policy_approvals
+          `INSERT INTO public.provider_commission_policy_approvals
             (policy_id,approval_status,submitted_by,approved_by,approval_note)
-           VALUES ($1,'approved',$2,$3,$4)\`,
+           VALUES ($1,'approved',$2,$3,$4)`,
           [policyId, policy.rows[0].created_by, admin.id,
             typeof body.approvalNote === 'string' ? body.approvalNote.trim().slice(0,1000) : null],
         );
@@ -147,8 +147,8 @@ export default async function handler(request) {
       try {
         await client.query('BEGIN');
         const current = await client.query(
-          \`SELECT id,provider_id,status FROM public.provider_service_bookings
-           WHERE id=$1 FOR UPDATE\`, [bookingId],
+          `SELECT id,provider_id,status FROM public.provider_service_bookings
+           WHERE id=$1 FOR UPDATE`, [bookingId],
         );
         if (!current.rowCount) {
           await client.query('ROLLBACK');
@@ -172,11 +172,11 @@ export default async function handler(request) {
           await client.query('ROLLBACK');
           return json({ error: 'Only a disputed booking can be resolved.' }, 409);
         }
-        await client.query(\`UPDATE public.provider_service_bookings SET status='cancelled',updated_at=NOW() WHERE id=$1\`, [bookingId]);
+        await client.query(`UPDATE public.provider_service_bookings SET status='cancelled',updated_at=NOW() WHERE id=$1`, [bookingId]);
         await client.query(
-          \`INSERT INTO public.provider_service_booking_events
+          `INSERT INTO public.provider_service_booking_events
             (booking_id,provider_id,actor_type,actor_user_id,event_type,previous_status,next_status,event_payload,idempotency_key)
-           VALUES ($1,$2,'admin',$3,'booking.dispute_resolved','disputed','cancelled',$4::jsonb,$5)\`,
+           VALUES ($1,$2,'admin',$3,'booking.dispute_resolved','disputed','cancelled',$4::jsonb,$5)`,
           [bookingId,current.rows[0].provider_id,admin.id,
             JSON.stringify({outcome,commission_action:'release_hold'}),idempotencyKey],
         );
@@ -201,12 +201,12 @@ export default async function handler(request) {
         return json({ error: 'Allocation percentages must be integer basis points from 0 to 10000.' }, 400);
       }
       const result = await pool.query(
-        \`INSERT INTO public.provider_commission_allocation_configs(
+        `INSERT INTO public.provider_commission_allocation_configs(
           infrastructure_operations_bps,discovery_acquisition_bps,community_investment_bps,
           promotions_benefits_bps,retained_operating_bps,created_by
         ) VALUES ($1,$2,$3,$4,$5,$6)
         RETURNING id,config_status,infrastructure_operations_bps,discovery_acquisition_bps,
-          community_investment_bps,promotions_benefits_bps,retained_operating_bps\`,
+          community_investment_bps,promotions_benefits_bps,retained_operating_bps`,
         [...values,admin.id],
       );
       return json({ allocationConfig: result.rows[0], approval_required: true }, 201);
@@ -222,7 +222,7 @@ export default async function handler(request) {
       try {
         await client.query('BEGIN');
         const current = await client.query(
-          \`SELECT * FROM public.provider_commission_allocation_configs WHERE id=$1 FOR UPDATE\`,
+          `SELECT * FROM public.provider_commission_allocation_configs WHERE id=$1 FOR UPDATE`,
           [configId],
         );
         if (!current.rowCount) {
@@ -244,9 +244,9 @@ export default async function handler(request) {
           return json({ error: 'All five allocation percentages must be supplied and total exactly 100%.' }, 409);
         }
         await client.query(
-          \`UPDATE public.provider_commission_allocation_configs
+          `UPDATE public.provider_commission_allocation_configs
            SET config_status='approved',approved_by=$2,approved_at=NOW(),effective_from=$3
-           WHERE id=$1\`,
+           WHERE id=$1`,
           [configId,admin.id,effectiveFrom],
         );
         await client.query('COMMIT');
@@ -265,8 +265,8 @@ export default async function handler(request) {
       try {
         await client.query('BEGIN');
         const current = await client.query(
-          \`SELECT id,config_status,effective_from,effective_until FROM public.provider_commission_allocation_configs
-           WHERE id=$1 FOR UPDATE\`, [configId],
+          `SELECT id,config_status,effective_from,effective_until FROM public.provider_commission_allocation_configs
+           WHERE id=$1 FOR UPDATE`, [configId],
         );
         if (!current.rowCount || current.rows[0].config_status !== 'approved'
           || current.rows[0].effective_from > new Date()
@@ -274,15 +274,15 @@ export default async function handler(request) {
           await client.query('ROLLBACK');
           return json({ error: 'Only an approved, currently effective allocation configuration can be activated.' }, 409);
         }
-        await client.query(\`UPDATE public.provider_commission_allocation_configs SET config_status='retired' WHERE config_status='active'\`);
-        await client.query(\`UPDATE public.provider_commission_allocation_configs SET config_status='active' WHERE id=$1\`,[configId]);
+        await client.query(`UPDATE public.provider_commission_allocation_configs SET config_status='retired' WHERE config_status='active'`);
+        await client.query(`UPDATE public.provider_commission_allocation_configs SET config_status='active' WHERE id=$1`,[configId]);
         const captures = await client.query(
-          \`SELECT id FROM public.provider_commission_journal_transactions
+          `SELECT id FROM public.provider_commission_journal_transactions
            WHERE source_type='booking_capture'
            AND created_at >= $1 AND NOT EXISTS (
              SELECT 1 FROM public.provider_commission_allocations a
              WHERE a.capture_transaction_id=provider_commission_journal_transactions.id
-           )\`,
+           )`,
           [current.rows[0].effective_from],
         );
         for (const capture of captures.rows) {
@@ -320,11 +320,11 @@ export default async function handler(request) {
       const topupId = String(body.topupId || '');
       if (!uuidPattern.test(topupId)) return json({ error: 'A valid topupId is required.' }, 400);
       const result = await pool.query(
-        \`UPDATE public.provider_commission_topups
+        `UPDATE public.provider_commission_topups
          SET topup_status='verified',verified_by=$2,verified_at=NOW(),
              verification_note=$3
          WHERE id=$1 AND topup_status='pending' AND submitted_by::text <> $2::text
-         RETURNING id,provider_id,amount_minor,currency_code,topup_status,verified_at\`,
+         RETURNING id,provider_id,amount_minor,currency_code,topup_status,verified_at`,
         [topupId,admin.id,typeof body.note === 'string' ? body.note.trim().slice(0,1000) : null],
       );
       if (!result.rowCount) return json({ error: 'Pending top-up not found or independent verification is not permitted.' }, 409);
