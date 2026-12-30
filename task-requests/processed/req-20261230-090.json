@@ -5,5 +5,12 @@
   "taskId": "SIM-052",
   "args": {
     "reason": "Owner explicitly authorized pausing SIM-052 and prioritising SIM-063 to fix the Moodboard. Preserve SIM-052 implementation progress and resume it after the Moodboard correction."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T19:45:39.100Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52826261835",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52826261835"
   }
 }
