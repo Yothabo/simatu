@@ -10,6 +10,9 @@ CREATE TABLE IF NOT EXISTS public.providers (
     CHECK (status IN ('draft', 'pending_review', 'approved', 'suspended', 'retired')),
   legacy_store_id UUID UNIQUE REFERENCES public.stores(id) ON DELETE RESTRICT,
   onboarding_idempotency_key TEXT UNIQUE,
+  reviewed_by UUID REFERENCES public.admins(id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMPTZ,
+  review_note TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT providers_id_legacy_store_unique UNIQUE (id, legacy_store_id)
