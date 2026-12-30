@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T02:53:01.929Z",
+  "updatedAt": "2026-12-30T02:54:55.187Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9392,7 +9392,7 @@
       "title": "Harden committed-path task checkpoint recording with passing regression coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -9408,6 +9408,10 @@
         "inspect": {
           "evidence": "Inspected the task controller's committed-path recorder, remote request processor, regression tests and remote-control documentation. Confirmed the production recorder splits git diff --name-only output on a literal backslash-n string, while existing unit fixtures use the same literal delimiter and therefore mask the defect. Confirmed delegated path recording is intended to assign SIM-050 implementation files to SIM-050 and controller/processor files to the explicitly scoped SIM-060 governance task. Confirmed remote requests accept record-committed with a full baseline SHA, but the documentation omits that command. No source changes made during inspection.",
           "completedAt": "2026-12-30T02:53:01.929Z"
+        },
+        "assess": {
+          "evidence": "Assessment confirms a single delimiter defect in recordCommittedPaths: git diff --name-only emits actual LF-separated paths, but the controller splits on the two-character backslash-n sequence. Existing tests construct their mock output with the same literal sequence, so they validate the defect rather than real Git output. The processor's record-committed command already passes a full baseline SHA and delegates paths outside SIM-050's scope to SIM-060; however the recorder's incorrect split makes the path accounting unusable. The task documentation lists neither record-committed nor its delegated-task behavior. Correctness criteria: split real LF output safely (including CRLF normalization and empty output); preserve path filtering, scope ownership and explicit delegation; tests must use actual LF output and include a real temporary Git repository regression test that invokes git diff --name-only; processor tests must prove the record-committed request reaches the controller and archives only after successful checks; document the supported command and recovery sequence. Do not broaden scope or relax task guard, owner/branch checks, request-only commits or workflow verification. No code changes made during assessment.",
+          "completedAt": "2026-12-30T02:54:55.186Z"
         }
       },
       "checkpoints": [
@@ -9415,6 +9419,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-30T02:53:01.929Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-30T02:54:55.186Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -9427,7 +9439,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T02:42:32.340Z",
-      "updatedAt": "2026-12-30T02:53:01.929Z",
+      "updatedAt": "2026-12-30T02:54:55.186Z",
       "activatedAt": "2026-12-30T02:50:30.947Z"
     }
   ],

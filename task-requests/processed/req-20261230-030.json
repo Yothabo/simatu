@@ -5,5 +5,12 @@
   "taskId": "SIM-060",
   "args": {
     "evidence": "Assessment confirms a single delimiter defect in recordCommittedPaths: git diff --name-only emits actual LF-separated paths, but the controller splits on the two-character backslash-n sequence. Existing tests construct their mock output with the same literal sequence, so they validate the defect rather than real Git output. The processor's record-committed command already passes a full baseline SHA and delegates paths outside SIM-050's scope to SIM-060; however the recorder's incorrect split makes the path accounting unusable. The task documentation lists neither record-committed nor its delegated-task behavior. Correctness criteria: split real LF output safely (including CRLF normalization and empty output); preserve path filtering, scope ownership and explicit delegation; tests must use actual LF output and include a real temporary Git repository regression test that invokes git diff --name-only; processor tests must prove the record-committed request reaches the controller and archives only after successful checks; document the supported command and recovery sequence. Do not broaden scope or relax task guard, owner/branch checks, request-only commits or workflow verification. No code changes made during assessment."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T02:55:17.749Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52666470427",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52666470427"
   }
 }
