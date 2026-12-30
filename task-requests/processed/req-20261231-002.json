@@ -5,5 +5,12 @@
   "taskId": "SIM-064",
   "args": {
     "evidence": "Inspected task lifecycle and remote request processing. Identified that task scope was immutable after task creation, which blocked legitimate verification files from being added to paused SIM-063. Implemented an owner-only, audited scope amendment command with strict repository-relative path validation and request schema enforcement. Added controller and processor tests. CI caught and drove correction of a malformed regex; current source is syntactically valid."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:10:00.804Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52849909138",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52849909138"
   }
 }
