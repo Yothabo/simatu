@@ -5,5 +5,12 @@
   "taskId": "SIM-065",
   "args": {
     "evidence": "INSPECT complete. Audited the live register (64 task records, approximately 774 KB / 10.5k lines), controller lifecycle, remote request processor and CI workflows. Confirmed completed tasks retain full stage narratives/checkpoints/changed-file lists despite Git and CI being authoritative history; complete records also remain in dependency lists. Identified large legacy blocked task groups from the superseded dual product-commerce programme, plus a paused/queued service-only execution set. Confirmed request-only commits currently trigger the full application build/test suite and Supabase audit, and duplicate delivery of an already processed request can fail instead of being idempotently cleaned up. Plan: compact register to active/paused/queued/blocked/standing execution only; retire completed and superseded legacy tasks; satisfy dependencies by removing retired-complete IDs; preserve only minimal pause state; add a separate ideas queue; make request processing idempotent; split lightweight task governance CI from application CI; retain Git/CI as the historical record. No application, database or deployment changes made."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:06:59.067Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52858605696",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52858605696"
   }
 }
