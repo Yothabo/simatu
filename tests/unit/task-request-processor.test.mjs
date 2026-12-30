@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { assertRequestContext, buildControllerArgs, processTaskRequest, selectRequestPath, validateRequest } from '../../scripts/process-task-request.mjs';
+import { assertRequestContext, assertTaskTarget, buildControllerArgs, processTaskRequest, selectRequestPath, validateRequest } from '../../scripts/process-task-request.mjs';
 import { validateTaskChanges } from '../../scripts/task-controller.mjs';
 const request = (overrides = {}) => ({ version: 1, requestId: 'req-20261230-001', command: 'advance', taskId: 'SIM-059', args: { evidence: 'Inspection evidence recorded.' }, ...overrides });
 
@@ -29,6 +29,16 @@ describe('remote task request schema', () => {
     expect(() => validateRequest(createWithNullDependencies, createWithNullDependencies.requestId)).toThrow(/array/);
     expect(() => validateRequest(createWithNullScope, createWithNullScope.requestId)).toThrow(/array/);
     expect(() => validateRequest(completeWithNullOutstanding, completeWithNullOutstanding.requestId)).toThrow(/array/);
+  });
+  it('accepts only a full commit SHA for committed-path recording and forwards the dedicated command', () => {
+    const base = '3577fefb6a521488824490e35c3cac011430c38c';
+    const record = request({ command: 'record-committed', taskId: 'SIM-050', args: { base } });
+    expect(buildControllerArgs(validateRequest(record, record.requestId))).toEqual([
+      'record-committed', 'SIM-050', '--base', base
+    ]);
+    expect(() => validateRequest(request({ command: 'record-committed', taskId: 'SIM-050', args: { base: 'abc' } }), 'req-20261230-001')).toThrow(/40-character commit SHA/);
+    const register = { activeTaskId: 'SIM-050', tasks: [{ id: 'SIM-050', status: 'active' }] };
+    expect(() => assertTaskTarget(record, register)).not.toThrow();
   });
   it('requires explicit approval before forwarding the implementation approval flag', () => {
     const plan = request({ args: { evidence: 'Plan approved.', approved: true } });
