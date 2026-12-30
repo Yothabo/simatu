@@ -40,6 +40,33 @@ describe('remote task request schema', () => {
     const register = { activeTaskId: 'SIM-050', tasks: [{ id: 'SIM-050', status: 'active' }] };
     expect(() => assertTaskTarget(record, register)).not.toThrow();
   });
+  it('validates and forwards owner-authorized task scope amendments', () => {
+    const amendment = request({
+      command: 'amend-scope',
+      taskId: 'SIM-063',
+      args: {
+        add: ['tests/unit/discovery-taxonomy.test.ts', 'tests/unit/vercel/marketplace-discovery-tiles.test.mjs'],
+        reason: 'Include required discovery resilience verification suites.'
+      }
+    });
+    expect(buildControllerArgs(validateRequest(amendment, amendment.requestId))).toEqual([
+      'amend-scope', 'SIM-063', '--add',
+      'tests/unit/discovery-taxonomy.test.ts;tests/unit/vercel/marketplace-discovery-tiles.test.mjs',
+      '--reason', 'Include required discovery resilience verification suites.'
+    ]);
+    expect(() => validateRequest({ ...amendment, args: { add: ['../outside'], reason: 'Unsafe path.' } }, amendment.requestId))
+      .toThrow(/invalid value/);
+    expect(() => validateRequest({ ...amendment, args: { add: ['tests/a'], reason: '' } }, amendment.requestId))
+      .toThrow(/args.reason/);
+    expect(() => assertTaskTarget(amendment, {
+      activeTaskId: null,
+      tasks: [{ id: 'SIM-063', status: 'paused' }]
+    })).not.toThrow();
+    expect(() => assertTaskTarget(amendment, {
+      activeTaskId: 'SIM-063',
+      tasks: [{ id: 'SIM-063', status: 'active' }]
+    })).toThrow(/queued or paused/);
+  });
   it('requires explicit approval before forwarding the implementation approval flag', () => {
     const plan = request({ args: { evidence: 'Plan approved.', approved: true } });
     expect(buildControllerArgs(validateRequest(plan, plan.requestId))).toEqual(['advance', 'SIM-059', '--evidence', 'Plan approved.', '--approved']);
