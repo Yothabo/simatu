@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T02:50:30.947Z",
+  "updatedAt": "2026-12-30T02:53:01.929Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9392,7 +9392,7 @@
       "title": "Harden committed-path task checkpoint recording with passing regression coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -9404,8 +9404,22 @@
         "tasks/register.json"
       ],
       "acceptanceCriteria": [],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "Inspected the task controller's committed-path recorder, remote request processor, regression tests and remote-control documentation. Confirmed the production recorder splits git diff --name-only output on a literal backslash-n string, while existing unit fixtures use the same literal delimiter and therefore mask the defect. Confirmed delegated path recording is intended to assign SIM-050 implementation files to SIM-050 and controller/processor files to the explicitly scoped SIM-060 governance task. Confirmed remote requests accept record-committed with a full baseline SHA, but the documentation omits that command. No source changes made during inspection.",
+          "completedAt": "2026-12-30T02:53:01.929Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-30T02:53:01.929Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -9413,7 +9427,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T02:42:32.340Z",
-      "updatedAt": "2026-12-30T02:42:32.340Z",
+      "updatedAt": "2026-12-30T02:53:01.929Z",
       "activatedAt": "2026-12-30T02:50:30.947Z"
     }
   ],
