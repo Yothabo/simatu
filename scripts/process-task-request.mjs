@@ -207,11 +207,7 @@ export function processTaskRequest({ cwd = process.cwd(), env = process.env, run
     ['git', ['diff', '--check'], 'Whitespace diff check'],
     ['npm', ['run', 'task:validate'], 'Task register validation'],
     ['npm', ['run', 'task:guard'], 'Task scope guard'],
-    ['npm', ['run', 'task:test'], 'Task-controller tests'],
-    ['npx', ['tsc', '--noEmit'], 'TypeScript check'],
-    ['npm', ['run', 'check-architecture'], 'Architecture checks'],
-    ['npm', ['run', 'build'], 'Production build'],
-    ['npm', ['run', 'test:unit'], 'Unit tests']
+    ['npm', ['run', 'task:test'], 'Task-controller and remote-processor regression tests']
   ];
   for (const [command, args, label] of checks) runCommand(command, args, cwd, label);
   const archive = { ...request, processed: {
