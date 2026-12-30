@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { customerSupabase } from '../../systems/customer-identity/customerAuth';
@@ -40,18 +41,18 @@ type ReleasedDetails = {
   exact_address_line_1: string | null; exact_address_line_2: string | null;
 };
 
-const panel: React.CSSProperties = {
+const panel: CSSProperties = {
   border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18,
 };
-const field: React.CSSProperties = {
+const field: CSSProperties = {
   width: '100%', border: '1px solid #3a3c43', borderRadius: 10, background: '#111216',
   color: '#fff', padding: '11px 12px', outline: 'none',
 };
-const primary: React.CSSProperties = {
+const primary: CSSProperties = {
   border: 0, borderRadius: 10, background: '#d9f99d', color: '#111216',
   padding: '10px 14px', fontWeight: 700, cursor: 'pointer',
 };
-const secondary: React.CSSProperties = {
+const secondary: CSSProperties = {
   border: '1px solid #42454d', borderRadius: 10, background: '#22242a',
   color: '#f4f4f5', padding: '9px 12px', fontWeight: 600, cursor: 'pointer',
 };
@@ -73,6 +74,7 @@ export default function ProviderPortalPage() {
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [providerId, setProviderId] = useState('');
   const [providerName, setProviderName] = useState('');
+  const [providerDescription, setProviderDescription] = useState('');
   const [providerType, setProviderType] = useState<'individual' | 'business'>('individual');
   const [categories, setCategories] = useState<ProviderCategory[]>([]);
   const [services, setServices] = useState<ProviderService[]>([]);
@@ -213,7 +215,7 @@ export default function ProviderPortalPage() {
     try {
       await api('/api/provider-profile', {
         method: 'PATCH',
-        body: JSON.stringify({ action: 'update_provider_profile', providerId, display_name: providerName }),
+        body: JSON.stringify({ action: 'update_provider_profile', providerId, display_name: providerName || selectedMembership?.display_name, description: providerDescription }),
       });
       setNotice('Provider profile saved.');
       await loadMemberships();
@@ -394,6 +396,7 @@ export default function ProviderPortalPage() {
                   )}
                   <form onSubmit={saveProfile} className="flex flex-wrap gap-2">
                     <input style={field} className="min-w-[220px] flex-1" aria-label="Provider display name" value={providerName || selectedMembership?.display_name || ''} onChange={(event) => setProviderName(event.target.value)} placeholder="Provider display name" />
+                    <textarea style={field} className="min-w-[220px] flex-1" aria-label="Provider description" value={providerDescription} onChange={(event) => setProviderDescription(event.target.value)} placeholder="Describe your provider services" maxLength={10000} />
                     <button style={secondary} disabled={busy}>Save name</button>
                     <button type="button" style={primary} disabled={busy} onClick={() => void submitProfile()}>Submit profile for review</button>
                   </form>
