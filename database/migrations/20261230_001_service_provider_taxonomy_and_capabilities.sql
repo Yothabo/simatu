@@ -155,7 +155,18 @@ RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
   category_row public.service_taxonomy_categories%ROWTYPE;
   subcategory_row public.service_taxonomy_subcategories%ROWTYPE;
+  v_category_changed BOOLEAN := TG_OP = 'INSERT';
+  v_subcategory_changed BOOLEAN := TG_OP = 'INSERT';
+  v_status_changed BOOLEAN := TG_OP = 'INSERT';
+  v_negotiation_changed BOOLEAN := TG_OP = 'INSERT';
 BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    v_category_changed := NEW.service_category_slug IS DISTINCT FROM OLD.service_category_slug;
+    v_subcategory_changed := NEW.service_subcategory_slug IS DISTINCT FROM OLD.service_subcategory_slug;
+    v_status_changed := NEW.status IS DISTINCT FROM OLD.status;
+    v_negotiation_changed := NEW.negotiation_enabled IS DISTINCT FROM OLD.negotiation_enabled;
+  END IF;
+
   IF NEW.service_category_slug IS NULL THEN
     IF NEW.status IN ('pending_review','published') THEN
       RAISE EXCEPTION 'A canonical service category is required before review or publication.'
@@ -166,19 +177,33 @@ BEGIN
 
   SELECT * INTO category_row FROM public.service_taxonomy_categories
     WHERE slug=NEW.service_category_slug;
-  IF NOT FOUND OR NOT category_row.provider_onboarding_enabled THEN
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The canonical service category does not exist.'
+      USING ERRCODE='23503';
+  END IF;
+
+  -- Closing onboarding blocks new category selections, not maintenance or
+  -- moderation of services that were already assigned to this category.
+  IF v_category_changed AND NOT category_row.provider_onboarding_enabled THEN
     RAISE EXCEPTION 'Provider onboarding is disabled for this service category.'
       USING ERRCODE='23514';
   END IF;
-  IF NEW.status IN ('pending_review','published') AND NOT category_row.service_publishing_enabled THEN
+
+  IF NEW.status IN ('pending_review','published')
+     AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
+     AND NOT category_row.service_publishing_enabled THEN
     RAISE EXCEPTION 'Service publishing is disabled for this category.'
       USING ERRCODE='23514';
   END IF;
-  IF NEW.status='published' AND NOT category_row.discovery_visible THEN
+  IF NEW.status='published'
+     AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
+     AND NOT category_row.discovery_visible THEN
     RAISE EXCEPTION 'A service cannot be published in a hidden category.'
       USING ERRCODE='23514';
   END IF;
-  IF NEW.status='published' AND NOT category_row.booking_request_enabled THEN
+  IF NEW.status='published'
+     AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
+     AND NOT category_row.booking_request_enabled THEN
     RAISE EXCEPTION 'Booking and requests are disabled for this category.'
       USING ERRCODE='23514';
   END IF;
@@ -186,25 +211,38 @@ BEGIN
   IF NEW.service_subcategory_slug IS NOT NULL THEN
     SELECT * INTO subcategory_row FROM public.service_taxonomy_subcategories
       WHERE slug=NEW.service_subcategory_slug AND category_slug=NEW.service_category_slug;
-    IF NOT FOUND OR NOT subcategory_row.provider_onboarding_enabled THEN
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'The canonical service subcategory does not belong to this category.'
+        USING ERRCODE='23503';
+    END IF;
+    IF v_subcategory_changed AND NOT subcategory_row.provider_onboarding_enabled THEN
       RAISE EXCEPTION 'Provider onboarding is disabled for this service subcategory.'
         USING ERRCODE='23514';
     END IF;
-    IF NEW.status IN ('pending_review','published') AND NOT subcategory_row.service_publishing_enabled THEN
+    IF NEW.status IN ('pending_review','published')
+       AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
+       AND NOT subcategory_row.service_publishing_enabled THEN
       RAISE EXCEPTION 'Service publishing is disabled for this subcategory.'
         USING ERRCODE='23514';
     END IF;
-    IF NEW.status='published' AND (NOT subcategory_row.discovery_visible OR NOT subcategory_row.booking_request_enabled) THEN
+    IF NEW.status='published'
+       AND (v_status_changed OR v_category_changed OR v_subcategory_changed)
+       AND (NOT subcategory_row.discovery_visible OR NOT subcategory_row.booking_request_enabled) THEN
       RAISE EXCEPTION 'This subcategory is not available for public booking discovery.'
         USING ERRCODE='23514';
     END IF;
   END IF;
-  IF NEW.negotiation_enabled IS TRUE AND
-     (NOT category_row.negotiation_enabled OR
-      (NEW.service_subcategory_slug IS NOT NULL AND NOT subcategory_row.negotiation_enabled)) THEN
-    RAISE EXCEPTION 'Negotiation must be enabled by both the category and subcategory.'
-      USING ERRCODE='23514';
+
+  IF NEW.negotiation_enabled IS TRUE
+     AND (v_negotiation_changed OR v_category_changed OR v_subcategory_changed
+       OR (v_status_changed AND NEW.status IN ('pending_review','published'))) THEN
+    IF NOT category_row.negotiation_enabled
+       OR (NEW.service_subcategory_slug IS NOT NULL AND NOT subcategory_row.negotiation_enabled) THEN
+      RAISE EXCEPTION 'Negotiation must be enabled by both the category and subcategory.'
+        USING ERRCODE='23514';
+    END IF;
   END IF;
+
   RETURN NEW;
 END $$;
 
