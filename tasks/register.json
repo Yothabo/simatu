@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-065",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-30T23:23:47.501Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-053",
+  "updatedAt": "2026-12-30T23:27:09.869Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10455,7 +10455,7 @@
       "id": "SIM-065",
       "title": "Simplify task register and lifecycle governance",
       "taskType": "standard",
-      "status": "active",
+      "status": "paused",
       "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
@@ -10534,6 +10534,14 @@
             "scripts/process-task-request.mjs",
             "tests/unit/task-request-processor.test.mjs"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Pause briefly to add the task archive path to the approved SIM-065 scope before implementing controller-owned register compaction. Preserve all current implementation and verification evidence.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T23:27:09.869Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -10546,7 +10554,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T23:23:47.501Z",
+      "updatedAt": "2026-12-30T23:27:09.869Z",
       "activatedAt": "2026-12-30T23:00:21.831Z",
       "pauseHistory": [
         {
@@ -10557,9 +10565,17 @@
           "gitStatus": "unavailable",
           "changedFiles": [],
           "resumedAt": "2026-12-30T23:14:04.125Z"
+        },
+        {
+          "pausedAt": "2026-12-30T23:27:09.869Z",
+          "stage": "implement",
+          "reason": "Pause briefly to add the task archive path to the approved SIM-065 scope before implementing controller-owned register compaction. Preserve all current implementation and verification evidence.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-30T23:08:43.839Z",
+      "pausedAt": "2026-12-30T23:27:09.869Z",
       "scopeAmendments": [
         {
           "added": [
@@ -10574,7 +10590,39 @@
           "actor": "repository-owner"
         }
       ],
-      "resumedAt": "2026-12-30T23:14:04.125Z"
+      "resumedAt": "2026-12-30T23:14:04.125Z",
+      "pausedState": {
+        "currentStage": "implement",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "INSPECT complete. The generic committed-path resolver currently selects any non-standing task whose declared scope contains every deferred path. It does not exclude queued tasks that have not started implementation. SIM-063 and completed SIM-064 share the governance file scopes, while newly queued SIM-065 also declares overlapping paths. That creates an ambiguous ownership result and prevents SIM-063 from recording its approved implementation paths. The safe rule is to consider only active, paused or completed tasks as eligible delegated owners; queued and blocked tasks have not established implementation ownership. Preserve the legacy SIM-050/SIM-060 path reconciliation behavior. No application, database or deployment changes are needed.",
+            "completedAt": "2026-12-30T23:03:49.742Z"
+          },
+          "assess": {
+            "evidence": "INSPECT complete. Audited the live register (64 task records, approximately 774 KB / 10.5k lines), controller lifecycle, remote request processor and CI workflows. Confirmed completed tasks retain full stage narratives/checkpoints/changed-file lists despite Git and CI being authoritative history; complete records also remain in dependency lists. Identified large legacy blocked task groups from the superseded dual product-commerce programme, plus a paused/queued service-only execution set. Confirmed request-only commits currently trigger the full application build/test suite and Supabase audit, and duplicate delivery of an already processed request can fail instead of being idempotently cleaned up. Plan: compact register to active/paused/queued/blocked/standing execution only; retire completed and superseded legacy tasks; satisfy dependencies by removing retired-complete IDs; preserve only minimal pause state; add a separate ideas queue; make request processing idempotent; split lightweight task governance CI from application CI; retain Git/CI as the historical record. No application, database or deployment changes made.",
+            "completedAt": "2026-12-30T23:06:18.659Z"
+          },
+          "plan": {
+            "evidence": "PLAN approved under the owner's standing authorization for necessary repository and task-governance corrections. Implementation will: (1) compact tasks/register.json to the current execution set, retaining active, paused, queued, still-relevant blocked and standing tasks while retiring completed history and superseded product-commerce tasks; preserve the Git/CI audit trail and repair dependencies when completed tasks are retired; (2) preserve minimal resumable state for paused tasks; (3) add tasks/ideas.md as a separate non-executable side-idea queue; (4) make duplicate delivery of already processed request IDs idempotent by validating the archived record and returning success without mutating state; (5) split task-only governance CI from application build and Supabase read-only audit workflows using precise path filters; (6) update remote task-control documentation and README. Keep the task controller as the only writer of tasks/register.json, keep request processing owner-only and restricted to codex/simatu-work, preserve branch safety, and do not perform database writes or deployments. Add regression tests for archive compaction, dependency cleanup, idempotent request replay, and workflow path selection.",
+            "completedAt": "2026-12-30T23:16:32.023Z",
+            "approvedToImplement": true,
+            "implementationBaseSha": "d76230a0f005c430f4403398bff6f3f58a9c8c09"
+          }
+        },
+        "verification": {
+          "checks": []
+        },
+        "changedFiles": [
+          "scripts/process-task-request.mjs",
+          "tests/unit/task-request-processor.test.mjs"
+        ],
+        "outstanding": [],
+        "checkpointCount": 6,
+        "pausedAt": "2026-12-30T23:27:09.869Z",
+        "reason": "Pause briefly to add the task archive path to the approved SIM-065 scope before implementing controller-owned register compaction. Preserve all current implementation and verification evidence.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "unavailable"
+      }
     }
   ],
   "programme": {

@@ -5,5 +5,12 @@
   "taskId": "SIM-065",
   "args": {
     "reason": "Pause briefly to add the task archive path to the approved SIM-065 scope before implementing controller-owned register compaction. Preserve all current implementation and verification evidence."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:27:10.444Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52861787231",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52861787231"
   }
 }
