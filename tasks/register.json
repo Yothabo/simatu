@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-062",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T16:50:23.683Z",
+  "updatedAt": "2026-12-30T16:56:34.089Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9887,7 +9887,7 @@
       "title": "Enforce beta-only Vercel Git deployment governance",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-051"
@@ -9905,6 +9905,12 @@
         "assess": {
           "evidence": "SIM-062 ASSESS conclusion. Enforce automatic Git deployments with Vercel's documented git.deploymentEnabled branch map: {\"**\": false, \"beta\": true}. Vercel docs state unspecified branches default to true and any matching true rule wins; beta therefore remains enabled while all other branches are disabled. Preserve all existing builds/routes/regions. Replace conflicting AGENTS.md pilot guidance with: local-only development; beta is the only permitted Git deployment source and must be the Vercel Production Branch; no previews/deployments from codex/simatu-work or other branches; no manual CLI/API/dashboard/Deploy Hook/Vercel Drop/external-CI deployments; beta integration/deployment still requires explicit owner authorization. Clearly document that git.deploymentEnabled suppresses automatic Git deployments only; it does not prevent Vercel Git event processing/source retrieval or manual deployment methods. The current Hobby plan cannot use Vercel Deployment Policies (Pro/Enterprise feature), so the manual-deploy prohibition is operational policy, not a technical block. Production Branch is a separate dashboard setting and is not exposed by the available project API; require owner/dashboard confirmation rather than claiming it is set. Remove the existing pilot URL/parallel-track conflict and revise pilot deployment step. No Vercel project setting changes or deployment actions are in scope.",
           "completedAt": "2026-12-30T16:50:23.683Z"
+        },
+        "plan": {
+          "evidence": "Owner explicitly approved implementation with 'Proceed' after reviewing the SIM-062 plan. PLAN→IMPLEMENT approval granted. Implement only AGENTS.md and vercel.json on codex/simatu-work. Preserve existing Vercel build/routes/regions. Add git.deploymentEnabled {\"**\": false, \"beta\": true}. Rewrite conflicting AGENTS.md pilot/deployment language to enforce beta-only automatic Git deployments, no development previews, no manual deployment paths, local-only development, and explicit owner authorization before beta integration/deployment. Document limitations: this setting suppresses automatic Git deployments only; it does not block Git event processing/source retrieval or manual deployment methods. Hobby lacks Vercel Deployment Policies. Require Production Branch beta in dashboard, but do not claim it is set or alter Vercel project settings. No Vercel deployment, no main/beta branch operation, no database changes.",
+          "completedAt": "2026-12-30T16:56:34.088Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "656e4866e69e021482fc5152df2d53d9d73d9633"
         }
       },
       "checkpoints": [
@@ -9923,6 +9929,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-30T16:56:34.088Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -9932,7 +9946,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T16:42:49.666Z",
-      "updatedAt": "2026-12-30T16:50:23.683Z",
+      "updatedAt": "2026-12-30T16:56:34.088Z",
       "activatedAt": "2026-12-30T16:45:03.532Z"
     }
   ],
