@@ -156,3 +156,33 @@ The account mapping above is a design proposal, not a final accounting opinion. 
 7. Provider statement delivery channel and retention requirements.
 
 Until these decisions are approved, implementation must keep rates/splits unset, fail closed on unapproved financial policy, and keep live top-ups disabled.
+
+
+## IMPLEMENT source progress — 2026-12-30
+
+The following source changes are in progress on `codex/simatu-work`. This section records implementation, not deployment or hosted database application.
+
+### Implemented in source
+
+- Added `20261230_003_provider_commission_ledger_and_statements.sql` with policy approval records, provider balance projections, append-only double-entry journal, immutable booking commission snapshots, top-up evidence state, allocation configuration/records, internal cost/community evidence tables and immutable monthly statement snapshots.
+- Added booking insert triggers for Simatu-origin bookings (`request_id IS NOT NULL`). They require an approved effective policy, calculate the fee from the final accepted ZAR amount, lock the provider account, reject insufficient balance with an exact minor-unit shortfall, and atomically post the available-to-held journal transfer.
+- Added lifecycle triggers: confirmed completion captures a held commission; cancellation releases a held commission; a provider-favourable dispute resolution reverses a previously captured commission to provider available credit. Disputes and no-shows otherwise retain their current hold. Customer-favourable and partial outcomes remain blocked pending an explicit policy.
+- Added immutable journal/statement protections, deferred journal balancing, account reconciliation, idempotent posting, effective-at-capture cost-centre allocation with deterministic largest-remainder distribution, and Africa/Johannesburg monthly statement versioning.
+- Changed commission policy administration to create inactive drafts and require approval by a different administrator before activation. Approved policy terms cannot be edited.
+- Added allocation draft/approval/activation controls. No allocation percentages are seeded; activation requires all five values and an exact 10,000-basis-point total.
+- Added admin statement issuance and independent top-up verification/posting controls. Top-up posting remains closed by default behind legal/accounting and owner-controlled flags.
+- Added a provider-scoped balance/statement API and owner/admin-only provider portal display. Request previews now show approved commission, provider net, available commission credit and exact top-up shortfall; acceptance is disabled when policy approval or funding is missing.
+- Added unit coverage for API scoping, policy approval gates, statement issuance, top-up closure, feed quote projections and source-level ledger invariants.
+
+### Explicit implementation limitations and verification gates
+
+- Migration `20261230_003` has **not** been executed against Supabase. No hosted schema/data changes have been made.
+- The database triggers/functions have not yet been exercised against a disposable PostgreSQL instance. CI static/source tests are not a substitute for transaction, concurrency, rollback, RLS and journal-reconciliation tests against PostgreSQL.
+- Live top-up collection/posting is disabled. South African legal/accounting review and explicit owner activation remain required.
+- No commission rate or allocation split has been chosen or activated.
+- No-show and customer-favourable/partial dispute outcomes remain intentionally unresolved.
+- Internal cost and community evidence tables are present; full internal cost/community management screens and their approval workflows remain to be completed or explicitly deferred.
+- Monthly statement generation is available as an authorised admin operation and provider statements can be listed/read. Automated monthly scheduling, delivery, and downloadable export remain open.
+- A corrected statement is issued as a new linked version; existing issued statements are never overwritten.
+
+No production deployment, Beta operation, protected-branch action, live funding, or hosted migration is included in this implementation record.
