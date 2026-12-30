@@ -79,7 +79,7 @@ describe('service request operations', () => {
     expect(response?.status).toBe(200);
     const payload = await response?.json();
     expect(payload.requests).toHaveLength(1);
-    expect(JSON.stringify(payload)).not.toMatch(/exact_address|contact_phone|contact_email|private_budget/i);
+    expect(JSON.stringify(payload.requests)).not.toMatch(/exact_address|contact_phone|contact_email|private_budget/i);
     expect(payload.privacy).toEqual({
       exact_address_included: false,
       contact_details_included: false,
