@@ -398,13 +398,62 @@ function read() {
   return JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
 }
 
-function write(data) {
+const ARCHIVE = path.join(ROOT, 'tasks', 'archive.json');
+
+export function archiveTasks(data, taskIds, reason, existingArchive = null) {
+  if (!Array.isArray(taskIds) || taskIds.length === 0) throw new Error('Archiving requires at least one task ID.');
+  if (typeof reason !== 'string' || !reason.trim()) throw new Error('Archiving requires a non-empty reason.');
+  if (new Set(taskIds).size !== taskIds.length) throw new Error('Archive task IDs must be unique.');
+  const archive = existingArchive || { version: 1, entries: [] };
+  if (archive.version !== 1 || !Array.isArray(archive.entries)) throw new Error('Task archive must have version 1 and an entries array.');
+  const archivedIds = new Set(archive.entries.map(entry => entry?.task?.id).filter(Boolean));
+  const selected = taskIds.map(id => {
+    const task = data.tasks.find(item => item.id === id);
+    if (!task) throw new Error('Task not found for archival: ' + id);
+    if (['active', 'paused', 'queued', 'standing'].includes(task.status) || isStandingTask(task)) {
+      throw new Error('Cannot archive an executable or standing task: ' + id + ' (' + task.status + ').');
+    }
+    if (archivedIds.has(id)) throw new Error('Task is already present in the archive: ' + id);
+    return task;
+  });
+  const selectedIds = new Set(taskIds);
+  for (const task of data.tasks) {
+    if (selectedIds.has(task.id)) continue;
+    const blocking = (task.dependsOn || []).filter(id => selectedIds.has(id)
+      && data.tasks.find(candidate => candidate.id === id)?.status !== 'complete');
+    if (blocking.length) throw new Error('Cannot archive incomplete dependencies still referenced by live task ' + task.id + ': ' + blocking.join(', ') + '.');
+  }
+  const timestamp = new Date().toISOString();
+  for (const task of selected) {
+    archive.entries.push({
+      archivedAt: timestamp,
+      reason: reason.trim(),
+      task: structuredClone(task)
+    });
+  }
+  for (const task of data.tasks) {
+    if (selectedIds.has(task.id)) continue;
+    task.dependsOn = (task.dependsOn || []).filter(id => !selectedIds.has(id));
+  }
+  data.tasks = data.tasks.filter(task => !selectedIds.has(task.id));
+  if (selectedIds.has(data.activeTaskId)) data.activeTaskId = null;
+  data.nextTaskId = data.tasks.find(task => task.status === 'queued')?.id ?? null;
+  archive.updatedAt = timestamp;
+  return archive;
+}
+
+function write(data, archive = null) {
   const errors = validateRegister(data);
-  if (errors.length) throw new Error(errors.join('\n'));
+  if (errors.length) throw new Error(errors.join('\\n'));
   data.updatedAt = new Date().toISOString();
   fs.mkdirSync(path.dirname(REGISTER), { recursive: true });
   const temporaryPath = REGISTER + '.tmp';
-  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2) + '\n');
+  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2) + '\\n');
+  if (archive) {
+    const archiveTemporaryPath = ARCHIVE + '.tmp';
+    fs.writeFileSync(archiveTemporaryPath, JSON.stringify(archive, null, 2) + '\\n');
+    fs.renameSync(archiveTemporaryPath, ARCHIVE);
+  }
   fs.renameSync(temporaryPath, REGISTER);
 }
 
@@ -583,6 +632,18 @@ function execute(command, args) {
     return;
   }
 
+  if (command === 'archive') {
+    const ids = required(values, 'ids').split(';').map(item => item.trim()).filter(Boolean);
+    const reason = required(values, 'reason');
+    const existingArchive = fs.existsSync(ARCHIVE)
+      ? JSON.parse(fs.readFileSync(ARCHIVE, 'utf8'))
+      : { version: 1, entries: [] };
+    const archive = archiveTasks(data, ids, reason, existingArchive);
+    write(data, archive);
+    console.log('Archived ' + ids.length + ' task(s); live register now contains ' + data.tasks.length + '.');
+    return;
+  }
+
   if (command === 'amend-scope') {
     const target = data.tasks.find(item => item.id === args[0]);
     if (!target) throw new Error('Task not found: ' + (args[0] || ''));
@@ -716,7 +777,7 @@ function execute(command, args) {
     return;
   }
 
-  throw new Error('Unknown command. Supported: status, validate, guard, create, activate, pause, resume, advance, checkpoint, record-committed, record-check, review-diff, complete, block.');
+  throw new Error('Unknown command. Supported: status, validate, guard, create, amend-scope, archive, activate, pause, resume, advance, checkpoint, record-committed, record-check, review-diff, complete, block.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
