@@ -112,4 +112,81 @@ describe('service request operations', () => {
     );
     expect(response).toBeNull();
   });
+  it('requires an idempotency key before creating a customer request', async () => {
+    const pool = { connect: vi.fn() };
+    const body = {
+      action: 'create_request', categorySlug: 'beauty-grooming', deliveryMode: 'remote',
+      locality: 'Sandton', startsAt: '2099-01-01T10:00:00+02:00',
+      endsAt: '2099-01-01T11:00:00+02:00', contactName: 'Jane Customer',
+    };
+    const response = await handleServiceRequestRoute(
+      makeRequest('/api/provider-bookings', 'POST', body), pool, body,
+    );
+    expect(response?.status).toBe(400);
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
+  it('requires consent before creating a home-visit request with a private address', async () => {
+    const pool = { connect: vi.fn() };
+    const body = {
+      action: 'create_request', categorySlug: 'beauty-grooming', deliveryMode: 'at_customer',
+      locality: 'Sandton', startsAt: '2099-01-01T10:00:00+02:00',
+      endsAt: '2099-01-01T11:00:00+02:00', contactName: 'Jane Customer',
+      exactAddressLine1: '10 Main Street', disclosureConsent: false,
+    };
+    const response = await handleServiceRequestRoute(
+      makeRequest('/api/provider-bookings', 'POST', body, { 'Idempotency-Key': 'request-create-0001' }),
+      pool, body,
+    );
+    expect(response?.status).toBe(400);
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
+  it('rejects a private budget ceiling below the public budget', async () => {
+    const pool = { connect: vi.fn() };
+    const body = {
+      action: 'create_request', categorySlug: 'beauty-grooming', deliveryMode: 'remote',
+      locality: 'Sandton', startsAt: '2099-01-01T10:00:00+02:00',
+      endsAt: '2099-01-01T11:00:00+02:00', contactName: 'Jane Customer',
+      publicBudgetMinor: 100000, privateBudgetCeilingMinor: 50000,
+    };
+    const response = await handleServiceRequestRoute(
+      makeRequest('/api/provider-bookings', 'POST', body, { 'Idempotency-Key': 'request-create-0002' }),
+      pool, body,
+    );
+    expect(response?.status).toBe(400);
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
+  it('requires idempotency keys for provider declines and customer counter-offers', async () => {
+    const pool = { connect: vi.fn() };
+    const providerBody = {
+      action: 'decline_request', providerId: '22222222-2222-4222-8222-222222222222',
+      requestId: '44444444-4444-4444-8444-444444444444',
+    };
+    const providerResponse = await handleServiceRequestRoute(
+      makeRequest('/api/provider-bookings', 'PATCH', providerBody), pool, providerBody,
+    );
+    expect(providerResponse?.status).toBe(400);
+    const customerBody = {
+      action: 'counter_offer', requestId: '55555555-5555-4555-8555-555555555555',
+      offerId: '66666666-6666-4666-8666-666666666666', amountMinor: 25000,
+    };
+    const customerResponse = await handleServiceRequestRoute(
+      makeRequest('/api/provider-bookings', 'POST', customerBody), pool, customerBody,
+    );
+    expect(customerResponse?.status).toBe(400);
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
+  it('requires idempotency keys when customers cancel open requests', async () => {
+    const pool = { connect: vi.fn() };
+    const body = { action: 'cancel_request', requestId: '55555555-5555-4555-8555-555555555555' };
+    const response = await handleServiceRequestRoute(
+      makeRequest('/api/provider-bookings', 'POST', body), pool, body,
+    );
+    expect(response?.status).toBe(400);
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
 });
