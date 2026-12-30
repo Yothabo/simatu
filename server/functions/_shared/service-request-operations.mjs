@@ -712,6 +712,135 @@ async function providerAction(request, pool, body) {
   return json({ error: 'Unsupported provider request action.' }, 400);
 }
 
+
+async function customerCounterOffer(request, pool, body) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.requestId || '')) || !uuidPattern.test(String(body.offerId || ''))) {
+    return json({ error: 'A valid requestId and offerId are required.' }, 400);
+  }
+  const amount = Number(body.amountMinor);
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!Number.isSafeInteger(amount) || amount < 0 || message.length > 1000) {
+    return json({ error: 'A valid ZAR amount and optional short message are required.' }, 400);
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const source = await client.query(
+      `SELECT r.id, r.request_status, r.expires_at, o.recipient_id, o.provider_id,
+              o.offer_status, o.created_by_type, policy.max_offer_rounds,
+              d.private_budget_ceiling_minor,
+              s.negotiation_enabled, c.negotiation_enabled AS category_negotiation,
+              COALESCE(sc.negotiation_enabled,FALSE) AS subcategory_negotiation
+       FROM public.service_requests r
+       JOIN public.service_request_offers o ON o.request_id = r.id
+       JOIN public.service_request_recipients rr
+         ON rr.id = o.recipient_id AND rr.provider_id = o.provider_id
+       JOIN public.provider_services s ON s.id = rr.service_id AND s.provider_id = rr.provider_id
+       JOIN public.service_taxonomy_categories c ON c.slug = r.category_slug
+       LEFT JOIN public.service_taxonomy_subcategories sc
+         ON sc.category_slug = c.slug AND sc.slug = r.subcategory_slug
+       JOIN public.service_request_private_details d ON d.request_id = r.id
+       JOIN public.service_request_policies policy ON policy.id = 1 AND policy.is_active IS TRUE
+       WHERE r.id = $1 AND o.id = $2 AND r.requester_auth_user_id = $3
+         AND r.request_status IN ('open','offered') AND r.expires_at > NOW()
+         AND rr.recipient_status = 'pending'
+       FOR UPDATE OF r, o, rr`,
+      [body.requestId, body.offerId, auth.user.id],
+    );
+    if (!source.rowCount || source.rows[0].offer_status !== 'proposed'
+      || source.rows[0].created_by_type !== 'provider') {
+      await client.query('ROLLBACK');
+      return json({ error: 'A current provider proposal is required to make a counter-offer.' }, 409);
+    }
+    const row = source.rows[0];
+    if (!row.negotiation_enabled || !row.category_negotiation || !row.subcategory_negotiation) {
+      await client.query('ROLLBACK');
+      return json({ error: 'Negotiation is not enabled for this service.' }, 403);
+    }
+    if (row.private_budget_ceiling_minor !== null && amount > Number(row.private_budget_ceiling_minor)) {
+      await client.query('ROLLBACK');
+      return json({ error: 'The counter-offer exceeds your private budget ceiling.' }, 400);
+    }
+    const rounds = await client.query(
+      'SELECT count(*)::integer AS total FROM public.service_request_offers WHERE request_id = $1 AND recipient_id = $2',
+      [body.requestId, row.recipient_id],
+    );
+    const nextRound = rounds.rows[0].total + 1;
+    if (nextRound > row.max_offer_rounds) {
+      await client.query('ROLLBACK');
+      return json({ error: 'The maximum number of negotiation rounds has been reached.' }, 409);
+    }
+    await client.query(
+      "UPDATE public.service_request_offers SET offer_status = 'superseded', responded_at = NOW() WHERE id = $1",
+      [body.offerId],
+    );
+    const offer = await client.query(
+      `INSERT INTO public.service_request_offers
+        (request_id, recipient_id, provider_id, created_by_type, created_by_user_id,
+         offer_round, amount_minor, message)
+       VALUES ($1,$2,$3,'customer',$4,$5,$6,$7)
+       RETURNING id, offer_round, amount_minor, currency_code, offer_status, created_at`,
+      [body.requestId, row.recipient_id, row.provider_id, auth.user.id, nextRound, amount, message || null],
+    );
+    await client.query(
+      `INSERT INTO public.service_request_events
+        (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
+       VALUES ($1,'customer',$2,$3,'offer.countered',$4::jsonb)`,
+      [body.requestId, auth.user.id, row.provider_id, JSON.stringify({ offer_id: offer.rows[0].id, round: nextRound })],
+    );
+    await client.query('COMMIT');
+    return json({ offer: offer.rows[0] }, 201);
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    return publicError(error);
+  } finally {
+    client.release();
+  }
+}
+
+async function cancelCustomerRequest(request, pool, body) {
+  const auth = await requireVerifiedCustomer(request);
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await client.query(
+      `UPDATE public.service_requests
+       SET request_status = 'cancelled', updated_at = NOW()
+       WHERE id = $1 AND requester_auth_user_id = $2
+         AND request_status IN ('open','offered') AND expires_at > NOW()
+       RETURNING id`,
+      [body.requestId, auth.user.id],
+    );
+    if (!result.rowCount) {
+      await client.query('ROLLBACK');
+      return json({ error: 'This request cannot be cancelled.' }, 409);
+    }
+    await client.query(
+      `UPDATE public.service_request_recipients
+       SET recipient_status = 'withdrawn', responded_at = NOW()
+       WHERE request_id = $1 AND recipient_status = 'pending'`,
+      [body.requestId],
+    );
+    await client.query(
+      `INSERT INTO public.service_request_events
+        (request_id, actor_type, actor_user_id, event_type, event_payload)
+       VALUES ($1,'customer',$2,'request.cancelled','{}'::jsonb)`,
+      [body.requestId, auth.user.id],
+    );
+    await client.query('COMMIT');
+    return json({ cancelled: true });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    return publicError(error);
+  } finally {
+    client.release();
+  }
+}
+
 async function acceptOffer(request, pool, body) {
   const auth = await requireVerifiedCustomer(request);
   if (auth.error) return json({ error: auth.error }, auth.status);
@@ -935,6 +1064,12 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   }
   if (request.method === 'POST' && body?.action === 'accept_offer') {
     return acceptOffer(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'counter_offer') {
+    return customerCounterOffer(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'cancel_request') {
+    return cancelCustomerRequest(request, pool, body);
   }
   if (request.method === 'PATCH' && body && ['accept_request', 'decline_request', 'propose_price', 'accept_offer'].includes(body.action)) {
     return providerAction(request, pool, body);
