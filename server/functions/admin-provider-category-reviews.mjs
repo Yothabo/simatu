@@ -43,7 +43,17 @@ export default async function handler(request) {
          WHERE smc.participation_status = 'requested'
          ORDER BY smc.requested_at ASC`,
       );
-      return json({ requests: result.rows });
+      const canonical = await pool.query(
+        `SELECT pc.provider_id, p.display_name AS provider_name, p.provider_type,
+                pc.category_slug, c.name AS category_name, pc.participation_status,
+                pc.requested_at, pc.reviewed_at
+         FROM public.provider_service_taxonomy_categories pc
+         JOIN public.providers p ON p.id = pc.provider_id
+         JOIN public.service_taxonomy_categories c ON c.slug = pc.category_slug
+         WHERE pc.participation_status = 'pending'
+         ORDER BY pc.requested_at ASC`,
+      );
+      return json({ requests: result.rows, canonicalRequests: canonical.rows });
     } catch (error) {
       console.error('[admin-provider-category-reviews] queue failed', error?.code || error?.message);
       return json({ error: 'Provider category review queue is unavailable.' }, 500);
@@ -51,6 +61,36 @@ export default async function handler(request) {
   }
 
   const body = await request.json().catch(() => null);
+  if (typeof body?.providerId === 'string' && typeof body?.categorySlug === 'string') {
+    const providerId = body.providerId;
+    const categorySlug = body.categorySlug;
+    const status = body.decision === 'approved' ? 'approved'
+      : body.decision === 'rejected' ? 'rejected'
+      : body.decision === 'suspended' ? 'suspended' : '';
+    const note = typeof body.reviewNote === 'string' ? body.reviewNote.trim() : null;
+    if (!uuidPattern.test(providerId) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categorySlug) || !status
+      || (note !== null && note.length > 1000)) {
+      return json({ error: 'Valid canonical provider category review details are required.' }, 400);
+    }
+    try {
+      const result = await pool.query(
+        `UPDATE public.provider_service_taxonomy_categories
+         SET participation_status = $1, reviewed_at = NOW(), reviewed_by = $2, review_note = $3
+         WHERE provider_id = $4 AND category_slug = $5
+           AND (($1 = 'approved' AND participation_status IN ('pending','suspended'))
+             OR ($1 = 'rejected' AND participation_status = 'pending')
+             OR ($1 = 'suspended' AND participation_status = 'approved'))
+         RETURNING provider_id, category_slug, participation_status, requested_at, reviewed_at, reviewed_by, review_note`,
+        [status, admin.id, note, providerId, categorySlug],
+      );
+      if (!result.rowCount) return json({ error: 'Canonical provider category application not found or transition is not permitted.' }, 409);
+      return json({ participation: result.rows[0] });
+    } catch (error) {
+      console.error('[admin-provider-category-reviews] canonical decision failed', error?.code || error?.message);
+      return json({ error: 'Unable to update canonical provider category participation.' }, 500);
+    }
+  }
+
   const storeId = typeof body?.storeId === 'string' ? body.storeId : '';
   const categoryId = typeof body?.categoryId === 'string' ? body.categoryId : '';
   const decision = body?.decision;
