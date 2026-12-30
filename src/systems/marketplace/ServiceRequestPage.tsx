@@ -158,7 +158,7 @@ export default function ServiceRequestPage() {
   async function customerAction(body: Record<string, unknown>) {
     setBusy(true); setError('');
     try {
-      await api('/api/provider-bookings', { method: 'POST', body: JSON.stringify(body) });
+      await api('/api/provider-bookings', { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify(body) });
       setNotice(body.action === 'accept_offer' ? 'Provider offer accepted. The booking has been created.' : 'Counter-offer sent to the provider.');
       await loadRequests();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Request update failed.'); }
@@ -183,7 +183,7 @@ export default function ServiceRequestPage() {
   async function cancelRequest(requestId: string) {
     setBusy(true); setError('');
     try {
-      await api('/api/provider-bookings', { method: 'POST', body: JSON.stringify({ action: 'cancel_request', requestId }) });
+      await api('/api/provider-bookings', { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ action: 'cancel_request', requestId }) });
       setNotice('Your request has been cancelled.');
       await loadRequests();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to cancel request.'); }
