@@ -14,7 +14,7 @@ vi.mock('../../server/functions/_shared/provider-auth.mjs', () => ({
   requireProviderMember: mocks.requireProviderMember,
 }));
 
-import providerCommission from '../../server/functions/provider-commission.mjs';
+import { handleProviderCommissionRoute } from '../../server/functions/_shared/provider-commission-operations.mjs';
 
 const providerId = '22222222-2222-4222-8222-222222222222';
 const statementId = '33333333-3333-4333-8333-333333333333';
@@ -36,7 +36,7 @@ beforeEach(() => {
 
 describe('provider commission API', () => {
   it('requires a valid provider identity and active provider membership', async () => {
-    const response = await providerCommission(request('GET', '?view=account'));
+    const response = await handleProviderCommissionRoute(request('GET', '?view=account'), { query: mocks.query });
     expect(response.status).toBe(400);
     expect(mocks.requireProviderMember).not.toHaveBeenCalled();
   });
@@ -48,7 +48,7 @@ describe('provider commission API', () => {
         captured_minor: 4500, version: 4, is_reconciled: true, topups_enabled: false,
       }],
     });
-    const response = await providerCommission(request('GET', '?view=account&providerId=' + providerId));
+    const response = await providerCommission(request('GET', '?view=account&providerId=' + providerId), { query: mocks.query });
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(mocks.requireProviderMember).toHaveBeenCalledWith(
@@ -63,7 +63,7 @@ describe('provider commission API', () => {
 
   it('lists statements scoped to the authenticated provider', async () => {
     mocks.query.mockResolvedValueOnce({ rows: [{ id: statementId, booking_count: 2 }] });
-    const response = await providerCommission(request('GET', '?view=statements&providerId=' + providerId));
+    const response = await providerCommission(request('GET', '?view=statements&providerId=' + providerId), { query: mocks.query });
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(mocks.query.mock.calls[0][0]).toContain('WHERE provider_id=$1');
@@ -75,14 +75,14 @@ describe('provider commission API', () => {
     mocks.query.mockResolvedValueOnce({ rowCount: 0, rows: [] });
     const response = await providerCommission(request(
       'GET', '?view=statement&providerId=' + providerId + '&statementId=' + statementId,
-    ));
+    ), { query: mocks.query });
     expect(response.status).toBe(404);
     expect(mocks.query.mock.calls[0][1]).toEqual([statementId, providerId]);
     expect(mocks.query).toHaveBeenCalledTimes(1);
   });
 
   it('keeps top-up submission and posting unavailable through the provider API', async () => {
-    const response = await providerCommission(request('POST', '?providerId=' + providerId));
+    const response = await handleProviderCommissionRoute(request('POST', '?providerId=' + providerId), { query: mocks.query });
     expect(response.status).toBe(405);
     expect(mocks.query).not.toHaveBeenCalled();
   });
