@@ -52,11 +52,12 @@ export default async function handler(request) {
         s.duration_minutes, s.requires_approval, s.lead_time_minutes, s.booking_window_days,
         s.service_category_slug AS category_slug, category.name AS category_name,
         s.service_subcategory_slug AS subcategory_slug, subcategory.name AS subcategory_name,
-        st.id AS provider_id, st.slug AS provider_slug, st.name AS provider_name,
-        p.display_name AS provider_display_name,
-        p.short_description AS provider_short_description,
-        p.description AS provider_description, p.logo_url AS provider_logo_url,
-        p.cover_url AS provider_cover_url,
+        p.id AS provider_id, NULL::text AS provider_slug,
+        profile.display_name AS provider_name,
+        profile.display_name AS provider_display_name,
+        profile.short_description AS provider_short_description,
+        profile.description AS provider_description, profile.logo_url AS provider_logo_url,
+        profile.cover_url AS provider_cover_url,
         COALESCE((
           SELECT json_agg(json_build_object(
             'id', price.id, 'price_type', price.price_type, 'amount_minor', price.amount_minor,
@@ -80,7 +81,7 @@ export default async function handler(request) {
           AND COALESCE(subcategory.negotiation_enabled, TRUE)) AS negotiation_enabled,
         EXISTS (
           SELECT 1 FROM public.service_availability_rules availability
-          WHERE availability.service_id = s.id AND availability.store_id = s.store_id
+          WHERE availability.service_id = s.id AND availability.provider_id = s.provider_id
             AND availability.is_active IS TRUE
         ) AS availability_schedule_configured,
         NULL::timestamptz AS soonest_suitable_slot,
@@ -89,22 +90,23 @@ export default async function handler(request) {
         0::integer AS rating_count,
         CASE WHEN EXISTS (
           SELECT 1 FROM public.provider_service_bookings booking
-          WHERE booking.store_id = st.id AND booking.is_test_data IS FALSE
+          WHERE booking.provider_id = p.id AND booking.is_test_data IS FALSE
             AND booking.status = 'completed'
         ) THEN 'has_completed_live_bookings' ELSE 'no_completed_live_bookings' END AS provider_experience_state
       FROM public.provider_services s
-      JOIN public.stores st ON st.id = s.store_id AND st.is_active IS TRUE
-      JOIN public.store_provider_profiles p ON p.store_id = st.id AND p.profile_status = 'published'
+      JOIN public.providers p ON p.id = s.provider_id AND p.status = 'approved'
+      JOIN public.provider_profiles profile
+        ON profile.provider_id = p.id AND profile.profile_status = 'published'
+      JOIN public.provider_service_taxonomy_categories participation
+        ON participation.provider_id = p.id
+       AND participation.category_slug = s.service_category_slug
+       AND participation.participation_status = 'approved'
       JOIN public.service_taxonomy_categories category
         ON category.slug = s.service_category_slug
        AND category.discovery_visible IS TRUE
       LEFT JOIN public.service_taxonomy_subcategories subcategory
         ON subcategory.slug = s.service_subcategory_slug
        AND subcategory.category_slug = category.slug
-      JOIN public.store_marketplace_categories participation
-        ON participation.store_id = st.id
-       AND participation.marketplace_category_id = s.marketplace_category_id
-       AND participation.participation_status = 'approved'
       WHERE s.status = 'published'
         AND s.service_category_slug IS NOT NULL
         AND category.service_publishing_enabled IS TRUE
@@ -116,11 +118,11 @@ export default async function handler(request) {
         AND ($1::uuid IS NULL OR s.id = $1)
         AND ($2::text IS NULL OR category.slug = $2)
         AND ($3::text IS NULL OR subcategory.slug = $3)
-        AND ($4::text IS NULL OR s.delivery_mode = $4)
+        AND ($4::text IS NULL OR s.delivery_mode = $4 OR s.delivery_mode = 'hybrid')
         AND ($5::text = '' OR s.name ILIKE '%' || $5 || '%'
           OR s.description ILIKE '%' || $5 || '%'
-          OR p.display_name ILIKE '%' || $5 || '%'
-          OR p.short_description ILIKE '%' || $5 || '%')
+          OR profile.display_name ILIKE '%' || $5 || '%'
+          OR profile.short_description ILIKE '%' || $5 || '%')
         AND EXISTS (
           SELECT 1 FROM public.provider_service_prices price
           WHERE price.service_id = s.id AND price.is_active IS TRUE
@@ -131,12 +133,12 @@ export default async function handler(request) {
       ORDER BY
         CASE WHEN EXISTS (
           SELECT 1 FROM public.service_availability_rules availability
-          WHERE availability.service_id = s.id AND availability.store_id = s.store_id
+          WHERE availability.service_id = s.id AND availability.provider_id = s.provider_id
             AND availability.is_active IS TRUE
         ) THEN 0 ELSE 1 END,
         md5(s.id::text || date_trunc('day', NOW())::date::text || COALESCE($6::text, ''))
       LIMIT $7
-    `, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);
+    `, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);`, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);
 
     return json({
       services: result.rows.map((row) => ({
