@@ -281,7 +281,8 @@ describe('public provider service discovery', () => {
     expect(sql).toContain('AS booking_request_enabled');
     expect(sql).toContain('AS waitlist_enabled');
     expect(sql).toContain('AS negotiation_enabled');
-    expect(sql).not.toContain('category.service_publishing_enabled IS TRUE');
+    expect(sql).toContain('category.service_publishing_enabled IS TRUE');
+    expect(sql).toContain('subcategory.service_publishing_enabled IS TRUE');
     expect(sql).not.toContain('category.booking_request_enabled IS TRUE');
     expect(sql).not.toContain('subcategory.booking_request_enabled IS TRUE');
     expect(sql).toContain("s.slug NOT LIKE 'test-%'");
