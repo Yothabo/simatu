@@ -1017,8 +1017,8 @@ async function providerBookingAction(request, pool, body) {
       await client.query(
         `INSERT INTO public.provider_service_booking_events
           (booking_id, provider_id, actor_type, actor_user_id, event_type,
-           previous_status, next_status, event_payload)
-         VALUES ($1,$2,'provider',$3,'booking.rescheduled',$4,$4,$5::jsonb)`,
+           previous_status, next_status, event_payload, idempotency_key)
+         VALUES ($1,$2,'provider',$3,'booking.rescheduled',$4,$4,$5::jsonb,$6)`,
         [booking.id, provider, actor, booking.status, JSON.stringify({
           previous_starts_at: booking.starts_at, previous_ends_at: booking.ends_at,
           starts_at: body.startsAt, ends_at: body.endsAt,
@@ -1058,8 +1058,8 @@ async function providerBookingAction(request, pool, body) {
     await client.query(
       `INSERT INTO public.provider_service_booking_events
         (booking_id, provider_id, actor_type, actor_user_id, event_type,
-         previous_status, next_status, event_payload)
-       VALUES ($1,$2,'provider',$3,$4,$5,$6,'{}'::jsonb)`,
+         previous_status, next_status, event_payload, idempotency_key)
+       VALUES ($1,$2,'provider',$3,$4,$5,$6,'{}'::jsonb,$7)`,
       [booking.id, provider, actor, `booking.${body.action}`, booking.status, nextStatus],
     );
     if (booking.request_id && nextStatus === 'cancelled') {
@@ -1124,8 +1124,8 @@ async function customerBookingAction(request, pool, body) {
     await client.query(
       `INSERT INTO public.provider_service_booking_events
         (booking_id, provider_id, actor_type, actor_user_id, event_type,
-         previous_status, next_status, event_payload)
-       VALUES ($1,$2,'customer',$3,$4,$5,$6,'{}'::jsonb)`,
+         previous_status, next_status, event_payload, idempotency_key)
+       VALUES ($1,$2,'customer',$3,$4,$5,$6,'{}'::jsonb,$7)`,
       [booking.id, booking.provider_id, auth.user.id, `booking.${body.action}`, booking.status, nextStatus],
     );
     await client.query('COMMIT');
