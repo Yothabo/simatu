@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-060",
+  "command": "complete",
+  "taskId": "SIM-050",
+  "args": {
+    "evidence": "SIM-050 implementation and verification are complete on codex/simatu-work. Final Build Verification 52764510862 passed task governance, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all 269 unit tests across 36 files. Supabase Read-Only Audit 52764510964 passed. Final diff review was recorded by req-20261230-059. The canonical client and SQL seeds match exactly at 18 service categories and 173 subcategories. Service-only taxonomy, independent capability controls, provider service onboarding/publishing and negotiation opt-in, database booking-request enforcement, Super Admin taxonomy controls, provider discovery projections, Moodboard integration and regression coverage are committed. No database migration was applied, no hosted writes occurred, and no deployment or Beta/main operation occurred.",
+    "outstanding": [
+      "Authoritative live suitable-slot, capacity, exception, timezone and booking-conflict calculations are not yet implemented; discovery labels configured schedules as unverified and does not claim confirmed availability. Continue with the provider booking lifecycle work in SIM-051.",
+      "Provider geolocation and a governed rating/review projection are not available in the audited schema; distance and average rating remain null, while completed non-test booking experience is disclosed.",
+      "Existing provider services are intentionally not auto-mapped from mixed legacy categories; Super Admins must assign canonical service taxonomy before those services become discoverable.",
+      "The additive service taxonomy migration remains unapplied to Supabase and requires separate explicit authorization before execution."
+    ]
+  }
+}
