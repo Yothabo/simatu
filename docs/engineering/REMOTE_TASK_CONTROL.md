@@ -10,8 +10,8 @@ Simatu task lifecycle operations can be submitted through GitHub without a local
 - Requests use a strict version-1 JSON schema and an explicit task-controller command allowlist. Values are passed as argument arrays; no shell command is evaluated.
 - Processing is serialized. The processor restores the committed request file before invoking the task controller so the controller sees a clean working tree.
 - A request remains in `task-requests/inbox/` if validation, task-controller execution, verification or push fails. It is moved to `task-requests/processed/` only after every required check passes and the processed commit is pushed.
-- Processed request IDs cannot be reused. GITHUB_TOKEN-generated commits do not recursively trigger the processor.
-- Each successful request runs task validation, scope guard, task-controller tests, TypeScript, architecture checks, production build and unit tests before the bot commits the result.
+- Processed request IDs cannot be reused for new commands. Re-delivery of the exact original request is idempotent: the processor verifies the original commit against its successful archive and exits without rerunning the controller or changing the branch. A mismatched or unsuccessful archive is rejected. GITHUB_TOKEN-generated commits do not recursively trigger the processor.
+- Task-only changes run the dedicated lightweight **Simatu Task Governance** workflow (register validation, scope guard and task-controller/remote-processor regression tests). Application changes run **Simatu Build Verification** (TypeScript, architecture, production build and full unit tests). Supabase metadata audit runs only for database-path changes or manual dispatch. Request processing repeats the lightweight task checks before archiving.
 
 ## Submit a request in GitHub
 
@@ -19,9 +19,9 @@ Simatu task lifecycle operations can be submitted through GitHub without a local
 2. Create a file at `task-requests/inbox/req-YYYYMMDD-NNN.json` (use a unique lowercase ID of 6–48 characters containing letters, digits and hyphens).
 3. Use one of the JSON shapes below. The top-level fields are always `version`, `requestId`, `command`, `taskId` and `args`.
 4. Commit only that one request file to `codex/simatu-work`. The workflow starts automatically.
-5. Follow the **Simatu Build Verification** run and its **Process owner task request** job in GitHub Actions. On success, the request appears under `task-requests/processed/`; on failure, it remains in the inbox with the workflow log explaining the rejected request or failed check.
+5. Follow the **Simatu Task Governance** run and its **Process owner task request** job in GitHub Actions. On success, the request appears under `task-requests/processed/`; on failure, it remains in the inbox with the workflow log explaining the rejected request or failed check.
 
-To retry a failed request after correcting the cause, rerun the failed **Simatu Build Verification** workflow run or commit a corrected version of the same inbox file while it remains pending. Do not reuse a processed ID.
+To retry a failed request after correcting the cause, rerun the failed **Simatu Task Governance** workflow run or commit a corrected version of the same inbox file while it remains pending. Re-running an already successful delivery is safe and idempotent; do not submit a different command under a processed ID.
 
 ## Request schema and commands
 
