@@ -260,9 +260,9 @@ test('resolves completed SIM-060 scope for SIM-050 historical path reconciliatio
     status: 'complete',
     scope: ['scripts/task-controller.mjs', 'tests/task-controller.test.mjs', 'docs/engineering']
   };
-  expect(resolveDelegatedTask({ id: 'SIM-050' }, [completedGovernanceTask])).toBe(completedGovernanceTask);
-  expect(resolveDelegatedTask({ id: 'SIM-050' }, [])).toBeNull();
-  expect(resolveDelegatedTask({ id: 'SIM-051' }, [completedGovernanceTask])).toBeNull();
+  assert.equal(resolveDelegatedTask({ id: 'SIM-050' }, [completedGovernanceTask]), completedGovernanceTask);
+  assert.equal(resolveDelegatedTask({ id: 'SIM-050' }, []), null);
+  assert.equal(resolveDelegatedTask({ id: 'SIM-051' }, [completedGovernanceTask]), null);
 });
 
 test('defers committed governance files only to the explicitly scoped SIM-060 task', () => {
