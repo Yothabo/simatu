@@ -2,6 +2,7 @@ import { Pool } from 'pg';
 import { canViewMarketplaceTestFixtures } from './_shared/marketplace-test-fixtures.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 import { handleServiceRequestRoute } from './_shared/service-request-operations.mjs';
+import { handleProviderCommissionRoute } from './provider-commission.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
@@ -42,6 +43,8 @@ export default async function handler(request) {
   const body = ['PATCH', 'POST'].includes(request.method)
     ? await request.json().catch(() => null)
     : {};
+  const commissionResponse = await handleProviderCommissionRoute(request, pool);
+  if (commissionResponse) return commissionResponse;
   const serviceRequestResponse = await handleServiceRequestRoute(request, pool, body);
   if (serviceRequestResponse) return serviceRequestResponse;
   if (request.method === 'POST') return json({ error: 'Unsupported provider booking action.' }, 400);
