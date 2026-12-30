@@ -400,7 +400,7 @@ function read() {
 
 const ARCHIVE = path.join(ROOT, 'tasks', 'archive.json');
 
-export function archiveTasks(data, taskIds, reason, existingArchive = null) {
+export function archiveTasks(data, taskIds, reason, existingArchive = null, options = {}) {
   if (!Array.isArray(taskIds) || taskIds.length === 0) throw new Error('Archiving requires at least one task ID.');
   if (typeof reason !== 'string' || !reason.trim()) throw new Error('Archiving requires a non-empty reason.');
   if (new Set(taskIds).size !== taskIds.length) throw new Error('Archive task IDs must be unique.');
@@ -410,8 +410,12 @@ export function archiveTasks(data, taskIds, reason, existingArchive = null) {
   const selected = taskIds.map(id => {
     const task = data.tasks.find(item => item.id === id);
     if (!task) throw new Error('Task not found for archival: ' + id);
-    if (['active', 'paused', 'queued', 'standing'].includes(task.status) || isStandingTask(task)) {
+    if (['active', 'queued', 'standing'].includes(task.status) || isStandingTask(task)
+      || (task.status === 'paused' && !Array.isArray(options.supersededIds || []) || false)) {
       throw new Error('Cannot archive an executable or standing task: ' + id + ' (' + task.status + ').');
+    }
+    if (task.status === 'paused' && !(options.supersededIds || []).includes(id)) {
+      throw new Error('Paused tasks may be archived only when explicitly marked superseded: ' + id + '.');
     }
     if (archivedIds.has(id)) throw new Error('Task is already present in the archive: ' + id);
     return task;
@@ -638,7 +642,8 @@ function execute(command, args) {
     const existingArchive = fs.existsSync(ARCHIVE)
       ? JSON.parse(fs.readFileSync(ARCHIVE, 'utf8'))
       : { version: 1, entries: [] };
-    const archive = archiveTasks(data, ids, reason, existingArchive);
+    const supersededIds = (values['superseded-ids'] || '').split(';').map(item => item.trim()).filter(Boolean);
+    const archive = archiveTasks(data, ids, reason, existingArchive, { supersededIds });
     write(data, archive);
     console.log('Archived ' + ids.length + ' task(s); live register now contains ' + data.tasks.length + '.');
     return;
