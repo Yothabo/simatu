@@ -138,7 +138,7 @@ export default async function handler(request) {
         ) THEN 0 ELSE 1 END,
         md5(s.id::text || date_trunc('day', NOW())::date::text || COALESCE($6::text, ''))
       LIMIT $7
-    `, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);`, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);
+    `, [serviceId, categorySlug, subcategorySlug, deliveryMode, search, requestedAt || '', limit, canViewMarketplaceTestFixtures()]);
 
     return json({
       services: result.rows.map((row) => ({
