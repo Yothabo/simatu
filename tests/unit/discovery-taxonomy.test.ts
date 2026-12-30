@@ -85,6 +85,8 @@ describe('service marketplace discovery taxonomy', () => {
     expect(migration).not.toContain('NOT subcategory_row.booking_request_enabled');
     expect(migration).toContain('v_status_changed OR v_category_changed OR v_subcategory_changed');
     expect(migration).toContain('provider_service_prices_active_discovery_idx');
+    expect(migration).toContain('CREATE OR REPLACE FUNCTION public.enforce_service_booking_request_capability()\\nRETURNS TRIGGER LANGUAGE plpgsql AS $');
+    expect(migration).toContain('END $;\\n\\nDROP TRIGGER IF EXISTS trg_enforce_service_booking_request_capability');
     expect(migration).toContain('REVOKE ALL ON TABLE public.service_taxonomy_categories');
     expect(migration).toContain('"handyman-services"');
     const categorySeedStart = migration.indexOf('WITH categories(slug,name,description,sort_order,subcategories)');
