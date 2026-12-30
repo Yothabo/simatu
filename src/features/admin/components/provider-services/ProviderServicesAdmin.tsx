@@ -47,6 +47,7 @@ type ProviderService = {
   subcategory_name: string | null;
   service_category_slug: string | null;
   service_subcategory_slug: string | null;
+  negotiation_enabled: boolean;
   provider_approval_category_name?: string;
   prices: ServicePrice[];
 };
@@ -98,6 +99,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
   const [serviceSubcategorySlug, setServiceSubcategorySlug] = useState('');
   const [deliveryModel, setDeliveryModel] = useState('appointment');
   const [deliveryMode, setDeliveryMode] = useState('at_provider');
+  const [negotiationEnabled, setNegotiationEnabled] = useState(false);
   const [duration, setDuration] = useState('60');
   const [priceType, setPriceType] = useState('fixed');
   const [amount, setAmount] = useState('');
@@ -164,6 +166,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
     setServiceSubcategorySlug('');
     setDeliveryModel('appointment');
     setDeliveryMode('at_provider');
+    setNegotiationEnabled(false);
     setDuration('60');
     setPriceType('fixed');
     setAmount('');
@@ -195,6 +198,7 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
           serviceSubcategorySlug: serviceSubcategorySlug || null,
           deliveryModel,
           deliveryMode,
+          negotiationEnabled,
           durationMinutes: duration === '' ? null : Number(duration),
           price,
         }),
@@ -342,6 +346,13 @@ export default function ProviderServicesAdmin({ accessToken }: Props) {
                 <option value="at_provider">At provider</option><option value="at_customer">At customer</option><option value="remote">Remote</option><option value="venue">At venue</option><option value="hybrid">Hybrid</option>
               </select>
             </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 12, color: 'var(--admin-text-secondary)' }}>
+              <input type="checkbox" checked={negotiationEnabled} onChange={(event) => setNegotiationEnabled(event.target.checked)} />
+              Allow price negotiation for this service
+            </label>
+            <p style={{ margin: '-3px 0 0', fontSize: 11, color: 'var(--admin-text-secondary)' }}>
+              Negotiation is available only when the platform enables it for both the selected category and subcategory.
+            </p>
             <label style={labelStyle}>Duration (minutes)
               <input type="number" min="1" max="10080" style={fieldStyle} value={duration} onChange={(event) => setDuration(event.target.value)} />
             </label>
