@@ -40,6 +40,30 @@ describe('remote task request schema', () => {
     const register = { activeTaskId: 'SIM-050', tasks: [{ id: 'SIM-050', status: 'active' }] };
     expect(() => assertTaskTarget(record, register)).not.toThrow();
   });
+  it('validates and forwards owner-authorized task archive compaction', () => {
+    const archive = request({
+      command: 'archive',
+      taskId: 'SIM-065',
+      args: {
+        ids: ['SIM-001', 'SIM-043', 'SIM-064'],
+        reason: 'Completed and superseded tasks are retained in the audit archive.',
+        supersededIds: ['SIM-043']
+      }
+    });
+    expect(buildControllerArgs(validateRequest(archive, archive.requestId))).toEqual([
+      'archive', 'SIM-065', '--ids', 'SIM-001;SIM-043;SIM-064',
+      '--reason', 'Completed and superseded tasks are retained in the audit archive.',
+      '--superseded-ids', 'SIM-043'
+    ]);
+    expect(() => validateRequest({ ...archive, args: { ...archive.args, supersededIds: ['SIM-002'] } }, archive.requestId))
+      .toThrow(/must be included/);
+    expect(() => validateRequest({ ...archive, args: { ...archive.args, ids: ['SIM-9999'] } }, archive.requestId))
+      .toThrow(/invalid value/);
+    expect(() => assertTaskTarget(archive, {
+      activeTaskId: 'SIM-065',
+      tasks: [{ id: 'SIM-065', status: 'active' }]
+    })).not.toThrow();
+  });
   it('validates and forwards owner-authorized task scope amendments', () => {
     const amendment = request({
       command: 'amend-scope',
