@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-052",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T17:51:53.677Z",
+  "updatedAt": "2026-12-30T17:55:11.841Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3217,7 +3217,7 @@
       "title": "Implement auditable provider commission ledger and monthly statements",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [
         "SIM-051"
@@ -3250,6 +3250,10 @@
         "inspect": {
           "evidence": "INSPECT complete on codex/simatu-work. Read the SIM-052 acceptance criteria, SIM-051 architecture record, provider booking/request API, service-request lifecycle operations, booking foundation migration, canonical provider identity/request/booking migration, admin commission-policy endpoint, finance architecture and finance/legal role boundaries. Findings: (1) provider_commission_policies is the only existing commission-specific schema; it stores one globally active effective-dated basis-point policy, has no seeded rate, and is mutable by the Super Admin policy endpoint. (2) request creation and matching read the active policy; the provider feed computes estimated commission and provider net. (3) accept_service_request locks request/provider/service/recipient, resolves the mutually accepted ZAR price, snapshots commission_basis_points_snapshot on provider_service_bookings and creates a confirmed booking, but creates no commission obligation, provider balance, hold, journal or allocation. (4) provider and customer booking lifecycle commands update status and append immutable booking events; completion, cancellation, no-show and dispute currently have no ledger side effects or dispute-resolution command. (5) the legacy provider-bookings admin PATCH path independently updates provider_service_bookings status and also has no commission handling, so all Simatu-origin booking entry paths must be mapped before implementation. (6) client service payment is explicitly direct to provider via cash/EFT/provider-controlled link; SIM-051 states SIM-052 owns provider balances/holds/ledger and does not implement a wallet. (7) finance architecture requires balanced immutable journals, traceable reversals, effective-dated approved agreements, separation of platform/provider funds and professional review of accounting/tax treatment. No commission ledger, provider-funded balance, top-up, cost-centre allocation ledger or monthly statement implementation was found in the inspected scope. Existing request/booking flows are idempotent and booking lifecycle events are append-only. No files, database schema/data, hosted configuration or deployments changed during INSPECT. References: database/migrations/20261230_002_provider_identity_requests_and_booking_lifecycle.sql; server/functions/_shared/service-request-operations.mjs; server/functions/provider-bookings.mjs; server/functions/admin-provider-network.mjs; docs/architecture/SIM-051_PROVIDER_IDENTITY_REQUEST_AND_BOOKING_LIFECYCLE.md; docs/architecture/FINANCE_ARCHITECTURE.md; docs/architecture/FINANCE_LEGAL_AND_COMPLIANCE_ROLES.md.",
           "completedAt": "2026-12-30T17:51:53.676Z"
+        },
+        "assess": {
+          "evidence": "ASSESS complete on codex/simatu-work. Cross-checked the INSPECT findings against the finance architecture, legal/compliance role boundaries, canonical booking lifecycle and both API mutation paths. Key design constraints and decisions for PLAN: (1) retain provider_commission_policies as the effective-dated source of commission terms, but add explicit approval/activation governance and immutable booking snapshots; do not seed or assume 10% or any other rate. A missing/unapproved active policy must fail closed for new Simatu bookings rather than silently creating a zero-fee or unpriced obligation. (2) commission is a provider obligation generated only for bookings accepted through Simatu, including repeat/existing clients; never infer obligations from private bookings. Calculate against the final mutually agreed booking amount, in integer minor units and ZAR, with deterministic rounding documented. (3) acceptance must atomically lock/check provider available funds, create the commission hold, append balanced journal entries and preserve the booking snapshot; reject acceptance with exact shortfall if funds are insufficient. The existing acceptance transaction is the canonical point to extend. (4) all booking status mutation paths must call shared transactional ledger operations: provider/customer lifecycle commands, admin legacy PATCH and any expiry/dispute resolution path. Completion captures held commission once; cancellation/expiry/provider-favourable dispute releases it; disputed status retains the hold pending an authorised resolution. No direct status mutation may bypass ledger invariants. (5) use append-only journal transactions and balanced debit/credit lines, with unique source-event/idempotency keys and reversal/adjustment transactions instead of editing posted records. Provider balance projections must be reproducible from journals; separate available, held and captured amounts. Do not model customer payments or provider payouts as Simatu-held funds. (6) top-ups require independently verified evidence, actor/approver separation, reconciliation and reversal controls. Keep live top-up collection/activation disabled pending South African legal/accounting advice on provider stored credit, safeguarding, refunds, tax and community allocations; do not imply a regulated wallet or accept client funds. (7) separate provider commission subledger from internal commission allocation/cost-centre ledger. Allocation categories are infrastructure/operations, discovery/acquisition, community investment, promotions/benefits and retained operating contribution; percentages remain draft/unapproved, must total 100% before activation, and actual expenses/community spending require their own evidence-backed records. Never expose vendor/domain/infrastructure line items in provider statements. (8) monthly provider statements are immutable period snapshots with opening/closing provider-funded balance, booking count/gross agreed service value, per-booking commission, holds/releases/captures, verified top-ups/adjustments and high-level allocation labels; provide deterministic regeneration/reconciliation and avoid treating statement generation as a financial posting. (9) identify and gate legacy admin status PATCH and scheduled expiry handling to prevent bypasses; add database constraints/RLS/service-role boundaries and tests for concurrent acceptance, idempotent replay, insufficient funds, every lifecycle path, balanced journals, reversals, tamper evidence, allocation totals and statement period boundaries. (10) deployment of schema/data changes and live top-ups are outside this approval; no database writes/migrations were run. No implementation changes were made during ASSESS. Legal/accounting approval and owner decisions on the commission rate/allocation split remain explicit launch blockers. References: docs/architecture/FINANCE_ARCHITECTURE.md (commission, accounting journals, obligations, payment separation and settlement); docs/architecture/FINANCE_LEGAL_AND_COMPLIANCE_ROLES.md; database/migrations/20261230_002_provider_identity_requests_and_booking_lifecycle.sql; server/functions/_shared/service-request-operations.mjs; server/functions/provider-bookings.mjs; server/functions/admin-provider-network.mjs.",
+          "completedAt": "2026-12-30T17:55:11.841Z"
         }
       },
       "checkpoints": [
@@ -3257,6 +3261,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-30T17:51:53.676Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-30T17:55:11.841Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -3269,7 +3281,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-30T17:51:53.676Z",
+      "updatedAt": "2026-12-30T17:55:11.841Z",
       "workstream": "service-marketplace",
       "queueSequence": 29,
       "blocksProduction": false,
