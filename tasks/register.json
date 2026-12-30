@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:27:09.869Z",
+  "updatedAt": "2026-12-30T23:28:21.659Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10469,6 +10469,7 @@
         "docs/engineering/REMOTE_TASK_CONTROL.md",
         "scripts/process-task-request.mjs",
         "scripts/task-controller.mjs",
+        "tasks/archive.json",
         "tasks/ideas.md",
         "tasks/register.json",
         "tests/task-controller.test.mjs",
@@ -10554,7 +10555,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T23:27:09.869Z",
+      "updatedAt": "2026-12-30T23:28:21.659Z",
       "activatedAt": "2026-12-30T23:00:21.831Z",
       "pauseHistory": [
         {
@@ -10586,6 +10587,15 @@
           ],
           "reason": "Owner-authorized extension to separate task-only governance verification from application build verification and Supabase metadata audits, and to add a lightweight side-idea queue independent of execution tasks.",
           "amendedAt": "2026-12-30T23:11:14.605Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        },
+        {
+          "added": [
+            "tasks/archive.json"
+          ],
+          "reason": "SIM-065 approved plan includes moving completed and superseded legacy task records into a separate immutable audit archive while keeping the live register compact. The task controller remains the only writer of the live register and archive.",
+          "amendedAt": "2026-12-30T23:28:21.658Z",
           "statusAtAmendment": "paused",
           "actor": "repository-owner"
         }

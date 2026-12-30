@@ -8,5 +8,12 @@
       "tasks/archive.json"
     ],
     "reason": "SIM-065 approved plan includes moving completed and superseded legacy task records into a separate immutable audit archive while keeping the live register compact. The task controller remains the only writer of the live register and archive."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T23:28:22.312Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52862001472",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52862001472"
   }
 }
