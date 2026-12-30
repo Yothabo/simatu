@@ -8,7 +8,7 @@ export async function requireProviderMember(request, pool, {
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
   if (!token || token.length > 8192) return { error: 'Authentication required.', status: 401 };
 
-  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\\/+$/, '');
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
   const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !supabaseKey) return { error: 'Provider authentication is not configured.', status: 503 };
 
