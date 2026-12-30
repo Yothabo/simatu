@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-051",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T16:31:50.427Z",
+  "updatedAt": "2026-12-30T16:34:21.367Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3186,6 +3186,12 @@
             "status": "passed",
             "details": "Simatu Build Verification run 52791687980 passed task-register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests. Supabase Read-Only Audit run 52791688005 also passed. No database writes or migrations were applied.",
             "recordedAt": "2026-12-30T16:31:50.426Z"
+          },
+          {
+            "name": "SIM-051 source diff review",
+            "status": "passed",
+            "details": "Reviewed the complete baseline-to-head diff (26b598dd5dd475c83062c8b643e649b51bb96c03..31a6ee63b27f8ff1181aafebdc17b4fabd29957c). All 23 implementation source paths are within SIM-051 scope. Three in-scope paths are absent from the task changedFiles ledger: server/functions/provider-discovery.mjs, tests/unit/provider-discovery-contract.test.ts and tests/unit/provider-service-catalogue-api.test.ts. Their changes were inspected and are relevant to canonical provider discovery and its regression coverage. Record this metadata omission as an outstanding reconciliation item; no out-of-scope source paths were found.",
+            "recordedAt": "2026-12-30T16:34:21.366Z"
           }
         ]
       },
