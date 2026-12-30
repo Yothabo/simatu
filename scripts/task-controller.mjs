@@ -410,8 +410,7 @@ export function archiveTasks(data, taskIds, reason, existingArchive = null, opti
   const selected = taskIds.map(id => {
     const task = data.tasks.find(item => item.id === id);
     if (!task) throw new Error('Task not found for archival: ' + id);
-    if (['active', 'queued', 'standing'].includes(task.status) || isStandingTask(task)
-      || (task.status === 'paused' && !Array.isArray(options.supersededIds || []) || false)) {
+    if (['active', 'queued', 'standing'].includes(task.status) || isStandingTask(task)) {
       throw new Error('Cannot archive an executable or standing task: ' + id + ' (' + task.status + ').');
     }
     if (task.status === 'paused' && !(options.supersededIds || []).includes(id)) {
