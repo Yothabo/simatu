@@ -214,7 +214,7 @@ function processorTestRunner(failureAt, controllerCalls = []) {
       if (failureAt === 'controller') throw new Error('Simulated task-controller failure.');
       return;
     }
-    if (command === 'npm' && args[0] === 'run' && args[1] === 'test:unit' && failureAt === 'unit-tests') {
+    if (command === 'npm' && args[0] === 'run' && args[1] === 'task:test' && failureAt === 'task-tests') {
       throw new Error('Simulated unit-test failure.');
     }
     if (command === 'npm' || command === 'npx') return;
@@ -223,7 +223,7 @@ function processorTestRunner(failureAt, controllerCalls = []) {
 }
 
 describe('remote task request transaction semantics', () => {
-  it.each(['controller', 'unit-tests'])('retains the committed inbox request when %s execution fails', (failureAt) => {
+  it.each(['controller', 'task-tests'])('retains the committed inbox request when %s execution fails', (failureAt) => {
     const fixture = createProcessorFixture();
     try {
       expect(() => processTaskRequest({
