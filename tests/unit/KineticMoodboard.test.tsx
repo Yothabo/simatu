@@ -62,7 +62,7 @@ describe('service-first KineticMoodboard', () => {
     expect(fetch).not.toHaveBeenCalledWith('/api/marketplace-products', expect.anything());
   });
 
-  it('renders only server-enabled categories and subcategories', async () => {
+  it('keeps the full local category and subcategory catalogue when server metadata is partial', async () => {
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes('/api/marketplace-discovery-tiles')) {
@@ -85,11 +85,31 @@ describe('service-first KineticMoodboard', () => {
 
     const categoryTile = await screen.findByRole('button', { name: 'Beauty & Grooming: Beauty services' });
     expect(categoryTile).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Home & Property:/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Home & Property:/i })).toBeInTheDocument();
 
     fireEvent.click(categoryTile);
     expect(await screen.findByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Hair Styling And Treatment' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
+  });
+
+  it('renders the local 64-tile Moodboard when the taxonomy API is unavailable', async () => {
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input).includes('/api/marketplace-discovery-tiles')) {
+        throw new TypeError('Database unavailable');
+      }
+      return new Response(JSON.stringify({ services: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+
+    expect(screen.getByRole('button', { name: /Beauty & Grooming:/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Home & Property:/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Technology & Digital:/i })).toBeInTheDocument();
+    expect(screen.queryByText('Service discovery is temporarily unavailable. Please try again shortly.')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Lifestyle & Personal Assistance:/i })).toBeInTheDocument();
   });
 
   it('offers category-only predictive search', () => {
