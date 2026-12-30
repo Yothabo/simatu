@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-038",
+  "command": "record-check",
+  "taskId": "SIM-065",
+  "args": {
+    "name": "Task archive integrity",
+    "status": "passed",
+    "details": "Verified tasks/archive.json contains 49 unique original task records, including the explicitly superseded paused SIM-043 record. The live register contains 16 current records, and completed dependencies were removed without leaving unknown references."
+  }
+}
