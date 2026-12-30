@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T23:14:04.125Z",
+  "updatedAt": "2026-12-30T23:16:32.024Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10456,7 +10456,7 @@
       "title": "Simplify task register and lifecycle governance",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [
         "SIM-064"
@@ -10483,6 +10483,12 @@
         "assess": {
           "evidence": "INSPECT complete. Audited the live register (64 task records, approximately 774 KB / 10.5k lines), controller lifecycle, remote request processor and CI workflows. Confirmed completed tasks retain full stage narratives/checkpoints/changed-file lists despite Git and CI being authoritative history; complete records also remain in dependency lists. Identified large legacy blocked task groups from the superseded dual product-commerce programme, plus a paused/queued service-only execution set. Confirmed request-only commits currently trigger the full application build/test suite and Supabase audit, and duplicate delivery of an already processed request can fail instead of being idempotently cleaned up. Plan: compact register to active/paused/queued/blocked/standing execution only; retire completed and superseded legacy tasks; satisfy dependencies by removing retired-complete IDs; preserve only minimal pause state; add a separate ideas queue; make request processing idempotent; split lightweight task governance CI from application CI; retain Git/CI as the historical record. No application, database or deployment changes made.",
           "completedAt": "2026-12-30T23:06:18.659Z"
+        },
+        "plan": {
+          "evidence": "PLAN approved under the owner's standing authorization for necessary repository and task-governance corrections. Implementation will: (1) compact tasks/register.json to the current execution set, retaining active, paused, queued, still-relevant blocked and standing tasks while retiring completed history and superseded product-commerce tasks; preserve the Git/CI audit trail and repair dependencies when completed tasks are retired; (2) preserve minimal resumable state for paused tasks; (3) add tasks/ideas.md as a separate non-executable side-idea queue; (4) make duplicate delivery of already processed request IDs idempotent by validating the archived record and returning success without mutating state; (5) split task-only governance CI from application build and Supabase read-only audit workflows using precise path filters; (6) update remote task-control documentation and README. Keep the task controller as the only writer of tasks/register.json, keep request processing owner-only and restricted to codex/simatu-work, preserve branch safety, and do not perform database writes or deployments. Add regression tests for archive compaction, dependency cleanup, idempotent request replay, and workflow path selection.",
+          "completedAt": "2026-12-30T23:16:32.023Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "d76230a0f005c430f4403398bff6f3f58a9c8c09"
         }
       },
       "checkpoints": [
@@ -10509,6 +10515,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-30T23:16:32.023Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -10518,7 +10532,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T23:14:04.125Z",
+      "updatedAt": "2026-12-30T23:16:32.023Z",
       "activatedAt": "2026-12-30T23:00:21.831Z",
       "pauseHistory": [
         {
