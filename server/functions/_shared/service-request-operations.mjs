@@ -66,6 +66,9 @@ async function createRequest(request, pool, body) {
   if (deliveryMode === 'at_customer' && (exactAddress.length < 5 || exactAddress.length > 240)) {
     return json({ error: 'An exact service address is required for an at-customer request.' }, 400);
   }
+  if (deliveryMode === 'at_customer' && !disclosureConsent) {
+    return json({ error: 'Consent is required to release the exact service address to the accepted provider.' }, 400);
+  }
   if (exactAddress.length > 240) return json({ error: 'The exact address is too long.' }, 400);
   if ((latitude === null) !== (longitude === null)
     || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90
@@ -78,6 +81,10 @@ async function createRequest(request, pool, body) {
   if (publicBudgetMinor !== null && (!Number.isSafeInteger(publicBudgetMinor) || publicBudgetMinor < 0)
     || privateBudgetCeilingMinor !== null && (!Number.isSafeInteger(privateBudgetCeilingMinor) || privateBudgetCeilingMinor < 0)) {
     return json({ error: 'Budget amounts must be non-negative integer minor units.' }, 400);
+  }
+  if (publicBudgetMinor !== null && privateBudgetCeilingMinor !== null
+    && privateBudgetCeilingMinor < publicBudgetMinor) {
+    return json({ error: 'Your private maximum budget cannot be lower than the public budget you share.' }, 400);
   }
 
   const client = await pool.connect();
