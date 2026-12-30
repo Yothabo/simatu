@@ -62,6 +62,36 @@ describe('service-first KineticMoodboard', () => {
     expect(fetch).not.toHaveBeenCalledWith('/api/marketplace-products', expect.anything());
   });
 
+  it('renders only server-enabled categories and subcategories', async () => {
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/marketplace-discovery-tiles')) {
+        return new Response(JSON.stringify({
+          tiles: [{
+            category_slug: 'beauty-grooming',
+            category_name: 'Beauty & Grooming',
+            subtitle: 'Beauty services',
+            visible_subcategory_slugs: ['nails-and-nail-art'],
+          }],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ services: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+
+    const categoryTile = await screen.findByRole('button', { name: 'Beauty & Grooming: Beauty services' });
+    expect(categoryTile).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Home & Property:/i })).not.toBeInTheDocument();
+
+    fireEvent.click(categoryTile);
+    expect(await screen.findByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hair Styling And Treatment' })).not.toBeInTheDocument();
+  });
+
   it('offers category-only predictive search', () => {
     render(
       <MemoryRouter>
