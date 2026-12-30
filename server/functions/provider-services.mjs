@@ -23,6 +23,8 @@ const fieldMap = {
   description: 'description',
   marketplaceCategoryId: 'marketplace_category_id',
   marketplaceSubcategoryId: 'marketplace_subcategory_id',
+  serviceCategorySlug: 'service_category_slug',
+  serviceSubcategorySlug: 'service_subcategory_slug',
   deliveryModel: 'delivery_model',
   deliveryMode: 'delivery_mode',
   durationMinutes: 'duration_minutes',
@@ -47,6 +49,8 @@ function validateCore(body) {
   if (typeof body.slug !== 'string' || !slugPattern.test(body.slug)) return 'Service slug must use lowercase letters, numbers and hyphens.';
   if (!uuidPattern.test(String(body.marketplaceCategoryId || ''))) return 'A valid marketplaceCategoryId is required.';
   if (body.marketplaceSubcategoryId != null && !uuidPattern.test(String(body.marketplaceSubcategoryId))) return 'marketplaceSubcategoryId must be a valid UUID or null.';
+  if (typeof body.serviceCategorySlug !== 'string' || !slugPattern.test(body.serviceCategorySlug)) return 'A canonical serviceCategorySlug is required.';
+  if (body.serviceSubcategorySlug != null && (typeof body.serviceSubcategorySlug !== 'string' || !slugPattern.test(body.serviceSubcategorySlug))) return 'serviceSubcategorySlug must be a valid canonical slug or null.';
   if (!['appointment', 'on_demand', 'consultation', 'project', 'recurring', 'experience'].includes(body.deliveryModel)) return 'A supported deliveryModel is required.';
   if (!['at_provider', 'at_customer', 'remote', 'venue', 'hybrid'].includes(body.deliveryMode)) return 'A supported deliveryMode is required.';
   for (const field of ['durationMinutes', 'bufferBeforeMinutes', 'bufferAfterMinutes', 'leadTimeMinutes', 'bookingWindowDays', 'capacityPerSlot', 'minimumParticipants', 'maximumParticipants']) {
@@ -144,8 +148,8 @@ export default async function handler(request) {
       try {
         await client.query('BEGIN');
         const inserted = await client.query(
-          'INSERT INTO public.provider_services (store_id, name, slug, description, marketplace_category_id, marketplace_subcategory_id, delivery_model, delivery_mode, duration_minutes, buffer_before_minutes, buffer_after_minutes, requires_approval, lead_time_minutes, booking_window_days, capacity_per_slot, minimum_participants, maximum_participants) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING *',
-          [storeId, body.name.trim(), body.slug, body.description ?? null, body.marketplaceCategoryId, body.marketplaceSubcategoryId ?? null, body.deliveryModel, body.deliveryMode, body.durationMinutes ?? null, body.bufferBeforeMinutes ?? 0, body.bufferAfterMinutes ?? 0, body.requiresApproval ?? true, body.leadTimeMinutes ?? 0, body.bookingWindowDays ?? null, body.capacityPerSlot ?? null, body.minimumParticipants ?? null, body.maximumParticipants ?? null],
+          'INSERT INTO public.provider_services (store_id, name, slug, description, marketplace_category_id, marketplace_subcategory_id, service_category_slug, service_subcategory_slug, delivery_model, delivery_mode, duration_minutes, buffer_before_minutes, buffer_after_minutes, requires_approval, lead_time_minutes, booking_window_days, capacity_per_slot, minimum_participants, maximum_participants) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING *',
+          [storeId, body.name.trim(), body.slug, body.description ?? null, body.marketplaceCategoryId, body.marketplaceSubcategoryId ?? null, body.serviceCategorySlug, body.serviceSubcategorySlug ?? null, body.deliveryModel, body.deliveryMode, body.durationMinutes ?? null, body.bufferBeforeMinutes ?? 0, body.bufferAfterMinutes ?? 0, body.requiresApproval ?? true, body.leadTimeMinutes ?? 0, body.bookingWindowDays ?? null, body.capacityPerSlot ?? null, body.minimumParticipants ?? null, body.maximumParticipants ?? null],
         );
         if (body.price && typeof body.price === 'object') {
           const price = body.price;
@@ -174,6 +178,8 @@ export default async function handler(request) {
     if (Object.hasOwn(body, 'slug') && (typeof body.slug !== 'string' || !slugPattern.test(body.slug))) return json({ error: 'Service slug must use lowercase letters, numbers and hyphens.' }, 400);
     if (Object.hasOwn(body, 'marketplaceCategoryId') && !uuidPattern.test(String(body.marketplaceCategoryId))) return json({ error: 'A valid marketplaceCategoryId is required.' }, 400);
     if (Object.hasOwn(body, 'marketplaceSubcategoryId') && body.marketplaceSubcategoryId !== null && !uuidPattern.test(String(body.marketplaceSubcategoryId))) return json({ error: 'marketplaceSubcategoryId must be a valid UUID or null.' }, 400);
+    if (Object.hasOwn(body, 'serviceCategorySlug') && (typeof body.serviceCategorySlug !== 'string' || !slugPattern.test(body.serviceCategorySlug))) return json({ error: 'serviceCategorySlug must be a valid canonical slug.' }, 400);
+    if (Object.hasOwn(body, 'serviceSubcategorySlug') && body.serviceSubcategorySlug !== null && (typeof body.serviceSubcategorySlug !== 'string' || !slugPattern.test(body.serviceSubcategorySlug))) return json({ error: 'serviceSubcategorySlug must be a valid canonical slug or null.' }, 400);
 
     const assignments = fields.map((field, index) => fieldMap[field] + ' = $' + (index + 3));
     const values = fields.map((field) => body[field]);
