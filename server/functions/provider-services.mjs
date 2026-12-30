@@ -302,21 +302,7 @@ export default async function handler(request) {
       if (!eligibility.ok) return json({ error: eligibility.error }, 422);
     }
 
-    const assignments = fields.map((field, index) => fieldMap[field] + ' = 
-    const values = fields.map((field) => body[field]);
-    const result = await pool.query(
-      'UPDATE public.provider_services SET ' + assignments.join(', ') + ', updated_at = NOW() WHERE id = $1 AND store_id = $2 AND status = \'draft\' RETURNING *',
-      [serviceId, storeId, ...values],
-    );
-    if (!result.rowCount) return json({ error: 'Draft service not found or no longer editable.' }, 404);
-    return json({ service: result.rows[0] });
-  } catch (error) {
-    if (['23514', '23503', '23502', '22P02', '22003'].includes(error?.code)) return json({ error: error.message }, 422);
-    console.error('[provider-services] request failed', error?.code || error?.message);
-    return json({ error: 'Provider services are temporarily unavailable.' }, 500);
-  }
-}
- + (index + 3));
+    const assignments = fields.map((field, index) => fieldMap[field] + ' = $' + (index + 3));
     const values = fields.map((field) => body[field]);
     const result = await pool.query(
       'UPDATE public.provider_services SET ' + assignments.join(', ') + ', updated_at = NOW() WHERE id = $1 AND store_id = $2 AND status = \'draft\' RETURNING *',
