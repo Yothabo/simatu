@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:42:10.570Z",
+  "updatedAt": "2026-12-30T23:44:26.851Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2080,6 +2080,16 @@
           "note": "Archived 49 completed or superseded task records.",
           "stage": "implement",
           "createdAt": "2026-12-30T23:42:10.570Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": [
+            "tasks/archive.json"
+          ]
+        },
+        {
+          "note": "Rebuilt the task audit archive from verified historical register 8aea119cc241ff1cd86dce08feaabf3611987e96.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T23:44:26.851Z",
           "branch": "codex/simatu-work",
           "gitStatus": "",
           "changedFiles": [
