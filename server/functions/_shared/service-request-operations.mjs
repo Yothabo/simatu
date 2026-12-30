@@ -196,9 +196,9 @@ async function createRequest(request, pool, body) {
          LEFT JOIN public.service_taxonomy_subcategories sc
            ON sc.category_slug = c.slug AND sc.slug = s.service_subcategory_slug
          LEFT JOIN LATERAL (
-           SELECT l.latitude, l.longitude, l.locality, l.administrative_area
+           SELECT l.latitude, l.longitude, l.locality, l.administrative_area, l.country_code
            FROM public.store_service_locations l
-           WHERE l.provider_id = p.id AND l.is_active IS TRUE
+           WHERE l.provider_id = p.id AND l.is_active IS TRUE AND l.country_code = $8
              AND EXISTS (
                SELECT 1 FROM public.provider_service_coverage location_coverage
                WHERE location_coverage.provider_id = p.id
@@ -207,7 +207,18 @@ async function createRequest(request, pool, body) {
                  AND location_coverage.coverage_type = 'location'
                  AND location_coverage.is_active IS TRUE
              )
-           ORDER BY l.created_at ASC LIMIT 1
+           ORDER BY
+             CASE WHEN $12::numeric IS NULL THEN
+               CASE WHEN lower(l.locality) = lower($6)
+                 AND ($7::text IS NULL OR lower(l.administrative_area) = lower($7)) THEN 0 ELSE 1 END
+             ELSE 0 END,
+             CASE WHEN $12::numeric IS NOT NULL AND l.latitude IS NOT NULL AND l.longitude IS NOT NULL
+               THEN 6371 * acos(LEAST(1.0, GREATEST(-1.0,
+                 sin(radians($13::numeric)) * sin(radians(l.latitude))
+                 + cos(radians($13::numeric)) * cos(radians(l.latitude))
+                 * cos(radians(l.longitude) - radians($14::numeric))
+               ))) ELSE 999999 END,
+             l.created_at ASC LIMIT 1
          ) loc ON TRUE
          WHERE s.status = 'published'
            AND s.service_category_slug = $1
@@ -237,7 +248,7 @@ async function createRequest(request, pool, body) {
                    + cos(radians($13::numeric)) * cos(radians(loc.latitude))
                    * cos(radians(loc.longitude) - radians($14::numeric))
                  ))) <= $15::numeric)
-               OR ($12::numeric IS NULL AND lower(loc.locality) = lower($6)
+               OR ($12::numeric IS NULL AND loc.country_code = $8 AND lower(loc.locality) = lower($6)
                  AND ($7::text IS NULL OR lower(loc.administrative_area) = lower($7)))
              ))
              OR (($3 IN ('at_customer','venue') OR ($3 = 'hybrid' AND s.delivery_mode IN ('at_customer','venue','hybrid'))) AND EXISTS (
