@@ -58,7 +58,9 @@ async function createRequest(request, pool, body) {
   if (idempotencyKey.length < 8 || idempotencyKey.length > 120) {
     return json({ error: 'An Idempotency-Key of 8 to 120 characters is required.' }, 400);
   }
-  if (contactName.length < 2 || contactName.length > 120 || notes.length > 2000) {
+  if (contactName.length < 2 || contactName.length > 120 || notes.length > 2000
+    || /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|https?:\\/\\/|\\+?\\d[\\d\\s()\\-]{6,}\\d/i.test(notes)
+    || /\\b(?:street|road|avenue|drive|unit|flat)\\s+\\w+/i.test(notes)) {
     return json({ error: 'Contact name or service notes are invalid.' }, 400);
   }
   if (deliveryMode === 'at_customer' && (exactAddress.length < 5 || exactAddress.length > 240)) {
@@ -442,7 +444,7 @@ async function requestFeed(request, pool) {
     const result = await pool.query(
       `SELECT r.id AS request_id, r.category_slug, c.name AS category_name,
               r.subcategory_slug, sc.name AS subcategory_name, r.delivery_mode,
-              r.country_code, r.administrative_area, r.locality, r.postal_code,
+              r.country_code, r.administrative_area, r.locality,
               r.requested_starts_at, r.requested_ends_at, r.timezone,
               r.public_budget_minor, r.public_notes, r.expires_at,
               rr.id AS recipient_id, rr.recipient_status, rr.distance_km,
@@ -1288,12 +1290,14 @@ async function customerRequests(request, pool) {
          ON sc.category_slug = c.slug AND sc.slug = r.subcategory_slug
        LEFT JOIN LATERAL (
          SELECT json_agg(json_build_object(
-           'id', o.id, 'provider_id', o.provider_id, 'amount_minor', o.amount_minor,
+           'id', o.id, 'provider_id', o.provider_id, 'provider_name', p.display_name, 'amount_minor', o.amount_minor,
            'currency_code', o.currency_code, 'message', o.message,
            'offer_round', o.offer_round, 'created_by_type', o.created_by_type,
            'offer_status', o.offer_status, 'created_at', o.created_at
          ) ORDER BY o.created_at DESC) AS items
-         FROM public.service_request_offers o WHERE o.request_id = r.id
+         FROM public.service_request_offers o
+         JOIN public.providers p ON p.id = o.provider_id
+         WHERE o.request_id = r.id
        ) offers ON TRUE
        LEFT JOIN LATERAL (
          SELECT count(*) AS provider_count FROM public.service_waitlist_entries w
