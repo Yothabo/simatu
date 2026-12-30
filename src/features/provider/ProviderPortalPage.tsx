@@ -271,6 +271,58 @@ export default function ProviderPortalPage() {
     finally { setBusy(false); }
   }
 
+
+  async function saveLocation(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const payload = await api('/api/provider-bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'save_provider_location', providerId, name: locationName,
+          addressLine1: locationAddress || null, locality: locationLocality,
+          administrativeArea: locationArea || null, postalCode: locationPostal || null,
+          countryCode: 'ZA',
+          ...(locationCoordinates || {}),
+        }),
+      });
+      setCoverageLocationId(payload.location.id);
+      setLocationName(''); setLocationAddress('');
+      setNotice('Private provider location saved.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Location save failed.'); }
+    finally { setBusy(false); }
+  }
+
+  async function saveCoverage(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'save_service_coverage', providerId, serviceId: availabilityServiceId,
+          coverageType,
+          ...(coverageType === 'location' ? { locationId: coverageLocationId } : {}),
+          ...(coverageType !== 'location' ? { countryCode: 'ZA' } : {}),
+          ...(coverageType === 'locality' ? { locality: coverageLocality } : {}),
+          ...(coverageType === 'administrative_area' ? { administrativeArea: coverageArea } : {}),
+          ...(coverageType === 'postal_code' ? { postalCode: coveragePostal } : {}),
+        }),
+      });
+      setNotice('Service coverage saved.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Coverage save failed.'); }
+    finally { setBusy(false); }
+  }
+
+  function useProviderLocation() {
+    if (!navigator.geolocation) { setError('Location is not available in this browser.'); return; }
+    navigator.geolocation.getCurrentPosition(
+      (position) => setLocationCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
+      () => setError('Location permission was not granted. Locality matching remains available.'),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  }
+
   async function saveAvailability(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
     try {
