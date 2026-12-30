@@ -265,7 +265,7 @@ export function amendTaskScope(task, additions, reason) {
   if (!Array.isArray(additions) || additions.length === 0) throw new Error('Scope amendment requires at least one path.');
   if (typeof reason !== 'string' || !reason.trim()) throw new Error('Scope amendment requires a non-empty reason.');
   const validPath = value => typeof value === 'string' && value.trim() === value && value.length <= 180
-    && /^(?!\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))[A-Za-z0-9_./-]+$/.test(value) && !value.endsWith('/');
+    && !value.startsWith('/') && !value.split('/').includes('..') && /^[A-Za-z0-9_./-]+$/.test(value) && !value.endsWith('/');
   if (additions.some(value => !validPath(value))) throw new Error('Scope amendment contains an invalid repository-relative path.');
   if (new Set(additions).size !== additions.length) throw new Error('Scope amendment paths must be unique.');
   const existing = Array.isArray(task.scope) ? task.scope : [];
