@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-062",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T16:56:34.089Z",
+  "updatedAt": "2026-12-30T17:03:58.079Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9937,16 +9937,30 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T17:03:58.079Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 656e4866e69e021482fc5152df2d53d9d73d9633..HEAD",
+          "changedFiles": [
+            "AGENTS.md",
+            "vercel.json"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "AGENTS.md",
+        "vercel.json"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T16:42:49.666Z",
-      "updatedAt": "2026-12-30T16:56:34.088Z",
+      "updatedAt": "2026-12-30T17:03:58.079Z",
       "activatedAt": "2026-12-30T16:45:03.532Z"
     }
   ],
