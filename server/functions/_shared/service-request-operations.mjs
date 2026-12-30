@@ -423,7 +423,7 @@ async function requestFeed(request, pool) {
        ), expired_waitlist AS (
          UPDATE public.service_waitlist_entries w
          SET waitlist_status = 'expired', updated_at = NOW()
-         FROM expired e WHERE w.request_id = e.id AND w.waitlist_status = 'waiting'
+         FROM expired e WHERE w.request_id = e.id AND w.waitlist_status IN ('waiting','offered')
          RETURNING w.request_id
        ), expired_recipients AS (
          UPDATE public.service_request_recipients rr
