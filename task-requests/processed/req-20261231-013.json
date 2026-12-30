@@ -7,5 +7,12 @@
     "name": "Task governance, controller tests, TypeScript, architecture, production build and unit tests",
     "status": "passed",
     "details": "The owner request processor successfully ran task:validate, task:guard, task:test, TypeScript, architecture checks, production build and full unit tests after recording SIM-064 implementation paths. The preceding build workflow also passed. Added generic unique-scope delegation tests and ambiguity rejection tests; full unit suite reported 309 passing tests."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:44:35.156Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52855316430",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52855316430"
   }
 }
