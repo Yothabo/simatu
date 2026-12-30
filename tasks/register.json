@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T23:00:21.832Z",
+  "updatedAt": "2026-12-30T23:03:49.742Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10456,7 +10456,7 @@
       "title": "Simplify task register and lifecycle governance",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P0",
       "dependsOn": [
         "SIM-064"
@@ -10471,8 +10471,22 @@
         "README.md"
       ],
       "acceptanceCriteria": [],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT complete. The generic committed-path resolver currently selects any non-standing task whose declared scope contains every deferred path. It does not exclude queued tasks that have not started implementation. SIM-063 and completed SIM-064 share the governance file scopes, while newly queued SIM-065 also declares overlapping paths. That creates an ambiguous ownership result and prevents SIM-063 from recording its approved implementation paths. The safe rule is to consider only active, paused or completed tasks as eligible delegated owners; queued and blocked tasks have not established implementation ownership. Preserve the legacy SIM-050/SIM-060 path reconciliation behavior. No application, database or deployment changes are needed.",
+          "completedAt": "2026-12-30T23:03:49.742Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-30T23:03:49.742Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -10480,7 +10494,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T22:53:33.247Z",
+      "updatedAt": "2026-12-30T23:03:49.742Z",
       "activatedAt": "2026-12-30T23:00:21.831Z"
     }
   ],
