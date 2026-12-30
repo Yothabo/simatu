@@ -5,5 +5,12 @@
   "taskId": "SIM-063",
   "args": {
     "reason": "Pause briefly while SIM-065 hardens delegated task ownership to ignore queued tasks that have not begun implementation. SIM-063's committed-path reconciliation is ready and requires SIM-064 to be selected as the sole historical owner rather than a newly queued overlapping task. Preserve all implementation and regression evidence."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T22:58:41.008Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52857426156",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52857426156"
   }
 }
