@@ -37,10 +37,10 @@ describe('service-first KineticMoodboard', () => {
 
   it('keeps category and subcategory navigation without loading goods or exposing cart actions', () => {
     const beautyTile = {
-      id: 'beauty',
+      id: 'beauty-grooming',
       image: '/beauty.jpg',
       alt: 'Beauty and care',
-      category: 'Beauty & Care',
+      category: 'Beauty & Grooming',
       title: 'Beauty services',
     };
 
@@ -50,11 +50,11 @@ describe('service-first KineticMoodboard', () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Care: Beauty services' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Grooming: Beauty services' }));
 
-    expect(screen.getByRole('heading', { name: 'Beauty & Care' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Nails' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Beauty Treatments' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Beauty & Grooming' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skincare Treatments' })).toBeInTheDocument();
     expect(screen.getByText(/No published providers match this service category yet/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cart' })).not.toBeInTheDocument();
