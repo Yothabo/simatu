@@ -506,13 +506,18 @@ async function requestFeed(request, pool) {
               rr.id AS recipient_id, rr.recipient_status, rr.distance_km,
               s.id AS service_id, s.name AS service_name,
               price.price_type, COALESCE(counter.amount_minor, price.amount_minor) AS service_amount_minor,
+              commission.commission_policy_id,
               commission.commission_basis_points,
+              COALESCE(commission_account.available_minor, 0) AS commission_available_minor,
               CASE WHEN COALESCE(counter.amount_minor, price.amount_minor) IS NOT NULL AND commission.commission_basis_points IS NOT NULL
                 THEN round(COALESCE(counter.amount_minor, price.amount_minor) * commission.commission_basis_points / 10000.0)::bigint
                 ELSE NULL END AS estimated_commission_minor,
               CASE WHEN COALESCE(counter.amount_minor, price.amount_minor) IS NOT NULL AND commission.commission_basis_points IS NOT NULL
                 THEN COALESCE(counter.amount_minor, price.amount_minor) - round(COALESCE(counter.amount_minor, price.amount_minor) * commission.commission_basis_points / 10000.0)::bigint
                 ELSE NULL END AS estimated_provider_net_minor,
+              CASE WHEN COALESCE(counter.amount_minor, price.amount_minor) IS NOT NULL AND commission.commission_basis_points IS NOT NULL
+                THEN GREATEST(round(COALESCE(counter.amount_minor, price.amount_minor) * commission.commission_basis_points / 10000.0)::bigint - COALESCE(commission_account.available_minor,0), 0)
+                ELSE NULL END AS commission_topup_required_minor,
               (s.negotiation_enabled AND c.negotiation_enabled
                 AND COALESCE(sc.negotiation_enabled, FALSE)) AS negotiation_enabled,
               counter.offer_id AS customer_counter_offer_id,
