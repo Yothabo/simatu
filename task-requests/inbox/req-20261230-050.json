@@ -1,10 +1,9 @@
 {
   "version": 1,
   "requestId": "req-20261230-050",
-  "command": "complete",
+  "command": "review-diff",
   "taskId": "SIM-061",
   "args": {
-    "evidence": "Final review and verification complete. The SIM-050 committed-path recorder now resolves SIM-060's declared scope even after SIM-060 is complete, preserving historical delegated ownership without reopening or modifying the completed task. Regression tests cover completed delegation, missing delegated task, and non-SIM-050 isolation. Operator documentation clarifies that completed scope remains available for historical audit/reconciliation. Build Verification run 52674358250 passed on HEAD 0baa61f2962c83488de4395fd72e198985e57e7a; Supabase Read-Only Audit run 52674358151 also passed. Earlier full build/unit verification and task processor tests passed, and the final documentation correction was reverified. All changed paths were recorded and checked against SIM-061 scope. No outstanding items.",
-    "outstanding": []
+    "confirmed": true
   }
 }
