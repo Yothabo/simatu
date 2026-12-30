@@ -2071,7 +2071,7 @@ export const DISCOVERY_CATEGORY_SLUG_BY_ID: Readonly<Record<string, string>> = {
 export const getDiscoveryCategorySlug = (marketId: string) => marketId;
 export const MOODBOARD_TILE_COUNT = 64;
 
-const categoryEntries = DISCOVERY_MARKETS.map((market) => ({ key: market.id, categorySlug: market.id, item: market }));
+const categoryEntries: Array<{ key: string; categorySlug: string; subcategorySlug?: string; item: MoodboardItem }> = DISCOVERY_MARKETS.map((market) => ({ key: market.id, categorySlug: market.id, item: market }));
 const subcategoryEntries = DISCOVERY_MARKETS.flatMap((market) => (DISCOVERY_SUBCATEGORIES[market.id] || []).map((subcategory) => ({
   key: `${market.id}-${subcategory.id}`, categorySlug: market.id, subcategorySlug: subcategory.id,
   item: { id: `${market.id}-${subcategory.id}`, image: subcategory.image, alt: subcategory.alt, category: market.category, title: subcategory.title },
