@@ -193,11 +193,18 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_internal_costs (
   currency_code CHAR(3) NOT NULL DEFAULT 'ZAR' CHECK (currency_code = 'ZAR'),
   incurred_on DATE NOT NULL,
   evidence_reference TEXT NOT NULL CHECK (length(btrim(evidence_reference)) BETWEEN 4 AND 500),
-  recorded_by UUID REFERENCES public.admins(id) ON DELETE SET NULL,
-  approved_by UUID REFERENCES public.admins(id) ON DELETE RESTRICT,
+  recorded_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS public.provider_commission_internal_cost_approvals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  cost_id UUID NOT NULL UNIQUE REFERENCES public.provider_commission_internal_costs(id) ON DELETE RESTRICT,
+  decision TEXT NOT NULL CHECK (decision IN ('approved','rejected')),
+  recorded_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  reviewed_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  approval_note TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT provider_commission_internal_cost_separation_of_duties
-    CHECK (recorded_by IS NULL OR approved_by IS NULL OR recorded_by <> approved_by)
+  CONSTRAINT provider_commission_internal_cost_approval_separation CHECK (recorded_by <> reviewed_by)
 );
 
 CREATE TABLE IF NOT EXISTS public.provider_commission_community_movements (
@@ -210,9 +217,46 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_community_movements (
   purpose TEXT NOT NULL CHECK (length(btrim(purpose)) BETWEEN 2 AND 500),
   evidence_reference TEXT NOT NULL CHECK (length(btrim(evidence_reference)) BETWEEN 4 AND 500),
   recorded_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
-  approved_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS public.provider_commission_community_movement_approvals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  movement_id UUID NOT NULL UNIQUE REFERENCES public.provider_commission_community_movements(id) ON DELETE RESTRICT,
+  decision TEXT NOT NULL CHECK (decision IN ('approved','rejected')),
+  recorded_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  reviewed_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  approval_note TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT provider_commission_community_separation_of_duties CHECK (recorded_by <> approved_by)
+  CONSTRAINT provider_commission_community_approval_separation CHECK (recorded_by <> reviewed_by)
+);
+
+CREATE TABLE IF NOT EXISTS public.provider_commission_adjustment_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
+  adjustment_direction TEXT NOT NULL CHECK (adjustment_direction IN ('credit','debit')),
+  amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
+  currency_code CHAR(3) NOT NULL DEFAULT 'ZAR' CHECK (currency_code='ZAR'),
+  reason TEXT NOT NULL CHECK (length(btrim(reason)) BETWEEN 8 AND 1000),
+  evidence_reference TEXT NOT NULL CHECK (length(btrim(evidence_reference)) BETWEEN 4 AND 500),
+  requested_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS public.provider_commission_adjustment_approvals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  request_id UUID NOT NULL UNIQUE REFERENCES public.provider_commission_adjustment_requests(id) ON DELETE RESTRICT,
+  decision TEXT NOT NULL CHECK (decision IN ('approved','rejected')),
+  requested_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  reviewed_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  approval_note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT provider_commission_adjustment_separation CHECK (requested_by <> reviewed_by)
+);
+CREATE TABLE IF NOT EXISTS public.provider_commission_adjustment_postings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  request_id UUID NOT NULL UNIQUE REFERENCES public.provider_commission_adjustment_requests(id) ON DELETE RESTRICT,
+  journal_transaction_id UUID NOT NULL UNIQUE REFERENCES public.provider_commission_journal_transactions(id) ON DELETE RESTRICT,
+  posted_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS public.provider_commission_controls (
