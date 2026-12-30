@@ -51,12 +51,27 @@ Advance a stage. Implementation requires the explicit `approved: true` owner app
 }
 ```
 
+Record committed implementation paths after source commits have landed. This is useful when a remote push has already committed the implementation and the automatic working-tree checkpoint cannot see those paths:
+
+```json
+{
+  "version": 1,
+  "requestId": "req-20261230-003",
+  "command": "record-committed",
+  "taskId": "SIM-060",
+  "args": { "base": "0123456789abcdef0123456789abcdef01234567" }
+}
+```
+
+Replace the example SHA with the approved implementation baseline commit: for SIM-050, use its pinned plan-approval commit; for other tasks, use the task-request processor commit that recorded the approved PLAN-to-IMPLEMENT transition. The baseline must be an ancestor of the current branch HEAD. The controller reads committed paths using Git's NUL-delimited `--name-only -z` output, records only paths inside the active task's declared scope, and rejects unassigned paths. SIM-050 may delegate explicitly scoped governance paths to SIM-060; other tasks do not inherit that delegation.
+
 Other supported commands and their exact `args`:
 
 | Command | Required args | Optional args |
 | --- | --- | --- |
 | `create` | `title`, `priority` | `dependsOn`, `scope` |
 | `checkpoint` | `note` | none |
+| `record-committed` | `base` (full 40-character commit SHA) | none |
 | `record-check` | `name`, `status` | `details` |
 | `review-diff` | `confirmed: true` | none |
 | `pause` | `reason` | none |
