@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-064",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T22:12:02.276Z",
+  "updatedAt": "2026-12-30T22:14:50.145Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10276,7 +10276,7 @@
       "title": "Repair governed task-scope amendments and close SIM-063 verification coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10298,6 +10298,12 @@
         "assess": {
           "evidence": "ASSESS completed. Root cause is the lack of a governed scope amendment operation: SIM-063 was paused because the two test files needed for verification were outside its initial scope, and direct register edits are prohibited. The new amendment operation is constrained to queued/paused tasks, validates relative paths and traversal, records an audit entry, and is exposed only through owner-authenticated request processing. Test and build pipeline passed for the new controller and processor implementation.",
           "completedAt": "2026-12-30T22:12:02.276Z"
+        },
+        "plan": {
+          "evidence": "Approved plan committed at docs/architecture/SIM-064_GOVERNED_TASK_SCOPE_AMENDMENTS.md. It defines a constrained owner-only scope amendment operation, audit records, safe path validation, request processor schema and tests, then applies the mechanism to the two missing SIM-063 verification files and resumes SIM-063. Verification includes task governance, controller/processor tests, TypeScript, architecture, production build and full unit tests. Protected branches, hosted database writes and deployments are excluded. The task guard was also corrected to permit a correctly named, in-scope architecture plan artifact during PLAN without requiring implementation-path recording; unrelated documentation remains subject to normal recording. The PLAN artifact guard now uses a safe basename-only match for SIM-NNN_*.md files under docs/architecture.",
+          "completedAt": "2026-12-30T22:14:50.145Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "4179a6f94419ea146270a4b9fe4ba4e7ec27db9f"
         }
       },
       "checkpoints": [
@@ -10316,6 +10322,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-30T22:14:50.145Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -10325,7 +10339,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T21:48:26.626Z",
-      "updatedAt": "2026-12-30T22:12:02.276Z",
+      "updatedAt": "2026-12-30T22:14:50.145Z",
       "activatedAt": "2026-12-30T22:02:51.248Z"
     }
   ],
