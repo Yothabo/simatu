@@ -395,7 +395,10 @@ export function recordCommittedPaths(task, baseSha, runGit = execFileSync, deleg
 }
 
 function read() {
-  return JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
+  let raw = fs.readFileSync(REGISTER, 'utf8');
+  // Recover from the literal backslash-n suffix written by the initial archive writer.
+  if (raw.endsWith('\\n')) raw = raw.slice(0, -2);
+  return JSON.parse(raw);
 }
 
 const ARCHIVE = path.join(ROOT, 'tasks', 'archive.json');
@@ -447,14 +450,14 @@ export function archiveTasks(data, taskIds, reason, existingArchive = null, opti
 
 function write(data, archive = null) {
   const errors = validateRegister(data);
-  if (errors.length) throw new Error(errors.join('\\n'));
+  if (errors.length) throw new Error(errors.join('\n'));
   data.updatedAt = new Date().toISOString();
   fs.mkdirSync(path.dirname(REGISTER), { recursive: true });
   const temporaryPath = REGISTER + '.tmp';
-  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2) + '\\n');
+  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2) + '\n');
   if (archive) {
     const archiveTemporaryPath = ARCHIVE + '.tmp';
-    fs.writeFileSync(archiveTemporaryPath, JSON.stringify(archive, null, 2) + '\\n');
+    fs.writeFileSync(archiveTemporaryPath, JSON.stringify(archive, null, 2) + '\n');
     fs.renameSync(archiveTemporaryPath, ARCHIVE);
   }
   fs.renameSync(temporaryPath, REGISTER);
