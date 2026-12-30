@@ -57,6 +57,16 @@ FROM public.store_provider_profiles sp
 JOIN public.providers p ON p.legacy_store_id = sp.store_id
 ON CONFLICT (provider_id) DO NOTHING;
 
+-- Service-owning legacy tenants without a profile remain draft and manageable.
+INSERT INTO public.provider_profiles(provider_id, display_name, profile_status)
+SELECT p.id, s.name, 'draft'
+FROM public.providers p
+JOIN public.stores s ON s.id = p.legacy_store_id
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.provider_profiles existing_profile WHERE existing_profile.provider_id = p.id
+)
+ON CONFLICT (provider_id) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS public.provider_members (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
