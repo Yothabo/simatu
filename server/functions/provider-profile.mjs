@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { requireAdmin } from './_shared/auth.mjs';
+import { requireVerifiedCustomer } from './_shared/customer-auth.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 
 const pool = new Pool({
@@ -38,6 +39,61 @@ export default async function handler(request) {
     return json({ error: 'Method not allowed.' }, 405);
   }
 
+  const body = request.method === 'POST' ? await request.json().catch(() => null) : null;
+  if (request.method === 'POST' && body?.action === 'create_provider') {
+    const auth = await requireVerifiedCustomer(request);
+    if (auth.error) return json({ error: auth.error }, auth.status);
+    const providerType = body.providerType === 'business' ? 'business' : body.providerType === 'individual' ? 'individual' : null;
+    const displayName = typeof body.displayName === 'string' ? body.displayName.trim() : '';
+    const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+    if (!providerType || displayName.length < 2 || displayName.length > 160
+      || idempotencyKey.length < 8 || idempotencyKey.length > 120) {
+      return json({ error: 'Provider type, display name and an Idempotency-Key are required.' }, 400);
+    }
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query(
+        `SELECT p.id, p.provider_type, p.display_name, p.status, m.member_role
+         FROM public.providers p
+         JOIN public.provider_members m ON m.provider_id = p.id
+         WHERE p.onboarding_idempotency_key = $1 AND m.auth_user_id = $2
+         LIMIT 1`,
+        [idempotencyKey, auth.user.id],
+      );
+      if (existing.rowCount) {
+        await client.query('COMMIT');
+        return json({ provider: existing.rows[0], idempotent_replay: true });
+      }
+      const created = await client.query(
+        `INSERT INTO public.providers(provider_type, display_name, status, onboarding_idempotency_key)
+         VALUES($1,$2,'draft',$3)
+         RETURNING id, provider_type, display_name, status, created_at`,
+        [providerType, displayName, idempotencyKey],
+      );
+      const provider = created.rows[0];
+      await client.query(
+        `INSERT INTO public.provider_profiles(provider_id, display_name, profile_status)
+         VALUES($1,$2,'draft')`,
+        [provider.id, displayName],
+      );
+      await client.query(
+        `INSERT INTO public.provider_members(provider_id, auth_user_id, member_role, membership_status, activated_at)
+         VALUES($1,$2,'owner','active',NOW())`,
+        [provider.id, auth.user.id],
+      );
+      await client.query('COMMIT');
+      return json({ provider: { ...provider, member_role: 'owner' } }, 201);
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      console.error('[provider-profile] provider onboarding failed', error?.code || error?.message);
+      if (error?.code === '23505') return json({ error: 'This onboarding request has already been used.' }, 409);
+      return json({ error: 'Provider onboarding is temporarily unavailable.' }, 500);
+    } finally {
+      client.release();
+    }
+  }
+
   let admin;
   try {
     admin = await requireAdmin(request, pool);
@@ -63,7 +119,6 @@ export default async function handler(request) {
       if (admin.role !== 'store_admin') {
         return json({ error: 'Only a provider administrator may submit a profile for review.' }, 403);
       }
-      const body = await request.json().catch(() => null);
       if (body?.action !== 'submit') return json({ error: 'Action must be submit.' }, 400);
 
       const profile = await pool.query(
