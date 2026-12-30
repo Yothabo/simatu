@@ -6,7 +6,7 @@ import { customerSupabase } from '../customer-identity/customerAuth';
 import { DISCOVERY_MARKETS, getSubcategories } from '../homepage/discover/discovery-taxonomy';
 
 type Offer = {
-  id: string; provider_id: string; amount_minor: number; currency_code: string;
+  id: string; provider_id: string; provider_name: string; amount_minor: number; currency_code: string;
   message: string | null; offer_round: number; created_by_type: 'customer' | 'provider';
   offer_status: string; created_at: string;
 };
@@ -317,7 +317,7 @@ export default function ServiceRequestPage() {
                           {item.offers.map((offer) => (
                             <div key={offer.id} className="rounded-lg border border-zinc-700 p-3">
                               <div className="flex flex-wrap justify-between gap-2 text-sm">
-                                <span>{offer.created_by_type === 'provider' ? 'Provider offer' : 'Your counter-offer'} · Round {offer.offer_round}</span>
+                                <span>{offer.created_by_type === 'provider' ? 'Offer from ' + offer.provider_name : 'Your counter-offer'} · Round {offer.offer_round}</span>
                                 <strong>{money(offer.amount_minor)}</strong>
                               </div>
                               {offer.message && <p className="mt-1 text-sm text-zinc-400">{offer.message}</p>}
