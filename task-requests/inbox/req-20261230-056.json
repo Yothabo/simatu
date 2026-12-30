@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-056",
+  "command": "advance",
+  "taskId": "SIM-050",
+  "args": {
+    "evidence": "SIM-050 implementation is ready for VERIFY. Implemented the 18-category service-only taxonomy and 172 subcategories, including African & Traditional handiwork and commissioned tailoring; additive idempotent migration with independently persisted category/subcategory discovery, onboarding, publishing, booking-request, waitlist and negotiation switches; provider service creation and submission gates; database enforcement for service publishing, per-service negotiation opt-in and new booking requests; Super Admin taxonomy controls; canonical taxonomy selection in provider service creation; provider discovery API with approved-provider/published-service/active-price eligibility, public visibility/publishing gates, fixture isolation and explicit availability/distance/rating limitations; Moodboard taxonomy integration and provider-service results; tests and implementation documentation. Latest Build Verification run 52755133514 passed task governance, changed-file scope, TypeScript, production build and unit tests; Supabase Read-Only Audit run 52755133471 passed. Migration remains unapplied; no hosted database writes or deployment performed. Known documented limitations: no authoritative suitable-slot, distance or rating source; schedules are labelled unverified, and legacy provider services remain unclassified until explicit canonical mapping."
+  }
+}
