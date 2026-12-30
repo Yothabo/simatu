@@ -46,6 +46,8 @@ type ReleasedDetails = {
   contact_name: string; contact_email: string | null; contact_phone: string | null;
   exact_address_line_1: string | null; exact_address_line_2: string | null;
 };
+type CommissionAccount = { currency_code: string; available_minor: number; held_minor: number; captured_minor: number; is_reconciled: boolean; topups_enabled: boolean };
+type CommissionStatement = { id: string; period_start: string; period_end: string; version: number; booking_count: number; gross_service_value_minor: number; commission_captured_minor: number; commission_held_minor: number; commission_released_minor: number; closing_available_minor: number; closing_held_minor: number; high_level_allocations: Record<string, number> };
 
 const panel: CSSProperties = {
   border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18,
@@ -88,6 +90,10 @@ export default function ProviderPortalPage() {
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [waitlist, setWaitlist] = useState<WaitlistItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [commissionAccount, setCommissionAccount] = useState<CommissionAccount | null>(null);
+  const [commissionStatements, setCommissionStatements] = useState<CommissionStatement[]>([]);
+  const [selectedCommissionStatement, setSelectedCommissionStatement] = useState<CommissionStatement | null>(null);
+  const [commissionStatementLines, setCommissionStatementLines] = useState<Array<{ line_type: string; description: string; amount_minor: number; details: Record<string, unknown> }>>([]);
   const [released, setReleased] = useState<Record<string, ReleasedDetails>>({});
   const [rescheduleValues, setRescheduleValues] = useState<Record<string, string>>({});
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
@@ -162,13 +168,15 @@ export default function ProviderPortalPage() {
     setBusy(true);
     setError('');
     try {
-      const [categoryPayload, locationPayload, servicePayload, requestPayload, waitlistPayload, bookingPayload] = await Promise.all([
+      const [categoryPayload, locationPayload, servicePayload, requestPayload, waitlistPayload, bookingPayload, commissionPayload, statementPayload] = await Promise.all([
         api('/api/provider-bookings?view=provider_categories&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_locations&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_services&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=request_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=waitlist_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_bookings&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-commission?view=account&providerId=' + encodeURIComponent(providerId)),
+        api('/api/provider-commission?view=statements&providerId=' + encodeURIComponent(providerId)),
       ]);
       setCategories(categoryPayload.categories || []);
       setLocations(locationPayload.locations || []);
@@ -176,6 +184,8 @@ export default function ProviderPortalPage() {
       setRequests(requestPayload.requests || []);
       setWaitlist(waitlistPayload.waitlist || []);
       setBookings(bookingPayload.bookings || []);
+      setCommissionAccount(commissionPayload.account || null);
+      setCommissionStatements(statementPayload.statements || []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to refresh provider operations.');
     } finally {
@@ -429,6 +439,17 @@ export default function ProviderPortalPage() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Private details are not available.'); }
   }
 
+  async function openCommissionStatement(statementId: string) {
+    try {
+      const payload = await api('/api/provider-commission?view=statement&providerId='
+        + encodeURIComponent(providerId) + '&statementId=' + encodeURIComponent(statementId));
+      setSelectedCommissionStatement(payload.statement || null);
+      setCommissionStatementLines(payload.lines || []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to load commission statement.');
+    }
+  }
+
   async function signOut() {
     await customerSupabase.auth.signOut();
     setSession(null); setMemberships([]); setProviderId('');
@@ -519,6 +540,46 @@ export default function ProviderPortalPage() {
                     <button style={secondary} disabled={busy || !canManageProvider}>Save name</button>
                     <button type="button" style={primary} disabled={busy || !canManageProvider} onClick={() => void submitProfile()}>Submit profile for review</button>
                   </form>
+                </section>
+
+                <section style={panel} className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-semibold">Commission balance and statements</h2>
+                      <p className="text-sm text-zinc-400">This balance funds Simatu's booking commission only. Customer service payments remain directly between you and the customer.</p>
+                    </div>
+                    <span className={commissionAccount?.is_reconciled ? 'text-xs text-lime-200' : 'text-xs text-rose-300'}>
+                      {commissionAccount?.is_reconciled ? 'Ledger reconciled' : 'Reconciliation requires review'}
+                    </span>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg bg-[#111216] p-3"><p className="text-xs text-zinc-400">Available</p><p className="mt-1 text-lg font-semibold">{money(commissionAccount?.available_minor)}</p></div>
+                    <div className="rounded-lg bg-[#111216] p-3"><p className="text-xs text-zinc-400">Held for bookings</p><p className="mt-1 text-lg font-semibold">{money(commissionAccount?.held_minor)}</p></div>
+                    <div className="rounded-lg bg-[#111216] p-3"><p className="text-xs text-zinc-400">Commission captured</p><p className="mt-1 text-lg font-semibold">{money(commissionAccount?.captured_minor)}</p></div>
+                  </div>
+                  {!commissionAccount?.topups_enabled && <p className="text-xs text-amber-300">Provider top-ups are not enabled. Funding will remain unavailable until the required South African legal/accounting review and separate owner approval are complete.</p>}
+                  <div className="space-y-2">
+                    <h3 className="font-medium">Monthly statements</h3>
+                    {!commissionStatements.length ? <p className="text-sm text-zinc-500">No issued statements yet.</p> : commissionStatements.map((statement) => (
+                      <button key={statement.id} type="button" onClick={() => void openCommissionStatement(statement.id)}
+                        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-700 bg-[#111216] p-3 text-left">
+                        <span><span className="block text-sm font-medium">{new Intl.DateTimeFormat('en-ZA',{month:'long',year:'numeric',timeZone:'Africa/Johannesburg'}).format(new Date(statement.period_start))} · v{statement.version}</span><span className="text-xs text-zinc-400">{statement.booking_count} bookings · Gross {money(statement.gross_service_value_minor)}</span></span>
+                        <span className="text-sm">Captured {money(statement.commission_captured_minor)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {selectedCommissionStatement && (
+                    <div className="space-y-2 rounded-lg border border-zinc-700 p-3">
+                      <div className="flex items-center justify-between gap-2"><h3 className="font-medium">Statement details · v{selectedCommissionStatement.version}</h3><button type="button" style={secondary} onClick={() => setSelectedCommissionStatement(null)}>Close</button></div>
+                      <div className="grid grid-cols-2 gap-2 text-sm text-zinc-300">
+                        <span>Opening available: {money(selectedCommissionStatement.closing_available_minor)}</span>
+                        <span>Closing available: {money(selectedCommissionStatement.closing_available_minor)}</span>
+                        <span>Held at close: {money(selectedCommissionStatement.closing_held_minor)}</span>
+                        <span>Released: {money(selectedCommissionStatement.commission_released_minor)}</span>
+                      </div>
+                      {commissionStatementLines.map((line,index) => <div key={index} className="flex justify-between gap-3 border-t border-zinc-800 pt-2 text-xs"><span>{line.description}</span><span>{money(line.amount_minor)}</span></div>)}
+                    </div>
+                  )}
                 </section>
 
                 <div className="grid gap-6 lg:grid-cols-2">
