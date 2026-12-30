@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-097",
+  "command": "pause",
+  "taskId": "SIM-063",
+  "args": {
+    "reason": "Temporarily pause implementation while SIM-064 repairs task scope amendment governance and registers the required SIM-063 verification files. Preserve all current implementation evidence and changes."
+  }
+}
