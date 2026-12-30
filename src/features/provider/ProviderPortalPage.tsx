@@ -362,7 +362,7 @@ export default function ProviderPortalPage() {
       const amount = Number(proposalAmounts[item.request_id]);
       await api('/api/provider-bookings', {
         method: 'PATCH',
-        headers: action === 'accept_request' || action === 'accept_offer' ? { 'Idempotency-Key': crypto.randomUUID() } : {},
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
         body: JSON.stringify({
           action, providerId, requestId: item.request_id,
           ...(action === 'propose_price' ? { amountMinor: Math.round(amount * 100) } : {}),
