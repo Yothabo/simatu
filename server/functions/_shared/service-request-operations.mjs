@@ -216,9 +216,9 @@ async function createRequest(request, pool, body) {
              OR ($3 = 'at_provider' AND (
                ($12::numeric IS NOT NULL AND loc.latitude IS NOT NULL
                  AND 6371 * acos(LEAST(1.0, GREATEST(-1.0,
-                   sin(radians($12::numeric)) * sin(radians(loc.latitude))
-                   + cos(radians($12::numeric)) * cos(radians(loc.latitude))
-                   * cos(radians(loc.longitude) - radians($13::numeric))
+                   sin(radians($13::numeric)) * sin(radians(loc.latitude))
+                   + cos(radians($13::numeric)) * cos(radians(loc.latitude))
+                   * cos(radians(loc.longitude) - radians($14::numeric))
                  ))) <= $15::numeric)
                OR ($12::numeric IS NULL AND lower(loc.locality) = lower($6)
                  AND ($7::text IS NULL OR lower(loc.administrative_area) = lower($7)))
