@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-065",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T23:29:19.377Z",
+  "updatedAt": "2026-12-30T23:35:31.899Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10543,10 +10543,37 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T23:35:31.898Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range d76230a0f005c430f4403398bff6f3f58a9c8c09..HEAD",
+          "changedFiles": [
+            ".github/workflows/simatu-build-verification.yml",
+            ".github/workflows/supabase-readonly-audit.yml",
+            ".github/workflows/task-governance.yml",
+            "README.md",
+            "docs/engineering/REMOTE_TASK_CONTROL.md",
+            "scripts/process-task-request.mjs",
+            "scripts/task-controller.mjs",
+            "tasks/ideas.md",
+            "tests/task-controller.test.mjs",
+            "tests/unit/task-request-processor.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
+        ".github/workflows/simatu-build-verification.yml",
+        ".github/workflows/supabase-readonly-audit.yml",
+        ".github/workflows/task-governance.yml",
+        "README.md",
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
         "scripts/process-task-request.mjs",
+        "scripts/task-controller.mjs",
+        "tasks/ideas.md",
+        "tests/task-controller.test.mjs",
         "tests/unit/task-request-processor.test.mjs"
       ],
       "verification": {
@@ -10555,7 +10582,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T22:53:33.247Z",
-      "updatedAt": "2026-12-30T23:29:19.376Z",
+      "updatedAt": "2026-12-30T23:35:31.899Z",
       "activatedAt": "2026-12-30T23:00:21.831Z",
       "pauseHistory": [
         {
