@@ -67,6 +67,17 @@ WHERE NOT EXISTS (
 )
 ON CONFLICT (provider_id) DO NOTHING;
 
+UPDATE public.providers p
+SET status = CASE pp.profile_status
+  WHEN 'published' THEN 'approved'
+  WHEN 'pending_review' THEN 'pending_review'
+  WHEN 'suspended' THEN 'suspended'
+  ELSE 'draft'
+END,
+updated_at = NOW()
+FROM public.provider_profiles pp
+WHERE pp.provider_id = p.id;
+
 CREATE TABLE IF NOT EXISTS public.provider_members (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
