@@ -178,8 +178,8 @@ export default function ProviderPortalPage() {
         api('/api/provider-bookings?view=request_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=waitlist_feed&providerId=' + encodeURIComponent(providerId)),
         api('/api/provider-bookings?view=provider_bookings&providerId=' + encodeURIComponent(providerId)),
-        canViewCommission ? api('/api/provider-commission?view=account&providerId=' + encodeURIComponent(providerId)) : Promise.resolve({ account: null }),
-        canViewCommission ? api('/api/provider-commission?view=statements&providerId=' + encodeURIComponent(providerId)) : Promise.resolve({ statements: [] }),
+        canViewCommission ? api('/api/provider-bookings?view=commission_account&providerId=' + encodeURIComponent(providerId)) : Promise.resolve({ account: null }),
+        canViewCommission ? api('/api/provider-bookings?view=commission_statements&providerId=' + encodeURIComponent(providerId)) : Promise.resolve({ statements: [] }),
       ]);
       setCategories(categoryPayload.categories || []);
       setLocations(locationPayload.locations || []);
@@ -444,7 +444,7 @@ export default function ProviderPortalPage() {
 
   async function openCommissionStatement(statementId: string) {
     try {
-      const payload = await api('/api/provider-commission?view=statement&providerId='
+      const payload = await api('/api/provider-bookings?view=commission_statement&providerId='
         + encodeURIComponent(providerId) + '&statementId=' + encodeURIComponent(statementId));
       setSelectedCommissionStatement(payload.statement || null);
       setCommissionStatementLines(payload.lines || []);
