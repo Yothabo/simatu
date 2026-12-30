@@ -1046,6 +1046,11 @@ async function providerAction(request, pool, body) {
         return json({ error: 'This request is no longer available to this provider.' }, 409);
       }
       await client.query(
+        `UPDATE public.service_request_offers SET offer_status = 'rejected', responded_at = NOW()
+         WHERE recipient_id = $1 AND offer_status = 'proposed'`,
+        [recipient.rows[0].id],
+      );
+      await client.query(
         `UPDATE public.service_waitlist_entries SET waitlist_status = 'withdrawn', updated_at = NOW()
          WHERE request_id = $1 AND provider_id = $2 AND waitlist_status = 'offered'`,
         [body.requestId, provider],
