@@ -290,6 +290,11 @@ ALTER TABLE public.provider_service_bookings
 
 CREATE INDEX IF NOT EXISTS provider_services_provider_status_idx
   ON public.provider_services(provider_id, status, service_category_slug);
+CREATE UNIQUE INDEX IF NOT EXISTS provider_services_provider_slug_unique
+  ON public.provider_services(provider_id, slug);
+CREATE UNIQUE INDEX IF NOT EXISTS provider_service_prices_one_primary_idx
+  ON public.provider_service_prices(provider_id, service_id)
+  WHERE is_primary IS TRUE AND is_active IS TRUE;
 CREATE INDEX IF NOT EXISTS provider_bookings_provider_schedule_idx
   ON public.provider_service_bookings(provider_id, starts_at)
   WHERE is_test_data IS FALSE;
