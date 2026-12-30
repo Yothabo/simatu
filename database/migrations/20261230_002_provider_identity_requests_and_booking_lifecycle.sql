@@ -174,6 +174,10 @@ ALTER TABLE public.provider_service_prices
   ADD CONSTRAINT provider_service_prices_id_provider_unique UNIQUE (id, provider_id);
 ALTER TABLE public.provider_service_media
   ADD CONSTRAINT provider_service_media_id_provider_unique UNIQUE (id, provider_id);
+ALTER TABLE public.store_service_people
+  ADD CONSTRAINT store_service_people_id_provider_unique UNIQUE (id, provider_id);
+ALTER TABLE public.store_service_resources
+  ADD CONSTRAINT store_service_resources_id_provider_unique UNIQUE (id, provider_id);
 
 ALTER TABLE public.store_provider_profiles
   ADD CONSTRAINT store_provider_profiles_provider_store_fkey
@@ -203,6 +207,10 @@ ALTER TABLE public.provider_service_coverage
   ADD CONSTRAINT provider_service_coverage_provider_store_fkey
   FOREIGN KEY (provider_id, store_id)
   REFERENCES public.providers(id, legacy_store_id) ON DELETE RESTRICT;
+ALTER TABLE public.provider_service_coverage
+  ADD CONSTRAINT provider_service_coverage_provider_service_fkey
+  FOREIGN KEY (service_id, provider_id)
+  REFERENCES public.provider_services(id, provider_id) ON DELETE RESTRICT;
 ALTER TABLE public.store_service_people
   ADD CONSTRAINT store_service_people_provider_store_fkey
   FOREIGN KEY (provider_id, store_id)
@@ -461,6 +469,9 @@ ALTER TABLE public.provider_service_bookings
     commission_basis_points_snapshot IS NULL OR commission_basis_points_snapshot BETWEEN 0 AND 10000
   ),
   ADD COLUMN idempotency_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS provider_service_bookings_idempotency_idx
+  ON public.provider_service_bookings(idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 ALTER TABLE public.provider_service_bookings
   DROP CONSTRAINT IF EXISTS provider_service_bookings_status_check;
 ALTER TABLE public.provider_service_bookings
