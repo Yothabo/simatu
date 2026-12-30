@@ -8,5 +8,12 @@
     "outstanding": [
       "Confirm Vercel Project Settings → Environments → Production → Branch Tracking shows Production Branch = beta before any deployment."
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T17:45:35.465Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52805268295",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52805268295"
   }
 }

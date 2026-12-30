@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-062",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-30T17:41:51.678Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-052",
+  "updatedAt": "2026-12-30T17:45:05.401Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9886,7 +9886,7 @@
       "id": "SIM-062",
       "title": "Enforce beta-only Vercel Git deployment governance",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P0",
       "dependsOn": [
@@ -9915,6 +9915,10 @@
         "implement": {
           "evidence": "SIM-062 implementation complete on codex/simatu-work. Updated only AGENTS.md and vercel.json. Added Vercel git.deploymentEnabled {\"**\": false, \"beta\": true}; preserved all existing builds, 35 routes and dub1 region. Replaced conflicting pilot deployment guidance with local-only development, beta-only automatic Git deployments, prohibition on all manual deployment paths, explicit owner approval for beta deployment, and accurate caveats that the branch rule does not prevent Git event/source retrieval or manual deployment methods. Recorded committed implementation paths through the task controller from approved baseline 656e4866e69e021482fc5152df2d53d9d73d9633; changedFiles is exactly AGENTS.md and vercel.json. GitHub Actions build verification run 52797976152 passed task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and full unit tests. Supabase read-only audit run 52797976191 passed metadata and extended read-only security inventory. No Vercel deployment/project-setting change, database mutation, or protected-branch operation. Proceed to VERIFY for final recorded checks and diff review.",
           "completedAt": "2026-12-30T17:06:14.035Z"
+        },
+        "verify": {
+          "evidence": "SIM-062 completed on codex/simatu-work. Final diff review confirmed implementation is limited to AGENTS.md and vercel.json against approved baseline 656e4866e69e021482fc5152df2d53d9d73d9633. Vercel Git auto-deployment rule is beta-only; existing builds, routes and region preserved. GitHub Actions run 52804715802 passed task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript, production build and full unit tests. Supabase read-only audit run 52804715805 passed. No deployment, hosted setting change, database mutation or protected-branch operation.",
+          "completedAt": "2026-12-30T17:45:05.400Z"
         }
       },
       "checkpoints": [
@@ -9977,11 +9981,14 @@
         ]
       },
       "finalDiffReviewed": true,
-      "outstanding": [],
+      "outstanding": [
+        "Confirm Vercel Project Settings → Environments → Production → Branch Tracking shows Production Branch = beta before any deployment."
+      ],
       "createdAt": "2026-12-30T16:42:49.666Z",
       "updatedAt": "2026-12-30T17:06:14.035Z",
       "activatedAt": "2026-12-30T16:45:03.532Z",
-      "diffReviewedAt": "2026-12-30T17:41:51.677Z"
+      "diffReviewedAt": "2026-12-30T17:41:51.677Z",
+      "completedAt": "2026-12-30T17:45:05.400Z"
     },
     {
       "id": "SIM-063",
