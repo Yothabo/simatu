@@ -1155,21 +1155,39 @@ async function cancelCustomerRequest(request, pool, body) {
   const auth = await requireVerifiedCustomer(request);
   if (auth.error) return json({ error: auth.error }, auth.status);
   if (!uuidPattern.test(String(body.requestId || ''))) return json({ error: 'A valid requestId is required.' }, 400);
+  const idempotencyKey = request.headers.get('idempotency-key') || body.idempotencyKey || '';
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 120) return json({ error: 'An Idempotency-Key is required.' }, 400);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await client.query(
-      `UPDATE public.service_requests
-       SET request_status = 'cancelled', updated_at = NOW()
-       WHERE id = $1 AND requester_auth_user_id = $2
-         AND request_status IN ('open','offered') AND expires_at > NOW()
-       RETURNING id`,
+    const current = await client.query(
+      `SELECT id, request_status, expires_at FROM public.service_requests
+       WHERE id = $1 AND requester_auth_user_id = $2 FOR UPDATE`,
       [body.requestId, auth.user.id],
     );
-    if (!result.rowCount) {
+    if (!current.rowCount) {
       await client.query('ROLLBACK');
       return json({ error: 'This request cannot be cancelled.' }, 409);
     }
+    const replay = await client.query(
+      `SELECT id FROM public.service_request_events
+       WHERE request_id = $1 AND actor_user_id = $2 AND idempotency_key = $3 LIMIT 1`,
+      [body.requestId, auth.user.id, idempotencyKey],
+    );
+    if (replay.rowCount) {
+      await client.query('COMMIT');
+      return json({ cancelled: true, idempotent_replay: true });
+    }
+    if (!['open', 'offered'].includes(current.rows[0].request_status)
+      || new Date(current.rows[0].expires_at).getTime() <= Date.now()) {
+      await client.query('ROLLBACK');
+      return json({ error: 'This request cannot be cancelled.' }, 409);
+    }
+    await client.query(
+      `UPDATE public.service_requests SET request_status = 'cancelled', updated_at = NOW()
+       WHERE id = $1`,
+      [body.requestId],
+    );
     await client.query(
       `UPDATE public.service_request_recipients
        SET recipient_status = 'withdrawn', responded_at = NOW()
@@ -1182,10 +1200,15 @@ async function cancelCustomerRequest(request, pool, body) {
       [body.requestId],
     );
     await client.query(
+      `UPDATE public.service_request_offers SET offer_status = 'expired', responded_at = NOW()
+       WHERE request_id = $1 AND offer_status = 'proposed'`,
+      [body.requestId],
+    );
+    await client.query(
       `INSERT INTO public.service_request_events
-        (request_id, actor_type, actor_user_id, event_type, event_payload)
-       VALUES ($1,'customer',$2,'request.cancelled','{}'::jsonb)`,
-      [body.requestId, auth.user.id],
+        (request_id, actor_type, actor_user_id, event_type, event_payload, idempotency_key)
+       VALUES ($1,'customer',$2,'request.cancelled','{}'::jsonb,$3)`,
+      [body.requestId, auth.user.id, idempotencyKey],
     );
     await client.query('COMMIT');
     return json({ cancelled: true });
