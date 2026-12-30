@@ -181,6 +181,161 @@ export default async function handler(request) {
       }
     }
 
+    if (body.action === 'create_commission_allocation') {
+      const fields = [
+        'infrastructureOperationsBps', 'discoveryAcquisitionBps',
+        'communityInvestmentBps', 'promotionsBenefitsBps', 'retainedOperatingBps',
+      ];
+      const values = fields.map((key) => body[key] == null || body[key] === '' ? null : Number(body[key]));
+      if (values.some((value) => value !== null && (!Number.isInteger(value) || value < 0 || value > 10000))) {
+        return json({ error: 'Allocation percentages must be integer basis points from 0 to 10000.' }, 400);
+      }
+      const result = await pool.query(
+        \`INSERT INTO public.provider_commission_allocation_configs(
+          infrastructure_operations_bps,discovery_acquisition_bps,community_investment_bps,
+          promotions_benefits_bps,retained_operating_bps,created_by
+        ) VALUES ($1,$2,$3,$4,$5,$6)
+        RETURNING id,config_status,infrastructure_operations_bps,discovery_acquisition_bps,
+          community_investment_bps,promotions_benefits_bps,retained_operating_bps\`,
+        [...values,admin.id],
+      );
+      return json({ allocationConfig: result.rows[0], approval_required: true }, 201);
+    }
+
+    if (body.action === 'approve_commission_allocation') {
+      const configId = String(body.configId || '');
+      const effectiveFrom = typeof body.effectiveFrom === 'string' ? body.effectiveFrom : '';
+      if (!uuidPattern.test(configId) || !Number.isFinite(Date.parse(effectiveFrom))) {
+        return json({ error: 'A valid allocation config and effectiveFrom timestamp are required.' }, 400);
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const current = await client.query(
+          \`SELECT * FROM public.provider_commission_allocation_configs WHERE id=$1 FOR UPDATE\`,
+          [configId],
+        );
+        if (!current.rowCount) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Allocation configuration not found.' }, 404);
+        }
+        const row = current.rows[0];
+        const values = [
+          row.infrastructure_operations_bps,row.discovery_acquisition_bps,
+          row.community_investment_bps,row.promotions_benefits_bps,row.retained_operating_bps,
+        ];
+        if (row.created_by === admin.id) {
+          await client.query('ROLLBACK');
+          return json({ error: 'A different administrator must approve the allocation split.' }, 403);
+        }
+        if (row.config_status !== 'draft' || values.some((value) => value == null)
+          || values.reduce((sum,value) => sum + value,0) !== 10000) {
+          await client.query('ROLLBACK');
+          return json({ error: 'All five allocation percentages must be supplied and total exactly 100%.' }, 409);
+        }
+        await client.query(
+          \`UPDATE public.provider_commission_allocation_configs
+           SET config_status='approved',approved_by=$2,approved_at=NOW(),effective_from=$3
+           WHERE id=$1\`,
+          [configId,admin.id,effectiveFrom],
+        );
+        await client.query('COMMIT');
+        return json({ approved: true, configId });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] allocation approval failed', error?.code || error?.message);
+        return json({ error: 'Unable to approve commission allocation.' }, 500);
+      } finally { client.release(); }
+    }
+
+    if (body.action === 'activate_commission_allocation') {
+      const configId = String(body.configId || '');
+      if (!uuidPattern.test(configId)) return json({ error: 'A valid configId is required.' }, 400);
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const current = await client.query(
+          \`SELECT id,config_status,effective_from,effective_until FROM public.provider_commission_allocation_configs
+           WHERE id=$1 FOR UPDATE\`, [configId],
+        );
+        if (!current.rowCount || current.rows[0].config_status !== 'approved'
+          || current.rows[0].effective_from > new Date()
+          || (current.rows[0].effective_until && current.rows[0].effective_until <= new Date())) {
+          await client.query('ROLLBACK');
+          return json({ error: 'Only an approved, currently effective allocation configuration can be activated.' }, 409);
+        }
+        await client.query(\`UPDATE public.provider_commission_allocation_configs SET config_status='retired' WHERE config_status='active'\`);
+        await client.query(\`UPDATE public.provider_commission_allocation_configs SET config_status='active' WHERE id=$1\`,[configId]);
+        const captures = await client.query(
+          \`SELECT id FROM public.provider_commission_journal_transactions
+           WHERE source_type='booking_capture'
+           AND created_at >= $1 AND NOT EXISTS (
+             SELECT 1 FROM public.provider_commission_allocations a
+             WHERE a.capture_transaction_id=provider_commission_journal_transactions.id
+           )\`,
+          [current.rows[0].effective_from],
+        );
+        for (const capture of captures.rows) {
+          await client.query('SELECT public.allocate_provider_commission_capture($1)',[capture.id]);
+        }
+        await client.query('COMMIT');
+        return json({ activated: true, configId, backfilledCaptures: captures.rowCount });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('[admin-provider-network] allocation activation failed', error?.code || error?.message);
+        return json({ error: 'Unable to activate commission allocation.' }, 500);
+      } finally { client.release(); }
+    }
+
+    if (body.action === 'issue_commission_statement') {
+      const providerId = String(body.providerId || '');
+      const year = Number(body.year);
+      const month = Number(body.month);
+      if (!uuidPattern.test(providerId) || !Number.isInteger(year) || !Number.isInteger(month)) {
+        return json({ error: 'A valid providerId, year and month are required.' }, 400);
+      }
+      try {
+        const result = await pool.query(
+          'SELECT public.issue_provider_commission_statement($1,$2,$3,$4) AS statement_id',
+          [providerId,year,month,admin.id],
+        );
+        return json({ issued: true, statementId: result.rows[0].statement_id }, 201);
+      } catch (error) {
+        console.error('[admin-provider-network] statement issue failed', error?.code || error?.message);
+        return json({ error: error?.code === '22023' ? error.message : 'Unable to issue provider commission statement.' }, error?.code === '22023' ? 400 : 500);
+      }
+    }
+
+    if (body.action === 'verify_commission_topup') {
+      const topupId = String(body.topupId || '');
+      if (!uuidPattern.test(topupId)) return json({ error: 'A valid topupId is required.' }, 400);
+      const result = await pool.query(
+        \`UPDATE public.provider_commission_topups
+         SET topup_status='verified',verified_by=$2,verified_at=NOW(),
+             verification_note=$3
+         WHERE id=$1 AND topup_status='pending' AND submitted_by::text <> $2::text
+         RETURNING id,provider_id,amount_minor,currency_code,topup_status,verified_at\`,
+        [topupId,admin.id,typeof body.note === 'string' ? body.note.trim().slice(0,1000) : null],
+      );
+      if (!result.rowCount) return json({ error: 'Pending top-up not found or independent verification is not permitted.' }, 409);
+      return json({ topup: result.rows[0] });
+    }
+
+    if (body.action === 'post_commission_topup') {
+      const topupId = String(body.topupId || '');
+      if (!uuidPattern.test(topupId)) return json({ error: 'A valid topupId is required.' }, 400);
+      try {
+        const result = await pool.query(
+          'SELECT public.post_verified_provider_commission_topup($1,$2) AS transaction_id',
+          [topupId,admin.id],
+        );
+        return json({ posted: true, transactionId: result.rows[0].transaction_id });
+      } catch (error) {
+        console.error('[admin-provider-network] top-up posting blocked or failed', error?.code || error?.message);
+        return json({ error: error?.code === '55000' ? error.message : 'Unable to post provider top-up.' }, error?.code === '55000' ? 409 : 500);
+      }
+    }
+
     if (body.action === 'review_provider') {
       const providerId = String(body.providerId || '');
       const decision = String(body.decision || '');
