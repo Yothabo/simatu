@@ -917,6 +917,11 @@ async function providerAction(request, pool, body) {
         return json({ error: 'This request is no longer available to this provider.' }, 409);
       }
       await client.query(
+        `UPDATE public.service_waitlist_entries SET waitlist_status = 'withdrawn', updated_at = NOW()
+         WHERE request_id = $1 AND provider_id = $2 AND waitlist_status = 'offered'`,
+        [body.requestId, provider],
+      );
+      await client.query(
         `INSERT INTO public.service_request_events
           (request_id, actor_type, actor_user_id, provider_id, event_type, event_payload)
          VALUES ($1,'provider',$2,$3,'recipient.declined','{}'::jsonb)`,
