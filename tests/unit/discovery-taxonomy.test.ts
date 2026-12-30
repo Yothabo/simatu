@@ -77,6 +77,9 @@ describe('service marketplace discovery taxonomy', () => {
     expect(migration).toContain('waitlist_enabled');
     expect(migration).toContain('negotiation_enabled');
     expect(migration).toContain('NOT VALID');
+    expect(migration).toContain('VALIDATE CONSTRAINT provider_services_service_category_fkey');
+    expect(migration).toContain('provider_services_service_taxonomy_published_idx');
+    expect(migration).toContain('provider_service_prices_active_discovery_idx');
     expect(migration).toContain('REVOKE ALL ON TABLE public.service_taxonomy_categories');
   });
 });
