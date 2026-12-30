@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-052",
-  "updatedAt": "2026-12-30T17:45:05.401Z",
+  "activeTaskId": "SIM-052",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-30T17:47:18.376Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -3216,8 +3216,8 @@
       "id": "SIM-052",
       "title": "Implement auditable provider commission ledger and monthly statements",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [
         "SIM-051"
@@ -3258,7 +3258,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 29,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-30T17:47:18.376Z"
     },
     {
       "id": "SIM-053",
