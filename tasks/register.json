@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-049",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T00:00:29.197Z",
+  "updatedAt": "2026-12-30T00:02:34.404Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -2731,7 +2731,7 @@
           }
         ]
       },
-      "finalDiffReviewed": false,
+      "finalDiffReviewed": true,
       "outstanding": [
         "The existing reservation-expiry scheduler must remain until the product reservation records are cleared in SIM-055.",
         "Service discovery event semantics and the deterministic availability-first layout are finalized in SIM-050/SIM-057."
@@ -2754,7 +2754,8 @@
         }
       ],
       "pausedAt": "2026-12-29T22:22:43.128Z",
-      "resumedAt": "2026-12-29T23:36:06.146Z"
+      "resumedAt": "2026-12-29T23:36:06.146Z",
+      "diffReviewedAt": "2026-12-30T00:02:34.403Z"
     },
     {
       "id": "SIM-050",
