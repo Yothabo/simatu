@@ -63,7 +63,7 @@ Record committed implementation paths after source commits have landed. This is 
 }
 ```
 
-Replace the example SHA with the approved implementation baseline commit: for SIM-050, use its pinned plan-approval commit; for other tasks, use the task-request processor commit that recorded the approved PLAN-to-IMPLEMENT transition. The baseline must be an ancestor of the current branch HEAD. The controller reads committed paths using Git's NUL-delimited `--name-only -z` output, records only paths inside the active task's declared scope, and rejects unassigned paths. SIM-050 may delegate explicitly scoped governance paths to SIM-060; other tasks do not inherit that delegation.
+Replace the example SHA with the approved implementation baseline commit: for SIM-050, use its pinned plan-approval commit; for other tasks, use the task-request processor commit that recorded the approved PLAN-to-IMPLEMENT transition. The task controller pins the current HEAD SHA into the approved PLAN record as `implementationBaseSha`; use that exact SHA. For SIM-050, whose plan predates baseline pinning, the existing approved-plan commit remains pinned explicitly. The baseline must be an ancestor of the current branch HEAD. The controller reads committed paths using Git's NUL-delimited `--name-only -z` output, records only paths inside the active task's declared scope, and rejects unassigned paths. SIM-050 may delegate explicitly scoped governance paths to SIM-060; other tasks do not inherit that delegation.
 
 Other supported commands and their exact `args`:
 
