@@ -1,4 +1,4 @@
-import { requireProviderMember } from './_shared/provider-auth.mjs';
+import { requireProviderMember } from './provider-auth.mjs';
 const json = (data, status = 200) => Response.json(data, {
   status,
   headers: { 'Cache-Control': 'private, no-store' },
