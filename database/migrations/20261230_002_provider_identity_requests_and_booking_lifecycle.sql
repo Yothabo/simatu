@@ -345,7 +345,7 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
     (requester_auth_user_id IS NOT NULL AND guest_lead_id IS NULL)
     OR (requester_auth_user_id IS NULL AND guest_lead_id IS NOT NULL)
   ),
-  CONSTRAINT service_requests_time_valid CHECK (requested_ends_at > requested_starts_at),
+  CONSTRAINT service_requests_time_valid CHECK (requested_ends_at > requested_starts_at),\n  CONSTRAINT service_requests_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),\n  CONSTRAINT service_requests_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),\n  CONSTRAINT service_requests_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),\n  CONSTRAINT service_requests_radius_valid CHECK (radius_km IS NULL OR (radius_km BETWEEN 1 AND 100 AND latitude IS NOT NULL)),
   CONSTRAINT service_requests_expiry_valid CHECK (expires_at > created_at),
   CONSTRAINT service_requests_subcategory_fkey
     FOREIGN KEY (category_slug, subcategory_slug)
@@ -455,6 +455,27 @@ CREATE TABLE IF NOT EXISTS public.service_waitlist_entries (
   UNIQUE (request_id, provider_id),
   CONSTRAINT service_waitlist_service_provider_fkey
     FOREIGN KEY (service_id, provider_id)
+    REFERENCES public.provider_services(id, provider_id) ON DELETE RESTRICT
+);
+
+ALTER TABLE public.store_service_locations
+  ADD COLUMN latitude NUMERIC(9,6),
+  ADD COLUMN longitude NUMERIC(9,6),
+  ADD CONSTRAINT store_service_locations_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),
+  ADD CONSTRAINT store_service_locations_latitude_valid CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+  ADD CONSTRAINT store_service_locations_longitude_valid CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
+
+CREATE TABLE IF NOT EXISTS public.provider_service_negotiation_settings (
+  provider_id UUID NOT NULL REFERENCES public.providers(id) ON DELETE RESTRICT,
+  service_id UUID NOT NULL,
+  minimum_offer_minor BIGINT CHECK (minimum_offer_minor IS NULL OR minimum_offer_minor >= 0),
+  maximum_offer_minor BIGINT CHECK (maximum_offer_minor IS NULL OR maximum_offer_minor >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (provider_id, service_id),
+  CONSTRAINT provider_service_negotiation_range_valid CHECK (
+    minimum_offer_minor IS NULL OR maximum_offer_minor IS NULL OR maximum_offer_minor >= minimum_offer_minor
+  ),
+  CONSTRAINT provider_service_negotiation_service_fkey FOREIGN KEY (service_id, provider_id)
     REFERENCES public.provider_services(id, provider_id) ON DELETE RESTRICT
 );
 
