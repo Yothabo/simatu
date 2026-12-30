@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-063",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T19:57:45.953Z",
+  "updatedAt": "2026-12-30T20:01:09.865Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10142,7 +10142,7 @@
       "title": "Realign service taxonomy and provider tenancy migrations with service-only marketplace architecture",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -10158,6 +10158,10 @@
         "inspect": {
           "evidence": "INSPECT completed on codex/simatu-work. Confirmed the Moodboard currently starts with an empty marketItems array and marketDataLoaded=false for normal user rendering, waits for /api/marketplace-discovery-tiles, then clears marketItems and sets an error when the endpoint fails. The endpoint directly queries service_taxonomy_categories and service_taxonomy_subcategories and returns HTTP 500 on 42P01. The local frontend already contains the canonical 18-category catalogue, 173 subcategories and a 64-tile manifest, so this database dependency is unnecessary. Migration 20261230_001 creates the missing tables but its category and subcategory seed INSERTs explicitly set discovery_visible, provider_onboarding_enabled, service_publishing_enabled and booking_request_enabled to TRUE; this conflicts with disabled-by-default launch controls. Migration 20261230_002 creates canonical providers and provider_service_taxonomy_categories but also retains provider_categories and legacy marketplace_category_id/store_id bridges; these must remain compatibility-only until all dependants are audited. Existing provider/service/booking records and legacy store mappings must be preserved. No database changes or deployments performed. The UI maintenance change now keeps the local Moodboard catalogue visible immediately and ignores taxonomy API failures; the updated component tests cover partial metadata and API outage.",
           "completedAt": "2026-12-30T19:57:45.953Z"
+        },
+        "assess": {
+          "evidence": "ASSESS completed. The primary Moodboard defect has been corrected through the SIM-UI standing lane: local 18-category/64-tile rendering is immediate and taxonomy API failure no longer clears the board. The SIM-063 plan is committed at docs/architecture/SIM-063_MOODBOARD_RESILIENCE_AND_SERVICE_TAXONOMY_ALIGNMENT.md. It covers a fail-soft optional metadata endpoint, false-by-default taxonomy capability seeds that preserve operator toggles on conflict, canonical provider tenancy, legacy bridge retention, safe exact-slug mapping, and read-only verification. No hosted schema/data changes or deployments are authorized.",
+          "completedAt": "2026-12-30T20:01:09.865Z"
         }
       },
       "checkpoints": [
@@ -10165,6 +10169,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-30T19:57:45.953Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-30T20:01:09.865Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -10177,7 +10189,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T17:36:38.156Z",
-      "updatedAt": "2026-12-30T19:57:45.953Z",
+      "updatedAt": "2026-12-30T20:01:09.865Z",
       "activatedAt": "2026-12-30T19:47:21.670Z"
     }
   ],

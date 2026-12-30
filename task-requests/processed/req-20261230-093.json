@@ -5,5 +5,12 @@
   "taskId": "SIM-063",
   "args": {
     "evidence": "ASSESS completed. The primary Moodboard defect has been corrected through the SIM-UI standing lane: local 18-category/64-tile rendering is immediate and taxonomy API failure no longer clears the board. The SIM-063 plan is committed at docs/architecture/SIM-063_MOODBOARD_RESILIENCE_AND_SERVICE_TAXONOMY_ALIGNMENT.md. It covers a fail-soft optional metadata endpoint, false-by-default taxonomy capability seeds that preserve operator toggles on conflict, canonical provider tenancy, legacy bridge retention, safe exact-slug mapping, and read-only verification. No hosted schema/data changes or deployments are authorized."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-30T20:01:39.107Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52828832411",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52828832411"
   }
 }
