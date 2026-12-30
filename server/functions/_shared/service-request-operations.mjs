@@ -434,6 +434,11 @@ async function requestFeed(request, pool) {
          SET waitlist_status = 'expired', updated_at = NOW()
          FROM expired e WHERE w.request_id = e.id AND w.waitlist_status IN ('waiting','offered')
          RETURNING w.request_id
+       ), expired_offers AS (
+         UPDATE public.service_request_offers o
+         SET offer_status = 'expired', responded_at = NOW()
+         FROM expired e WHERE o.request_id = e.id AND o.offer_status = 'proposed'
+         RETURNING o.request_id
        ), expired_recipients AS (
          UPDATE public.service_request_recipients rr
          SET recipient_status = 'expired', responded_at = NOW()
@@ -446,6 +451,7 @@ async function requestFeed(request, pool) {
        FROM (
          SELECT request_id FROM expired_recipients
          UNION ALL SELECT request_id FROM expired_waitlist
+         UNION ALL SELECT request_id FROM expired_offers
        ) expired_requests`,
     );
     const result = await pool.query(
@@ -1434,7 +1440,8 @@ async function customerRequests(request, pool) {
       `SELECT r.id, r.category_slug, c.name AS category_name,
               r.subcategory_slug, sc.name AS subcategory_name, r.delivery_mode,
               r.locality, r.administrative_area, r.requested_starts_at, r.requested_ends_at,
-              r.timezone, r.public_budget_minor, r.public_notes, r.request_status,
+              r.timezone, r.public_budget_minor, r.public_notes,
+              CASE WHEN r.request_status IN ('open','offered') AND r.expires_at <= NOW() THEN 'expired' ELSE r.request_status END AS request_status,
               r.expires_at, r.accepted_provider_id, r.booking_id, r.created_at,
               COALESCE(offers.items,'[]'::json) AS offers,
               COALESCE(waitlist.provider_count,0)::integer AS waitlist_provider_count
@@ -1447,7 +1454,7 @@ async function customerRequests(request, pool) {
            'id', o.id, 'provider_id', o.provider_id, 'provider_name', p.display_name, 'amount_minor', o.amount_minor,
            'currency_code', o.currency_code, 'message', o.message,
            'offer_round', o.offer_round, 'created_by_type', o.created_by_type,
-           'offer_status', o.offer_status, 'created_at', o.created_at
+           'offer_status', CASE WHEN r.expires_at <= NOW() AND o.offer_status = 'proposed' THEN 'expired' ELSE o.offer_status END, 'created_at', o.created_at
          ) ORDER BY o.created_at DESC) AS items
          FROM public.service_request_offers o
          JOIN public.providers p ON p.id = o.provider_id
@@ -1455,7 +1462,7 @@ async function customerRequests(request, pool) {
        ) offers ON TRUE
        LEFT JOIN LATERAL (
          SELECT count(*) AS provider_count FROM public.service_waitlist_entries w
-         WHERE w.request_id = r.id AND w.waitlist_status IN ('waiting','offered')
+         WHERE w.request_id = r.id AND w.waitlist_status IN ('waiting','offered') AND r.expires_at > NOW()
        ) waitlist ON TRUE
        WHERE r.requester_auth_user_id = $1
        ORDER BY r.created_at DESC LIMIT 100`,
