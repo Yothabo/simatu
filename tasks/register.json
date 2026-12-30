@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T22:51:00.444Z",
+  "updatedAt": "2026-12-30T22:53:33.247Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10433,6 +10433,37 @@
       "resumedAt": "2026-12-30T22:36:10.425Z",
       "diffReviewedAt": "2026-12-30T22:49:05.571Z",
       "completedAt": "2026-12-30T22:51:00.443Z"
+    },
+    {
+      "id": "SIM-065",
+      "title": "Simplify task register and lifecycle governance",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [
+        "SIM-064"
+      ],
+      "scope": [
+        "scripts/task-controller.mjs",
+        "scripts/process-task-request.mjs",
+        "tests/task-controller.test.mjs",
+        "tests/unit/task-request-processor.test.mjs",
+        "tasks/register.json",
+        "docs/engineering/REMOTE_TASK_CONTROL.md",
+        "README.md"
+      ],
+      "acceptanceCriteria": [],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-30T22:53:33.247Z",
+      "updatedAt": "2026-12-30T22:53:33.247Z"
     }
   ],
   "programme": {
