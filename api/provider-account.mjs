@@ -2,6 +2,7 @@ import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
   'provider-category-participation': () => import('../server/functions/provider-category-participation.mjs'),
+  'provider-commission': () => import('../server/functions/provider-commission.mjs'),
   'provider-delivery-config': () => import('../server/functions/provider-delivery-config.mjs'),
   'provider-discovery': () => import('../server/functions/provider-discovery.mjs'),
   'provider-profile': () => import('../server/functions/provider-profile.mjs'),
