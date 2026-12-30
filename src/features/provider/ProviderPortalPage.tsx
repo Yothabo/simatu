@@ -87,6 +87,7 @@ export default function ProviderPortalPage() {
   const [waitlist, setWaitlist] = useState<WaitlistItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [released, setReleased] = useState<Record<string, ReleasedDetails>>({});
+  const [rescheduleValues, setRescheduleValues] = useState<Record<string, string>>({});
   const [categorySlug, setCategorySlug] = useState('beauty-grooming');
   const [subcategorySlug, setSubcategorySlug] = useState('nails-and-nail-art');
   const [serviceName, setServiceName] = useState('');
@@ -358,6 +359,33 @@ export default function ProviderPortalPage() {
       setNotice(action === 'decline_request' ? 'Request declined.' : 'Request action completed.');
       await refreshProvider();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Request action failed.'); }
+    finally { setBusy(false); }
+  }
+
+
+  async function rescheduleBooking(booking: Booking) {
+    const localValue = rescheduleValues[booking.id];
+    if (!localValue) { setError('Choose a new booking date and time.'); return; }
+    const start = new Date(localValue);
+    const duration = new Date(booking.ends_at).getTime() - new Date(booking.starts_at).getTime();
+    const end = new Date(start.getTime() + duration);
+    if (!Number.isFinite(start.getTime()) || start.getTime() <= Date.now()) {
+      setError('Choose a valid future booking time.');
+      return;
+    }
+    setBusy(true); setError('');
+    try {
+      await api('/api/provider-bookings', {
+        method: 'PATCH',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({
+          action: 'reschedule_booking', providerId, bookingId: booking.id,
+          startsAt: start.toISOString(), endsAt: end.toISOString(),
+        }),
+      });
+      setNotice('Booking rescheduled and availability revalidated.');
+      await refreshProvider();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Booking reschedule failed.'); }
     finally { setBusy(false); }
   }
 
@@ -708,6 +736,10 @@ export default function ProviderPortalPage() {
                             {booking.status === 'in_progress' && <button style={primary} onClick={() => void bookingAction(booking, 'complete_booking')}>Complete</button>}
                             {['confirmed','in_progress'].includes(booking.status) && <button style={secondary} onClick={() => void bookingAction(booking, 'cancel_booking')}>Cancel</button>}
                             {booking.status === 'confirmed' && <button style={secondary} onClick={() => void bookingAction(booking, 'mark_no_show')}>No-show</button>}
+                            {booking.status === 'confirmed' && <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void rescheduleBooking(booking); }}>
+                              <input style={field} type="datetime-local" value={rescheduleValues[booking.id] || ''} onChange={(event) => setRescheduleValues((current) => ({ ...current, [booking.id]: event.target.value }))} aria-label="New booking date and time" />
+                              <button style={secondary} disabled={busy || !rescheduleValues[booking.id]}>Reschedule</button>
+                            </form>}
                             {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} onClick={() => void bookingAction(booking, 'dispute_booking')}>Dispute</button>}
                             {booking.request_id && <button style={secondary} onClick={() => void showPrivateDetails(booking)}>Released customer details</button>}
                           </div>
