@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261230-063",
+  "command": "advance",
+  "taskId": "SIM-051",
+  "args": {
+    "evidence": "Inspection confirms the current provider model is still store scoped. Provider profiles services locations coverage people resources assignments availability and bookings all use store_id and composite store foreign keys. admins.store_id is the current provider administrator boundary. There is no canonical individual or business provider identity or provider membership role model. There is no client service request feed or privacy scoped broadcast endpoint. Existing provider bookings only store customer snapshots and have no immutable event history. Booking status updates are provider admin only and permit direct state changes without an authoritative capacity transaction. Availability schedules exist but no request matching engine validates coverage and suitable capacity together. Exact customer address and direct contact release after acceptance are not implemented. The strategy requires direct client to provider payment and forbids Simatu from collecting service funds. Current code has no provider commission quote projection or atomic request acceptance. Existing schema and APIs therefore need a canonical provider identity and membership layer followed by request feed and transactional booking lifecycle work. Latest Build Verification run 52767974674 passed task governance changed file scope TypeScript production build and unit tests. Supabase Read Only Audit run 52767974648 passed. No database migration has been applied and no deployment was performed."
+  }
+}
