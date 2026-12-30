@@ -201,6 +201,36 @@ test('rejects committed-path recording for an unapproved plan or out-of-scope hi
   assert.throws(() => recordCommittedPaths(task, 'not-a-commit', runGit), /40-character/);
 });
 
+test('defers committed governance files only to the explicitly scoped SIM-060 task', () => {
+  const task = {
+    ...makeTask(),
+    currentStage: 'implement',
+    scope: ['src/systems/homepage', 'tests', 'server/functions', 'database/migrations', 'docs/architecture'],
+    stageRecords: { plan: { approvedToImplement: true } }
+  };
+  const governanceTask = {
+    id: 'SIM-060',
+    scope: ['scripts/task-controller.mjs', 'scripts/process-task-request.mjs', 'tests', 'docs/engineering']
+  };
+  const runGit = (_command, args) => {
+    if (args[0] === 'show') return 'chore(tasks): approve SIM-050 implementation plan';
+    if (args[0] === 'merge-base') return '';
+    if (args[0] === 'diff') return [
+      'src/systems/homepage/discover/KineticMoodboard.tsx',
+      'scripts/task-controller.mjs',
+      'scripts/process-task-request.mjs'
+    ].join('\\n');
+    throw new Error('Unexpected git command.');
+  };
+  const paths = recordCommittedPaths(task, 'a'.repeat(40), runGit, governanceTask);
+  assert.deepEqual(paths, ['src/systems/homepage/discover/KineticMoodboard.tsx']);
+  assert.deepEqual(task.checkpoints.at(-1).deferredPaths, [
+    'scripts/process-task-request.mjs',
+    'scripts/task-controller.mjs'
+  ]);
+  assert.equal(task.checkpoints.at(-1).deferredToTask, 'SIM-060');
+});
+
 test('completion accepts verification evidence only when checks pass and diff is reviewed', () => {
   const task = makeTask();
   task.currentStage = 'verify';
