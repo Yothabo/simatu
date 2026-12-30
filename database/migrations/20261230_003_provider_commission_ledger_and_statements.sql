@@ -195,7 +195,9 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_internal_costs (
   evidence_reference TEXT NOT NULL CHECK (length(btrim(evidence_reference)) BETWEEN 4 AND 500),
   recorded_by UUID REFERENCES public.admins(id) ON DELETE SET NULL,
   approved_by UUID REFERENCES public.admins(id) ON DELETE RESTRICT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT provider_commission_internal_cost_separation_of_duties
+    CHECK (recorded_by IS NULL OR approved_by IS NULL OR recorded_by <> approved_by)
 );
 
 CREATE TABLE IF NOT EXISTS public.provider_commission_community_movements (
@@ -207,8 +209,10 @@ CREATE TABLE IF NOT EXISTS public.provider_commission_community_movements (
   recipient_or_supplier TEXT NOT NULL CHECK (length(btrim(recipient_or_supplier)) BETWEEN 2 AND 160),
   purpose TEXT NOT NULL CHECK (length(btrim(purpose)) BETWEEN 2 AND 500),
   evidence_reference TEXT NOT NULL CHECK (length(btrim(evidence_reference)) BETWEEN 4 AND 500),
+  recorded_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
   approved_by UUID NOT NULL REFERENCES public.admins(id) ON DELETE RESTRICT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT provider_commission_community_separation_of_duties CHECK (recorded_by <> approved_by)
 );
 
 CREATE TABLE IF NOT EXISTS public.provider_commission_controls (
