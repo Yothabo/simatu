@@ -232,10 +232,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     };
   }, [selectedCategory, adminMode]);
   useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
-  const [marketItems, setMarketItems] = useState<MoodboardItem[]>(items || adminMode || decorativeOnly ? DISCOVERY_MARKETS : []);
+  // The canonical local taxonomy and 64-tile manifest are the render source.
+  // Database discovery metadata may decorate these tiles, but never gates them.
+  const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>(DISCOVERY_SUBCATEGORIES);
   const [visibleSubcategorySlugsByCategory, setVisibleSubcategorySlugsByCategory] = useState<Record<string, string[]> | null>(null);
-  const [marketDataLoaded, setMarketDataLoaded] = useState(Boolean(items || adminMode || decorativeOnly));
+  const [marketDataLoaded, setMarketDataLoaded] = useState(true);
   const [marketDataError, setMarketDataError] = useState('');
   useEffect(() => {
     if (!adminMode) return;
@@ -311,45 +313,53 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     fetch('/api/marketplace-discovery-tiles', { headers: { Accept: 'application/json' } })
       .then(async (response) => {
         const data = await response.json();
-        if (!response.ok || !Array.isArray(data.tiles)) throw new Error('Discovery tiles unavailable');
-        const visibleSlugs: Record<string, string[]> = {};
-        const usedImages = new Set<string>();
-        const managed: MoodboardItem[] = data.tiles.flatMap((tile: { category_slug?: string; category_name?: string; image_url?: string | null; image_jxl_url?: string | null; alt_text?: string; title?: string; subtitle?: string; sort_order?: number; destination_path?: string; visible_subcategory_slugs?: unknown }) => {
+        if (!response.ok || !Array.isArray(data.tiles)) throw new Error('Discovery metadata unavailable');
+        const managedBySlug = new Map<string, {
+          category_slug?: string;
+          category_name?: string;
+          image_url?: string | null;
+          image_jxl_url?: string | null;
+          alt_text?: string;
+          title?: string;
+          subtitle?: string;
+          destination_path?: string;
+        }>();
+        for (const tile of data.tiles) {
           const slug = String(tile.category_slug || '');
-          const fallback = DISCOVERY_MARKETS.find((market) => market.id === slug);
-          if (!fallback) return [];
-          visibleSlugs[slug] = Array.isArray(tile.visible_subcategory_slugs)
-            ? tile.visible_subcategory_slugs.filter((value): value is string => typeof value === 'string')
-            : [];
-          const managedImage = typeof tile.image_url === 'string' && tile.image_url && !usedImages.has(tile.image_url)
-            ? tile.image_url
-            : fallback.image;
-          usedImages.add(managedImage);
-          return [{
+          if (slug) managedBySlug.set(slug, tile);
+        }
+        const usedImages = new Set<string>();
+        const merged = DISCOVERY_MARKETS.map((fallback) => {
+          const tile = managedBySlug.get(fallback.id);
+          const candidateImage = typeof tile?.image_url === 'string' && tile.image_url
+            && !usedImages.has(tile.image_url) ? tile.image_url : fallback.image;
+          usedImages.add(candidateImage);
+          return {
             ...fallback,
-            image: managedImage,
-            imageJxl: tile.image_jxl_url || fallback.imageJxl,
-            alt: String(tile.alt_text || fallback.alt),
-            category: String(tile.category_name || fallback.category),
-            title: String(tile.subtitle || tile.title || fallback.title),
-            destinationPath: String(tile.destination_path || ''),
-          }];
+            image: candidateImage,
+            imageJxl: tile?.image_jxl_url || fallback.imageJxl,
+            alt: String(tile?.alt_text || fallback.alt),
+            category: String(tile?.category_name || fallback.category),
+            title: String(tile?.subtitle || tile?.title || fallback.title),
+            destinationPath: String(tile?.destination_path || ''),
+          };
         });
         if (!cancelled) {
-          setMarketItems(managed);
-          setVisibleSubcategorySlugsByCategory(visibleSlugs);
-          setMarketDataError(managed.length ? '' : 'No service categories are currently enabled.');
+          setMarketItems(merged);
+          // Taxonomy visibility controls service eligibility, not whether the
+          // customer can see or navigate the canonical Moodboard catalogue.
+          setVisibleSubcategorySlugsByCategory(null);
+          setMarketDataError('');
           setMarketDataLoaded(true);
         }
       })
-      .catch((error) => {
+      .catch(() => {
+        // Keep the local category catalogue and tile manifest. Discovery
+        // metadata is optional and a database outage must not blank the board.
         if (!cancelled) {
-          setMarketItems([]);
-          setVisibleSubcategorySlugsByCategory({});
-          setMarketDataError(error instanceof Error ? error.message : 'Discovery tiles unavailable');
           setMarketDataLoaded(true);
         }
-      })
+      });
 
     return () => { cancelled = true; };
   }, [adminMode, decorativeOnly, items]);
