@@ -188,6 +188,9 @@ export default function ProviderPortalPage() {
     () => memberships.find((item) => item.provider_id === providerId) || null,
     [memberships, providerId],
   );
+  const canOperate = ['owner', 'admin', 'operations', 'worker'].includes(selectedMembership?.member_role || '');
+  const canManageProvider = ['owner', 'admin'].includes(selectedMembership?.member_role || '');
+  const canManageOperations = ['owner', 'admin', 'operations'].includes(selectedMembership?.member_role || '');
   const subcategories = getSubcategories(categorySlug);
 
   async function sendOtp(event: FormEvent) {
@@ -511,8 +514,8 @@ export default function ProviderPortalPage() {
                   <form onSubmit={saveProfile} className="flex flex-wrap gap-2">
                     <input style={field} className="min-w-[220px] flex-1" aria-label="Provider display name" value={providerName || selectedMembership?.display_name || ''} onChange={(event) => setProviderName(event.target.value)} placeholder="Provider display name" />
                     <textarea style={field} className="min-w-[220px] flex-1" aria-label="Provider description" value={providerDescription} onChange={(event) => setProviderDescription(event.target.value)} placeholder="Describe your provider services" maxLength={10000} />
-                    <button style={secondary} disabled={busy}>Save name</button>
-                    <button type="button" style={primary} disabled={busy} onClick={() => void submitProfile()}>Submit profile for review</button>
+                    <button style={secondary} disabled={busy || !canManageProvider}>Save name</button>
+                    <button type="button" style={primary} disabled={busy || !canManageProvider} onClick={() => void submitProfile()}>Submit profile for review</button>
                   </form>
                 </section>
 
@@ -523,7 +526,7 @@ export default function ProviderPortalPage() {
                       <select style={field} className="min-w-[220px] flex-1" value={categorySlug} onChange={(event) => setCategorySlug(event.target.value)}>
                         {DISCOVERY_MARKETS.map((item) => <option key={item.id} value={item.id}>{item.category}</option>)}
                       </select>
-                      <button style={primary} disabled={busy}>Apply for category</button>
+                      <button style={primary} disabled={busy || !canManageProvider}>Apply for category</button>
                     </form>
                     <div className="space-y-2">
                       {categories.map((category) => (
@@ -595,7 +598,7 @@ export default function ProviderPortalPage() {
                           <input style={field} className="mt-1" type="number" min="0" step="0.01" value={maximumOffer} onChange={(event) => setMaximumOffer(event.target.value)} />
                         </label>
                       </div>}
-                      <button style={primary} disabled={busy}>Create draft service</button>
+                      <button style={primary} disabled={busy || !canManageOperations}>Create draft service</button>
                     </form>
                   </section>
                 </div>
@@ -614,7 +617,7 @@ export default function ProviderPortalPage() {
                       <button type="button" style={secondary} onClick={useProviderLocation}>Use approximate coordinates</button>
                       <span className="text-xs text-zinc-500">{locationCoordinates ? 'Coordinates ready' : 'Optional'}</span>
                     </div>
-                    <button style={primary} disabled={busy}>Save private location</button>
+                    <button style={primary} disabled={busy || !canManageOperations}>Save private location</button>
                   </form>
                   <div className="space-y-2">
                     {locations.map((location) => <div key={location.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-[#111216] p-3 text-sm">
@@ -646,7 +649,7 @@ export default function ProviderPortalPage() {
                     ) : coverageType === 'postal_code' ? (
                       <input style={field} value={coveragePostal} onChange={(event) => setCoveragePostal(event.target.value)} placeholder="Coverage postal code" required />
                     ) : <span className="text-xs text-zinc-500">All South African areas</span>}
-                    <button style={primary} disabled={busy}>Save service coverage</button>
+                    <button style={primary} disabled={busy || !canManageOperations}>Save service coverage</button>
                   </form>
                 </section>
 
@@ -662,7 +665,7 @@ export default function ProviderPortalPage() {
                     </select>
                     <input style={field} type="time" value={startLocalTime} onChange={(event) => setStartLocalTime(event.target.value)} required />
                     <input style={field} type="time" value={endLocalTime} onChange={(event) => setEndLocalTime(event.target.value)} required />
-                    <button style={primary} disabled={busy}>Save availability</button>
+                    <button style={primary} disabled={busy || !canOperate}>Save availability</button>
                   </form>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {services.map((service) => (
@@ -696,11 +699,11 @@ export default function ProviderPortalPage() {
                           </div>
                           <p className="mt-2 text-xs text-zinc-500">Expires {displayTime(item.expires_at, item.timezone)}</p>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            <button style={primary} disabled={busy || selectedMembership?.provider_status !== 'approved'} onClick={() => void requestAction(item, 'accept_request')}>Accept</button>
-                            <button style={secondary} disabled={busy} onClick={() => void requestAction(item, 'decline_request')}>Decline</button>
+                            <button style={primary} disabled={busy || !canOperate || selectedMembership?.provider_status !== 'approved'} onClick={() => void requestAction(item, 'accept_request')}>Accept</button>
+                            <button style={secondary} disabled={busy || !canOperate} onClick={() => void requestAction(item, 'decline_request')}>Decline</button>
                           </div>
                           {item.customer_counter_offer_id && (
-                            <button style={primary} className="mt-3" disabled={busy} onClick={() => void api('/api/provider-bookings', {
+                            <button style={primary} className="mt-3" disabled={busy || !canOperate} onClick={() => void api('/api/provider-bookings', {
                               method: 'PATCH', body: JSON.stringify({ action: 'accept_offer', providerId, requestId: item.request_id, offerId: item.customer_counter_offer_id }),
                               headers: { 'Idempotency-Key': crypto.randomUUID() },
                             }).then(() => { setNotice('Customer counter-offer accepted.'); void refreshProvider(); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Offer acceptance failed.'))}>Accept customer counter-offer · {money(item.customer_counter_offer_minor)}</button>
@@ -708,7 +711,7 @@ export default function ProviderPortalPage() {
                           {item.negotiation_enabled && (
                             <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); void requestAction(item, 'propose_price'); }}>
                               <input style={field} type="number" min="0" step="0.01" placeholder="Offer (ZAR)" value={proposalAmounts[item.request_id] || ''} onChange={(event) => setProposalAmounts((current) => ({ ...current, [item.request_id]: event.target.value }))} />
-                              <button style={secondary} disabled={busy || !proposalAmounts[item.request_id]}>Propose</button>
+                              <button style={secondary} disabled={busy || !canOperate || !proposalAmounts[item.request_id]}>Propose</button>
                             </form>
                           )}
                         </article>
@@ -730,7 +733,7 @@ export default function ProviderPortalPage() {
                           <p className="mt-2 text-sm">{item.locality}{item.administrative_area ? ', ' + item.administrative_area : ''}</p>
                           <p className="text-sm text-zinc-400">{displayTime(item.requested_starts_at, item.timezone)}</p>
                           <p className="mt-1 text-xs text-zinc-500">Expires {displayTime(item.expires_at, item.timezone)}</p>
-                          <button className="mt-3" style={primary} disabled={busy || selectedMembership?.provider_status !== 'approved'} onClick={() => void api('/api/provider-bookings', {
+                          <button className="mt-3" style={primary} disabled={busy || !canOperate || selectedMembership?.provider_status !== 'approved'} onClick={() => void api('/api/provider-bookings', {
                             method: 'PATCH', headers: { 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ action: 'claim_waitlist', providerId, waitlistId: item.waitlist_id }),
                           }).then(() => { setNotice('The customer has been invited. Review the request in your matching feed.'); void refreshProvider(); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Unable to invite from waitlist.'))}>Invite when available</button>
                         </article>
@@ -752,16 +755,16 @@ export default function ProviderPortalPage() {
                           <p className="mt-2 text-sm">{booking.customer_name} · {money(booking.amount_minor)}</p>
                           <p className="text-sm text-zinc-400">{displayTime(booking.starts_at, booking.timezone)} – {displayTime(booking.ends_at, booking.timezone)}</p>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            {booking.status === 'confirmed' && <button style={secondary} onClick={() => void bookingAction(booking, 'start_booking')}>Start</button>}
-                            {booking.status === 'in_progress' && <button style={primary} onClick={() => void bookingAction(booking, 'complete_booking')}>Complete</button>}
-                            {['confirmed','in_progress'].includes(booking.status) && <button style={secondary} onClick={() => void bookingAction(booking, 'cancel_booking')}>Cancel</button>}
-                            {booking.status === 'confirmed' && <button style={secondary} onClick={() => void bookingAction(booking, 'mark_no_show')}>No-show</button>}
+                            {booking.status === 'confirmed' && <button style={secondary} disabled={!canOperate || busy} onClick={() => void bookingAction(booking, 'start_booking')}>Start</button>}
+                            {booking.status === 'in_progress' && <button style={primary} disabled={!canOperate || busy} onClick={() => void bookingAction(booking, 'complete_booking')}>Complete</button>}
+                            {['confirmed','in_progress'].includes(booking.status) && <button style={secondary} disabled={!canOperate || busy} onClick={() => void bookingAction(booking, 'cancel_booking')}>Cancel</button>}
+                            {booking.status === 'confirmed' && <button style={secondary} disabled={!canOperate || busy} onClick={() => void bookingAction(booking, 'mark_no_show')}>No-show</button>}
                             {booking.status === 'confirmed' && <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void rescheduleBooking(booking); }}>
                               <input style={field} type="datetime-local" value={rescheduleValues[booking.id] || ''} onChange={(event) => setRescheduleValues((current) => ({ ...current, [booking.id]: event.target.value }))} aria-label="New booking date and time" />
-                              <button style={secondary} disabled={busy || !rescheduleValues[booking.id]}>Reschedule</button>
+                              <button style={secondary} disabled={busy || !canOperate || !rescheduleValues[booking.id]}>Reschedule</button>
                             </form>}
-                            {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} onClick={() => void bookingAction(booking, 'dispute_booking')}>Dispute</button>}
-                            {booking.request_id && <button style={secondary} onClick={() => void showPrivateDetails(booking)}>Released customer details</button>}
+                            {['confirmed','in_progress','completed','no_show'].includes(booking.status) && <button style={secondary} disabled={!canOperate || busy} onClick={() => void bookingAction(booking, 'dispute_booking')}>Dispute</button>}
+                            {booking.request_id && <button style={secondary} disabled={!canOperate || busy} onClick={() => void showPrivateDetails(booking)}>Released customer details</button>}
                           </div>
                           {released[booking.id] && (
                             <div className="mt-3 rounded-lg border border-lime-900 bg-lime-950/20 p-3 text-sm">
