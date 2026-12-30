@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-060",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T02:54:55.187Z",
+  "updatedAt": "2026-12-30T02:59:09.978Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -9392,7 +9392,7 @@
       "title": "Harden committed-path task checkpoint recording with passing regression coverage",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -9412,6 +9412,11 @@
         "assess": {
           "evidence": "Assessment confirms a single delimiter defect in recordCommittedPaths: git diff --name-only emits actual LF-separated paths, but the controller splits on the two-character backslash-n sequence. Existing tests construct their mock output with the same literal sequence, so they validate the defect rather than real Git output. The processor's record-committed command already passes a full baseline SHA and delegates paths outside SIM-050's scope to SIM-060; however the recorder's incorrect split makes the path accounting unusable. The task documentation lists neither record-committed nor its delegated-task behavior. Correctness criteria: split real LF output safely (including CRLF normalization and empty output); preserve path filtering, scope ownership and explicit delegation; tests must use actual LF output and include a real temporary Git repository regression test that invokes git diff --name-only; processor tests must prove the record-committed request reaches the controller and archives only after successful checks; document the supported command and recovery sequence. Do not broaden scope or relax task guard, owner/branch checks, request-only commits or workflow verification. No code changes made during assessment.",
           "completedAt": "2026-12-30T02:54:55.186Z"
+        },
+        "plan": {
+          "evidence": "Assessment complete. Implementation will (1) parse Git's committed path output with a NUL-delimited `git diff --name-only -z` contract, not a hand-escaped newline delimiter; (2) use NUL-delimited fixtures and add a temporary-repository integration test that invokes real Git with paths including spaces; (3) make the committed-path baseline explicit in the approved PLAN record for newly governed tasks, while retaining the existing pinned SIM-050 baseline check for its already-approved plan; (4) preserve strict task-scope filtering, delegated ownership and fail-closed handling of unassigned paths; (5) add processor coverage for the committed-path command and document the command, baseline and recovery sequence. No scope-guard exemptions, direct register edits, task-state bypasses, or branch-policy changes.",
+          "completedAt": "2026-12-30T02:59:09.977Z",
+          "approvedToImplement": true
         }
       },
       "checkpoints": [
@@ -9430,6 +9435,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-30T02:59:09.977Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -9439,7 +9452,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T02:42:32.340Z",
-      "updatedAt": "2026-12-30T02:54:55.186Z",
+      "updatedAt": "2026-12-30T02:59:09.977Z",
       "activatedAt": "2026-12-30T02:50:30.947Z"
     }
   ],
