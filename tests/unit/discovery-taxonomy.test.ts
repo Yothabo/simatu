@@ -81,6 +81,8 @@ describe('service marketplace discovery taxonomy', () => {
     expect(migration).toContain('provider_services_service_taxonomy_published_idx');
     expect(migration).toContain('IF v_category_changed AND NOT category_row.provider_onboarding_enabled THEN');
     expect(migration).toContain('Closing onboarding blocks new category selections');
+    expect(migration).not.toContain('NOT category_row.booking_request_enabled');
+    expect(migration).not.toContain('NOT subcategory_row.booking_request_enabled');
     expect(migration).toContain('v_status_changed OR v_category_changed OR v_subcategory_changed');
     expect(migration).toContain('provider_service_prices_active_discovery_idx');
     expect(migration).toContain('REVOKE ALL ON TABLE public.service_taxonomy_categories');
