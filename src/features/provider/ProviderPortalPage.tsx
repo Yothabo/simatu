@@ -47,7 +47,7 @@ type ReleasedDetails = {
   exact_address_line_1: string | null; exact_address_line_2: string | null;
 };
 type CommissionAccount = { currency_code: string; available_minor: number; held_minor: number; captured_minor: number; is_reconciled: boolean; topups_enabled: boolean };
-type CommissionStatement = { id: string; period_start: string; period_end: string; version: number; booking_count: number; gross_service_value_minor: number; commission_captured_minor: number; commission_held_minor: number; commission_released_minor: number; closing_available_minor: number; closing_held_minor: number; high_level_allocations: Record<string, number> };
+type CommissionStatement = { id: string; period_start: string; period_end: string; version: number; booking_count: number; gross_service_value_minor: number; commission_captured_minor: number; commission_held_minor: number; commission_released_minor: number; opening_available_minor: number; closing_available_minor: number; opening_held_minor: number; closing_held_minor: number; high_level_allocations: Record<string, number> };
 
 const panel: CSSProperties = {
   border: '1px solid #303238', borderRadius: 18, background: '#191a1f', padding: 18,
@@ -572,8 +572,9 @@ export default function ProviderPortalPage() {
                     <div className="space-y-2 rounded-lg border border-zinc-700 p-3">
                       <div className="flex items-center justify-between gap-2"><h3 className="font-medium">Statement details · v{selectedCommissionStatement.version}</h3><button type="button" style={secondary} onClick={() => setSelectedCommissionStatement(null)}>Close</button></div>
                       <div className="grid grid-cols-2 gap-2 text-sm text-zinc-300">
-                        <span>Opening available: {money(selectedCommissionStatement.closing_available_minor)}</span>
+                        <span>Opening available: {money(selectedCommissionStatement.opening_available_minor)}</span>
                         <span>Closing available: {money(selectedCommissionStatement.closing_available_minor)}</span>
+                        <span>Opening held: {money(selectedCommissionStatement.opening_held_minor)}</span>
                         <span>Held at close: {money(selectedCommissionStatement.closing_held_minor)}</span>
                         <span>Released: {money(selectedCommissionStatement.commission_released_minor)}</span>
                       </div>
