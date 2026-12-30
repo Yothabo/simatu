@@ -1169,6 +1169,14 @@ BEGIN
       responded_at = NOW()
   WHERE request_id = p_request_id AND recipient_status = 'pending';
 
+  UPDATE public.service_waitlist_entries
+  SET waitlist_status = 'withdrawn', updated_at = NOW()
+  WHERE request_id = p_request_id AND waitlist_status IN ('waiting','offered');
+
+  UPDATE public.service_request_offers
+  SET offer_status = 'superseded', responded_at = NOW()
+  WHERE request_id = p_request_id AND offer_status = 'proposed';
+
   IF v_customer.disclosure_consent IS TRUE THEN
     UPDATE public.service_request_private_details
     SET released_to_provider_id = p_provider_id, released_at = NOW()
