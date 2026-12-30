@@ -629,6 +629,47 @@ async function createProviderService(request, pool, body) {
 }
 
 
+
+async function setNegotiationBounds(request, pool, body) {
+  const auth = await requireProviderMember(request, pool, {
+    providerId: String(body.providerId || ''), allowedRoles: ['owner', 'admin'],
+  });
+  if (auth.error) return json({ error: auth.error }, auth.status);
+  if (!uuidPattern.test(String(body.serviceId || ''))) return json({ error: 'A valid serviceId is required.' }, 400);
+  const minimum = body.minimumOfferMinor == null || body.minimumOfferMinor === '' ? null : Number(body.minimumOfferMinor);
+  const maximum = body.maximumOfferMinor == null || body.maximumOfferMinor === '' ? null : Number(body.maximumOfferMinor);
+  if (minimum === null && maximum === null
+    || (minimum !== null && (!Number.isSafeInteger(minimum) || minimum < 0))
+    || (maximum !== null && (!Number.isSafeInteger(maximum) || maximum < 0))
+    || (minimum !== null && maximum !== null && maximum < minimum)) {
+    return json({ error: 'Set a valid minimum or maximum offer bound in ZAR minor units.' }, 400);
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.provider_service_negotiation_settings
+        (provider_id, service_id, minimum_offer_minor, maximum_offer_minor, updated_at)
+       SELECT s.provider_id, s.id, $3, $4, NOW()
+       FROM public.provider_services s
+       JOIN public.service_taxonomy_categories c ON c.slug = s.service_category_slug
+       LEFT JOIN public.service_taxonomy_subcategories sc
+         ON sc.category_slug = c.slug AND sc.slug = s.service_subcategory_slug
+       WHERE s.id = $1 AND s.provider_id = $2 AND s.negotiation_enabled IS TRUE
+         AND c.negotiation_enabled IS TRUE AND COALESCE(sc.negotiation_enabled,FALSE) IS TRUE
+       ON CONFLICT (provider_id, service_id) DO UPDATE SET
+         minimum_offer_minor = EXCLUDED.minimum_offer_minor,
+         maximum_offer_minor = EXCLUDED.maximum_offer_minor,
+         updated_at = NOW()
+       RETURNING provider_id, service_id, minimum_offer_minor IS NOT NULL AS minimum_configured,
+                 maximum_offer_minor IS NOT NULL AS maximum_configured`,
+      [body.serviceId, auth.membership.provider_id, minimum, maximum],
+    );
+    if (!result.rowCount) return json({ error: 'Negotiation is not enabled for this provider service.' }, 409);
+    return json({ negotiation_bounds: result.rows[0] });
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
 async function saveProviderLocation(request, pool, body) {
   const auth = await requireProviderMember(request, pool, {
     providerId: String(body.providerId || ''), allowedRoles: ['owner', 'admin', 'operations'],
@@ -1587,6 +1628,9 @@ export async function handleServiceRequestRoute(request, pool, body = null) {
   }
   if (request.method === 'POST' && body?.action === 'create_service') {
     return createProviderService(request, pool, body);
+  }
+  if (request.method === 'POST' && body?.action === 'set_negotiation_bounds') {
+    return setNegotiationBounds(request, pool, body);
   }
   if (request.method === 'POST' && body?.action === 'save_provider_location') {
     return saveProviderLocation(request, pool, body);
