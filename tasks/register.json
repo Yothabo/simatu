@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-063",
   "nextTaskId": null,
-  "updatedAt": "2026-12-30T20:10:46.324Z",
+  "updatedAt": "2026-12-30T20:31:50.357Z",
   "tasks": [
     {
       "id": "SIM-018",
@@ -10194,16 +10194,30 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-30T20:31:50.356Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 0419754d0e7ce09430e1a90ba33b281106914f54..HEAD",
+          "changedFiles": [
+            "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
+            "server/functions/marketplace-discovery-tiles.mjs"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql",
+        "server/functions/marketplace-discovery-tiles.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-30T17:36:38.156Z",
-      "updatedAt": "2026-12-30T20:10:46.323Z",
+      "updatedAt": "2026-12-30T20:31:50.357Z",
       "activatedAt": "2026-12-30T19:47:21.670Z"
     }
   ],
