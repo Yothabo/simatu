@@ -453,6 +453,49 @@ export default function ProviderPortalPage() {
     }
   }
 
+  function downloadCommissionStatementCsv() {
+    if (!selectedCommissionStatement) return;
+    const statement = selectedCommissionStatement;
+    const rows: Array<Array<string | number>> = [
+      ['section', 'field', 'value'],
+      ['statement', 'period_start', statement.period_start],
+      ['statement', 'period_end', statement.period_end],
+      ['statement', 'version', statement.version],
+      ['statement', 'journal_cutoff_at', statement.journal_cutoff_at],
+      ['balance', 'opening_available_minor', statement.opening_available_minor],
+      ['balance', 'closing_available_minor', statement.closing_available_minor],
+      ['balance', 'opening_held_minor', statement.opening_held_minor],
+      ['balance', 'closing_held_minor', statement.closing_held_minor],
+      ['summary', 'booking_count', statement.booking_count],
+      ['summary', 'gross_service_value_minor', statement.gross_service_value_minor],
+      ['summary', 'commission_captured_minor', statement.commission_captured_minor],
+      ['summary', 'commission_held_minor', statement.commission_held_minor],
+      ['summary', 'commission_released_minor', statement.commission_released_minor],
+      ['summary', 'verified_topups_minor', statement.verified_topups_minor],
+    ];
+    for (const [category, amount] of Object.entries(statement.high_level_allocations || {})) {
+      rows.push(['allocation', category, amount]);
+    }
+    rows.push(['line_type', 'source_id', 'description', 'amount_minor']);
+    for (const line of commissionStatementLines) {
+      rows.push([line.line_type, line.source_id || '', line.description, line.amount_minor]);
+    }
+    const csv = rows.map((row) => row.map((value) => {
+      const field = String(value ?? '');
+      return '"' + field.replace(/"/g, '""') + '"';
+    }).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    const period = new Date(statement.period_start).toISOString().slice(0, 7);
+    anchor.href = objectUrl;
+    anchor.download = 'simatu-commission-statement-' + period + '-v' + statement.version + '.csv';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(objectUrl);
+  }
+
   async function signOut() {
     await customerSupabase.auth.signOut();
     setSession(null); setMemberships([]); setProviderId('');
@@ -573,7 +616,7 @@ export default function ProviderPortalPage() {
                   </div>
                   {selectedCommissionStatement && (
                     <div className="space-y-2 rounded-lg border border-zinc-700 p-3">
-                      <div className="flex items-center justify-between gap-2"><h3 className="font-medium">Statement details · v{selectedCommissionStatement.version}</h3><button type="button" style={secondary} onClick={() => setSelectedCommissionStatement(null)}>Close</button></div>
+                      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Statement details · v{selectedCommissionStatement.version}</h3><div className="flex gap-2"><button type="button" style={secondary} onClick={downloadCommissionStatementCsv}>Download CSV</button><button type="button" style={secondary} onClick={() => setSelectedCommissionStatement(null)}>Close</button></div></div>
                       <p className="text-xs text-zinc-500">Journal snapshot cut-off: {new Intl.DateTimeFormat('en-ZA',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Johannesburg'}).format(new Date(selectedCommissionStatement.journal_cutoff_at))}</p>
                       <div className="grid grid-cols-2 gap-2 text-sm text-zinc-300">
                         <span>Opening available: {money(selectedCommissionStatement.opening_available_minor)}</span>
