@@ -15,6 +15,7 @@ type CalendarEntry = { id: string; type: 'personal_plan' | 'provider_booking'; t
 
 const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
 const formatCalendarTime = (value: string, timezone: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
+const calendarDateKey = (value: string, timezone: string) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).format(new Date(value));
 const formatCalendarStatus = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const toDateKey = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
@@ -65,7 +66,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
     return [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
   }, [calendarMonth]);
-  const selectedEntries = calendarEntries.filter((entry) => toDateKey(new Date(entry.startsAt)) === selectedCalendarDate).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const selectedEntries = calendarEntries.filter((entry) => calendarDateKey(entry.startsAt, entry.timezone) === selectedCalendarDate).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const todayCalendarDate = toDateKey(new Date());
   const monthLabel = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
@@ -412,7 +413,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   const day = calendarDays[week * 7 + weekday];
                   if (!day) return <td key={weekday} />;
                   const dateKey = toDateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
-                  const dayEntries = calendarEntries.filter((entry) => toDateKey(new Date(entry.startsAt)) === dateKey);
+                  const dayEntries = calendarEntries.filter((entry) => calendarDateKey(entry.startsAt, entry.timezone) === dateKey);
                   const isPast = dateKey < todayCalendarDate;
                   const isDisabled = isPast && dayEntries.length === 0;
                   return <td key={weekday}>
