@@ -63,6 +63,14 @@ describe('local-first KineticMoodboard', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the booking conversations panel from the client dock', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
+    expect(screen.getByText('Messages linked to your service bookings')).toBeInTheDocument();
+    expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
+  });
+
   it('offers category and subcategory predictive search', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const serviceSearch = screen.getByRole('searchbox', { name: 'Search for a service' });
