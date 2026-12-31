@@ -75,10 +75,15 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useLayoutEffect(() => {
     const input = messageInputRef.current;
     if (!input) return;
-    input.style.height = '38px';
-    const maxHeight = Number.parseFloat(window.getComputedStyle(input).maxHeight) || 120;
-    input.style.height = `${Math.min(input.scrollHeight, maxHeight)}px`;
-    if (input.scrollHeight > maxHeight) input.scrollTop = input.scrollHeight;
+    const styles = window.getComputedStyle(input);
+    const lineHeight = Number.parseFloat(styles.lineHeight) || 20;
+    const padding = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
+    const maxHeight = Math.min(120, window.innerHeight * 0.22);
+    const contentHeight = Math.max(lineHeight + padding, input.scrollHeight);
+    const nextHeight = Math.min(contentHeight, maxHeight);
+    input.style.height = `${nextHeight}px`;
+    input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
+    input.scrollTop = Math.max(0, input.scrollHeight - input.clientHeight);
   }, [description]);
 
   useEffect(() => {
@@ -442,7 +447,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-row.is-chat-composer{position:relative;height:54px;min-height:54px;flex:0 0 54px;overflow:visible}
-        .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:absolute;left:53px;right:53px;bottom:11px;width:calc(100% - 106px);max-height:min(120px,22dvh);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%)}
+        .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:absolute;left:53px;right:53px;bottom:11px;width:calc(100% - 106px);height:38px;max-height:min(120px,22dvh);min-height:38px;overflow-x:hidden;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%)}
         .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input::-webkit-scrollbar{display:none}
         .simatu-request-row.is-chat-composer.is-editing .simatu-request-input.is-chat-input{right:96px;width:calc(100% - 149px)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
