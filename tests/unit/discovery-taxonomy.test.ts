@@ -68,7 +68,7 @@ describe('Moodboard taxonomy', () => {
     const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
     expect(all.every((item) => item.title.trim().length <= 60)).toBe(true);
     expect(all.some((item) => /[.!?]$/.test(item.title.trim()))).toBe(false);
-    expect(all.some((item) => /\\b(products?|goods?|retail|storefront|inventory|ready[- ]made|for sale|stock)\\b/i.test(item.title))).toBe(false);
+    expect(all.some((item) => /\b(products?|goods?|retail|storefront|inventory|ready[- ]made|for sale|stock)\\b/i.test(item.title))).toBe(false);
     expect(getSubcategories('african-traditional').every((item) =>
       /commission|tailor|styling|consulting|preparation|beadwork|textile/i.test(item.title)
     )).toBe(true);
