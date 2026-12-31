@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-089",
+  "command": "review-diff",
+  "taskId": "SIM-054",
+  "args": {
+    "confirmed": true
+  }
+}
