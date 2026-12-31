@@ -11,6 +11,9 @@ describe('client booking conversations UI', () => {
     expect(document.querySelector('.simatu-conversations-layout')).not.toHaveClass('has-selection');
     expect(screen.getByRole('region', { name: 'Home cleaning conversation' })).toBeInTheDocument();
     expect(screen.getByText('Booking confirmed')).toBeInTheDocument();
+    expect(screen.getByText('SM-BOOK-1042')).toBeInTheDocument();
+    expect(screen.getByText('14 January 2027 · 09:00')).toBeInTheDocument();
+    expect(screen.getByText('This conversation is linked to this booking only. Messages and attachments are temporary and are not added to your permanent booking record. The chat closes when the booking ends.')).toBeInTheDocument();
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
     expect(screen.getByLabelText('2 unread messages')).toBeInTheDocument();
   });
@@ -41,6 +44,19 @@ describe('client booking conversations UI', () => {
     expect(screen.getAllByText('I will be there at nine.')).toHaveLength(2);
     expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Write a message' })).toHaveValue('');
+  });
+
+  it('allows a local attachment preview in the temporary chat composer', () => {
+    const { container } = render(<ConversationPanel />);
+    const file = new File(['preview'], 'appointment-reference.pdf', { type: 'application/pdf' });
+    const fileInput = container.querySelector('input[type="file"]');
+    expect(fileInput).not.toBeNull();
+    fireEvent.change(fileInput as HTMLInputElement, { target: { files: [file] } });
+    expect(screen.getByText('appointment-reference.pdf')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Send preview message' }));
+    expect(screen.getByText('appointment-reference.pdf')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove attachment' })).not.toBeInTheDocument();
+    expect(screen.getByText('Interface preview only. Messages and attachments are not delivered or saved.')).toBeInTheDocument();
   });
 
   it('closes through the dock panel callback', () => {
