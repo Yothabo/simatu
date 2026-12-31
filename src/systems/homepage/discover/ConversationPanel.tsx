@@ -1,12 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble } from 'react-icons/fa';
 
+type ChatMessageAttachment = { name: string; type: string; url: string };
+type ChatSendPayload = { text?: string; attachments?: File[] };
 type DemoMessage = {
   id: string;
   sender: 'client' | 'provider';
   body: string;
   time: string;
   delivery: 'sent' | 'delivered' | 'read';
+  attachments?: ChatMessageAttachment[];
 };
 
 type DemoConversation = {
@@ -99,6 +102,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
   const [threadOpen, setThreadOpen] = useState(false);
+  const attachmentUrlsRef = useRef<string[]>([]);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
     [activeConversationId, conversations],
@@ -116,21 +120,33 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
 
   useEffect(() => {
     const handleSend = (event: Event) => {
-      const body = (event as CustomEvent<string>).detail?.trim();
-      if (!body || !activeConversationId || !threadOpen) return;
+      const detail = (event as CustomEvent<string | ChatSendPayload>).detail;
+      const payload = typeof detail === 'string' ? { text: detail } : (detail || {});
+      const body = typeof payload.text === 'string' ? payload.text.trim() : '';
+      const files = Array.isArray(payload.attachments) ? payload.attachments : [];
+      if ((!body && !files.length) || !activeConversationId || !threadOpen) return;
+      const attachments = files.map((file) => {
+        const url = URL.createObjectURL(file);
+        attachmentUrlsRef.current.push(url);
+        return { name: file.name, type: file.type, url };
+      });
       const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
+      const message: DemoMessage = {
+        id: 'preview-' + Date.now().toString(36), sender: 'client', body, time, delivery: 'sent',
+        ...(attachments.length ? { attachments } : {}),
+      };
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
-        ? {
-          ...conversation,
-          preview: body,
-          previewTime: 'Now',
-          messages: [...conversation.messages, { id: 'preview-' + Date.now().toString(36), sender: 'client', body, time, delivery: 'sent' }],
-        }
+        ? { ...conversation, preview: body || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), previewTime: 'Now', messages: [...conversation.messages, message] }
         : conversation));
     };
     window.addEventListener('simatu:chat-send', handleSend);
     return () => window.removeEventListener('simatu:chat-send', handleSend);
   }, [activeConversationId, threadOpen]);
+
+  useEffect(() => () => {
+    attachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    attachmentUrlsRef.current = [];
+  }, []);
 
   return (
     <section className={`simatu-conversations-panel ${threadOpen ? "is-thread-open" : ""}`} aria-label="Chats">
@@ -214,7 +230,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
           </header>
           <div className="simatu-conversation-messages" role="log" aria-label="Messages">
             {activeConversation.messages.map((message) => <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
-              <span>{message.body}</span>
+              {message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt={attachment.name} />)}</div> : null}
+              {message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}
               <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
             </div>)}
           </div>
