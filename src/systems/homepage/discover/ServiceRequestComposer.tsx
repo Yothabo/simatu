@@ -195,14 +195,17 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-item img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px}
         .simatu-library-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
         .simatu-library-empty{margin:8px 4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
-        .simatu-activity-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
-        .simatu-activity-preview{flex:0 0 auto;padding:3px 7px;border-radius:999px;background:var(--hp-color-background);color:var(--hp-color-text-muted);font-size:9px;letter-spacing:.04em;text-transform:uppercase}
         .simatu-activity-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 4px 9px;scrollbar-width:none}
         .simatu-activity-filters::-webkit-scrollbar{display:none}
         .simatu-activity-filter{flex:0 0 auto;min-height:30px;padding:0 11px;border:1px solid var(--hp-color-border);border-radius:999px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 11px/1 var(--hp-font-family);cursor:pointer}
         .simatu-activity-filter[aria-pressed=true]{border-color:var(--hp-color-text);background:var(--hp-color-text);color:var(--hp-color-background)}
-        .simatu-activity-list{display:grid;gap:2px}
-        .simatu-activity-item{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font-family:var(--hp-font-family)}
+        .simatu-activity-group{margin:13px 0 0;padding:0 0 12px;border-bottom:1px solid var(--hp-color-border)}
+        .simatu-activity-group:first-of-type{margin-top:0}
+        .simatu-activity-group:last-child{padding-bottom:2px;border-bottom:0}
+        .simatu-activity-group-heading{display:flex;align-items:center;gap:8px;margin:0 4px 8px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/1.3 var(--hp-font-family)}
+        .simatu-activity-group-heading svg{font-size:13px;color:var(--hp-color-text-muted)}
+        .simatu-activity-list{display:grid;gap:5px}
+        .simatu-activity-item{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0;padding:8px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font-family:var(--hp-font-family)}
         .simatu-activity-item:hover{background:var(--hp-color-background)}
         .simatu-activity-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:var(--hp-color-background);color:var(--hp-color-text-muted);font-size:14px}
         .simatu-activity-copy{display:grid;gap:3px;flex:1;min-width:0}
@@ -232,24 +235,35 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           </div>}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recent activity">
             <h2 className="simatu-library-heading"><FaHistory aria-hidden="true" />Recent activity</h2>
-            <div className="simatu-activity-intro"><span>Your latest activity across Simatu</span><span className="simatu-activity-preview">UI preview</span></div>
             <div className="simatu-activity-filters" role="group" aria-label="Filter recent activity">
               {([{ id: 'all', label: 'All' }, { id: 'services', label: 'Services' }, { id: 'conversations', label: 'Conversations' }, { id: 'bookings', label: 'Bookings' }, { id: 'requests', label: 'Requests' }] as const).map((filter) => <button key={filter.id} type="button" className="simatu-activity-filter" aria-pressed={recentActivityFilter === filter.id} onClick={() => setRecentActivityFilter(filter.id)}>{filter.label}</button>)}
             </div>
-            {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <>
-              <div className="simatu-library-heading"><FaTools aria-hidden="true" />Recently viewed services</div>
+            {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <section className="simatu-activity-group" aria-label="Recently viewed services">
+              <h3 className="simatu-activity-group-heading"><FaTools aria-hidden="true" />Recently viewed services</h3>
               {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
-              {recentActivityFilter === 'all' && <div className="simatu-activity-divider" />}
-            </>}
-            {(recentActivityFilter === 'all' ? PREVIEW_ACTIVITY : PREVIEW_ACTIVITY.filter((item) => item.type === recentActivityFilter)).length > 0 ? <div className="simatu-activity-list">
-              {(recentActivityFilter === 'all' ? PREVIEW_ACTIVITY : PREVIEW_ACTIVITY.filter((item) => item.type === recentActivityFilter)).map((item) => {
-                const ActivityIcon = item.icon;
-                return <div className="simatu-activity-item" key={item.id}>
-                  <span className="simatu-activity-icon"><ActivityIcon aria-hidden="true" /></span>
-                  <span className="simatu-activity-copy"><span className="simatu-activity-title">{item.title}</span><span className="simatu-activity-detail">{item.detail}</span><span className="simatu-activity-meta"><span>{item.time}</span><span className="simatu-activity-status">{item.status}</span></span></span>
-                </div>;
-              })}
-            </div> : recentActivityFilter !== 'services' ? <p className="simatu-library-empty">New activity will appear here.</p> : null}
+            </section>}
+            {(['conversations', 'bookings', 'requests'] as const).filter((type) => recentActivityFilter === 'all' || recentActivityFilter === type).map((type) => {
+              const groupItems = PREVIEW_ACTIVITY.filter((item) => item.type === type);
+              const group = type === 'conversations'
+                ? { title: 'Conversations', icon: FaCommentDots }
+                : type === 'bookings'
+                  ? { title: 'Bookings', icon: FaCalendarCheck }
+                  : { title: 'Service requests', icon: FaTools };
+              if (!groupItems.length) return null;
+              const GroupIcon = group.icon;
+              return <section className="simatu-activity-group" key={type} aria-label={group.title}>
+                <h3 className="simatu-activity-group-heading"><GroupIcon aria-hidden="true" />{group.title}</h3>
+                <div className="simatu-activity-list">
+                  {groupItems.map((item) => {
+                    const ActivityIcon = item.icon;
+                    return <div className="simatu-activity-item" key={item.id}>
+                      <span className="simatu-activity-icon"><ActivityIcon aria-hidden="true" /></span>
+                      <span className="simatu-activity-copy"><span className="simatu-activity-title">{item.title}</span><span className="simatu-activity-detail">{item.detail}</span><span className="simatu-activity-meta"><span>{item.time}</span><span className="simatu-activity-status">{item.status}</span></span></span>
+                    </div>;
+                  })}
+                </div>
+              </section>;
+            })}
           </div>}
         </div>
       </div>
