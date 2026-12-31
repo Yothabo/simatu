@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FaBars, FaCamera, FaHistory, FaHome, FaImage, FaMicrophone, FaPaperPlane, FaPlus, FaTimes, FaUserCircle } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -12,19 +13,24 @@ interface ServiceRequestComposerProps {
   category: string;
   subcategory: string;
   onSubmit?: (request: ServiceRequestDraft) => void;
+  onHome?: () => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [voiceNote, setVoiceNote] = useState<Blob | null>(null);
   const [recording, setRecording] = useState(false);
   const [recordingError, setRecordingError] = useState('');
+  const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+  const [clientMenuOpen, setClientMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
+  const hasDraft = Boolean(description.trim() || images.length || voiceNote);
 
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
   useEffect(() => () => {
@@ -36,7 +42,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     if (!files) return;
     const selected = Array.from(files).filter((file) => file.type.startsWith('image/'));
     setImages((current) => [...current, ...selected].slice(0, 5));
+    setAttachmentMenuOpen(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
   const removeImage = (index: number) => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
 
@@ -66,43 +74,93 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   };
 
   const submit = () => {
-    if (!description.trim() && !images.length && !voiceNote) return;
+    if (!hasDraft) return;
     const request = { category, subcategory, description: description.trim(), images, voiceNote };
     if (onSubmit) onSubmit(request);
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
   };
 
+  const dispatchClientNavigation = (destination: 'requests' | 'profile' | 'settings' | 'help') => {
+    window.dispatchEvent(new CustomEvent('simatu:client-navigation', { detail: { destination } }));
+    setClientMenuOpen(false);
+  };
+
   return (
-    <div className="service-request-composer" aria-label="Describe the service you need">
-      <div className="service-request-composer__heading">What service are you looking for?</div>
-      <textarea className="service-request-composer__input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what you have in mind. Include any details that could help a professional understand what you need..." rows={2} aria-label="Describe the service you need" />
-      {(imagePreviews.length > 0 || voiceNote) && (
-        <div className="service-request-composer__attachments" aria-live="polite">
-          {imagePreviews.map(({ file, url }, index) => (
-            <div className="service-request-composer__image" key={file.name + file.lastModified + index}>
-              <img src={url} alt={file.name} />
-              <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
-            </div>
-          ))}
-          {voiceNote && <div className="service-request-composer__voice-note"><span>Voice note added</span><button type="button" onClick={() => setVoiceNote(null)} aria-label="Remove voice note">×</button></div>}
-        </div>
-      )}
-      {recordingError && <p className="service-request-composer__error" role="status">{recordingError}</p>}
-      <div className="service-request-composer__actions">
-        <div className="service-request-composer__tools">
-          <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Add reference images" />
-          <button type="button" className="service-request-composer__tool" onClick={() => fileInputRef.current?.click()} aria-label="Add images" title="Add images" disabled={images.length >= 5}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" fill="none" stroke="currentColor" strokeWidth="1.7"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><path d="m5 17 4.2-4.2a1.2 1.2 0 0 1 1.7 0l1.4 1.4 2.1-2.1a1.2 1.2 0 0 1 1.7 0L20 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
-          <button type="button" className={'service-request-composer__tool' + (recording ? ' is-recording' : '')} onClick={toggleRecording} aria-label={recording ? 'Stop voice recording' : 'Record a voice note'} title={recording ? 'Stop recording' : 'Record a voice note'}>
-            {recording ? <span className="service-request-composer__recording-dot" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4m-3 0h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>}
-          </button>
-        </div>
-        <button type="button" className="service-request-composer__send" onClick={submit} disabled={!description.trim() && !images.length && !voiceNote} aria-label="Send service request">
-          <span>Send</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5.5 16-3.1-6.4L4 12Z" fill="currentColor"/><path d="m11.4 13.6 4.2-4.2" fill="none" stroke="var(--hp-color-background)" strokeWidth="1.4" strokeLinecap="round"/></svg>
+    <div className="simatu-client-dock">
+      <style>{`
+        .simatu-client-dock{position:relative;z-index:20;flex:0 0 auto;width:100%;max-width:860px;margin:auto auto 0;padding:0 0 max(0px,env(safe-area-inset-bottom));box-sizing:border-box;color:var(--hp-color-text)}
+        .simatu-request-row{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:5px 7px;border:1px solid var(--hp-color-border-strong);border-radius:999px;background:var(--hp-color-surface);box-shadow:0 8px 28px rgba(0,0,0,.13)}
+        .simatu-request-input{display:block;flex:1;min-width:0;max-height:96px;min-height:38px;margin:0;padding:9px 2px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
+        .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
+        .simatu-request-input:focus-visible{outline:none}
+        .simatu-dock-action{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:17px;cursor:pointer;transition:background .18s ease,transform .18s ease}
+        .simatu-dock-action:hover{background:var(--hp-color-background)}
+        .simatu-dock-action:active{transform:scale(.94)}
+        .simatu-dock-action:focus-visible,.simatu-nav-button:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
+        .simatu-dock-action.is-recording{color:#e14d58;background:rgba(225,77,88,.1)}
+        .simatu-send{background:var(--hp-color-text);color:var(--hp-color-background)}
+        .simatu-send:hover{background:var(--hp-color-text);opacity:.86}
+        .simatu-attachment-menu{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;display:flex;flex-direction:column;gap:3px;min-width:190px;padding:7px;border:1px solid var(--hp-color-border-strong);border-radius:16px;background:var(--hp-color-surface);box-shadow:0 12px 34px rgba(0,0,0,.2)}
+        .simatu-attachment-option{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1 var(--hp-font-family);text-align:left;cursor:pointer}
+        .simatu-attachment-option:hover{background:var(--hp-color-background)}
+        .simatu-attachment-option svg{font-size:17px}
+        .simatu-dock-preview{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 8px 0}
+        .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
+        .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
+        .simatu-dock-image button,.simatu-dock-voice button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
+        .simatu-dock-voice{position:relative;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 27px 0 11px;border-radius:999px;background:var(--hp-color-surface);color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1 var(--hp-font-family)}
+        .simatu-dock-voice button{top:8px;right:5px}
+        .simatu-dock-error{margin:6px 12px 0;color:#e14d58;font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        .simatu-client-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;min-height:58px;margin-top:7px;padding:3px 5px;border-top:1px solid var(--hp-color-border);background:var(--hp-color-background)}
+        .simatu-nav-button{display:grid;place-items:center;justify-self:center;width:46px;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font-size:19px;cursor:pointer;transition:background .18s ease,color .18s ease}
+        .simatu-nav-button[aria-current=page]{color:var(--hp-color-text)}
+        .simatu-nav-button:hover{background:var(--hp-color-surface);color:var(--hp-color-text)}
+        .simatu-client-menu{position:absolute;right:4px;bottom:calc(100% + 8px);z-index:30;display:flex;flex-direction:column;gap:3px;width:min(230px,calc(100vw - 40px));padding:8px;border:1px solid var(--hp-color-border-strong);border-radius:16px;background:var(--hp-color-surface);box-shadow:0 12px 34px rgba(0,0,0,.2)}
+        .simatu-client-menu button{min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1 var(--hp-font-family);text-align:left;cursor:pointer}
+        .simatu-client-menu button:hover{background:var(--hp-color-background)}
+        @media(max-width:640px){.simatu-client-dock{padding-right:0;padding-left:0}.simatu-request-row{min-height:50px;gap:4px;padding:4px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-client-nav{min-height:55px;margin-top:5px}.simatu-nav-button{width:44px;height:44px}}
+        @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button{transition:none}}
+      `}</style>
+
+      <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
+        <button type="button" className="simatu-dock-action" aria-label="Open attachments" aria-expanded={attachmentMenuOpen} onClick={() => setAttachmentMenuOpen((open) => !open)}>
+          {attachmentMenuOpen ? <FaTimes aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
         </button>
+        {attachmentMenuOpen && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
+          <button type="button" className="simatu-attachment-option" role="menuitem" onClick={() => fileInputRef.current?.click()}><FaImage aria-hidden="true" />Choose a photo</button>
+          <button type="button" className="simatu-attachment-option" role="menuitem" onClick={() => cameraInputRef.current?.click()}><FaCamera aria-hidden="true" />Take a photo</button>
+        </div>}
+        <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
+        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
+        <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
+        {hasDraft ? (
+          <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request"><FaPaperPlane aria-hidden="true" /></button>
+        ) : (
+          <button type="button" className={'simatu-dock-action' + (recording ? ' is-recording' : '')} onClick={toggleRecording} aria-label={recording ? 'Stop voice recording' : 'Record a voice message'} title={recording ? 'Stop recording' : 'Voice message'}>
+            {recording ? <span className="service-request-composer__recording-dot" /> : <FaMicrophone aria-hidden="true" />}
+          </button>
+        )}
       </div>
+
+      {(imagePreviews.length > 0 || voiceNote) && <div className="simatu-dock-preview" aria-live="polite">
+        {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
+          <img src={url} alt={file.name} />
+          <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
+        </div>)}
+        {voiceNote && <div className="simatu-dock-voice"><span>Voice message attached</span><button type="button" onClick={() => setVoiceNote(null)} aria-label="Remove voice message">×</button></div>}
+      </div>}
+      {recordingError && <p className="simatu-dock-error" role="status">{recordingError}</p>}
+
+      {clientMenuOpen && <div className="simatu-client-menu" role="menu" aria-label="Client menu">
+        <button type="button" role="menuitem" onClick={() => dispatchClientNavigation('settings')}>Account settings</button>
+        <button type="button" role="menuitem" onClick={() => dispatchClientNavigation('help')}>Help and support</button>
+      </div>}
+      <nav className="simatu-client-nav" aria-label="Client navigation">
+        <button type="button" className="simatu-nav-button" aria-label="Home, Moodboard" aria-current="page" onClick={onHome}><FaHome aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Previous requests" onClick={() => dispatchClientNavigation('requests')}><FaHistory aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Open menu" aria-expanded={clientMenuOpen} onClick={() => setClientMenuOpen((open) => !open)}>{clientMenuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}</button>
+        <button type="button" className="simatu-nav-button" aria-label="Profile" onClick={() => dispatchClientNavigation('profile')}><FaUserCircle aria-hidden="true" /></button>
+      </nav>
     </div>
   );
 };
