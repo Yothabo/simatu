@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** This document defines internal parent-company organisational roles and functions only where still approved by the platform owner. It does not define marketplace provider tiers, provider employment, retail stores or store-admin roles. Simatu's independent service providers are external marketplace participants, not parent-company departments or employees. References to storefronts, store operations, product sales, inventory, suppliers and retail commerce are historical and not active product scope. Apply the service-only product baseline in `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and keep corporate RBAC separate from provider/client permissions.
+
+---
+
 # Parent Company Organisational and Access Control Architecture
 
 ## Document Control
