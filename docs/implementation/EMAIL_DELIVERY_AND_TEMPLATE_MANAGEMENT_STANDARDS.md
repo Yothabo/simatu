@@ -677,3 +677,19 @@ Until approved, implementations must use verified sender identities, existing pl
 This document remains a draft until reviewed and approved by the Platform Owner.
 
 Approval must confirm alignment with the notification architecture, webhook standards, secrets management standards, data protection requirements, store operating model, and incident response procedures.
+
+
+## Current Simatu email architecture and service scope — 31 December 2026
+
+This section supersedes older Netlify Functions, NestJS and store-specific sender assumptions above.
+
+- Use the Vercel-native shared email service and verified Resend sender-domain configuration as specified by current repository architecture and `AGENTS.md`.
+- Do not introduce Netlify as an email/API runtime or a NestJS email module.
+- Route platform administrator invitations, service booking notifications and requested guest-lead follow-ups through the shared email service, with server-side credentials and approved templates.
+- Do not send retail order confirmations, shipping notices, product promotions or store-branded commerce email as active Simatu workflows.
+- Transactional messages must be generated from authoritative service/account events. Email delivery is not proof that a booking was accepted, completed or read.
+- Marketing email is not authorised by this document; it requires a separate consent, purpose and legal review.
+- Keep one stable verified sender-domain configuration across development and pilot. Do not rotate sender domains per deployment.
+- Do not change hosted email credentials, domains, DNS or sender configuration without explicit owner approval.
+
+See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`, `AGENTS.md` and the service lifecycle baseline.

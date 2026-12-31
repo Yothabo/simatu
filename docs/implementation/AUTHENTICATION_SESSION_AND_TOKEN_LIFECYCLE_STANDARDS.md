@@ -649,3 +649,17 @@ Until approved, implementations must preserve the existing production authentica
 This document remains a draft until reviewed and approved by the Platform Owner.
 
 Approval must confirm alignment with the identity and access architecture, security architecture, secrets management standards, API security requirements, and incident response procedures.
+
+
+## Current Simatu identity and runtime boundary — 31 December 2026
+
+This section supersedes older multi-store, Netlify Functions and planned NestJS assumptions above.
+
+- The current application uses Supabase authentication and Vercel API/runtime. Do not introduce a second authentication authority or a NestJS backend based on historical target descriptions.
+- Distinguish platform administrator identities, independent service-provider accounts and client accounts. Provider status does not confer platform-admin privileges or corporate membership.
+- Provider onboarding may use phone OTP as the service-provider entry flow where implemented and approved. Do not assume password/email or store employee flows apply to all roles.
+- Guest enquiry contact details are purpose-limited to the requested service enquiry and must not silently create a persistent customer profile.
+- Backend authorization remains authoritative for provider-owned records, client bookings, communication access and administrative operations.
+- Preserve existing working authentication, sessions, admin access and role enforcement. Changes require current source/schema inspection and targeted tests.
+
+See `AGENTS.md`, `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/identity-access/IDENTITY_AND_ACCESS.md`.
