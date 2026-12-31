@@ -133,7 +133,7 @@ export default async function calendar(request) {
           return json({ error: 'Personal plan not found.' }, 404);
         }
         const existing = current.rows[0];
-        const startsAt = body.startsAt === undefined ? new Date(existing.starts_at) : parseDate(body.startsAt);
+        const existingStart = new Date(existing.starts_at);\n        const existingIsPast = existingStart <= new Date();\n        const hasScheduleChange = body.startsAt !== undefined || body.endsAt !== undefined || body.timezone !== undefined;\n        if (existingIsPast && hasScheduleChange) {\n          await client.query('ROLLBACK'); return json({ error: 'Past calendar history cannot be rescheduled.' }, 409);\n        }\n        const startsAt = body.startsAt === undefined ? existingStart : parseDate(body.startsAt);
         const endsAt = body.endsAt === undefined ? existing.ends_at : body.endsAt ? parseDate(body.endsAt) : null;
         const timezone = body.timezone === undefined ? existing.timezone : body.timezone;
         const title = body.title === undefined ? existing.title : String(body.title).trim();
@@ -141,7 +141,7 @@ export default async function calendar(request) {
         const reminder = body.reminderMinutesBefore === undefined ? existing.reminder_minutes_before
           : body.reminderMinutesBefore === null ? null : Number(body.reminderMinutesBefore);
         const status = body.status === undefined ? existing.status : body.status;
-        if (!startsAt || startsAt <= new Date() || (endsAt && (!Number.isFinite(new Date(endsAt).getTime()) || new Date(endsAt) <= startsAt))) {
+        if (!startsAt || (!existingIsPast && startsAt <= new Date()) || (endsAt && (!Number.isFinite(new Date(endsAt).getTime()) || new Date(endsAt) <= startsAt))) {
           await client.query('ROLLBACK'); return json({ error: 'Choose a valid future date and time.' }, 400);
         }
         if (!title || title.length > 120 || !validTimezone(timezone) ||
@@ -167,7 +167,7 @@ export default async function calendar(request) {
     if (request.method === 'DELETE') {
       const result = await pool.query(
         `DELETE FROM public.client_calendar_entries
-         WHERE id=$1 AND user_id=$2 AND entry_type='personal_plan' RETURNING id`,
+         WHERE id=$1 AND user_id=$2 AND entry_type='personal_plan' AND starts_at > now() RETURNING id`,
         [entryId,user.id],
       );
       return result.rowCount ? json({ success: true }) : json({ error: 'Personal plan not found.' }, 404);
