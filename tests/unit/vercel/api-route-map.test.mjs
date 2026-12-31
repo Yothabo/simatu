@@ -22,12 +22,12 @@ describe('Moodboard, Super Admin and client calendar Vercel API route map', () =
     const mappings = apiRoutes.map(getRouteMapping);
     expect(mappings.map((item) => item.source).sort()).toEqual([
       '/api/activity(/.*)?',
-      '/api/calendar(/.*)?',
-      '/api/calendar-reminders(/.*)?',
       '/api/admin-context(/.*)?',
       '/api/admin-moodboard-media(/.*)?',
       '/api/admin-moodboard-taxonomy(/.*)?',
       '/api/admin-session(/.*)?',
+      '/api/calendar(/.*)?',
+      '/api/calendar-reminders(/.*)?',
       '/api/moodboard-taxonomy(/.*)?',
     ]);
     for (const mapping of mappings) {
