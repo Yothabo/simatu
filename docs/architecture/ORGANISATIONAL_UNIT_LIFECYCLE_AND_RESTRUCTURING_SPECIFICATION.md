@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** This document's parent-company governance, role, membership, authority and audit controls may remain applicable to the platform owner organisation. Its references to retail stores, store owners, store staff, inventory, suppliers, product catalogues, customer orders, fulfilment or store commercial operations are historical and do not define active Simatu marketplace capabilities. Simatu is service-provider-only; independent service providers are not retail stores and must not be forced into a store hierarchy or granted corporate permissions by provider status. Use `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` for product scope. Do not implement store-specific commerce workflows from this document.
+
+---
+
 # Organisational Unit Lifecycle and Restructuring Specification
 
 ## Document Control
