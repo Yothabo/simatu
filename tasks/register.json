@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-054",
-  "updatedAt": "2026-12-31T00:32:38.994Z",
+  "activeTaskId": "SIM-066",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-31T00:33:52.737Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2284,8 +2284,8 @@
       "id": "SIM-066",
       "title": "Reduce Simatu to Moodboard taxonomy and platform Super Admin foundation",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -2315,7 +2315,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T00:32:38.993Z",
-      "updatedAt": "2026-12-31T00:32:38.994Z"
+      "updatedAt": "2026-12-31T00:32:38.994Z",
+      "activatedAt": "2026-12-31T00:33:52.737Z"
     }
   ],
   "programme": {
