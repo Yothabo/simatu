@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** Simatu's active product is a service-provider-only marketplace. The canonical product boundary is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`; service workflow is `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Goods retail, product catalogues, storefronts, store operators, inventory, shopping carts, goods checkout, goods orders, suppliers and retail fulfilment are not active product capabilities. Any such references below are historical context only and must not be used to design or implement Simatu features. Parent-company governance, organisational authority, identity, security, audit, deployment and generic operational controls remain applicable only to the extent they do not depend on the retired retail model. A historical document's former APPROVED label does not override this current product boundary. Client service payments are provider-direct. Provider commission/wallet remains an unapproved approval draft.
+
+---
+
 # Deployment Architecture
 
 ## Document Control
