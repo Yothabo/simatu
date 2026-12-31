@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:27:15.075Z",
+  "updatedAt": "2026-12-31T18:28:10.853Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -323,7 +323,7 @@
       "title": "Client calendar plans, booking synchronisation and reminders",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P1",
       "dependsOn": [],
       "objective": "Replace the hardcoded calendar preview with a persistent client calendar that supports future personal appointment plans and reminders, automatically synchronises real provider bookings, and presents past appointment history while disabling empty past dates.",
@@ -349,8 +349,22 @@
         "Database migrations are forward-only and tested; no hosted database mutation or deployment is performed without separate explicit authorization.",
         "Targeted tests and the production build pass, and the final diff is reviewed."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT completed on codex/simatu-work. Read the full current ServiceRequestComposer calendar implementation and confirmed it is six hardcoded PREVIEW_BOOKINGS with date selection only; no persistence, create/edit flow or reminder delivery exists. Read api/core.mjs, vercel.json, server/functions/activity.mjs, server/functions/_shared/auth.mjs, request-adapter, Supabase browser client, current migrations 001/005/010, database README, service booking lifecycle, product baseline, notification architecture, email delivery standards, and architecture checker. The current runtime exposes only Moodboard and Super Admin APIs; provider booking tables are explicitly retired by migration 010 and no booking service or client booking endpoint exists. requireAuthenticatedUser validates Supabase users, but the only existing API handler uses requireAdmin. Vercel config has no cron route and no shared Resend delivery module is present in server/functions. The architecture checker enforces an exact API/handler allowlist and must be updated for approved calendar endpoints. No code, schema, hosted DB, deployment or protected-branch changes performed in this stage.",
+          "completedAt": "2026-12-31T18:28:10.853Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-31T18:28:10.853Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -358,7 +372,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:27:15.075Z",
+      "updatedAt": "2026-12-31T18:28:10.853Z",
       "activatedAt": "2026-12-31T18:27:15.075Z"
     }
   ],
