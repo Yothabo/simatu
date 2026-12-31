@@ -33,7 +33,7 @@ JOIN (VALUES
   ('creative-media', 'printing-coordination', 'Print Production Coordination',
    'Coordination of client print specifications, suppliers and production.'),
   ('lifestyle-personal-assistance', 'personal-shopping-as-a-service', 'Personal Shopping Assistance',
-   'A provider sources and purchases requested items on a client behalf.')
+   'A provider sources and purchases requested items on a client’s behalf.')
 ) AS changes(category_slug, subcategory_slug, name, description)
   ON category.slug = changes.category_slug
 WHERE subcategory.category_id = category.id
