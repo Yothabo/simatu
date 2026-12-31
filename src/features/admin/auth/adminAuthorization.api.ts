@@ -60,15 +60,7 @@ export async function verifyAdminContext(
     const verifiedAdmin = payload?.admin;
     const validAdmin =
       Boolean(verifiedAdmin?.id) &&
-      ['super_admin', 'store_admin'].includes(verifiedAdmin.role) &&
-      (
-        verifiedAdmin.role !== 'store_admin' ||
-        Boolean(verifiedAdmin.storeId && verifiedAdmin.storeSlug)
-      ) &&
-      (
-        verifiedAdmin.role !== 'super_admin' ||
-        verifiedAdmin.storeId === null
-      );
+      verifiedAdmin.role === 'super_admin';
 
     if (!validAdmin) {
       logAdminTiming('admin.context.total', requestId, requestStartedAt, {
@@ -87,13 +79,7 @@ export async function verifyAdminContext(
 
     return {
       status: response.status,
-      admin: {
-        ...verifiedAdmin,
-        storeCreatedAt:
-          payload?.storeCreatedAt && typeof payload.storeCreatedAt === 'object'
-            ? payload.storeCreatedAt
-            : {},
-      },
+      admin: verifiedAdmin,
     };
   } catch (error) {
     logAdminTiming('admin.context.total', requestId, requestStartedAt, {
