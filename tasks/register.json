@@ -1,8 +1,8 @@
 {
   "version": 1,
   "activeTaskId": null,
-  "nextTaskId": "SIM-056",
-  "updatedAt": "2026-12-31T14:00:00.000Z",
+  "nextTaskId": "SIM-001",
+  "updatedAt": "2026-12-31T13:32:50.547Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -34,45 +34,6 @@
       "createdAt": "2026-12-12T18:22:41.406Z",
       "updatedAt": "2026-12-12T18:22:41.406Z",
       "dependsOn": []
-    },
-    {
-      "id": "SIM-055",
-      "taskType": "standard",
-      "title": "Complete South African service taxonomy and discovery metadata",
-      "status": "queued",
-      "currentStage": null,
-      "priority": "P0",
-      "dependsOn": [],
-      "scope": [
-        "src/domain/marketplace/service-taxonomy.ts",
-        "src/systems/homepage/discover",
-        "docs/product",
-        "tests/unit"
-      ],
-      "objective": "Replace the incomplete service catalogue with a comprehensive South African service-provider taxonomy and structured discovery metadata. Cover the full intended marketplace, not only launch-enabled services. Preserve the service-only boundary and stable identifiers where feasible.",
-      "acceptanceCriteria": [
-        "Audit all existing category and subcategory definitions and all direct consumers before changing the canonical taxonomy.",
-        "Define a complete, coherent category hierarchy covering the full intended range of South African consumer, household, professional, technical, industrial, rural and specialist services.",
-        "Represent granular customer jobs as distinct subcategories where this materially improves discovery, including bricklaying, blockwork, internal wall construction, drywall partitioning, tiling, flooring, plastering, roofing and related trades.",
-        "Provide meaningful customer-facing descriptions, non-duplicated search aliases, customer intents and related-service relationships for every subcategory.",
-        "Use South African terminology and common customer phrasing while retaining standard trade terminology as aliases.",
-        "Keep taxonomy existence independent from launch visibility; do not remove future services merely because they may initially be disabled.",
-        "Keep provider capabilities distinct from category membership and allow one provider to offer multiple independent services.",
-        "Preserve commissioned service work and exclude ready-made goods sales, product listings and storefront commerce.",
-        "Maintain stable identifiers and compatibility for existing references or document an explicit migration mapping where changes are unavoidable.",
-        "Add or update focused taxonomy tests for uniqueness, completeness, valid relationships, alias quality and service-only scope.",
-        "Document the approved full taxonomy and its discovery metadata contract."
-      ],
-      "stageRecords": {},
-      "checkpoints": [],
-      "changedFiles": [],
-      "verification": {
-        "checks": []
-      },
-      "finalDiffReviewed": false,
-      "outstanding": [],
-      "createdAt": "2026-12-31T14:00:00.000Z",
-      "updatedAt": "2026-12-31T14:00:00.000Z"
     }
   ],
   "programme": {
