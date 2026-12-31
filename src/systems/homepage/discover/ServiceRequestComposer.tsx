@@ -41,6 +41,7 @@ interface ServiceRequestComposerProps {
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
+  const [attachmentError, setAttachmentError] = useState('');
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
@@ -68,6 +69,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockAnimationRef = useRef<Animation | null>(null);
   const dockStartHeightRef = useRef<number | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
+  useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
   const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
   const calendarDays = useMemo(() => {
@@ -367,19 +369,33 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   const addImages = (files: FileList | null) => {
     if (!files) return;
-    const selected = Array.from(files).filter((file) => file.type.startsWith('image/'));
-    setImages((current) => [...current, ...selected].slice(0, 5));
+    const selected = Array.from(files);
+    const valid = selected.filter((file) => file.type.startsWith('image/') && file.size > 0 && file.size <= 10 * 1024 * 1024);
+    const invalidCount = selected.length - valid.length;
+    setImages((current) => {
+      const remaining = Math.max(0, 5 - current.length);
+      const next = [...current, ...valid.slice(0, remaining)];
+      setAttachmentError(invalidCount || valid.length > remaining
+        ? 'Choose up to 5 images, each no larger than 10 MB.'
+        : '');
+      return next;
+    });
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
-  const removeImage = (index: number) => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  const removeImage = (index: number) => {
+    setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
+    setAttachmentError('');
+  };
 
   const submit = () => {
     if (dockPanel === 'conversations' && chatThreadOpen) {
       const message = description.trim();
-      if (!message) return;
-      window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: message }));
+      if (!message && !images.length) return;
+      window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: { text: message, attachments: images } }));
       setDescription('');
+      setImages([]);
+      setAttachmentError('');
       return;
     }
     if (!hasDraft) return;
@@ -584,6 +600,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
         </div>}
+        {chatThreadOpen && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
+          {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
+            <img src={url} alt={file.name} />
+            <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
+          </div>)}
+        </div>}
+        {chatThreadOpen && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
@@ -602,7 +625,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim()) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
-      {imagePreviews.length > 0 && <div className="simatu-dock-preview" aria-live="polite">
+      {imagePreviews.length > 0 && !(dockPanel === 'conversations' && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
         {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
           <img src={url} alt={file.name} />
           <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
