@@ -22,7 +22,7 @@ describe('Moodboard taxonomy', () => {
     expect(new Set(DISCOVERY_MARKETS.map((market) => market.category.toLowerCase())).size).toBe(18);
   });
 
-  it('uses unique subcategory slugs and includes all 185 Moodboard subcategories', () => {
+  it('uses unique subcategory slugs and includes all 183 Moodboard subcategories', () => {
     const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
     const slugs = all.map((subcategory) => subcategory.id);
     expect(Object.keys(DISCOVERY_SUBCATEGORIES)).toHaveLength(18);
@@ -36,6 +36,7 @@ describe('Moodboard taxonomy', () => {
     expect(getSubcategories('african-traditional').map((item) => item.id)).not.toContain('handyman-services');
     expect(getSubcategories('african-traditional').map((item) => item.id)).not.toContain('handiwork');
     const homeTrades = getSubcategories('home-property').map((item) => item.id);
+    expect(homeTrades).toHaveLength(23);
     expect(homeTrades).toEqual(expect.arrayContaining([
       'bricklaying-and-blockwork',
       'internal-wall-construction',
