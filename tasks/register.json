@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-001",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T14:42:39.722Z",
+  "updatedAt": "2026-12-31T15:00:22.932Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -40,7 +40,7 @@
       "title": "Align architecture guard and runtime to Moodboard and Super Admin only",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -62,6 +62,12 @@
         "assess": {
           "evidence": "ASSESS completed. The current branch contains three API entrypoints, nine top-level server handlers, and Vercel routes for provider discovery, provider account and provider management that conflict with the intended immediate Moodboard + Super Admin runtime. The Moodboard's search helper is local taxonomy matching, not a provider lookup, but stale provider-discovery CSS remains in the component and triggers the architecture guard. The database README names only Moodboard categories/subcategories/media and Super Admin identity/session/activity as the retained foundation; migration 002 is absent while migrations 004/005 reintroduce service/provider tables. Plan must align runtime and migration history to the current immediate product slice without executing DDL or deleting hosted records. The wider service-provider marketplace remains the long-term product direction; provider communications, bookings, reservations, deposits and client/provider screens are deferred for separate design. No assumption that historical migration files can be deleted or rewritten; any live-schema retirement requires a forward migration after a read-only dependency and migration-history audit.",
           "completedAt": "2026-12-31T14:42:39.722Z"
+        },
+        "plan": {
+          "evidence": "ASSESS and implementation plan completed. The plan is committed at docs/architecture/SIM-001_MOODBOARD_AND_SUPER_ADMIN_RUNTIME_ALIGNMENT.md. It defines local-first Moodboard rendering, exact Moodboard/Super Admin runtime allowlists, dependency removal for deferred provider workflows, a forward-only schema retirement migration after read-only dependency inventory, architecture guard corrections, tests and explicit prohibitions on hosted database changes and deployment. The plan records the owner's standing authorization to implement necessary repository changes.",
+          "completedAt": "2026-12-31T15:00:22.932Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "811d08a409f8d20f730649038e9309a0382c9126"
         }
       },
       "checkpoints": [
@@ -80,6 +86,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-31T15:00:22.932Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -89,7 +103,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T14:42:39.722Z",
+      "updatedAt": "2026-12-31T15:00:22.932Z",
       "activatedAt": "2026-12-31T14:37:29.105Z"
     }
   ],
