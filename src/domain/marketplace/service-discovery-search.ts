@@ -42,6 +42,7 @@ const SUBCATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
   'cultural-event-services': ['cultural event services', 'traditional event coordination'],
   'heritage-and-cultural-consulting': ['heritage consulting', 'cultural consulting'],
   'african-textile-craft': ['african textile work', 'custom african textile', 'textile alteration'],
+  'cooking-lessons': ['cooking lessons', 'cooking classes', 'cooking instruction', 'learn to cook'],
   plumbing: ['plumber', 'plumbers', 'blocked drain', 'drain unblocking', 'leak repair', 'geyser repair', 'water pipe', 'burst pipe', 'sewer'],
   electrical: ['electrician', 'electrical fault', 'wiring', 'db board', 'distribution board', 'plug point', 'lighting installation', 'certificate of compliance', 'coc'],
   'handyman-callouts': ['handyman', 'odd jobs', 'general repairs', 'small repairs', 'maintenance callout'],
