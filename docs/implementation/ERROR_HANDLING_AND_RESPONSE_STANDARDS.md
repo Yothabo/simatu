@@ -1,3 +1,7 @@
+> **Current runtime and service scope — 31 December 2026:** Retain generic DNS/TLS, configuration, secret-handling and error-response controls. The current intended application/API runtime is Vercel; local development uses the repository's Vercel-compatible workflow. Do not treat legacy staging, multi-store, Netlify runtime or NestJS target descriptions below as current without reconciliation against `AGENTS.md` and current repository configuration. Only `beta` is the permitted Vercel Git deployment source, and no beta/production deployment is authorised by this document. Current product scope is service-provider-only; retail store/product/checkout references are historical. Never expose secrets or alter hosted configuration without explicit approval.
+
+---
+
 # Error Handling and Response Standards
 
 ## Document Control
