@@ -1,0 +1,96 @@
+# SIM-066 — Moodboard and Super Admin Foundation Reset
+
+**Status:** PLAN — owner has directed implementation of this reduced foundation  
+**Branch:** `codex/simatu-work`  
+**Product boundary:** Moodboard categories/subcategories + one platform Super Admin only.
+
+## Target state
+
+Simatu is reduced to:
+1. The Kinetic Moodboard discovery experience, including the complete canonical category/subcategory taxonomy, its images, search and navigation.
+2. One platform Super Admin identity, secure login/session/recovery and the minimum administration needed to maintain Moodboard categories, subcategories and their imagery.
+
+Everything else in the current product is retired. This includes stores, storefronts, sellers, products, product attributes, inventory, carts, checkout, orders, payment/refund workflows, suppliers, pharmaceutical catalogue, customer accounts/profiles, provider accounts/profiles, provider services, guest leads, service requests, messaging, bookings, reservations, availability, deposits, commissions, provider balances, customer/provider screens and all related admin modules, APIs, jobs, data structures and storage objects.
+
+Client/provider communications, bookings, reservations, deposits and client/provider screens are not being designed or implemented in this reset. They are future product-design work after the reduced foundation is stable.
+
+## Preserve allowlist
+
+### Frontend
+- `src/domain/marketplace/service-taxonomy.ts`: canonical 18 categories and 173 subcategories.
+- `src/systems/homepage/discover/`: Kinetic Moodboard, search, category/subcategory navigation and local tile manifest.
+- `src/systems/homepage/pages/DiscoveryPage.tsx` and the minimal homepage design system, header and assets required by the Moodboard.
+- Moodboard images and attribution/source metadata required by the retained category/subcategory imagery.
+- The global stable scrollbar layout rule.
+
+### Super Admin
+- `/admin` login, authorization, secure session verification, session heartbeat, logout, password recovery and update-password flow.
+- The single active `super_admin` identity in `public.admins` and its matching `auth.users` identity.
+- Essential append-only administrator security/activity audit.
+- The minimal admin UI to edit Moodboard categories, subcategories and their images.
+- Minimal admin API handlers and database relations required for those actions.
+- Do not retain Store Admin onboarding, invitations, store ownership, provider moderation, bookings, commerce operations or general user management.
+
+### Database
+The final database KEEP allowlist is limited to:
+- Moodboard category and subcategory records, with one canonical taxonomy model (no provider, store or product capability flags).
+- The active Super Admin row and its Auth identity.
+- Super Admin session/security records and essential admin activity/audit records.
+- Minimum media metadata/storage needed for Moodboard category/subcategory images.
+- Required extensions, roles, and shared Supabase platform infrastructure.
+
+The exact existing taxonomy tables must be verified against the static 18/173 catalogue and current admin editor before migration. Do not retain product-scoped category tables simply because they share the word “category”. Do not retain service capability tables or provider-specific taxonomy flags.
+
+## Implementation sequence
+
+### Phase A — runtime isolation
+1. Simplify `src/app/App.tsx` to expose only Moodboard, Super Admin, password recovery and not-found routes.
+2. Remove all client/provider/customer/service pages and route imports.
+3. Reduce the Super Admin shell to Moodboard taxonomy/media management, activity/security and account/session controls.
+4. Remove Store Admin UI, invitations and provider/booking/product administration.
+5. Remove customer, provider, service, booking, reservation, commission, checkout, product, store and inventory endpoints from Vercel/Netlify route manifests and runtime dispatchers.
+6. Retain only the API needed for Super Admin auth/session/activity and Moodboard taxonomy/media administration.
+7. Remove obsolete scheduled functions, email flows, integrations, runtime configuration and environment variable requirements.
+8. Remove dead imports, packages and assets only after a repository-wide import/route check.
+
+### Phase B — schema and data retirement
+1. Generate a complete read-only inventory of public tables, columns, constraints, foreign keys, views, materialized views, functions, triggers, policies, grants, enums, extensions, storage buckets/objects and scheduled jobs.
+2. Map every inbound and outbound FK for `admins`, `stores`, taxonomy, media and audit tables. Identify Super Admin references before any DDL.
+3. Select and normalize one Moodboard taxonomy schema that supports category/subcategory names, slugs, order, visibility and media, but no provider onboarding, publishing, booking or product flags.
+4. Preserve the active Super Admin by making its administrator record platform-global (no store FK). Remove obsolete Store Admin identities and their Auth identities only after all store/commerce references are retired; never target the Super Admin.
+5. Preserve essential admin security events; remove product/order operational activity and personal commerce data that is no longer in scope. Keep audit evidence non-PII where possible.
+6. Drop legacy store/product/selling/customer/provider/service/booking/commission tables, views, triggers, policies, functions, types and foreign keys in dependency order.
+7. Remove product-only storage buckets/objects only after verifying that no Moodboard category/subcategory media or shared admin assets use them.
+8. Add post-migration assertions that the retained schema matches the allowlist and that no retired table/function/route remains.
+
+### Phase C — verification
+- Moodboard renders all 18 categories and all 173 subcategories from local canonical data when Supabase/API is unavailable.
+- Category/subcategory search, selection and navigation remain functional.
+- The 64-tile manifest remains stable and category images are not lost or duplicated.
+- Super Admin login, authorization, session verification, heartbeat, logout and password recovery work.
+- A Store Admin or provider identity cannot authenticate into Super Admin.
+- Super Admin can edit Moodboard taxonomy and imagery using only retained APIs.
+- Retired product, store, customer, provider, booking, reservation and commission routes return 404 and have no runtime imports.
+- No deleted commerce/service table is queried by the retained app.
+- Run unit tests, architecture checks, task governance, TypeScript, production build and full test suite.
+
+## Destructive-operation boundaries
+
+- Work only on `codex/simatu-work`; never touch `main` or `beta`.
+- Do not deploy.
+- Do not execute hosted database DDL/DML or delete Supabase Auth users/storage objects in this repository implementation task. Produce reviewed, idempotent migrations and verification SQL first.
+- Do not delete the active Super Admin Auth user, public.admins row, security session capability or essential audit evidence.
+- Do not drop a table, storage bucket or function until every FK, view, trigger, policy, runtime import, scheduled job and storage reference has been resolved.
+- The connected Supabase project `tudcfupmilawoakmsrum` (`eu-west-1`) was inspected read-only. It must not be mutated as part of local/CI implementation. A hosted reset is a distinct operation and requires the exact target to be reconfirmed immediately before execution.
+
+## Deferred product design
+After the Moodboard + Super Admin foundation is stable, separately design:
+- Client/provider identity and onboarding.
+- Client/provider screens and navigation.
+- Enquiry and communication channels.
+- Provider discovery and service presentation.
+- Booking and reservation lifecycle.
+- Deposits, payment responsibility, cancellations, refunds and disputes.
+- Notifications, messaging, privacy, retention and trust/safety.
+
+Do not preserve current versions of those systems as hidden or dormant features in the reduced runtime.
