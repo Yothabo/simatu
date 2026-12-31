@@ -4,6 +4,7 @@ import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
+import { searchServiceDiscovery } from '../../../domain/marketplace/service-discovery-search';
 
 export interface MoodboardItem {
   id: string;
@@ -370,11 +371,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   );
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
-  const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
-  const searchCategories = normalizedSearch.length
-    ? Array.from(new Set(marketItems.flatMap((market) =>
-        (marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)
-      ))).filter((subcategory) => startsWithSearch(subcategory)).slice(0, 8)
+  const searchSuggestions = normalizedSearch.length
+    ? searchServiceDiscovery(normalizedSearch, marketItems, marketSubcategories, { limit: 8 })
     : [];
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
@@ -822,19 +820,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       )}
 
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
-        <MoodboardPredictiveSearch query={searchQuery} categories={searchCategories}
-          onCategorySelect={(value) => {
-            for (const market of marketItems) {
-              const subcategory = (marketSubcategories[market.id] || []).find((entry) => entry.title === value);
-              if (!subcategory) continue;
-              recordVisitedCategory(market.category);
-              selectCategory(market.category);
-              setSelectedSubcategory(subcategory.id);
-              return;
-            }
+        <MoodboardPredictiveSearch
+          query={searchQuery}
+          suggestions={searchSuggestions}
+          onSuggestionSelect={(suggestion) => {
+            const market = marketItems.find((entry) => entry.id === suggestion.categoryId);
+            if (!market) return;
+            recordVisitedCategory(market.category);
+            selectCategory(market.category);
+            setSelectedSubcategory(suggestion.kind === 'subcategory' ? suggestion.subcategoryId || null : null);
           }}
-          emptyMessage="No matching subcategories."
-          ariaLabel="Subcategory suggestions"
+          emptyMessage="No matching categories or services."
+          ariaLabel="Category and service suggestions"
         />
       )}
 
