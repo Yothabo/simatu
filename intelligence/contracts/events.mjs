@@ -1,55 +1,26 @@
 export const INTELLIGENCE_EVENT_TYPES = Object.freeze([
   'discovery.category_viewed',
   'discovery.subcategory_viewed',
-  'catalogue.product_viewed',
-  'catalogue.service_viewed',
-  'cart.item_added',
-  'cart.item_removed',
-  'checkout.started',
-  'checkout.abandoned',
-  'order.created',
-  'order.paid',
-  'order.cancelled',
-  'inventory.availability_changed',
+  'service.viewed',
+  'service.search_submitted',
 ]);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SOURCE = /^[a-z0-9][a-z0-9-]{1,63}$/;
-const OFFERING_TYPES = new Set(['product', 'service']);
-const AVAILABILITY_STATES = new Set(['available', 'unavailable', 'low_stock', 'backordered']);
-const ORDER_STATES = new Set(['pending', 'paid', 'cancelled', 'refunded', 'partially_refunded']);
 
 const payloadRules = Object.freeze({
   'discovery.category_viewed': { required: ['category_slug'], optional: ['subcategory_slug'] },
   'discovery.subcategory_viewed': { required: ['category_slug', 'subcategory_slug'], optional: [] },
-  'catalogue.product_viewed': { required: ['product_id'], optional: [] },
-  'catalogue.service_viewed': { required: ['service_id'], optional: [] },
-  'cart.item_added': { required: ['cart_id', 'offering_type', 'offering_id', 'quantity'], optional: ['variant_id'] },
-  'cart.item_removed': { required: ['cart_id', 'offering_type', 'offering_id', 'quantity'], optional: ['variant_id'] },
-  'checkout.started': { required: ['checkout_id', 'line_count'], optional: [] },
-  'checkout.abandoned': { required: ['checkout_id', 'line_count'], optional: [] },
-  'order.created': { required: ['order_id', 'order_status'], optional: [] },
-  'order.paid': { required: ['order_id', 'order_status'], optional: [] },
-  'order.cancelled': { required: ['order_id', 'order_status'], optional: [] },
-  'inventory.availability_changed': { required: ['offering_type', 'offering_id', 'availability_state'], optional: ['variant_id'] },
+  'service.viewed': { required: ['service_id'], optional: [] },
+  'service.search_submitted': { required: ['result_count'], optional: ['category_slug', 'subcategory_slug'] },
 });
 
 const validators = Object.freeze({
   category_slug: value => typeof value === 'string' && SLUG.test(value),
   subcategory_slug: value => typeof value === 'string' && SLUG.test(value),
-  product_id: value => typeof value === 'string' && UUID.test(value),
   service_id: value => typeof value === 'string' && UUID.test(value),
-  cart_id: value => typeof value === 'string' && UUID.test(value),
-  checkout_id: value => typeof value === 'string' && UUID.test(value),
-  order_id: value => typeof value === 'string' && UUID.test(value),
-  offering_id: value => typeof value === 'string' && UUID.test(value),
-  variant_id: value => typeof value === 'string' && UUID.test(value),
-  offering_type: value => OFFERING_TYPES.has(value),
-  availability_state: value => AVAILABILITY_STATES.has(value),
-  order_status: value => ORDER_STATES.has(value),
-  quantity: value => Number.isInteger(value) && value > 0 && value <= 1000,
-  line_count: value => Number.isInteger(value) && value >= 0 && value <= 500,
+  result_count: value => Number.isInteger(value) && value >= 0 && value <= 500,
 });
 
 const ENVELOPE_KEYS = new Set([
@@ -91,12 +62,7 @@ export function validateIntelligenceEvent(event) {
   if (event.session_key !== undefined && (typeof event.session_key !== 'string' || !UUID.test(event.session_key))) {
     return 'session_key must be an opaque UUID.';
   }
-  const payloadError = validatePayload(event.event_type, event.payload);
-  if (payloadError) return payloadError;
-  if (event.event_type === 'order.created' && event.payload.order_status !== 'pending') return 'order.created requires pending status.';
-  if (event.event_type === 'order.paid' && event.payload.order_status !== 'paid') return 'order.paid requires paid status.';
-  if (event.event_type === 'order.cancelled' && event.payload.order_status !== 'cancelled') return 'order.cancelled requires cancelled status.';
-  return null;
+  return validatePayload(event.event_type, event.payload);
 }
 
 export function validateIntelligenceBatch(events, expectedSource) {
