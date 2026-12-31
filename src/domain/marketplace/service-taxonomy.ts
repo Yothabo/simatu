@@ -662,9 +662,9 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
   "african-traditional": [
     {
       "id": "traditional-tailoring",
-      "title": "Traditional Clothing Tailoring",
+      "title": "Traditional Tailoring",
       "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-tailoring/900/900",
-      "alt": "Traditional Clothing Tailoring",
+      "alt": "Traditional Tailoring",
       "description": "Client-requested tailoring, fitting and alterations for traditional clothing.",
       "terms": [
         "traditional tailoring"
