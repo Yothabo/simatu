@@ -106,6 +106,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   const [activeConversationId, setActiveConversationId] = useState('');
   const [threadOpen, setThreadOpen] = useState(false);
   const [messageActionsId, setMessageActionsId] = useState<string | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const attachmentUrlsRef = useRef<string[]>([]);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
@@ -149,6 +150,12 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   }, [activeConversationId, threadOpen]);
 
   useEffect(() => {
+    const handleEditStart = (event: Event) => {
+      const { messageId } = (event as CustomEvent<{ messageId: string }>).detail || {};
+      if (!messageId || !activeConversationId || !threadOpen) return;
+      setEditingMessageId(messageId);
+      setMessageActionsId(null);
+    };
     const handleEdit = (event: Event) => {
       const { messageId, text } = (event as CustomEvent<{ messageId: string; text: string }>).detail || {};
       if (!messageId || typeof text !== 'string' || !activeConversationId || !threadOpen) return;
@@ -158,6 +165,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         const lastMessage = messages[messages.length - 1];
         return { ...conversation, messages, preview: lastMessage?.deleted ? 'This message was deleted' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
       }));
+      setEditingMessageId(null);
       setMessageActionsId(null);
     };
     const handleDelete = (event: Event) => {
@@ -169,13 +177,19 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         const lastMessage = messages[messages.length - 1];
         return { ...conversation, messages, preview: lastMessage?.deleted ? 'This message was deleted' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
       }));
+      setEditingMessageId(null);
       setMessageActionsId(null);
     };
+    const handleEditCancel = () => setEditingMessageId(null);
+    window.addEventListener('simatu:chat-edit-start', handleEditStart);
     window.addEventListener('simatu:chat-edit-save', handleEdit);
     window.addEventListener('simatu:chat-delete', handleDelete);
+    window.addEventListener('simatu:chat-edit-cancel', handleEditCancel);
     return () => {
+      window.removeEventListener('simatu:chat-edit-start', handleEditStart);
       window.removeEventListener('simatu:chat-edit-save', handleEdit);
       window.removeEventListener('simatu:chat-delete', handleDelete);
+      window.removeEventListener('simatu:chat-edit-cancel', handleEditCancel);
     };
   }, [activeConversationId, threadOpen]);
 
@@ -227,6 +241,14 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-message{display:grid;gap:4px;max-width:82%;padding:9px 11px;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
         .simatu-conversation-message.is-client{align-self:flex-end;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background)}
         .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
+         .simatu-conversation-message.is-client{position:relative;cursor:pointer}
+         .simatu-conversation-message.is-client:focus-visible{outline:2px solid var(--hp-color-text-muted);outline-offset:3px}
+         .simatu-message-actions{position:absolute;z-index:5;right:-10px;top:-43px;display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--hp-color-border);border-radius:999px;background:var(--hp-color-surface);box-shadow:0 5px 16px rgba(0,0,0,.28)}
+         .simatu-message-actions button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:12px;cursor:pointer}
+         .simatu-message-actions button:hover{background:var(--hp-color-background)}
+         .simatu-message-actions button:focus-visible{outline:2px solid var(--hp-color-text-muted);outline-offset:2px}
+         .simatu-message-edited{font-size:8px;color:var(--hp-color-text-muted)}
+         .simatu-message-deleted{font-style:italic;color:var(--hp-color-text-muted)}
          .simatu-conversation-message-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px;width:min(260px,100%);overflow:hidden;border-radius:9px}
          .simatu-conversation-message-media img{display:block;width:100%;height:auto;min-height:104px;max-height:220px;aspect-ratio:1/1;object-fit:cover;background:var(--hp-color-background);border-radius:6px}
          .simatu-conversation-message-media img:only-child{width:100%;max-height:260px;aspect-ratio:4/3;object-fit:cover}
@@ -272,6 +294,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
             {activeConversation.messages.map((message) => {
               const editable = message.sender === 'client' && !message.deleted && Boolean(message.createdAt) && Date.now() - (message.createdAt || 0) <= 5 * 60 * 1000;
               const canManage = message.sender === 'client' && !message.deleted;
+              if (editingMessageId === message.id) return null;
               return <div key={message.id} className={`simatu-conversation-message is-${message.sender}`} role={canManage ? 'group' : undefined} aria-label={canManage ? 'Your message' : undefined} tabIndex={canManage ? 0 : undefined} onClick={canManage ? () => setMessageActionsId((current) => current === message.id ? null : message.id) : undefined} onKeyDown={canManage ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setMessageActionsId((current) => current === message.id ? null : message.id); } } : undefined}>
                 {messageActionsId === message.id && canManage && <div className="simatu-message-actions" role="toolbar" aria-label="Message actions" onClick={(event) => event.stopPropagation()}>
                   {editable && <button type="button" title="Edit" aria-label="Edit message" onClick={() => { if (message.createdAt && Date.now() - message.createdAt <= 5 * 60 * 1000) window.dispatchEvent(new CustomEvent('simatu:chat-edit-start', { detail: { messageId: message.id, text: message.body } })); setMessageActionsId(null); }}><FaPen aria-hidden="true" /></button>}
