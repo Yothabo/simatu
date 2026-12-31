@@ -63,7 +63,7 @@ JOIN (VALUES
   ('beadwork', 'Custom Beadwork',
    'Beadwork designed, repaired or made to a client commission.'),
   ('traditional-craft-commissions', 'Traditional Craft Commissions',
-   'Client-commissioned traditional craft design and making; no ready-made goods listings.'),
+   'Client-commissioned traditional craft design and making.'),
   ('african-textile-craft', 'Custom African Textile Work',
    'Client-commissioned African textile design, alteration and repair.')
 ) AS changes(slug, name, description)
