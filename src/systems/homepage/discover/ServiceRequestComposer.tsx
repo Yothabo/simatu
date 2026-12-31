@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaCamera, FaHome, FaImage, FaLink, FaMicrophone, FaPaperPlane } from 'react-icons/fa';
+import { FaCamera, FaHome, FaImage, FaLink, FaMicrophone, FaPaperPlane, FaStop } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -8,6 +8,21 @@ export interface ServiceRequestDraft {
   images: File[];
   voiceNote: Blob | null;
 }
+
+interface SpeechRecognitionAlternativeLike { transcript: string }
+interface SpeechRecognitionResultLike extends ArrayLike<SpeechRecognitionAlternativeLike> { isFinal: boolean }
+interface SpeechRecognitionEventLike { resultIndex: number; results: ArrayLike<SpeechRecognitionResultLike> }
+interface SpeechRecognitionLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
 interface ServiceRequestComposerProps {
   category: string;
@@ -25,14 +40,17 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const transcriptRef = useRef('');
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   const hasDraft = Boolean(description.trim() || images.length || voiceNote);
 
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
   useEffect(() => () => {
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+    recognitionRef.current?.stop();
     streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
@@ -47,15 +65,58 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   const toggleRecording = async () => {
     setRecordingError('');
-    if (recording && recorderRef.current) { recorderRef.current.stop(); setRecording(false); return; }
+    if (recording && recorderRef.current) {
+      recorderRef.current.stop();
+      recognitionRef.current?.stop();
+      setRecording(false);
+      return;
+    }
+
+    const speechWindow = window as Window & {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setRecordingError('Voice recording is not supported on this device.');
       return;
     }
+    if (!Recognition) {
+      setRecordingError('Speech transcription is not supported in this browser. Try a supported browser to record and transcribe.');
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       chunksRef.current = [];
+      transcriptRef.current = '';
+
+      const recognition = new Recognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language || 'en-ZA';
+      recognition.onresult = (event) => {
+        transcriptRef.current = Array.from(event.results)
+          .filter((result) => result.isFinal)
+          .map((result) => result[0]?.transcript.trim() || '')
+          .filter(Boolean)
+          .join(' ');
+      };
+      recognition.onerror = () => {
+        setRecordingError('The recording was saved, but speech recognition could not finish. You can type or edit the request.');
+      };
+      recognition.onend = () => {
+        const transcript = transcriptRef.current.trim();
+        if (transcript) {
+          setDescription((current) => [current.trim(), transcript].filter(Boolean).join(current.trim() ? ' ' : ''));
+          setRecordingError('');
+        } else {
+          setRecordingError('No speech was transcribed. You can type your request or try recording again.');
+        }
+        recognitionRef.current = null;
+      };
+
       const recorder = new MediaRecorder(stream);
       recorderRef.current = recorder;
       recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
@@ -65,9 +126,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
       };
+
+      recognitionRef.current = recognition;
+      recognition.start();
       recorder.start();
       setRecording(true);
-    } catch { setRecordingError('Microphone access was not available. Check your browser permission.'); }
+    } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      recognitionRef.current?.stop();
+      recognitionRef.current = null;
+      setRecordingError('Microphone or speech-recognition access was not available. Check browser permissions and try again.');
+    }
   };
 
   const submit = () => {
@@ -102,7 +172,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-action:hover{background:var(--hp-color-background)}
         .simatu-dock-action:active{transform:scale(.94)}
         .simatu-dock-action:focus-visible,.simatu-nav-button:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
-        .simatu-dock-action.is-recording{color:#e14d58;background:rgba(225,77,88,.1)}
+        .simatu-dock-action.is-recording{border-radius:12px;color:#e14d58;background:rgba(225,77,88,.1)}
         .simatu-send{background:var(--hp-color-text);color:var(--hp-color-background)}
         .simatu-send:hover{background:var(--hp-color-text);opacity:.86}
         .simatu-attachment-menu{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;display:flex;flex-direction:column;gap:3px;min-width:190px;padding:7px;border:1px solid var(--hp-color-border-strong);border-radius:16px;background:var(--hp-color-surface);box-shadow:0 12px 34px rgba(0,0,0,.2)}
@@ -132,9 +202,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
-        <button type="button" className={'simatu-dock-action' + (recording ? ' is-recording' : '')} onClick={toggleRecording} aria-label={recording ? 'Stop voice recording' : 'Record a voice message'} title={recording ? 'Stop recording' : 'Voice message'}>
-          {recording ? <span className="service-request-composer__recording-dot" /> : <FaMicrophone aria-hidden="true" />}
-        </button>
+        {(recording || !description.trim()) && <button type="button" className={'simatu-dock-action' + (recording ? ' is-recording' : '')} onClick={toggleRecording} aria-label={recording ? 'Stop voice recording' : 'Record a voice message'} title={recording ? 'Stop recording' : 'Voice message'}>
+          {recording ? <FaStop aria-hidden="true" /> : <FaMicrophone aria-hidden="true" />}
+        </button>}
         {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request"><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
