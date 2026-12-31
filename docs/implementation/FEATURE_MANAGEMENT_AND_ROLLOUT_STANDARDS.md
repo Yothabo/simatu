@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Preserve generic feature rollout, file/object storage and frontend performance controls. Current public media scope includes Moodboard/category imagery and provider portfolio/service media, subject to access and moderation rules. Retired product imagery, storefront branding, store-private commerce files and retail uploads are not active product requirements. Existing storage retirement must not be repeated or expanded without an inspected dependency inventory and explicit approval. Do not introduce a NestJS backend or a new storage architecture from historical proposals. Preserve existing working assets, buckets, upload paths and readers. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and current source/schema evidence.
+
+---
+
 # Feature Management and Release Rollout Standards
 
 ## Document Control
