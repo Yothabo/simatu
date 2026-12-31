@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** Internal corporate RBAC and platform-administration authority are distinct from marketplace provider/client identities. A service provider is not a parent-company employee, department member or store administrator by default. Any retail store, storefront, inventory, product, order or store-owner permission references below are historical and not active Simatu marketplace capabilities. Preserve applicable least-privilege, separation-of-duties, audit and backend-enforcement controls, but define marketplace permissions around service requests, provider profiles, offers, bookings, client/provider communications and platform administration. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Technology, Security and Administration Roles
 
 ## Document Control
