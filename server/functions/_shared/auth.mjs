@@ -227,6 +227,3 @@ export async function recordAdminSessionHeartbeat(pool, admin) {
   );
   return result.rowCount > 0;
 }
-export function canAccessStore(admin) {
-  return Boolean(admin?.role === 'super_admin');
-}
