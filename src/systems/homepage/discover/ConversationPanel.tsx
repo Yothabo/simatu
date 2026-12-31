@@ -1,0 +1,218 @@
+import React, { useMemo, useState } from 'react';
+import { FaArrowLeft, FaCheckCircle, FaPaperPlane } from 'react-icons/fa';
+
+type DemoMessage = { id: string; sender: 'client' | 'provider'; body: string };
+type DemoConversation = {
+  id: string;
+  provider: string;
+  service: string;
+  bookingStatus: string;
+  preview: string;
+  unread: number;
+  messages: DemoMessage[];
+};
+
+const INITIAL_CONVERSATIONS: DemoConversation[] = [
+  {
+    id: 'cleaning',
+    provider: 'Lerato Cleaning Services',
+    service: 'Home cleaning',
+    bookingStatus: 'Booking confirmed',
+    preview: 'Perfect, see you then.',
+    unread: 2,
+    messages: [
+      { id: 'cleaning-1', sender: 'client', body: 'Hi, I wanted to confirm the arrival time for our appointment.' },
+      { id: 'cleaning-2', sender: 'provider', body: 'Hello! I can arrive at 09:00. Does that work for you?' },
+      { id: 'cleaning-3', sender: 'client', body: 'That works, thank you.' },
+      { id: 'cleaning-4', sender: 'provider', body: 'Perfect, see you then.' },
+    ],
+  },
+  {
+    id: 'braiding',
+    provider: 'The Hair Lounge',
+    service: 'Braiding appointment',
+    bookingStatus: 'Booking confirmed',
+    preview: 'Please bring your preferred style reference.',
+    unread: 0,
+    messages: [
+      { id: 'braiding-1', sender: 'provider', body: 'Your appointment is confirmed. Please bring your preferred style reference.' },
+      { id: 'braiding-2', sender: 'client', body: 'Thank you. I will have it ready.' },
+    ],
+  },
+  {
+    id: 'plumbing',
+    provider: 'Mokoena Plumbing',
+    service: 'Plumbing inspection',
+    bookingStatus: 'Booking confirmed',
+    preview: 'I have the address details. Thank you.',
+    unread: 0,
+    messages: [
+      { id: 'plumbing-1', sender: 'client', body: 'I have shared the access instructions for the property.' },
+      { id: 'plumbing-2', sender: 'provider', body: 'I have the address details. Thank you.' },
+    ],
+  },
+];
+
+interface ConversationPanelProps {
+  onClose?: () => void;
+}
+
+const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
+  const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
+  const [activeConversationId, setActiveConversationId] = useState(INITIAL_CONVERSATIONS[0].id);
+  const [draft, setDraft] = useState('');
+
+  const activeConversation = useMemo(
+    () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
+    [activeConversationId, conversations],
+  );
+
+  const selectConversation = (id: string) => {
+    setActiveConversationId(id);
+    setConversations((current) => current.map((conversation) => (
+      conversation.id === id ? { ...conversation, unread: 0 } : conversation
+    )));
+    setDraft('');
+  };
+
+  const sendPreviewMessage = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!body || !activeConversation) return;
+    const message: DemoMessage = {
+      id: 'preview-' + Date.now().toString(36),
+      sender: 'client',
+      body,
+    };
+    setConversations((current) => current.map((conversation) => (
+      conversation.id === activeConversation.id
+        ? { ...conversation, preview: body, messages: [...conversation.messages, message] }
+        : conversation
+    )));
+    setDraft('');
+  };
+
+  return (
+    <section className="simatu-conversations-panel" aria-label="Conversations">
+      <style>{`
+        .simatu-conversations-panel{display:grid;gap:24px;min-width:0;padding:8px 5px 10px;color:var(--hp-color-text);font-family:var(--hp-font-family)}
+        .simatu-conversations-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .simatu-conversations-heading-copy{display:grid;gap:4px;min-width:0}
+        .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
+        .simatu-conversations-heading p{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.35 var(--hp-font-family)}
+        .simatu-conversations-close,.simatu-conversation-back{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--hp-color-background);color:var(--hp-color-text);cursor:pointer}
+        .simatu-conversations-layout{display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr);gap:8px;min-width:0;min-height:360px;max-height:min(62vh,520px)}
+        .simatu-conversation-list{display:grid;align-content:start;gap:8px;min-width:0;overflow-y:auto;padding-right:3px}
+        .simatu-conversation-item{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:9px;width:100%;min-width:0;padding:9px 8px;border:1px solid transparent;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);text-align:left;cursor:pointer}
+        .simatu-conversation-item[aria-pressed=true]{border-color:var(--hp-color-border-strong);background:var(--hp-color-surface)}
+        .simatu-conversation-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--hp-color-surface);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) 11px/1 var(--hp-font-family)}
+        .simatu-conversation-item-copy{display:grid;gap:4px;min-width:0}
+        .simatu-conversation-item-copy strong,.simatu-conversation-item-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .simatu-conversation-item-copy strong{font:var(--hp-font-weight-semibold) 10px/1.3 var(--hp-font-family)}
+        .simatu-conversation-item-copy span{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
+        .simatu-conversation-thread{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;min-width:0;min-height:0;padding:9px;border:1px solid var(--hp-color-border);border-radius:15px;background:var(--hp-color-surface)}
+        .simatu-conversation-thread-heading{display:flex;align-items:center;gap:8px;min-width:0}
+        .simatu-conversation-thread-heading-copy{display:grid;gap:3px;flex:1;min-width:0}
+        .simatu-conversation-thread-heading-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
+        .simatu-conversation-thread-heading-copy span{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
+        .simatu-conversation-status{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 7px;border-radius:999px;background:var(--hp-color-background);color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 8px/1 var(--hp-font-family)}
+        .simatu-conversation-status svg{font-size:9px}
+        .simatu-conversation-booking{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:10px;background:var(--hp-color-background)}
+        .simatu-conversation-booking span{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
+        .simatu-conversation-booking strong{font:var(--hp-font-weight-medium) 9px/1.3 var(--hp-font-family)}
+        .simatu-conversation-messages{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-height:0;overflow-y:auto;padding:4px 2px}
+        .simatu-conversation-message{max-width:86%;padding:9px 11px;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
+        .simatu-conversation-message.is-client{align-self:flex-end;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background)}
+        .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
+        .simatu-conversation-compose{display:flex;align-items:center;gap:7px;min-width:0;padding:4px;border:1px solid var(--hp-color-border);border-radius:12px;background:var(--hp-color-background)}
+        .simatu-conversation-compose input{flex:1;min-width:0;height:34px;padding:0 7px;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.3 var(--hp-font-family)}
+        .simatu-conversation-compose input::placeholder{color:var(--hp-color-text-muted)}
+        .simatu-conversation-send{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:var(--hp-color-text);color:var(--hp-color-background);cursor:pointer}
+        .simatu-conversation-send:disabled{opacity:.35;cursor:not-allowed}
+        .simatu-conversation-preview-note{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.4 var(--hp-font-family)}
+        .simatu-conversation-back{display:none}
+        @media(max-width:520px){
+          .simatu-conversations-layout{display:block;min-height:0;max-height:min(66vh,560px)}
+          .simatu-conversation-list{max-height:min(60vh,480px)}
+          .simatu-conversations-panel.has-active .simatu-conversation-list{display:none}
+          .simatu-conversation-thread{display:none;min-height:min(60vh,480px);height:min(60vh,480px)}
+          .simatu-conversations-panel.has-active .simatu-conversation-thread{display:grid}
+          .simatu-conversation-back{display:grid}
+          .simatu-conversation-status{margin-left:auto}
+        }
+        @media(prefers-reduced-motion:reduce){.simatu-conversation-item,.simatu-conversation-send{transition:none}}
+      `}</style>
+
+      <header className="simatu-conversations-heading">
+        <div className="simatu-conversations-heading-copy">
+          <h2>Conversations</h2>
+          <p>Messages linked to your service bookings</p>
+        </div>
+        {onClose && <button type="button" className="simatu-conversations-close" aria-label="Close conversations" onClick={onClose}>×</button>}
+      </header>
+
+      <div className={`simatu-conversations-layout ${activeConversation ? 'has-active' : ''}`}>
+        <nav className="simatu-conversation-list" aria-label="Booking conversations">
+          {conversations.map((conversation) => (
+            <button
+              key={conversation.id}
+              type="button"
+              className="simatu-conversation-item"
+              aria-pressed={activeConversationId === conversation.id}
+              onClick={() => selectConversation(conversation.id)}
+            >
+              <span className="simatu-conversation-avatar" aria-hidden="true">{conversation.provider.slice(0, 1)}</span>
+              <span className="simatu-conversation-item-copy">
+                <strong>{conversation.provider}</strong>
+                <span>{conversation.service}</span>
+                <span>{conversation.preview}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+
+        {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.service + ' conversation'}>
+          <header className="simatu-conversation-thread-heading">
+            <button type="button" className="simatu-conversation-back" aria-label="Back to conversations" onClick={() => setActiveConversationId('') }><FaArrowLeft aria-hidden="true" /></button>
+            <span className="simatu-conversation-avatar" aria-hidden="true">{activeConversation.provider.slice(0, 1)}</span>
+            <span className="simatu-conversation-thread-heading-copy">
+              <strong>{activeConversation.provider}</strong>
+              <span>{activeConversation.service}</span>
+            </span>
+            <span className="simatu-conversation-status"><FaCheckCircle aria-hidden="true" />{activeConversation.bookingStatus}</span>
+          </header>
+
+          <div className="simatu-conversation-booking">
+            <span>Booking conversation</span>
+            <strong>{activeConversation.service}</strong>
+          </div>
+
+          <div className="simatu-conversation-messages" role="log" aria-label="Messages">
+            {activeConversation.messages.map((message) => (
+              <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
+                {message.body}
+              </div>
+            ))}
+          </div>
+
+          <form className="simatu-conversation-compose" onSubmit={sendPreviewMessage}>
+            <input
+              aria-label="Write a message"
+              placeholder="Write a message…"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              maxLength={2000}
+            />
+            <button className="simatu-conversation-send" type="submit" aria-label="Send preview message" disabled={!draft.trim()}>
+              <FaPaperPlane aria-hidden="true" />
+            </button>
+          </form>
+        </section>}
+      </div>
+
+      <p className="simatu-conversation-preview-note">Interface preview only. Messages are not delivered or saved.</p>
+    </section>
+  );
+};
+
+export default ConversationPanel;
