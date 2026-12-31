@@ -18,7 +18,7 @@ The database README identifies the retained foundation as Moodboard categories, 
 4. Vercel exposes only the approved Moodboard and Super Admin API routes: activity, admin context, admin Moodboard media, admin Moodboard taxonomy, admin session and public Moodboard taxonomy.
 5. API dispatchers and top-level server handlers match that allowlist. Provider discovery/account/management endpoints are removed from the immediate runtime. Any provider administration UI that calls the removed endpoint is removed from the current Super Admin surface; no provider-facing screens are introduced.
 6. The retained database foundation is limited to Moodboard taxonomy/media and Super Admin identity/session/activity. The long-term provider marketplace schema is deferred until its workflows are designed and approved.
-7. The legacy retirement migration is forward-only and idempotent where practical. The 2026-12-31 read-only catalog audit found only the six retained Moodboard and Super Admin public tables. Migration 009 removes explicitly named provider/retail tables if they exist in an older environment, uses no CASCADE, asserts the six retained tables remain, and never deletes Supabase Auth users.
+7. The legacy retirement migration is forward-only and idempotent where practical. The 2026-12-31 read-only catalog audit found only the six retained Moodboard and Super Admin public tables. Migration 010 removes explicitly named provider/retail tables if they exist in an older environment, uses no CASCADE, asserts the six retained tables remain, and never deletes Supabase Auth users.
 8. The architecture checker asserts actual product boundaries and real file names, rather than stale identifiers or implementation assumptions.
 
 ## 3. Implementation sequence
@@ -40,7 +40,7 @@ The database README identifies the retained foundation as Moodboard categories, 
 - Preserve `moodboard_categories`, `moodboard_subcategories`, `moodboard_content_media`, `admins`, `admin_sessions` and `admin_activity_log`.
 - Retire legacy retail/store/product/selling schema and deferred provider workflow schema without dropping or recreating the retained foundation.
 - Preserve only the authorised Super Admin identity; do not indiscriminately delete auth users without verifying the admin foreign-key and role model.
-- Add a new forward migration with the next available migration version (`20261231_009`). Do not insert a retroactive `20261231_002` after later migrations may have been applied.
+- Add a new forward migration with the next available migration version (`20261231_010`). Do not insert a retroactive `20261231_002` after later migrations may have been applied.
 - Keep migration application separate from source implementation. No hosted DDL/DML is included in this task.
 
 ### D. Align architecture guard and verification
@@ -68,7 +68,7 @@ The database README identifies the retained foundation as Moodboard categories, 
 - Super Admin retains Moodboard taxonomy/media administration and required identity/session/activity controls.
 - Architecture checker passes against the actual runtime and migration set.
 - TypeScript, production build and all unit tests pass.
-- Migration 009 is statically reviewed for retained-object safety and idempotency; it is not executed against any hosted database.
+- Migration 010 is statically reviewed for retained-object safety and idempotency; it is not executed against any hosted database.
 - Final diff is reviewed and the task controller records all checks before completion.
 
 ## 6. Deferred decisions
