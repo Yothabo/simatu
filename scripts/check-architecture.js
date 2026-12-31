@@ -130,7 +130,7 @@ if (exists('netlify.toml')) {
 
 // Destructive reset migrations must preserve the new Moodboard schema and one Super Admin.
 const taxonomyMigration = path.resolve('database/migrations/20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql');
-const retirementMigration = path.resolve('database/migrations/20261231_009_retire_deferred_provider_schema.sql');
+const retirementMigration = path.resolve('database/migrations/20261231_010_retire_deferred_provider_and_retail_schema.sql');
 if (!exists('database/migrations/20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql')) {
   errors.push('The standalone Moodboard taxonomy migration is missing.');
 } else {
