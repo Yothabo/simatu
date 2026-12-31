@@ -48,6 +48,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
 
+  useLayoutEffect(() => {
+    const dock = attachmentMenuRef.current;
+    if (!dock) return;
+    dock.style.minHeight = `${dock.getBoundingClientRect().height}px`;
+  }, []);
+
   useEffect(() => {
     if (libraryPanelOpen) setLibraryPanelVisible(true);
   }, [libraryPanelOpen]);
