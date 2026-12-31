@@ -7,5 +7,12 @@
     "name": "Moodboard taxonomy and global layout regression",
     "status": "passed",
     "details": "Source inspection confirms canonical taxonomy remains bundled locally in src/domain/marketplace/service-taxonomy.ts and KineticMoodboard uses that local catalogue; global.css contains scrollbar-gutter: stable;. Full unit suite and production build passed."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T06:52:55.756Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52918837068",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52918837068"
   }
 }
