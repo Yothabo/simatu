@@ -496,6 +496,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-option:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.14)}
         .simatu-attachment-option svg{width:17px;height:17px;flex:0 0 auto;color:var(--hp-color-text-muted)}
         .simatu-attachment-expansion.is-open .simatu-attachment-menu{padding-top:4px;padding-bottom:7px}
+        .simatu-attachment-expansion.is-open .simatu-attachment-menu{width:max-content;max-width:100%;justify-content:flex-start;gap:8px}
+        .simatu-attachment-expansion.is-open .simatu-attachment-option{flex:0 0 auto;width:auto;min-width:0;padding-inline:14px;white-space:nowrap}
         .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:#fff;box-shadow:none}
         .simatu-send:hover:not(:disabled){background:transparent;color:#fff;opacity:.82}
         .simatu-dock-preview{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 8px 0}
