@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T19:02:33.194Z",
+  "updatedAt": "2026-12-31T19:07:12.804Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -498,6 +498,17 @@
             "tests/unit/provider-account.test.ts",
             "tests/unit/provider-discovery.test.ts"
           ]
+        },
+        {
+          "note": "CI regression cleanup verified on the current branch: TypeScript check and production build passed; all 115 unit tests passed. This includes 5 calendar API, 2 booking-sync, 4 reminder, and 7 Vercel route-map tests. Task governance and changed-file scope checks passed. Updated obsolete Moodboard test expectations and repaired auth/discovery source regressions; retired tests for removed provider handlers and explicitly asserted those routes remain absent. Calendar migration and external configuration/provider-booking integration remain outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T19:07:12.804Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "GitHub Actions Simatu Build Verification run 53022344888 passed",
+          "changedFiles": [
+            "tests/unit/KineticMoodboard.test.tsx",
+            "tests/unit/vercel/api-route-map.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -538,7 +549,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T19:02:33.194Z",
+      "updatedAt": "2026-12-31T19:07:12.804Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
