@@ -104,12 +104,12 @@ export default async (request) => {
          AND ($6::text IS NULL OR sc.slug = $6)
          AND (
            $1::text IS NULL
-           OR s.title ILIKE $2 ESCAPE E'\\\\'
-           OR s.description ILIKE $2 ESCAPE E'\\\\'
-           OR sc.name ILIKE $2 ESCAPE E'\\\\'
+           OR s.title ILIKE $2
+           OR s.description ILIKE $2
+           OR sc.name ILIKE $2
            OR EXISTS (
              SELECT 1 FROM unnest(s.capability_terms) term
-             WHERE term ILIKE $2 ESCAPE E'\\\\'
+             WHERE term ILIKE $2
            )
          )
          AND (
