@@ -130,6 +130,31 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     return () => subscription.unsubscribe();
   }, [dockPanel, loadCalendar]);
 
+  const sendCalendarSignInLink = async () => {
+    const email = calendarEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setCalendarAuthMessage('Enter a valid email address.');
+      return;
+    }
+    setCalendarAuthLoading(true);
+    setCalendarAuthMessage('');
+    try {
+      const { error } = await clientSupabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      if (error) throw error;
+      setCalendarAuthMessage('Check your email for a secure sign-in link. Open it on this device to access your calendar.');
+    } catch (error) {
+      setCalendarAuthMessage(error instanceof Error ? error.message : 'Unable to send a sign-in link.');
+    } finally {
+      setCalendarAuthLoading(false);
+    }
+  };
+
   const selectCalendarDate = (dateKey: string) => {
     setSelectedCalendarDate(dateKey);
     setCalendarFormDate(dateKey);
