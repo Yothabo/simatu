@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaCamera, FaImage, FaLink, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
+import { FaBookmark, FaCamera, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -8,18 +8,26 @@ export interface ServiceRequestDraft {
   images: File[];
 }
 
+type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
+type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
+
 interface ServiceRequestComposerProps {
   category: string;
   subcategory: string;
   onSubmit?: (request: ServiceRequestDraft) => void;
   onHome?: () => void;
   onExploreRandomly?: () => void;
+  savedDiscoveries?: SavedDiscovery[];
+  recentCategories?: RecentCategory[];
+  onSavedDiscoverySelect?: (item: SavedDiscovery) => void;
+  onRecentCategorySelect?: (category: string) => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+  const [libraryPanel, setLibraryPanel] = useState<'saved' | 'recent' | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -60,19 +68,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
   };
 
-  const shareMoodboardLink = async () => {
-    const shareData = { title: 'Simatu', url: window.location.href };
-    try {
-      if (navigator.share) await navigator.share(shareData);
-      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(window.location.href);
-      else window.dispatchEvent(new CustomEvent('simatu:share-link', { detail: shareData }));
-    } catch (error) {
-      if (error instanceof Error && error.name !== 'AbortError') {
-        window.dispatchEvent(new CustomEvent('simatu:share-link', { detail: shareData }));
-      }
-    }
-  };
-
   const exploreRandomly = () => {
     if (onExploreRandomly) onExploreRandomly();
     else window.dispatchEvent(new CustomEvent('simatu:explore-randomly'));
@@ -109,8 +104,16 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-        .simatu-client-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:3px auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
-        .simatu-nav-button{display:grid;place-items:center;justify-self:center;width:46px;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font-size:19px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-library-panel{max-height: min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
+        .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+        .simatu-library-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:54px;padding:5px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.25 var(--hp-font-family);cursor:pointer}
+        .simatu-library-item:hover{background:var(--hp-color-background)}
+        .simatu-library-item img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px}
+        .simatu-library-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+        .simatu-library-empty{margin:8px 4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        .simatu-client-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:3px auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
+        .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-nav-button svg{font-size:17px}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:6px 8px max(6px,env(safe-area-inset-bottom));border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin-top:2px;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
@@ -143,9 +146,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>)}
       </div>}
 
+      {libraryPanel && <div className="simatu-library-panel" aria-label={libraryPanel === 'saved' ? 'Saved discoveries' : 'Recently visited categories'}>
+        {libraryPanel === 'saved' ? (savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Your saved discoveries will appear here.</p>) : (recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Categories you visit will appear here.</p>)}
+      </div>}
       <nav className="simatu-client-nav" aria-label="Client navigation">
-        {category ? <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={onHome}><FaThLarge aria-hidden="true" /></button> : <button type="button" className="simatu-nav-button" aria-label="Explore randomly" title="Explore randomly" onClick={exploreRandomly}><FaRandom aria-hidden="true" /></button>}
-        <button type="button" className="simatu-nav-button" aria-label="Share Simatu link" title="Share link" onClick={shareMoodboardLink}><FaLink aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} title="Explore" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}<span>Explore</span></button>
+        <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={libraryPanel === 'saved'} onClick={() => setLibraryPanel((current) => current === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /><span>Saved</span></button>
+        <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={libraryPanel === 'recent'} onClick={() => setLibraryPanel((current) => current === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /><span>Recent</span></button>
       </nav>
     </div>
   );
