@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** Corporate organisational data and notification specifications must not be interpreted as defining the service-provider marketplace data model. Service providers, clients, service requests, offers and bookings are governed by the canonical product and lifecycle documents. Parent-company membership and internal admin authority remain separate from marketplace provider identity. Store, inventory, retail customer, product, order and fulfilment entities below are historical and are not active Simatu product requirements. Do not create schema, API or permission dependencies from these legacy entities.
+
+---
+
 # Unified Organisational RBAC Testing and Validation Standards
 
 ## Document Control
