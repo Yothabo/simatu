@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Preserve generic backend, job-processing, resilience and availability controls. Apply them to service discovery, provider capabilities, availability, service requests, offers, bookings, booking notifications, support and platform administration. Historical retail store, storefront, product, inventory, cart, checkout, order and fulfilment examples are not active Simatu domains. Do not create jobs, endpoints, data dependencies or recovery workflows for retired commerce. Financial jobs for commission/wallet are gated by formal approval of the separate financial policy. See the canonical product and lifecycle baselines.
+
+---
+
 # Business Continuity and Service Availability Standards
 
 ## Document Control
