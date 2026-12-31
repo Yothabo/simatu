@@ -4,7 +4,7 @@ import { requireAdmin } from './_shared/auth.mjs';
 
 const pool = new Pool({
   connectionString: runtimeDatabaseUrl(),
-  ssl: moodboardDbSsl(),
+  ssl: marketplaceDbSsl(),
   max: 2,
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 10000,
