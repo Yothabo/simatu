@@ -5,6 +5,18 @@
 
 BEGIN;
 
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'moodboard_subcategories_id_category_id_key'
+      AND conrelid = 'public.moodboard_subcategories'::regclass
+  ) THEN
+    ALTER TABLE public.moodboard_subcategories
+      ADD CONSTRAINT moodboard_subcategories_id_category_id_key UNIQUE (id, category_id);
+  END IF;
+END $;
+
 CREATE TABLE IF NOT EXISTS public.service_provider_profiles (
   id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   display_name text NOT NULL CHECK (length(btrim(display_name)) BETWEEN 2 AND 120),
