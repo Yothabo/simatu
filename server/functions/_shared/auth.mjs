@@ -227,3 +227,38 @@ export async function recordAdminSessionHeartbeat(pool, admin) {
   );
   return result.rowCount > 0;
 }
+
+
+/**
+ * Resolve an ordinary authenticated Supabase user for provider self-service.
+ * The bearer token is validated by Supabase Auth; request-supplied user IDs
+ * are never accepted as identity.
+ */
+export async function requireAuthenticatedUser(request) {
+  const authorization = request.headers.get('authorization') || '';
+  const token = authorization.startsWith('Bearer ')
+    ? authorization.slice(7).trim()
+    : '';
+  if (!token) return null;
+
+  const supabaseUrl = (
+    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
+  ).replace(/\\/+$/, '');
+  const supabaseKey =
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('Supabase authentication configuration is missing.');
+  }
+
+  const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${token}`,
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) return null;
+  const user = await response.json();
+  return typeof user?.id === 'string' ? { id: user.id, email: user.email || null } : null;
+}
