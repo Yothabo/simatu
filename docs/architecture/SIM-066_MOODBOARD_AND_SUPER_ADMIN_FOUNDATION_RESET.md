@@ -90,7 +90,7 @@ The exact existing taxonomy tables must be verified against the static 18/173 ca
 - The React route table mounts only the Moodboard discovery page, the platform Super Admin page, password recovery, and not-found handling.
 - The Vercel API surface contains only the Moodboard public taxonomy overlay, Super Admin taxonomy/media administration, Super Admin session/context, and security activity endpoints.
 - Removed the old homepage hero/header/footer/brand/featured-content/network-application modules, their unused styling imports, and product/service/booking domain contracts that were no longer reachable from the reduced runtime.
-- Removed the old Netlify Functions tree; no legacy Netlify commerce/provider/customer endpoints remain deployable.
+- Removed the old Netlify Functions tree and legacy storefront database integration suites; no legacy Netlify commerce/provider/customer endpoints or product/store integration tests remain deployable.
 - The public Moodboard tile manifest and all 18 local categories / 173 subcategories remain independent of Supabase availability. Supabase metadata is a silent optional overlay and cannot gate initial tile rendering.
 
 ## Hosted test-database execution
