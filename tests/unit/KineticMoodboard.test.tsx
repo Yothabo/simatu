@@ -62,12 +62,12 @@ describe('local-first KineticMoodboard', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('offers category and subcategory predictive search only', () => {
+  it('offers subcategory-only predictive search', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search categories and subcategories' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search subcategories' }), {
       target: { value: 'Makeup' },
     });
-    expect(screen.getByRole('button', { name: /Makeup.*Browse category/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Makeup.*Open category context/i })).toBeInTheDocument();
     expect(screen.queryByText('PRODUCTS')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Profile' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Join Network' })).not.toBeInTheDocument();
