@@ -152,17 +152,23 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
     const handleEdit = (event: Event) => {
       const { messageId, text } = (event as CustomEvent<{ messageId: string; text: string }>).detail || {};
       if (!messageId || typeof text !== 'string' || !activeConversationId || !threadOpen) return;
-      setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
-        ? { ...conversation, messages: conversation.messages.map((message) => message.id === messageId && message.sender === 'client' && !message.deleted && message.createdAt && Date.now() - message.createdAt <= 5 * 60 * 1000 ? { ...message, body: text, edited: true } : message) }
-        : conversation));
+      setConversations((current) => current.map((conversation) => {
+        if (conversation.id !== activeConversationId) return conversation;
+        const messages = conversation.messages.map((message) => message.id === messageId && message.sender === 'client' && !message.deleted && message.createdAt && Date.now() - message.createdAt <= 5 * 60 * 1000 ? { ...message, body: text, edited: true } : message);
+        const lastMessage = messages[messages.length - 1];
+        return { ...conversation, messages, preview: lastMessage?.deleted ? 'This message was deleted' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
+      }));
       setMessageActionsId(null);
     };
     const handleDelete = (event: Event) => {
       const { messageId } = (event as CustomEvent<{ messageId: string }>).detail || {};
       if (!messageId || !activeConversationId || !threadOpen) return;
-      setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
-        ? { ...conversation, messages: conversation.messages.map((message) => message.id === messageId && message.sender === 'client' ? { ...message, body: '', attachments: [], deleted: true } : message) }
-        : conversation));
+      setConversations((current) => current.map((conversation) => {
+        if (conversation.id !== activeConversationId) return conversation;
+        const messages = conversation.messages.map((message) => message.id === messageId && message.sender === 'client' ? { ...message, body: '', attachments: [], deleted: true } : message);
+        const lastMessage = messages[messages.length - 1];
+        return { ...conversation, messages, preview: lastMessage?.deleted ? 'This message was deleted' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
+      }));
       setMessageActionsId(null);
     };
     window.addEventListener('simatu:chat-edit-save', handleEdit);
