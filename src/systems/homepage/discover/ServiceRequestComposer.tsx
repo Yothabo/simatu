@@ -82,7 +82,26 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useLayoutEffect(() => {
     const dock = attachmentMenuRef.current;
     if (!dock) return;
-    dock.style.minHeight = `${dock.getBoundingClientRect().height}px`;
+
+    const updateVisibleViewport = () => {
+      const viewport = window.visualViewport;
+      const visibleHeight = viewport?.height ?? window.innerHeight;
+      const visibleTop = viewport?.offsetTop ?? 0;
+      const bottomOffset = Math.max(8, window.innerHeight - visibleTop - visibleHeight + 8);
+      dock.style.setProperty('--simatu-visible-height', `${visibleHeight}px`);
+      dock.style.setProperty('--simatu-dock-bottom', `${bottomOffset}px`);
+    };
+
+    updateVisibleViewport();
+    window.addEventListener('resize', updateVisibleViewport);
+    window.visualViewport?.addEventListener('resize', updateVisibleViewport);
+    window.visualViewport?.addEventListener('scroll', updateVisibleViewport);
+
+    return () => {
+      window.removeEventListener('resize', updateVisibleViewport);
+      window.visualViewport?.removeEventListener('resize', updateVisibleViewport);
+      window.visualViewport?.removeEventListener('scroll', updateVisibleViewport);
+    };
   }, []);
 
   useEffect(() => {
@@ -371,7 +390,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   return (
     <div className="simatu-client-dock" ref={attachmentMenuRef}>
       <style>{`
-        .simatu-client-dock{position:absolute;z-index:20;left:50%;right:auto;bottom:0;display:flex;flex-direction:column;width:min(620px,calc(100% - 24px));max-width:620px;margin:0;padding:10px;box-sizing:border-box;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
+        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:calc(var(--simatu-visible-height,100dvh) - 16px);min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
         .simatu-request-row{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:3px 5px;border:0;border-radius:16px;background:transparent;box-shadow:none}
         .simatu-request-input{display:block;flex:1;min-width:0;max-height:96px;min-height:38px;margin:0;padding:9px 2px;resize:none;overflow-y:auto;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
@@ -406,7 +425,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .simatu-library-panel[aria-label="Calendar"]{display:grid;gap:24px;max-height:none;overflow:visible;padding:8px 5px 10px}
-        .simatu-client-dock:has(.simatu-library-panel[aria-label="Calendar"]),.simatu-client-dock:has(.simatu-conversations-panel){max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+        
         .simatu-calendar-group{display:grid;gap:8px;min-width:0}
         .simatu-calendar-month{display:flex;align-items:center;justify-content:space-between;gap:8px}
         .simatu-calendar-grid{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
