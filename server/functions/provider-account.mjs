@@ -109,16 +109,19 @@ async function saveProfile(userId, body, create) {
 }
 
 async function saveService(userId, body, create) {
-  const title = text(body.title);
-  const description = text(body.description);
-  const terms = validTerms(body.capability_terms ?? []);
-  const mode = text(body.service_mode || 'on_site');
-  if (title.length < 2 || title.length > 140 || description.length > 5000
-    || terms === undefined || !serviceModes.has(mode)) {
+  const title = body.title === undefined && !create ? null : text(body.title);
+  const description = body.description === undefined && !create ? null : text(body.description);
+  const terms = body.capability_terms === undefined && !create ? null : validTerms(body.capability_terms ?? []);
+  const mode = body.service_mode === undefined && !create ? null : text(body.service_mode || 'on_site');
+  if ((title !== null && (title.length < 2 || title.length > 140))
+    || (description !== null && description.length > 5000)
+    || (terms === undefined)
+    || (mode !== null && !serviceModes.has(mode))) {
     return json({ error: 'Service details are invalid.' }, 400);
   }
 
   if (create) {
+    if (title === null || title.length < 2) return json({ error: 'A service title is required.' }, 400);
     const categorySlug = text(body.category_slug);
     const subcategorySlug = text(body.subcategory_slug);
     if (!slug.test(categorySlug) || !slug.test(subcategorySlug)) {
@@ -133,23 +136,31 @@ async function saveService(userId, body, create) {
        WHERE c.slug=$2 AND sc.slug=$3
        RETURNING id, category_id, subcategory_id, title, description,
                  capability_terms, service_mode, is_active, accepts_new_enquiries, booking_enabled`,
-      [userId, categorySlug, subcategorySlug, title, description, terms, mode],
+      [userId, categorySlug, subcategorySlug, title, description ?? '', terms, mode ?? 'on_site'],
     );
     return result.rowCount ? json({ service: result.rows[0] }, 201)
       : json({ error: 'The selected service taxonomy entry was not found.' }, 404);
   }
 
   if (!uuid.test(text(body.id))) return json({ error: 'A valid service ID is required.' }, 400);
-  const accepts = body.accepts_new_enquiries === undefined ? false : body.accepts_new_enquiries;
-  if (typeof accepts !== 'boolean') return json({ error: 'Enquiry preference is invalid.' }, 400);
+  const accepts = body.accepts_new_enquiries;
+  if (accepts !== undefined && typeof accepts !== 'boolean') return json({ error: 'Enquiry preference is invalid.' }, 400);
+  if (title === null && description === null && terms === null && mode === null && accepts === undefined) {
+    return json({ error: 'At least one service field is required.' }, 400);
+  }
   const result = await pool.query(
     `UPDATE public.provider_services
-     SET title=$3, description=$4, capability_terms=$5::text[], service_mode=$6,
-         accepts_new_enquiries=($7 AND is_active IS TRUE), updated_at=now()
+     SET title=COALESCE($3, title),
+         description=COALESCE($4, description),
+         capability_terms=COALESCE($5::text[], capability_terms),
+         service_mode=COALESCE($6, service_mode),
+         accepts_new_enquiries=CASE WHEN $7::boolean IS NULL
+           THEN accepts_new_enquiries ELSE ($7 AND is_active IS TRUE) END,
+         updated_at=now()
      WHERE id=$1 AND provider_id=$2
      RETURNING id, category_id, subcategory_id, title, description,
                capability_terms, service_mode, is_active, accepts_new_enquiries, booking_enabled`,
-    [body.id, userId, title, description, terms, mode, accepts],
+    [body.id, userId, title, description, terms, mode, accepts ?? null],
   );
   return result.rowCount ? json({ service: result.rows[0] }) : json({ error: 'Service not found.' }, 404);
 }
