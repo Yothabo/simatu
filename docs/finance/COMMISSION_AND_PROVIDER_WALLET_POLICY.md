@@ -71,7 +71,7 @@ Before implementation approval, South African legal/accounting reviewers assess 
 
 | ID | Decision | Draft position | Required approval/review | Status |
 |---|---|---|---|---|
-| D01 | Commission basis | Accepted service price, not wallet balance | Business owner | Proposed |
+| D01 | Commission basis | Accepted service price, not wallet balance | Business owner | Approved direction |
 | D02 | Commission rate | No rate fixed; 10% illustrative only | Business owner | Open |
 | D03 | Rounding | Nearest cent, half-up | Accounting | Open |
 | D04 | Commissionable components | Travel, materials, call-out fees, discounts and extras | Business + accounting | Open |

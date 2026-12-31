@@ -6,14 +6,14 @@ Simatu is a **service-provider marketplace** connecting clients with independent
 - Service discovery across configurable categories and subcategories.
 - Independent provider profiles, service menus, locations, availability and booking requests.
 - An inDrive-style request and acceptance flow with fair, availability-first matching.
-- Provider-funded platform commission on bookings processed through Simatu; no monthly platform fee at launch.
-- Monthly provider statements with an auditable breakdown of platform-fee allocations.
+- Potential provider-funded platform commission, subject to formal commercial, legal and accounting approval. No commission rate or collection mechanism is approved for activation.
+- Provider statements and commission allocation reporting are proposed only and remain subject to the same approval gate.
 - Guest lead capture so clients can enquire without being forced to register.
 - Central platform administration, provider access controls and audit history.
 
 **Out of scope:** physical or digital goods sales, product catalogues, storefronts, shopping carts, product checkout, product inventory and customer payments collected by Simatu. Clients pay providers directly using cash, EFT or a provider-controlled payment link.
 
-The commission rate and allocation percentages are not final. A single all-inclusive per-completed-booking commission is the target; 10% is an illustrative discussion figure only. No separate monthly subscription or second service fee is approved.
+The commission base and fee design remain subject to the Version 1 financial approval process. The rate is not final; 10% is illustrative only. No monthly subscription, second service fee or live commission collection is approved.
 
 ## Technology stack
 - React 18 and TypeScript
