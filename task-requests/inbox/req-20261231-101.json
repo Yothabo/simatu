@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-101",
+  "command": "advance",
+  "taskId": "SIM-067",
+  "args": {
+    "evidence": "Implementation complete on codex/simatu-work. Removed the unused discovery analytics client, disconnected Intelligence ingestion/matcher/database runtime and tests, the Store authorization helper, obsolete invitation-acceptance behavior, unapplied 2026-12-30 provider/service/booking/commission migrations, and superseded store/product/provider/customer/commerce architecture documentation. Preserved Moodboard taxonomy and UI, Super Admin authentication/session/activity audit, the retained media bucket, and applied historical migrations. Updated SIM-066 reset record, migration README and SIM-067 implementation record. No hosted DB mutations or deployments. GitHub Actions build verification 52917564460 passed all steps: task register validation, task scope guard, whitespace check, task controller tests, TypeScript, production build and unit tests.",
+    "approved": true
+  }
+}
