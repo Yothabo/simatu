@@ -5,5 +5,12 @@
   "taskId": "SIM-056",
   "args": {
     "reason": "Pause verification briefly to correct task governance: committed-path recording was attempted after the controller advanced to VERIFY, but the recorder only accepts IMPLEMENT. The controller/test correction is already committed on codex/simatu-work; add scripts to the task scope through the required paused-task amendment, then resume and record the committed paths. No product runtime or deployment changes."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T11:09:43.883Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52953701801",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52953701801"
   }
 }
