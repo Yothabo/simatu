@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-001",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-31T15:23:52.040Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-002",
+  "updatedAt": "2026-12-31T18:27:07.751Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -39,7 +39,7 @@
       "id": "SIM-001",
       "title": "Align architecture guard and runtime to Moodboard and Super Admin only",
       "taskType": "standard",
-      "status": "active",
+      "status": "paused",
       "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
@@ -206,6 +206,14 @@
             "tests/unit/discovery-taxonomy.test.ts",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Paused to prioritize the owner's newly authorized client calendar workflow. The active task's Moodboard/Super Admin runtime alignment is preserved at its current implementation stage and can be resumed later.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:27:07.751Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -230,7 +238,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T15:23:52.039Z",
+      "updatedAt": "2026-12-31T18:27:07.751Z",
       "activatedAt": "2026-12-31T14:37:29.105Z",
       "pauseHistory": [
         {
@@ -241,9 +249,17 @@
           "gitStatus": "unavailable",
           "changedFiles": [],
           "resumedAt": "2026-12-31T15:16:56.234Z"
+        },
+        {
+          "pausedAt": "2026-12-31T18:27:07.751Z",
+          "stage": "implement",
+          "reason": "Paused to prioritize the owner's newly authorized client calendar workflow. The active task's Moodboard/Super Admin runtime alignment is preserved at its current implementation stage and can be resumed later.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-31T15:14:13.245Z",
+      "pausedAt": "2026-12-31T18:27:07.751Z",
       "scopeAmendments": [
         {
           "added": [
@@ -256,7 +272,93 @@
           "actor": "repository-owner"
         }
       ],
-      "resumedAt": "2026-12-31T15:16:56.234Z"
+      "resumedAt": "2026-12-31T15:16:56.234Z",
+      "pausedState": {
+        "currentStage": "implement",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "INSPECT completed on codex/simatu-work. Reviewed the architecture checker, Vercel routing and API dispatch, all top-level server handlers, the Moodboard component and local search dependency, the canonical product-scope baseline, migration README, and migrations 001/003/004/005. Confirmed the production build fails at check-architecture with five concrete mismatches: outdated manifest identifier; stale provider-discovery CSS trigger; extra Vercel routes and provider API handlers; missing 20261231_002 legacy retirement migration. The canonical product baseline says service-provider-only overall, while the current immediate retained database foundation is Moodboard taxonomy/media and platform Super Admin only. Provider communications, booking and client/provider UI are deferred. No DB writes, migration execution, deployment or beta/main operations performed.",
+            "completedAt": "2026-12-31T14:41:09.554Z"
+          },
+          "assess": {
+            "evidence": "ASSESS completed. The current branch contains three API entrypoints, nine top-level server handlers, and Vercel routes for provider discovery, provider account and provider management that conflict with the intended immediate Moodboard + Super Admin runtime. The Moodboard's search helper is local taxonomy matching, not a provider lookup, but stale provider-discovery CSS remains in the component and triggers the architecture guard. The database README names only Moodboard categories/subcategories/media and Super Admin identity/session/activity as the retained foundation; migration 002 is absent while migrations 004/005 reintroduce service/provider tables. Plan must align runtime and migration history to the current immediate product slice without executing DDL or deleting hosted records. The wider service-provider marketplace remains the long-term product direction; provider communications, bookings, reservations, deposits and client/provider screens are deferred for separate design. No assumption that historical migration files can be deleted or rewritten; any live-schema retirement requires a forward migration after a read-only dependency and migration-history audit.",
+            "completedAt": "2026-12-31T14:42:39.722Z"
+          },
+          "plan": {
+            "evidence": "ASSESS and implementation plan completed. The plan is committed at docs/architecture/SIM-001_MOODBOARD_AND_SUPER_ADMIN_RUNTIME_ALIGNMENT.md. It defines local-first Moodboard rendering, exact Moodboard/Super Admin runtime allowlists, dependency removal for deferred provider workflows, a forward-only schema retirement migration after read-only dependency inventory, architecture guard corrections, tests and explicit prohibitions on hosted database changes and deployment. The plan records the owner's standing authorization to implement necessary repository changes.",
+            "completedAt": "2026-12-31T15:00:22.932Z",
+            "approvedToImplement": true,
+            "implementationBaseSha": "811d08a409f8d20f730649038e9309a0382c9126"
+          }
+        },
+        "verification": {
+          "checks": []
+        },
+        "changedFiles": [
+          "api/admin.mjs",
+          "api/core.mjs",
+          "database/migrations/20261231_010_retire_deferred_provider_and_retail_schema.sql",
+          "database/migrations/README.md",
+          "docs/architecture/SIM-001_MOODBOARD_AND_SUPER_ADMIN_RUNTIME_ALIGNMENT.md",
+          "scripts/check-architecture.js",
+          "server/functions/admin-provider-management.mjs",
+          "server/functions/provider-account.mjs",
+          "server/functions/provider-discovery.mjs",
+          "src/features/admin/components/ProviderManagementAdmin.tsx",
+          "src/pages/admin/AdminPage.tsx",
+          "src/systems/homepage/discover/KineticMoodboard.tsx",
+          "tests/unit/discovery-taxonomy.test.ts",
+          "vercel.json"
+        ],
+        "outstanding": [],
+        "checkpointCount": 10,
+        "pausedAt": "2026-12-31T18:27:07.751Z",
+        "reason": "Paused to prioritize the owner's newly authorized client calendar workflow. The active task's Moodboard/Super Admin runtime alignment is preserved at its current implementation stage and can be resumed later.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "remote Git status unavailable"
+      }
+    },
+    {
+      "id": "SIM-002",
+      "title": "Client calendar plans, booking synchronisation and reminders",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": "inspect",
+      "priority": "P1",
+      "dependsOn": [],
+      "objective": "Replace the hardcoded calendar preview with a persistent client calendar that supports future personal appointment plans and reminders, automatically synchronises real provider bookings, and presents past appointment history while disabling empty past dates.",
+      "scope": [
+        "api",
+        "database/migrations",
+        "docs/architecture",
+        "docs/product",
+        "server/functions",
+        "src/systems/homepage/discover",
+        "tests/unit",
+        "vercel.json"
+      ],
+      "acceptanceCriteria": [
+        "Remove all fabricated calendar appointments from the client experience.",
+        "Clients can create, edit and delete their own future personal calendar plans without implying a provider booking is confirmed.",
+        "Personal plans persist across sessions and are protected by authenticated ownership and authorization checks.",
+        "Real provider bookings automatically appear on the client's calendar and reflect authoritative booking status and time changes.",
+        "Past dates with no recorded appointment or calendar history are visibly muted and cannot be selected for new plans.",
+        "Past dates with recorded appointments or plans display the relevant history and status.",
+        "Reminder preferences are persisted and reminders are delivered through the approved Vercel-native notification pipeline with duplicate-safe scheduling and cancellation/rescheduling behaviour.",
+        "Calendar loading, empty, error and notification-permission states are handled without breaking the existing dock design.",
+        "Database migrations are forward-only and tested; no hosted database mutation or deployment is performed without separate explicit authorization.",
+        "Targeted tests and the production build pass, and the final diff is reviewed."
+      ],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-31T18:27:07.751Z",
+      "updatedAt": "2026-12-31T18:27:07.751Z"
     }
   ],
   "programme": {
