@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-067",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T05:07:14.598Z",
+  "updatedAt": "2026-12-31T05:08:49.076Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -3975,7 +3975,7 @@
       "title": "Verify and finalize the Moodboard and Super Admin foundation reset",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -3998,6 +3998,12 @@
         "assess": {
           "evidence": "ASSESS complete. The hosted database is already at the requested allowlist: six public application tables only (three Moodboard, three Super Admin), 18 categories, 173 subcategories, one active Super Admin/Auth identity, 55 active admin sessions, 70 admin audit events, no residual public or private commerce/service tables, no public application functions or triggers, no storage objects and only the empty moodboard-media bucket. The app route tree is already reduced to Moodboard, Super Admin, password update and not-found; Vercel routes expose only Moodboard taxonomy/media and admin context/session/activity. Remaining source residue is isolated and inactive: a stale discovery analytics client posting to a removed endpoint, a disconnected Intelligence ingestion/matcher/runtime tree and its tests/docs, and a password-update invitation acceptance call to a removed route. The task will remove only those orphaned artifacts and stale product/store/provider architecture documents, retain the Moodboard taxonomy and Super Admin/security/audit foundation, and preserve historical SQL migration files for reproducible database reconstruction. No additional hosted schema/data changes are required or planned.",
           "completedAt": "2026-12-31T05:07:14.598Z"
+        },
+        "plan": {
+          "evidence": "PLAN committed at docs/architecture/SIM-067_MOODBOARD_AND_SUPER_ADMIN_ONLY_FOUNDATION.md. The hosted Supabase project is already at the exact Moodboard + single Super Admin allowlist, so implementation is source/documentation cleanup only: remove disconnected Intelligence and stale discovery analytics code, remove the obsolete invitation-acceptance call and Store helper, remove unapplied 2026-12-30 provider/service/booking/commission migrations, retire obsolete store/product/provider/customer/commerce architecture docs, and update the SIM-066 reset record to the verified final state. Preserve Moodboard, Super Admin auth/session/audit, all 18/173 taxonomy records, moodboard-media bucket and applied historical migrations. Run full CI verification. Owner has explicitly authorized necessary changes and requested no repeated approval prompts.",
+          "completedAt": "2026-12-31T05:08:49.076Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "4494891b092e6d36969f5e6abe5c9756ebd780f6"
         }
       },
       "checkpoints": [
@@ -4016,6 +4022,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-31T05:08:49.076Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -4025,7 +4039,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T04:59:16.574Z",
-      "updatedAt": "2026-12-31T05:07:14.598Z",
+      "updatedAt": "2026-12-31T05:08:49.076Z",
       "activatedAt": "2026-12-31T05:00:59.690Z"
     }
   ],
