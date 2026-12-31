@@ -438,7 +438,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     <div className="simatu-client-dock" ref={attachmentMenuRef}>
       <style>{`
         .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:calc(var(--simatu-visible-height,100dvh) - 16px);min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
-        .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px;border:0;border-radius:16px;background:transparent;box-shadow:none}
+        .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
         .simatu-request-input:focus-visible{outline:none}
@@ -531,7 +531,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-nav-button svg{font-size:17px}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
-        @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
+        @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px 10px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
