@@ -39,7 +39,7 @@ const SUBCATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
   'cultural-attire-styling': ['cultural attire styling', 'traditional outfit styling'],
   'traditional-craft-commissions': ['traditional craft commission', 'commissioned cultural craft'],
   'ceremonial-preparation': ['ceremonial preparation', 'cultural ceremony preparation'],
-  'cultural-event-services': ['cultural event services', 'traditional event coordination'],
+  'cultural-event-services': ['cultural ceremony services', 'traditional ceremony support', 'cultural ceremony facilitation'],
   'heritage-and-cultural-consulting': ['heritage consulting', 'cultural consulting'],
   'african-textile-craft': ['african textile work', 'custom african textile', 'textile alteration'],
   'cooking-lessons': ['cooking lessons', 'cooking classes', 'cooking instruction', 'learn to cook'],
