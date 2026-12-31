@@ -921,7 +921,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                               <p className="kinetic-moodboard__provider-name">{provider.service_title}</p>
                               {provider.service_description && <p>{provider.service_description}</p>}
                               <p className="kinetic-moodboard__provider-facts">
-                                {provider.service_mode.replaceAll('_', ' ')}
+                                {provider.service_mode.replace(/_/g, ' ')}
                                 {provider.service_areas.length ? ` · ${provider.service_areas.join(', ')}` : ''}
                                 {provider.distance_km !== null ? ` · about ${Math.round(provider.distance_km)} km away` : ''}
                               </p>
