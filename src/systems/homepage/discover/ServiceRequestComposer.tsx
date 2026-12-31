@@ -90,11 +90,19 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-action:hover:not(:disabled){background:var(--hp-color-background)}
         .simatu-dock-action:active:not(:disabled){transform:scale(.94)}
         .simatu-dock-action:focus-visible,.simatu-nav-button:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
-        .simatu-attachment-wrap{position:relative;flex:0 0 40px}
-        .simatu-attachment-menu{position:absolute;left:0;bottom:calc(100% + 12px);z-index:30;display:grid;gap:4px;min-width:190px;padding:7px;border:1px solid var(--hp-color-border-strong);border-radius:15px;background:var(--hp-color-surface);box-shadow:0 12px 32px rgba(0,0,0,.24)}
-        .simatu-attachment-option{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 11px;border:0;border-radius:10px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);text-align:left;cursor:pointer}
+        .simatu-attachment-wrap{flex:0 0 40px}
+        .simatu-attachment-toggle{background:transparent!important;border:0!important;box-shadow:none!important;transition:transform .24s ease!important}
+        .simatu-attachment-toggle:hover,.simatu-attachment-toggle:active{background:transparent!important}
+        .simatu-attachment-toggle.is-open svg{transform:rotate(45deg)}
+        .simatu-attachment-toggle svg{transition:transform .24s ease}
+        .simatu-attachment-expansion{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s ease,opacity .18s ease}
+        .simatu-attachment-expansion.is-open{grid-template-rows:1fr;opacity:1}
+        .simatu-attachment-expansion-inner{min-height:0;overflow:hidden}
+        .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
+        .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer}
         .simatu-attachment-option:hover{background:var(--hp-color-background)}
-        .simatu-attachment-option svg{width:17px;height:17px;color:var(--hp-color-text-muted)}
+        .simatu-attachment-option svg{width:17px;height:17px;flex:0 0 auto;color:var(--hp-color-text-muted)}
+        .simatu-attachment-expansion.is-open .simatu-attachment-menu{padding-top:4px;padding-bottom:7px}
         .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:#fff;box-shadow:none}
         .simatu-send:hover:not(:disabled){background:transparent;color:#fff;opacity:.82}
         .simatu-dock-preview{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 8px 0}
@@ -109,15 +117,20 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button{transition:none}}
       `}</style>
 
+      <div className={`simatu-attachment-expansion ${attachmentMenuOpen ? 'is-open' : ''}`} aria-hidden={!attachmentMenuOpen}>
+        <div className="simatu-attachment-expansion-inner">
+          <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
+            <button type="button" role="menuitem" tabIndex={attachmentMenuOpen ? 0 : -1} className="simatu-attachment-option" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+            <button type="button" role="menuitem" tabIndex={attachmentMenuOpen ? 0 : -1} className="simatu-attachment-option" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+          </div>
+        </div>
+      </div>
+
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className="simatu-attachment-wrap" ref={attachmentMenuRef}>
-          <button type="button" className="simatu-dock-action" aria-label="Add attachment" title="Add attachment" aria-haspopup="menu" aria-expanded={attachmentMenuOpen} onClick={() => setAttachmentMenuOpen((open) => !open)}><FaPlus aria-hidden="true" /></button>
-          {attachmentMenuOpen && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
-            <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-            <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
-          </div>}
+          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${attachmentMenuOpen ? 'is-open' : ''}`} aria-label={attachmentMenuOpen ? 'Close attachments' : 'Add attachment'} title={attachmentMenuOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={attachmentMenuOpen} onClick={() => setAttachmentMenuOpen((open) => !open)}><FaPlus aria-hidden="true" /></button>
         </div>
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
         {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request" title="Send"><FaPaperPlane aria-hidden="true" /></button>}
