@@ -104,7 +104,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-        .simatu-library-panel{max-height: min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
+        .simatu-library-expansion{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-5px);transition:grid-template-rows .24s cubic-bezier(.16,1,.3,1),opacity .18s ease,transform .24s cubic-bezier(.16,1,.3,1);pointer-events:none}
+        .simatu-library-expansion.is-open{grid-template-rows:1fr;opacity:1;transform:translateY(0);pointer-events:auto}
+        .simatu-library-expansion-inner{min-height:0;overflow:hidden}
+        .simatu-library-panel{max-height:min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .simatu-library-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:54px;padding:5px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.25 var(--hp-font-family);cursor:pointer}
         .simatu-library-item:hover{background:var(--hp-color-background)}
@@ -117,7 +120,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:6px 8px max(6px,env(safe-area-inset-bottom));border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin-top:2px;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
-        @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button{transition:none}}
+        @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
       <div className={`simatu-attachment-expansion ${attachmentMenuOpen ? 'is-open' : ''}`} aria-hidden={!attachmentMenuOpen}>
@@ -146,9 +149,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>)}
       </div>}
 
-      {libraryPanel && <div className="simatu-library-panel" aria-label={libraryPanel === 'saved' ? 'Saved discoveries' : 'Recently visited categories'}>
-        {libraryPanel === 'saved' ? (savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Your saved discoveries will appear here.</p>) : (recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Categories you visit will appear here.</p>)}
-      </div>}
+      <div className={`simatu-library-expansion ${libraryPanel ? 'is-open' : ''}`} aria-hidden={!libraryPanel}>
+        <div className="simatu-library-expansion-inner">
+          <div className="simatu-library-panel" aria-label={libraryPanel === 'saved' ? 'Saved discoveries' : 'Recently visited categories'}>
+            {libraryPanel === 'saved' ? (savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" tabIndex={libraryPanel ? 0 : -1} key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Your saved discoveries will appear here.</p>) : (recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" tabIndex={libraryPanel ? 0 : -1} key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Categories you visit will appear here.</p>)}
+          </div>
+        </div>
+      </div>
       <nav className="simatu-client-nav" aria-label="Client navigation">
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} title="Explore" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}<span>Explore</span></button>
         <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={libraryPanel === 'saved'} onClick={() => setLibraryPanel((current) => current === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /><span>Saved</span></button>
