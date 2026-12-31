@@ -191,6 +191,10 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-message{display:grid;gap:4px;max-width:82%;padding:9px 11px;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
         .simatu-conversation-message.is-client{align-self:flex-end;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background)}
         .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
+         .simatu-conversation-message-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px;width:min(260px,100%);overflow:hidden;border-radius:9px}
+         .simatu-conversation-message-media img{display:block;width:100%;height:auto;min-height:104px;max-height:220px;aspect-ratio:1/1;object-fit:cover;background:var(--hp-color-background);border-radius:6px}
+         .simatu-conversation-message-media img:only-child{width:100%;max-height:260px;aspect-ratio:4/3;object-fit:cover}
+         .simatu-conversation-message-caption{white-space:pre-wrap;overflow-wrap:anywhere}
         .simatu-conversation-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
         .simatu-conversation-message-meta time{color:var(--hp-color-text-muted)}
         .simatu-conversation-message-meta svg{font-size:9px}
@@ -230,7 +234,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
           </header>
           <div className="simatu-conversation-messages" role="log" aria-label="Messages">
             {activeConversation.messages.map((message) => <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
-              {message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt={attachment.name} />)}</div> : null}
+              {message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt="Image attachment" loading="lazy" />)}</div> : null}
               {message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}
               <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
             </div>)}
