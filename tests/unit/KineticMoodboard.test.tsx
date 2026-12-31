@@ -83,6 +83,17 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.queryByRole('button', { name: 'Close chats' })).not.toBeInTheDocument();
   });
 
+  it('opens the attachment tray inside an open chat without closing the conversation', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }));
+    expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Add an attachment' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Choose a photo/ })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Take a photo/ })).toBeInTheDocument();
+  });
+
   it('offers category and subcategory predictive search', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const serviceSearch = screen.getByRole('searchbox', { name: 'Search for a service' });
