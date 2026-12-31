@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-103",
+  "command": "record-check",
+  "taskId": "SIM-067",
+  "args": {
+    "name": "Supabase read-only final foundation allowlist",
+    "status": "passed",
+    "details": "Read-only query on project tudcfupmilawoakmsrum confirms 18 Moodboard categories, 173 subcategories, 0 media records, 1 active Super Admin, 1 Auth user, 55 active admin sessions, 70 audit events, 0 unexpected public tables, 0 Storage objects and exactly 1 retained moodboard-media bucket. No hosted writes performed."
+  }
+}
