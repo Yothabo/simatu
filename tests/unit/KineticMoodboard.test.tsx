@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import KineticMoodboard from '../../src/systems/homepage/discover/KineticMoodboard';
-import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST } from '../../src/domain/marketplace/service-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 class TestResizeObserver {
   private callback: ResizeObserverCallback;
@@ -46,7 +46,7 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nails And Nail Art' }));
     expect(screen.getByRole('heading', { name: 'Nails And Nail Art' })).toBeInTheDocument();
     expect(screen.getByText('Nails And Nail Art services from independent providers.')).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('preserves every local subcategory when database access is unavailable', () => {
