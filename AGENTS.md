@@ -227,3 +227,8 @@ Scalability, security, recoverability and clear module boundaries remain design 
 - `beta` remains protected. Do not modify or integrate into it unless the owner explicitly authorises that exact operation.
 - Do not create additional work, Beta or Production branches.
 - Approval to implement does not authorise a deployment, hosted database mutation, protected-branch operation or production release. Obtain explicit approval for those operations.
+
+
+## 13. Service-only product scope clarification
+
+The service-provider-only scope supersedes earlier references in this file to stores, storefronts, retail products, inventory, product checkout and store customer records. These terms may remain in parent-company corporate governance where they describe a separate corporate entity, but they are not Simatu marketplace product capabilities. Current product authority is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. Do not restore Yotaabo/Poshies retail stores or goods commerce. The Vercel, Supabase, branch, task-governance, deployment and authorization restrictions above remain in force.

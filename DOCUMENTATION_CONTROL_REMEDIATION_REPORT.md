@@ -225,3 +225,8 @@ None
 ## Follow-up: Catalogue Documents Added After the Remediation Run
 
 The original remediation run covered 186 documents. The current documentation tree contains 9 additional product-catalogue architecture documents under `docs/architecture/product-catalogue/`. These were added after that run and were not part of its 186-document count. The current tree therefore contains 195 documents in total. This is a scope and timing difference, not a discrepancy in the original run's reported count.
+
+
+## Current status clarification — 31 December 2026
+
+This report records an earlier metadata-remediation snapshot. Its counts, statements that existing statuses were unchanged and any historic approvals are not a current product authority. The current service-only scope is defined in `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. Retail/store/product/inventory/checkout references in the scanned documents are historical or superseded for active Simatu product scope. This report does not certify that the documentation set is currently consistent or fully reconciled.
