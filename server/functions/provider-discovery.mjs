@@ -44,7 +44,7 @@ export default async (request) => {
   const parsedLimit = Number(url.searchParams.get('limit') || 12);
   const limit = Number.isInteger(parsedLimit) ? Math.max(1, Math.min(30, parsedLimit)) : 12;
   const escapedQuery = rawQuery
-    ? `%${rawQuery.replace(/[\\\\%_]/g, (character) => `\\\\${character}`)}%`
+    ? `%${rawQuery.replace(/[\\\\%_]/g, '')}%`
     : null;
 
   try {
