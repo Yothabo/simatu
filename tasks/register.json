@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-054",
-  "updatedAt": "2026-12-31T03:32:40.067Z",
+  "activeTaskId": "SIM-054",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-31T04:07:11.267Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -327,8 +327,8 @@
       "id": "SIM-054",
       "title": "Rebaseline Intelligence for service discovery and bounded negotiation",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -364,7 +364,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 31,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-31T04:07:11.267Z"
     },
     {
       "id": "SIM-055",
