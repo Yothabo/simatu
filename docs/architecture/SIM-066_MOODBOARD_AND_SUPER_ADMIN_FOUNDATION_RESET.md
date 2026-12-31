@@ -85,6 +85,14 @@ The exact existing taxonomy tables must be verified against the static 18/173 ca
 - Migration `20261231_002` is a destructive reset migration. It retains only `admins`, `admin_sessions`, `admin_activity_log`, `moodboard_categories`, `moodboard_subcategories` and `moodboard_content_media`; it hard-deletes all non-Super-Admin Auth identities, removes commerce/provider/service data and operational functions, and deletes product storage objects/buckets. It must be reviewed and tested before any hosted execution.
 - The connected Supabase project was inspected read-only: 18 category/173 subcategory static taxonomy; 2 administrator rows (one active global Super Admin, one inactive Store Admin); 2 Auth users; 577 activity rows; 25 objects in the legacy products bucket; no stored marketplace taxonomy media objects; no `cron.job` relation. No hosted mutation has been made.
 
+## Runtime reduction
+
+- The React route table mounts only the Moodboard discovery page, the platform Super Admin page, password recovery, and not-found handling.
+- The Vercel API surface contains only the Moodboard public taxonomy overlay, Super Admin taxonomy/media administration, Super Admin session/context, and security activity endpoints.
+- Removed the old homepage hero/header/footer/brand/featured-content/network-application modules and product/service/booking domain contracts that were no longer reachable from the reduced runtime.
+- Removed the old Netlify Functions tree; no legacy Netlify commerce/provider/customer endpoints remain deployable.
+- The public Moodboard tile manifest and all 18 local categories / 173 subcategories remain independent of Supabase availability. Supabase metadata is a silent optional overlay and cannot gate initial tile rendering.
+
 ## Hosted test-database execution
 
 - Applied `20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql` to the connected Supabase test project `tudcfupmilawoakmsrum`.
