@@ -1,6 +1,7 @@
 import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 
 const handlers = {
+  'moodboard-taxonomy': () => import('../server/functions/moodboard-taxonomy.mjs'),
   'admin-moodboard-media': () => import('../server/functions/admin-moodboard-media.mjs'),
   'admin-moodboard-taxonomy': () => import('../server/functions/admin-moodboard-taxonomy.mjs'),
 };
