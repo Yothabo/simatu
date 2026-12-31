@@ -169,6 +169,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const [carouselEntrySubcategory, setCarouselEntrySubcategory] = useState<string | null>(null);
   useEffect(() => {
     setHeaderVisible(true);
     subcategoryScrollTopRef.current = 0;
@@ -206,6 +207,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return category;
     });
     setSelectedSubcategory(null);
+    setCarouselEntrySubcategory(null);
     setSearchQuery("");
   };
   const returnToMoodboard = () => {
@@ -220,7 +222,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const openDiscovery = (item: MoodboardItem) => {
     recordVisitedCategory(item.category);
     selectCategory(item.category);
-    setSelectedSubcategory(item.destination?.subcategorySlug || null);
+    const subcategoryId = item.destination?.subcategorySlug || null;
+    setCarouselEntrySubcategory(subcategoryId);
+    setSelectedSubcategory(subcategoryId);
   };
 
   useEffect(() => {
@@ -364,11 +368,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     setSelectedSubcategory((current) => selectedCategorySubcategories.some((subcategory) => subcategory.id === current) ? current : selectedCategorySubcategories[0].id);
   }, [adminMode, selectedCategory, selectedCategorySubcategories]);
   const orderedSelectedCategorySubcategories = useMemo(() => {
-    if (!selectedSubcategory) return selectedCategorySubcategories;
-    const selected = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory);
-    if (!selected) return selectedCategorySubcategories;
-    return [selected, ...selectedCategorySubcategories.filter((subcategory) => subcategory.id !== selectedSubcategory)];
-  }, [selectedCategorySubcategories, selectedSubcategory]);
+    if (!carouselEntrySubcategory) return selectedCategorySubcategories;
+    const entrySubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === carouselEntrySubcategory);
+    if (!entrySubcategory) return selectedCategorySubcategories;
+    return [entrySubcategory, ...selectedCategorySubcategories.filter((subcategory) => subcategory.id !== carouselEntrySubcategory)];
+  }, [selectedCategorySubcategories, carouselEntrySubcategory]);
 
   const recentCategories = useMemo(
     () => recentCategoryNames
