@@ -61,6 +61,7 @@ describe('Super Admin provider management endpoint', () => {
 
   it('applies provider verification and service activation in one transaction', async () => {
     clientQueryMock
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })
       .mockResolvedValueOnce({
         rowCount: 1,
         rows: [{ id: providerId, display_name: 'Provider', verification_status: 'verified', is_discoverable: true, accepts_new_enquiries: true }],
