@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:44:23.989Z",
+  "updatedAt": "2026-12-31T18:48:57.917Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -337,7 +337,8 @@
         "src/systems/homepage/discover",
         "src/utils/client-supabase.ts",
         "tests/unit",
-        "vercel.json"
+        "vercel.json",
+        "vite.config.ts"
       ],
       "acceptanceCriteria": [
         "Clients can create or access an account from the calendar using email magic-link authentication, with a dedicated Supabase Auth storage key that cannot overwrite the Super Admin session.",
@@ -451,6 +452,14 @@
           "changedFiles": [
             "src/utils/client-supabase.ts"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Pause to add the new calendar API test files to Vitest's explicit include list; otherwise the tests exist but are silently omitted from CI.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:48:57.916Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -477,7 +486,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:44:23.989Z",
+      "updatedAt": "2026-12-31T18:48:57.917Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
@@ -497,9 +506,18 @@
           "gitStatus": "remote Git status unavailable",
           "changedFiles": [],
           "resumedAt": "2026-12-31T18:42:48.571Z"
+        },
+        {
+          "pausedAt": "2026-12-31T18:48:57.916Z",
+          "stage": "implement",
+          "reason": "Pause to add the new calendar API test files to Vitest's explicit include list; otherwise the tests exist but are silently omitted from CI.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": [],
+          "resumedAt": "2026-12-31T18:48:57.917Z"
         }
       ],
-      "pausedAt": "2026-12-31T18:42:48.571Z",
+      "pausedAt": "2026-12-31T18:48:57.916Z",
       "scopeAmendments": [
         {
           "added": [
@@ -518,9 +536,18 @@
           "amendedAt": "2026-12-31T18:42:48.571Z",
           "statusAtAmendment": "paused",
           "actor": "repository-owner"
+        },
+        {
+          "added": [
+            "vite.config.ts"
+          ],
+          "reason": "The calendar API unit tests are .mjs files, while Vitest has an explicit include allowlist. Include these files so the new API, reminder and booking-sync tests run in CI.",
+          "amendedAt": "2026-12-31T18:48:57.916Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
         }
       ],
-      "resumedAt": "2026-12-31T18:42:48.571Z"
+      "resumedAt": "2026-12-31T18:48:57.917Z"
     }
   ],
   "programme": {
