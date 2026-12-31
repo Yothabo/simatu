@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:48:57.917Z",
+  "updatedAt": "2026-12-31T18:49:14.378Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -460,6 +460,16 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote Git status unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Recorded Vitest include-list change so the new calendar API, reminder and booking-sync tests execute in CI.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:49:14.378Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed files recorded",
+          "changedFiles": [
+            "vite.config.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -478,7 +488,8 @@
         "tests/unit/calendar-booking-sync.test.mjs",
         "tests/unit/calendar-reminders.test.mjs",
         "tests/unit/vercel/api-route-map.test.mjs",
-        "vercel.json"
+        "vercel.json",
+        "vite.config.ts"
       ],
       "verification": {
         "checks": []
@@ -486,7 +497,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:48:57.917Z",
+      "updatedAt": "2026-12-31T18:49:14.378Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
