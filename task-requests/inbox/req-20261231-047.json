@@ -23,19 +23,6 @@
       "package-lock.json",
       "vercel.json",
       "netlify.toml"
-    ],
-    "objective": "Reset the current application to a minimal, stable foundation containing only the Moodboard discovery experience with its complete canonical categories and subcategories, plus the platform Super Admin authentication and essential category/subcategory administration. Retire all legacy store, product, selling, customer, provider, communication, booking, reservation, deposit, commission and commerce workflows. These service experiences will be redesigned from a clean product specification in later work.",
-    "acceptanceCriteria": [
-      "Moodboard renders immediately from bundled canonical category/subcategory data without requiring database or API availability; preserve the full category/subcategory taxonomy, tile manifest and imagery.",
-      "Preserve platform Super Admin login, secure session verification, recovery, role enforcement and essential audit/security capabilities; preserve only the minimum admin UI needed to manage Moodboard taxonomy and platform settings.",
-      "Remove store, storefront, seller, product, variant, inventory, cart, checkout, order, payment-for-products, supplier, pharmaceutical product catalogue, product image-credit and selling modules from application routes, UI, API handlers, background jobs, dependencies and active runtime configuration.",
-      "Remove current client and provider account/profile screens and service workflows, including guest lead capture, provider discovery/profile/service catalogue, messaging/communications, service requests, bookings, reservations, availability, deposits, commission ledger, provider wallet/balance and associated lifecycle APIs. These are deferred for fresh design and must not be represented as launch-ready.",
-      "Remove legacy Store Admin identities and invitations from the active product model; hard-delete eligible obsolete Store Admin Auth and admin identities only after a verified FK/dependency inventory, preserving Super Admin and immutable non-PII financial/compliance/security audit evidence.",
-      "Inventory every database table, view, function, trigger, policy, enum, storage bucket, object prefix, scheduled job, endpoint, route, import and package dependency; classify as KEEP (Moodboard taxonomy and Super Admin foundation), RETIRE, or preserve temporarily with explicit justification.",
-      "Create ordered, idempotent destructive database migrations to retire all non-kept store/product/service/client/provider/booking/commission data structures and synthetic data; preserve only taxonomy and Super Admin/security/audit infrastructure needed by the reduced app.",
-      "Keep provider and customer communication, bookings, reservations, deposits and client/provider screens out of scope for implementation; document them as future design work, not active functionality.",
-      "Add regression tests proving Moodboard remains fully available with database/API failure, category/subcategory navigation works, Super Admin authentication remains secure, and retired endpoints/routes cannot be invoked.",
-      "Run task governance, dependency and architecture checks, focused unit tests, TypeScript, production build and full test suite. Do not deploy or execute destructive migrations against a hosted database in this task."
     ]
   }
 }
