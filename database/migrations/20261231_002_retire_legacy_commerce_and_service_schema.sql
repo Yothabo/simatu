@@ -190,10 +190,9 @@ DROP POLICY IF EXISTS "Active platform administrators may update marketplace pro
 DROP POLICY IF EXISTS "Active platform administrators may upload marketplace product m" ON storage.objects;
 DROP POLICY IF EXISTS "Public read access" ON storage.objects;
 
--- The legacy product bucket contains only product media; marketplace-media has no
--- referenced taxonomy objects in the audited project. Moodboard media has its own bucket.
-DELETE FROM storage.objects WHERE bucket_id IN ('products', 'marketplace-media');
-DELETE FROM storage.buckets WHERE id IN ('products', 'marketplace-media');
+-- Supabase Storage object bytes and bucket records must be retired through the
+-- Storage API, not by direct SQL. The repository includes a one-time cleanup script
+-- for the legacy products and marketplace-media buckets.
 
 DO $$
 DECLARE
