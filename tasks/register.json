@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-001",
-  "updatedAt": "2026-12-31T14:36:21.289Z",
+  "activeTaskId": "SIM-001",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-31T14:37:29.105Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -39,8 +39,8 @@
       "id": "SIM-001",
       "title": "Align architecture guard and runtime to Moodboard and Super Admin only",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -63,7 +63,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T14:36:21.289Z"
+      "updatedAt": "2026-12-31T14:36:21.289Z",
+      "activatedAt": "2026-12-31T14:37:29.105Z"
     }
   ],
   "programme": {
