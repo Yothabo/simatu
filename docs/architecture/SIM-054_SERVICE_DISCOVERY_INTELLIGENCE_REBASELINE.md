@@ -2,7 +2,7 @@
 
 **Task:** SIM-054  
 **Branch:** `codex/simatu-work`  
-**Status:** Plan — owner approval required before implementation  
+**Status:** Implementation — service-only event contract and deterministic matcher implemented; migration is source-only and not applied  
 **Product boundary:** Service-provider-only marketplace; Moodboard taxonomy remains local-first.
 
 ## 1. Decision and scope
@@ -86,3 +86,15 @@ A later owner-approved workflow must define provider opt-in, private floor and c
 The user has explicitly reserved client/provider communications, booking, reservation, deposit and related screens for a later design decision. Those workflows must not be inferred from the old product-shopping Companion or legacy provider-booking implementation.
 
 Any future decision to enable negotiation, persistent memory, personalisation, proactive assistance, notifications or live inference requires a separately reviewed scope and approval.
+
+
+## 9. Implemented source changes
+
+- `intelligence/contracts/events.mjs` now accepts only the four service-discovery event types defined above.
+- `intelligence/database/002_service_discovery_event_contract.sql` is a forward-only constraint migration for the separate Intelligence database. It has not been applied to a hosted database.
+- `intelligence/discovery/service-matcher.mjs` provides deterministic category/subcategory filtering, bounded text scoring and stable tie-break ordering over an explicit public projection. It emits only allowlisted service/provider fields and explicit availability when supplied.
+- `tests/unit/intelligence/event-ingestion.test.mjs` covers the narrowed event contract while retaining HMAC, request bounds and ingestion security checks.
+- `tests/unit/intelligence/service-matcher.test.mjs` covers publication eligibility, taxonomy, ranking stability, privacy projection and non-inferred availability.
+- `docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md` is now a retirement notice and points to this service-only boundary.
+
+No route wires the matcher into a live search API. No event publisher, Intelligence database, model inference, persistent memory, negotiation, communication, booking, reservation, deposit or payment workflow is activated.
