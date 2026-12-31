@@ -25,12 +25,15 @@ describe('calendar booking synchronisation adapter', () => {
     };
 
     await expect(syncBookingToCalendar(pool, booking)).resolves.toEqual({ id: 'calendar-entry-1' });
-    expect(pool.query).toHaveBeenCalledOnce();
+    expect(pool.query).toHaveBeenCalledTimes(3);
     expect(pool.query.mock.calls[0][0]).toContain("entry_type, title");
     expect(pool.query.mock.calls[0][0]).toContain('ON CONFLICT (user_id, source_booking_id)');
     expect(pool.query.mock.calls[0][1]).toEqual([
       'client-1','Home cleaning','',booking.startsAt,booking.endsAt,booking.timezone,
-      'confirmed','booking-1','provider-1','Provider One',booking.createdAt,
+      'confirmed','booking-1','provider-1','Provider One',booking.createdAt,30,
     ]);
+    expect(pool.query.mock.calls[1][0]).toContain('client_calendar_reminder_deliveries');
+    expect(pool.query.mock.calls[1][1][2]).toBe('in_app');
+    expect(pool.query.mock.calls[2][1][2]).toBe('email');
   });
 });
