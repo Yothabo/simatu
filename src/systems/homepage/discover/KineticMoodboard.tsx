@@ -334,10 +334,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const startsWithSearch = (value: string) => value.toLowerCase().startsWith(normalizedSearch);
   const searchCategories = normalizedSearch.length
-    ? Array.from(new Set(marketItems.flatMap((market) => [
-        market.category,
-        ...(marketSubcategories[market.id] || []).map((subcategory) => subcategory.title),
-      ]))).filter((category) => startsWithSearch(category)).slice(0, 8)
+    ? Array.from(new Set(marketItems.flatMap((market) =>
+        (marketSubcategories[market.id] || []).map((subcategory) => subcategory.title)
+      ))).filter((subcategory) => startsWithSearch(subcategory)).slice(0, 8)
     : [];
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
@@ -707,6 +706,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         savedDiscoveries={savedDiscoveries}
         onSavedDiscoverySelect={openDiscovery}
         categories={marketItems}
+        placeholder="Search subcategories…"
+        ariaLabel="Search subcategories"
         recentCategories={recentCategories}
         activeCategory={selectedCategory}
         onCategorySelect={(category) => { recordVisitedCategory(category); selectCategory(category); }}
@@ -785,12 +786,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
         <MoodboardPredictiveSearch query={searchQuery} categories={searchCategories}
           onCategorySelect={(value) => {
-            const category = marketItems.find((market) => market.category === value);
-            if (category) {
-              recordVisitedCategory(category.category);
-              selectCategory(category.category);
-              return;
-            }
             for (const market of marketItems) {
               const subcategory = (marketSubcategories[market.id] || []).find((entry) => entry.title === value);
               if (!subcategory) continue;
@@ -800,6 +795,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               return;
             }
           }}
+          emptyMessage="No matching subcategories."
+          ariaLabel="Subcategory suggestions"
         />
       )}
 
