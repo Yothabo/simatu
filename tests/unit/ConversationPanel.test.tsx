@@ -8,6 +8,7 @@ describe('client booking conversations UI', () => {
     render(<ConversationPanel />);
     expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Booking conversations' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-layout')).not.toHaveClass('has-selection');
     expect(screen.getByRole('region', { name: 'Home cleaning conversation' })).toBeInTheDocument();
     expect(screen.getByText('Booking confirmed')).toBeInTheDocument();
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
@@ -18,6 +19,7 @@ describe('client booking conversations UI', () => {
     render(<ConversationPanel />);
     fireEvent.click(screen.getByRole('button', { name: /The Hair Lounge/ }));
     expect(screen.getByRole('region', { name: 'Braiding appointment conversation' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-layout')).toHaveClass('has-selection');
     expect(screen.getByText('Your appointment is confirmed. Please bring your preferred style reference.')).toBeInTheDocument();
     expect(screen.queryByLabelText('0 unread messages')).not.toBeInTheDocument();
   });
@@ -27,7 +29,8 @@ describe('client booking conversations UI', () => {
     const backButton = document.querySelector('.simatu-conversation-back');
     expect(backButton).not.toBeNull();
     fireEvent.click(backButton as HTMLButtonElement);
-    expect(screen.queryByRole('region', { name: 'Home cleaning conversation' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Home cleaning conversation' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-layout')).not.toHaveClass('has-selection');
     expect(screen.getByRole('navigation', { name: 'Booking conversations' })).toBeInTheDocument();
   });
 
