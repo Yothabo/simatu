@@ -178,6 +178,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
                 .simatu-library-panel{max-height:min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
+        .simatu-library-heading{margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .simatu-library-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:54px;padding:5px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.25 var(--hp-font-family);cursor:pointer}
         .simatu-library-item:hover{background:var(--hp-color-background)}
@@ -200,9 +201,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
           </div>}
           {dockPanel === 'saved' && <div className="simatu-library-panel" aria-label="Saved discoveries">
+            <h2 className="simatu-library-heading">Saved</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Your saved discoveries will appear here.</p>}
           </div>}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recently visited categories">
+            <h2 className="simatu-library-heading">Recent</h2>
             {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Categories you visit will appear here.</p>}
           </div>}
         </div>
@@ -229,8 +232,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
       <nav className="simatu-client-nav" aria-label="Client navigation">
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} title="Explore" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}<span>Explore</span></button>
-        <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={dockPanel === 'saved'} onClick={() => setDockPanelSmoothly(dockPanel === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /><span>Saved</span></button>
-        <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /><span>Recent</span></button>
+        <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={dockPanel === 'saved'} onClick={() => setDockPanelSmoothly(dockPanel === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /></button>
       </nav>
     </div>
   );
