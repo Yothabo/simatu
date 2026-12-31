@@ -1,3 +1,7 @@
+> **Service-only operations scope — 31 December 2026:** Preserve generic backup, incident-response and operational reliability controls. Active Simatu services include Moodboard discovery, provider profiles/capabilities, service availability, requests, offers, bookings, notifications, support and platform administration. Legacy retail stores, storefronts, products, inventory, goods checkout, orders and fulfilment are not active operational domains. Do not run destructive recovery or migration procedures against hosted data without explicit owner approval and verified target/recovery plan. Current runtime, branch and deployment restrictions in `AGENTS.md` take precedence over older runbook examples. Provider commission/wallet remains gated by formal approval.
+
+---
+
 # Incident Response Playbook
 
 ## Document Control
