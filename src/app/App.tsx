@@ -14,7 +14,7 @@ const AdminPage = React.lazy(() => import('../pages/admin/AdminPage'));
 
 function RouteLoadingFallback() {
   return (
-    <main role="status" aria-live="polite" style={{
+    <main role="status" aria-live="polite" aria-label="Loading Simatu" style={{
       minHeight: '100vh', display: 'grid', placeContent: 'center',
       padding: 24, background: '#181715', color: '#fff',
     }}>
