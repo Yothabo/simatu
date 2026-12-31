@@ -277,7 +277,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const targetHeight = dockPanel ? element.scrollHeight : 0;
     element.style.height = `${startHeight}px`;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       element.style.height = dockPanel ? 'auto' : '0px';
       if (!dockPanel) setLibraryPanelVisible(false);
       return;
