@@ -76,7 +76,7 @@ function publicProjection(record, score, reasons) {
 
 /**
  * Deterministic service matching over an explicit public service projection.
- * No database, model, memory, network or mutation dependency is used.
+ * No database, model, memory, network, identity, pricing or mutation dependency is used.
  */
 export function matchPublishedServices(records, {
   categorySlug,
