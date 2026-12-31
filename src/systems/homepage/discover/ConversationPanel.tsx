@@ -125,6 +125,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-status svg{display:block;font-size:9px}
         .simatu-conversation-item-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
         .simatu-conversation-item-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
+        .simatu-conversation-item-copy .simatu-conversation-item-top strong{color:var(--hp-color-text-muted);font-weight:var(--hp-font-weight-semibold)}
+        .simatu-conversation-item-copy .simatu-conversation-item-bottom>span:first-child{color:var(--hp-color-text)}
         .simatu-conversation-item time{flex:0 0 auto;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
         .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
         .simatu-conversation-thread{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-width:0;min-height:0}
