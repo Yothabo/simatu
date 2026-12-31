@@ -124,6 +124,9 @@ describe('Moodboard taxonomy', () => {
     expect(boundaryCleanup).toContain("'Beauty Therapy'");
     expect(boundaryCleanup).toContain("'Farm Fencing'");
     expect(boundaryCleanup).toContain("'Personal Shopping Assistance'");
+    const cookingMove = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_008_move_cooking_lessons_to_education.sql'), 'utf8');
+    expect(cookingMove).toContain("'cooking-lessons'");
+    expect(cookingMove).toContain("old_subcategory.slug = 'food-preparation-classes'");
 
   });
 });
