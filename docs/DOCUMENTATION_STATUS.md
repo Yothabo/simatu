@@ -66,3 +66,25 @@ Earlier 27 December multi-store/product-selling decisions and the beta-to-produc
 ## 10. Current reconciliation checkpoint
 
 On 31 December 2026, the service-only product baseline, service booking lifecycle, commission/wallet approval draft, documentation status index and reconciliation plan were added. High-impact legacy decision, roadmap, migration, architecture, discovery, payment, support, privacy and operations documents received explicit scope authority notices or current service-only addenda. The change is documentation-only. No source code, database schema, migration, hosted data, secrets or deployment configuration was changed. No tests/build were run as part of this documentation update.
+
+
+## 11. Service-only documentation reconciliation — 31 December 2026
+
+The documentation reconciliation pass has inventoried the repository's 154 Markdown files and changed 138 files relative to the pre-reconciliation documentation baseline. The remaining 16 files were reviewed and retained because they are current design-system component contracts/templates, remote task-control instructions, or the already service-aligned platform data-governance draft. The pass includes canonical product and booking documents, finance approval draft, README, architecture/system boundaries, corporate governance clarifications, API/security/data standards, operations, release controls and design-system guidance.
+
+### Important status distinctions
+- Product and booking documents are current direction baselines pending owner approval; they do not prove implementation.
+- The commission/wallet policy is Version 1 approval draft only. Its named document owner/approver, effective date, commission rate, travel/material treatment, PSP, fee treatment, voucher decision, wallet expiry/refund treatment and required legal/accounting reviews remain open as recorded in its sign-off table.
+- Historical parent-company/store documents may remain for corporate or audit context. They do not create marketplace store, retail or provider-employment capabilities.
+- Historical Vercel/Netlify migration material has explicit current runtime and deployment restrictions. It does not authorize hosted operations.
+- Component-state documents were retained or terminology-aligned without changing component implementation.
+
+### Verification limitations
+This was a documentation-only GitHub change. No application source, database schema, migration, hosted data, credentials, Vercel settings, DNS, scheduled jobs or deployment configuration was changed. No tests, TypeScript check, build, runtime verification or database inspection was executed. Internal-link validation and full line-by-line legal/accounting review remain outstanding. Do not describe this pass as an implementation or production-readiness verification.
+
+### Repository change record
+- Branch: `codex/simatu-work`
+- Pre-reconciliation baseline: `108110adc81ac780d86ee9db45df44f6d6422904`
+- Reconciliation head at this checkpoint: `faf1adab031465eed7f02d89d43c244f99385cca`
+- Changes relative to baseline: 138 Markdown files; 51 commits.
+- Protected `main` and `beta` were not used as work branches or targets.
