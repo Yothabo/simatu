@@ -363,6 +363,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (adminMode || !selectedCategory || !selectedCategorySubcategories.length) return;
     setSelectedSubcategory((current) => selectedCategorySubcategories.some((subcategory) => subcategory.id === current) ? current : selectedCategorySubcategories[0].id);
   }, [adminMode, selectedCategory, selectedCategorySubcategories]);
+  const orderedSelectedCategorySubcategories = useMemo(() => {
+    if (!selectedSubcategory) return selectedCategorySubcategories;
+    const selected = selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory);
+    if (!selected) return selectedCategorySubcategories;
+    return [selected, ...selectedCategorySubcategories.filter((subcategory) => subcategory.id !== selectedSubcategory)];
+  }, [selectedCategorySubcategories, selectedSubcategory]);
+
   const recentCategories = useMemo(
     () => recentCategoryNames
       .map((name) => marketItems.find((market) => market.category === name))
@@ -797,7 +804,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       {!adminMode && selectedCategoryItem && (
         <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} subcategories`}>
           <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory" onScroll={handleSubcategoryTrackScroll}>
-            {selectedCategorySubcategories.map((subcategory) => (
+            {orderedSelectedCategorySubcategories.map((subcategory) => (
               <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip"
                 aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>
                 {subcategory.title}
