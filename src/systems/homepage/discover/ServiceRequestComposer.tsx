@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from '../../../utils/supabase';
 import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
@@ -10,16 +11,11 @@ export interface ServiceRequestDraft {
 
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
-type PreviewBooking = { id: string; date: string; time: string; service: string; provider: string; bookedOn: string; status: string };
+type CalendarEntry = { id: string; type: 'personal_plan' | 'provider_booking'; title: string; description: string; startsAt: string; endsAt: string | null; timezone: string; reminderMinutesBefore: number | null; status: string; sourceBookingId: string | null; providerName: string | null; serviceName: string | null; bookedAt: string | null; createdAt: string; updatedAt: string };
 
-const PREVIEW_BOOKINGS: PreviewBooking[] = [
-  { id: 'calendar-01', date: '2026-12-31', time: '10:00', service: 'Home cleaning', provider: 'Lerato Cleaning Services', bookedOn: '2026-12-20', status: 'Confirmed' },
-  { id: 'calendar-02', date: '2027-01-04', time: '14:30', service: 'Make-up appointment', provider: 'Nandi Beauty Studio', bookedOn: '2026-12-28', status: 'Confirmed' },
-  { id: 'calendar-03', date: '2027-01-08', time: '09:00', service: 'Braiding appointment', provider: 'The Hair Lounge', bookedOn: '2026-12-30', status: 'Awaiting confirmation' },
-  { id: 'calendar-04', date: '2027-01-12', time: '11:00', service: 'Plumbing inspection', provider: 'Mokoena Plumbing', bookedOn: '2026-12-29', status: 'Confirmed' },
-  { id: 'calendar-05', date: '2027-01-18', time: '08:30', service: 'Garden maintenance', provider: 'Green Space Care', bookedOn: '2026-12-27', status: 'Confirmed' },
-  { id: 'calendar-06', date: '2027-01-22', time: '15:00', service: 'Photography session', provider: 'Tumi Visuals', bookedOn: '2027-01-02', status: 'Pending' },
-];
+const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
+const formatCalendarTime = (value: string, timezone: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
+const formatCalendarStatus = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const toDateKey = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 const formatBookingDate = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -46,6 +42,15 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
+  const [calendarEntries, setCalendarEntries] = useState<CalendarEntry[]>([]);
+  const [calendarLoading, setCalendarLoading] = useState(false);
+  const [calendarError, setCalendarError] = useState('');
+  const [calendarTitle, setCalendarTitle] = useState('');
+  const [calendarDescription, setCalendarDescription] = useState('');
+  const [calendarFormDate, setCalendarFormDate] = useState(() => toDateKey(new Date()));
+  const [calendarTime, setCalendarTime] = useState(defaultCalendarTime);
+  const [calendarReminder, setCalendarReminder] = useState('30');
+  const [editingCalendarEntryId, setEditingCalendarEntryId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -60,7 +65,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
     return [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
   }, [calendarMonth]);
-  const selectedBookings = PREVIEW_BOOKINGS.filter((booking) => booking.date === selectedCalendarDate);
+  const selectedEntries = calendarEntries.filter((entry) => toDateKey(new Date(entry.startsAt)) === selectedCalendarDate).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const todayCalendarDate = toDateKey(new Date());
   const monthLabel = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
   useLayoutEffect(() => {
@@ -72,6 +78,125 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useEffect(() => {
     if (libraryPanelOpen) setLibraryPanelVisible(true);
   }, [libraryPanelOpen]);
+
+  const loadCalendar = async () => {
+    setCalendarLoading(true);
+    setCalendarError('');
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        setCalendarEntries([]);
+        setCalendarError('Sign in to save plans and receive calendar reminders.');
+        return;
+      }
+      const response = await fetch('/api/calendar', { headers: { Authorization: 'Bearer ' + token } });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Unable to load your calendar.');
+      setCalendarEntries(Array.isArray(payload.entries) ? payload.entries : []);
+    } catch (error) {
+      setCalendarError(error instanceof Error ? error.message : 'Unable to load your calendar.');
+    } finally {
+      setCalendarLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (dockPanel === 'recent') void loadCalendar();
+  }, [dockPanel]);
+
+  const selectCalendarDate = (dateKey: string) => {
+    setSelectedCalendarDate(dateKey);
+    setCalendarFormDate(dateKey);
+    setEditingCalendarEntryId(null);
+    setCalendarTitle('');
+    setCalendarDescription('');
+    setCalendarTime(defaultCalendarTime());
+    setCalendarReminder('30');
+    setCalendarError('');
+  };
+
+  const saveCalendarPlan = async () => {
+    if (!calendarTitle.trim()) {
+      setCalendarError('Add a name for your plan.');
+      return;
+    }
+    const localStart = new Date(calendarFormDate + 'T' + calendarTime + ':00');
+    if (!Number.isFinite(localStart.getTime()) || localStart <= new Date()) {
+      setCalendarError('Choose a future date and time.');
+      return;
+    }
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error('Sign in to save a calendar plan.');
+      const response = await fetch(editingCalendarEntryId ? '/api/calendar?id=' + encodeURIComponent(editingCalendarEntryId) : '/api/calendar', {
+        method: editingCalendarEntryId ? 'PATCH' : 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: calendarTitle.trim(),
+          description: calendarDescription.trim(),
+          startsAt: localStart.toISOString(),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Johannesburg',
+          reminderMinutesBefore: calendarReminder === '' ? null : Number(calendarReminder),
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Unable to save this plan.');
+      const savedDate = calendarFormDate;
+      setEditingCalendarEntryId(null);
+      setCalendarTitle('');
+      setCalendarDescription('');
+      await loadCalendar();
+      selectCalendarDate(savedDate);
+    } catch (error) {
+      setCalendarError(error instanceof Error ? error.message : 'Unable to save this plan.');
+    }
+  };
+
+  const editCalendarPlan = (entry: CalendarEntry) => {
+    setEditingCalendarEntryId(entry.id);
+    setCalendarTitle(entry.title);
+    setCalendarDescription(entry.description || '');
+    setCalendarFormDate(toDateKey(new Date(entry.startsAt)));
+    setCalendarTime(new Date(entry.startsAt).toTimeString().slice(0, 5));
+    setCalendarReminder(entry.reminderMinutesBefore === null ? '' : String(entry.reminderMinutesBefore));
+    setCalendarError('');
+  };
+
+  const updateCalendarPlanStatus = async (entry: CalendarEntry, status: 'completed' | 'cancelled') => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error('Sign in to update this plan.');
+      const response = await fetch('/api/calendar?id=' + encodeURIComponent(entry.id), {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Unable to update this plan.');
+      await loadCalendar();
+    } catch (error) {
+      setCalendarError(error instanceof Error ? error.message : 'Unable to update this plan.');
+    }
+  };
+
+  const deleteCalendarPlan = async (entry: CalendarEntry) => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error('Sign in to remove this plan.');
+      const response = await fetch('/api/calendar?id=' + encodeURIComponent(entry.id), {
+        method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Unable to remove this plan.');
+      await loadCalendar();
+    } catch (error) {
+      setCalendarError(error instanceof Error ? error.message : 'Unable to remove this plan.');
+    }
+  };
 
   useEffect(() => {
     onLibraryPanelChange?.(libraryPanelVisible);
