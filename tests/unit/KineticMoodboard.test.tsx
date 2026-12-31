@@ -29,6 +29,7 @@ describe('local-first KineticMoodboard', () => {
   it('renders a 64-tile subcategory-first Moodboard without category tiles', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     expect(MOODBOARD_SUBCATEGORY_TILE_MANIFEST).toHaveLength(64);
+    expect(new Set(MOODBOARD_SUBCATEGORY_TILE_MANIFEST.map((item) => item.title.trim().toLocaleLowerCase())).size).toBe(64);
     expect(DISCOVERY_MARKETS).toHaveLength(18);
     const firstMarket = DISCOVERY_MARKETS[0];
     const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
