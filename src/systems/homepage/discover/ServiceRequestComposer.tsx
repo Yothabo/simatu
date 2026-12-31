@@ -316,7 +316,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       element.style.height = `${interruptedHeight}px`;
       dockAnimationRef.current = null;
     };
-  }, [dockPanel, chatAttachmentOpen]);
+  }, [dockPanel]);
 
   useEffect(() => {
     if (dockPanel !== 'attachments' && !chatAttachmentOpen) return;
@@ -338,7 +338,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [dockPanel]);
+  }, [dockPanel, chatAttachmentOpen]);
 
   const addImages = (files: FileList | null) => {
     if (!files) return;
