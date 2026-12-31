@@ -26,63 +26,62 @@ interface ServiceRequestComposerProps {
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
-  const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
-  const [libraryPanel, setLibraryPanel] = useState<'saved' | 'recent' | null>(null);
+  const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
-  const libraryPanelRef = useRef<HTMLDivElement>(null);
-  const libraryAnimationRef = useRef<Animation | null>(null);
+  const dockPanelRef = useRef<HTMLDivElement>(null);
+  const dockAnimationRef = useRef<Animation | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   const hasDraft = Boolean(description.trim() || images.length);
 
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
 
   useLayoutEffect(() => {
-    const element = libraryPanelRef.current;
+    const element = dockPanelRef.current;
     if (!element) return;
 
     const currentHeight = element.getBoundingClientRect().height;
     element.style.height = `${currentHeight}px`;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      element.style.height = libraryPanel ? 'auto' : '0px';
+      element.style.height = dockPanel ? 'auto' : '0px';
       return;
     }
 
-    const targetHeight = libraryPanel ? element.scrollHeight : 0;
+    const targetHeight = dockPanel ? element.scrollHeight : 0;
     if (Math.abs(currentHeight - targetHeight) < 1) {
-      element.style.height = libraryPanel ? 'auto' : '0px';
+      element.style.height = dockPanel ? 'auto' : '0px';
       return;
     }
 
     const animation = element.animate(
       [{ height: `${currentHeight}px` }, { height: `${targetHeight}px` }],
       {
-        duration: libraryPanel ? 280 : 210,
-        easing: libraryPanel ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)',
+        duration: dockPanel ? 280 : 210,
+        easing: dockPanel ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)',
       }
     );
-    libraryAnimationRef.current = animation;
+    dockAnimationRef.current = animation;
 
     animation.onfinish = () => {
-      if (libraryAnimationRef.current !== animation) return;
-      element.style.height = libraryPanel ? 'auto' : '0px';
+      if (dockAnimationRef.current !== animation) return;
+      element.style.height = dockPanel ? 'auto' : '0px';
       animation.cancel();
-      libraryAnimationRef.current = null;
+      dockAnimationRef.current = null;
     };
 
     return () => {
-      if (libraryAnimationRef.current !== animation) return;
+      if (dockAnimationRef.current !== animation) return;
       const interruptedHeight = element.getBoundingClientRect().height;
       animation.cancel();
       element.style.height = `${interruptedHeight}px`;
-      libraryAnimationRef.current = null;
+      dockAnimationRef.current = null;
     };
-  }, [libraryPanel]);
+  }, [dockPanel]);
 
   useEffect(() => {
-    if (!attachmentMenuOpen) return;
+    if (dockPanel !== 'attachments') return;
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (!attachmentMenuRef.current?.contains(event.target as Node)) setAttachmentMenuOpen(false);
     };
@@ -95,7 +94,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [attachmentMenuOpen]);
+  }, [dockPanel]);
 
   const addImages = (files: FileList | null) => {
     if (!files) return;
@@ -135,9 +134,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-toggle:hover,.simatu-attachment-toggle:active{background:transparent!important}
         .simatu-attachment-toggle.is-open svg{transform:rotate(45deg)}
         .simatu-attachment-toggle svg{transition:transform .24s ease}
-        .simatu-attachment-expansion{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s ease,opacity .18s ease}
-        .simatu-attachment-expansion.is-open{grid-template-rows:1fr;opacity:1}
-        .simatu-attachment-expansion-inner{min-height:0;overflow:hidden}
+        .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
+        .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
+        .simatu-attachment-expansion-inner{min-height:0}
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer}
         .simatu-attachment-option:hover{background:var(--hp-color-background)}
@@ -149,10 +148,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-        .simatu-library-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
-        .simatu-library-expansion.is-open{opacity:1;pointer-events:auto}
-        .simatu-library-expansion-inner{min-height:0}
-        .simatu-library-panel{max-height:min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
+                .simatu-library-panel{max-height:min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .simatu-library-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:54px;padding:5px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.25 var(--hp-font-family);cursor:pointer}
         .simatu-library-item:hover{background:var(--hp-color-background)}
@@ -168,12 +164,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
-      <div className={`simatu-attachment-expansion ${attachmentMenuOpen ? 'is-open' : ''}`} aria-hidden={!attachmentMenuOpen}>
+      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''}`} aria-hidden={!dockPanel}>
         <div className="simatu-attachment-expansion-inner">
-          <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
-            <button type="button" role="menuitem" tabIndex={attachmentMenuOpen ? 0 : -1} className="simatu-attachment-option" onClick={() => { setAttachmentMenuOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-            <button type="button" role="menuitem" tabIndex={attachmentMenuOpen ? 0 : -1} className="simatu-attachment-option" onClick={() => { setAttachmentMenuOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
-          </div>
+          {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
+            <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanel(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+            <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanel(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+          </div>}
+          {dockPanel === 'saved' && <div className="simatu-library-panel" aria-label="Saved discoveries">
+            {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Your saved discoveries will appear here.</p>}
+          </div>}
+          {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recently visited categories">
+            {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Categories you visit will appear here.</p>}
+          </div>}
         </div>
       </div>
 
@@ -181,7 +183,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className="simatu-attachment-wrap">
-          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${attachmentMenuOpen ? 'is-open' : ''}`} aria-label={attachmentMenuOpen ? 'Close attachments' : 'Add attachment'} title={attachmentMenuOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={attachmentMenuOpen} onClick={() => setAttachmentMenuOpen((open) => !open)}><FaPlus aria-hidden="true" /></button>
+          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments'} onClick={() => setDockPanel((current) => current === 'attachments' ? null : 'attachments')}><FaPlus aria-hidden="true" /></button>
         </div>
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
         {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request" title="Send"><FaPaperPlane aria-hidden="true" /></button>}
@@ -194,17 +196,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>)}
       </div>}
 
-      <div ref={libraryPanelRef} className={`simatu-library-expansion ${libraryPanel ? 'is-open' : ''}`} aria-hidden={!libraryPanel}>
-        <div className="simatu-library-expansion-inner">
-          <div className="simatu-library-panel" aria-label={libraryPanel === 'saved' ? 'Saved discoveries' : 'Recently visited categories'}>
-            {libraryPanel === 'saved' ? (savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" tabIndex={libraryPanel ? 0 : -1} key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Your saved discoveries will appear here.</p>) : (recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" tabIndex={libraryPanel ? 0 : -1} key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setLibraryPanel(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Categories you visit will appear here.</p>)}
-          </div>
-        </div>
-      </div>
       <nav className="simatu-client-nav" aria-label="Client navigation">
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} title="Explore" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}<span>Explore</span></button>
-        <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={libraryPanel === 'saved'} onClick={() => setLibraryPanel((current) => current === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /><span>Saved</span></button>
-        <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={libraryPanel === 'recent'} onClick={() => setLibraryPanel((current) => current === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /><span>Recent</span></button>
+        <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={dockPanel === 'saved'} onClick={() => setDockPanel((current) => current === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /><span>Saved</span></button>
+        <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanel((current) => current === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /><span>Recent</span></button>
       </nav>
     </div>
   );
