@@ -1,4 +1,4 @@
-export type ActivityType = 'services' | 'conversations' | 'bookings' | 'requests';
+export type ActivityType = 'services' | 'bookings' | 'requests';
 
 export interface ActivityRecord {
   id: string;
@@ -11,7 +11,6 @@ export interface ActivityRecord {
 
 export const ACTIVITY_SECTIONS: Record<ActivityType, { title: string; description: string }> = {
   services: { title: 'Recently viewed services', description: 'Services you have opened on the Moodboard.' },
-  conversations: { title: 'Conversations', description: 'Your recent conversations with service providers.' },
   bookings: { title: 'Bookings', description: 'Updates about your appointments and bookings.' },
   requests: { title: 'Service requests', description: 'Requests you have sent to service providers.' },
 };
@@ -26,14 +25,6 @@ export const PREVIEW_ACTIVITY: ActivityRecord[] = [
   { id: 'booking-06', type: 'bookings', title: 'Photography session', detail: 'You cancelled this appointment.', time: 'Fri · 13:10', status: 'Cancelled' },
   { id: 'booking-07', type: 'bookings', title: 'Home painting', detail: 'Waiting for the provider to confirm.', time: 'Thu · 10:00', status: 'Awaiting response' },
   { id: 'booking-08', type: 'bookings', title: 'Car wash', detail: 'Your appointment is coming up.', time: 'Wed · 07:45', status: 'Upcoming' },
-  { id: 'chat-01', type: 'conversations', title: 'Hair styling enquiry', detail: 'You asked about available styles and pricing.', time: 'Today · 08:55', status: 'New message' },
-  { id: 'chat-02', type: 'conversations', title: 'Kitchen installation', detail: 'The provider replied to your question.', time: 'Yesterday · 16:20', status: 'Reply received' },
-  { id: 'chat-03', type: 'conversations', title: 'Event photography', detail: 'You discussed dates for your event.', time: 'Tue · 12:10', status: 'Ongoing' },
-  { id: 'chat-04', type: 'conversations', title: 'Tailoring enquiry', detail: 'You shared measurements with the provider.', time: 'Mon · 17:30', status: 'Ongoing' },
-  { id: 'chat-05', type: 'conversations', title: 'Appliance repair', detail: 'The provider sent a response.', time: 'Sun · 09:15', status: 'Reply received' },
-  { id: 'chat-06', type: 'conversations', title: 'Garden service', detail: 'You asked about service coverage.', time: 'Fri · 15:40', status: 'Ongoing' },
-  { id: 'chat-07', type: 'conversations', title: 'Personal training', detail: 'You received a new message.', time: 'Thu · 18:25', status: 'New message' },
-  { id: 'chat-08', type: 'conversations', title: 'Moving assistance', detail: 'You discussed the work required.', time: 'Wed · 10:50', status: 'Ongoing' },
   { id: 'request-01', type: 'requests', title: 'Plumbing repair', detail: 'Your request is ready for provider replies.', time: 'Today · 07:50', status: 'Sent' },
   { id: 'request-02', type: 'requests', title: 'Custom traditional outfit', detail: 'You submitted the details for a commissioned outfit.', time: 'Yesterday · 11:05', status: 'Sent' },
   { id: 'request-03', type: 'requests', title: 'Office cleaning', detail: 'A provider has responded to your request.', time: 'Tue · 09:25', status: 'Provider replied' },
