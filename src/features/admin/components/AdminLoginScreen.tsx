@@ -69,7 +69,7 @@ export default function AdminLoginScreen({
       )}
 
       {isTransitioning && (
-        <span className="sr-only">Opening Yotaabo admin</span>
+        <span className="sr-only">Opening Simatu Super Admin</span>
       )}
     </main>
   );
