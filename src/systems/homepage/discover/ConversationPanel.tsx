@@ -65,6 +65,7 @@ interface ConversationPanelProps {
 const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
+  const [threadOpen, setThreadOpen] = useState(false);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
     [activeConversationId, conversations],
@@ -72,6 +73,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
 
   const selectConversation = (id: string) => {
     setActiveConversationId(id);
+    setThreadOpen(true);
     onThreadChange(true);
     setConversations((current) => current.map((conversation) => (
       conversation.id === id ? { ...conversation, unread: 0 } : conversation
@@ -82,7 +84,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   useEffect(() => {
     const handleSend = (event: Event) => {
       const body = (event as CustomEvent<string>).detail?.trim();
-      if (!body || !activeConversationId) return;
+      if (!body || !activeConversationId || !threadOpen) return;
       const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
         ? {
@@ -95,12 +97,19 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
     };
     window.addEventListener('simatu:chat-send', handleSend);
     return () => window.removeEventListener('simatu:chat-send', handleSend);
-  }, [activeConversationId]);
+  }, [activeConversationId, threadOpen]);
 
   return (
     <section className="simatu-conversations-panel" aria-label="Chats">
       <style>{`
-        .simatu-conversations-panel{display:grid;min-width:0;padding:4px 2px 8px;color:var(--hp-color-text);font-family:var(--hp-font-family)}
+        .simatu-conversations-panel{position:relative;display:block;width:100%;height:clamp(360px,62vh,520px);min-width:0;overflow:hidden;padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
+        .simatu-conversations-view{position:absolute;inset:4px 2px 8px;display:flex;flex-direction:column;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
+        .simatu-conversations-view.is-list{transform:translateX(0)}
+        .simatu-conversations-view.is-thread{transform:translateX(100%)}
+        .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-list{transform:translateX(-100%)}
+        .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-thread{transform:translateX(0)}
+        .simatu-conversation-list{flex:1;align-content:start}
+        @media(prefers-reduced-motion:reduce){.simatu-conversations-view{transition:none}}
         .simatu-conversations-heading{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 3px 8px}
         .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-conversation-list{display:grid;gap:2px;min-width:0}
@@ -113,7 +122,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-item-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-conversation-item time{flex:0 0 auto;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
         .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
-        .simatu-conversation-thread{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-width:0;min-height:360px;max-height:min(62vh,520px)}
+        .simatu-conversation-thread{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-width:0;min-height:0}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:9px;min-width:0;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
         .simatu-conversation-back{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
         .simatu-conversation-thread-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
@@ -123,46 +132,45 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
         .simatu-conversation-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family);opacity:.72}
         .simatu-conversation-message-meta svg{font-size:9px}
-        @media(max-width:520px){.simatu-conversation-thread{min-height:360px;max-height:min(62vh,520px)}}
       `}</style>
 
-      {!activeConversation && <header className="simatu-conversations-heading">
-        <button type="button" className="simatu-conversations-close" aria-label="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>
-        <h2>Chats</h2>
-      </header>}
-
-      {!activeConversation ? (
+      <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
+        <header className="simatu-conversations-heading">
+          <button type="button" className="simatu-conversations-close" aria-label="Notifications" onClick={() => window.dispatchEvent(new CustomEvent("simatu:open-notifications"))}><FaBell aria-hidden="true" /></button>
+          <h2>Chats</h2>
+        </header>
         <nav className="simatu-conversation-list" aria-label="Chats">
           {conversations.map((conversation) => {
             const lastMessage = conversation.messages[conversation.messages.length - 1];
-            return <button key={conversation.id} type="button" className="simatu-conversation-item" onClick={() => selectConversation(conversation.id)}>
+            return <button key={conversation.id} type="button" className="simatu-conversation-item" onClick={() => selectConversation(conversation.id)} tabIndex={threadOpen ? -1 : 0}>
               <span className="simatu-conversation-avatar" aria-hidden="true">{conversation.provider.slice(0, 1)}</span>
               <span className="simatu-conversation-item-copy">
                 <span className="simatu-conversation-item-top"><strong>{conversation.provider}</strong><time>{conversation.previewTime}</time></span>
                 <span className="simatu-conversation-item-bottom">
                   <span>{conversation.preview}</span>
-                  {lastMessage.sender === 'client' && <span aria-label={lastMessage.delivery === 'read' ? 'Read' : 'Sent'}>{lastMessage.delivery === 'read' ? <FaCheckDouble /> : <FaCheck />}</span>}
+                  {lastMessage.sender === "client" && <span aria-label={lastMessage.delivery === "read" ? "Read" : "Sent"}>{lastMessage.delivery === "read" ? <FaCheckDouble /> : <FaCheck />}</span>}
                 </span>
               </span>
-              {conversation.unread > 0 && <span className="simatu-conversation-unread" aria-label={conversation.unread + ' unread messages'}>{conversation.unread}</span>}
+              {conversation.unread > 0 && <span className="simatu-conversation-unread" aria-label={conversation.unread + " unread messages"}>{conversation.unread}</span>}
             </button>;
           })}
         </nav>
-      ) : (
-        <section className="simatu-conversation-thread" aria-label={activeConversation.provider + ' conversation'}>
+      </div>
+      <div className={`simatu-conversations-view is-thread ${threadOpen ? "is-current" : ""}`} aria-hidden={!threadOpen}>
+        {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.provider + " conversation"}>
           <header className="simatu-conversation-thread-heading">
-            <button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setActiveConversationId(''); onThreadChange(false); }}><FaArrowLeft aria-hidden="true" /></button>
+            <button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>
             <span className="simatu-conversation-avatar" aria-hidden="true">{activeConversation.provider.slice(0, 1)}</span>
             <strong>{activeConversation.provider}</strong>
           </header>
           <div className="simatu-conversation-messages" role="log" aria-label="Messages">
             {activeConversation.messages.map((message) => <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
               <span>{message.body}</span>
-              <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === 'client' && (message.delivery === 'read' ? <FaCheckDouble aria-label="Read" /> : <FaCheck aria-label="Sent" />)}</span>
+              <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && (message.delivery === "read" ? <FaCheckDouble aria-label="Read" /> : <FaCheck aria-label="Sent" />)}</span>
             </div>)}
           </div>
-        </section>
-      )}
+        </section>}
+      </div>
     </section>
   );
 };
