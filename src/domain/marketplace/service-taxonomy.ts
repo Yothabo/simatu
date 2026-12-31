@@ -47,9 +47,9 @@ export const DISCOVERY_MARKETS: ServiceTaxonomyCategory[] = [
   {
     "id": "african-traditional",
     "image": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&q=85",
-    "alt": "African & Traditional",
-    "category": "African & Traditional",
-    "title": "Commissioned traditional making, cultural craft and heritage services."
+    "alt": "Culture",
+    "category": "Culture",
+    "title": "Cultural services, traditional craftsmanship and heritage expertise."
   },
   {
     "id": "fashion-textile-services",
@@ -160,7 +160,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Hair Styling And Treatment",
       "description": "Hair Styling And Treatment services from independent providers.",
       "terms": [
-        "hair styling and treatment",
         "hair styling and treatment"
       ]
     },
@@ -171,7 +170,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Barbering",
       "description": "Barbering services from independent providers.",
       "terms": [
-        "barbering",
         "barbering"
       ]
     },
@@ -182,7 +180,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Braiding And Protective Styles",
       "description": "Braiding And Protective Styles services from independent providers.",
       "terms": [
-        "braiding and protective styles",
         "braiding and protective styles"
       ]
     },
@@ -193,7 +190,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Nails And Nail Art",
       "description": "Nails And Nail Art services from independent providers.",
       "terms": [
-        "nails and nail art",
         "nails and nail art"
       ]
     },
@@ -204,7 +200,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Makeup",
       "description": "Makeup services from independent providers.",
       "terms": [
-        "makeup",
         "makeup"
       ]
     },
@@ -215,7 +210,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Skincare Treatments",
       "description": "Skincare Treatments services from independent providers.",
       "terms": [
-        "skincare treatments",
         "skincare treatments"
       ]
     },
@@ -226,7 +220,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Lashes And Brows",
       "description": "Lashes And Brows services from independent providers.",
       "terms": [
-        "lashes and brows",
         "lashes and brows"
       ]
     },
@@ -237,7 +230,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Waxing And Grooming",
       "description": "Waxing And Grooming services from independent providers.",
       "terms": [
-        "waxing and grooming",
         "waxing and grooming"
       ]
     },
@@ -248,7 +240,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Massage And Beauty Therapy",
       "description": "Massage And Beauty Therapy services from independent providers.",
       "terms": [
-        "massage and beauty therapy",
         "massage and beauty therapy"
       ]
     }
@@ -261,7 +252,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Plumbing",
       "description": "Plumbing services from independent providers.",
       "terms": [
-        "plumbing",
         "plumbing"
       ]
     },
@@ -272,7 +262,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Electrical",
       "description": "Electrical services from independent providers.",
       "terms": [
-        "electrical",
         "electrical"
       ]
     },
@@ -283,7 +272,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Handyman Callouts",
       "description": "Handyman Callouts services from independent providers.",
       "terms": [
-        "handyman callouts",
         "handyman callouts"
       ]
     },
@@ -294,7 +282,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Carpentry And Joinery",
       "description": "Carpentry And Joinery services from independent providers.",
       "terms": [
-        "carpentry and joinery",
         "carpentry and joinery"
       ]
     },
@@ -305,7 +292,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Painting",
       "description": "Painting services from independent providers.",
       "terms": [
-        "painting",
         "painting"
       ]
     },
@@ -316,7 +302,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Roofing And Waterproofing",
       "description": "Roofing And Waterproofing services from independent providers.",
       "terms": [
-        "roofing and waterproofing",
         "roofing and waterproofing"
       ]
     },
@@ -327,7 +312,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Appliance Repair",
       "description": "Appliance Repair services from independent providers.",
       "terms": [
-        "appliance repair",
         "appliance repair"
       ]
     },
@@ -338,7 +322,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Furniture Assembly",
       "description": "Furniture Assembly services from independent providers.",
       "terms": [
-        "furniture assembly",
         "furniture assembly"
       ]
     },
@@ -349,7 +332,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Interior Design",
       "description": "Interior Design services from independent providers.",
       "terms": [
-        "interior design",
         "interior design"
       ]
     },
@@ -360,7 +342,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Property Maintenance",
       "description": "Property Maintenance services from independent providers.",
       "terms": [
-        "property maintenance",
         "property maintenance"
       ]
     },
@@ -371,7 +352,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Pest Control",
       "description": "Pest Control services from independent providers.",
       "terms": [
-        "pest control",
         "pest control"
       ]
     },
@@ -585,7 +565,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Website Design",
       "description": "Website Design services from independent providers.",
       "terms": [
-        "website design",
         "website design"
       ]
     },
@@ -596,7 +575,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Web Development",
       "description": "Web Development services from independent providers.",
       "terms": [
-        "web development",
         "web development"
       ]
     },
@@ -607,7 +585,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Software And App Development",
       "description": "Software And App Development services from independent providers.",
       "terms": [
-        "software and app development",
         "software and app development"
       ]
     },
@@ -618,7 +595,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "It Support",
       "description": "It Support services from independent providers.",
       "terms": [
-        "it support",
         "it support"
       ]
     },
@@ -629,7 +605,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Computer And Phone Repair",
       "description": "Computer And Phone Repair services from independent providers.",
       "terms": [
-        "computer and phone repair",
         "computer and phone repair"
       ]
     },
@@ -640,7 +615,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Networking And Wi Fi",
       "description": "Networking And Wi Fi services from independent providers.",
       "terms": [
-        "networking and wi fi",
         "networking and wi fi"
       ]
     },
@@ -651,7 +625,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Cybersecurity",
       "description": "Cybersecurity services from independent providers.",
       "terms": [
-        "cybersecurity",
         "cybersecurity"
       ]
     },
@@ -662,7 +635,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Cloud And Hosting Support",
       "description": "Cloud And Hosting Support services from independent providers.",
       "terms": [
-        "cloud and hosting support",
         "cloud and hosting support"
       ]
     },
@@ -673,7 +645,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Data And Automation",
       "description": "Data And Automation services from independent providers.",
       "terms": [
-        "data and automation",
         "data and automation"
       ]
     },
@@ -684,7 +655,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Digital Setup And Training",
       "description": "Digital Setup And Training services from independent providers.",
       "terms": [
-        "digital setup and training",
         "digital setup and training"
       ]
     }
@@ -692,34 +662,31 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
   "african-traditional": [
     {
       "id": "traditional-tailoring",
-      "title": "Traditional Tailoring",
+      "title": "Traditional Clothing Tailoring",
       "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-tailoring/900/900",
-      "alt": "Traditional Tailoring",
-      "description": "Traditional Tailoring services from independent providers.",
+      "alt": "Traditional Clothing Tailoring",
+      "description": "Client-requested tailoring, fitting and alterations for traditional clothing.",
       "terms": [
-        "traditional tailoring",
         "traditional tailoring"
       ]
     },
     {
       "id": "traditional-wear-design-and-made-to-measure-manufacturing",
-      "title": "Traditional Wear Design And Made To Measure Manufacturing",
+      "title": "Cultural Wear Design & Tailoring",
       "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-wear-design-and-made-to-measure-manufacturing/900/900",
-      "alt": "Traditional Wear Design And Made To Measure Manufacturing",
-      "description": "Traditional Wear Design And Made To Measure Manufacturing services from independent providers.",
+      "alt": "Cultural Wear Design & Tailoring",
+      "description": "Design and made-to-measure tailoring of cultural attire commissioned by clients.",
       "terms": [
-        "traditional wear design and made to measure manufacturing",
         "traditional wear design and made to measure manufacturing"
       ]
     },
     {
       "id": "beadwork",
-      "title": "Beadwork",
+      "title": "Custom Beadwork",
       "image": "https://picsum.photos/seed/simatu-african-traditional-beadwork/900/900",
-      "alt": "Beadwork",
-      "description": "Beadwork services from independent providers.",
+      "alt": "Custom Beadwork",
+      "description": "Beadwork designed, repaired or made to a client commission.",
       "terms": [
-        "beadwork",
         "beadwork"
       ]
     },
@@ -730,7 +697,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Cultural Attire Styling",
       "description": "Cultural Attire Styling services from independent providers.",
       "terms": [
-        "cultural attire styling",
         "cultural attire styling"
       ]
     },
@@ -739,9 +705,8 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "title": "Traditional Craft Commissions",
       "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-craft-commissions/900/900",
       "alt": "Traditional Craft Commissions",
-      "description": "Traditional Craft Commissions services from independent providers.",
+      "description": "Client-commissioned traditional craft design and making; no ready-made goods listings.",
       "terms": [
-        "traditional craft commissions",
         "traditional craft commissions"
       ]
     },
@@ -752,7 +717,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Ceremonial Preparation",
       "description": "Ceremonial Preparation services from independent providers.",
       "terms": [
-        "ceremonial preparation",
         "ceremonial preparation"
       ]
     },
@@ -763,7 +727,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Cultural Event Services",
       "description": "Cultural Event Services services from independent providers.",
       "terms": [
-        "cultural event services",
         "cultural event services"
       ]
     },
@@ -774,44 +737,19 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Heritage And Cultural Consulting",
       "description": "Heritage And Cultural Consulting services from independent providers.",
       "terms": [
-        "heritage and cultural consulting",
         "heritage and cultural consulting"
       ]
     },
     {
       "id": "african-textile-craft",
-      "title": "African Textile Craft",
+      "title": "Custom African Textile Work",
       "image": "https://picsum.photos/seed/simatu-african-traditional-african-textile-craft/900/900",
-      "alt": "African Textile Craft",
-      "description": "African Textile Craft services from independent providers.",
+      "alt": "Custom African Textile Work",
+      "description": "Client-commissioned African textile design, alteration and repair.",
       "terms": [
-        "african textile craft",
         "african textile craft"
       ]
     },
-    {
-      "id": "handiwork",
-      "title": "Handiwork",
-      "image": "https://picsum.photos/seed/simatu-african-traditional-handiwork/900/900",
-      "alt": "Handiwork",
-      "description": "Handiwork services from independent providers.",
-      "terms": [
-        "handiwork",
-        "traditional handiwork"
-      ]
-    },
-    {
-      "id": "handyman-services",
-      "title": "Handyman Services",
-      "image": "https://picsum.photos/seed/simatu-african-traditional-handyman-services/900/900",
-      "alt": "Handyman Services",
-      "description": "Hands-on handyman and practical repair services in African and traditional community contexts.",
-      "terms": [
-        "handyman",
-        "handyman services",
-        "traditional home repairs"
-      ]
-    }
   ],
   "fashion-textile-services": [
     {
@@ -821,7 +759,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Clothing Alterations",
       "description": "Clothing Alterations services from independent providers.",
       "terms": [
-        "clothing alterations",
         "clothing alterations"
       ]
     },
@@ -832,7 +769,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Bespoke Tailoring",
       "description": "Bespoke Tailoring services from independent providers.",
       "terms": [
-        "bespoke tailoring",
         "bespoke tailoring"
       ]
     },
@@ -843,7 +779,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Garment Construction",
       "description": "Garment Construction services from independent providers.",
       "terms": [
-        "garment construction",
         "garment construction"
       ]
     },
@@ -854,7 +789,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Pattern Making",
       "description": "Pattern Making services from independent providers.",
       "terms": [
-        "pattern making",
         "pattern making"
       ]
     },
@@ -865,7 +799,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Sewing Services",
       "description": "Sewing Services services from independent providers.",
       "terms": [
-        "sewing services",
         "sewing services"
       ]
     },
@@ -876,7 +809,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Embroidery",
       "description": "Embroidery services from independent providers.",
       "terms": [
-        "embroidery",
         "embroidery"
       ]
     },
@@ -887,7 +819,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Textile Repair",
       "description": "Textile Repair services from independent providers.",
       "terms": [
-        "textile repair",
         "textile repair"
       ]
     },
@@ -898,7 +829,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Fashion Design",
       "description": "Fashion Design services from independent providers.",
       "terms": [
-        "fashion design",
         "fashion design"
       ]
     },
@@ -909,7 +839,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Wardrobe Styling",
       "description": "Wardrobe Styling services from independent providers.",
       "terms": [
-        "wardrobe styling",
         "wardrobe styling"
       ]
     },
@@ -920,7 +849,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Costume Design",
       "description": "Costume Design services from independent providers.",
       "terms": [
-        "costume design",
         "costume design"
       ]
     },
@@ -931,7 +859,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Garment Fitting",
       "description": "Garment Fitting services from independent providers.",
       "terms": [
-        "garment fitting",
         "garment fitting"
       ]
     }
@@ -944,7 +871,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Mechanical Repairs",
       "description": "Mechanical Repairs services from independent providers.",
       "terms": [
-        "mechanical repairs",
         "mechanical repairs"
       ]
     },
@@ -955,7 +881,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Vehicle Diagnostics",
       "description": "Vehicle Diagnostics services from independent providers.",
       "terms": [
-        "vehicle diagnostics",
         "vehicle diagnostics"
       ]
     },
@@ -966,7 +891,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Auto Electrical",
       "description": "Auto Electrical services from independent providers.",
       "terms": [
-        "auto electrical",
         "auto electrical"
       ]
     },
@@ -977,7 +901,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Tyre And Wheel Services",
       "description": "Tyre And Wheel Services services from independent providers.",
       "terms": [
-        "tyre and wheel services",
         "tyre and wheel services"
       ]
     },
@@ -988,7 +911,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Mobile Detailing",
       "description": "Mobile Detailing services from independent providers.",
       "terms": [
-        "mobile detailing",
         "mobile detailing"
       ]
     },
@@ -999,7 +921,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Car Washing",
       "description": "Car Washing services from independent providers.",
       "terms": [
-        "car washing",
         "car washing"
       ]
     },
@@ -1010,7 +931,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Vehicle Inspections",
       "description": "Vehicle Inspections services from independent providers.",
       "terms": [
-        "vehicle inspections",
         "vehicle inspections"
       ]
     },
@@ -1021,7 +941,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Roadside Assistance",
       "description": "Roadside Assistance services from independent providers.",
       "terms": [
-        "roadside assistance",
         "roadside assistance"
       ]
     },
@@ -1032,7 +951,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Towing",
       "description": "Towing services from independent providers.",
       "terms": [
-        "towing",
         "towing"
       ]
     },
@@ -1043,7 +961,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Vehicle Customisation",
       "description": "Vehicle Customisation services from independent providers.",
       "terms": [
-        "vehicle customisation",
         "vehicle customisation"
       ]
     }
@@ -1056,7 +973,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Event Planning",
       "description": "Event Planning services from independent providers.",
       "terms": [
-        "event planning",
         "event planning"
       ]
     },
@@ -1067,7 +983,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Dj Services",
       "description": "Dj Services services from independent providers.",
       "terms": [
-        "dj services",
         "dj services"
       ]
     },
@@ -1078,7 +993,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Coordination",
       "description": "Coordination services from independent providers.",
       "terms": [
-        "coordination",
         "coordination"
       ]
     },
@@ -1089,7 +1003,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Mc And Hosting",
       "description": "Mc And Hosting services from independent providers.",
       "terms": [
-        "mc and hosting",
         "mc and hosting"
       ]
     },
@@ -1100,7 +1013,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Sound And Lighting",
       "description": "Sound And Lighting services from independent providers.",
       "terms": [
-        "sound and lighting",
         "sound and lighting"
       ]
     },
@@ -1111,7 +1023,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Event Setup",
       "description": "Event Setup services from independent providers.",
       "terms": [
-        "event setup",
         "event setup"
       ]
     },
@@ -1122,7 +1033,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Decor And Styling",
       "description": "Decor And Styling services from independent providers.",
       "terms": [
-        "decor and styling",
         "decor and styling"
       ]
     },
@@ -1133,7 +1043,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Venue Coordination",
       "description": "Venue Coordination services from independent providers.",
       "terms": [
-        "venue coordination",
         "venue coordination"
       ]
     },
@@ -1144,7 +1053,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Performers",
       "description": "Performers services from independent providers.",
       "terms": [
-        "performers",
         "performers"
       ]
     },
@@ -1155,7 +1063,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Event Equipment Operation",
       "description": "Event Equipment Operation services from independent providers.",
       "terms": [
-        "event equipment operation",
         "event equipment operation"
       ]
     }
@@ -1168,7 +1075,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Event Catering",
       "description": "Event Catering services from independent providers.",
       "terms": [
-        "event catering",
         "event catering"
       ]
     },
@@ -1179,7 +1085,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Private Chef",
       "description": "Private Chef services from independent providers.",
       "terms": [
-        "private chef",
         "private chef"
       ]
     },
@@ -1190,7 +1095,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Meal Preparation",
       "description": "Meal Preparation services from independent providers.",
       "terms": [
-        "meal preparation",
         "meal preparation"
       ]
     },
@@ -1201,7 +1105,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Baking For Events",
       "description": "Baking For Events services from independent providers.",
       "terms": [
-        "baking for events",
         "baking for events"
       ]
     },
@@ -1212,7 +1115,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Mobile Food Service",
       "description": "Mobile Food Service services from independent providers.",
       "terms": [
-        "mobile food service",
         "mobile food service"
       ]
     },
@@ -1223,7 +1125,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Barista Service",
       "description": "Barista Service services from independent providers.",
       "terms": [
-        "barista service",
         "barista service"
       ]
     },
@@ -1234,7 +1135,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Food Preparation Classes",
       "description": "Food Preparation Classes services from independent providers.",
       "terms": [
-        "food preparation classes",
         "food preparation classes"
       ]
     },
@@ -1245,7 +1145,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Kitchen Staffing",
       "description": "Kitchen Staffing services from independent providers.",
       "terms": [
-        "kitchen staffing",
         "kitchen staffing"
       ]
     }
@@ -1258,7 +1157,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Academic Tutoring",
       "description": "Academic Tutoring services from independent providers.",
       "terms": [
-        "academic tutoring",
         "academic tutoring"
       ]
     },
@@ -1269,7 +1167,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Exam Preparation",
       "description": "Exam Preparation services from independent providers.",
       "terms": [
-        "exam preparation",
         "exam preparation"
       ]
     },
@@ -1280,7 +1177,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Language Lessons",
       "description": "Language Lessons services from independent providers.",
       "terms": [
-        "language lessons",
         "language lessons"
       ]
     },
@@ -1291,7 +1187,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Music Lessons",
       "description": "Music Lessons services from independent providers.",
       "terms": [
-        "music lessons",
         "music lessons"
       ]
     },
@@ -1302,7 +1197,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Coding And Digital Literacy",
       "description": "Coding And Digital Literacy services from independent providers.",
       "terms": [
-        "coding and digital literacy",
         "coding and digital literacy"
       ]
     },
@@ -1313,7 +1207,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Vocational Training",
       "description": "Vocational Training services from independent providers.",
       "terms": [
-        "vocational training",
         "vocational training"
       ]
     },
@@ -1324,7 +1217,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Professional Coaching",
       "description": "Professional Coaching services from independent providers.",
       "terms": [
-        "professional coaching",
         "professional coaching"
       ]
     },
@@ -1335,7 +1227,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Skills Workshops",
       "description": "Skills Workshops services from independent providers.",
       "terms": [
-        "skills workshops",
         "skills workshops"
       ]
     },
@@ -1346,7 +1237,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Mentorship",
       "description": "Mentorship services from independent providers.",
       "terms": [
-        "mentorship",
         "mentorship"
       ]
     }
@@ -1359,7 +1249,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Licensed Clinical Services",
       "description": "Licensed Clinical Services services from independent providers.",
       "terms": [
-        "licensed clinical services",
         "licensed clinical services"
       ]
     },
@@ -1370,7 +1259,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Physiotherapy",
       "description": "Physiotherapy services from independent providers.",
       "terms": [
-        "physiotherapy",
         "physiotherapy"
       ]
     },
@@ -1381,7 +1269,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Counselling And Therapy",
       "description": "Counselling And Therapy services from independent providers.",
       "terms": [
-        "counselling and therapy",
         "counselling and therapy"
       ]
     },
@@ -1392,7 +1279,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Occupational Therapy",
       "description": "Occupational Therapy services from independent providers.",
       "terms": [
-        "occupational therapy",
         "occupational therapy"
       ]
     },
@@ -1403,7 +1289,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Personal Training",
       "description": "Personal Training services from independent providers.",
       "terms": [
-        "personal training",
         "personal training"
       ]
     },
@@ -1414,7 +1299,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Fitness Coaching",
       "description": "Fitness Coaching services from independent providers.",
       "terms": [
-        "fitness coaching",
         "fitness coaching"
       ]
     },
@@ -1425,7 +1309,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Wellness Consultations",
       "description": "Wellness Consultations services from independent providers.",
       "terms": [
-        "wellness consultations",
         "wellness consultations"
       ]
     },
@@ -1436,7 +1319,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Nutrition Services",
       "description": "Nutrition Services services from independent providers.",
       "terms": [
-        "nutrition services",
         "nutrition services"
       ]
     },
@@ -1447,7 +1329,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Massage Therapy",
       "description": "Massage Therapy services from independent providers.",
       "terms": [
-        "massage therapy",
         "massage therapy"
       ]
     }
@@ -1460,7 +1341,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Accounting",
       "description": "Accounting services from independent providers.",
       "terms": [
-        "accounting",
         "accounting"
       ]
     },
@@ -1471,7 +1351,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Bookkeeping",
       "description": "Bookkeeping services from independent providers.",
       "terms": [
-        "bookkeeping",
         "bookkeeping"
       ]
     },
@@ -1482,7 +1361,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Tax Preparation",
       "description": "Tax Preparation services from independent providers.",
       "terms": [
-        "tax preparation",
         "tax preparation"
       ]
     },
@@ -1493,7 +1371,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Legal Consultation",
       "description": "Legal Consultation services from independent providers.",
       "terms": [
-        "legal consultation",
         "legal consultation"
       ]
     },
@@ -1504,7 +1381,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Business Registration Support",
       "description": "Business Registration Support services from independent providers.",
       "terms": [
-        "business registration support",
         "business registration support"
       ]
     },
@@ -1515,7 +1391,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Hr Services",
       "description": "Hr Services services from independent providers.",
       "terms": [
-        "hr services",
         "hr services"
       ]
     },
@@ -1526,7 +1401,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Recruitment",
       "description": "Recruitment services from independent providers.",
       "terms": [
-        "recruitment",
         "recruitment"
       ]
     },
@@ -1537,7 +1411,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Business Consulting",
       "description": "Business Consulting services from independent providers.",
       "terms": [
-        "business consulting",
         "business consulting"
       ]
     },
@@ -1548,7 +1421,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Admin Support",
       "description": "Admin Support services from independent providers.",
       "terms": [
-        "admin support",
         "admin support"
       ]
     },
@@ -1559,7 +1431,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Compliance Services",
       "description": "Compliance Services services from independent providers.",
       "terms": [
-        "compliance services",
         "compliance services"
       ]
     }
@@ -1572,7 +1443,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Local Transport",
       "description": "Local Transport services from independent providers.",
       "terms": [
-        "local transport",
         "local transport"
       ]
     },
@@ -1583,7 +1453,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Private Driver",
       "description": "Private Driver services from independent providers.",
       "terms": [
-        "private driver",
         "private driver"
       ]
     },
@@ -1594,7 +1463,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Airport Transfer",
       "description": "Airport Transfer services from independent providers.",
       "terms": [
-        "airport transfer",
         "airport transfer"
       ]
     },
@@ -1605,7 +1473,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Moving Services",
       "description": "Moving Services services from independent providers.",
       "terms": [
-        "moving services",
         "moving services"
       ]
     },
@@ -1616,7 +1483,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Furniture Removal",
       "description": "Furniture Removal services from independent providers.",
       "terms": [
-        "furniture removal",
         "furniture removal"
       ]
     },
@@ -1627,7 +1493,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Courier Services",
       "description": "Courier Services services from independent providers.",
       "terms": [
-        "courier services",
         "courier services"
       ]
     },
@@ -1638,7 +1503,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Delivery Services",
       "description": "Delivery Services services from independent providers.",
       "terms": [
-        "delivery services",
         "delivery services"
       ]
     },
@@ -1649,7 +1513,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Vehicle With Driver Hire",
       "description": "Vehicle With Driver Hire services from independent providers.",
       "terms": [
-        "vehicle with driver hire",
         "vehicle with driver hire"
       ]
     },
@@ -1660,7 +1523,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Packing And Relocation Assistance",
       "description": "Packing And Relocation Assistance services from independent providers.",
       "terms": [
-        "packing and relocation assistance",
         "packing and relocation assistance"
       ]
     }
@@ -1673,7 +1535,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Babysitting",
       "description": "Babysitting services from independent providers.",
       "terms": [
-        "babysitting",
         "babysitting"
       ]
     },
@@ -1684,7 +1545,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Nanny Services",
       "description": "Nanny Services services from independent providers.",
       "terms": [
-        "nanny services",
         "nanny services"
       ]
     },
@@ -1695,7 +1555,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Childcare",
       "description": "Childcare services from independent providers.",
       "terms": [
-        "childcare",
         "childcare"
       ]
     },
@@ -1706,7 +1565,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "After School Care",
       "description": "After School Care services from independent providers.",
       "terms": [
-        "after school care",
         "after school care"
       ]
     },
@@ -1717,7 +1575,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Maternity And Newborn Support",
       "description": "Maternity And Newborn Support services from independent providers.",
       "terms": [
-        "maternity and newborn support",
         "maternity and newborn support"
       ]
     },
@@ -1728,7 +1585,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Family Assistance",
       "description": "Family Assistance services from independent providers.",
       "terms": [
-        "family assistance",
         "family assistance"
       ]
     },
@@ -1739,7 +1595,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Elderly Companionship",
       "description": "Elderly Companionship services from independent providers.",
       "terms": [
-        "elderly companionship",
         "elderly companionship"
       ]
     },
@@ -1750,7 +1605,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Supervised Activity Services",
       "description": "Supervised Activity Services services from independent providers.",
       "terms": [
-        "supervised activity services",
         "supervised activity services"
       ]
     }
@@ -1763,7 +1617,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Pet Grooming",
       "description": "Pet Grooming services from independent providers.",
       "terms": [
-        "pet grooming",
         "pet grooming"
       ]
     },
@@ -1774,7 +1627,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Dog Walking",
       "description": "Dog Walking services from independent providers.",
       "terms": [
-        "dog walking",
         "dog walking"
       ]
     },
@@ -1785,7 +1637,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Pet Sitting",
       "description": "Pet Sitting services from independent providers.",
       "terms": [
-        "pet sitting",
         "pet sitting"
       ]
     },
@@ -1796,7 +1647,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Pet Training",
       "description": "Pet Training services from independent providers.",
       "terms": [
-        "pet training",
         "pet training"
       ]
     },
@@ -1807,7 +1657,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Boarding",
       "description": "Boarding services from independent providers.",
       "terms": [
-        "boarding",
         "boarding"
       ]
     },
@@ -1818,7 +1667,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Animal Transport",
       "description": "Animal Transport services from independent providers.",
       "terms": [
-        "animal transport",
         "animal transport"
       ]
     },
@@ -1829,7 +1677,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Licensed Veterinary Services",
       "description": "Licensed Veterinary Services services from independent providers.",
       "terms": [
-        "licensed veterinary services",
         "licensed veterinary services"
       ]
     },
@@ -1840,7 +1687,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Basic Animal Care",
       "description": "Basic Animal Care services from independent providers.",
       "terms": [
-        "basic animal care",
         "basic animal care"
       ]
     }
@@ -1853,7 +1699,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Photography",
       "description": "Photography services from independent providers.",
       "terms": [
-        "photography",
         "photography"
       ]
     },
@@ -1864,7 +1709,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Videography",
       "description": "Videography services from independent providers.",
       "terms": [
-        "videography",
         "videography"
       ]
     },
@@ -1875,7 +1719,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Editing",
       "description": "Editing services from independent providers.",
       "terms": [
-        "editing",
         "editing"
       ]
     },
@@ -1886,7 +1729,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Graphic Design",
       "description": "Graphic Design services from independent providers.",
       "terms": [
-        "graphic design",
         "graphic design"
       ]
     },
@@ -1897,7 +1739,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Branding",
       "description": "Branding services from independent providers.",
       "terms": [
-        "branding",
         "branding"
       ]
     },
@@ -1908,7 +1749,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Illustration",
       "description": "Illustration services from independent providers.",
       "terms": [
-        "illustration",
         "illustration"
       ]
     },
@@ -1919,7 +1759,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Copywriting",
       "description": "Copywriting services from independent providers.",
       "terms": [
-        "copywriting",
         "copywriting"
       ]
     },
@@ -1930,7 +1769,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Content Production",
       "description": "Content Production services from independent providers.",
       "terms": [
-        "content production",
         "content production"
       ]
     },
@@ -1941,7 +1779,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Music Production",
       "description": "Music Production services from independent providers.",
       "terms": [
-        "music production",
         "music production"
       ]
     },
@@ -1952,7 +1789,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Voice Over",
       "description": "Voice Over services from independent providers.",
       "terms": [
-        "voice over",
         "voice over"
       ]
     },
@@ -1963,7 +1799,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Animation",
       "description": "Animation services from independent providers.",
       "terms": [
-        "animation",
         "animation"
       ]
     },
@@ -1974,7 +1809,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Printing Coordination",
       "description": "Printing Coordination services from independent providers.",
       "terms": [
-        "printing coordination",
         "printing coordination"
       ]
     }
@@ -1987,7 +1821,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Home Cleaning",
       "description": "Home Cleaning services from independent providers.",
       "terms": [
-        "home cleaning",
         "home cleaning"
       ]
     },
@@ -1998,7 +1831,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Office Cleaning",
       "description": "Office Cleaning services from independent providers.",
       "terms": [
-        "office cleaning",
         "office cleaning"
       ]
     },
@@ -2009,7 +1841,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Deep Cleaning",
       "description": "Deep Cleaning services from independent providers.",
       "terms": [
-        "deep cleaning",
         "deep cleaning"
       ]
     },
@@ -2020,7 +1851,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Move In Move Out Cleaning",
       "description": "Move In Move Out Cleaning services from independent providers.",
       "terms": [
-        "move in move out cleaning",
         "move in move out cleaning"
       ]
     },
@@ -2031,7 +1861,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Laundry And Ironing",
       "description": "Laundry And Ironing services from independent providers.",
       "terms": [
-        "laundry and ironing",
         "laundry and ironing"
       ]
     },
@@ -2042,7 +1871,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Upholstery Cleaning",
       "description": "Upholstery Cleaning services from independent providers.",
       "terms": [
-        "upholstery cleaning",
         "upholstery cleaning"
       ]
     },
@@ -2053,7 +1881,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Sanitation",
       "description": "Sanitation services from independent providers.",
       "terms": [
-        "sanitation",
         "sanitation"
       ]
     },
@@ -2064,7 +1891,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Waste Removal",
       "description": "Waste Removal services from independent providers.",
       "terms": [
-        "waste removal",
         "waste removal"
       ]
     },
@@ -2075,7 +1901,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Hygiene Services",
       "description": "Hygiene Services services from independent providers.",
       "terms": [
-        "hygiene services",
         "hygiene services"
       ]
     }
@@ -2088,7 +1913,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Gardening",
       "description": "Gardening services from independent providers.",
       "terms": [
-        "gardening",
         "gardening"
       ]
     },
@@ -2099,7 +1923,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Landscaping",
       "description": "Landscaping services from independent providers.",
       "terms": [
-        "landscaping",
         "landscaping"
       ]
     },
@@ -2110,7 +1933,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Lawn Care",
       "description": "Lawn Care services from independent providers.",
       "terms": [
-        "lawn care",
         "lawn care"
       ]
     },
@@ -2121,7 +1943,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Tree Care",
       "description": "Tree Care services from independent providers.",
       "terms": [
-        "tree care",
         "tree care"
       ]
     },
@@ -2132,7 +1953,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Irrigation",
       "description": "Irrigation services from independent providers.",
       "terms": [
-        "irrigation",
         "irrigation"
       ]
     },
@@ -2143,7 +1963,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Fencing",
       "description": "Fencing services from independent providers.",
       "terms": [
-        "fencing",
         "fencing"
       ]
     },
@@ -2154,7 +1973,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Farm Labour",
       "description": "Farm Labour services from independent providers.",
       "terms": [
-        "farm labour",
         "farm labour"
       ]
     },
@@ -2165,7 +1983,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Crop Support",
       "description": "Crop Support services from independent providers.",
       "terms": [
-        "crop support",
         "crop support"
       ]
     },
@@ -2176,7 +1993,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Outdoor Maintenance",
       "description": "Outdoor Maintenance services from independent providers.",
       "terms": [
-        "outdoor maintenance",
         "outdoor maintenance"
       ]
     },
@@ -2187,7 +2003,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Agricultural Equipment Operation",
       "description": "Agricultural Equipment Operation services from independent providers.",
       "terms": [
-        "agricultural equipment operation",
         "agricultural equipment operation"
       ]
     }
@@ -2200,7 +2015,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Personal Assistant",
       "description": "Personal Assistant services from independent providers.",
       "terms": [
-        "personal assistant",
         "personal assistant"
       ]
     },
@@ -2211,7 +2025,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Errands",
       "description": "Errands services from independent providers.",
       "terms": [
-        "errands",
         "errands"
       ]
     },
@@ -2222,7 +2035,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Home Organisation",
       "description": "Home Organisation services from independent providers.",
       "terms": [
-        "home organisation",
         "home organisation"
       ]
     },
@@ -2233,7 +2045,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Concierge",
       "description": "Concierge services from independent providers.",
       "terms": [
-        "concierge",
         "concierge"
       ]
     },
@@ -2244,7 +2055,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Event Assistance",
       "description": "Event Assistance services from independent providers.",
       "terms": [
-        "event assistance",
         "event assistance"
       ]
     },
@@ -2255,7 +2065,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Personal Shopping As A Service",
       "description": "Personal Shopping As A Service services from independent providers.",
       "terms": [
-        "personal shopping as a service",
         "personal shopping as a service"
       ]
     },
@@ -2266,7 +2075,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Travel Planning",
       "description": "Travel Planning services from independent providers.",
       "terms": [
-        "travel planning",
         "travel planning"
       ]
     },
@@ -2277,7 +2085,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Household Support",
       "description": "Household Support services from independent providers.",
       "terms": [
-        "household support",
         "household support"
       ]
     },
@@ -2288,7 +2095,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "alt": "Non Clinical Personal Assistance",
       "description": "Non Clinical Personal Assistance services from independent providers.",
       "terms": [
-        "non clinical personal assistance",
         "non clinical personal assistance"
       ]
     }
