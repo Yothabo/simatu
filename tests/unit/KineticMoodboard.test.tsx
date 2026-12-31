@@ -68,7 +68,7 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
     expect(screen.getByText('Private messages for your confirmed bookings')).toBeInTheDocument();
-    expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
+    expect(screen.getByText('Interface preview only. Messages and attachments are not delivered or saved.')).toBeInTheDocument();
   });
 
   it('offers category and subcategory predictive search', () => {
