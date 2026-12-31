@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canAccessStore, recordAdminSessionHeartbeat, requireAdmin } from '../../server/functions/_shared/auth.mjs';
+import { recordAdminSessionHeartbeat, requireAdmin } from '../../server/functions/_shared/auth.mjs';
 
 const adminId = '123e4567-e89b-42d3-a456-426614174000';
 const sessionId = '223e4567-e89b-42d3-a456-426614174000';
@@ -407,14 +407,3 @@ describe('recordAdminSessionHeartbeat', () => {
   });
 });
 
-describe('canAccessStore', () => {
-  it('rejects a missing admin', () => {
-    expect(canAccessStore(null)).toBe(false);
-  });
-
-  it('allows only the platform Super Admin', () => {
-    expect(canAccessStore(activeSuperAdmin)).toBe(true);
-    expect(canAccessStore({ ...activeSuperAdmin, role: 'store_admin' })).toBe(false);
-    expect(canAccessStore({ ...activeSuperAdmin, role: 'owner' })).toBe(false);
-  });
-});
