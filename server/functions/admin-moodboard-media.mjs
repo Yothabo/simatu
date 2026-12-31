@@ -1,5 +1,5 @@
 import { Pool } from 'pg';
-import { moodboardDbSsl, runtimeDatabaseUrl } from './_shared/moodboard-db-ssl.mjs';
+import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 
 const pool = new Pool({
