@@ -26,12 +26,13 @@ describe('Moodboard taxonomy', () => {
     const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
     const slugs = all.map((subcategory) => subcategory.id);
     expect(Object.keys(DISCOVERY_SUBCATEGORIES)).toHaveLength(18);
-    expect(all.length).toBe(185);
+    expect(all.length).toBe(183);
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('website-design');
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('web-development');
     expect(getSubcategories('african-traditional').map((item) => item.id)).toContain('traditional-wear-design-and-made-to-measure-manufacturing');
-    expect(getSubcategories('african-traditional').map((item) => item.id)).toContain('handiwork');
+    expect(getSubcategories('african-traditional').map((item) => item.id)).not.toContain('handyman-services');
+    expect(getSubcategories('african-traditional').map((item) => item.id)).not.toContain('handiwork');
     const homeTrades = getSubcategories('home-property').map((item) => item.id);
     expect(homeTrades).toEqual(expect.arrayContaining([
       'bricklaying-and-blockwork',
@@ -53,7 +54,11 @@ describe('Moodboard taxonomy', () => {
     const african = getSubcategories('african-traditional').map((item) => item.title.toLowerCase()).join(' ');
     const fashion = getSubcategories('fashion-textile-services').map((item) => item.title.toLowerCase()).join(' ');
     expect(african).toContain('traditional tailoring');
-    expect(african).toContain('traditional wear design and made to measure manufacturing');
+    expect(african).toContain('cultural wear design & tailoring');
+    expect(african).toContain('custom beadwork');
+    expect(african).not.toContain('handyman');
+    expect(african).not.toContain('handiwork');
+    expect(getMarketById('african-traditional')?.category).toBe('Culture');
     expect(fashion).toContain('clothing alterations');
     expect(fashion).toContain('garment construction');
     expect(DISCOVERY_MARKETS.some((market) => /pharmaceutical|digital products|hobbies & collecting/i.test(market.category))).toBe(false);
