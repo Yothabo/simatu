@@ -136,7 +136,7 @@ export default async function calendar(request) {
         const existingStart = new Date(existing.starts_at);
         const existingIsPast = existingStart <= new Date();
         const hasScheduleChange = body.startsAt !== undefined || body.endsAt !== undefined || body.timezone !== undefined;
-        if (existingIsPast && hasScheduleChange) {
+        if (existingIsPast && Object.keys(body).some((key) => key !== 'status')) {
           await client.query('ROLLBACK'); return json({ error: 'Past calendar history cannot be rescheduled.' }, 409);
         }
         const startsAt = body.startsAt === undefined ? existingStart : parseDate(body.startsAt);
@@ -152,7 +152,7 @@ export default async function calendar(request) {
         }
         if (!title || title.length > 120 || !validTimezone(timezone) ||
           (reminder !== null && (!Number.isInteger(reminder) || reminder < 0 || reminder > 10080)) ||
-          !['planned','completed','cancelled','missed'].includes(status)) {
+          !['planned','completed','cancelled','missed'].includes(status) ||\n          (!existingIsPast && ['completed','missed'].includes(status))) {
           await client.query('ROLLBACK'); return json({ error: 'Check the plan details and try again.' }, 400);
         }
         const updated = await client.query(
