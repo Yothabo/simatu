@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T15:14:13.245Z",
+  "updatedAt": "2026-12-31T15:15:47.055Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -44,13 +44,15 @@
       "priority": "P0",
       "dependsOn": [],
       "scope": [
-        "scripts/check-architecture.js",
-        "src/systems/homepage/discover",
         "api",
-        "server/functions",
         "database/migrations",
-        "tests/unit",
         "docs/architecture",
+        "scripts/check-architecture.js",
+        "server/functions",
+        "src/features/admin/components",
+        "src/pages/admin",
+        "src/systems/homepage/discover",
+        "tests/unit",
         "vercel.json"
       ],
       "acceptanceCriteria": [],
@@ -123,7 +125,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T15:14:13.245Z",
+      "updatedAt": "2026-12-31T15:15:47.054Z",
       "activatedAt": "2026-12-31T14:37:29.105Z",
       "pausedState": {
         "currentStage": "implement",
@@ -166,7 +168,19 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-31T15:14:13.245Z"
+      "pausedAt": "2026-12-31T15:14:13.245Z",
+      "scopeAmendments": [
+        {
+          "added": [
+            "src/pages/admin",
+            "src/features/admin/components"
+          ],
+          "reason": "SIM-001 removes the obsolete provider-management section and component from Super Admin. These two frontend paths are required to complete the planned Moodboard + Super Admin-only runtime and were omitted from the initial task scope.",
+          "amendedAt": "2026-12-31T15:15:47.054Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        }
+      ]
     }
   ],
   "programme": {

@@ -9,5 +9,12 @@
       "src/features/admin/components"
     ],
     "reason": "SIM-001 removes the obsolete provider-management section and component from Super Admin. These two frontend paths are required to complete the planned Moodboard + Super Admin-only runtime and were omitted from the initial task scope."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T15:15:47.688Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52988650623",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52988650623"
   }
 }
