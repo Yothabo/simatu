@@ -33,6 +33,15 @@ const CATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
 };
 
 const SUBCATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
+  'traditional-tailoring': ['traditional tailor', 'traditional clothing alterations', 'cultural clothing tailor'],
+  'traditional-wear-design-and-made-to-measure-manufacturing': ['cultural wear', 'traditional wear', 'made to measure cultural attire'],
+  beadwork: ['beadwork', 'bead work', 'beads', 'custom beadwork', 'bead artist'],
+  'cultural-attire-styling': ['cultural attire styling', 'traditional outfit styling'],
+  'traditional-craft-commissions': ['traditional craft commission', 'commissioned cultural craft'],
+  'ceremonial-preparation': ['ceremonial preparation', 'cultural ceremony preparation'],
+  'cultural-event-services': ['cultural event services', 'traditional event coordination'],
+  'heritage-and-cultural-consulting': ['heritage consulting', 'cultural consulting'],
+  'african-textile-craft': ['african textile work', 'custom african textile', 'textile alteration'],
   plumbing: ['plumber', 'plumbers', 'blocked drain', 'drain unblocking', 'leak repair', 'geyser repair', 'water pipe', 'burst pipe', 'sewer'],
   electrical: ['electrician', 'electrical fault', 'wiring', 'db board', 'distribution board', 'plug point', 'lighting installation', 'certificate of compliance', 'coc'],
   'handyman-callouts': ['handyman', 'odd jobs', 'general repairs', 'small repairs', 'maintenance callout'],
