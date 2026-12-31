@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-120",
+  "command": "create",
+  "taskId": "SIM-001",
+  "args": {
+    "title": "Align architecture guard and runtime to Moodboard and Super Admin only",
+    "priority": "P0",
+    "dependsOn": [],
+    "scope": [
+      "scripts/check-architecture.js",
+      "src/systems/homepage/discover",
+      "api",
+      "server/functions",
+      "database/migrations",
+      "tests/unit",
+      "docs/architecture",
+      "vercel.json"
+    ]
+  }
+}
