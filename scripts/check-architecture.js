@@ -84,15 +84,19 @@ if (/store_admin|storeId|storeSlug/.test(adminTypeSource) || !/role:\s*'super_ad
 // Exact Vercel runtime allowlist. Netlify Functions are retired.
 const expectedRoutes = new Set([
   '/api/activity(/.*)?',
+  '/api/calendar(/.*)?',
+  '/api/calendar-reminders(/.*)?',
   '/api/admin-context(/.*)?',
   '/api/admin-moodboard-media(/.*)?',
   '/api/admin-moodboard-taxonomy(/.*)?',
   '/api/admin-session(/.*)?',
   '/api/moodboard-taxonomy(/.*)?',
 ]);
-const expectedApiEntrypoints = ['admin-moodboard.mjs', 'admin.mjs', 'core.mjs'];
+const expectedApiEntrypoints = ['admin-moodboard.mjs', 'admin.mjs', 'calendar-reminders.mjs', 'calendar.mjs', 'core.mjs'];
 const expectedServerHandlers = [
   'activity.mjs',
+  'calendar-reminders.mjs',
+  'calendar.mjs',
   'admin-context.mjs',
   'admin-moodboard-media.mjs',
   'admin-moodboard-taxonomy.mjs',
@@ -125,6 +129,21 @@ if (exists('netlify.toml')) {
   const netlifyConfig = fs.readFileSync(path.resolve('netlify.toml'), 'utf8');
   if (/^\[functions\]/m.test(netlifyConfig) || /from\s*=\s*["']\/api\/\*["']/m.test(netlifyConfig)) {
     errors.push('Netlify must not expose retired serverless API functions.');
+  }
+}
+
+// Client calendar is a separate authenticated capability; it must not restore provider admin or retail systems.
+const calendarMigration = path.resolve('database/migrations/20261231_011_client_calendar_and_reminders.sql');
+if (!exists('database/migrations/20261231_011_client_calendar_and_reminders.sql')) {
+  errors.push('The client calendar and reminder migration is missing.');
+} else {
+  const sql = fs.readFileSync(calendarMigration, 'utf8');
+  for (const required of ['public.client_calendar_entries', 'public.client_calendar_reminder_deliveries',
+    'public.client_notifications', 'ENABLE ROW LEVEL SECURITY', 'REVOKE ALL']) {
+    if (!sql.includes(required)) errors.push('The client calendar migration is missing security/data safeguard: ' + required);
+  }
+  if (/CREATE TABLE IF NOT EXISTS public\.(?:products|stores|storefronts|provider_services)\b/.test(sql)) {
+    errors.push('The client calendar migration must not restore provider/retail domain tables.');
   }
 }
 
