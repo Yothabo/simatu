@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS public.client_calendar_entries (
 CREATE INDEX IF NOT EXISTS client_calendar_entries_user_start_idx
   ON public.client_calendar_entries(user_id, starts_at);
 CREATE UNIQUE INDEX IF NOT EXISTS client_calendar_entries_booking_source_idx
-  ON public.client_calendar_entries(user_id, source_booking_id)
+  ON public.client_calendar_entries(source_booking_id)
   WHERE source_booking_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.client_calendar_reminder_deliveries (
