@@ -79,7 +79,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       element.style.height = `${interruptedHeight}px`;
       libraryAnimationRef.current = null;
     };
-  }, [libraryPanel, savedDiscoveries, recentCategories]);
+  }, [libraryPanel]);
 
   useEffect(() => {
     if (!attachmentMenuOpen) return;
