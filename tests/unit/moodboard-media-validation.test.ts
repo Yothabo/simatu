@@ -4,8 +4,8 @@ import {
   getJpegDimensions,
   isJxl,
   validateDimensions,
-  isMarketplaceMediaUploadWithinLimit,
-  isMarketplaceMediaRequestWithinLimit,
+  isMoodboardMediaUploadWithinLimit,
+  isMoodboardMediaRequestWithinLimit,
 } from '../../server/functions/admin-moodboard-media.mjs';
 import { isOptimizedMoodboardImagePairWithinLimit } from '../../src/systems/media/moodboardImageOptimizer';
 
@@ -110,27 +110,27 @@ describe('Vercel Moodboard media ingress limits', () => {
   const MiB = 1024 * 1024;
 
   it('allows a JPEG/JXL pair up to the exact 4 MiB combined payload limit', () => {
-    expect(isMarketplaceMediaUploadWithinLimit(2 * MiB, 2 * MiB)).toBe(true);
-    expect(isMarketplaceMediaUploadWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
+    expect(isMoodboardMediaUploadWithinLimit(2 * MiB, 2 * MiB)).toBe(true);
+    expect(isMoodboardMediaUploadWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
     expect(isOptimizedMoodboardImagePairWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
   });
 
   it('rejects a JPEG/JXL pair one byte above the combined limit', () => {
-    expect(isMarketplaceMediaUploadWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
+    expect(isMoodboardMediaUploadWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
     expect(isOptimizedMoodboardImagePairWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
   });
 
   it('rejects empty, invalid and individually oversized image variants', () => {
     for (const pair of [[0, 1], [1, 0], [-1, 1], [1.5, 1], [5 * MiB + 1, 1]]) {
-      expect(isMarketplaceMediaUploadWithinLimit(pair[0], pair[1])).toBe(false);
+      expect(isMoodboardMediaUploadWithinLimit(pair[0], pair[1])).toBe(false);
       expect(isOptimizedMoodboardImagePairWithinLimit(pair[0], pair[1])).toBe(false);
     }
   });
 
   it('caps the complete multipart request below Vercel’s 4.5 MB ingress ceiling', () => {
     const safeRequestBytes = (4 * MiB) + (256 * 1024);
-    expect(isMarketplaceMediaRequestWithinLimit(safeRequestBytes)).toBe(true);
-    expect(isMarketplaceMediaRequestWithinLimit(safeRequestBytes + 1)).toBe(false);
-    expect(isMarketplaceMediaRequestWithinLimit(-1)).toBe(false);
+    expect(isMoodboardMediaRequestWithinLimit(safeRequestBytes)).toBe(true);
+    expect(isMoodboardMediaRequestWithinLimit(safeRequestBytes + 1)).toBe(false);
+    expect(isMoodboardMediaRequestWithinLimit(-1)).toBe(false);
   });
 });
