@@ -6,7 +6,7 @@
 
 ## Objective
 
-Preserve a low-friction service enquiry path for people who do not have a Simatu account, while keeping customer contact details restricted to the service purpose. Remove product-checkout-only customer transaction claiming. Preserve the platform administrator lifecycle and make Store Admin deactivation reversible, auditable and safe for historical references.
+Preserve a low-friction service enquiry path for people who do not have a Simatu account, while keeping customer contact details restricted to the service purpose. Remove product-checkout-only customer transaction claiming. Retire obsolete Store Admin identities with hard deletion, while preserving legally and operationally required audit evidence without retaining the deleted account.
 
 No hosted database changes, production actions or deployments are part of this plan.
 
@@ -40,14 +40,12 @@ No hosted database changes, production actions or deployments are part of this p
 
 ### 2. Administrator lifecycle and security
 
-1. Add nullable `admins.deactivated_at` as the durable distinction between a newly invited, inactive Store Admin and a previously deactivated administrator. Backfill existing inactive administrator rows as deactivated.
-2. In the migration, revoke pending invitations belonging to administrators already inactive at migration time and append an administrator activity event for each revocation. Preserve invitation rows and their history.
-3. Invitation acceptance must require a Store Admin role, active store, pending/unexpired invitation, and `deactivated_at IS NULL`. It may activate a newly invited inactive row whose deactivation timestamp is null; it must not reactivate a deactivated account.
-4. Invitation resend must reject deactivated accounts. New invitations remain eligible because newly created administrator rows start with `deactivated_at IS NULL`.
-5. Convert the current admin removal operation into safe Store Admin deactivation: set `is_active = false` and `deactivated_at`, revoke active application sessions and pending invitations in one transaction, append an audit event, and retain the administrator/Auth identity and historical foreign-key references. Do not hard-delete administrators or call Supabase Auth user deletion.
-6. Explicitly reject attempts to deactivate the Platform Super Admin or the acting administrator. Preserve the single active Super Admin and its sessions.
-7. Update the administrator UI language from delete/remove to deactivate, and show the deactivated state. Keep resend/revoke controls unavailable for deactivated accounts.
-8. Keep all role checks server-side. Provider membership remains independent of platform administrator roles.
+1. Do not add soft-deactivation fields or retain obsolete Store Admin identities as active application/Auth users.
+2. Replace the current admin removal operation with transactional hard deletion for eligible Store Admin identities: revoke/delete their pending invitations, revoke/delete their application sessions, remove the corresponding Supabase Auth identity, then delete the `admins` row. The operation must be idempotent and must never target the Platform Super Admin or the acting administrator.
+3. Before deleting an identity, resolve every foreign-key dependency explicitly. Preserve required audit/financial/media evidence by migrating actor references to immutable actor snapshots (role, display label, stable non-auth audit identifier and event time) or nulling only optional actor FKs where the schema's audit contract permits it. Never cascade-delete financial, booking, media, compliance or audit history merely to make deletion succeed.
+4. Keep invitation acceptance and resend checks server-side. Invitations for a deleted identity must be revoked and unusable; acceptance must not recreate or reactivate a deleted identity. A new invitation, if later issued, must create a new identity under the normal approval path.
+5. Update the administrator UI language to Delete permanently, require a deliberate confirmation, and show that identity deletion cannot be undone. Do not offer soft deactivation as an alternative.
+6. Keep all role checks server-side. Provider membership remains independent of platform administrator roles. Preserve the active Super Admin and its sessions.
 
 ### 3. Tests and documentation
 
@@ -56,8 +54,8 @@ No hosted database changes, production actions or deployments are part of this p
 - Provider feed does not expose guest contact, exact address or private budget; accepted-provider private details expose only the permitted contact data.
 - Guest cannot call authenticated-only request/offer/cancel/dispute actions.
 - Customer order-claim action is rejected and order-claim UI is absent.
-- New Store Admin invitation can be accepted; deactivated Store Admin invitation cannot be accepted or resent.
-- Deactivation revokes sessions and pending invitations, preserves identity/history, is idempotent, and cannot affect the Super Admin.
+- New Store Admin invitation can be accepted; deleted Store Admin invitation cannot be accepted or resent.
+- Hard deletion removes the target Auth/admin identity and sessions, revokes invitations, preserves financial/media/audit history, is idempotent, and cannot affect the Super Admin or acting administrator.
 - Add migration assertions and update the identity, guest lead, retention and administrator lifecycle documentation.
 - Run focused unit tests, task governance checks, TypeScript, architecture checks and full production build/tests.
 
@@ -74,7 +72,8 @@ No hosted database changes, production actions or deployments are part of this p
 - Work only on `codex/simatu-work`.
 - Do not deploy.
 - Do not execute hosted DDL/DML or mutate live administrator invitations/sessions.
-- Do not delete the inactive Store Admin identity, the active Super Admin, historical invitations, sessions or audit records.
+- Hard-delete only eligible obsolete Store Admin identities. Never delete the active Super Admin or acting administrator.
+- Preserve historical invitations as revoked records where required for audit; preserve sessions as revoked/ended history where required. Do not cascade-delete financial, media, compliance or audit evidence.
 - Do not create customer accounts for guest enquiries.
 - Do not add marketing consent to service-enquiry consent.
 - Do not expose private contact/address data to providers before authorized acceptance.
@@ -84,3 +83,4 @@ No hosted database changes, production actions or deployments are part of this p
 - The initial 30-day guest lead retention default and rate-limit thresholds will be configurable and documented as operational defaults, not represented as legal advice. Obtain South African privacy/legal review before production enablement.
 - Guest lead capture does not grant the guest a self-service account. A future secure guest follow-up capability, if needed, must be independently scoped and threat-modelled.
 - Existing generic customer profile/AI-consent features may remain optional; product-order claiming is removed from the service-only customer journey.
+- The user's product direction is service-provider-only: legacy stores, product catalogues, storefronts and selling flows are to be retired and removed. That broad retirement requires a separate dependency-ordered task and exhaustive FK/API/UI/job/storage audit. Do not delete legacy store structures in SIM-053 until provider tenancy and service/booking references have been migrated; do not delete historical orders or financial evidence blindly.
