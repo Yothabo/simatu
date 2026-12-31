@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Retain generic secrets, security and test strategy controls. Current security and regression coverage must protect client, independent provider and platform-admin boundaries; service taxonomy, provider capabilities, discovery, requests, offers, booking transitions, availability, communication privacy and provider-direct client payment. Legacy multi-store, product catalogue, inventory, cart, checkout, goods-order and fulfilment test scenarios are superseded. Do not remove generic authorization, isolation, concurrency, privacy or recovery tests. Financial wallet/commission tests are gated until policy approval. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `AGENTS.md`.
+
+---
+
 # Testing Strategy
 
 ## Document Control
