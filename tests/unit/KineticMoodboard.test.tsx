@@ -60,7 +60,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('button', { name: 'Barbering' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Makeup' })).toBeInTheDocument();
     expect(screen.queryByText('Service discovery is temporarily unavailable. Please try again shortly.')).not.toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('offers category and subcategory predictive search', () => {
