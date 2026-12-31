@@ -384,16 +384,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     : [];
 
   useEffect(() => {
-    if (!selectedCategoryItem || !selectedSubcategory || adminMode) {
+    const contextualQuery = searchQuery.trim();
+    if (!selectedCategoryItem || (!selectedSubcategory && !contextualQuery) || adminMode) {
       setProviderDiscovery({ status: 'idle', results: [] });
       return;
     }
     const controller = new AbortController();
     const params = new URLSearchParams({
       category: selectedCategoryItem.id,
-      subcategory: selectedSubcategory,
       limit: '18',
     });
+    if (contextualQuery) params.set('q', contextualQuery);
+    else if (selectedSubcategory) params.set('subcategory', selectedSubcategory);
     if (customerLocation) {
       params.set('lat', String(customerLocation.latitude));
       params.set('lon', String(customerLocation.longitude));
@@ -423,7 +425,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         }
       });
     return () => controller.abort();
-  }, [adminMode, customerLocation, selectedCategoryItem?.id, selectedSubcategory]);
+  }, [adminMode, customerLocation, searchQuery, selectedCategoryItem?.id, selectedSubcategory]);
 
   const requestProviderLocation = () => {
     setLocationMessage(null);
@@ -457,7 +459,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const searchSuggestions = normalizedSearch.length
-    ? searchServiceDiscovery(normalizedSearch, marketItems, marketSubcategories, { limit: 8 })
+    ? searchServiceDiscovery(normalizedSearch, marketItems, marketSubcategories, { categoryId: selectedCategoryItem?.id, limit: 8 })
     : [];
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
