@@ -2,7 +2,7 @@
 
 ## Purpose
 A single grid row inside a card. The row primitive for lists, tables,
-subcategory rows, order lists, and any repeated horizontal item.
+subcategory rows, booking lists, and any repeated horizontal item.
 
 ## Variants
 | Variant | When to use |

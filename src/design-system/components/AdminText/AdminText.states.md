@@ -10,7 +10,7 @@ color themselves.
 | Variant | Size | Weight | Color | Default element | Use case |
 |---------|------|--------|-------|-----------------|----------|
 | display | 30px | 600 | primary | h1 | Page hero (Overview greeting) |
-| page-title | 24px | 600 | primary | h1 | Page heading (Products, Orders, Settings) |
+| page-title | 24px | 600 | primary | h1 | Page heading (Providers, Bookings, Settings) |
 | section-title | 20px | 600 | primary | h2 | Section heading inside a page |
 | card-title | 16px | 600 | primary | h3 | Title inside a card |
 | body | 14px | 400 | primary | p | Paragraph, table cell, list row |

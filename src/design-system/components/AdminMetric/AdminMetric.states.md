@@ -9,7 +9,7 @@ The atomic unit of every dashboard-style section.
 |---------|-------------|
 | default (size="md") | Primary KPI tiles - count, value, status total |
 | size="sm" | Inline tiles inside a card row - less visual weight |
-| accentColor | Tints both the icon and the value text (store color, status color) |
+| accentColor | Tints both the icon and the value text (category or status color, status color) |
 | loading | Renders a skeleton placeholder in place of the value |
 
 ## Layout contract

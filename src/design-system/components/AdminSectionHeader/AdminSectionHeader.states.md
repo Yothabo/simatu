@@ -3,7 +3,7 @@
 ## Purpose
 The single section header for the admin. Heading + optional supporting
 description + optional right-aligned action. Used at the top of every
-section (settings blocks, overview sections, future orders/products
+section (settings blocks, overview sections, future bookings/providers
 sections).
 
 ## Variants
