@@ -69,6 +69,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Ask Simatu' })).not.toBeInTheDocument();
+    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel', 'is-panel-reserved');
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
 
@@ -80,6 +81,8 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByText('Lerato Cleaning Services')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
+    expect(document.querySelector('.simatu-request-area')).not.toHaveClass('is-panel-reserved');
     expect(screen.queryByRole('button', { name: 'Close chats' })).not.toBeInTheDocument();
   });
 
@@ -96,6 +99,19 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('menu', { name: 'Add an attachment' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Choose a photo/ })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Take a photo/ })).toBeInTheDocument();
+  });
+
+  it('keeps the expanded dock panel and composer reserve the same size across bottom panels', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Saved discoveries' }));
+    const panelFrame = document.querySelector('.simatu-attachment-expansion-inner');
+    expect(panelFrame).toBeInTheDocument();
+    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved');
+    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
+    expect(document.querySelector('.simatu-client-dock style')?.textContent).toContain('.simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)))');
+    fireEvent.click(screen.getByRole('button', { name: 'Calendar' }));
+    expect(document.querySelector('.simatu-attachment-expansion-inner')).toBe(panelFrame);
+    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved', 'is-dock-panel');
   });
 
   it('keeps the client dock fixed to the visible viewport', () => {
