@@ -24,7 +24,10 @@ describe('calendar booking synchronisation adapter', () => {
       createdAt: '2027-01-01T10:00:00.000Z',
     };
 
-    await expect(syncBookingToCalendar(pool, booking)).resolves.toEqual({ id: 'calendar-entry-1' });
+    await expect(syncBookingToCalendar(pool, booking)).resolves.toEqual({
+      id: 'calendar-entry-1', user_id: 'client-1', starts_at: '2027-01-15T08:00:00.000Z',
+      reminder_minutes_before: 30, status: 'confirmed',
+    });
     expect(pool.query).toHaveBeenCalledTimes(4);
     expect(pool.query.mock.calls[0][0]).toContain("entry_type, title");
     expect(pool.query.mock.calls[0][0]).toContain('ON CONFLICT (source_booking_id)');
