@@ -24,7 +24,7 @@ async function readTaxonomy() {
     pool.query(`SELECT id, name, slug, description, sort_order, is_active, publication_status,
                        image_url, image_jxl_url, image_alt_text, image_media_id
                 FROM public.moodboard_categories ORDER BY sort_order, name`),
-    pool.query(`SELECT s.id, s.category_id AS marketplace_category_id, s.name, s.slug,
+    pool.query(`SELECT s.id, s.category_id AS category_id, s.name, s.slug,
                        s.description, s.sort_order, s.is_active, s.publication_status,
                        s.image_url, s.image_jxl_url, s.image_alt_text, s.image_media_id
                 FROM public.moodboard_subcategories s
@@ -99,13 +99,13 @@ export default async (request) => {
       return json({ category: result.rows[0] }, 201);
     }
     if (!isCategory && request.method === 'POST') {
-      const categoryId = text(body.marketplace_category_id);
+      const categoryId = text(body.category_id);
       if (!uuid.test(categoryId)) return json({ error: 'A valid parent category is required.' }, 400);
       result = await pool.query(
         `INSERT INTO public.moodboard_subcategories
           (category_id, name, slug, description, sort_order, is_active, publication_status)
          VALUES ($1,$2,$3,$4,$5,$6,$7)
-         RETURNING id, category_id AS marketplace_category_id, name, slug, description,
+         RETURNING id, category_id AS category_id, name, slug, description,
                    sort_order, is_active, publication_status, image_url, image_jxl_url,
                    image_alt_text, image_media_id`,
         [categoryId, name, slug, description, sortOrder, isActive, publicationStatus]
@@ -130,7 +130,7 @@ export default async (request) => {
         name=$2, slug=$3, description=$4, sort_order=$5, is_active=$6,
         publication_status=$7, updated_at=now()
        WHERE id=$1
-       RETURNING id, category_id AS marketplace_category_id, name, slug, description,
+       RETURNING id, category_id AS category_id, name, slug, description,
                  sort_order, is_active, publication_status, image_url, image_jxl_url,
                  image_alt_text, image_media_id`,
       [id, name, slug, description, sortOrder, isActive, publicationStatus]
