@@ -9,5 +9,12 @@
       "docs/implementation"
     ],
     "reason": "The approved SIM-056 plan explicitly requires updating the existing platform data governance/information lifecycle policy and client/provider data capture and consent standard. Both files reside under docs/governance and docs/implementation, which were omitted from the registered scope despite being named in the approved plan. Add only these two document directories; no source code, API, schema, Auth, storage, payment or deployment scope is added."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T10:58:23.570Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52952115729",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52952115729"
   }
 }

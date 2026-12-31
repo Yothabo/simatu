@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-055",
-  "updatedAt": "2026-12-31T10:57:07.794Z",
+  "updatedAt": "2026-12-31T10:58:22.919Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -529,11 +529,13 @@
       "dependsOn": [],
       "scope": [
         "docs/architecture",
+        "docs/governance",
+        "docs/implementation",
         "docs/policies",
-        "src",
         "server/functions",
-        "tests",
-        "tasks/register.json"
+        "src",
+        "tasks/register.json",
+        "tests"
       ],
       "objective": "Define and implement the service marketplace's trust and safety controls for independent providers and clients, including privacy, provider verification, home visits, disputes, complaints, cancellation and appeal processes.",
       "acceptanceCriteria": [
@@ -622,7 +624,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T10:57:07.794Z",
+      "updatedAt": "2026-12-31T10:58:22.919Z",
       "workstream": "service-marketplace",
       "queueSequence": 33,
       "blocksProduction": false,
@@ -670,7 +672,19 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-31T10:57:07.794Z"
+      "pausedAt": "2026-12-31T10:57:07.794Z",
+      "scopeAmendments": [
+        {
+          "added": [
+            "docs/governance",
+            "docs/implementation"
+          ],
+          "reason": "The approved SIM-056 plan explicitly requires updating the existing platform data governance/information lifecycle policy and client/provider data capture and consent standard. Both files reside under docs/governance and docs/implementation, which were omitted from the registered scope despite being named in the approved plan. Add only these two document directories; no source code, API, schema, Auth, storage, payment or deployment scope is added.",
+          "amendedAt": "2026-12-31T10:58:22.919Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        }
+      ]
     },
     {
       "id": "SIM-057",
