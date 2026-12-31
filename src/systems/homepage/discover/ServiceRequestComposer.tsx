@@ -43,6 +43,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
+  const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
@@ -315,15 +316,21 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       element.style.height = `${interruptedHeight}px`;
       dockAnimationRef.current = null;
     };
-  }, [dockPanel]);
+  }, [dockPanel, chatAttachmentOpen]);
 
   useEffect(() => {
-    if (dockPanel !== 'attachments') return;
+    if (dockPanel !== 'attachments' && !chatAttachmentOpen) return;
     const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!attachmentMenuRef.current?.contains(event.target as Node)) setDockPanelSmoothly(null);
+      if (!attachmentMenuRef.current?.contains(event.target as Node)) {
+        if (dockPanel === 'attachments') setDockPanelSmoothly(null);
+        setChatAttachmentOpen(false);
+      }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDockPanelSmoothly(null);
+      if (event.key === 'Escape') {
+        if (dockPanel === 'attachments') setDockPanelSmoothly(null);
+        setChatAttachmentOpen(false);
+      }
     };
     document.addEventListener('pointerdown', closeOnOutsideClick);
     document.addEventListener('keydown', closeOnEscape);
@@ -543,11 +550,22 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>
 
       <div className={`simatu-request-area ${libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
+      {dockPanel === 'conversations' && chatThreadOpen && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
+        <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+        <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+      </div>}
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className="simatu-attachment-wrap">
-          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments'} onClick={() => setDockPanelSmoothly(dockPanel === 'attachments' ? null : 'attachments')}><FaPaperclip aria-hidden="true" /></button>
+          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' || chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' || chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments' || (dockPanel === 'conversations' && chatThreadOpen && chatAttachmentOpen)} onClick={() => {
+             if (dockPanel === 'conversations' && chatThreadOpen) {
+               setChatAttachmentOpen((open) => !open);
+             } else {
+               setChatAttachmentOpen(false);
+               setDockPanelSmoothly(dockPanel === 'attachments' ? null : 'attachments');
+             }
+           }}><FaPaperclip aria-hidden="true" /></button>
         </div>
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? 'Message...' : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim()) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
