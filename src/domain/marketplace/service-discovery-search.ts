@@ -15,10 +15,10 @@ const CATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
   'beauty-grooming': ['hairdresser', 'hair salon', 'barber', 'braids', 'nails', 'makeup artist', 'beautician', 'spa'],
   'home-property': ['building', 'construction', 'renovation', 'home repair', 'house repairs', 'property repairs', 'tradesperson', 'builder', 'bricklayer', 'tiler', 'plasterer', 'drywall'],
   'technology-digital': ['computer', 'laptop', 'phone', 'website', 'software', 'it technician', 'tech support'],
-  'african-traditional': ['traditional clothing', 'cultural craft', 'heritage craft', 'traditional wear', 'indigenous craft', 'traditional artisan', 'beadwork'],
+  'african-traditional': ['traditional clothing', 'cultural craft', 'heritage craft', 'traditional wear', 'indigenous craft', 'traditional artisan', 'artisan', 'beadwork'],
   'fashion-textile-services': ['seamstress', 'dressmaker', 'tailor', 'clothing repair', 'alterations', 'fashion designer'],
   automotive: ['mechanic', 'car repair', 'vehicle repair', 'panel beater', 'car service'],
-  'events-entertainment': ['event planner', 'party planner', 'dj', 'entertainer'],
+  'events-entertainment': ['event planner', 'party planner', 'event coordination', 'event coordinator', 'dj', 'entertainer'],
   'food-catering': ['chef', 'cook', 'catering', 'meal preparation'],
   'education-skills': ['tutor', 'teacher', 'lessons', 'training', 'coach'],
   'health-wellness': ['therapist', 'wellness', 'health practitioner'],
@@ -33,6 +33,7 @@ const CATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
 };
 
 const SUBCATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
+  'coordination': ['event coordination', 'event coordinator', 'on the day coordination'],
   'traditional-tailoring': ['traditional tailor', 'traditional clothing alterations', 'cultural clothing tailor'],
   'traditional-wear-design-and-made-to-measure-manufacturing': ['cultural wear', 'traditional wear', 'made to measure cultural attire'],
   beadwork: ['beadwork', 'bead work', 'beads', 'custom beadwork', 'bead artist'],
@@ -69,7 +70,7 @@ const SUBCATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const normalizeDiscoveryQuery = (value: string): string =>
-  value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\\s+/g, ' ');
+  value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 
 const scoreMatch = (query: string, label: string, terms: readonly string[]): { score: number; matchedTerm: string } | null => {
   const normalizedLabel = normalizeDiscoveryQuery(label);
