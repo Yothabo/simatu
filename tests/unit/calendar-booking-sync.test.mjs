@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from 'vitest';
+import { syncBookingToCalendar } from '../../server/functions/_shared/calendar-booking-sync.mjs';
+
+describe('calendar booking synchronisation adapter', () => {
+  it('requires an authoritative committed booking reference', async () => {
+    const pool = { query: vi.fn() };
+    await expect(syncBookingToCalendar(pool, { clientId: 'client-1' }))
+      .rejects.toThrow('A committed booking with id, clientId, startsAt and serviceName is required.');
+    expect(pool.query).not.toHaveBeenCalled();
+  });
+
+  it('upserts a provider booking into the client calendar idempotently', async () => {
+    const pool = { query: vi.fn().mockResolvedValue({ rows: [{ id: 'calendar-entry-1' }] }) };
+    const booking = {
+      id: 'booking-1',
+      clientId: 'client-1',
+      providerId: 'provider-1',
+      providerName: 'Provider One',
+      serviceName: 'Home cleaning',
+      startsAt: '2027-01-15T08:00:00.000Z',
+      endsAt: '2027-01-15T10:00:00.000Z',
+      timezone: 'Africa/Johannesburg',
+      status: 'confirmed',
+      createdAt: '2027-01-01T10:00:00.000Z',
+    };
+
+    await expect(syncBookingToCalendar(pool, booking)).resolves.toEqual({ id: 'calendar-entry-1' });
+    expect(pool.query).toHaveBeenCalledOnce();
+    expect(pool.query.mock.calls[0][0]).toContain("entry_type, title");
+    expect(pool.query.mock.calls[0][0]).toContain('ON CONFLICT (user_id, source_booking_id)');
+    expect(pool.query.mock.calls[0][1]).toEqual([
+      'client-1','Home cleaning','',booking.startsAt,booking.endsAt,booking.timezone,
+      'confirmed','booking-1','provider-1','Provider One',booking.createdAt,
+    ]);
+  });
+});
