@@ -28,7 +28,7 @@ function TextEditTrigger({ value, onEdit }: TextEditTriggerProps) {
   );
 }
 type CategoryDraft = MoodboardItem & { dbId?: string; slug?: string; publicationStatus?: 'draft' | 'published' | 'archived'; isActive?: boolean; imageMediaId?: string | null };
-type SubcategoryDraft = DiscoverySubcategory & { dbId?: string; slug?: string; marketplaceCategoryId?: string; publicationStatus?: 'draft' | 'published' | 'archived'; isActive?: boolean; imageMediaId?: string | null };
+type SubcategoryDraft = DiscoverySubcategory & { dbId?: string; slug?: string; categoryId?: string; publicationStatus?: 'draft' | 'published' | 'archived'; isActive?: boolean; imageMediaId?: string | null };
 
 const categoryImageOverlayButton: React.CSSProperties = {
   position: 'absolute', zIndex: 3, top: 'auto', bottom: 'clamp(160px, 22vh, 210px)', left: '50%', right: 'auto', transform: 'translateX(-50%)', width: 38, height: 38,
@@ -98,13 +98,13 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
         } as CategoryDraft;
       });
       const subcategories = (Array.isArray(data.subcategories) ? data.subcategories : []).map((item: any) => {
-        const category = categories.find((entry: CategoryDraft) => entry.dbId === item.marketplace_category_id);
+        const category = categories.find((entry: CategoryDraft) => entry.dbId === item.category_id);
         const fallback = category ? getSubcategories(category.id).find((entry) => entry.id === item.slug) : undefined;
         return {
           id: String(item.id),
           dbId: String(item.id),
           slug: String(item.slug || ''),
-          marketplaceCategoryId: String(item.marketplace_category_id),
+          categoryId: String(item.category_id),
           title: String(item.name || item.slug),
           image: String(item.image_url || fallback?.image || ''),
           imageJxl: item.image_jxl_url || undefined,
@@ -138,10 +138,10 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
     return data;
   };
 
-  const uploadMarketplaceImage = async (type: 'category' | 'subcategory', id: string, altText: string, file: File) => {
+  const uploadMoodboardImage = async (type: 'category' | 'subcategory', id: string, altText: string, file: File) => {
     setUploadingImage(true);
     try {
-      const optimized = await optimizeMarketplaceImage(file);
+      const optimized = await optimizeMoodboardImage(file);
       const form = new FormData();
       form.append(type === 'category' ? 'category_id' : 'subcategory_id', id);
       form.append('alt_text', altText);
@@ -165,7 +165,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
   const openMarket = (market: CategoryDraft) => {
     setActiveMarket(market);
     setCategoryDraft({ ...market });
-    const stored = allSubcategories.filter((item) => item.marketplaceCategoryId === market.dbId && item.isActive !== false);
+    const stored = allSubcategories.filter((item) => item.categoryId === market.dbId && item.isActive !== false);
     setSubcategoryDrafts(stored.length || allSubcategories.length ? stored : getSubcategories(market.id).map((item) => ({ ...item })));
     setIsAddingSubcategory(false);
   };
@@ -194,7 +194,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
   const subcategoryPayload = (item: SubcategoryDraft, overrides: Record<string, unknown> = {}) => ({
     type: 'subcategory',
     id: item.dbId || item.id,
-    marketplace_category_id: item.marketplaceCategoryId || categoryDraft?.dbId,
+    category_id: item.categoryId || categoryDraft?.dbId,
     name: item.title,
     slug: item.slug || slugify(item.title),
     description: item.description,
@@ -213,7 +213,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
         if (!title || !categoryDraft?.dbId) return toast.error('A title and parent category are required.');
         const payload = {
           type: 'subcategory',
-          marketplace_category_id: categoryDraft.dbId,
+          category_id: categoryDraft.dbId,
           name: title,
           slug: slugify(title),
           description: newSubcategoryDescription.trim(),
@@ -226,7 +226,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
           id: result.subcategory.id,
           dbId: result.subcategory.id,
           slug: result.subcategory.slug,
-          marketplaceCategoryId: result.subcategory.marketplace_category_id,
+          categoryId: result.subcategory.category_id,
           title: result.subcategory.name,
           description: result.subcategory.description || '',
           image: '',
@@ -236,7 +236,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
           isActive: true,
         };
         if (pendingImageFile) {
-          const media = await uploadMarketplaceImage('subcategory', created.id, created.title, pendingImageFile);
+          const media = await uploadMoodboardImage('subcategory', created.id, created.title, pendingImageFile);
           created = { ...created, image: media.image_url, imageJxl: media.image_jxl_url, alt: media.alt_text, imageMediaId: media.id };
         }
         setSubcategoryDrafts((items) => [...items, created]);
@@ -248,7 +248,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
         toast.success('Subcategory saved as a draft.');
       } else if (editingField === 'category-image') {
         if (!pendingImageFile || !categoryDraft?.dbId) return toast.error('Choose an image file first.');
-        const media = await uploadMarketplaceImage('category', categoryDraft.dbId, categoryDraft.category, pendingImageFile);
+        const media = await uploadMoodboardImage('category', categoryDraft.dbId, categoryDraft.category, pendingImageFile);
         const updated = { ...categoryDraft, image: media.image_url, imageJxl: media.image_jxl_url, alt: media.alt_text, imageMediaId: media.id };
         setCategoryDraft(updated);
         setActiveMarket(updated);
@@ -258,7 +258,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
         const id = editingField.slice('subcategory-image-'.length);
         const current = subcategoryDrafts.find((item) => item.id === id);
         if (!pendingImageFile || !current) return toast.error('Choose an image file first.');
-        const media = await uploadMarketplaceImage('subcategory', id, current.title, pendingImageFile);
+        const media = await uploadMoodboardImage('subcategory', id, current.title, pendingImageFile);
         const updated = { ...current, image: media.image_url, imageJxl: media.image_jxl_url, alt: media.alt_text, imageMediaId: media.id };
         setSubcategoryDrafts((items) => items.map((item) => item.id === id ? updated : item));
         setAllSubcategories((items) => items.map((item) => item.id === id ? updated : item));
@@ -326,7 +326,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
         isActive: true,
       };
       if (pendingImageFile) {
-        const media = await uploadMarketplaceImage('category', created.dbId!, created.category, pendingImageFile);
+        const media = await uploadMoodboardImage('category', created.dbId!, created.category, pendingImageFile);
         created = { ...created, image: media.image_url, imageJxl: media.image_jxl_url, alt: media.alt_text, imageMediaId: media.id };
       }
       setManagedMarkets((items) => [...items, created]);
@@ -402,7 +402,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
 
   return (
     <>
-    <div className="admin-marketplace-moodboard" aria-label="Moodboard category management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
+    <div className="admin-moodboard-moodboard" aria-label="Moodboard category management" style={activeMarket ? { width: '100%', height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', margin: 0, padding: 0 } : undefined}>
       {!activeMarket || !categoryDraft ? (
         <AdminMoodboardLayoutPreview
           items={managedMarkets}
@@ -416,9 +416,9 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
         />
       ) : (
         <main style={{ height: '100%', minHeight: 0, maxHeight: '100dvh', overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column', background: '#111', color: '#f4f1ec', width: '100%', maxWidth: '100%', margin: 0, padding: 0, boxSizing: 'border-box' }}>
-          <header className="admin-marketplace-category-header">
-            <button type="button" className="admin-marketplace-category-action" onClick={returnToTiles} aria-label="Moodboard" title="Moodboard"><FaPalette aria-hidden="true" /></button>
-            <button type="button" className="admin-marketplace-category-action" onClick={() => setCategoryMenuOpen((open) => !open)} aria-label="Category options" aria-expanded={categoryMenuOpen} title="Category options"><FaEllipsisV aria-hidden="true" /></button>
+          <header className="admin-moodboard-category-header">
+            <button type="button" className="admin-moodboard-category-action" onClick={returnToTiles} aria-label="Moodboard" title="Moodboard"><FaPalette aria-hidden="true" /></button>
+            <button type="button" className="admin-moodboard-category-action" onClick={() => setCategoryMenuOpen((open) => !open)} aria-label="Category options" aria-expanded={categoryMenuOpen} title="Category options"><FaEllipsisV aria-hidden="true" /></button>
             {categoryMenuOpen && <div role="menu" style={{ position: 'absolute', top: 48, right: 16, width: 200, display: 'grid', gap: 2, padding: 6, border: '1px solid rgba(255,255,255,.14)', borderRadius: 10, background: '#262626', boxShadow: '0 12px 32px rgba(0,0,0,.35)', zIndex: 20 }}>
               <button type="button" role="menuitem" onClick={() => void updateCategoryStatus(activeMarket.publicationStatus === 'published' ? 'draft' : 'published')} style={{ textAlign: 'left', border: 0, borderRadius: 6, background: 'transparent', color: '#f4f1ec', padding: '11px 12px', cursor: 'pointer' }}>{activeMarket.publicationStatus === 'published' ? 'Unpublish category' : 'Publish category'}</button>
               <button type="button" role="menuitem" onClick={() => void updateCategoryStatus('archived', false)} style={{ textAlign: 'left', border: 0, borderRadius: 6, background: 'transparent', color: '#f0a5a5', padding: '11px 12px', cursor: 'pointer' }}>Archive category</button>
@@ -442,7 +442,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
             </div>
           </section>
           <section style={{ flex: '1 1 auto', minHeight: 290, height: 'auto', display: 'flex', flexDirection: 'column', padding: '0 clamp(16px, 4vw, 48px)', margin: 0, width: '100%', boxSizing: 'border-box', overflow: 'visible' }}>
-            <Swiper className="admin-marketplace-subcategory-swiper" modules={[A11y, Keyboard, Navigation, Pagination]} slidesPerView="auto" slidesPerGroup={1} spaceBetween={16} speed={520} threshold={6} resistanceRatio={0.85} roundLengths watchSlidesProgress navigation={subcategoryDrafts.length > 2} pagination={subcategoryDrafts.length > 0 ? { clickable: true } : false} keyboard={{ enabled: true, onlyInViewport: true }} grabCursor slideToClickedSlide watchOverflow loop={false} aria-label={categoryDraft.category + ' subcategories'} style={{ width: '100%', height: 'auto', minHeight: 290, flex: '0 0 auto', padding: 0, overflow: 'visible', alignItems: 'flex-start', position: 'relative', '--swiper-theme-color': '#f4f1ec' } as React.CSSProperties}>
+            <Swiper className="admin-moodboard-subcategory-swiper" modules={[A11y, Keyboard, Navigation, Pagination]} slidesPerView="auto" slidesPerGroup={1} spaceBetween={16} speed={520} threshold={6} resistanceRatio={0.85} roundLengths watchSlidesProgress navigation={subcategoryDrafts.length > 2} pagination={subcategoryDrafts.length > 0 ? { clickable: true } : false} keyboard={{ enabled: true, onlyInViewport: true }} grabCursor slideToClickedSlide watchOverflow loop={false} aria-label={categoryDraft.category + ' subcategories'} style={{ width: '100%', height: 'auto', minHeight: 290, flex: '0 0 auto', padding: 0, overflow: 'visible', alignItems: 'flex-start', position: 'relative', '--swiper-theme-color': '#f4f1ec' } as React.CSSProperties}>
               {subcategoryDrafts.map((sub) => (
                 <SwiperSlide key={sub.id} style={{ width: 230, height: 290, flexShrink: 0 }}>
                   <article className="discovery-subcategory-card" style={{ position: 'relative', display: 'block', width: 230, height: 290, padding: 0, textAlign: 'left', border: 0, borderRadius: 3, background: '#111', color: '#fff', overflow: 'hidden' }}>
