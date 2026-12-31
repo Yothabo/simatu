@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-058",
+  "command": "checkpoint",
+  "taskId": "SIM-066",
+  "args": {
+    "note": "Owner explicitly authorized necessary destructive cleanup after the implementation plan. Applied SIM-066 migrations 20261231_001, 20261231_002 and 20261231_003 to Supabase test project tudcfupmilawoakmsrum. Post-migration read-only verification confirms six retained public tables, 18 categories, 173 subcategories, one active Super Admin/Auth identity, zero public application functions and read-only browser taxonomy grants. Legacy products/marketplace-media storage objects must be deleted through the Storage API; SQL deletion is prohibited. Added scripts/retire-legacy-storage.mjs for this remaining operation. No production deployment or protected branch operation."
+  }
+}
