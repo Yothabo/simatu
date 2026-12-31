@@ -51,7 +51,9 @@ Task-only governance changes use the dedicated **Simatu Task Governance** workfl
 Follow `AGENTS.md` for repository, branch, task, security and Supabase migration governance. Never commit or push to `main`; never integrate into `beta` without explicit authorization.
 
 ## Documentation
-The active product direction is a service-provider marketplace. Clients discover independent providers, submit service requests and pay providers directly.
+The current product scope and service-only boundary are defined in `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. The service request and booking lifecycle is defined in `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. The provider commission and wallet model is documented separately as an approval draft in `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md`; it is not approved for implementation.
+
+Use `docs/DOCUMENTATION_STATUS.md` as the documentation authority and status index. Historical retail/product/store documents are not active product requirements. Preserve generic security, privacy, identity, transaction-integrity, testing and release controls where applicable.
 
 ## Environment and security
 - Keep credentials and private environment values in local environment files.

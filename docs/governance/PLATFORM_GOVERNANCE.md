@@ -1,3 +1,7 @@
+> **Service-only product boundary (31 December 2026):** Simatu is a service-provider marketplace, not a goods marketplace. Use `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md` as product authority. Retail storefront, product catalogue, inventory, cart, checkout and goods-order assumptions are historical and superseded for active product scope. Client service payments are provider-direct. Provider commission/wallet remains an unapproved draft.
+
+---
+
 # Platform Governance
 
 ## Document Control
