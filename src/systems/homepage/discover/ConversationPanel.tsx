@@ -59,11 +59,11 @@ const INITIAL_CONVERSATIONS: DemoConversation[] = [
 
 interface ConversationPanelProps {
   onClose?: () => void;
-  draft: string;
   onDraftChange: (value: string) => void;
+  onThreadChange: (open: boolean) => void;
 }
 
-const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, draft, onDraftChange }) => {
+const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, onDraftChange, onThreadChange }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
   const activeConversation = useMemo(
@@ -73,6 +73,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, draft, o
 
   const selectConversation = (id: string) => {
     setActiveConversationId(id);
+    onThreadChange(true);
     setConversations((current) => current.map((conversation) => (
       conversation.id === id ? { ...conversation, unread: 0 } : conversation
     )));
@@ -153,7 +154,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, draft, o
       ) : (
         <section className="simatu-conversation-thread" aria-label={activeConversation.provider + ' conversation'}>
           <header className="simatu-conversation-thread-heading">
-            <button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => setActiveConversationId('')}><FaArrowLeft aria-hidden="true" /></button>
+            <button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setActiveConversationId(''); onThreadChange(false); }}><FaArrowLeft aria-hidden="true" /></button>
             <span className="simatu-conversation-avatar" aria-hidden="true">{activeConversation.provider.slice(0, 1)}</span>
             <strong>{activeConversation.provider}</strong>
           </header>
