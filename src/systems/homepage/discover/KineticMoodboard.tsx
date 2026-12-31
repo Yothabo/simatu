@@ -850,9 +850,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         category={selectedCategoryItem?.category || ''}
         subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
         onHome={returnToMoodboard}
-        onExploreRandomly={() => {
-          if (tiles.length) openDiscovery(tiles[Math.floor(Math.random() * tiles.length)]);
-        }}
       />}
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
         <MoodboardPredictiveSearch

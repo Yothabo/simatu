@@ -74,9 +74,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
         .simatu-client-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:3px auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
-        .simatu-nav-button{display:grid;place-items:center;justify-self:center;width:46px;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font-size:19px;cursor:pointer;transition:background .18s ease,color .18s ease}
-        .simatu-nav-button[aria-current=page]{color:var(--hp-color-text)}
-        .simatu-nav-button:hover{background:var(--hp-color-surface);color:var(--hp-color-text)}
+        .simatu-nav-button{display:grid;place-items:center;justify-self:center;width:46px;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font-size:19px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:6px 8px max(6px,env(safe-area-inset-bottom));border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-client-nav{min-height:52px;margin-top:2px;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button{transition:none}}
