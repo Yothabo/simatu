@@ -64,6 +64,16 @@ describe('Moodboard taxonomy', () => {
     expect(DISCOVERY_MARKETS.some((market) => /pharmaceutical|digital products|hobbies & collecting/i.test(market.category))).toBe(false);
   });
 
+  it('keeps every customer-facing subcategory title concise and service-only', () => {
+    const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
+    expect(all.every((item) => item.title.trim().length <= 60)).toBe(true);
+    expect(all.some((item) => /[.!?]$/.test(item.title.trim()))).toBe(false);
+    expect(all.some((item) => /\\b(products?|goods?|retail|storefront|inventory|ready[- ]made|for sale|stock)\\b/i.test(item.title))).toBe(false);
+    expect(getSubcategories('african-traditional').every((item) =>
+      /commission|tailor|styling|consulting|preparation|beadwork|textile/i.test(item.title)
+    )).toBe(true);
+  });
+
   it('keeps an 8×8 Moodboard manifest with distinct imagery and category destinations', () => {
     expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
     expect(MOODBOARD_TILE_MANIFEST.filter((entry) => !entry.subcategorySlug)).toHaveLength(18);
