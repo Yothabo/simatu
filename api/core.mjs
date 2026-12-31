@@ -3,10 +3,12 @@ import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 async function dispatch(request) {
   const incomingUrl = new URL(request.url);
   const route = incomingUrl.searchParams.get('__simatu_route');
-  if (route !== 'activity') return Response.json({ error: 'API route not found.' }, { status: 404 });
+  if (!['activity', 'provider-discovery'].includes(route)) return Response.json({ error: 'API route not found.' }, { status: 404 });
   incomingUrl.searchParams.delete('__simatu_route');
-  incomingUrl.pathname = '/api/activity';
-  const module = await import('../server/functions/activity.mjs');
+  const module = route === 'provider-discovery'
+    ? await import('../server/functions/provider-discovery.mjs')
+    : await import('../server/functions/activity.mjs');
+  incomingUrl.pathname = route === 'provider-discovery' ? '/api/provider-discovery' : '/api/activity';
   const method = request.method.toUpperCase();
   const init = { method, headers: request.headers };
   if (method !== 'GET' && method !== 'HEAD' && request.body) {
