@@ -240,3 +240,20 @@ The following remain unresolved and must be closed by the owner with appropriate
 This document remains a draft until the platform owner and relevant South African legal/privacy advisers approve it. Approval must be versioned and recorded. No feature or category may be treated as authorised merely because it is described here.
 
 Review at least annually and whenever product scope, law, regulator guidance, processing purposes, provider categories, payment flows or material risks change.
+
+
+## 15. Policy adoption and operational evidence
+
+Before this policy is treated as operational, the policy owner must maintain an adoption record containing:
+- the approved policy version, approving authority and effective date;
+- the categories and capabilities to which the policy applies;
+- the accountable owner for provider admission, safety incidents, complaints, privacy and security;
+- the approved provider evidence/check matrix for each enabled category;
+- the complaint intake, urgent escalation and appeal routes that are actually staffed;
+- the approved privacy notices, provider terms and client-facing disclosures;
+- the retention schedule and access roles for provider, client and incident records;
+- the operator agreements and cross-border assessments for enabled systems;
+- the training/acknowledgement record for personnel with operational duties; and
+- the review date and any accepted exceptions with owner, rationale and expiry.
+
+A policy statement must not be represented as an implemented control until the relevant process, accountable owner, system capability and evidence are in place. Any gap must be recorded as a launch dependency rather than concealed by a public verification label or generic assurance. Material deviations require documented approval and a review date.
