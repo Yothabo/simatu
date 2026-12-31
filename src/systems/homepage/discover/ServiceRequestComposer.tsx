@@ -11,6 +11,7 @@ export interface ServiceRequestDraft {
 
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
+type CalendarNotification = { id: string; title: string; message: string; createdAt: string; readAt: string | null };
 type CalendarEntry = { id: string; type: 'personal_plan' | 'provider_booking'; title: string; description: string; startsAt: string; endsAt: string | null; timezone: string; reminderMinutesBefore: number | null; status: string; sourceBookingId: string | null; providerName: string | null; serviceName: string | null; bookedAt: string | null; createdAt: string; updatedAt: string };
 
 const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
@@ -44,6 +45,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
   const [calendarEntries, setCalendarEntries] = useState<CalendarEntry[]>([]);
+  const [calendarNotifications, setCalendarNotifications] = useState<CalendarNotification[]>([]);
   const [calendarLoading, setCalendarLoading] = useState(false);
   const [calendarError, setCalendarError] = useState('');
   const [calendarTitle, setCalendarTitle] = useState('');
@@ -95,6 +97,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Unable to load your calendar.');
       setCalendarEntries(Array.isArray(payload.entries) ? payload.entries : []);
+      setCalendarNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
     } catch (error) {
       setCalendarError(error instanceof Error ? error.message : 'Unable to load your calendar.');
     } finally {
@@ -351,6 +354,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-calendar-editor-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
         .simatu-calendar-editor-actions,.simatu-calendar-actions{display:flex;flex-wrap:wrap;gap:8px}
         .simatu-calendar-editor-actions button,.simatu-calendar-actions button{padding:7px 10px;border:1px solid var(--hp-color-border);border-radius:9px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) 10px/1.2 var(--hp-font-family);cursor:pointer}
+        .simatu-calendar-notification{display:grid;gap:4px;padding:8px;border-radius:10px;background:var(--hp-color-background)}
         .simatu-library-panel[aria-label="Calendar"] .simatu-activity-group{display:grid;gap:8px}
         .simatu-library-panel[aria-label="Calendar"] .simatu-activity-list{gap:8px}
         .simatu-activity-filters{gap:8px;padding:0 4px}
@@ -455,6 +459,14 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   </div>
                 </div>
                 <p className="simatu-library-empty">This is your personal plan, not a confirmed provider booking. Reminders are sent by email, with an in-app reminder record kept by Simatu.</p>
+              </section>}
+              {calendarNotifications.length > 0 && <section className="simatu-activity-group" aria-label="Recent calendar reminders">
+                <h3 className="simatu-activity-group-heading">Recent reminders</h3>
+                <div className="simatu-activity-list">{calendarNotifications.slice(0, 5).map((notification) => <article className="simatu-calendar-notification" key={notification.id}>
+                  <span className="simatu-activity-title">{notification.title}</span>
+                  <span className="simatu-activity-detail">{notification.message}</span>
+                  <span className="simatu-activity-meta">{formatBookingDate(notification.createdAt.slice(0, 10))}</span>
+                </article>)}</div>
               </section>}
             </>}
           </div>}
