@@ -85,7 +85,7 @@ This was a documentation-only GitHub change. No application source, database sch
 ### Repository change record
 - Branch: `codex/simatu-work`
 - Pre-reconciliation baseline: `108110adc81ac780d86ee9db45df44f6d6422904`
-- Reconciliation head at this checkpoint: `9a4b7b9fcc9e7162a06a99d3b357ef895d4d4e41`
-- Changes relative to baseline: 146 files; 56 commits.
+- Reconciliation checkpoint: 31 December 2026; use the Git branch reference for the current head.
+- Changes relative to baseline: 146 files; 57 commits.
 - Markdown inventory: 154 files; 146 changed, 8 reviewed and intentionally retained unchanged.
 - Protected `main` and `beta` were not used as work branches or targets.
