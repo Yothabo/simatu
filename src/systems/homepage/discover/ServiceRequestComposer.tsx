@@ -21,9 +21,10 @@ interface ServiceRequestComposerProps {
   recentCategories?: RecentCategory[];
   onSavedDiscoverySelect?: (item: SavedDiscovery) => void;
   onRecentCategorySelect?: (category: string) => void;
+  onLibraryPanelChange?: (open: boolean) => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
@@ -34,6 +35,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockAnimationRef = useRef<Animation | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   const hasDraft = Boolean(description.trim() || images.length);
+  const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
+
+  useEffect(() => {
+    onLibraryPanelChange?.(libraryPanelOpen);
+  }, [libraryPanelOpen, onLibraryPanelChange]);
 
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
 
@@ -83,10 +89,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useEffect(() => {
     if (dockPanel !== 'attachments') return;
     const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!attachmentMenuRef.current?.contains(event.target as Node)) setAttachmentMenuOpen(false);
+      if (!attachmentMenuRef.current?.contains(event.target as Node)) setDockPanel(null);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAttachmentMenuOpen(false);
+      if (event.key === 'Escape') setDockPanel(null);
     };
     document.addEventListener('pointerdown', closeOnOutsideClick);
     document.addEventListener('keydown', closeOnEscape);
@@ -179,6 +185,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
+      {!libraryPanelOpen && <>
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
@@ -195,6 +202,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
         </div>)}
       </div>}
+      </>}
 
       <nav className="simatu-client-nav" aria-label="Client navigation">
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} title="Explore" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}<span>Explore</span></button>
