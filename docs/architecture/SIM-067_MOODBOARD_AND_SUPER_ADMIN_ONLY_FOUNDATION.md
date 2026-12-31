@@ -83,3 +83,6 @@ Do not delete historical migrations that are already part of the target project'
 - Removed invitation-acceptance behavior from the password-update page; password reset now updates the existing platform Super Admin account and signs out without calling a retired invitation endpoint.
 - Rewrote the SIM-066 reset record and database migration README to describe the verified final state and historical migration policy.
 - No additional hosted database changes or deployments were made.
+
+
+The Vercel route-map regression suite now asserts that the application exposes no provider/customer/store/product/booking/checkout routes, the password-update flow has no invitation acceptance dependency, the Store authorization helper is absent, and the disconnected Intelligence tree, discovery event client and unapplied service/booking/commission migrations remain absent.
