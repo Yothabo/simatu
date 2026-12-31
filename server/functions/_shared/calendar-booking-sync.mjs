@@ -43,8 +43,18 @@ export async function syncBookingToCalendar(pool, booking) {
     ],
   );
   const entry = result.rows[0];
-  if (entry.reminder_minutes_before !== null && !['cancelled','completed','missed'].includes(entry.status)) {
-    const scheduledFor = new Date(new Date(entry.starts_at).getTime() - entry.reminder_minutes_before * 60000);
+  const terminal = ['cancelled','completed','missed'].includes(entry.status);
+  const scheduledFor = entry.reminder_minutes_before === null || terminal
+    ? null
+    : new Date(new Date(entry.starts_at).getTime() - entry.reminder_minutes_before * 60000);
+  await pool.query(
+    `UPDATE public.client_calendar_reminder_deliveries
+     SET status='cancelled',updated_at=now()
+     WHERE entry_id=$1 AND status IN ('pending','failed','processing')
+       AND ($2::timestamptz IS NULL OR scheduled_for <> $2)`,
+    [entry.id,scheduledFor],
+  );
+  if (scheduledFor) {
     for (const channel of ['in_app', 'email']) {
       await pool.query(
         `INSERT INTO public.client_calendar_reminder_deliveries
