@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** This document's organisational identity and workforce controls apply to internal platform-owner personnel and authorised contractors, not independent marketplace service providers or clients by default. Provider onboarding and provider account status are product-domain workflows and must not be treated as employment or corporate membership. Historical store administration and retail KPI references are not active Simatu product requirements. Retain applicable least-privilege, access-review, role separation and audit controls. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and the identity/access authority documents.
+
+---
+
 # Parent Company Performance Management and KPI Framework
 
 ## Document Control
