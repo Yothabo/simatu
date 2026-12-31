@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { supabase } from '../../../utils/supabase';
+import { clientSupabase } from '../../../utils/client-supabase';
 import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
@@ -47,6 +47,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [calendarEntries, setCalendarEntries] = useState<CalendarEntry[]>([]);
   const [calendarNotifications, setCalendarNotifications] = useState<CalendarNotification[]>([]);
   const [calendarLoading, setCalendarLoading] = useState(false);
+  const [calendarSignedIn, setCalendarSignedIn] = useState(false);
+  const [calendarEmail, setCalendarEmail] = useState('');
+  const [calendarAuthLoading, setCalendarAuthLoading] = useState(false);
+  const [calendarAuthMessage, setCalendarAuthMessage] = useState('');
   const [calendarError, setCalendarError] = useState('');
   const [calendarTitle, setCalendarTitle] = useState('');
   const [calendarDescription, setCalendarDescription] = useState('');
@@ -82,21 +86,25 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     if (libraryPanelOpen) setLibraryPanelVisible(true);
   }, [libraryPanelOpen]);
 
-  const loadCalendar = React.useCallback(async () => {
+  const loadCalendar = React.useCallback(async (sessionToken?: string) => {
     setCalendarLoading(true);
     setCalendarError('');
     try {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
+      const token = sessionToken || (await clientSupabase.auth.getSession()).data.session?.access_token;
       if (!token) {
+        setCalendarSignedIn(false);
         setCalendarEntries([]);
         setCalendarNotifications([]);
-        setCalendarError('Sign in to save plans and receive calendar reminders.');
+        setCalendarError('');
         return;
       }
+      setCalendarSignedIn(true);
       const response = await fetch('/api/calendar', { headers: { Authorization: 'Bearer ' + token } });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Unable to load your calendar.');
+      if (!response.ok) {
+        if (response.status === 401) setCalendarSignedIn(false);
+        throw new Error(payload.error || 'Unable to load your calendar.');
+      }
       setCalendarEntries(Array.isArray(payload.entries) ? payload.entries : []);
       setCalendarNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
     } catch (error) {
@@ -108,6 +116,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   useEffect(() => {
     if (dockPanel === 'recent') void loadCalendar();
+  }, [dockPanel, loadCalendar]);
+
+  useEffect(() => {
+    const { data: { subscription } } = clientSupabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.access_token && dockPanel === 'recent') void loadCalendar(session.access_token);
+      if (!session) {
+        setCalendarSignedIn(false);
+        setCalendarEntries([]);
+        setCalendarNotifications([]);
+      }
+    });
+    return () => subscription.unsubscribe();
   }, [dockPanel, loadCalendar]);
 
   const selectCalendarDate = (dateKey: string) => {
@@ -132,7 +152,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       return;
     }
     try {
-      const { data } = await supabase.auth.getSession();
+      const { data } = await clientSupabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) throw new Error('Sign in to save a calendar plan.');
       const response = await fetch(editingCalendarEntryId ? '/api/calendar?id=' + encodeURIComponent(editingCalendarEntryId) : '/api/calendar', {
