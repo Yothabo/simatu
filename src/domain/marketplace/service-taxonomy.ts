@@ -235,10 +235,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "massage-and-beauty-therapy",
-      "title": "Massage And Beauty Therapy",
+      "title": "Beauty Therapy",
       "image": "https://picsum.photos/seed/simatu-beauty-grooming-massage-and-beauty-therapy/900/900",
-      "alt": "Massage And Beauty Therapy",
-      "description": "Massage And Beauty Therapy services from independent providers.",
+      "alt": "Beauty Therapy",
+      "description": "Non-clinical beauty therapy treatments provided by a qualified beauty practitioner.",
       "terms": [
         "massage and beauty therapy"
       ]
@@ -650,10 +650,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "digital-setup-and-training",
-      "title": "Digital Setup And Training",
+      "title": "Device & Software Setup",
       "image": "https://picsum.photos/seed/simatu-technology-digital-digital-setup-and-training/900/900",
-      "alt": "Digital Setup And Training",
-      "description": "Digital Setup And Training services from independent providers.",
+      "alt": "Device & Software Setup",
+      "description": "Installation, configuration and troubleshooting of devices and software.",
       "terms": [
         "digital setup and training"
       ]
@@ -722,10 +722,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "cultural-event-services",
-      "title": "Cultural Event Services",
+      "title": "Cultural Ceremony Services",
       "image": "https://picsum.photos/seed/simatu-african-traditional-cultural-event-services/900/900",
-      "alt": "Cultural Event Services",
-      "description": "Cultural Event Services services from independent providers.",
+      "alt": "Cultural Ceremony Services",
+      "description": "Specialist support for traditional and cultural ceremonies.",
       "terms": [
         "cultural event services"
       ]
@@ -978,30 +978,30 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "dj-services",
-      "title": "Dj Services",
+      "title": "DJ Services",
       "image": "https://picsum.photos/seed/simatu-events-entertainment-dj-services/900/900",
-      "alt": "Dj Services",
-      "description": "Dj Services services from independent providers.",
+      "alt": "DJ Services",
+      "description": "Music selection and DJ performance for events and private functions.",
       "terms": [
         "dj services"
       ]
     },
     {
       "id": "coordination",
-      "title": "Coordination",
+      "title": "Event Coordination",
       "image": "https://picsum.photos/seed/simatu-events-entertainment-coordination/900/900",
-      "alt": "Coordination",
-      "description": "Coordination services from independent providers.",
+      "alt": "Event Coordination",
+      "description": "Coordination of event schedules, suppliers and on-the-day logistics.",
       "terms": [
         "coordination"
       ]
     },
     {
       "id": "mc-and-hosting",
-      "title": "Mc And Hosting",
+      "title": "MC & Hosting",
       "image": "https://picsum.photos/seed/simatu-events-entertainment-mc-and-hosting/900/900",
-      "alt": "Mc And Hosting",
-      "description": "Mc And Hosting services from independent providers.",
+      "alt": "MC & Hosting",
+      "description": "Event hosting, announcements and programme facilitation.",
       "terms": [
         "mc and hosting"
       ]
@@ -1652,10 +1652,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "boarding",
-      "title": "Boarding",
+      "title": "Pet Boarding",
       "image": "https://picsum.photos/seed/simatu-pets-animal-care-boarding/900/900",
-      "alt": "Boarding",
-      "description": "Boarding services from independent providers.",
+      "alt": "Pet Boarding",
+      "description": "Short- and long-term supervised boarding for pets.",
       "terms": [
         "boarding"
       ]
@@ -1682,10 +1682,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "basic-animal-care",
-      "title": "Basic Animal Care",
+      "title": "General Pet Care",
       "image": "https://picsum.photos/seed/simatu-pets-animal-care-basic-animal-care/900/900",
-      "alt": "Basic Animal Care",
-      "description": "Basic Animal Care services from independent providers.",
+      "alt": "General Pet Care",
+      "description": "Everyday non-veterinary care and assistance for household pets.",
       "terms": [
         "basic animal care"
       ]
@@ -1804,10 +1804,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "printing-coordination",
-      "title": "Printing Coordination",
+      "title": "Print Production Coordination",
       "image": "https://picsum.photos/seed/simatu-creative-media-printing-coordination/900/900",
-      "alt": "Printing Coordination",
-      "description": "Printing Coordination services from independent providers.",
+      "alt": "Print Production Coordination",
+      "description": "Coordination of client print specifications, suppliers and production.",
       "terms": [
         "printing coordination"
       ]
@@ -1958,10 +1958,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "fencing",
-      "title": "Fencing",
+      "title": "Farm Fencing",
       "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-fencing/900/900",
-      "alt": "Fencing",
-      "description": "Fencing services from independent providers.",
+      "alt": "Farm Fencing",
+      "description": "Installation and repair of fencing for farms, livestock and agricultural land.",
       "terms": [
         "fencing"
       ]
@@ -1978,10 +1978,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "crop-support",
-      "title": "Crop Support",
+      "title": "Crop Care Services",
       "image": "https://picsum.photos/seed/simatu-agriculture-outdoor-crop-support/900/900",
-      "alt": "Crop Support",
-      "description": "Crop Support services from independent providers.",
+      "alt": "Crop Care Services",
+      "description": "Field support, crop monitoring and seasonal crop-care services.",
       "terms": [
         "crop support"
       ]
@@ -2060,10 +2060,10 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "personal-shopping-as-a-service",
-      "title": "Personal Shopping As A Service",
+      "title": "Personal Shopping Assistance",
       "image": "https://picsum.photos/seed/simatu-lifestyle-personal-assistance-personal-shopping-as-a-service/900/900",
-      "alt": "Personal Shopping As A Service",
-      "description": "Personal Shopping As A Service services from independent providers.",
+      "alt": "Personal Shopping Assistance",
+      "description": "A provider sources and purchases requested items on a client’s behalf.",
       "terms": [
         "personal shopping as a service"
       ]
