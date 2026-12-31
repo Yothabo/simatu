@@ -296,17 +296,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
     const startHeight = dockStartHeightRef.current ?? element.getBoundingClientRect().height;
     dockStartHeightRef.current = null;
-    const targetHeight = dockPanel ? element.scrollHeight : 0;
+    const panelFrame = element.querySelector<HTMLElement>('.simatu-attachment-expansion-inner');
+    const targetHeight = dockPanel ? (panelFrame?.getBoundingClientRect().height ?? element.scrollHeight) : 0;
     element.style.height = `${startHeight}px`;
 
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      element.style.height = dockPanel ? 'auto' : '0px';
+      element.style.height = `${targetHeight}px`;
       if (!dockPanel) setLibraryPanelVisible(false);
       return;
     }
 
     if (Math.abs(startHeight - targetHeight) < 1) {
-      element.style.height = dockPanel ? 'auto' : '0px';
+      element.style.height = `${targetHeight}px`;
       if (!dockPanel) setLibraryPanelVisible(false);
       return;
     }
@@ -322,7 +323,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
     animation.onfinish = () => {
       if (dockAnimationRef.current !== animation) return;
-      element.style.height = dockPanel ? 'auto' : '0px';
+      element.style.height = `${targetHeight}px`;
       animation.cancel();
       dockAnimationRef.current = null;
       if (!dockPanel) setLibraryPanelVisible(false);
@@ -407,7 +408,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-chat-inbox{visibility:hidden;min-height:102px;pointer-events:none}
-        .simatu-attachment-expansion-inner{min-height:0}
+        .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;overflow-y:auto;overscroll-behavior:contain}
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{min-height:48px;display:flex;align-items:center}
         .simatu-chat-attachment-slot .simatu-attachment-menu{width:100%}
@@ -421,7 +422,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-                .simatu-library-panel{max-height:min(34vh,260px);overflow-y:auto;padding:8px 5px 10px}
+                .simatu-library-panel{max-height:none;overflow:visible;padding:8px 5px 10px}
         .simatu-library-heading{display:flex;align-items:center;gap:8px;margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
