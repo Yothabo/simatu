@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** Architecture governance and technical-debt controls remain applicable. Historical store, storefront, inventory, product, checkout, order and retail integration examples are not active Simatu product requirements. Evaluate compliance against the service-only product baseline and current source tree. A past architecture approval cannot reinstate retired retail capabilities. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/DOCUMENTATION_STATUS.md`.
+
+---
+
 # Platform Technical Debt and Architecture Deviation Management Standard
 
 ## Document Control
