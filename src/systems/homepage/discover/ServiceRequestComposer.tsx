@@ -675,16 +675,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       <div className={`simatu-request-row ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
-        <div className="simatu-attachment-wrap">
-          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' || chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' || chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments' || (dockPanel === 'conversations' && chatThreadOpen && chatAttachmentOpen)} onClick={() => {
-             if (dockPanel === 'conversations' && chatThreadOpen) {
-               setChatAttachmentOpen((open) => !open);
-             } else {
-               setChatAttachmentOpen(false);
-               setDockPanelSmoothly(dockPanel === 'attachments' ? null : 'attachments');
-             }
-           }}><FaPaperclip aria-hidden="true" /></button>
-        </div>
+        {dockPanel === 'conversations' && chatThreadOpen && <div className="simatu-attachment-wrap">
+          <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
+        </div>}
         <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {dockPanel === 'conversations' && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
         {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
