@@ -13,5 +13,12 @@
       "Category-specific provider verification and safeguarding controls require operational implementation and South African legal review.",
       "Legal review remains required for platform legal role, regulated categories, screening, vulnerable-person and in-home services, insurance, deposits/refunds, tax and cross-border data processing."
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T11:21:30.697Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52955376762",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52955376762"
   }
 }

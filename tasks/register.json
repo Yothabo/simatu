@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-056",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-31T11:18:53.212Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-055",
+  "updatedAt": "2026-12-31T11:21:30.054Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -523,7 +523,7 @@
       "id": "SIM-056",
       "title": "Define provider trust, safety, privacy and South African operating policies",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
@@ -566,6 +566,10 @@
         "implement": {
           "evidence": "PLAN completed and committed at docs/architecture/SIM-056_SERVICE_MARKETPLACE_TRUST_SAFETY_PRIVACY_AND_OPERATING_POLICY_PLAN.md. Owner has given standing explicit authorization to make necessary Simatu changes and instructed not to repeatedly request approval. Scope is limited to four policy documents: create one authoritative service-only trust/safety/privacy/operating policy; rewrite platform data governance/information lifecycle; rewrite client/provider service complaints/disputes/appeals standards; rewrite data capture and consent standards. Preserve separate infrastructure vendor governance. No code, screens, API, schema, Auth, storage, payment/deposit workflow or deployment changes. South African primary sources checked: POPIA ss 19–22, 69, 72 and Information Regulator security-compromise guidance; CPA ss 17, 22–23, 26–28, 29, 48–49, 54 and 70; ECTA Chapter XI ss 73–78. Distinguish statute from operational recommendations and legal questions. No universal screening/background-check claims, platform client-money custody, fixed deposit/cancellation amounts or blanket intermediary immunity. Legal launch gates retained for platform legal character, regulated categories, screening, vulnerable clients/in-home safety, insurance, deposits/refunds and data transfers.",
           "completedAt": "2026-12-31T10:52:00.646Z"
+        },
+        "verify": {
+          "evidence": "SIM-056 policy implementation and verification completed on codex/simatu-work. Added the authoritative service-only marketplace trust, safety, privacy and operating policy; rewrote platform data governance and information lifecycle; rewrote complaint, dispute and appeal resolution standards; and rewrote client/provider data capture and consent standards. Removed obsolete store, product, order, inventory and fulfilment assumptions while keeping platform infrastructure vendor governance separate. Added a task-controller correction allowing committed implementation paths to be recorded during VERIFY when the approved plan and completed IMPLEMENT record are present, with regression coverage. GitHub Actions run 52954519144 passed task register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests. Final diff reviewed and task verification check recorded. No hosted database, Auth, storage, payment, deployment or production changes.",
+          "completedAt": "2026-12-31T11:21:30.053Z"
         }
       },
       "checkpoints": [
@@ -660,7 +664,14 @@
         ]
       },
       "finalDiffReviewed": true,
-      "outstanding": [],
+      "outstanding": [
+        "Client/provider accounts, communications, enquiry and messaging workflows remain deferred for separate product design.",
+        "Booking, reservation, availability, deposit and payment systems remain deferred for separate product and legal design.",
+        "Client/provider screens and report/block/emergency contact workflows remain deferred.",
+        "Exact address and phone access controls and audit logging must be designed and implemented before service requests are enabled.",
+        "Category-specific provider verification and safeguarding controls require operational implementation and South African legal review.",
+        "Legal review remains required for platform legal role, regulated categories, screening, vulnerable-person and in-home services, insurance, deposits/refunds, tax and cross-border data processing."
+      ],
       "createdAt": "2026-12-29T16:05:00.000Z",
       "updatedAt": "2026-12-31T11:13:41.847Z",
       "workstream": "service-marketplace",
@@ -710,7 +721,8 @@
         }
       ],
       "resumedAt": "2026-12-31T11:12:24.272Z",
-      "diffReviewedAt": "2026-12-31T11:18:53.212Z"
+      "diffReviewedAt": "2026-12-31T11:18:53.212Z",
+      "completedAt": "2026-12-31T11:21:30.054Z"
     },
     {
       "id": "SIM-057",
