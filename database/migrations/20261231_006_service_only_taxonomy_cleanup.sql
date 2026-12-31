@@ -1,6 +1,5 @@
 -- Keep the canonical Moodboard taxonomy strictly service-oriented.
--- Reassign any provider services before removing the two misplaced/ambiguous
--- Culture entries so the composite taxonomy foreign key remains valid.
+-- Remove misplaced Culture entries after confirming no content-media references remain.
 
 BEGIN;
 
@@ -9,39 +8,6 @@ SET name = 'Culture',
     description = 'Cultural services, traditional craftsmanship and heritage expertise.',
     updated_at = now()
 WHERE slug = 'african-traditional';
-
--- Handyman work belongs under Home & Property.
-UPDATE public.provider_services AS service
-SET category_id = home_category.id,
-    subcategory_id = home_handyman.id,
-    updated_at = now()
-FROM public.moodboard_subcategories AS old_subcategory
-JOIN public.moodboard_categories AS old_category
-  ON old_category.id = old_subcategory.category_id
-JOIN public.moodboard_categories AS home_category
-  ON home_category.slug = 'home-property'
-JOIN public.moodboard_subcategories AS home_handyman
-  ON home_handyman.category_id = home_category.id
- AND home_handyman.slug = 'handyman-callouts'
-WHERE old_category.slug = 'african-traditional'
-  AND old_subcategory.slug = 'handyman-services'
-  AND service.subcategory_id = old_subcategory.id;
-
--- The broad "Handiwork" label is replaced by the specific commissioned craft
--- service. Preserve any existing provider-service references during the move.
-UPDATE public.provider_services AS service
-SET category_id = craft.category_id,
-    subcategory_id = craft.id,
-    updated_at = now()
-FROM public.moodboard_subcategories AS old_subcategory
-JOIN public.moodboard_categories AS old_category
-  ON old_category.id = old_subcategory.category_id
-JOIN public.moodboard_subcategories AS craft
-  ON craft.category_id = old_category.id
- AND craft.slug = 'traditional-craft-commissions'
-WHERE old_category.slug = 'african-traditional'
-  AND old_subcategory.slug = 'handiwork'
-  AND service.subcategory_id = old_subcategory.id;
 
 DELETE FROM public.moodboard_subcategories old_subcategory
 USING public.moodboard_categories category
