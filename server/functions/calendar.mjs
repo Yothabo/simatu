@@ -133,7 +133,13 @@ export default async function calendar(request) {
           return json({ error: 'Personal plan not found.' }, 404);
         }
         const existing = current.rows[0];
-        const existingStart = new Date(existing.starts_at);\n        const existingIsPast = existingStart <= new Date();\n        const hasScheduleChange = body.startsAt !== undefined || body.endsAt !== undefined || body.timezone !== undefined;\n        if (existingIsPast && hasScheduleChange) {\n          await client.query('ROLLBACK'); return json({ error: 'Past calendar history cannot be rescheduled.' }, 409);\n        }\n        const startsAt = body.startsAt === undefined ? existingStart : parseDate(body.startsAt);
+        const existingStart = new Date(existing.starts_at);
+        const existingIsPast = existingStart <= new Date();
+        const hasScheduleChange = body.startsAt !== undefined || body.endsAt !== undefined || body.timezone !== undefined;
+        if (existingIsPast && hasScheduleChange) {
+          await client.query('ROLLBACK'); return json({ error: 'Past calendar history cannot be rescheduled.' }, 409);
+        }
+        const startsAt = body.startsAt === undefined ? existingStart : parseDate(body.startsAt);
         const endsAt = body.endsAt === undefined ? existing.ends_at : body.endsAt ? parseDate(body.endsAt) : null;
         const timezone = body.timezone === undefined ? existing.timezone : body.timezone;
         const title = body.title === undefined ? existing.title : String(body.title).trim();
