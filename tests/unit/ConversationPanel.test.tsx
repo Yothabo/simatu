@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import ConversationPanel from '../../src/systems/homepage/discover/ConversationPanel';
 
 describe('client booking conversations UI', () => {
-  it('shows booking-linked conversations and the active message thread', () => {
+  it('shows the booking-linked inbox and waits for a booking selection', () => {
     render(<ConversationPanel />);
     expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Booking conversations' })).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe('client booking conversations UI', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Write a message' }), { target: { value: 'I will be there at nine.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send preview message' }));
     expect(screen.getAllByText('I will be there at nine.')).toHaveLength(2);
-    expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
+    expect(screen.getByText('Interface preview only. Messages and attachments are not delivered or saved.')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Write a message' })).toHaveValue('');
   });
 
