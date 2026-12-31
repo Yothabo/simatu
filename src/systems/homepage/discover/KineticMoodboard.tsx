@@ -843,17 +843,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               </button>
             ))}
           </div>
-          {selectedSubcategory && (
-            <ServiceRequestComposer
-              key={selectedSubcategory}
-              category={selectedCategoryItem.category}
-              subcategory={selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory}
-              onHome={returnToMoodboard}
-            />
-          )}
         </div>
       )}
 
+      {!adminMode && <ServiceRequestComposer
+        category={selectedCategoryItem?.category || ''}
+        subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
+        onHome={returnToMoodboard}
+      />}
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
         <MoodboardPredictiveSearch
           query={searchQuery}
