@@ -75,6 +75,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useLayoutEffect(() => {
     const input = messageInputRef.current;
     if (!input) return;
+    input.style.height = 'auto';
     const styles = window.getComputedStyle(input);
     const lineHeight = Number.parseFloat(styles.lineHeight) || 20;
     const padding = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
@@ -83,7 +84,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const nextHeight = Math.min(contentHeight, maxHeight);
     input.style.height = `${nextHeight}px`;
     input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
-    input.scrollTop = Math.max(0, input.scrollHeight - input.clientHeight);
+    input.scrollTop = input.scrollHeight;
   }, [description]);
 
   useEffect(() => {
