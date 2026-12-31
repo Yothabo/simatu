@@ -298,8 +298,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   <span className="simatu-activity-meta"><span>Booked {formatBookingDate(booking.bookedOn)}</span><span className="simatu-activity-status">{booking.status}</span></span>
                 </span>
               </article>)}</div> : <p className="simatu-library-empty">No appointments on this date.</p>}
+              <p className="simatu-library-empty">Sample appointments shown for design preview.</p>
             </section>
-            <p className="simatu-library-empty">Sample appointments shown for design preview.</p>
           </div>}
         </div>
       </div>
