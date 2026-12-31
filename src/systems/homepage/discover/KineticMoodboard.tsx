@@ -21,27 +21,6 @@ export interface MoodboardItem {
 }
 
 
-type ProviderDiscoveryResult = {
-  provider_id: string;
-  display_name: string;
-  bio: string;
-  avatar_url: string | null;
-  service_id: string;
-  service_title: string;
-  service_description: string;
-  service_mode: 'on_site' | 'at_provider_location' | 'remote' | 'hybrid';
-  category_slug: string;
-  category_name: string;
-  subcategory_slug: string;
-  subcategory_name: string;
-  service_areas: string[];
-  distance_km: number | null;
-};
-
-type ProviderDiscoveryState =
-  | { status: 'idle' | 'loading' | 'error'; results: ProviderDiscoveryResult[] }
-  | { status: 'success'; results: ProviderDiscoveryResult[] };
-
 interface KineticMoodboardProps {
   items?: MoodboardItem[];
   columns?: number;
@@ -190,9 +169,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const [providerDiscovery, setProviderDiscovery] = useState<ProviderDiscoveryState>({ status: 'idle', results: [] });
-  const [customerLocation, setCustomerLocation] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [locationMessage, setLocationMessage] = useState<string | null>(null);
   useEffect(() => {
     setHeaderVisible(true);
     subcategoryScrollTopRef.current = 0;
@@ -383,68 +359,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     ? (marketSubcategories[selectedCategoryItem.id]?.length ? marketSubcategories[selectedCategoryItem.id] : (DISCOVERY_SUBCATEGORIES[selectedCategoryItem.id] || []))
     : [];
 
-  useEffect(() => {
-    const contextualQuery = searchQuery.trim();
-    if (!selectedCategoryItem || (!selectedSubcategory && !contextualQuery) || adminMode) {
-      setProviderDiscovery({ status: 'idle', results: [] });
-      return;
-    }
-    const controller = new AbortController();
-    const params = new URLSearchParams({
-      category: selectedCategoryItem.id,
-      limit: '18',
-    });
-    if (contextualQuery) params.set('q', contextualQuery);
-    else if (selectedSubcategory) params.set('subcategory', selectedSubcategory);
-    if (customerLocation) {
-      params.set('lat', String(customerLocation.latitude));
-      params.set('lon', String(customerLocation.longitude));
-    }
-    setProviderDiscovery({ status: 'loading', results: [] });
-    fetch(`/api/provider-discovery?${params.toString()}`, {
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data?.error || 'Provider discovery is unavailable.');
-        return data;
-      })
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setProviderDiscovery({
-            status: 'success',
-            results: Array.isArray(data.results) ? data.results : [],
-          });
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          setProviderDiscovery({ status: 'error', results: [] });
-          console.warn('[moodboard] provider discovery unavailable', error?.message || 'unknown');
-        }
-      });
-    return () => controller.abort();
-  }, [adminMode, customerLocation, searchQuery, selectedCategoryItem?.id, selectedSubcategory]);
-
-  const requestProviderLocation = () => {
-    setLocationMessage(null);
-    if (!navigator.geolocation) {
-      setLocationMessage('Location is not available on this device. You can still browse providers.');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCustomerLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-        setLocationMessage('Showing providers whose service areas include your approximate location.');
-      },
-      () => setLocationMessage('Location access was not granted. Showing providers without location filtering.'),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
-    );
-  };
   useEffect(() => {
     if (adminMode || !selectedCategory || !selectedCategorySubcategories.length) return;
     setSelectedSubcategory((current) => selectedCategorySubcategories.some((subcategory) => subcategory.id === current) ? current : selectedCategorySubcategories[0].id);
@@ -899,36 +813,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 <article className="kinetic-moodboard__subcategory-detail">
                   <h2>{selected.title}</h2>
                   {selected.description && <p>{selected.description}</p>}
-                  <div className="kinetic-moodboard__provider-discovery-actions">
-                    <button type="button" className="kinetic-moodboard__provider-location-button" onClick={requestProviderLocation}>
-                      {customerLocation ? 'Refresh nearby results' : 'Use my location'}
-                    </button>
-                    {locationMessage && <p role="status">{locationMessage}</p>}
-                  </div>
-                  <section className="kinetic-moodboard__provider-results" aria-live="polite" aria-label={`Providers offering ${selected.title}`}>
-                    <div className="kinetic-moodboard__section-heading">
-                      <h2>Service providers</h2>
-                    </div>
-                    {providerDiscovery.status === 'loading' && <p className="kinetic-moodboard__subcategory-empty">Finding providers…</p>}
-                    {providerDiscovery.status === 'error' && <p className="kinetic-moodboard__subcategory-empty">Provider results are temporarily unavailable. Please try again.</p>}
-                    {providerDiscovery.status === 'success' && providerDiscovery.results.length === 0 && (
-                      <p className="kinetic-moodboard__subcategory-empty">No providers are currently listed for this service area.</p>
-                    )}
-                    {providerDiscovery.status === 'success' && providerDiscovery.results.length > 0 && (
-                      <div className="kinetic-moodboard__provider-grid">
-                        {providerDiscovery.results.map((provider) => (
-                          <article className="kinetic-moodboard__provider-card" key={provider.service_id}>
-                            <div className="kinetic-moodboard__provider-card-body">
-                              <h2>{provider.display_name}</h2>
-                              <p className="kinetic-moodboard__provider-name">{provider.service_title}</p>
-                              {provider.service_description && <p>{provider.service_description}</p>}
-                              <p className="kinetic-moodboard__provider-facts">
-                                {provider.service_mode.replace(/_/g, ' ')}
-                                {provider.service_areas.length ? ` · ${provider.service_areas.join(', ')}` : ''}
-                                {provider.distance_km !== null ? ` · about ${Math.round(provider.distance_km)} km away` : ''}
-                              </p>
-                            </div>
-                          </article>
+                </article>
                         ))}
                       </div>
                     )}
