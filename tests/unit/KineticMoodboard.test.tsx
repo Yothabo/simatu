@@ -67,18 +67,22 @@ describe('local-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-heading-icon')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-heading')).toHaveStyle({ borderBottom: '1px solid var(--hp-color-border)' });
     expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Ask Simatu' })).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel', 'is-panel-reserved');
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
 
-  it('shows only back, provider avatar and name in an open chat and reuses the message input', () => {
+  it('shows back, provider name and chat options without an avatar in an open chat', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     expect(screen.getByRole('button', { name: 'Back to chats' })).toBeInTheDocument();
     expect(screen.getByText('Lerato Cleaning Services')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chat options' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversation-thread-heading .simatu-conversation-avatar')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
