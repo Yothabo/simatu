@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T19:45:20.915Z",
+  "updatedAt": "2026-12-31T19:46:46.064Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -566,6 +566,19 @@
             "tests/unit/ConversationPanel.test.tsx",
             "tests/unit/KineticMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Simplified the client Chats UI to a minimal WhatsApp-style flow: inbox rows show provider initials avatar, provider name, latest message, time, sent/read ticks and unread count; opening a row shows the provider header and message history only. Removed booking metadata, instructional copy, attachment UI and the separate composer. Reused the existing Ask Simatu input for the active thread, with notifications in the left side of the Chats header. GitHub Actions Build Verification run 53027493235 passed: TypeScript, production build, architecture boundaries, task governance and all 122 unit tests across 17 files. No real messaging persistence/delivery or provider-side UI is implemented. Browser visual verification remains outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T19:46:46.064Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Build Verification 53027493235 passed; branch codex/simatu-work",
+          "changedFiles": [
+            "src/systems/homepage/discover/ConversationPanel.tsx",
+            "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+            "tests/unit/ConversationPanel.test.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -608,7 +621,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T19:45:20.915Z",
+      "updatedAt": "2026-12-31T19:46:46.064Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
