@@ -257,3 +257,21 @@ Before this policy is treated as operational, the policy owner must maintain an 
 - the review date and any accepted exceptions with owner, rationale and expiry.
 
 A policy statement must not be represented as an implemented control until the relevant process, accountable owner, system capability and evidence are in place. Any gap must be recorded as a launch dependency rather than concealed by a public verification label or generic assurance. Material deviations require documented approval and a review date.
+
+
+## 16. Service-category activation record
+
+Before a category or subcategory is made available to clients, its owner must record:
+- the precise service types included and excluded;
+- applicable professional, licensing, health, safety and consumer requirements;
+- provider admission evidence and renewal/expiry checks;
+- whether work occurs remotely, at provider premises, at client premises or in another setting;
+- foreseeable risks to clients, providers, workers and bystanders;
+- any additional safeguards for children or vulnerable people;
+- the information required to describe, price and safely perform the service;
+- the complaint, incident and external-referral route;
+- insurance or other financial-responsibility requirements, where applicable;
+- the accountable operational owner and escalation coverage; and
+- legal/privacy approval, launch conditions and review date.
+
+A category may remain present in the Moodboard taxonomy while unavailable for public discovery or provider activation. Taxonomy presence is not evidence that a category has passed its legal, safety or operational launch gates.
