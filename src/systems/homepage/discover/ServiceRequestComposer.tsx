@@ -79,7 +79,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     if (libraryPanelOpen) setLibraryPanelVisible(true);
   }, [libraryPanelOpen]);
 
-  const loadCalendar = async () => {
+  const loadCalendar = React.useCallback(async () => {
     setCalendarLoading(true);
     setCalendarError('');
     try {
@@ -99,11 +99,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     } finally {
       setCalendarLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (dockPanel === 'recent') void loadCalendar();
-  }, [dockPanel]);
+  }, [dockPanel, loadCalendar]);
 
   const selectCalendarDate = (dateKey: string) => {
     setSelectedCalendarDate(dateKey);
@@ -453,7 +453,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                     {editingCalendarEntryId && <button type="button" onClick={() => { setEditingCalendarEntryId(null); setCalendarTitle(''); setCalendarDescription(''); }}>Cancel edit</button>}
                   </div>
                 </div>
-                <p className="simatu-library-empty">This is your personal plan, not a confirmed provider booking. Reminders are sent by email and appear in Simatu notifications.</p>
+                <p className="simatu-library-empty">This is your personal plan, not a confirmed provider booking. Reminders are sent by email, with an in-app reminder record kept by Simatu.</p>
               </section>}
             </>}
           </div>}
