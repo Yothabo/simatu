@@ -67,14 +67,29 @@ export default async function calendar(request) {
     if (!user) return json({ error: 'Sign in to use your calendar.' }, 401);
 
     if (request.method === 'GET') {
-      const result = await pool.query(
-        `SELECT * FROM public.client_calendar_entries
-         WHERE user_id = $1
-         ORDER BY starts_at ASC
-         LIMIT 1000`,
-        [user.id],
-      );
-      return json({ entries: result.rows.map(mapEntry) });
+      const [result, notifications] = await Promise.all([
+        pool.query(
+          `SELECT * FROM public.client_calendar_entries
+           WHERE user_id = $1
+           ORDER BY starts_at ASC
+           LIMIT 1000`,
+          [user.id],
+        ),
+        pool.query(
+          `SELECT id,title,message,created_at,read_at
+           FROM public.client_notifications
+           WHERE user_id = $1 AND notification_type = 'calendar.reminder'
+           ORDER BY created_at DESC
+           LIMIT 10`,
+          [user.id],
+        ),
+      ]);
+      return json({
+        entries: result.rows.map(mapEntry),
+        notifications: notifications.rows.map((row) => ({
+          id: row.id, title: row.title, message: row.message, createdAt: row.created_at, readAt: row.read_at,
+        })),
+      });
     }
 
     if (request.method === 'POST') {
