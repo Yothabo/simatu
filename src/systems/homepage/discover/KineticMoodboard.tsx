@@ -804,24 +804,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               </button>
             ))}
           </div>
-          <div key={`${selectedCategoryItem.id || ''}-${selectedSubcategory || ''}`} ref={subcategoryContentRef}
-            className="kinetic-moodboard__subcategory-content" aria-live="polite">
-            {(() => {
-              const selected = selectedCategorySubcategories.find((entry) => entry.id === selectedSubcategory);
-              if (!selected) return null;
-              return (
-                <article className="kinetic-moodboard__subcategory-detail">
-                  <h2>{selected.title}</h2>
-                  {selected.description && <p>{selected.description}</p>}
-                </article>
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                </article>
-              );
-            })()}
-          </div>
         </div>
       )}
 
