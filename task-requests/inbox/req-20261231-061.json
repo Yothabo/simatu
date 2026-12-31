@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-061",
+  "command": "pause",
+  "taskId": "SIM-066",
+  "args": {
+    "reason": "Temporarily pause to amend scope for the replacement read-only database security audit required after the authorized schema reset."
+  }
+}
