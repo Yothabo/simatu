@@ -22,6 +22,13 @@ describe('client booking conversations UI', () => {
     expect(screen.queryByLabelText('0 unread messages')).not.toBeInTheDocument();
   });
 
+  it('returns from a message thread to the conversation list', () => {
+    render(<ConversationPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
+    expect(screen.queryByRole('region', { name: 'Home cleaning conversation' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Booking conversations' })).toBeInTheDocument();
+  });
+
   it('supports a local-only message composition preview without claiming delivery', () => {
     render(<ConversationPanel />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Write a message' }), { target: { value: 'I will be there at nine.' } });
