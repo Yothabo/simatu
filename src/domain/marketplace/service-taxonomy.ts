@@ -1072,17 +1072,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       ]
     },
     {
-      "id": "dj-services",
-      "title": "Dj Services",
-      "image": "https://picsum.photos/seed/simatu-events-entertainment-dj-services/900/900",
-      "alt": "Dj Services",
-      "description": "Dj Services services from independent providers.",
-      "terms": [
-        "dj services",
-        "dj services"
-      ]
-    },
-    {
       "id": "mc-and-hosting",
       "title": "Mc And Hosting",
       "image": "https://picsum.photos/seed/simatu-events-entertainment-mc-and-hosting/900/900",
