@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-001",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T15:00:22.932Z",
+  "updatedAt": "2026-12-31T15:01:47.676Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -94,16 +94,28 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T15:01:47.676Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 811d08a409f8d20f730649038e9309a0382c9126..HEAD",
+          "changedFiles": [
+            "tests/unit/discovery-taxonomy.test.ts"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "tests/unit/discovery-taxonomy.test.ts"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T15:00:22.932Z",
+      "updatedAt": "2026-12-31T15:01:47.676Z",
       "activatedAt": "2026-12-31T14:37:29.105Z"
     }
   ],
