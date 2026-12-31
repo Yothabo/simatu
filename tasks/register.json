@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-056",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T10:49:33.203Z",
+  "updatedAt": "2026-12-31T10:52:00.646Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -524,7 +524,7 @@
       "title": "Define provider trust, safety, privacy and South African operating policies",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -559,6 +559,10 @@
           "completedAt": "2026-12-31T10:49:33.202Z",
           "approvedToImplement": true,
           "implementationBaseSha": "44c73f1a0f7e9ba974a3c9477340a69b2588d613"
+        },
+        "implement": {
+          "evidence": "PLAN completed and committed at docs/architecture/SIM-056_SERVICE_MARKETPLACE_TRUST_SAFETY_PRIVACY_AND_OPERATING_POLICY_PLAN.md. Owner has given standing explicit authorization to make necessary Simatu changes and instructed not to repeatedly request approval. Scope is limited to four policy documents: create one authoritative service-only trust/safety/privacy/operating policy; rewrite platform data governance/information lifecycle; rewrite client/provider service complaints/disputes/appeals standards; rewrite data capture and consent standards. Preserve separate infrastructure vendor governance. No code, screens, API, schema, Auth, storage, payment/deposit workflow or deployment changes. South African primary sources checked: POPIA ss 19–22, 69, 72 and Information Regulator security-compromise guidance; CPA ss 17, 22–23, 26–28, 29, 48–49, 54 and 70; ECTA Chapter XI ss 73–78. Distinguish statute from operational recommendations and legal questions. No universal screening/background-check claims, platform client-money custody, fixed deposit/cancellation amounts or blanket intermediary immunity. Legal launch gates retained for platform legal character, regulated categories, screening, vulnerable clients/in-home safety, insurance, deposits/refunds and data transfers.",
+          "completedAt": "2026-12-31T10:52:00.646Z"
         }
       },
       "checkpoints": [
@@ -593,6 +597,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-31T10:52:00.646Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -602,7 +614,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T10:49:33.202Z",
+      "updatedAt": "2026-12-31T10:52:00.646Z",
       "workstream": "service-marketplace",
       "queueSequence": 33,
       "blocksProduction": false,
