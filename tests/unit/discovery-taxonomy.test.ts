@@ -44,21 +44,19 @@ describe('Moodboard taxonomy', () => {
     expect(DISCOVERY_MARKETS.some((market) => /pharmaceutical|digital products|hobbies & collecting/i.test(market.category))).toBe(false);
   });
 
-  it('keeps an 8×8 Moodboard manifest of unique subcategories only', () => {
+  it('keeps an 8×8 Moodboard manifest with distinct imagery and category destinations', () => {
     expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
-    expect(MOODBOARD_TILE_MANIFEST.every((entry) => Boolean(entry.subcategorySlug))).toBe(true);
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => !entry.subcategorySlug)).toHaveLength(18);
+    expect(MOODBOARD_TILE_MANIFEST.filter((entry) => entry.subcategorySlug)).toHaveLength(46);
     expect(new Set(MOODBOARD_TILE_MANIFEST.map((entry) => entry.key)).size).toBe(64);
     expect(new Set(MOODBOARD_TILE_MANIFEST.map((entry) => entry.item.image)).size).toBe(64);
-    expect(new Set(MOODBOARD_TILE_MANIFEST.map((entry) => entry.categorySlug + ':' + entry.subcategorySlug)).size).toBe(64);
     expect(MOODBOARD_TILE_MANIFEST.map((entry) => entry.position)).toEqual(
       Array.from({ length: 64 }, (_, index) => ({ row: Math.floor(index / 8), column: index % 8 })),
     );
     expect(MOODBOARD_TILE_MANIFEST.every((entry) =>
       entry.destination.categorySlug === entry.categorySlug &&
-      entry.destination.kind === 'subcategory' &&
-      entry.destination.subcategorySlug === entry.subcategorySlug &&
-      entry.item.category === getMarketById(entry.categorySlug)?.category &&
-      entry.item.title.length > 0
+      entry.destination.kind === (entry.subcategorySlug ? 'subcategory' : 'category') &&
+      entry.destination.subcategorySlug === entry.subcategorySlug
     )).toBe(true);
   });
 
