@@ -22,7 +22,7 @@ describe('Moodboard taxonomy', () => {
     expect(new Set(DISCOVERY_MARKETS.map((market) => market.category.toLowerCase())).size).toBe(18);
   });
 
-  it('uses unique subcategory slugs and includes all 173 Moodboard subcategories', () => {
+  it('uses unique subcategory slugs and includes all 185 Moodboard subcategories', () => {
     const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
     const slugs = all.map((subcategory) => subcategory.id);
     expect(Object.keys(DISCOVERY_SUBCATEGORIES)).toHaveLength(18);
@@ -93,6 +93,8 @@ describe('Moodboard taxonomy', () => {
     const subcategorySeed = migration.slice(subcategoryStart, storageStart);
     expect(categorySeed.match(/^\s+\('/gm)).toHaveLength(18);
     expect(subcategorySeed.match(/^\s+\('/gm)).toHaveLength(173);
+    const expansionMigration = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_004_expand_home_property_service_taxonomy.sql'), 'utf8');
+    expect(expansionMigration.match(/^  \('/gm)).toHaveLength(12);
     expect(migration).toContain('moodboard_categories_public_read');
     expect(migration).toContain('moodboard_subcategories_public_read');
     expect(migration).not.toContain('provider_onboarding_enabled');
