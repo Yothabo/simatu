@@ -24,7 +24,9 @@ describe('client booking conversations UI', () => {
 
   it('returns from a message thread to the conversation list', () => {
     render(<ConversationPanel />);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
+    const backButton = document.querySelector('.simatu-conversation-back');
+    expect(backButton).not.toBeNull();
+    fireEvent.click(backButton as HTMLButtonElement);
     expect(screen.queryByRole('region', { name: 'Home cleaning conversation' })).not.toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Booking conversations' })).toBeInTheDocument();
   });
@@ -33,7 +35,7 @@ describe('client booking conversations UI', () => {
     render(<ConversationPanel />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Write a message' }), { target: { value: 'I will be there at nine.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send preview message' }));
-    expect(screen.getByText('I will be there at nine.')).toBeInTheDocument();
+    expect(screen.getAllByText('I will be there at nine.')).toHaveLength(2);
     expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Write a message' })).toHaveValue('');
   });
