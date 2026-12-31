@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { FaArrowLeft, FaCalendarCheck, FaCommentDots, FaHistory, FaTools } from 'react-icons/fa';
+import { FaArrowLeft, FaCalendarCheck, FaHistory, FaTools } from 'react-icons/fa';
 import { ACTIVITY_SECTIONS, PREVIEW_ACTIVITY, type ActivityType } from './activity-data';
 import { DISCOVERY_MARKETS } from '../discover/discovery-taxonomy';
 
 const PAGE_SIZE = 6;
-const ACTIVITY_TYPES: ActivityType[] = ['services', 'requests', 'bookings', 'conversations'];
-const ACTIVITY_ICONS = { services: FaHistory, requests: FaTools, bookings: FaCalendarCheck, conversations: FaCommentDots };
+const ACTIVITY_TYPES: ActivityType[] = ['services', 'requests', 'bookings'];
+const ACTIVITY_ICONS = { services: FaHistory, requests: FaTools, bookings: FaCalendarCheck };
 
 function readRecentServices() {
   try {
