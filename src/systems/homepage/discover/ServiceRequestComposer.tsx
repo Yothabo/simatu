@@ -149,7 +149,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-        .simatu-library-expansion{height:0;overflow:hidden;opacity:0;pointer-events:none}
+        .simatu-library-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
         .simatu-library-expansion.is-open{opacity:1;pointer-events:auto}
         .simatu-library-expansion-inner{min-height:0}
         .simatu-library-panel{max-height:min(34vh,260px);overflow-y:auto;padding:8px 5px 10px;border-top:1px solid var(--hp-color-border)}
@@ -165,7 +165,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:6px 8px max(6px,env(safe-area-inset-bottom));border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin-top:2px;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
-        @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion{transition:none;transform:none}}
+        @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
       <div className={`simatu-attachment-expansion ${attachmentMenuOpen ? 'is-open' : ''}`} aria-hidden={!attachmentMenuOpen}>
