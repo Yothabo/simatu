@@ -195,21 +195,20 @@ Until the January 2027 pilot has been completed and evaluated, Simatu is one int
 - `git.deploymentEnabled` suppresses automatic Git deployments for non-matching branches. It does not guarantee that Vercel will not receive Git event metadata or retrieve repository configuration/source, and it does not block separate manual deployment methods.
 - A deployment from `beta` is still prohibited until the owner explicitly authorizes that exact deployment. Do not merge, push, modify or otherwise operate on `beta` without explicit owner authorization.
 - Keep one stable, verified Resend sender-domain configuration across development and pilot. Do not rotate domains per deployment; keep credentials server-side and verify sender configuration before enabling transactional delivery.
-- Route administrator invitations, service booking notifications and requested guest-lead follow-ups through the Vercel-native shared email service using the verified sender identity. Do not send product-order receipts; no goods checkout remains in scope. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
+- Route administrator invitations, service booking notifications and requested guest-lead follow-ups through the Vercel-native shared email service using the verified sender identity. See `docs/architecture/COMMUNICATIONS_ARCHITECTURE.md`.
 - Do not collect or process client service payments: clients pay providers directly by cash, EFT or a provider-controlled payment link. Provider commission-balance top-ups must remain simulated/test until the provider ledger, legal treatment and payment channel are separately reviewed and approved. Never treat customer service funds as Simatu funds.
 
-### Customer-facing service discovery boundary (SIM-047)
-- Customer-facing goods/product discovery, product detail, global cart and checkout routes are retired. Do not restore product catalogue calls, product cards, product search results or cart actions to the customer Moodboard.
-- Kinetic Moodboard retains its tile, gesture, category and subcategory foundation. Its current provider-listing empty state is transitional until SIM-050 replaces the legacy goods taxonomy and connects service-provider results.
-- The shared discovery engine and product-cache helper remain only for existing administrator dependencies until SIM-048/SIM-049. They must not be reintroduced into customer discovery.
-- Administrator product/order/inventory screens and backend goods APIs are still scheduled for SIM-048/SIM-049 retirement; do not remove them outside those tasks.
+### Product boundary
+- The active customer-facing experience is the Kinetic Moodboard and its category/subcategory discovery foundation.
+- Keep the product focused on independent service-provider discovery and direct client-to-provider relationships.
+- Do not introduce goods retail, storefront management, inventory management or product-commerce workflows.
 
 ### Data and access safeguards
 - The shared Supabase database is non-production and must contain only authorised development/pilot data.
-- Preserve clear test-fixture identification and isolation. Do not allow synthetic fixtures to appear as ordinary live marketplace inventory or real customer transactions.
+- Preserve clear test-fixture identification and isolation. Do not allow synthetic fixtures to appear as ordinary user-facing data.
 - Do not run destructive SQL, hosted migrations, bulk fixture operations or schema changes without explicit owner approval and a verified target.
 - Keep service-role keys, database URLs, Resend credentials and payment secrets out of frontend bundles, logs and source control.
-- Keep authentication, role checks, store isolation, transaction integrity and auditability enforced by the backend even in the shared test environment.
+- Keep authentication, role checks, authorization boundaries, transaction integrity and auditability enforced by the backend even in the shared test environment.
 - Guest lead contact details are purpose-limited to the service enquiry or booking the person requested. Do not use them for profiling, segmentation, lifetime-value calculations or unrelated marketing analytics; support access, correction, retention and deletion controls.
 
 ### Pilot delivery sequence
