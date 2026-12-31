@@ -87,8 +87,12 @@ describe('local-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    const attachmentSlot = document.querySelector('.simatu-chat-attachment-slot');
+    expect(attachmentSlot).toBeInTheDocument();
+    expect(attachmentSlot).toHaveStyle({ minHeight: '48px' });
     fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }));
     expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-chat-attachment-slot')).toBe(attachmentSlot);
     expect(screen.getByRole('menu', { name: 'Add an attachment' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Choose a photo/ })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Take a photo/ })).toBeInTheDocument();
