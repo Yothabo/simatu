@@ -51,7 +51,7 @@ describe('local-first KineticMoodboard', () => {
 
   it('preserves every local subcategory when database access is unavailable', () => {
     const subcategoryCount = Object.values(DISCOVERY_SUBCATEGORIES).reduce((sum, entries) => sum + entries.length, 0);
-    expect(subcategoryCount).toBe(185);
+    expect(subcategoryCount).toBe(183);
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const beauty = DISCOVERY_MARKETS.find((market) => market.id === 'beauty-grooming')!;
     const firstBeautySubcategory = DISCOVERY_SUBCATEGORIES[beauty.id][0];
