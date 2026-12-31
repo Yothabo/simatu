@@ -7,7 +7,7 @@ import '../../design-system/styles/admin-theme.css';
 import '../../design-system/components/AdminButton/AdminButton.css';
 import '../../design-system/components/AdminRow/AdminRow.css';
 import { useAdminAuth } from '../../features/admin/hooks/useAdminAuth';
-import SimatuMarketplaceAdmin from '../../features/admin/components/SimatuMarketplaceAdmin';
+import MoodboardTaxonomyAdmin from '../../features/admin/components/MoodboardTaxonomyAdmin';
 import { getAdminPageAuthScreen } from './components/AdminPageAuthScreen';
 import { AdminAccessDeniedScreen } from './AdminDeniedScreens';
 
@@ -35,7 +35,7 @@ export default function AdminPage() {
 
   return (
     <main
-      className="admin-scope admin-marketplace-admin-viewport"
+      className="admin-scope admin-moodboard-admin-viewport"
       data-theme="dark"
       style={{
         ...buildAdminThemeStyle('dark'),
