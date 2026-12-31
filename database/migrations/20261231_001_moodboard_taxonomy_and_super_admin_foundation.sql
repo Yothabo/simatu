@@ -33,6 +33,37 @@ CREATE TABLE IF NOT EXISTS public.moodboard_subcategories (
 CREATE INDEX IF NOT EXISTS moodboard_subcategories_category_order_idx
   ON public.moodboard_subcategories(category_id, sort_order, name);
 
+ALTER TABLE public.moodboard_categories
+  ADD COLUMN IF NOT EXISTS publication_status text NOT NULL DEFAULT 'published'
+    CHECK (publication_status IN ('draft','published','archived')),
+  ADD COLUMN IF NOT EXISTS image_media_id uuid;
+ALTER TABLE public.moodboard_subcategories
+  ADD COLUMN IF NOT EXISTS publication_status text NOT NULL DEFAULT 'published'
+    CHECK (publication_status IN ('draft','published','archived')),
+  ADD COLUMN IF NOT EXISTS image_media_id uuid;
+
+CREATE TABLE IF NOT EXISTS public.moodboard_content_media (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  moodboard_category_id uuid REFERENCES public.moodboard_categories(id) ON DELETE CASCADE,
+  moodboard_subcategory_id uuid REFERENCES public.moodboard_subcategories(id) ON DELETE CASCADE,
+  jpeg_path text NOT NULL,
+  jxl_path text NOT NULL,
+  jpeg_size_bytes bigint NOT NULL CHECK (jpeg_size_bytes > 0),
+  jxl_size_bytes bigint NOT NULL CHECK (jxl_size_bytes > 0),
+  width integer NOT NULL CHECK (width BETWEEN 1 AND 6000),
+  height integer NOT NULL CHECK (height BETWEEN 1 AND 6000),
+  alt_text text NOT NULL CHECK (length(btrim(alt_text)) BETWEEN 1 AND 250),
+  created_by uuid,
+  retired_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((moodboard_category_id IS NOT NULL)::integer + (moodboard_subcategory_id IS NOT NULL)::integer = 1)
+);
+CREATE INDEX IF NOT EXISTS moodboard_content_media_category_idx
+  ON public.moodboard_content_media(moodboard_category_id) WHERE retired_at IS NULL;
+CREATE INDEX IF NOT EXISTS moodboard_content_media_subcategory_idx
+  ON public.moodboard_content_media(moodboard_subcategory_id) WHERE retired_at IS NULL;
+ALTER TABLE public.moodboard_content_media ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE public.moodboard_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.moodboard_subcategories ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS moodboard_categories_public_read ON public.moodboard_categories;
