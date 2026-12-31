@@ -90,6 +90,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       const bottomOffset = Math.max(8, window.innerHeight - visibleTop - visibleHeight + 8);
       dock.style.setProperty('--simatu-visible-height', `${visibleHeight}px`);
       dock.style.setProperty('--simatu-dock-bottom', `${bottomOffset}px`);
+      if (dock.querySelector('.simatu-attachment-expansion.is-open') && !dockAnimationRef.current) {
+        const frame = dock.querySelector<HTMLElement>('.simatu-attachment-expansion-inner');
+        const expansion = dock.querySelector<HTMLElement>('.simatu-attachment-expansion');
+        if (frame && expansion) expansion.style.height = `${frame.getBoundingClientRect().height}px`;
+      }
     };
 
     updateVisibleViewport();
@@ -407,7 +412,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
         .simatu-request-area.is-hidden{display:none}
-        .simatu-request-area.is-chat-inbox{visibility:hidden;min-height:102px;pointer-events:none}
+        .simatu-request-area.is-dock-panel{min-height:102px}
+        .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
         .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;overflow-y:auto;overscroll-behavior:contain}
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{min-height:48px;display:flex;align-items:center}
@@ -572,7 +578,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <div className={`simatu-request-area ${libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''} ${dockPanel === 'conversations' && !chatThreadOpen ? 'is-chat-inbox' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
+      <div className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations') || (dockPanel === 'conversations' && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
       {dockPanel === 'conversations' && <div className="simatu-chat-attachment-slot">
         {chatThreadOpen && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
