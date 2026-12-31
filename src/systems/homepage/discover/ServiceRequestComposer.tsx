@@ -28,6 +28,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
+  const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -39,8 +40,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
 
   useEffect(() => {
-    onLibraryPanelChange?.(libraryPanelOpen);
-  }, [libraryPanelOpen, onLibraryPanelChange]);
+    if (libraryPanelOpen) setLibraryPanelVisible(true);
+  }, [libraryPanelOpen]);
+
+  useEffect(() => {
+    onLibraryPanelChange?.(libraryPanelVisible);
+  }, [libraryPanelVisible, onLibraryPanelChange]);
 
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
 
@@ -67,11 +72,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       element.style.height = dockPanel ? 'auto' : '0px';
+      if (!dockPanel) setLibraryPanelVisible(false);
       return;
     }
 
     if (Math.abs(startHeight - targetHeight) < 1) {
       element.style.height = dockPanel ? 'auto' : '0px';
+      if (!dockPanel) setLibraryPanelVisible(false);
       return;
     }
 
@@ -89,6 +96,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       element.style.height = dockPanel ? 'auto' : '0px';
       animation.cancel();
       dockAnimationRef.current = null;
+      if (!dockPanel) setLibraryPanelVisible(false);
     };
 
     return () => {
@@ -199,7 +207,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      {!libraryPanelOpen && <>
+      {!libraryPanelVisible && <>
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
