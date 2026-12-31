@@ -24,7 +24,7 @@ Replace the hardcoded calendar preview in the existing client dock with a persis
 
 ### Batch 2 — Authenticated calendar API
 - Add a Vercel API entrypoint and server handler for listing a user's entries and creating, updating and deleting personal plans.
-- Resolve identity only from validated Supabase Auth; never trust a body-supplied user ID.
+- Provide an inline email magic-link sign-in/sign-up entry point for clients, using a dedicated Supabase client storage key so client sessions cannot overwrite the Super Admin session. The redirect origin must be allowlisted in Supabase Auth URL configuration.\n- Resolve identity only from validated Supabase Auth; never trust a body-supplied user ID.
 - Reject creating or moving personal plans into the past. Keep completed/history records immutable where appropriate.
 - Add an internal booking-sync helper contract that upserts a calendar reference idempotently when the future authoritative booking service commits a booking. A personal plan must never be promoted to a confirmed booking by client input.
 - Add route and handler entries to the exact architecture allowlist.
@@ -57,14 +57,14 @@ There is currently no provider booking API or active booking table in the runtim
 ## Operational prerequisites and limits
 
 - The migration is authored only; applying it to the shared Supabase database requires separate explicit approval and confirmation of the target.
-- Scheduled email delivery requires `SUPABASE_DB_RUNTIME_URL`, `CRON_SECRET`, `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to be configured in the permitted runtime environment. This task must not change hosted secrets.
+- Client magic-link authentication requires the deployed application origin to be present in Supabase Auth's allowed redirect URLs.\n- Scheduled email delivery requires `SUPABASE_DB_RUNTIME_URL`, `CRON_SECRET`, `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to be configured in the permitted runtime environment. This task must not change hosted secrets.
 - Vercel Schedules are preferred over legacy Cron Jobs for new scheduled work. Schedules have a 1–15 minute jitter window; Hobby supports a run every 15 minutes. Delivery can be late, so no exact-minute promise is made. No deployment is part of this task.
 - No work on `main` or `beta`; no deployment, production cutover, hosted DB mutation, DNS change or secret update.
 
 ## Acceptance criteria
 
 - No fabricated appointments appear.
-- Personal plans are authenticated, persistent, editable and distinct from bookings.
+- Clients can establish a persistent account from the calendar using email magic-link authentication without replacing the Super Admin session.\n- Personal plans are authenticated, persistent, editable and distinct from bookings.
 - Past empty dates are disabled and muted; past dates with history show the recorded events.
 - Reminder preferences and delivery attempts persist; duplicate scheduling/retries cannot send duplicate reminders.
 - Provider booking sync is idempotent and preserves authoritative status, with the current absence of a booking source clearly recorded as an integration limitation.
