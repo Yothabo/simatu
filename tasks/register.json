@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-054",
-  "updatedAt": "2026-12-31T01:44:17.156Z",
+  "updatedAt": "2026-12-31T01:45:29.821Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2289,21 +2289,22 @@
       "priority": "P0",
       "dependsOn": [],
       "scope": [
-        "src",
-        "server/functions",
         "api",
-        "netlify/functions",
+        "database/audits",
         "database/migrations",
-        "supabase/operations",
-        "tests",
         "docs",
-        "scripts",
-        "public",
-        "tasks/register.json",
-        "package.json",
+        "netlify.toml",
+        "netlify/functions",
         "package-lock.json",
-        "vercel.json",
-        "netlify.toml"
+        "package.json",
+        "public",
+        "scripts",
+        "server/functions",
+        "src",
+        "supabase/operations",
+        "tasks/register.json",
+        "tests",
+        "vercel.json"
       ],
       "acceptanceCriteria": [],
       "stageRecords": {
@@ -2816,7 +2817,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T00:32:38.993Z",
-      "updatedAt": "2026-12-31T01:44:17.156Z",
+      "updatedAt": "2026-12-31T01:45:29.820Z",
       "activatedAt": "2026-12-31T00:33:52.737Z",
       "pausedState": {
         "currentStage": "implement",
@@ -3055,7 +3056,18 @@
           "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-31T01:44:17.156Z"
+      "pausedAt": "2026-12-31T01:44:17.156Z",
+      "scopeAmendments": [
+        {
+          "added": [
+            "database/audits"
+          ],
+          "reason": "Replace the retired commerce security inventory with assertions for the Moodboard and single-Super-Admin database foundation.",
+          "amendedAt": "2026-12-31T01:45:29.820Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        }
+      ]
     }
   ],
   "programme": {
