@@ -243,7 +243,7 @@ export async function requireAuthenticatedUser(request) {
 
   const supabaseUrl = (
     process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ''
-  ).replace(/\\/+$/, '');
+  ).replace(/\/+$/, '');
   const supabaseKey =
     process.env.SUPABASE_ANON_KEY ||
     process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
