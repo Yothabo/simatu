@@ -1,3 +1,7 @@
+> **Service-marketplace financial boundary (31 December 2026):** Client service payments are made directly to providers; Simatu does not receive or settle those funds. Retail checkout, store order settlement and goods refunds described in this legacy document are not active Simatu requirements. Provider-funded commission/wallet is specified separately in `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md`, currently an approval draft only. Do not activate PSP flows, wallet debits, commission charges, negative balances, expiry or forfeiture until formal policy and legal/accounting approvals are recorded. Preserve generic reconciliation, segregation-of-duties, audit and payment-verification controls where applicable.
+
+---
+
 # Financial Reconciliation Procedure
 
 ## Document Control
