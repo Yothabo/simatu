@@ -404,3 +404,21 @@ Related documents are included only where identifiable through explicit Markdown
 | REG-96FD65E6D7 | DOC-USR-96FD65E6D7 | Store Employee Guide | stores | DRAFT | Platform Owner | 0.1 | Not recorded | 2026-11-07 | Not recorded | Not recorded | Not recorded | `docs/architecture/COMMERCE_ARCHITECTURE.md`<br>`docs/architecture/CUSTOMER_ARCHITECTURE.md`<br>`docs/architecture/INVENTORY_ARCHITECTURE.md`<br>`docs/architecture/SECURITY_ARCHITECTURE.md`<br>`docs/governance/PLATFORM_GOVERNANCE.md`<br>`docs/identity-access/IDENTITY_AND_ACCESS.md`<br>`docs/operations/INCIDENT_RESPONSE_PLAYBOOK.md`<br>`docs/operations/OPERATIONS_RUNBOOK.md`<br>`docs/product/STORE_OPERATING_MODEL.md`<br>`docs/stores/STORE_ADMIN_GUIDE.md` | `docs/stores/STORE_EMPLOYEE_GUIDE.md` |
 | REG-9C50EF5B5F | DOC-USR-9C50EF5B5F | Store Onboarding Guide | stores | DRAFT | Platform Owner | 0.1 | Not recorded | 2026-11-07 | Not recorded | Not recorded | Not recorded | Not explicitly linked | `docs/stores/STORE_ONBOARDING_GUIDE.md` |
 <!-- END GENERATED DOCUMENT REGISTER -->
+
+---
+
+## Current service-marketplace authority map — 31 December 2026
+
+| Canonical document | Authority | Implementation dependency |
+|---|---|---|
+| `docs/DOCUMENTATION_STATUS.md` | Documentation status and current source-of-truth index | All documentation work |
+| `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` | Product scope and exclusions | Product, UX, architecture, API, data |
+| `docs/product/SERVICE_BOOKING_LIFECYCLE.md` | Service request, offer, booking and state integrity | Client/provider flows, API, data, notifications |
+| `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md` | Provider commission/wallet approval draft only | No financial implementation until approved |
+| `docs/governance/DOCUMENTATION_RECONCILIATION_PLAN.md` | Controlled documentation correction sequence | Documentation maintenance |
+
+Product-retail/storefront/inventory/checkout/goods-order documents are historical or superseded for active Simatu scope unless a current owner decision explicitly reinstates a capability. Generic architecture, identity, security, privacy, accessibility, testing, transaction integrity, audit and release controls remain applicable where relevant.
+
+The commission/wallet document is not approved for implementation. Its rate, commissionable components, payment provider, PSP fee treatment, wallet expiry/refunds and legal/accounting treatment remain open or deferred in its sign-off table.
+
+This map is a product-scope reconciliation, not an implementation-status claim. Each implementation dependency must be validated against source, schema, tests and runtime evidence before being marked complete.
