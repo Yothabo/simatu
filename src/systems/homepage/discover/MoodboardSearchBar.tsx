@@ -1,10 +1,9 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
-import { FaHome, FaBars, FaTimes, FaBookmark, FaHistory, FaThLarge } from 'react-icons/fa';
+import { FaHome, FaBars, FaTimes, FaThLarge } from 'react-icons/fa';
 import { TiArrowBack } from 'react-icons/ti';
 import './moodboard-search.css';
 import './search-bar-expansion.css';
 
-type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type DiscoveryCategory = { id: string; category: string; title: string; image: string; alt: string };
 
 type MoodboardSearchBarProps = {
@@ -19,13 +18,9 @@ type MoodboardSearchBarProps = {
   fixed?: boolean;
   showMenu?: boolean;
   onMenuClick?: () => void;
-  savedDiscoveries?: SavedDiscovery[];
-  onSavedDiscoverySelect?: (item: SavedDiscovery) => void;
   categories?: DiscoveryCategory[];
-  recentCategories?: DiscoveryCategory[];
   activeCategory?: string | null;
   onCategorySelect?: (category: string) => void;
-  onRecentCategorySelect?: (category: string) => void;
   onClearCategory?: () => void;
   onRandomDiscovery?: () => void;
   adminMenuContent?: ReactNode;
@@ -43,19 +38,13 @@ export default function MoodboardSearchBar({
   fixed = false,
   showMenu = false,
   onMenuClick,
-  savedDiscoveries = [],
-  onSavedDiscoverySelect,
   categories = [],
-  recentCategories = [],
   activeCategory = null,
   onCategorySelect,
-  onRecentCategorySelect,
   onClearCategory,
   onRandomDiscovery,
   adminMenuContent,
 }: MoodboardSearchBarProps) {
-  const [savedOpen, setSavedOpen] = useState(false);
-  const [recentOpen, setRecentOpen] = useState(false);
   const menuExpanded = className.includes("menu-expanded");
 
   useEffect(() => {
@@ -73,13 +62,6 @@ export default function MoodboardSearchBar({
               {adminMenuContent != null ? adminMenuContent : null}
               {adminMenuContent == null && (<>
               {activeCategory && <div className="kinetic-moodboard__active-category"><span>Showing {activeCategory}</span><button type="button" onClick={() => { onClearCategory?.(); onMenuClick?.(); }}>Show all discoveries</button></div>}
-              <div className="kinetic-moodboard__discover-group">
-                <div className="kinetic-moodboard__discover-group-heading"><strong>Personal Library</strong><small>Your discovery history</small></div>
-                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => setSavedOpen((open) => !open)} aria-expanded={savedOpen}><FaBookmark aria-hidden="true" /><span>Saved Discoveries</span><small>{Math.min(savedDiscoveries.length, 5)}</small></button>
-                {savedOpen && <div className="kinetic-moodboard__discover-category-list" aria-label="Saved discoveries">{savedDiscoveries.length ? savedDiscoveries.slice(0, 5).map((item) => <button type="button" key={item.id} className="kinetic-moodboard__discover-category kinetic-moodboard__saved-discovery" onClick={() => { onSavedDiscoverySelect?.(item); onMenuClick?.(); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>) : <p className="kinetic-moodboard__saved-empty">Your saved discoveries will appear here.</p>}</div>}
-                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => setRecentOpen((open) => !open)} aria-expanded={recentOpen}><FaHistory aria-hidden="true" /><span>Recently Visited Categories</span><small>{recentCategories.length}</small></button>
-                {recentOpen && <div className="kinetic-moodboard__discover-category-list" aria-label="Recently visited categories">{recentCategories.length ? recentCategories.map((category) => <button type="button" key={category.id} className="kinetic-moodboard__discover-category kinetic-moodboard__saved-discovery" onClick={() => { onRecentCategorySelect?.(category.category); onMenuClick?.(); }}><img src={category.image} alt="" loading="lazy"/><span>{category.category}</span></button>) : <p className="kinetic-moodboard__saved-empty">Categories you visit will appear here.</p>}</div>}
-              </div>
               </>)}
             </nav>
           ) : (
