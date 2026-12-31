@@ -5,5 +5,12 @@
   "taskId": "SIM-067",
   "args": {
     "evidence": "INSPECT complete on codex/simatu-work. Read-only inspection confirms the active Supabase project is exactly tudcfupmilawoakmsrum (Simatu, eu-west-1, ACTIVE_HEALTHY). Public application schema contains only admins, admin_sessions, admin_activity_log, moodboard_categories, moodboard_subcategories and moodboard_content_media. Counts: 18 categories, 173 subcategories, 0 Moodboard media records, 1 active Super Admin, 1 Auth user, 55 active admin sessions, 70 admin audit events, zero unexpected public tables, zero Storage objects and one retained moodboard-media bucket. No public application functions or triggers remain; only admin self-read and public Moodboard category/subcategory SELECT policies remain. Repo routes are reduced to Moodboard taxonomy/media, admin context/session and admin activity. Root app routes are Moodboard, /admin and password update. Remaining orphan code includes an unused discovery-event client targeting a retired endpoint and a disconnected Intelligence event/matcher/runtime foundation not required for the Moodboard/Super Admin reset. No hosted database writes or deployments were made during this inspection."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T05:05:42.756Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52905758070",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52905758070"
   }
 }
