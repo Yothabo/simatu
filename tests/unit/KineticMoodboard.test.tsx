@@ -66,8 +66,8 @@ describe('local-first KineticMoodboard', () => {
   it('opens the booking conversations panel from the client dock', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
-    expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
-    expect(screen.getByText('Private messages for your confirmed bookings')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByText('Interface preview only. Messages and attachments are not delivered or saved.')).toBeInTheDocument();
   });
 
