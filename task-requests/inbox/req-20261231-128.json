@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-128",
+  "command": "complete",
+  "taskId": "SIM-056",
+  "args": {
+    "evidence": "SIM-056 policy implementation and verification completed on codex/simatu-work. Added the authoritative service-only marketplace trust, safety, privacy and operating policy; rewrote platform data governance and information lifecycle; rewrote complaint, dispute and appeal resolution standards; and rewrote client/provider data capture and consent standards. Removed obsolete store, product, order, inventory and fulfilment assumptions while keeping platform infrastructure vendor governance separate. Added a task-controller correction allowing committed implementation paths to be recorded during VERIFY when the approved plan and completed IMPLEMENT record are present, with regression coverage. GitHub Actions run 52954519144 passed task register validation, changed-file scope enforcement, whitespace checks, task-controller tests, TypeScript, production build and unit tests. Final diff reviewed and task verification check recorded. No hosted database, Auth, storage, payment, deployment or production changes.",
+    "outstanding": [
+      "Client/provider accounts, communications, enquiry and messaging workflows remain deferred for separate product design.",
+      "Booking, reservation, availability, deposit and payment systems remain deferred for separate product and legal design.",
+      "Client/provider screens and report/block/emergency contact workflows remain deferred.",
+      "Exact address and phone access controls and audit logging must be designed and implemented before service requests are enabled.",
+      "Category-specific provider verification and safeguarding controls require operational implementation and South African legal review.",
+      "Legal review remains required for platform legal role, regulated categories, screening, vulnerable-person and in-home services, insurance, deposits/refunds, tax and cross-border data processing."
+    ]
+  }
+}
