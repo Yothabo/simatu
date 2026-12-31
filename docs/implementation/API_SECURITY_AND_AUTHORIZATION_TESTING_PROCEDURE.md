@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Retain generic security testing, API lifecycle, browser security and authorization controls. Test current service marketplace boundaries: clients, independent providers, platform administrators, service requests, offers, bookings, provider-owned data and booking-linked communications. Legacy store/retail roles, product, inventory, cart, checkout, order and fulfilment examples are historical and must not define current authorization tests or API versions. Provider identity must not confer platform-admin privileges. Use the canonical product and lifecycle baselines.
+
+---
+
 # API Security, Authentication and Authorisation Testing Procedure
 
 ## Document Control
