@@ -243,7 +243,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
          .simatu-conversation-message.is-client{position:relative;cursor:pointer}
          .simatu-conversation-message.is-client:focus-visible{outline:2px solid var(--hp-color-text-muted);outline-offset:3px}
-         .simatu-message-actions{position:absolute;z-index:5;right:-10px;top:-43px;display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--hp-color-border);border-radius:999px;background:var(--hp-color-surface);box-shadow:0 5px 16px rgba(0,0,0,.28)}
+         .simatu-message-actions{position:absolute;z-index:5;left:50%;bottom:-19px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--hp-color-border);border-radius:999px;background:var(--hp-color-surface);box-shadow:0 5px 16px rgba(0,0,0,.28)}
          .simatu-message-actions button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:12px;cursor:pointer}
          .simatu-message-actions button:hover{background:var(--hp-color-background)}
          .simatu-message-actions button:focus-visible{outline:2px solid var(--hp-color-text-muted);outline-offset:2px}
