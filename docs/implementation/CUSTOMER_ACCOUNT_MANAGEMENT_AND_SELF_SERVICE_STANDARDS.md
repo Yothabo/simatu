@@ -1,3 +1,7 @@
+> **Service-client scope authority (31 December 2026):** Apply this document to client/provider service discovery, enquiries, bookings, communications and service complaints only. Product customer, multi-store account, goods order, retail return, goods refund and cross-store purchase concepts are historical and not active Simatu scope. Clients pay providers directly. Booking dispute and any provider commission-wallet dispute must follow `docs/product/SERVICE_BOOKING_LIFECYCLE.md` and, only after approval, `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md`. Preserve applicable identity, privacy, support, safety and statutory-rights controls.
+
+---
+
 # Customer Account Management and Self-Service Standards
 
 ## Document Control
