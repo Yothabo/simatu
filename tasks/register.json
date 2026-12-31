@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T19:28:05.348Z",
+  "updatedAt": "2026-12-31T19:44:28.627Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -540,6 +540,19 @@
             "tests/unit/ConversationPanel.test.tsx",
             "tests/unit/KineticMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Corrected the client Chats UI after owner feedback. Replaced the overbuilt booking-centric inbox/thread with a minimal WhatsApp-style list and conversation: provider name with initials avatar fallback (optional avatar URL field), latest message, time, sent/read ticks and unread count; opening a row shows only provider header and message history. Removed booking cards/status, lifecycle/instructional copy, second composer and attachment UI. The existing Ask Simatu dock input is now reused as the message composer while a thread is open; its send action dispatches the message to the selected chat. Notifications are available from the left side of the Chats header. Updated ConversationPanel and KineticMoodboard tests. Latest Build Verification run 53027493235 was queued at checkpoint time; prior run 53027338175 failed two stale assertions, which were corrected in the latest commits. No messaging persistence, real delivery or provider UI added.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T19:44:28.627Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "latest build verification queued; branch codex/simatu-work",
+          "changedFiles": [
+            "src/systems/homepage/discover/ConversationPanel.tsx",
+            "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+            "tests/unit/ConversationPanel.test.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -582,7 +595,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T19:28:05.348Z",
+      "updatedAt": "2026-12-31T19:44:28.627Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
