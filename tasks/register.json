@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:28:57.967Z",
+  "updatedAt": "2026-12-31T18:36:49.853Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -332,6 +332,7 @@
         "database/migrations",
         "docs/architecture",
         "docs/product",
+        "scripts/check-architecture.js",
         "server/functions",
         "src/systems/homepage/discover",
         "tests/unit",
@@ -389,17 +390,85 @@
           "branch": "codex/simatu-work",
           "gitStatus": "implementation baseline 5f8469fcd116dc166a3d18c18da3be9432ff5644",
           "changedFiles": []
+        },
+        {
+          "note": "Pause checkpoint: Pause briefly to amend the approved task scope for the architecture checker required by the new calendar API routes.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:36:49.852Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved plan baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:36:49.853Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 5f8469fcd116dc166a3d18c18da3be9432ff5644..365b1fa2e73b8a5cb145dd167c534ee1c159fe41",
+          "changedFiles": [
+            "api/calendar-reminders.mjs",
+            "api/calendar.mjs",
+            "database/migrations/20261231_011_client_calendar_and_reminders.sql",
+            "database/migrations/README.md",
+            "scripts/check-architecture.js",
+            "server/functions/_shared/calendar-booking-sync.mjs",
+            "server/functions/calendar-reminders.mjs",
+            "server/functions/calendar.mjs",
+            "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+            "tests/unit/calendar-api.test.mjs",
+            "tests/unit/calendar-booking-sync.test.mjs",
+            "tests/unit/calendar-reminders.test.mjs",
+            "vercel.json"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "api/calendar-reminders.mjs",
+        "api/calendar.mjs",
+        "database/migrations/20261231_011_client_calendar_and_reminders.sql",
+        "database/migrations/README.md",
+        "scripts/check-architecture.js",
+        "server/functions/_shared/calendar-booking-sync.mjs",
+        "server/functions/calendar-reminders.mjs",
+        "server/functions/calendar.mjs",
+        "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+        "tests/unit/calendar-api.test.mjs",
+        "tests/unit/calendar-booking-sync.test.mjs",
+        "tests/unit/calendar-reminders.test.mjs",
+        "vercel.json"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:28:57.967Z",
-      "activatedAt": "2026-12-31T18:27:15.075Z"
+      "updatedAt": "2026-12-31T18:36:49.853Z",
+      "activatedAt": "2026-12-31T18:27:15.075Z",
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-31T18:36:49.852Z",
+          "stage": "implement",
+          "reason": "Pause briefly to amend the approved task scope for the architecture checker required by the new calendar API routes.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": [],
+          "resumedAt": "2026-12-31T18:36:49.853Z"
+        }
+      ],
+      "pausedAt": "2026-12-31T18:36:49.852Z",
+      "scopeAmendments": [
+        {
+          "added": [
+            "scripts/check-architecture.js"
+          ],
+          "reason": "The client calendar API adds two Vercel routes and server handlers; the exact runtime allowlist and migration guard must be updated and verified as part of SIM-002.",
+          "amendedAt": "2026-12-31T18:36:49.852Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        }
+      ],
+      "resumedAt": "2026-12-31T18:36:49.853Z"
     }
   ],
   "programme": {
