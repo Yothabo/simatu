@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaBell, FaBookmark, FaCalendarCheck, FaCamera, FaComments, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
-import { PREVIEW_ACTIVITY } from '../pages/activity-data';
+import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -12,7 +11,19 @@ export interface ServiceRequestDraft {
 
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
-type RecentActivityFilter = 'all' | 'services' | 'bookings' | 'requests';
+type PreviewBooking = { id: string; date: string; time: string; service: string; provider: string; bookedOn: string; status: string };
+
+const PREVIEW_BOOKINGS: PreviewBooking[] = [
+  { id: 'calendar-01', date: '2026-12-31', time: '10:00', service: 'Home cleaning', provider: 'Lerato Cleaning Services', bookedOn: '2026-12-20', status: 'Confirmed' },
+  { id: 'calendar-02', date: '2027-01-04', time: '14:30', service: 'Make-up appointment', provider: 'Nandi Beauty Studio', bookedOn: '2026-12-28', status: 'Confirmed' },
+  { id: 'calendar-03', date: '2027-01-08', time: '09:00', service: 'Braiding appointment', provider: 'The Hair Lounge', bookedOn: '2026-12-30', status: 'Awaiting confirmation' },
+  { id: 'calendar-04', date: '2027-01-12', time: '11:00', service: 'Plumbing inspection', provider: 'Mokoena Plumbing', bookedOn: '2026-12-29', status: 'Confirmed' },
+  { id: 'calendar-05', date: '2027-01-18', time: '08:30', service: 'Garden maintenance', provider: 'Green Space Care', bookedOn: '2026-12-27', status: 'Confirmed' },
+  { id: 'calendar-06', date: '2027-01-22', time: '15:00', service: 'Photography session', provider: 'Tumi Visuals', bookedOn: '2027-01-02', status: 'Pending' },
+];
+
+const toDateKey = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+const formatBookingDate = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 
 
@@ -35,7 +46,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
-  const [recentActivityFilter, setRecentActivityFilter] = useState<RecentActivityFilter>('all');
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -45,6 +57,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
+  const calendarDays = useMemo(() => {
+    const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
+    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+    return [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
+  }, [calendarMonth]);
+  const selectedBookings = PREVIEW_BOOKINGS.filter((booking) => booking.date === selectedCalendarDate);
+  const monthLabel = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
   useLayoutEffect(() => {
     const dock = attachmentMenuRef.current;
@@ -243,35 +262,37 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
-          {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recent activity">
-            <h2 className="simatu-library-heading"><FaHistory aria-hidden="true" />Recent activity</h2>
-            <div className="simatu-activity-filters" role="group" aria-label="Filter recent activity">
-              {([{ id: 'all', label: 'All' }, { id: 'services', label: 'Services' }, { id: 'bookings', label: 'Bookings' }, { id: 'requests', label: 'Requests' }] as const).map((filter) => <button key={filter.id} type="button" className="simatu-activity-filter" aria-pressed={recentActivityFilter === filter.id} onClick={() => setRecentActivityFilter(filter.id)}>{filter.label}</button>)}
+          {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
+            <h2 className="simatu-library-heading"><FaCalendarAlt aria-hidden="true" />Calendar</h2>
+            <div className="simatu-activity-group-top">
+              <button type="button" className="simatu-activity-filter" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
+              <h3 className="simatu-activity-group-heading">{monthLabel}</h3>
+              <button type="button" className="simatu-activity-filter" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button>
             </div>
-            {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <section className="simatu-activity-group" aria-label="Recently viewed services">
-              <div className="simatu-activity-group-top"><h3 className="simatu-activity-group-heading"><FaTools aria-hidden="true" />Recently viewed services</h3><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/services')}>View all</button></div>
-              {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
-            </section>}
-            {(['bookings', 'requests'] as const).filter((type) => recentActivityFilter === 'all' || recentActivityFilter === type).map((type) => {
-              const groupItems = PREVIEW_ACTIVITY.filter((item) => item.type === type).slice(0, 2);
-              const group = type === 'bookings'
-                ? { title: 'Bookings', icon: FaCalendarCheck }
-                : { title: 'Service requests', icon: FaTools };
-              if (!groupItems.length) return null;
-              const GroupIcon = group.icon;
-              return <section className="simatu-activity-group" key={type} aria-label={group.title}>
-                <div className="simatu-activity-group-top"><h3 className="simatu-activity-group-heading"><GroupIcon aria-hidden="true" />{group.title}</h3><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/' + type)}>View all</button></div>
-                <div className="simatu-activity-list">
-                  {groupItems.map((item) => {
-                    const ActivityIcon = group.icon;
-                    return <div className="simatu-activity-item" key={item.id}>
-                      <span className="simatu-activity-icon"><ActivityIcon aria-hidden="true" /></span>
-                      <span className="simatu-activity-copy"><span className="simatu-activity-title">{item.title}</span><span className="simatu-activity-detail">{item.detail}</span><span className="simatu-activity-meta"><span>{item.time}</span><span className="simatu-activity-status">{item.status}</span></span></span>
-                    </div>;
-                  })}
-                </div>
-              </section>;
-            })}
+            <table aria-label={monthLabel + ' appointments'}>
+              <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <th key={day} scope="col">{day}</th>)}</tr></thead>
+              <tbody>{Array.from({ length: Math.ceil(calendarDays.length / 7) }, (_, week) => <tr key={week}>{Array.from({ length: 7 }, (_, weekday) => {
+                const day = calendarDays[week * 7 + weekday];
+                if (!day) return <td key={weekday} />;
+                const dateKey = toDateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
+                const hasBooking = PREVIEW_BOOKINGS.some((booking) => booking.date === dateKey);
+                return <td key={weekday}>
+                  <button type="button" className="simatu-activity-filter" aria-pressed={selectedCalendarDate === dateKey} onClick={() => setSelectedCalendarDate(dateKey)}>{day}{hasBooking ? ' •' : ''}</button>
+                </td>;
+              })}</tr>)}</tbody>
+            </table>
+            <section className="simatu-activity-group" aria-label="Appointments on selected date">
+              <h3 className="simatu-activity-group-heading">{formatBookingDate(selectedCalendarDate)}</h3>
+              {selectedBookings.length ? <div className="simatu-activity-list">{selectedBookings.map((booking) => <article className="simatu-activity-item" key={booking.id}>
+                <span className="simatu-activity-icon"><FaCalendarAlt aria-hidden="true" /></span>
+                <span className="simatu-activity-copy">
+                  <span className="simatu-activity-title">{booking.service}</span>
+                  <span className="simatu-activity-detail">With {booking.provider} · {booking.time}</span>
+                  <span className="simatu-activity-meta"><span>Booked {formatBookingDate(booking.bookedOn)}</span><span className="simatu-activity-status">{booking.status}</span></span>
+                </span>
+              </article>)}</div> : <p className="simatu-library-empty">No appointments on this date.</p>}
+            </section>
+            <p className="simatu-library-empty">Sample appointments shown for design preview.</p>
           </div>}
         </div>
       </div>
@@ -298,7 +319,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       <nav className="simatu-client-nav" aria-label="Client navigation">
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={dockPanel === 'saved'} onClick={() => setDockPanelSmoothly(dockPanel === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-conversations'))}><FaComments aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Notifications" title="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>
       </nav>
