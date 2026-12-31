@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-050",
+  "command": "create",
+  "taskId": "SIM-066",
+  "args": {
+    "title": "Reduce Simatu to Moodboard taxonomy and platform Super Admin foundation",
+    "priority": "P0",
+    "dependsOn": [],
+    "scope": [
+      "src",
+      "server/functions",
+      "api",
+      "netlify/functions",
+      "database/migrations",
+      "supabase/operations",
+      "tests",
+      "docs",
+      "scripts",
+      "public",
+      "tasks/register.json",
+      "package.json",
+      "package-lock.json",
+      "vercel.json",
+      "netlify.toml"
+    ]
+  }
+}
