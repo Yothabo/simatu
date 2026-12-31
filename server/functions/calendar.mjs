@@ -57,7 +57,7 @@ async function replaceReminders(client, entry) {
        ON CONFLICT (entry_id,channel,scheduled_for) DO UPDATE SET
          status='pending',attempts=0,idempotency_key=EXCLUDED.idempotency_key,
          last_error=NULL,processing_started_at=NULL,sent_at=NULL,updated_at=now()
-       WHERE public.client_calendar_reminder_deliveries.status='cancelled'`,
+       WHERE client_calendar_reminder_deliveries.status='cancelled'`,
       [entry.id, entry.user_id, channel, scheduledFor, `calendar:${entry.id}:${channel}:${scheduledFor.toISOString()}`],
     );
   }
