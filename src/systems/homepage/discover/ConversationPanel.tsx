@@ -114,11 +114,15 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
         .simatu-conversations-heading-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;color:var(--hp-color-text);font-size:15px}
         .simatu-conversation-list{display:grid;gap:2px;min-width:0}
-        .simatu-conversation-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}
+        .simatu-conversation-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}
         .simatu-conversation-item:hover{background:var(--hp-color-background)}
         .simatu-conversation-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) 13px/1 var(--hp-font-family);overflow:hidden}
-        .simatu-conversation-item-copy{display:grid;gap:5px;min-width:0}
-        .simatu-conversation-item-top,.simatu-conversation-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+        .simatu-conversation-item-copy{display:grid;gap:5px;min-width:0;width:100%}
+        .simatu-conversation-item-top,.simatu-conversation-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
+        .simatu-conversation-item-top strong,.simatu-conversation-item-bottom>span:first-child{min-width:0;text-align:left}
+        .simatu-conversation-status{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;margin-left:auto}
+        .simatu-conversation-status>span{display:grid;place-items:center;flex:0 0 auto}
+        .simatu-conversation-status svg{display:block;font-size:9px}
         .simatu-conversation-item-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
         .simatu-conversation-item-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-conversation-item time{flex:0 0 auto;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
@@ -152,10 +156,12 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
                 <span className="simatu-conversation-item-top"><strong>{conversation.provider}</strong><time>{conversation.previewTime}</time></span>
                 <span className="simatu-conversation-item-bottom">
                   <span>{conversation.preview}</span>
-                  {lastMessage.sender === "client" && <span aria-label={lastMessage.delivery === "read" ? "Read" : "Sent"}>{lastMessage.delivery === "read" ? <FaCheckDouble /> : <FaCheck />}</span>}
+                  <span className="simatu-conversation-status">
+                    {lastMessage.sender === "client" && <span aria-label={lastMessage.delivery === "read" ? "Read" : "Sent"}>{lastMessage.delivery === "read" ? <FaCheckDouble /> : <FaCheck />}</span>}
+                    {conversation.unread > 0 && <span className="simatu-conversation-unread" aria-label={conversation.unread + " unread messages"}>{conversation.unread}</span>}
+                  </span>
                 </span>
               </span>
-              {conversation.unread > 0 && <span className="simatu-conversation-unread" aria-label={conversation.unread + " unread messages"}>{conversation.unread}</span>}
             </button>;
           })}
         </nav>
