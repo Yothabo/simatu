@@ -45,7 +45,7 @@ ORDER BY id;
 WITH checks(check_name, passed, detail) AS (
   SELECT
     'public_table_allowlist',
-    (SELECT array_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public')
+    (SELECT array_agg(tablename::text ORDER BY tablename::text) FROM pg_tables WHERE schemaname='public')
       = ARRAY['admin_activity_log','admin_sessions','admins','moodboard_categories','moodboard_content_media','moodboard_subcategories']::text[],
     'Only Super Admin security tables and Moodboard taxonomy/media tables remain.'
   UNION ALL
