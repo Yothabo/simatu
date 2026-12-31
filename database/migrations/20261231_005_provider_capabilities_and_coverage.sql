@@ -5,7 +5,7 @@
 
 BEGIN;
 
-DO $
+DO $provider_capability$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
@@ -15,7 +15,7 @@ BEGIN
     ALTER TABLE public.moodboard_subcategories
       ADD CONSTRAINT moodboard_subcategories_id_category_id_key UNIQUE (id, category_id);
   END IF;
-END $;
+END $provider_capability$;
 
 CREATE TABLE IF NOT EXISTS public.service_provider_profiles (
   id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
