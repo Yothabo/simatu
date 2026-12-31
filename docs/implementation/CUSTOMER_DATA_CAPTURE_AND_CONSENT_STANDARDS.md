@@ -1,3 +1,7 @@
+> **Current documentation authority (31 December 2026):** The current product scope is service-provider-only. Canonical sources: `docs/DOCUMENTATION_STATUS.md`, `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`, `docs/product/SERVICE_BOOKING_LIFECYCLE.md` and `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md` (approval draft only). Mark retail/store/catalogue/inventory/checkout/order provisions historical and remove them from active implementation dependencies. Preserve general governance, consent, privacy and lifecycle controls where applicable. Do not claim proposed features are implemented without evidence.
+
+---
+
 # Client and Provider Data Capture and Consent Standards
 
 **Document ID:** DOC-IMP-CC-001  
