@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T19:46:46.064Z",
+  "updatedAt": "2026-12-31T20:36:44.327Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -579,6 +579,19 @@
             "tests/unit/ConversationPanel.test.tsx",
             "tests/unit/KineticMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Removed the Chats panel X close control. The inbox view now hides the shared Ask Simatu composer; opening a conversation reveals that same input as the message composer. The conversation header now contains only back, provider avatar and provider name; the Chats title and notifications header are not shown inside an open thread. Updated unit coverage for these states. GitHub Actions Build Verification run 53034375963 passed, including TypeScript, production build and unit tests. Browser visual verification remains outstanding.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T20:36:44.327Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Build Verification run 53034375963 passed; branch codex/simatu-work",
+          "changedFiles": [
+            "src/systems/homepage/discover/ConversationPanel.tsx",
+            "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+            "tests/unit/ConversationPanel.test.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -621,7 +634,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T19:46:46.064Z",
+      "updatedAt": "2026-12-31T20:36:44.327Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
