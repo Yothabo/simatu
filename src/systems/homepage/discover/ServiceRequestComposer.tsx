@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaBars, FaCamera, FaHistory, FaHome, FaImage, FaMicrophone, FaPaperPlane, FaPlus, FaTimes, FaUserCircle } from 'react-icons/fa';
+import { FaCamera, FaHome, FaImage, FaLink, FaMicrophone, FaPaperPlane } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -22,8 +22,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [voiceNote, setVoiceNote] = useState<Blob | null>(null);
   const [recording, setRecording] = useState(false);
   const [recordingError, setRecordingError] = useState('');
-  const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
-  const [clientMenuOpen, setClientMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -42,7 +40,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     if (!files) return;
     const selected = Array.from(files).filter((file) => file.type.startsWith('image/'));
     setImages((current) => [...current, ...selected].slice(0, 5));
-    setAttachmentMenuOpen(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
@@ -80,9 +77,17 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
   };
 
-  const dispatchClientNavigation = (destination: 'requests' | 'profile' | 'settings' | 'help') => {
-    window.dispatchEvent(new CustomEvent('simatu:client-navigation', { detail: { destination } }));
-    setClientMenuOpen(false);
+  const shareMoodboardLink = async () => {
+    const shareData = { title: 'Simatu', url: window.location.href };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(window.location.href);
+      else window.dispatchEvent(new CustomEvent('simatu:share-link', { detail: shareData }));
+    } catch (error) {
+      if (error instanceof Error && error.name !== 'AbortError') {
+        window.dispatchEvent(new CustomEvent('simatu:share-link', { detail: shareData }));
+      }
+    }
   };
 
   return (
@@ -124,13 +129,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       `}</style>
 
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
-        <button type="button" className="simatu-dock-action" aria-label="Open attachments" aria-expanded={attachmentMenuOpen} onClick={() => setAttachmentMenuOpen((open) => !open)}>
-          {attachmentMenuOpen ? <FaTimes aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
-        </button>
-        {attachmentMenuOpen && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
-          <button type="button" className="simatu-attachment-option" role="menuitem" onClick={() => fileInputRef.current?.click()}><FaImage aria-hidden="true" />Choose a photo</button>
-          <button type="button" className="simatu-attachment-option" role="menuitem" onClick={() => cameraInputRef.current?.click()}><FaCamera aria-hidden="true" />Take a photo</button>
-        </div>}
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
@@ -149,15 +147,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>}
       {recordingError && <p className="simatu-dock-error" role="status">{recordingError}</p>}
 
-      {clientMenuOpen && <div className="simatu-client-menu" role="menu" aria-label="Client menu">
-        <button type="button" role="menuitem" onClick={() => dispatchClientNavigation('settings')}>Account settings</button>
-        <button type="button" role="menuitem" onClick={() => dispatchClientNavigation('help')}>Help and support</button>
-      </div>}
       <nav className="simatu-client-nav" aria-label="Client navigation">
         <button type="button" className="simatu-nav-button" aria-label="Home, Moodboard" aria-current="page" onClick={onHome}><FaHome aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Previous requests" onClick={() => dispatchClientNavigation('requests')}><FaHistory aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Open menu" aria-expanded={clientMenuOpen} onClick={() => setClientMenuOpen((open) => !open)}>{clientMenuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}</button>
-        <button type="button" className="simatu-nav-button" aria-label="Profile" onClick={() => dispatchClientNavigation('profile')}><FaUserCircle aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Choose a photo" title="Choose a photo" onClick={() => fileInputRef.current?.click()}><FaImage aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Take a photo" title="Take a photo" onClick={() => cameraInputRef.current?.click()}><FaCamera aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Share Simatu link" title="Share link" onClick={shareMoodboardLink}><FaLink aria-hidden="true" /></button>
       </nav>
     </div>
   );
