@@ -848,6 +848,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               key={selectedSubcategory}
               category={selectedCategoryItem.category}
               subcategory={selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory}
+              onHome={returnToMoodboard}
             />
           )}
         </div>
