@@ -11,6 +11,6 @@ Retained schema objects:
 - `public.admin_sessions`
 - `public.admin_activity_log`
 
-The application repository no longer carries the retired commerce, storefront, inventory, supplier, product, checkout, or historical service-marketplace migration catalogue. The retained SQL files are the current Moodboard and administrator foundation controls; they are not a complete reconstruction of the former application database.
+The retained SQL files define the Moodboard and platform administrator foundation. They are not a complete reconstruction of the previous application database.
 
 Moodboard media is stored separately in the `moodboard-media` bucket. Browser clients may read published taxonomy; writes and media metadata management remain behind the authenticated Super Admin API.

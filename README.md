@@ -33,7 +33,7 @@ For the integrated local application and API workflow, install the Vercel CLI an
 ## Engineering task lifecycle
 Every engineering task is tracked in `tasks/register.json` and follows five stages: INSPECT, ASSESS, PLAN, IMPLEMENT and VERIFY. The task controller requires evidence to advance each stage; moving from PLAN to IMPLEMENT requires explicit owner approval. Completion requires VERIFY evidence, passing recorded checks and final diff review.
 
-The active execution sequence is recorded in `tasks/register.json`; non-executable follow-up ideas are kept separately in `tasks/ideas.md`. Completed task history is intended to remain auditable through Git commits and CI runs rather than expanding the live register. The authorized implementation branch is `codex/simatu-work`; `main` is strictly prohibited and `beta` remains protected.
+The active execution sequence is recorded in `tasks/register.json`. The authorized implementation branch is `codex/simatu-work`; `main` is strictly prohibited and `beta` remains protected.
 
 Task-only governance changes use the dedicated **Simatu Task Governance** workflow. Application changes use **Simatu Build Verification**, and the Supabase read-only metadata audit runs only for database-path changes or manual dispatch. Replaying an already successful task request is idempotent and does not execute its command twice.
 
@@ -51,7 +51,7 @@ Task-only governance changes use the dedicated **Simatu Task Governance** workfl
 Follow `AGENTS.md` for repository, branch, task, security and Supabase migration governance. Never commit or push to `main`; never integrate into `beta` without explicit authorization.
 
 ## Documentation
-The current service-only target, category taxonomy, provider economics, data-retirement sequence and open decisions are documented in `docs/architecture/SIMATU_SERVICE_PROVIDER_MARKETPLACE_STRATEGY.md`. The earlier product-commerce architecture documents are historical evidence and must not be treated as the active product direction.
+The active product direction is a service-provider marketplace. Clients discover independent providers, submit service requests and pay providers directly.
 
 ## Environment and security
 - Keep credentials and private environment values in local environment files.

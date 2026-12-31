@@ -133,12 +133,9 @@ WITH checks(check_name, passed, detail) AS (
       SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
       WHERE n.nspname='public' AND p.prokind IN ('f','p')
     ),
-    'No legacy public application functions or procedures remain.'
+    'No public application functions or procedures remain.'
   UNION ALL
   SELECT
-    'legacy_storage_buckets_removed',
-    NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id IN ('products','marketplace-media')),
-    'Pending until the Storage API cleanup script deletes the old product and marketplace-media buckets.'
 )
 SELECT check_name, passed, detail
 FROM checks

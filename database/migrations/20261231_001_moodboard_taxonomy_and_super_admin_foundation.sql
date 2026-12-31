@@ -1,5 +1,5 @@
 -- SIM-066: canonical Moodboard-only taxonomy and Super Admin media foundation.
--- Independent of provider, store, product and service schemas.
+-- Standalone Moodboard taxonomy and media foundation.
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.moodboard_categories (
