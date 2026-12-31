@@ -126,9 +126,12 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-item-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
         .simatu-conversation-item-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-conversation-item-copy .simatu-conversation-item-top strong{color:var(--hp-color-text);font-weight:var(--hp-font-weight-semibold)}
-        .simatu-conversation-item-copy .simatu-conversation-item-bottom>span:first-child{color:var(--hp-color-text-muted)}
+        .simatu-conversation-item-copy .simatu-conversation-item-bottom>span:first-child{color:#8aa89b}
         .simatu-conversation-item time{flex:0 0 auto;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
-        .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
+        .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#8aa89b;color:#fff;font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
+        .simatu-conversation-status .is-sent,.simatu-conversation-status .is-delivered{color:var(--hp-color-text-muted)}
+        .simatu-conversation-status .is-read,.simatu-conversation-message-meta .is-read{color:#53bdeb}
+        .simatu-conversation-message-meta .is-sent,.simatu-conversation-message-meta .is-delivered{color:var(--hp-color-text-muted)}
         .simatu-conversation-thread{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-width:0;min-height:0}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
         .simatu-conversation-back{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
@@ -159,7 +162,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
                 <span className="simatu-conversation-item-bottom">
                   <span>{conversation.preview}</span>
                   <span className="simatu-conversation-status">
-                    {lastMessage.sender === "client" && <span aria-label={lastMessage.delivery === "read" ? "Read" : "Sent"}>{lastMessage.delivery === "read" ? <FaCheckDouble /> : <FaCheck />}</span>}
+                    {lastMessage.sender === "client" && <span className={`is-${lastMessage.delivery}`} aria-label={lastMessage.delivery === "read" ? "Read" : lastMessage.delivery === "delivered" ? "Delivered" : "Sent"}>{lastMessage.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}
                     {conversation.unread > 0 && <span className="simatu-conversation-unread" aria-label={conversation.unread + " unread messages"}>{conversation.unread}</span>}
                   </span>
                 </span>
@@ -178,7 +181,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
           <div className="simatu-conversation-messages" role="log" aria-label="Messages">
             {activeConversation.messages.map((message) => <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
               <span>{message.body}</span>
-              <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && (message.delivery === "read" ? <FaCheckDouble aria-label="Read" /> : <FaCheck aria-label="Sent" />)}</span>
+              <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
             </div>)}
           </div>
         </section>}
