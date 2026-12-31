@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Retain generic observability, audit and requirements controls. Current domain events and metrics concern provider discovery, service requests, offers, bookings, provider availability, communications, support, safety, administration and authorised financial records. Do not define store, product, inventory, checkout, goods-order or retail fulfilment events as active requirements. Avoid logging personal message content or unnecessary client/provider personal information. A requirement is not implementation evidence; verify current source, schema and tests. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Observability and Logging Standards
 
 ## Document Control
