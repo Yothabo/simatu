@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-124",
+  "command": "pause",
+  "taskId": "SIM-001",
+  "args": {
+    "reason": "Plan review identified required Super Admin UI and shared frontend dependencies outside the original narrow scope. Pause at PLAN to amend scope before implementation; no code or database changes are authorised by this checkpoint."
+  }
+}
