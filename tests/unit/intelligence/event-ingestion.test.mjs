@@ -16,7 +16,8 @@ import {
 } from '../../../intelligence/contracts/events.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const migration = readFileSync(resolve(root, 'intelligence/database/002_service_discovery_event_contract.sql'), 'utf8');
+const migration = readFileSync(resolve(root, 'intelligence/database/001_event_ingestion.sql'), 'utf8');
+const serviceContractMigration = readFileSync(resolve(root, 'intelligence/database/002_service_discovery_event_contract.sql'), 'utf8');
 const secret = 'simatu-test-intelligence-secret-with-32-bytes-minimum';
 const fixedNow = Date.parse('2026-12-25T12:00:00.000Z');
 const eventId = 'b9f8bb68-9a7b-4d2c-8e21-8b2b2a4f1001';
@@ -196,11 +197,11 @@ describe('Intelligence SQL isolation', () => {
     expect(migration).toContain('TO intelligence_ingest');
     expect(migration).not.toContain('FOR SELECT');
     expect(migration).toContain('GRANT INSERT ON intelligence.events TO intelligence_ingest');
-    expect(migration).toContain("'service.viewed'");
-    expect(migration).toContain("'service.search_submitted'");
-    expect(migration).not.toContain("'catalogue.product_viewed'");
-    expect(migration).not.toContain("'cart.item_added'");
-    expect(migration).not.toContain("'order.created'");
+    expect(serviceContractMigration).toContain("'service.viewed'");
+    expect(serviceContractMigration).toContain("'service.search_submitted'");
+    expect(serviceContractMigration).not.toContain("'catalogue.product_viewed'");
+    expect(serviceContractMigration).not.toContain("'cart.item_added'");
+    expect(serviceContractMigration).not.toContain("'order.created'");
     expect(migration).toMatch(/REVOKE ALL ON ALL TABLES IN SCHEMA intelligence FROM PUBLIC, anon, authenticated, service_role/i);
     expect(migration).not.toMatch(/GRANT .* TO (PUBLIC|anon|authenticated|service_role)/i);
     expect(migration).not.toMatch(/SECURITY DEFINER/i);
