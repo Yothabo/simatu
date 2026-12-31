@@ -12,6 +12,14 @@
   ],
   "routes": [
     {
+      "src": "/api/admin-moodboard-media(/.*)?",
+      "dest": "/api/admin-moodboard.mjs?__simatu_route=admin-moodboard-media$1"
+    },
+    {
+      "src": "/api/admin-moodboard-taxonomy(/.*)?",
+      "dest": "/api/admin-moodboard.mjs?__simatu_route=admin-moodboard-taxonomy$1"
+    },
+    {
       "src": "/api/admin-context(/.*)?",
       "dest": "/api/admin.mjs?__simatu_route=admin-context$1"
     },
@@ -22,18 +30,6 @@
     {
       "src": "/api/activity(/.*)?",
       "dest": "/api/core.mjs?__simatu_route=activity$1"
-    },
-    {
-      "src": "/api/admin-marketplace-media-audit(/.*)?",
-      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-media-audit$1"
-    },
-    {
-      "src": "/api/admin-marketplace-media(/.*)?",
-      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-media$1"
-    },
-    {
-      "src": "/api/admin-marketplace-taxonomy(/.*)?",
-      "dest": "/api/admin-marketplace.mjs?__simatu_route=admin-marketplace-taxonomy$1"
     },
     {
       "src": "/assets/(.*)",
