@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:36:49.853Z",
+  "updatedAt": "2026-12-31T18:41:37.863Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -420,6 +420,17 @@
             "tests/unit/calendar-reminders.test.mjs",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Recorded the approved architecture plan update and Vercel route-map test change in the active task's committed-file ledger.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:41:37.863Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed files recorded",
+          "changedFiles": [
+            "docs/architecture/SIM-002_CLIENT_CALENDAR_PLANS_BOOKING_SYNC_AND_REMINDERS.md",
+            "tests/unit/vercel/api-route-map.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -427,6 +438,7 @@
         "api/calendar.mjs",
         "database/migrations/20261231_011_client_calendar_and_reminders.sql",
         "database/migrations/README.md",
+        "docs/architecture/SIM-002_CLIENT_CALENDAR_PLANS_BOOKING_SYNC_AND_REMINDERS.md",
         "scripts/check-architecture.js",
         "server/functions/_shared/calendar-booking-sync.mjs",
         "server/functions/calendar-reminders.mjs",
@@ -435,6 +447,7 @@
         "tests/unit/calendar-api.test.mjs",
         "tests/unit/calendar-booking-sync.test.mjs",
         "tests/unit/calendar-reminders.test.mjs",
+        "tests/unit/vercel/api-route-map.test.mjs",
         "vercel.json"
       ],
       "verification": {
@@ -443,7 +456,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:36:49.853Z",
+      "updatedAt": "2026-12-31T18:41:37.863Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
