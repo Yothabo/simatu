@@ -507,3 +507,18 @@ This guide must be read alongside:
 This guide remains a draft until reviewed and approved through the applicable governance process.
 
 Changes must be version-controlled and communicated to relevant developers and operational stakeholders.
+
+
+## 28. Current Simatu environment override — 31 December 2026
+
+This section supersedes earlier multi-store, generic staging and runtime proposals where they conflict with the current operating model.
+
+- Local development uses the repository's Vercel-compatible local runtime via `npm run dev:local`; verify the script before editing it.
+- Vercel is the sole intended application/API runtime. Netlify is not an active runtime target. Do not use a compatibility adapter as the final architecture.
+- The only permitted automatic Vercel Git deployment source is `beta`; no deployment from `codex/simatu-work` is permitted. A beta deployment still requires explicit owner authorization.
+- Use the intended non-production Supabase testing database for local and deployed pilot testing. Verify the project identity before writes.
+- Load the PostgreSQL connection from `SUPABASE_DB_URL` in the local `.env`; never assume `DATABASE_URL`.
+- The Vercel project/environment configuration must not be changed, and secrets must not be uploaded or rotated, without explicit authorization.
+- Current product configuration is service-provider-only. Remove old store-specific configuration assumptions from new work, but do not delete existing settings until consumers and dependencies are inspected.
+
+See `AGENTS.md` for controlling runtime and authorization restrictions.

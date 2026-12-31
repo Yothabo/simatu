@@ -432,3 +432,19 @@ This guide must be read alongside:
 This guide remains a draft until reviewed and approved through the applicable governance process.
 
 Changes must be version-controlled and communicated to relevant developers.
+
+
+## 29. Current Simatu local workflow override — 31 December 2026
+
+This section supersedes older environment, store-selection, staging and runtime assumptions above.
+
+- Work only on `codex/simatu-work`; never operate on `main`. `beta` is protected and must not be modified or deployed without explicit owner authorization.
+- The supported local workflow is `npm run dev:local`, which starts the Vite frontend and Vercel API runtime using the repository's configured scripts. Verify actual package scripts before changing this command.
+- The development environment is Termux/Android. Do not assume Docker or a native Android-compatible Supabase CLI is available.
+- PostgreSQL access uses `psql` and `SUPABASE_DB_URL` loaded from the local `.env`; do not assume `DATABASE_URL` exists. Confirm the database is the intended non-production test project before any data-changing operation.
+- No hosted migration, schema change, destructive data operation, credential update or deployment is authorised by this guide.
+- Do not deploy the development branch to Vercel. The Vercel Git source is beta only; beta deployment still requires explicit owner authorization.
+- Preserve existing working application routes, API handlers, shared services, scheduled jobs, authentication and Moodboard behaviour during changes.
+- Current product scope is service-provider-only. Do not restore retail store, product, inventory, cart, checkout or goods-order workflows.
+
+See `AGENTS.md` for controlling repository, task and deployment rules.
