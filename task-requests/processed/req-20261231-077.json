@@ -8,5 +8,12 @@
     "outstanding": [
       "Run scripts/retire-legacy-storage.mjs --apply locally using SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Verify both legacy buckets are absent."
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T03:32:40.685Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52894508662",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52894508662"
   }
 }
