@@ -64,6 +64,20 @@ CREATE INDEX IF NOT EXISTS moodboard_content_media_subcategory_idx
   ON public.moodboard_content_media(moodboard_subcategory_id) WHERE retired_at IS NULL;
 ALTER TABLE public.moodboard_content_media ENABLE ROW LEVEL SECURITY;
 
+DO $
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='moodboard_categories_image_media_fkey') THEN
+    ALTER TABLE public.moodboard_categories
+      ADD CONSTRAINT moodboard_categories_image_media_fkey
+      FOREIGN KEY (image_media_id) REFERENCES public.moodboard_content_media(id) ON DELETE SET NULL;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='moodboard_subcategories_image_media_fkey') THEN
+    ALTER TABLE public.moodboard_subcategories
+      ADD CONSTRAINT moodboard_subcategories_image_media_fkey
+      FOREIGN KEY (image_media_id) REFERENCES public.moodboard_content_media(id) ON DELETE SET NULL;
+  END IF;
+END $;
+
 ALTER TABLE public.moodboard_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.moodboard_subcategories ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS moodboard_categories_public_read ON public.moodboard_categories;
