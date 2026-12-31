@@ -58,6 +58,22 @@ describe('Moodboard and Super Admin Vercel API route map', () => {
     expect(existsSync(resolve(root, 'netlify/functions'))).toBe(false);
   });
 
+
+  it('contains no retired service, commerce, invitation or Intelligence runtime', () => {
+    const app = readFileSync(resolve(root, 'src/app/App.tsx'), 'utf8');
+    const password = readFileSync(resolve(root, 'src/pages/UpdatePassword.tsx'), 'utf8');
+    const auth = readFileSync(resolve(root, 'server/functions/_shared/auth.mjs'), 'utf8');
+    expect(app).not.toMatch(/provider|customer|store|product|booking|reservation|checkout|cart/i);
+    expect(password).not.toContain('admin-invitations-accept');
+    expect(password).not.toContain('invitationId');
+    expect(auth).not.toContain('canAccessStore');
+    expect(existsSync(resolve(root, 'intelligence'))).toBe(false);
+    expect(existsSync(resolve(root, 'src/systems/homepage/discover/discovery-event-client.ts'))).toBe(false);
+    expect(existsSync(resolve(root, 'database/migrations/20261230_001_service_provider_taxonomy_and_capabilities.sql'))).toBe(false);
+    expect(existsSync(resolve(root, 'database/migrations/20261230_002_provider_identity_requests_and_booking_lifecycle.sql'))).toBe(false);
+    expect(existsSync(resolve(root, 'database/migrations/20261230_003_provider_commission_ledger_and_statements.sql'))).toBe(false);
+  });
+
   it('keeps the Vercel deployment within the grouped function budget', () => {
     const groups = new Set(apiRoutes.map((route) => new URL(route.dest, 'https://vercel.invalid').pathname));
     expect(groups.size).toBe(3);
