@@ -217,6 +217,57 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>(DISCOVERY_SUBCATEGORIES);
   const visibleSubcategorySlugsByCategory: Record<string, string[]> | null = null;
+  // Database metadata is an optional overlay only. The local taxonomy and tile manifest
+  // render synchronously and remain complete when Supabase is unavailable.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/moodboard-taxonomy', { headers: { Accept: 'application/json' } })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Optional Moodboard metadata unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.categories) || !Array.isArray(data.subcategories)) return;
+        if (cancelled) return;
+        const categoryBySlug = new Map(data.categories.map((item: any) => [String(item.slug || ''), item]));
+        setMarketItems(DISCOVERY_MARKETS.map((fallback) => {
+          const item = categoryBySlug.get(fallback.id) as any;
+          return item ? {
+            ...fallback,
+            category: String(item.name || fallback.category),
+            title: String(item.description || fallback.title),
+            image: String(item.image_url || fallback.image),
+            imageJxl: item.image_jxl_url || fallback.imageJxl,
+            alt: String(item.image_alt_text || fallback.alt),
+          } : fallback;
+        }));
+        const subcategoriesByCategory = new Map<string, any[]>();
+        for (const item of data.subcategories) {
+          const key = String(item.category_slug || '');
+          if (!key) continue;
+          const entries = subcategoriesByCategory.get(key) || [];
+          entries.push(item);
+          subcategoriesByCategory.set(key, entries);
+        }
+        setMarketSubcategories(Object.fromEntries(DISCOVERY_MARKETS.map((category) => {
+          const apiBySlug = new Map((subcategoriesByCategory.get(category.id) || []).map((item: any) => [String(item.slug || ''), item]));
+          const entries = (DISCOVERY_SUBCATEGORIES[category.id] || []).map((fallback) => {
+            const item = apiBySlug.get(fallback.id) as any;
+            return item ? {
+              ...fallback,
+              title: String(item.name || fallback.title),
+              description: String(item.description || fallback.description),
+              image: String(item.image_url || fallback.image),
+              imageJxl: item.image_jxl_url || fallback.imageJxl,
+              alt: String(item.image_alt_text || fallback.alt),
+            } : fallback;
+          });
+          return [category.id, entries];
+        })));
+      })
+      .catch(() => {
+        // Deliberately silent: the bundled taxonomy is the complete availability fallback.
+      });
+    return () => { cancelled = true; };
+  }, []);
   const boardTilePool = useMemo(() => {
     const subcategoryTiles = marketItems.flatMap((market) =>
       (marketSubcategories[market.id] || []).filter((subcategory) => Boolean(subcategory.image)).map((subcategory) => ({
