@@ -441,7 +441,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:calc(var(--simatu-visible-height,100dvh) - 16px);min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
-        .simatu-request-input.is-chat-input{max-height:min(120px,22dvh);overflow:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%)}
+        .simatu-request-row.is-chat-composer{position:relative;height:54px;min-height:54px;flex:0 0 54px;overflow:visible}
+        .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:absolute;left:53px;right:53px;bottom:11px;width:calc(100% - 106px);max-height:min(120px,22dvh);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%)}
+        .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input::-webkit-scrollbar{display:none}
+        .simatu-request-row.is-chat-composer.is-editing .simatu-request-input.is-chat-input{right:96px;width:calc(100% - 149px)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
         .simatu-request-input:focus-visible{outline:none}
         .simatu-dock-action{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:17px;cursor:pointer;transition:background .18s ease,transform .18s ease}
@@ -533,7 +536,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-nav-button svg{font-size:17px}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
-        @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px 10px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
+        @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px 10px}.simatu-request-row.is-chat-composer{height:50px;min-height:50px;flex-basis:50px}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{left:45px;right:45px;bottom:10px;width:calc(100% - 90px)}.simatu-request-row.is-chat-composer.is-editing .simatu-request-input.is-chat-input{right:88px;width:calc(100% - 133px)}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
@@ -640,7 +643,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>}
         {chatThreadOpen && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
-      <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
+      <div className={`simatu-request-row ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className="simatu-attachment-wrap">
