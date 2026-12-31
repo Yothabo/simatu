@@ -33,6 +33,17 @@ const CATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
 };
 
 const SUBCATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
+  plumbing: ['plumber', 'plumbers', 'blocked drain', 'drain unblocking', 'leak repair', 'geyser repair', 'water pipe', 'burst pipe', 'sewer'],
+  electrical: ['electrician', 'electrical fault', 'wiring', 'db board', 'distribution board', 'plug point', 'lighting installation', 'certificate of compliance', 'coc'],
+  'handyman-callouts': ['handyman', 'odd jobs', 'general repairs', 'small repairs', 'maintenance callout'],
+  'carpentry-and-joinery': ['carpenter', 'woodwork', 'cabinet maker', 'cupboards', 'built in cupboards', 'doors', 'shelving'],
+  painting: ['painter', 'house painting', 'interior painting', 'exterior painting', 'wall painting'],
+  'roofing-and-waterproofing': ['roofer', 'roof repair', 'roof leak', 'waterproofing', 'damp proofing', 'gutters'],
+  'appliance-repair': ['appliance technician', 'washing machine repair', 'fridge repair', 'refrigerator repair', 'oven repair', 'stove repair'],
+  'furniture-assembly': ['flat pack assembly', 'ikea assembly', 'furniture installation'],
+  'interior-design': ['interior decorator', 'space planning', 'room design'],
+  'property-maintenance': ['building maintenance', 'property repairs', 'facility maintenance'],
+  'pest-control': ['exterminator', 'fumigation', 'termite treatment', 'cockroach treatment', 'rodent control'],
   'bricklaying-and-blockwork': ['bricklaying', 'bricklayer', 'block laying', 'blockwork', 'masonry', 'boundary wall', 'garden wall'],
   'internal-wall-construction': ['internal wall', 'wall construction', 'partition wall', 'room division', 'masonry wall'],
   'drywall-and-partitioning': ['drywall', 'dry wall', 'drywalling', 'partitioning', 'gypsum board', 'plasterboard', 'stud wall'],
