@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-091",
+  "command": "create",
+  "taskId": "SIM-067",
+  "args": {
+    "title": "Verify and finalize the Moodboard and Super Admin foundation reset",
+    "priority": "P0",
+    "dependsOn": [],
+    "scope": [
+      "src",
+      "server/functions",
+      "api",
+      "database/migrations",
+      "supabase/operations",
+      "docs/architecture",
+      "tests",
+      "tasks/register.json",
+      "tasks/archive.json"
+    ]
+  }
+}
