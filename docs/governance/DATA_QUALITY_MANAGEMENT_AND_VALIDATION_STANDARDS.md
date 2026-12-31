@@ -1,3 +1,7 @@
+> **Service-marketplace scope clarification — 31 December 2026:** Apply these general governance controls to Simatu's service-provider marketplace, client/provider interactions, service requests, offers, bookings, provider-funded commission records only if approved, platform administration and operational data. References to stores, product listings, inventory, suppliers, retail customers, goods orders, checkout and fulfilment are historical and not active product data domains. Do not create new data categories, metrics, permissions or retention schedules from those examples. Apply purpose limitation, data minimisation, provider/client separation, auditability and the current product boundary in `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. The wallet policy remains an approval draft.
+
+---
+
 # Data Quality Management and Validation Standards
 
 ## Document Control
