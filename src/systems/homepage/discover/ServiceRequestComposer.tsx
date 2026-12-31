@@ -206,9 +206,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-filters::-webkit-scrollbar{display:none}
         .simatu-activity-filter{flex:0 0 auto;min-height:30px;padding:0 11px;border:1px solid var(--hp-color-border);border-radius:999px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 11px/1 var(--hp-font-family);cursor:pointer}
         .simatu-activity-filter[aria-pressed=true]{border-color:var(--hp-color-text);background:var(--hp-color-text);color:var(--hp-color-background)}
-        .simatu-activity-group{margin:13px 0 0;padding:0 0 12px;border-bottom:1px solid var(--hp-color-border)}
-        .simatu-activity-group:first-of-type{margin-top:0}
-        .simatu-activity-group:last-child{padding-bottom:2px;border-bottom:0}
+        .simatu-activity-group{margin:0;padding:0;border:0}
         .simatu-activity-group-heading{display:flex;align-items:center;gap:8px;margin:0 4px 8px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/1.3 var(--hp-font-family)}
         .simatu-activity-group-heading svg{font-size:13px;color:var(--hp-color-text-muted)}
         .simatu-activity-list{display:grid;gap:5px}
@@ -220,7 +218,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-detail{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.35 var(--hp-font-family)}
         .simatu-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-activity-status{color:var(--hp-color-text);font-weight:var(--hp-font-weight-medium)}
-        .simatu-activity-divider{height:1px;margin:3px 7px;background:var(--hp-color-border)}
         .simatu-client-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:3px auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent}
         .simatu-nav-button svg{font-size:17px}
