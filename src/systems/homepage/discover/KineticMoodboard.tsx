@@ -182,7 +182,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   }, [selectedSubcategory]);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
-      const next = [category, ...current.filter((name) => name !== category)].slice(0, 8);
+      const next = [category, ...current.filter((name) => name !== category)].slice(0, 50);
       try { localStorage.setItem('simatu-recent-discovery-categories', JSON.stringify(next)); } catch {}
       return next;
     });
