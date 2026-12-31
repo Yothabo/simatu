@@ -65,7 +65,9 @@ describe('local-first KineticMoodboard', () => {
 
   it('offers category and subcategory predictive search', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search for a service' }), {
+    const serviceSearch = screen.getByRole('searchbox', { name: 'Search for a service' });
+    expect(serviceSearch).toHaveAttribute('placeholder', 'Search for a service');
+    fireEvent.change(serviceSearch, {
       target: { value: 'Makeup' },
     });
     expect(screen.getByText('CATEGORIES')).toBeInTheDocument();
