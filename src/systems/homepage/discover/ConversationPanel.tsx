@@ -60,6 +60,7 @@ interface ConversationPanelProps {
 const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState(INITIAL_CONVERSATIONS[0].id);
+  const [hasSelectedConversation, setHasSelectedConversation] = useState(false);
   const [draft, setDraft] = useState('');
 
   const activeConversation = useMemo(
@@ -69,6 +70,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
 
   const selectConversation = (id: string) => {
     setActiveConversationId(id);
+    setHasSelectedConversation(true);
     setConversations((current) => current.map((conversation) => (
       conversation.id === id ? { ...conversation, unread: 0 } : conversation
     )));
@@ -135,9 +137,9 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
         @media(max-width:520px){
           .simatu-conversations-layout{display:block;min-height:0;max-height:min(66vh,560px)}
           .simatu-conversation-list{max-height:min(60vh,480px)}
-          .simatu-conversations-layout.has-active .simatu-conversation-list{display:none}
+          .simatu-conversations-layout.has-selection .simatu-conversation-list{display:none}
           .simatu-conversation-thread{display:none;min-height:min(60vh,480px);height:min(60vh,480px)}
-          .simatu-conversations-layout.has-active .simatu-conversation-thread{display:grid}
+          .simatu-conversations-layout.has-selection .simatu-conversation-thread{display:grid}
           .simatu-conversation-back{display:grid}
           .simatu-conversation-status{margin-left:auto}
         }
@@ -152,7 +154,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
         {onClose && <button type="button" className="simatu-conversations-close" aria-label="Close conversations" onClick={onClose}>×</button>}
       </header>
 
-      <div className={`simatu-conversations-layout ${activeConversation ? 'has-active' : ''}`}>
+      <div className={`simatu-conversations-layout ${hasSelectedConversation ? 'has-selection' : ''}`}>
         <nav className="simatu-conversation-list" aria-label="Booking conversations">
           {conversations.map((conversation) => (
             <button
@@ -175,7 +177,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
 
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.service + ' conversation'}>
           <header className="simatu-conversation-thread-heading">
-            <button type="button" className="simatu-conversation-back" aria-label="Back to conversations" onClick={() => setActiveConversationId('') }><FaArrowLeft aria-hidden="true" /></button>
+            <button type="button" className="simatu-conversation-back" aria-label="Back to conversations" onClick={() => setHasSelectedConversation(false) }><FaArrowLeft aria-hidden="true" /></button>
             <span className="simatu-conversation-avatar" aria-hidden="true">{activeConversation.provider.slice(0, 1)}</span>
             <span className="simatu-conversation-thread-heading-copy">
               <strong>{activeConversation.provider}</strong>
