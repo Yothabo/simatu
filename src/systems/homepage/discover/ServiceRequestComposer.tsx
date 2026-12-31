@@ -396,6 +396,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-calendar-grid td button{display:inline-grid;place-items:center;min-width:32px;min-height:32px;padding:0 5px}
         .simatu-calendar-day-disabled{opacity:.28;cursor:not-allowed}
         .simatu-calendar-editor{display:grid;gap:8px}
+        .simatu-calendar-auth{display:grid;gap:8px}
+        .simatu-calendar-auth input{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid var(--hp-color-border);border-radius:10px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        .simatu-calendar-auth button{min-height:38px;padding:8px 12px;border:1px solid var(--hp-color-border);border-radius:10px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.2 var(--hp-font-family);cursor:pointer}
+        .simatu-calendar-auth button:disabled{opacity:.55;cursor:wait}
         .simatu-calendar-editor input,.simatu-calendar-editor textarea,.simatu-calendar-editor select{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid var(--hp-color-border);border-radius:10px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
         .simatu-calendar-editor-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
         .simatu-calendar-editor-actions,.simatu-calendar-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -473,7 +477,15 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               </table>
             </section>
             {calendarError && <p className="simatu-library-empty" role="alert">{calendarError}</p>}
-            {calendarLoading ? <p className="simatu-library-empty">Loading your calendar…</p> : <>
+            {calendarLoading ? <p className="simatu-library-empty">Loading your calendar…</p> : !calendarSignedIn ? <section className="simatu-activity-group" aria-label="Sign in to your calendar">
+              <h3 className="simatu-activity-group-heading">Your calendar</h3>
+              <p className="simatu-library-empty">Sign in with your email to save personal plans and receive reminders. Your calendar is separate from provider bookings.</p>
+              <div className="simatu-calendar-auth">
+                <input aria-label="Email address" type="email" autoComplete="email" placeholder="Your email address" value={calendarEmail} onChange={(event) => setCalendarEmail(event.target.value)} />
+                <button type="button" disabled={calendarAuthLoading} onClick={() => void sendCalendarSignInLink()}>{calendarAuthLoading ? 'Sending link…' : 'Email me a sign-in link'}</button>
+              </div>
+              {calendarAuthMessage && <p className="simatu-library-empty" role="status">{calendarAuthMessage}</p>}
+            </section> : <>
               <section className="simatu-activity-group" aria-label="Calendar entries on selected date">
                 <h3 className="simatu-activity-group-heading">{formatBookingDate(selectedCalendarDate)}</h3>
                 {selectedEntries.length ? <div className="simatu-activity-list">{selectedEntries.map((entry) => <article className="simatu-activity-item" key={entry.id}>
