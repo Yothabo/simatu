@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-001",
-  "updatedAt": "2026-12-31T13:32:50.547Z",
+  "updatedAt": "2026-12-31T14:36:21.289Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -34,6 +34,36 @@
       "createdAt": "2026-12-12T18:22:41.406Z",
       "updatedAt": "2026-12-12T18:22:41.406Z",
       "dependsOn": []
+    },
+    {
+      "id": "SIM-001",
+      "title": "Align architecture guard and runtime to Moodboard and Super Admin only",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [],
+      "scope": [
+        "scripts/check-architecture.js",
+        "src/systems/homepage/discover",
+        "api",
+        "server/functions",
+        "database/migrations",
+        "tests/unit",
+        "docs/architecture",
+        "vercel.json"
+      ],
+      "acceptanceCriteria": [],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-31T14:36:21.289Z",
+      "updatedAt": "2026-12-31T14:36:21.289Z"
     }
   ],
   "programme": {
