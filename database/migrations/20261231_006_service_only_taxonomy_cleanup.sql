@@ -22,7 +22,7 @@ SET name = changes.name,
     updated_at = now()
 FROM public.moodboard_categories AS category
 JOIN (VALUES
-  ('traditional-tailoring', 'Traditional Clothing Tailoring',
+  ('traditional-tailoring', 'Traditional Tailoring',
    'Client-requested tailoring, fitting and alterations for traditional clothing.'),
   ('traditional-wear-design-and-made-to-measure-manufacturing', 'Cultural Wear Design & Tailoring',
    'Design and made-to-measure tailoring of cultural attire commissioned by clients.'),
