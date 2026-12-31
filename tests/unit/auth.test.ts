@@ -42,10 +42,7 @@ const activeSuperAdmin = {
   id: adminId,
   email: 'admin@example.com',
   role: 'super_admin',
-  store_id: null,
   is_active: true,
-  store_slug: null,
-  store_is_active: null,
 };
 
 afterEach(() => {
