@@ -616,7 +616,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                     <span className="simatu-activity-meta"><span>{entry.type === 'provider_booking' ? 'Booked ' + formatBookingDate((entry.bookedAt || entry.createdAt).slice(0, 10)) : 'Added ' + formatBookingDate(entry.createdAt.slice(0, 10))}</span><span className="simatu-activity-status">{formatCalendarStatus(entry.status)}</span></span>
                   </span>
                 </article>)}</div>
-              </section> : <p className="simatu-library-empty simatu-calendar-ai-hint">Ask Simatu to add something to your calendar. Tell it **what** you’re planning, **the date**, and **the time**.</p>}
+              </section> : <p className="simatu-library-empty simatu-calendar-ai-hint">Want to add a plan? Ask Simatu to schedule it for you. Include what the appointment or activity is, the date, and the time. For example: “Remind me about my dentist appointment on 12 January at 9:30 AM.”</p>}
                             {calendarNotifications.length > 0 && <section className="simatu-activity-group" aria-label="Recent calendar reminders">
                 <h3 className="simatu-activity-group-heading">Recent reminders</h3>
                 <div className="simatu-activity-list">{calendarNotifications.slice(0, 5).map((notification) => <article className="simatu-calendar-notification" key={notification.id}>
