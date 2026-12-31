@@ -1,3 +1,7 @@
+> **Service-marketplace operations scope — 31 December 2026:** Retain generic continuity, capacity, communication and change-control requirements. Model operational impact around service discovery, provider profiles, requests, offers, bookings, availability, notifications, support and platform administration. Historical multi-store, product catalogue, inventory, retail order, storefront and fulfilment assumptions are superseded. Do not perform production or hosted changes without separate explicit authorization. Current branch/deployment restrictions in `AGENTS.md` control. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Platform Capacity Planning and Infrastructure Scaling Standards
 
 ## Document Control
