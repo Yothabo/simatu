@@ -39,6 +39,12 @@ describe('service discovery search', () => {
     expect(handyman.some((item) => item.categoryId === 'home-property' && item.subcategoryId === 'handyman-callouts')).toBe(true);
   });
 
+  it('routes cooking instruction to Education & Skills', () => {
+    const results = searchServiceDiscovery('cooking classes', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+    expect(results.some((item) => item.categoryId === 'education-skills' && item.subcategoryId === 'cooking-lessons')).toBe(true);
+    expect(results.some((item) => item.categoryId === 'food-catering')).toBe(false);
+  });
+
   it('restricts contextual service search to the selected category', () => {
     const results = searchServiceDiscovery('plumbing', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, {
       categoryId: 'home-property',
