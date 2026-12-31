@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-053",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-31T00:20:36.845Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-054",
+  "updatedAt": "2026-12-31T00:29:45.722Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -201,7 +201,7 @@
       "id": "SIM-053",
       "title": "Preserve guest lead capture and administrator identity/security boundaries",
       "taskType": "standard",
-      "status": "active",
+      "status": "paused",
       "currentStage": "plan",
       "priority": "P1",
       "dependsOn": [],
@@ -266,6 +266,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "",
           "changedFiles": []
+        },
+        {
+          "note": "Pause checkpoint: Owner reset the product scope. SIM-053 guest leads and administrator lifecycle work is superseded by a foundational reset that retains only Moodboard category/subcategory discovery and the platform Super Admin. Existing guest/client/provider communication, booking, reservation and deposit workflows will be retired pending a fresh product design. Do not implement SIM-053's previous guest capture or Store Admin deletion scope independently.",
+          "stage": "plan",
+          "createdAt": "2026-12-31T00:29:45.721Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -275,11 +283,45 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T00:08:40.526Z",
+      "updatedAt": "2026-12-31T00:29:45.721Z",
       "workstream": "service-marketplace",
       "queueSequence": 30,
       "blocksProduction": false,
-      "activatedAt": "2026-12-31T00:00:10.065Z"
+      "activatedAt": "2026-12-31T00:00:10.065Z",
+      "pausedState": {
+        "currentStage": "plan",
+        "stageRecords": {
+          "inspect": {
+            "evidence": "INSPECT complete. Reviewed the service request handler, customer identity/profile UI and API, provider booking routes, admin authentication/session bootstrap, admin create/resend/revoke/accept/delete handlers, relevant migrations and tests. Confirmed guest lead schema is defined in 20261230_002 but not present in the connected test database because that migration is not recorded/applied. The existing create_request path requires requireVerifiedCustomer and ServiceRequestPage requires OTP before submission; guest lead table is unused in the inspected server handler. The guest lead schema stores contact name/email/phone, consent notice version/time and expiry but no deletion/retention worker was found. Found invitation acceptance does not reject an inactive admin before updating admin is_active to true; the test DB has one inactive Store Admin with one pending invitation, one active Super Admin with 55 active sessions, and historical admin audit rows. Admin deletion has restrictive FKs from financial and media records and CASCADE for admin sessions; deleting identities would risk audit/financial references. No hosted data changed. Proceed to ASSESS and plan safe fixes with test coverage and explicit migration boundaries.",
+            "completedAt": "2026-12-31T00:07:11.493Z"
+          },
+          "assess": {
+            "evidence": "ASSESS complete. The service-only guest journey can use the existing service_guest_leads relationship in the canonical service schema, but requires a guest-aware create_request path, contact capture and consent, idempotency, abuse throttling, and a safe confirmation/response model. The customer profile API combines generic AI preferences with product-only order claiming; remove only product order-claim capability while retaining unrelated profile/AI consent only if it remains a separately optional account feature. The service request customer-only actions (request list, counter-offer, accept offer, cancel and booking dispute/cancel) must not be exposed as guest actions without a verified guest capability; initial guest capture should be a lead submission, not an anonymous privileged lifecycle. For admin lifecycle, add explicit deactivation state to admins; backfill existing inactive identities as deactivated; revoke their pending invitations; block accept/resend for deactivated admins; convert admin-delete to safe Store Admin deactivation with session revocation and immutable audit event, preserving identity and all FK history. Super Admin must remain unchanged and undeletable. The test DB confirms one active Super Admin with 55 active sessions and one inactive Store Admin with one pending invite; restrictive financial/media FK dependencies prohibit hard deletion. New code/migrations will be tested locally/CI; hosted schema/data changes remain unapplied.",
+            "completedAt": "2026-12-31T00:08:40.526Z"
+          }
+        },
+        "verification": {
+          "checks": []
+        },
+        "changedFiles": [],
+        "outstanding": [],
+        "checkpointCount": 5,
+        "pausedAt": "2026-12-31T00:29:45.721Z",
+        "reason": "Owner reset the product scope. SIM-053 guest leads and administrator lifecycle work is superseded by a foundational reset that retains only Moodboard category/subcategory discovery and the platform Super Admin. Existing guest/client/provider communication, booking, reservation and deposit workflows will be retired pending a fresh product design. Do not implement SIM-053's previous guest capture or Store Admin deletion scope independently.",
+        "branch": "codex/simatu-work",
+        "gitStatus": "unavailable"
+      },
+      "pauseHistory": [
+        {
+          "pausedAt": "2026-12-31T00:29:45.721Z",
+          "stage": "plan",
+          "reason": "Owner reset the product scope. SIM-053 guest leads and administrator lifecycle work is superseded by a foundational reset that retains only Moodboard category/subcategory discovery and the platform Super Admin. Existing guest/client/provider communication, booking, reservation and deposit workflows will be retired pending a fresh product design. Do not implement SIM-053's previous guest capture or Store Admin deletion scope independently.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
+      "pausedAt": "2026-12-31T00:29:45.721Z"
     },
     {
       "id": "SIM-054",
