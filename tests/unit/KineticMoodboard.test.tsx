@@ -98,6 +98,14 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('menuitem', { name: /Take a photo/ })).toBeInTheDocument();
   });
 
+  it('keeps the client dock fixed to the visible viewport', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    const dock = document.querySelector('.simatu-client-dock');
+    expect(dock).toBeInTheDocument();
+    expect(dock).toHaveStyle({ position: 'fixed' });
+    expect(dock).toHaveStyle({ maxHeight: 'calc(var(--simatu-visible-height,100dvh) - 16px)' });
+  });
+
   it('offers category and subcategory predictive search', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const serviceSearch = screen.getByRole('searchbox', { name: 'Search for a service' });
