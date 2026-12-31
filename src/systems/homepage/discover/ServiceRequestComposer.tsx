@@ -1,5 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FaBookmark, FaCalendarCheck, FaCamera, FaCheckCircle, FaClock, FaCommentDots, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import { FaBookmark, FaCalendarCheck, FaCamera, FaCommentDots, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
+import { PREVIEW_ACTIVITY } from '../pages/activity-data';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -12,12 +14,7 @@ type SavedDiscovery = { id: string; image: string; alt: string; category: string
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
 type RecentActivityFilter = 'all' | 'services' | 'conversations' | 'bookings' | 'requests';
 
-const PREVIEW_ACTIVITY = [
-  { id: 'preview-booking-1', type: 'bookings' as const, title: 'Home cleaning', detail: 'Booking request sent to a service provider', time: 'Today · 09:40', status: 'Awaiting response', icon: FaCalendarCheck },
-  { id: 'preview-chat-1', type: 'conversations' as const, title: 'Conversation started', detail: 'You contacted a provider about hair styling', time: 'Yesterday · 16:20', status: 'New conversation', icon: FaCommentDots },
-  { id: 'preview-request-1', type: 'requests' as const, title: 'Plumbing repair', detail: 'Your service request is ready for provider replies', time: 'Yesterday · 11:05', status: 'Sent', icon: FaTools },
-  { id: 'preview-booking-2', type: 'bookings' as const, title: 'Make-up appointment', detail: 'A provider confirmed your appointment', time: 'Mon · 14:15', status: 'Confirmed', icon: FaCheckCircle },
-];
+
 
 interface ServiceRequestComposerProps {
   category: string;
@@ -33,6 +30,7 @@ interface ServiceRequestComposerProps {
 }
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
+  const navigate = useNavigate();
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
@@ -215,6 +213,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-group{margin:0;padding:0;border:0}
         .simatu-activity-group-heading{display:flex;align-items:center;gap:8px;margin:0 4px 8px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/1.3 var(--hp-font-family)}
         .simatu-activity-group-heading svg{font-size:13px;color:var(--hp-color-text-muted)}
+        .simatu-activity-view-all{margin:0 4px;padding:5px 0;border:0;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer}
+        .simatu-activity-group-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
         .simatu-activity-list{display:grid;gap:5px}
         .simatu-activity-item{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0;padding:8px 7px;border:0;border-radius:12px;background:var(--hp-color-background);color:var(--hp-color-text);text-align:left;font-family:var(--hp-font-family)}
         .simatu-activity-item:hover{filter:brightness(1.06)}
@@ -250,6 +250,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </div>
             {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <section className="simatu-activity-group" aria-label="Recently viewed services">
               <h3 className="simatu-activity-group-heading"><FaTools aria-hidden="true" />Recently viewed services</h3>
+              <div className="simatu-activity-group-top"><span></span><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/services')}>View all</button></div>
               {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
             </section>}
             {(['conversations', 'bookings', 'requests'] as const).filter((type) => recentActivityFilter === 'all' || recentActivityFilter === type).map((type) => {
@@ -262,10 +263,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               if (!groupItems.length) return null;
               const GroupIcon = group.icon;
               return <section className="simatu-activity-group" key={type} aria-label={group.title}>
-                <h3 className="simatu-activity-group-heading"><GroupIcon aria-hidden="true" />{group.title}</h3>
+                <div className="simatu-activity-group-top"><h3 className="simatu-activity-group-heading"><GroupIcon aria-hidden="true" />{group.title}</h3><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/' + type)}>View all</button></div>
                 <div className="simatu-activity-list">
                   {groupItems.map((item) => {
-                    const ActivityIcon = item.icon;
+                    const ActivityIcon = group.icon;
                     return <div className="simatu-activity-item" key={item.id}>
                       <span className="simatu-activity-icon"><ActivityIcon aria-hidden="true" /></span>
                       <span className="simatu-activity-copy"><span className="simatu-activity-title">{item.title}</span><span className="simatu-activity-detail">{item.detail}</span><span className="simatu-activity-meta"><span>{item.time}</span><span className="simatu-activity-status">{item.status}</span></span></span>
