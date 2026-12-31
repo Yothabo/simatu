@@ -266,7 +266,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
       } else if (editingField === 'category-title' || editingField === 'category-description') {
         if (!value || !categoryDraft?.dbId) return;
         const updated = editingField === 'category-title'
-          ? { ...categoryDraft, category: value, slug: slugify(value), id: slugify(value) === 'home-living' ? 'spaces' : slugify(value) }
+          ? { ...categoryDraft, category: value }
           : { ...categoryDraft, title: value };
         const result = await apiRequest('PATCH', categoryPayload(updated));
         const saved = { ...updated, publicationStatus: result.category.publication_status };
@@ -281,7 +281,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
         const current = subcategoryDrafts.find((item) => item.id === id);
         if (!current) return;
         const updated = isTitle
-          ? { ...current, title: value, slug: slugify(value) }
+          ? { ...current, title: value }
           : { ...current, description: value };
         const result = await apiRequest('PATCH', subcategoryPayload(updated));
         const saved = { ...updated, publicationStatus: result.subcategory.publication_status };
