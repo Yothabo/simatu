@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FaArrowLeft, FaBell, FaCheck, FaCheckDouble } from 'react-icons/fa';
+import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble } from 'react-icons/fa';
 
 type DemoMessage = {
   id: string;
@@ -136,7 +136,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
 
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
         <header className="simatu-conversations-heading">
-          <button type="button" className="simatu-conversations-close" aria-label="Notifications" onClick={() => window.dispatchEvent(new CustomEvent("simatu:open-notifications"))}><FaBell aria-hidden="true" /></button>
+          <span className="simatu-conversations-heading-icon" aria-hidden="true"><FaComments /></span>
           <h2>Chats</h2>
         </header>
         <nav className="simatu-conversation-list" aria-label="Chats">
@@ -160,8 +160,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.provider + " conversation"}>
           <header className="simatu-conversation-thread-heading">
             <button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>
-            <span className="simatu-conversation-avatar" aria-hidden="true">{activeConversation.provider.slice(0, 1)}</span>
             <strong>{activeConversation.provider}</strong>
+            <button type="button" className="simatu-conversation-options" aria-label="Chat options" title="Chat options"><FaEllipsisV aria-hidden="true" /></button>
           </header>
           <div className="simatu-conversation-messages" role="log" aria-label="Messages">
             {activeConversation.messages.map((message) => <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
