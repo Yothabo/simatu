@@ -3,7 +3,7 @@ import { FaHome } from 'react-icons/fa';
 import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
 import { DISCOVERY_SUBCATEGORIES } from '../../../systems/homepage/discover/discovery-taxonomy';
 
-type AdminSubcategoryTile = { id: string; marketplaceCategoryId?: string; title: string; image: string; imageJxl?: string; alt: string; isActive?: boolean };
+type AdminSubcategoryTile = { id: string; categoryId?: string; title: string; image: string; imageJxl?: string; alt: string; isActive?: boolean };
 type Props = {
   items: (MoodboardItem & { dbId?: string })[];
   subcategories?: AdminSubcategoryTile[];
@@ -21,7 +21,7 @@ function seededRandom(seed: number) {
 }
 function homepagePool(items: (MoodboardItem & { dbId?: string })[], subcategories: AdminSubcategoryTile[]) {
   const dynamicSubs = items.flatMap((market) => subcategories
-    .filter((sub) => sub.isActive !== false && sub.marketplaceCategoryId === market.dbId)
+    .filter((sub) => sub.isActive !== false && sub.categoryId === market.dbId)
     .map((sub) => ({ id: market.id + '-' + sub.id, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem)));
   const fallbackSubs = subcategories.length ? [] : items.flatMap((market) =>
     (DISCOVERY_SUBCATEGORIES[market.id] || []).map((sub) => ({ id: market.id + '-' + sub.id, image: sub.image, imageJxl: sub.imageJxl, alt: sub.alt, category: market.category, title: sub.title } as MoodboardItem)));
