@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-001",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T15:22:21.613Z",
+  "updatedAt": "2026-12-31T15:23:52.040Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -183,6 +183,29 @@
             "tests/unit/discovery-taxonomy.test.ts",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T15:23:52.039Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 811d08a409f8d20f730649038e9309a0382c9126..HEAD",
+          "changedFiles": [
+            "api/admin.mjs",
+            "api/core.mjs",
+            "database/migrations/20261231_010_retire_deferred_provider_and_retail_schema.sql",
+            "database/migrations/README.md",
+            "docs/architecture/SIM-001_MOODBOARD_AND_SUPER_ADMIN_RUNTIME_ALIGNMENT.md",
+            "scripts/check-architecture.js",
+            "server/functions/admin-provider-management.mjs",
+            "server/functions/provider-account.mjs",
+            "server/functions/provider-discovery.mjs",
+            "src/features/admin/components/ProviderManagementAdmin.tsx",
+            "src/pages/admin/AdminPage.tsx",
+            "src/systems/homepage/discover/KineticMoodboard.tsx",
+            "tests/unit/discovery-taxonomy.test.ts",
+            "vercel.json"
+          ]
         }
       ],
       "changedFiles": [
@@ -207,7 +230,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T15:22:21.613Z",
+      "updatedAt": "2026-12-31T15:23:52.039Z",
       "activatedAt": "2026-12-31T14:37:29.105Z",
       "pauseHistory": [
         {
