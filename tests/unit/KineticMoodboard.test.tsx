@@ -67,7 +67,7 @@ describe('local-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
-    expect(screen.getByText('Messages linked to your service bookings')).toBeInTheDocument();
+    expect(screen.getByText('Private messages for your confirmed bookings')).toBeInTheDocument();
     expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
   });
 
