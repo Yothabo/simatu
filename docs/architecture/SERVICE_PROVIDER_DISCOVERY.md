@@ -40,6 +40,18 @@ The `booking_enabled` service field is capability metadata only. This foundation
 
 Providers can edit their public profile fields, service descriptions, capability terms, service mode, enquiry preferences and coverage areas. They cannot set their own verification state, public discoverability, service activation or booking enablement. Those controls remain platform-owned. Provider service creation starts inactive and non-bookable.
 
+## 4. Super Admin provider review
+
+`/api/admin-provider-management` is restricted to the existing Super Admin authentication boundary.
+
+- `GET` lists provider profiles, verification state, service capabilities and declared coverage areas for review.
+- `PATCH` updates provider verification, discoverability and enquiry state, plus explicit per-service activation, enquiry and booking capability flags.
+- A provider cannot self-verify, publish their profile, activate a service or enable booking through the provider self-service endpoint.
+- A provider can only be made discoverable when their verification status is `verified`.
+- Service enquiry and booking flags are constrained by service activation and provider verification/discoverability state.
+
+The endpoint is an API foundation; a dedicated Super Admin review interface and auditable decision history remain outstanding.
+
 ## 4. Provider discovery API
 
 `GET /api/provider-discovery`
@@ -58,7 +70,7 @@ At least one of `q`, `category`, or `subcategory` is required. The API returns o
 
 The API uses parameterised SQL, validates slug and coordinate inputs, caps result count, and returns no-store responses. Provider exposure is not ranked by price. The current tie-breaker rotates deterministically by provider and day after relevance and (when supplied) distance.
 
-## 5. Location and privacy
+## 6. Location and privacy
 
 The Moodboard does not continuously track customer location. Location filtering is initiated only when the customer selects **Use my location**. The browser provides a one-shot position after its permission flow; coordinates are held in page state and sent only with the provider discovery request. They are not written to the database or included in provider-facing results.
 
@@ -71,7 +83,7 @@ Future location work must preserve:
 - no disclosure of precise customer coordinates to providers;
 - service-specific coverage, not provider-wide assumptions.
 
-## 6. Current boundary and outstanding capabilities
+## 7. Current boundary and outstanding capabilities
 
 The current foundation provides the provider identity/capability/coverage schema, authenticated provider self-service, public read policies, a contextual provider discovery endpoint, and Moodboard integration. It does not yet provide:
 
@@ -86,6 +98,6 @@ The current foundation provides the provider identity/capability/coverage schema
 
 Those capabilities must be added through explicit server-authorised contracts. They must not be approximated with client-side trust or by exposing provider/customer private data through the public discovery API.
 
-## 7. Operational note
+## 8. Operational note
 
 The SQL migration is version-controlled but must be applied and verified through the approved database migration process before the API can return provider results. No hosted database change is performed by committing a migration file.
