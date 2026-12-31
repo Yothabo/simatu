@@ -1,35 +1,25 @@
 # Design System Principles
 
 ## 1. Tokens over literals
-Every color, spacing, size, radius, and font in a DS component resolves
-through a token. If a value does not exist as a token, it belongs in
-`tokens/primitives.ts` first.
+Every color, spacing, size, radius, and font in a design-system component resolves through a token. If a value does not exist as a token, add it through the approved token definition.
 
 ## 2. One card, one chrome
-`CARD_CHROME` (see `features/admin/components/shared/cardChrome.ts` for the
-current reference values) is the only card surface. Every card uses it —
-gradient mask, 32px grid, `--admin-border-strong` border, `--ds-radius-lg`.
-Variants exist only where a genuine second case is proven.
+Use the approved shared card surface and documented variants. Do not create one-off card chrome without a demonstrated requirement and review.
 
 ## 3. Every component documents states
-Default, hover, focus-visible, active, disabled, loading, error (when
-applicable). States are defined by the DS, never by a page-level override.
+Document default, hover, focus-visible, active, disabled, loading and error states where applicable. States are defined by the design system, not ad hoc page-level overrides.
 
 ## 4. Accessibility is part of the contract
-- Focus ring is always visible (never suppressed without replacement).
-- Interactive components require an accessible name.
-- Semantic elements (`<button>`, `<article>`, `<section>`) come first.
+- Focus indicators remain visible.
+- Interactive components require accessible names.
+- Semantic elements come first.
+- Keyboard and touch interaction must be supported.
 
 ## 5. Composition, not configuration
-A page composes DS components. A page does not pass style overrides to
-restyle a DS component. If a page needs a variation, the variation is a
-variant of the DS component.
+Pages compose design-system components. They do not pass arbitrary style overrides to restyle them. A reusable variation must be an intentional component variant.
 
-## 6. Settings is the reference
-`features/admin/settings/categories/` is the visual truth at time of
-authoring. If a DS component renders differently from the equivalent
-element in settings, the DS is wrong.
+## 6. Current implementation is the reference
+Use the current, approved Admin implementation as a reference where applicable, but verify the current source path before treating a path as authoritative.
 
 ## 7. Standalone first
-The DS ships without wiring. Migration of a feature to the DS is a
-separate, reviewable change. Until then, the DS has zero runtime impact.
+The design system must remain independently testable. Adoption by a feature is a separate reviewable change; do not introduce unverified runtime dependencies.
