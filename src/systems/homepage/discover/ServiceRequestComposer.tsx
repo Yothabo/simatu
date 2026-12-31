@@ -487,9 +487,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-area.is-dock-panel{min-height:102px}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
         .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;overflow-y:auto;overscroll-behavior:contain}
-        .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
+        .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:80px;min-height:80px;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
-        .simatu-chat-attachment-slot .simatu-attachment-menu{width:100%}
+        .simatu-chat-attachment-slot{position:relative;z-index:7}.simatu-chat-attachment-slot .simatu-attachment-menu{position:relative;z-index:8;width:100%;isolation:isolate}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{z-index:1}.simatu-request-row.is-chat-composer>.simatu-attachment-wrap,.simatu-request-row.is-chat-composer>.simatu-send{z-index:9}
         .simatu-chat-attachment-preview{display:flex;flex-wrap:wrap;gap:9px;overflow:visible;padding:10px 8px 9px}
         .simatu-chat-attachment-preview .simatu-dock-image{position:relative;flex:0 0 64px;width:64px;height:64px;overflow:visible}
         .simatu-chat-attachment-preview .simatu-dock-image img{width:100%;height:100%;object-fit:cover;border-radius:9px}
