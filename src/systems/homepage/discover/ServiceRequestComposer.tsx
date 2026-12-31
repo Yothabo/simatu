@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FaBookmark, FaCamera, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
+import { FaBookmark, FaCalendarCheck, FaCamera, FaCheckCircle, FaClock, FaCommentDots, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -10,6 +10,14 @@ export interface ServiceRequestDraft {
 
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
+type RecentActivityFilter = 'all' | 'services' | 'conversations' | 'bookings' | 'requests';
+
+const PREVIEW_ACTIVITY = [
+  { id: 'preview-booking-1', type: 'bookings' as const, title: 'Home cleaning', detail: 'Booking request sent to a service provider', time: 'Today · 09:40', status: 'Awaiting response', icon: FaCalendarCheck },
+  { id: 'preview-chat-1', type: 'conversations' as const, title: 'Conversation started', detail: 'You contacted a provider about hair styling', time: 'Yesterday · 16:20', status: 'New conversation', icon: FaCommentDots },
+  { id: 'preview-request-1', type: 'requests' as const, title: 'Plumbing repair', detail: 'Your service request is ready for provider replies', time: 'Yesterday · 11:05', status: 'Sent', icon: FaTools },
+  { id: 'preview-booking-2', type: 'bookings' as const, title: 'Make-up appointment', detail: 'A provider confirmed your appointment', time: 'Mon · 14:15', status: 'Confirmed', icon: FaCheckCircle },
+];
 
 interface ServiceRequestComposerProps {
   category: string;
@@ -29,6 +37,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
+  const [recentActivityFilter, setRecentActivityFilter] = useState<RecentActivityFilter>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -186,6 +195,22 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-item img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px}
         .simatu-library-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
         .simatu-library-empty{margin:8px 4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        .simatu-activity-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        .simatu-activity-preview{flex:0 0 auto;padding:3px 7px;border-radius:999px;background:var(--hp-color-background);color:var(--hp-color-text-muted);font-size:9px;letter-spacing:.04em;text-transform:uppercase}
+        .simatu-activity-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 4px 9px;scrollbar-width:none}
+        .simatu-activity-filters::-webkit-scrollbar{display:none}
+        .simatu-activity-filter{flex:0 0 auto;min-height:30px;padding:0 11px;border:1px solid var(--hp-color-border);border-radius:999px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 11px/1 var(--hp-font-family);cursor:pointer}
+        .simatu-activity-filter[aria-pressed=true]{border-color:var(--hp-color-text);background:var(--hp-color-text);color:var(--hp-color-background)}
+        .simatu-activity-list{display:grid;gap:2px}
+        .simatu-activity-item{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;font-family:var(--hp-font-family)}
+        .simatu-activity-item:hover{background:var(--hp-color-background)}
+        .simatu-activity-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:var(--hp-color-background);color:var(--hp-color-text-muted);font-size:14px}
+        .simatu-activity-copy{display:grid;gap:3px;flex:1;min-width:0}
+        .simatu-activity-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/1.3 var(--hp-font-family)}
+        .simatu-activity-detail{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.35 var(--hp-font-family)}
+        .simatu-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
+        .simatu-activity-status{color:var(--hp-color-text);font-weight:var(--hp-font-weight-medium)}
+        .simatu-activity-divider{height:1px;margin:3px 7px;background:var(--hp-color-border)}
         .simatu-client-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:3px auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent}
         .simatu-nav-button svg{font-size:17px}
@@ -205,9 +230,26 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
-          {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recently viewed services">
-            <h2 className="simatu-library-heading"><FaHistory aria-hidden="true" />Recently viewed services</h2>
-            {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
+          {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recent activity">
+            <h2 className="simatu-library-heading"><FaHistory aria-hidden="true" />Recent activity</h2>
+            <div className="simatu-activity-intro"><span>Your latest activity across Simatu</span><span className="simatu-activity-preview">UI preview</span></div>
+            <div className="simatu-activity-filters" role="group" aria-label="Filter recent activity">
+              {([{ id: 'all', label: 'All' }, { id: 'services', label: 'Services' }, { id: 'conversations', label: 'Conversations' }, { id: 'bookings', label: 'Bookings' }, { id: 'requests', label: 'Requests' }] as const).map((filter) => <button key={filter.id} type="button" className="simatu-activity-filter" aria-pressed={recentActivityFilter === filter.id} onClick={() => setRecentActivityFilter(filter.id)}>{filter.label}</button>)}
+            </div>
+            {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <>
+              <div className="simatu-library-heading"><FaTools aria-hidden="true" />Recently viewed services</div>
+              {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
+              {recentActivityFilter === 'all' && <div className="simatu-activity-divider" />}
+            </>}
+            {(recentActivityFilter === 'all' ? PREVIEW_ACTIVITY : PREVIEW_ACTIVITY.filter((item) => item.type === recentActivityFilter)).length > 0 ? <div className="simatu-activity-list">
+              {(recentActivityFilter === 'all' ? PREVIEW_ACTIVITY : PREVIEW_ACTIVITY.filter((item) => item.type === recentActivityFilter)).map((item) => {
+                const ActivityIcon = item.icon;
+                return <div className="simatu-activity-item" key={item.id}>
+                  <span className="simatu-activity-icon"><ActivityIcon aria-hidden="true" /></span>
+                  <span className="simatu-activity-copy"><span className="simatu-activity-title">{item.title}</span><span className="simatu-activity-detail">{item.detail}</span><span className="simatu-activity-meta"><span>{item.time}</span><span className="simatu-activity-status">{item.status}</span></span></span>
+                </div>;
+              })}
+            </div> : recentActivityFilter !== 'services' ? <p className="simatu-library-empty">New activity will appear here.</p> : null}
           </div>}
         </div>
       </div>
