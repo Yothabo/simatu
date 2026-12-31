@@ -374,6 +374,207 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
         "pest control",
         "pest control"
       ]
+    },
+    {
+      "id": "bricklaying-and-blockwork",
+      "title": "Bricklaying And Blockwork",
+      "image": "https://picsum.photos/seed/simatu-home-property-bricklaying-and-blockwork/900/900",
+      "alt": "Bricklaying And Blockwork",
+      "description": "Bricklaying, blockwork, masonry walls, boundary walls and structural wall construction.",
+      "terms": [
+        "bricklaying and blockwork",
+        "bricklaying",
+        "bricklayer",
+        "block laying",
+        "blockwork",
+        "masonry",
+        "boundary wall",
+        "garden wall"
+      ]
+    },
+    {
+      "id": "internal-wall-construction",
+      "title": "Internal Wall Construction",
+      "image": "https://picsum.photos/seed/simatu-home-property-internal-wall-construction/900/900",
+      "alt": "Internal Wall Construction",
+      "description": "Construction and alteration of internal masonry walls, room divisions and non-structural partitions.",
+      "terms": [
+        "internal wall construction",
+        "internal wall",
+        "wall construction",
+        "partition wall",
+        "room division",
+        "masonry wall"
+      ]
+    },
+    {
+      "id": "drywall-and-partitioning",
+      "title": "Drywall And Partitioning",
+      "image": "https://picsum.photos/seed/simatu-home-property-drywall-and-partitioning/900/900",
+      "alt": "Drywall And Partitioning",
+      "description": "Drywall, gypsum-board, stud-wall and suspended partition installation, alteration and repair.",
+      "terms": [
+        "drywall and partitioning",
+        "drywall",
+        "dry wall",
+        "drywalling",
+        "partitioning",
+        "gypsum board",
+        "plasterboard",
+        "stud wall",
+        "ceiling partition"
+      ]
+    },
+    {
+      "id": "plastering-and-skimming",
+      "title": "Plastering And Skimming",
+      "image": "https://picsum.photos/seed/simatu-home-property-plastering-and-skimming/900/900",
+      "alt": "Plastering And Skimming",
+      "description": "Interior and exterior plastering, wall rendering, skimming and surface preparation.",
+      "terms": [
+        "plastering and skimming",
+        "plasterer",
+        "plastering",
+        "skimming",
+        "rendering",
+        "wall plaster"
+      ]
+    },
+    {
+      "id": "tiling-and-regrouting",
+      "title": "Tiling And Regrouting",
+      "image": "https://picsum.photos/seed/simatu-home-property-tiling-and-regrouting/900/900",
+      "alt": "Tiling And Regrouting",
+      "description": "Floor, wall, bathroom, shower, kitchen and outdoor tiling, tile replacement and grouting repairs.",
+      "terms": [
+        "tiling and regrouting",
+        "tiling",
+        "tiler",
+        "tile installation",
+        "floor tiles",
+        "wall tiles",
+        "bathroom tiles",
+        "shower tiles",
+        "regrouting",
+        "grouting",
+        "splashback"
+      ]
+    },
+    {
+      "id": "screeding-and-floor-levelling",
+      "title": "Screeding And Floor Levelling",
+      "image": "https://picsum.photos/seed/simatu-home-property-screeding-and-floor-levelling/900/900",
+      "alt": "Screeding And Floor Levelling",
+      "description": "Cement screeding, floor preparation, self-levelling compounds and substrate correction.",
+      "terms": [
+        "screeding and floor levelling",
+        "screeding",
+        "floor screed",
+        "floor levelling",
+        "self levelling",
+        "leveling compound"
+      ]
+    },
+    {
+      "id": "flooring-installation-and-repair",
+      "title": "Flooring Installation And Repair",
+      "image": "https://picsum.photos/seed/simatu-home-property-flooring-installation-and-repair/900/900",
+      "alt": "Flooring Installation And Repair",
+      "description": "Installation and repair of laminate, vinyl, hardwood, engineered wood, parquet and epoxy flooring.",
+      "terms": [
+        "flooring installation and repair",
+        "flooring",
+        "floor installer",
+        "laminate flooring",
+        "vinyl flooring",
+        "wood flooring",
+        "parquet",
+        "epoxy floor",
+        "floor repair"
+      ]
+    },
+    {
+      "id": "concrete-and-foundations",
+      "title": "Concrete And Foundations",
+      "image": "https://picsum.photos/seed/simatu-home-property-concrete-and-foundations/900/900",
+      "alt": "Concrete And Foundations",
+      "description": "Concrete work, foundations, slabs, formwork, reinforcement and small-scale concrete repairs.",
+      "terms": [
+        "concrete and foundations",
+        "concrete",
+        "concreting",
+        "foundations",
+        "foundation",
+        "concrete slab",
+        "slabs",
+        "formwork",
+        "reinforced concrete"
+      ]
+    },
+    {
+      "id": "building-renovations-and-extensions",
+      "title": "Building Renovations And Extensions",
+      "image": "https://picsum.photos/seed/simatu-home-property-building-renovations-and-extensions/900/900",
+      "alt": "Building Renovations And Extensions",
+      "description": "Residential and commercial building renovations, alterations, extensions and coordinated building work.",
+      "terms": [
+        "building renovations and extensions",
+        "builder",
+        "building contractor",
+        "renovations",
+        "home renovation",
+        "house extension",
+        "building extension",
+        "alterations"
+      ]
+    },
+    {
+      "id": "demolition-and-rubble-removal",
+      "title": "Demolition And Rubble Removal",
+      "image": "https://picsum.photos/seed/simatu-home-property-demolition-and-rubble-removal/900/900",
+      "alt": "Demolition And Rubble Removal",
+      "description": "Controlled non-hazardous demolition, strip-outs, site clearing and construction rubble removal.",
+      "terms": [
+        "demolition and rubble removal",
+        "demolition",
+        "strip out",
+        "rubble removal",
+        "building waste",
+        "site clearing"
+      ]
+    },
+    {
+      "id": "ceilings-and-insulation",
+      "title": "Ceilings And Insulation",
+      "image": "https://picsum.photos/seed/simatu-home-property-ceilings-and-insulation/900/900",
+      "alt": "Ceilings And Insulation",
+      "description": "Ceiling installation and repairs, bulkheads, cornices, roof-space insulation and thermal upgrades.",
+      "terms": [
+        "ceilings and insulation",
+        "ceilings",
+        "ceiling installer",
+        "bulkhead",
+        "cornice",
+        "roof insulation",
+        "thermal insulation"
+      ]
+    },
+    {
+      "id": "glazing-and-aluminium",
+      "title": "Glazing And Aluminium",
+      "image": "https://picsum.photos/seed/simatu-home-property-glazing-and-aluminium/900/900",
+      "alt": "Glazing And Aluminium",
+      "description": "Glass replacement, window and door glazing, aluminium frames, shopfronts and related repairs.",
+      "terms": [
+        "glazing and aluminium",
+        "glazier",
+        "glazing",
+        "glass replacement",
+        "aluminium windows",
+        "aluminum windows",
+        "aluminium doors",
+        "shopfront"
+      ]
     }
   ],
   "technology-digital": [
