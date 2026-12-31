@@ -12,7 +12,7 @@ describe('client chats UI', () => {
     renderChats();
     expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
-    expect(screen.getByText('Perfect, see you then.')).toBeInTheDocument();
+    expect(screen.getAllByText('Perfect, see you then.').length).toBeGreaterThan(0);
     expect(screen.getByText('10:42')).toBeInTheDocument();
     expect(screen.getByLabelText('2 unread messages')).toBeInTheDocument();
     expect(screen.queryByText(/choose a booking/i)).not.toBeInTheDocument();
@@ -22,6 +22,8 @@ describe('client chats UI', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-panel')).toHaveClass('is-thread-open');
+    expect(document.querySelector('.simatu-conversations-panel')).toHaveStyle({ height: 'clamp(360px, 62vh, 520px)' });
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
     expect(screen.getByText('Perfect, see you then.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back to chats' })).toBeInTheDocument();
@@ -35,6 +37,7 @@ describe('client chats UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /The Hair Lounge/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }));
     expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-conversations-panel')).not.toHaveClass('is-thread-open');
     expect(screen.getByRole('button', { name: /The Hair Lounge/ })).toBeInTheDocument();
   });
 
