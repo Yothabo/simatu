@@ -29,6 +29,16 @@ describe('service discovery search', () => {
     }
   });
 
+  it('keeps Culture searches focused on commissioned cultural services', () => {
+    const beadwork = searchServiceDiscovery('bead work', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+    const culturalWear = searchServiceDiscovery('cultural wear', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+    expect(beadwork.some((item) => item.subcategoryId === 'beadwork' && item.categoryId === 'african-traditional')).toBe(true);
+    expect(culturalWear.some((item) => item.subcategoryId === 'traditional-wear-design-and-made-to-measure-manufacturing')).toBe(true);
+    const handyman = searchServiceDiscovery('handyman', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+    expect(handyman.some((item) => item.categoryId === 'african-traditional')).toBe(false);
+    expect(handyman.some((item) => item.categoryId === 'home-property' && item.subcategoryId === 'handyman-callouts')).toBe(true);
+  });
+
   it('restricts contextual service search to the selected category', () => {
     const results = searchServiceDiscovery('plumbing', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, {
       categoryId: 'home-property',
