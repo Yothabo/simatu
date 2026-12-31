@@ -641,3 +641,23 @@ Exceptions to decision management requirements must be documented and approved b
 ### 16.7 Governance alignment
 
 The register must remain consistent with the Platform Governance document and the platform's approved business and architecture governance processes.
+
+
+---
+
+## Current service-marketplace decision baseline — 31 December 2026
+
+The following statements define the current direction and supersede conflicting historical retail/store decisions. They are product-direction constraints, not proof that each capability is implemented.
+
+| ID | Decision | Current direction | Status |
+|---|---|---|---|
+| SIM-D-001 | Product scope | Service-provider-only marketplace; goods/product sales and retail commerce excluded | Current direction; owner approval record to be attached |
+| SIM-D-002 | Provider identity | One shared provider identity with multiple service capabilities | Current direction |
+| SIM-D-003 | Client payment | Client pays provider directly; Simatu does not collect service payment | Current direction |
+| SIM-D-004 | Provider pricing | Provider sets own price; Simatu does not negotiate or rank by cheapest price | Current direction |
+| SIM-D-005 | Discovery | Eligibility filtering followed by capped fair exposure; no opaque quality ranking | Current direction |
+| SIM-D-006 | Service taxonomy | Parent category and subcategory; subcategory is the client-facing service discovery destination | Current direction |
+| SIM-D-007 | Commission base | Accepted service price, not remaining wallet balance | Proposed in finance approval draft; not yet approved |
+| SIM-D-008 | Provider wallet | Prepaid provider-funded commission wallet | Approval draft only; not implementation-authorising |
+
+Canonical product details: `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. Booking details: `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Financial proposal and open sign-offs: `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md`.

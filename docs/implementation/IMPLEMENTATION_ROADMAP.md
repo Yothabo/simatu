@@ -1272,3 +1272,43 @@ Changes must be maintained through version control with a clear record of materi
 ### 25.5 Review Status
 
 This document remains a draft pending consolidated repository review and explicit approval.
+
+
+---
+
+## Active service-only roadmap baseline — 31 December 2026
+
+This section is the active product sequencing baseline and supersedes earlier retail/product/store/inventory/checkout roadmap assumptions. It does not claim that the listed work is complete or authorise implementation outside the repository's task governance.
+
+### Workstream A — Product and taxonomy foundation
+- Keep the Kinetic Moodboard independent of unavailable database taxonomy reads so discovery does not render blank when a dependency is unavailable.
+- Maintain curated parent categories and subcategories as the customer discovery taxonomy.
+- Verify service-provider category/subcategory assignments and avoid duplicate provider identities.
+- Preserve launch muting as configuration, not taxonomy deletion.
+
+### Workstream B — Provider capabilities and discovery
+- Align provider profiles, portfolio media, service prices, service locations, appointment modes, coverage and availability.
+- Implement eligibility-first discovery and capped fairness rotation.
+- Do not introduce product search, retail storefront, inventory or price-ranking paths.
+
+### Workstream C — Client/provider booking lifecycle
+- Define and verify service request, provider offer, client acceptance, confirmation, scheduling, completion and cancellation states.
+- Keep offer submission separate from booking confirmation.
+- Add booking-linked communications and auditable state transitions.
+- Preserve client/provider direct payment boundary.
+
+### Workstream D — Provider financial model (gated)
+- Obtain formal approval of the Version 1 commission/wallet policy and complete legal/accounting review before financial implementation.
+- Only after approval, design ledger schema, reservation concurrency, top-up reconciliation, dispute/reversal workflows and provider statements.
+- No PSP activation, wallet debit, commission collection, expiry or negative balance before separate authorisation.
+
+### Workstream E — Trust, safety and operations
+- Align support, complaints, dispute resolution, privacy, retention and moderation to service interactions.
+- Verify administrator access, audit records, notification reliability and operational recovery.
+
+### Workstream F — Verification and release
+- Map each capability to source, schema and tests before marking it implemented.
+- Use task-controller lifecycle and acceptance evidence.
+- Preserve branch and deployment governance; no beta or production release without explicit authorisation.
+
+The canonical product boundary is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`; workflow is `docs/product/SERVICE_BOOKING_LIFECYCLE.md`; status is `docs/DOCUMENTATION_STATUS.md`.

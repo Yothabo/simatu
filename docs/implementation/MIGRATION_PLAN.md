@@ -950,3 +950,30 @@ Material changes must be traceable through repository history and the applicable
 ### 24.5 Approval
 
 This document remains a draft until formally reviewed and approved by the authorised owner.
+
+
+---
+
+## Active service-only migration boundary — 31 December 2026
+
+This addendum supersedes earlier product-commerce and multi-store migration scope. It is a documentation boundary, not authorisation to run migrations, delete hosted data, change credentials or alter deployment configuration.
+
+### Target domain
+The active domain is provider identity and capability, service taxonomy, provider profiles/media, service prices, coverage/locations, availability, service requests, provider offers, bookings, communications, support and audit. Provider commission/wallet is gated by the unapproved financial policy.
+
+### Preserve working capabilities
+Before changing a route, table, storage object, API contract or shared component, identify its current consumers and dependencies. Preserve working provider discovery, Moodboard, authentication, admin taxonomy/provider management, booking and communications behaviour. Use compatibility adapters where required; do not remove a shared primitive merely because a retail feature once consumed it.
+
+### Retired commerce scope
+Product catalogues, storefronts, inventory, cart, goods checkout, marketplace goods orders, retail refunds and related APIs are not target capabilities. Their retirement must be based on verified dependency and data inventories. Historical records must not be destroyed merely to make documentation consistent. Destructive database/storage/Auth operations require their own explicit approval and verified recovery plan.
+
+### Migration controls
+1. Inventory source routes, consumers, database objects, storage buckets, scheduled jobs, secrets and external integrations.
+2. Classify each as retained, shared, legacy pending retirement, or approved for deletion.
+3. Verify no retained service workflow depends on the candidate for removal.
+4. Define data retention and legal obligations before destructive action.
+5. Make changes in bounded tasks with regression tests and rollback/recovery evidence.
+6. Verify service discovery, provider workflows, booking state, admin access, notifications and existing records after each change.
+7. Update documentation and dependency references in the same controlled change.
+
+The canonical product boundary is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. This addendum does not override explicit owner restrictions on branches, hosted changes or deployment.
