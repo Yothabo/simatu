@@ -5,3 +5,6 @@
 @import "./effects.css";
 @import "./motion.css";
 @import "./breakpoints.css";
+
+/* Reserve scrollbar space consistently across the application. */
+html { scrollbar-gutter: stable; }
