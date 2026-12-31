@@ -18,6 +18,28 @@ describe('client chats UI', () => {
     expect(screen.queryByText(/choose a booking/i)).not.toBeInTheDocument();
   });
 
+  it('shows sent, delivered and read delivery states consistently in list and thread', () => {
+    renderChats();
+    const sentChat = screen.getByRole('button', { name: /Nandi Beauty Studio/ });
+    const deliveredChat = screen.getByRole('button', { name: /Tumi Visuals/ });
+    const readChat = screen.getByRole('button', { name: /Green Space Care/ });
+
+    expect(sentChat.querySelector('.simatu-conversation-status .is-sent')).toBeInTheDocument();
+    expect(deliveredChat.querySelector('.simatu-conversation-status .is-delivered')).toBeInTheDocument();
+    expect(readChat.querySelector('.simatu-conversation-status .is-read')).toBeInTheDocument();
+
+    fireEvent.click(sentChat);
+    expect(document.querySelector('.simatu-conversation-message-meta .is-sent')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Tumi Visuals/ }));
+    expect(document.querySelector('.simatu-conversation-message-meta .is-delivered')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Green Space Care/ }));
+    expect(document.querySelector('.simatu-conversation-message-meta .is-read')).toBeInTheDocument();
+  });
+
   it('opens the selected conversation with the provider name and messages', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
