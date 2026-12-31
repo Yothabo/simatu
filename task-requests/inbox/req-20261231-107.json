@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-107",
+  "command": "record-check",
+  "taskId": "SIM-067",
+  "args": {
+    "name": "Moodboard taxonomy and global layout regression",
+    "status": "passed",
+    "details": "Source inspection confirms canonical taxonomy remains bundled locally in src/domain/marketplace/service-taxonomy.ts and KineticMoodboard uses that local catalogue; global.css contains scrollbar-gutter: stable;. Full unit suite and production build passed."
+  }
+}
