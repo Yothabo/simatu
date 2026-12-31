@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import KineticMoodboard, { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from '../../src/systems/homepage/discover/KineticMoodboard';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../src/systems/homepage/discover/discovery-taxonomy';
@@ -103,6 +103,44 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('menu', { name: 'Add an attachment' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Choose a photo/ })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Take a photo/ })).toBeInTheDocument();
+  });
+
+  it('previews a selected photo, uses the existing message field as its caption and sends both together', () => {
+    vi.stubGlobal('URL', {
+      createObjectURL: vi.fn(() => 'blob:simatu-chat-photo'),
+      revokeObjectURL: vi.fn(),
+    });
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }));
+    const photo = new File(['image-bytes'], 'appointment.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getByLabelText('Choose photos'), { target: { files: [photo] } });
+
+    expect(screen.getByRole('img', { name: 'appointment.jpg' })).toBeInTheDocument();
+    const caption = screen.getByRole('textbox', { name: 'Message' });
+    fireEvent.change(caption, { target: { value: 'Here is the location photo.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+
+    const conversation = screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' });
+    expect(conversation.querySelector('.simatu-conversation-message-media img')).toHaveAttribute('alt', 'appointment.jpg');
+    expect(within(conversation).getByText('Here is the location photo.')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'appointment.jpg' })).toBeInTheDocument();
+  });
+
+  it('allows sending a photo without adding a caption', () => {
+    vi.stubGlobal('URL', {
+      createObjectURL: vi.fn(() => 'blob:simatu-chat-photo-only'),
+      revokeObjectURL: vi.fn(),
+    });
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.change(screen.getByLabelText('Choose photos'), {
+      target: { files: [new File(['image-bytes'], 'photo.jpg', { type: 'image/jpeg' })] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    expect(document.querySelector('.simatu-conversation-message-media img')).toHaveAttribute('alt', 'photo.jpg');
   });
 
   it('keeps the expanded dock panel and composer reserve the same size across bottom panels', () => {
