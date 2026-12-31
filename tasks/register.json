@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:41:37.863Z",
+  "updatedAt": "2026-12-31T18:42:48.571Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -335,6 +335,7 @@
         "scripts/check-architecture.js",
         "server/functions",
         "src/systems/homepage/discover",
+        "src/utils/client-supabase.ts",
         "tests/unit",
         "vercel.json"
       ],
@@ -431,6 +432,14 @@
             "docs/architecture/SIM-002_CLIENT_CALENDAR_PLANS_BOOKING_SYNC_AND_REMINDERS.md",
             "tests/unit/vercel/api-route-map.test.mjs"
           ]
+        },
+        {
+          "note": "Pause checkpoint: Pause briefly to include the client email sign-in surface and an isolated Supabase Auth storage key; the existing Supabase client session is reserved for Super Admin and must not be overwritten by client sign-in.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:42:48.571Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -456,7 +465,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:41:37.863Z",
+      "updatedAt": "2026-12-31T18:42:48.571Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
@@ -467,9 +476,18 @@
           "gitStatus": "remote Git status unavailable",
           "changedFiles": [],
           "resumedAt": "2026-12-31T18:36:49.853Z"
+        },
+        {
+          "pausedAt": "2026-12-31T18:42:48.571Z",
+          "stage": "implement",
+          "reason": "Pause briefly to include the client email sign-in surface and an isolated Supabase Auth storage key; the existing Supabase client session is reserved for Super Admin and must not be overwritten by client sign-in.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "remote Git status unavailable",
+          "changedFiles": [],
+          "resumedAt": "2026-12-31T18:42:48.571Z"
         }
       ],
-      "pausedAt": "2026-12-31T18:36:49.852Z",
+      "pausedAt": "2026-12-31T18:42:48.571Z",
       "scopeAmendments": [
         {
           "added": [
@@ -479,9 +497,18 @@
           "amendedAt": "2026-12-31T18:36:49.852Z",
           "statusAtAmendment": "paused",
           "actor": "repository-owner"
+        },
+        {
+          "added": [
+            "src/utils/client-supabase.ts"
+          ],
+          "reason": "The client calendar requires an isolated Supabase Auth session and an inline email magic-link entry point; reuse of the Super Admin Supabase client would overwrite the administrator session.",
+          "amendedAt": "2026-12-31T18:42:48.571Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
         }
       ],
-      "resumedAt": "2026-12-31T18:36:49.853Z"
+      "resumedAt": "2026-12-31T18:42:48.571Z"
     }
   ],
   "programme": {
