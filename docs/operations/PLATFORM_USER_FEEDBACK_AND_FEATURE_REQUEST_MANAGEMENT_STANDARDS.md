@@ -1,3 +1,7 @@
+> **Current Simatu product and release scope — 31 December 2026:** Simatu is service-provider-only. Admin and feedback processes must focus on taxonomy, providers, service discovery, requests, offers, bookings, support, safety and platform operations—not retail stores, products, inventory or goods orders. Preserve generic administration, feedback, audit and operational controls. Release and deployment actions are governed by `AGENTS.md`: work on `codex/simatu-work`, never touch main, and do not modify or deploy beta without explicit authorization. The Vercel automatic Git source is beta only; no manual deployments. This document does not authorize a release.
+
+---
+
 # Platform User Feedback and Feature Request Management Standards
 
 ## Document Control

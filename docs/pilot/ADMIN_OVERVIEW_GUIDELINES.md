@@ -1,3 +1,7 @@
+> **Current Simatu product and release scope — 31 December 2026:** Simatu is service-provider-only. Admin and feedback processes must focus on taxonomy, providers, service discovery, requests, offers, bookings, support, safety and platform operations—not retail stores, products, inventory or goods orders. Preserve generic administration, feedback, audit and operational controls. Release and deployment actions are governed by `AGENTS.md`: work on `codex/simatu-work`, never touch main, and do not modify or deploy beta without explicit authorization. The Vercel automatic Git source is beta only; no manual deployments. This document does not authorize a release.
+
+---
+
 > **Service-only product scope (31 December 2026):** Simatu's active product is a service-provider marketplace. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Do not interpret historical product/storefront/inventory/cart/checkout/goods-order language as active product scope. Preserve applicable current UI, admin, deployment and subsystem guidance. Client service payments are provider-direct; provider commission/wallet remains an unapproved draft.
 
 ---
