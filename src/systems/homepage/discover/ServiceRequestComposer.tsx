@@ -622,7 +622,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
            }}><FaPaperclip aria-hidden="true" /></button>
         </div>
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? 'Message...' : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
-        {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim()) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
+        {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
       {imagePreviews.length > 0 && !(dockPanel === 'conversations' && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
