@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-046",
+  "command": "pause",
+  "taskId": "SIM-053",
+  "args": {
+    "reason": "Owner reset the product scope. SIM-053 guest leads and administrator lifecycle work is superseded by a foundational reset that retains only Moodboard category/subcategory discovery and the platform Super Admin. Existing guest/client/provider communication, booking, reservation and deposit workflows will be retired pending a fresh product design. Do not implement SIM-053's previous guest capture or Store Admin deletion scope independently."
+  }
+}
