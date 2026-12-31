@@ -77,7 +77,7 @@ describe('Moodboard taxonomy', () => {
     const categorySeed = migration.slice(categoryStart, subcategoryStart);
     const subcategorySeed = migration.slice(subcategoryStart, storageStart);
     expect(categorySeed.match(/^\s+\('/gm)).toHaveLength(18);
-    expect(subcategorySeed.match(/^\\s+\\('/gm)).toHaveLength(173);
+    expect(subcategorySeed.match(/^\s+\('/gm)).toHaveLength(173);
     expect(migration).toContain('moodboard_categories_public_read');
     expect(migration).toContain('moodboard_subcategories_public_read');
     expect(migration).not.toContain('provider_onboarding_enabled');
