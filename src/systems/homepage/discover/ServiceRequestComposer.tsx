@@ -68,7 +68,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-action:focus-visible,.simatu-nav-button:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
         .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:#fff;box-shadow:none}
         .simatu-send:hover:not(:disabled){background:transparent;color:#fff;opacity:.82}
-        .simatu-send:disabled{background:transparent;color:#777;opacity:1;cursor:not-allowed}
         .simatu-dock-preview{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 8px 0}
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
@@ -86,7 +85,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
-        <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!hasDraft} aria-label="Send request" title="Send"><FaPaperPlane aria-hidden="true" /></button>
+        {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request" title="Send"><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
       {imagePreviews.length > 0 && <div className="simatu-dock-preview" aria-live="polite">
