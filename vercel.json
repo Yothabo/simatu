@@ -36,6 +36,14 @@
       "dest": "/api/core.mjs?__simatu_route=activity$1"
     },
     {
+      "src": "/api/calendar(/.*)?",
+      "dest": "/api/calendar.mjs?__simatu_route=calendar$1"
+    },
+    {
+      "src": "/api/calendar-reminders(/.*)?",
+      "dest": "/api/calendar-reminders.mjs?__simatu_route=calendar-reminders$1"
+    },
+    {
       "src": "/assets/(.*)",
       "dest": "/assets/$1"
     },
@@ -51,6 +59,13 @@
     "deploymentEnabled": {
       "**": false,
       "beta": true
+    }
+  },
+  "schedules": {
+    "calendar-reminders": {
+      "path": "/api/calendar-reminders",
+      "schedule": "*/15 * * * *",
+      "requestMethod": "POST"
     }
   }
 }
