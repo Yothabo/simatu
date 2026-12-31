@@ -32,6 +32,10 @@
       "dest": "/api/admin.mjs?__simatu_route=admin-session$1"
     },
     {
+      "src": "/api/admin-provider-management(/.*)?",
+      "dest": "/api/admin.mjs?__simatu_route=admin-provider-management$1"
+    },
+    {
       "src": "/api/provider-discovery(/.*)?",
       "dest": "/api/core.mjs?__simatu_route=provider-discovery$1"
     },
