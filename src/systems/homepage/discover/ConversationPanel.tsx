@@ -110,8 +110,9 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-thread{transform:translateX(0)}
         .simatu-conversation-list{flex:1;align-content:start}
         @media(prefers-reduced-motion:reduce){.simatu-conversations-view{transition:none}}
-        .simatu-conversations-heading{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 3px 8px}
-        .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
+        .simatu-conversations-heading{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
+        .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
+        .simatu-conversations-heading-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;color:var(--hp-color-text);font-size:15px}
         .simatu-conversation-list{display:grid;gap:2px;min-width:0}
         .simatu-conversation-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}
         .simatu-conversation-item:hover{background:var(--hp-color-background)}
@@ -140,6 +141,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         <header className="simatu-conversations-heading">
           <span className="simatu-conversations-heading-icon" aria-hidden="true"><FaComments /></span>
           <h2>Chats</h2>
+          <button type="button" className="simatu-conversation-options" aria-label="Chat list options" title="Chat list options"><FaEllipsisV aria-hidden="true" /></button>
         </header>
         <nav className="simatu-conversation-list" aria-label="Chats">
           {conversations.map((conversation) => {
