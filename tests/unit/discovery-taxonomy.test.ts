@@ -131,6 +131,15 @@ describe('Moodboard taxonomy', () => {
     expect(homeTaxonomySync).toContain("'bricklaying-and-blockwork'");
     expect(homeTaxonomySync).toContain("'glazing-and-aluminium'");
     expect(homeTaxonomySync.match(/\('(?:bricklaying|internal-wall|drywall|plastering|tiling|screeding|flooring|concrete|building|demolition|ceilings|glazing)[^']*'/g)).toHaveLength(12);
+    for (const slug of [
+      'bricklaying-and-blockwork', 'internal-wall-construction', 'drywall-and-partitioning',
+      'plastering-and-skimming', 'tiling-and-regrouting', 'screeding-and-floor-levelling',
+      'flooring-installation-and-repair', 'concrete-and-foundations',
+      'building-renovations-and-extensions', 'demolition-and-rubble-removal',
+      'ceilings-and-insulation', 'glazing-and-aluminium',
+    ]) {
+      expect(homeTaxonomySync).toContain(`('${slug}'`);
+    }
     expect(cookingMove).toContain("old_subcategory.slug = 'food-preparation-classes'");
 
   });
