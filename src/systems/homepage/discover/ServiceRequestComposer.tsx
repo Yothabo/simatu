@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
 import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
+import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -40,7 +41,7 @@ interface ServiceRequestComposerProps {
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
-  const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
+  const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
@@ -66,7 +67,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockStartHeightRef = useRef<number | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   const hasDraft = Boolean(description.trim() || images.length);
-  const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
+  const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent' || dockPanel === 'conversations';
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
     const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
@@ -256,7 +257,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
 
-  const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | null) => {
+  const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | null) => {
     const element = dockPanelRef.current;
     if (element) {
       const currentHeight = element.getBoundingClientRect().height;
@@ -389,7 +390,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .simatu-library-panel[aria-label="Calendar"]{display:grid;gap:24px;max-height:none;overflow:visible;padding:8px 5px 10px}
-        .simatu-client-dock:has(.simatu-library-panel[aria-label="Calendar"]){max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+        .simatu-client-dock:has(.simatu-library-panel[aria-label="Calendar"]),.simatu-client-dock:has(.simatu-conversations-panel){max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
         .simatu-calendar-group{display:grid;gap:8px;min-width:0}
         .simatu-calendar-month{display:flex;align-items:center;justify-content:space-between;gap:8px}
         .simatu-calendar-grid{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
@@ -455,6 +456,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
+          {dockPanel === 'conversations' && <ConversationPanel onClose={() => setDockPanelSmoothly(null)} />}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <h2 className="simatu-library-heading"><FaCalendarAlt aria-hidden="true" />Calendar</h2>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
@@ -556,7 +558,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={dockPanel === 'saved'} onClick={() => setDockPanelSmoothly(dockPanel === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-conversations'))}><FaComments aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Notifications" title="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>
       </nav>
     </div>
