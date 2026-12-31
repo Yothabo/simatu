@@ -52,14 +52,17 @@ const MOODBOARD_TILE_COUNT = 64;
 export const MOODBOARD_SUBCATEGORY_TILE_MANIFEST: MoodboardItem[] = (() => {
   const selected: MoodboardItem[] = [];
   const selectedKeys = new Set<string>();
+  const selectedTitles = new Set<string>();
   for (let round = 0; selected.length < MOODBOARD_TILE_COUNT; round += 1) {
     let foundInRound = false;
     for (const market of DISCOVERY_MARKETS) {
       const subcategory = DISCOVERY_SUBCATEGORIES[market.id]?.[round];
       if (!subcategory) continue;
       const key = `${market.id}-${subcategory.id}`;
-      if (selectedKeys.has(key)) continue;
+      const titleKey = subcategory.title.trim().toLocaleLowerCase();
+      if (selectedKeys.has(key) || selectedTitles.has(titleKey)) continue;
       selectedKeys.add(key);
+      selectedTitles.add(titleKey);
       const index = selected.length;
       selected.push({
         id: key,
