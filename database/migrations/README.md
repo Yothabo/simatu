@@ -9,9 +9,14 @@ Retained schema objects:
 - `public.moodboard_content_media`
 - `public.admins`
 - `public.admin_sessions`
-- `public.admin_activity_log`\n- `public.client_calendar_entries`\n- `public.client_calendar_reminder_deliveries`\n- `public.client_notifications`
+- `public.admin_activity_log`
+- `public.client_calendar_entries`
+- `public.client_calendar_reminder_deliveries`
+- `public.client_notifications`
 
-The retained SQL files define the Moodboard, platform administrator and client calendar foundations. Migration `20261231_011_client_calendar_and_reminders.sql` adds client-owned personal plans, provider-booking calendar references and idempotent reminder delivery records. It is separate from the retired provider booking workflow; no authoritative provider booking table or API currently exists. The future booking service must call the calendar sync adapter after its own booking transaction commits.\n\nMigration `20261231_010_retire_deferred_provider_and_retail_schema.sql` is the forward-only retirement boundary for provider workflow and legacy retail relations from older environments. It uses `DROP TABLE IF EXISTS` without `CASCADE`, preserves the six retained relations, and never deletes Supabase Auth users. The read-only catalog audit on 2026-12-31 found only the six retained public relations; the retirement statements are therefore no-ops in that audited database.
+The retained SQL files define the Moodboard, platform administrator and client calendar foundations. Migration `20261231_011_client_calendar_and_reminders.sql` adds client-owned personal plans, provider-booking calendar references and idempotent reminder delivery records. It is separate from the retired provider booking workflow; no authoritative provider booking table or API currently exists. The future booking service must call the calendar sync adapter after its own booking transaction commits.
+
+Migration `20261231_010_retire_deferred_provider_and_retail_schema.sql` is the forward-only retirement boundary for provider workflow and legacy retail relations from older environments. It uses `DROP TABLE IF EXISTS` without `CASCADE`, preserves the retained Moodboard, Super Admin and client calendar relations, and never deletes Supabase Auth users. The read-only catalog audit on 2026-12-31 found only the six Moodboard and Super Admin public relations; the retirement statements are therefore no-ops in that audited database.
 
 Moodboard media is stored separately in the `moodboard-media` bucket. Browser clients may read published taxonomy; writes and media metadata management remain behind the authenticated Super Admin API.
 
