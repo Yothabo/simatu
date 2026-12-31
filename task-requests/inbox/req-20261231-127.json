@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-127",
+  "command": "pause",
+  "taskId": "SIM-001",
+  "args": {
+    "reason": "Temporarily pause to amend implementation scope: the approved plan explicitly requires removing provider management from AdminPage and its component, but the recorded scope omitted src/pages/admin and src/features/admin/components."
+  }
+}
