@@ -88,9 +88,10 @@ The exact existing taxonomy tables must be verified against the static 18/173 ca
 ## Hosted test-database execution
 
 - Applied `20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql` to the connected Supabase test project `tudcfupmilawoakmsrum`.
-- Applied `20261231_002_retire_legacy_commerce_and_service_schema.sql` to the same project.
+- Applied `20261231_002_retire_legacy_commerce_and_service_schema.sql` and `20261231_003_harden_moodboard_data_api_grants.sql` to the same project.
 - Read-only post-migration verification confirms exactly six public tables remain: `admins`, `admin_sessions`, `admin_activity_log`, `moodboard_categories`, `moodboard_subcategories`, and `moodboard_content_media`.
 - Verified 18 categories, 173 subcategories, one active Super Admin, one Auth identity, no remaining public application functions, 58 retained Super Admin session records, and 70 retained admin security activity records.
+- The replacement read-only Supabase security inventory now checks the reduced foundation and passed in GitHub Actions. Browser roles have SELECT-only access to category/subcategory tables and no access to media metadata.
 - The legacy `products` and `marketplace-media` storage buckets still contain 25 and 0 objects respectively. Supabase explicitly prohibits deleting Storage objects through SQL because that leaves underlying object bytes orphaned. The one-time Storage API cleanup is implemented at `database/scripts/retire-legacy-storage.mjs`; run `node database/scripts/retire-legacy-storage.mjs --apply` from the repository root in the environment containing `.env` with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The script recursively removes objects through the Storage API and then deletes both buckets. No storage bytes were directly deleted by SQL.
 
 ## Destructive-operation boundaries
