@@ -1,14 +1,9 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import KineticMoodboard from '../../src/systems/homepage/discover/KineticMoodboard';
-
-class TestIntersectionObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST } from '../../src/domain/marketplace/service-taxonomy';
 
 class TestResizeObserver {
   private callback: ResizeObserverCallback;
@@ -20,14 +15,10 @@ class TestResizeObserver {
   disconnect() {}
 }
 
-describe('service-first KineticMoodboard', () => {
+describe('local-first KineticMoodboard', () => {
   beforeEach(() => {
-    vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
     vi.stubGlobal('ResizeObserver', TestResizeObserver);
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => new Response(
-      JSON.stringify(String(input).includes('/api/provider-discovery') ? { services: [] } : { tiles: [] }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    ));
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Database unavailable'); }));
   });
 
   afterEach(() => {
@@ -35,95 +26,49 @@ describe('service-first KineticMoodboard', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps category and subcategory navigation without loading goods or exposing cart actions', async () => {
-    const beautyTile = {
-      id: 'beauty-grooming',
-      image: '/beauty.jpg',
-      alt: 'Beauty and care',
-      category: 'Beauty & Grooming',
-      title: 'Beauty services',
-    };
-
-    render(
-      <MemoryRouter>
-        <KineticMoodboard items={[beautyTile]} colorReveal interactive />
-      </MemoryRouter>,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Grooming: Beauty services' }));
-
-    expect(screen.getByRole('heading', { name: 'Beauty & Grooming' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Skincare Treatments' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText(/No published providers match this service category yet/i)).toBeInTheDocument());
-    expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Cart' })).not.toBeInTheDocument();
-    expect(screen.queryByText(/products|checkout|shopping cart/i)).not.toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalledWith('/api/marketplace-products', expect.anything());
-  });
-
-  it('keeps the full local category and subcategory catalogue when server metadata is partial', async () => {
-    vi.mocked(fetch).mockImplementation(async (input) => {
-      const url = String(input);
-      if (url.includes('/api/marketplace-discovery-tiles')) {
-        return new Response(JSON.stringify({
-          tiles: [{
-            category_slug: 'beauty-grooming',
-            category_name: 'Beauty & Grooming',
-            subtitle: 'Beauty services',
-            visible_subcategory_slugs: ['nails-and-nail-art'],
-          }],
-        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-      }
-      return new Response(JSON.stringify({ services: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-
+  it('renders the complete local 64-tile manifest without making an API request', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-
-    const categoryTile = await screen.findByRole('button', { name: 'Beauty & Grooming: Beauty services' });
-    expect(categoryTile).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Home & Property: Repairs, maintenance, property care and home improvement services.' })).toBeInTheDocument();
-
-    fireEvent.click(categoryTile);
-    expect(await screen.findByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
-  });
-
-  it('renders the local 64-tile Moodboard when the taxonomy API is unavailable', async () => {
-    vi.mocked(fetch).mockImplementation(async (input) => {
-      if (String(input).includes('/api/marketplace-discovery-tiles')) {
-        throw new TypeError('Database unavailable');
-      }
-      return new Response(JSON.stringify({ services: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    });
-
-    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-
+    expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
+    expect(DISCOVERY_MARKETS).toHaveLength(18);
     expect(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Home & Property: Repairs, maintenance, property care and home improvement services.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Technology & Digital: Technology, software, web, IT and digital expertise.' })).toBeInTheDocument();
-    expect(screen.queryByText('Service discovery is temporarily unavailable. Please try again shortly.')).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Lifestyle & Personal Assistance: Personal assistance, household support and concierge services.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lifestyle & Personal Assistance: Personal assistance, household support and concierge services.' })).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('offers category-only predictive search', () => {
-    render(
-      <MemoryRouter>
-        <KineticMoodboard items={[]} colorReveal interactive />
-      </MemoryRouter>,
-    );
+  it('opens local category and subcategory navigation without loading provider data', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' }));
+    expect(screen.getByRole('heading', { name: 'Beauty & Grooming' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skincare Treatments' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Nails And Nail Art' }));
+    expect(screen.getByRole('heading', { name: 'Nails And Nail Art' })).toBeInTheDocument();
+    expect(screen.getByText('Nails And Nail Art services from independent providers.')).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
 
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search services and categories' }), {
+  it('preserves every local subcategory when database access is unavailable', () => {
+    const subcategoryCount = Object.values(DISCOVERY_SUBCATEGORIES).reduce((sum, entries) => sum + entries.length, 0);
+    expect(subcategoryCount).toBe(173);
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' }));
+    expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Barbering' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Makeup' })).toBeInTheDocument();
+    expect(screen.queryByText('Service discovery is temporarily unavailable. Please try again shortly.')).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('offers category and subcategory predictive search only', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search categories and subcategories' }), {
       target: { value: 'Makeup' },
     });
-
     expect(screen.getByRole('button', { name: /Makeup.*Browse category/i })).toBeInTheDocument();
     expect(screen.queryByText('PRODUCTS')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Profile' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Join Network' })).not.toBeInTheDocument();
   });
 });
