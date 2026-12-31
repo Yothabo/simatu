@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:28:35.722Z",
+  "updatedAt": "2026-12-31T18:28:57.967Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -323,7 +323,7 @@
       "title": "Client calendar plans, booking synchronisation and reminders",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P1",
       "dependsOn": [],
       "objective": "Replace the hardcoded calendar preview with a persistent client calendar that supports future personal appointment plans and reminders, automatically synchronises real provider bookings, and presents past appointment history while disabling empty past dates.",
@@ -357,6 +357,12 @@
         "assess": {
           "evidence": "ASSESS completed. The current calendar is purely local preview UI and must be replaced with user-owned persisted records. The only deployed API/database foundation is Moodboard + Super Admin; migration 010 retires provider service tables, and no authoritative booking workflow currently exists. The client Supabase singleton and requireAuthenticatedUser helper provide a path to authenticated client-owned calendar entries, but the current API route allowlist and architecture checker must be extended. The notification architecture calls for authoritative event generation, idempotent processing, recipient authorization and delivery audit. Existing Resend test tooling establishes RESEND_API_KEY and RESEND_FROM_EMAIL naming, but no shared server delivery adapter exists. Background delivery can use Vercel Schedules at a 15-minute cadence (Hobby minimum) or finer Pro cadence; exact timing on Hobby has a 15-minute jitter window. Therefore reminders will be persisted and delivered through an idempotent scheduled email/in-app pipeline, with the schedule limitation documented. Calendar entries will distinguish client-created plans from provider-booking references; no fake booking rows or provider booking table will be invented. A booking-sync adapter contract can be added, but end-to-end booking auto-population cannot be verified until the provider booking service exists. No hosted DB changes, secrets, DNS, deployment or protected branch operations are authorised.",
           "completedAt": "2026-12-31T18:28:35.722Z"
+        },
+        "plan": {
+          "evidence": "PLAN completed and committed at docs/architecture/SIM-002_CLIENT_CALENDAR_PLANS_BOOKING_SYNC_AND_REMINDERS.md. The plan defines the authenticated personal-calendar data model, booking-reference sync boundary, reminder delivery and Vercel schedule constraints, exact affected subsystems, acceptance criteria and operational prohibitions. The owner explicitly instructed “Proceed” after the implementation scope was described; this is the approval to implement the recorded plan.",
+          "completedAt": "2026-12-31T18:28:57.967Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "5f8469fcd116dc166a3d18c18da3be9432ff5644"
         }
       },
       "checkpoints": [
@@ -375,6 +381,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote Git status unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-31T18:28:57.967Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "implementation baseline 5f8469fcd116dc166a3d18c18da3be9432ff5644",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -384,7 +398,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:28:35.722Z",
+      "updatedAt": "2026-12-31T18:28:57.967Z",
       "activatedAt": "2026-12-31T18:27:15.075Z"
     }
   ],
