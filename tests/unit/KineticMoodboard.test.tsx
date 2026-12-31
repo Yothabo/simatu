@@ -46,7 +46,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: firstSubcategory.title })).not.toBeInTheDocument();
     expect(screen.queryByText(firstSubcategory.description)).not.toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('preserves every local subcategory when database access is unavailable', () => {
@@ -66,7 +66,7 @@ describe('local-first KineticMoodboard', () => {
   it('offers category and subcategory predictive search', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const serviceSearch = screen.getByRole('searchbox', { name: 'Search for a service' });
-    expect(serviceSearch).toHaveAttribute('placeholder', 'Search for a service');
+    expect(serviceSearch).toHaveAttribute('placeholder', 'What service are you looking for?');
     fireEvent.change(serviceSearch, {
       target: { value: 'Makeup' },
     });
