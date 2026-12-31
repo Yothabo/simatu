@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import ConversationPanel from '../../src/systems/homepage/discover/ConversationPanel';
 
-const renderChats = (onClose = vi.fn()) => render(
-  <ConversationPanel onClose={onClose} onDraftChange={vi.fn()} onThreadChange={vi.fn()} />,
+const renderChats = () => render(
+  <ConversationPanel onDraftChange={vi.fn()} onThreadChange={vi.fn()} />,
 );
 
 describe('client chats UI', () => {
@@ -25,6 +25,9 @@ describe('client chats UI', () => {
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
     expect(screen.getByText('Perfect, see you then.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back to chats' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close chats' })).not.toBeInTheDocument();
   });
 
   it('returns to the chat list', () => {
@@ -51,10 +54,4 @@ describe('client chats UI', () => {
     window.removeEventListener('simatu:open-notifications', listener);
   });
 
-  it('closes through the dock callback', () => {
-    const onClose = vi.fn();
-    renderChats(onClose);
-    fireEvent.click(screen.getByRole('button', { name: 'Close chats' }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
 });
