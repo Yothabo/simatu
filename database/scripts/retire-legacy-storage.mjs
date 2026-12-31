@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 const APPLY = process.argv.includes('--apply');
-const ENV_PATH = new URL('../.env', import.meta.url);
+const ENV_PATH = new URL('../../.env', import.meta.url);
 
 function readEnvFile() {
   let source = '';
