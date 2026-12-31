@@ -1,3 +1,7 @@
+> **Current service-provider product boundary (31 December 2026):** Use `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md` as the product authority. Remove product retail, storefront, inventory, shopping cart, goods checkout and goods-order assumptions from active interpretation. Preserve applicable service-provider safety, privacy, communications, accessibility, frontend and operational controls. Client service payments are provider-direct; commission wallet is an unapproved proposal only.
+
+---
+
 # Frontend Development Guide
 
 ## Document Control
