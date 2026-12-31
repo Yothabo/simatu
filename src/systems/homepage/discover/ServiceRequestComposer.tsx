@@ -272,7 +272,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <div className={`simatu-request-area ${libraryPanelVisible ? 'is-hidden' : ''}`} aria-hidden={libraryPanelVisible}>
+      <div className={`simatu-request-area ${libraryPanelOpen || libraryPanelVisible ? 'is-hidden' : ''}`} aria-hidden={libraryPanelVisible}>
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
