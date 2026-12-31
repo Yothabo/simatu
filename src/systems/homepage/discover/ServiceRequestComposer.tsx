@@ -133,13 +133,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
-        {hasDraft ? (
-          <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request"><FaPaperPlane aria-hidden="true" /></button>
-        ) : (
-          <button type="button" className={'simatu-dock-action' + (recording ? ' is-recording' : '')} onClick={toggleRecording} aria-label={recording ? 'Stop voice recording' : 'Record a voice message'} title={recording ? 'Stop recording' : 'Voice message'}>
-            {recording ? <span className="service-request-composer__recording-dot" /> : <FaMicrophone aria-hidden="true" />}
-          </button>
-        )}
+        <button type="button" className={'simatu-dock-action' + (recording ? ' is-recording' : '')} onClick={toggleRecording} aria-label={recording ? 'Stop voice recording' : 'Record a voice message'} title={recording ? 'Stop recording' : 'Voice message'}>
+          {recording ? <span className="service-request-composer__recording-dot" /> : <FaMicrophone aria-hidden="true" />}
+        </button>
+        {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request"><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
       {(imagePreviews.length > 0 || voiceNote) && <div className="simatu-dock-preview" aria-live="polite">
