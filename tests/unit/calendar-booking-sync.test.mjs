@@ -10,7 +10,7 @@ describe('calendar booking synchronisation adapter', () => {
   });
 
   it('upserts a provider booking into the client calendar idempotently', async () => {
-    const pool = { query: vi.fn().mockResolvedValue({ rows: [{ id: 'calendar-entry-1' }] }) };
+    const pool = { query: vi.fn().mockResolvedValue({ rows: [{ id: 'calendar-entry-1', user_id: 'client-1', starts_at: '2027-01-15T08:00:00.000Z', reminder_minutes_before: 30, status: 'confirmed' }] }) };
     const booking = {
       id: 'booking-1',
       clientId: 'client-1',
