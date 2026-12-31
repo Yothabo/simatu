@@ -190,6 +190,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-heading{display:flex;align-items:center;gap:8px;margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+        .simatu-library-panel[aria-label="Recent activity"]{display:grid;gap:24px}
+        .simatu-library-panel[aria-label="Recent activity"] .simatu-library-heading{margin-bottom:0}
+        .simatu-library-panel[aria-label="Recent activity"] .simatu-library-list{gap:8px}
+        .simatu-activity-filters{gap:8px;padding:0 4px}
+        .simatu-activity-group{margin:0;padding:0;border:0}
+        .simatu-activity-group-heading{margin:0 4px 8px}
+        .simatu-activity-list{gap:8px}
         .simatu-library-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:54px;padding:5px;border:0;border-radius:12px;background:var(--hp-color-background);color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.25 var(--hp-font-family);cursor:pointer}
         .simatu-library-item:hover{filter:brightness(1.06)}
         .simatu-library-item img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px}
