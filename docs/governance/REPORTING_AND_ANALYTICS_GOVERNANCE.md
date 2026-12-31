@@ -1,3 +1,7 @@
+> **Service-marketplace scope clarification — 31 December 2026:** Apply this policy to the platform owner organisation, authorised personnel and service marketplace where relevant. Independent service providers are not employees or contractors of the parent company merely because they register or offer services on Simatu. Historical references to store employees, store owners, retail transactions, product sales, inventory and store commercial performance are not active marketplace requirements. Fraud monitoring must be proportionate, evidence-based and must not use unsupported provider-performance assumptions or automatic penalties. Use `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` for product scope and the financial approval draft for any future provider commission controls.
+
+---
+
 # Reporting and Analytics Governance
 
 ## Document Control
