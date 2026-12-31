@@ -1,21 +1,28 @@
 # Folder ownership map
 
-```text
-src/
-  app/                         # application composition, routing, providers, global styles
-  systems/
-    homepage/                  # corporate homepage
-    storefront/
-      core/                    # system-wide commerce behaviour and contracts
-      stores/
-        yotaabo/               # Yotaabo-specific experience and local design system
-        poshies/               # Poshies-specific experience and local design system
-      shared-design-systems/   # explicitly shared storefront design systems
-      integrations/            # storefront-owned external integrations
-    admin/                     # Admin pages, features, services, types, assets and design system
-  shared/                      # system-neutral infrastructure only
-```
+**Status:** Current ownership principles; verify exact paths against the repository before moving files.
 
-Public static assets follow `public/systems/homepage/`, `public/systems/storefront/yotaabo/`, `public/systems/storefront/poshies/`, and `public/systems/admin/`.
+The repository's current source tree is authoritative for exact folder names. This document intentionally avoids asserting that retired retail folders remain present.
 
-The map describes the target. Existing legacy folders are migrated incrementally; new system-owned files must use the target locations immediately.
+## Ownership principles
+
+- `src/app/`: application composition, routing, providers and global styles.
+- `src/systems/`: isolated product subsystems with clear ownership and public entrypoints.
+- Moodboard/discovery: client-facing service category and subcategory discovery.
+- Provider/service workflows: provider capability, profile, service, availability and booking responsibilities.
+- Admin: platform administration, taxonomy and authorised operational controls.
+- `src/shared/`: system-neutral infrastructure only; it must not contain domain-specific business logic or import private subsystem files.
+- `src/design-system/`: design-system primitives and documented component state contracts, subject to current source-tree ownership.
+
+Public assets must follow the active system ownership and current asset conventions. Do not introduce assets under retired storefront/store paths.
+
+## Migration and dependency rules
+
+1. Inspect current paths and imports before changing ownership.
+2. Preserve working route, component and service contracts.
+3. Move code only through a bounded, approved task with tests and dependency checks.
+4. Update imports, tests, documentation and public entrypoints together.
+5. Do not delete a directory based solely on this document.
+6. Do not restore Yotaabo/Poshies retail storefronts, store commerce, inventory or product-selling systems.
+
+The canonical product boundary is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. Historical folder layouts are not evidence of current implementation.
