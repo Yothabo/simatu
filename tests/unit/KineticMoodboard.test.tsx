@@ -68,8 +68,19 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Ask Simatu' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
+  });
+
+  it('shows only back, provider avatar and name in an open chat and reuses the message input', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    expect(screen.getByRole('button', { name: 'Back to chats' })).toBeInTheDocument();
+    expect(screen.getByText('Lerato Cleaning Services')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close chats' })).not.toBeInTheDocument();
   });
 
   it('offers category and subcategory predictive search', () => {
