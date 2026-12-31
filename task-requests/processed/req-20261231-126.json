@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-126",
+  "command": "review-diff",
+  "taskId": "SIM-056",
+  "args": {
+    "confirmed": true
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T11:18:53.654Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52954975009",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52954975009"
+  }
+}
