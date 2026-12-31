@@ -1,7 +1,7 @@
 # SIM-066 — Moodboard and Super Admin Foundation Reset
 
-**Status:** PLAN — owner has directed implementation of this reduced foundation  
-**Branch:** `codex/simatu-work`  
+**Status:** PLAN — owner has directed implementation of this reduced foundation
+**Branch:** `codex/simatu-work`
 **Product boundary:** Moodboard categories/subcategories + one platform Super Admin only.
 
 ## Target state
