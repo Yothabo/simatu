@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-125",
+  "command": "advance",
+  "taskId": "SIM-001",
+  "args": {
+    "evidence": "ASSESS and implementation plan completed. The plan is committed at docs/architecture/SIM-001_MOODBOARD_AND_SUPER_ADMIN_RUNTIME_ALIGNMENT.md. It defines local-first Moodboard rendering, exact Moodboard/Super Admin runtime allowlists, dependency removal for deferred provider workflows, a forward-only schema retirement migration after read-only dependency inventory, architecture guard corrections, tests and explicit prohibitions on hosted database changes and deployment. The plan records the owner's standing authorization to implement necessary repository changes.",
+    "approved": true
+  }
+}
