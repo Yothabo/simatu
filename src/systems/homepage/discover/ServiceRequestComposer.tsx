@@ -79,7 +79,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   };
 
   return (
-    <div className="simatu-client-dock">
+    <div className="simatu-client-dock" ref={attachmentMenuRef}>
       <style>{`
         .simatu-client-dock{position:absolute;z-index:20;left:50%;right:auto;bottom:0;width:min(620px,calc(100% - 24px));max-width:620px;margin:0;padding:7px 10px max(7px,env(safe-area-inset-bottom));box-sizing:border-box;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
         .simatu-request-row{position:relative;display:flex;align-items:center;gap:8px;min-height:54px;padding:3px 5px;border:0;border-radius:16px;background:transparent;box-shadow:none}
@@ -129,7 +129,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
-        <div className="simatu-attachment-wrap" ref={attachmentMenuRef}>
+        <div className="simatu-attachment-wrap">
           <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${attachmentMenuOpen ? 'is-open' : ''}`} aria-label={attachmentMenuOpen ? 'Close attachments' : 'Add attachment'} title={attachmentMenuOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={attachmentMenuOpen} onClick={() => setAttachmentMenuOpen((open) => !open)}><FaPlus aria-hidden="true" /></button>
         </div>
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
