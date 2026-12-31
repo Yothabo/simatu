@@ -44,8 +44,8 @@ describe('local-first KineticMoodboard', () => {
     const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
     fireEvent.click(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title }));
     expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: firstSubcategory.title })).toBeInTheDocument();
-    expect(screen.getByText(firstSubcategory.description)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: firstSubcategory.title })).not.toBeInTheDocument();
+    expect(screen.queryByText(firstSubcategory.description)).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
