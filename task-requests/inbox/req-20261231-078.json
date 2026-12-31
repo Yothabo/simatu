@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-078",
+  "command": "record-check",
+  "taskId": "SIM-066",
+  "args": {
+    "name": "Legacy Supabase Storage hard deletion",
+    "status": "passed",
+    "details": "Owner executed `node scripts/retire-legacy-storage.mjs --apply` locally. Output confirms products: deleted 25 objects and removed bucket; marketplace-media: deleted 0 objects and removed bucket. Both legacy Storage buckets were removed successfully."
+  }
+}
