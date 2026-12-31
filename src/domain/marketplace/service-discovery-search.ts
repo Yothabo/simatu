@@ -13,9 +13,9 @@ export type ServiceDiscoverySuggestion = {
 
 const CATEGORY_TERMS: Readonly<Record<string, readonly string[]>> = {
   'beauty-grooming': ['hairdresser', 'hair salon', 'barber', 'braids', 'nails', 'makeup artist', 'beautician', 'spa'],
-  'home-property': ['building', 'construction', 'renovation', 'home repair', 'house repairs', 'property repairs', 'tradesperson', 'artisan', 'builder', 'bricklayer', 'tiler', 'plasterer', 'drywall'],
+  'home-property': ['building', 'construction', 'renovation', 'home repair', 'house repairs', 'property repairs', 'tradesperson', 'builder', 'bricklayer', 'tiler', 'plasterer', 'drywall'],
   'technology-digital': ['computer', 'laptop', 'phone', 'website', 'software', 'it technician', 'tech support'],
-  'african-traditional': ['traditional clothing', 'cultural craft', 'heritage craft', 'traditional wear', 'indigenous craft'],
+  'african-traditional': ['traditional clothing', 'cultural craft', 'heritage craft', 'traditional wear', 'indigenous craft', 'traditional artisan', 'beadwork'],
   'fashion-textile-services': ['seamstress', 'dressmaker', 'tailor', 'clothing repair', 'alterations', 'fashion designer'],
   automotive: ['mechanic', 'car repair', 'vehicle repair', 'panel beater', 'car service'],
   'events-entertainment': ['event planner', 'party planner', 'dj', 'entertainer'],
