@@ -5,5 +5,12 @@
   "taskId": "SIM-066",
   "args": {
     "evidence": "INSPECT complete. Audited the React route table, homepage/Moodboard module inventory, admin feature inventory, Vercel API routing, package dependencies, server/API handler inventory, migration list and connected Supabase test-project public table inventory (read-only). Current App routes include Moodboard, CustomerProfilePage, NetworkApplicationPage, ProviderPortalPage, ServiceRequestPage, UpdatePassword and AdminPage. The Moodboard implementation is concentrated in src/systems/homepage/discover and pages/DiscoveryPage.tsx; local canonical taxonomy is in discovery-taxonomy.ts. The admin feature currently contains Super Admin authentication/session components plus Store Admin management, provider review/booking/service admin and commerce/product management sections. Vercel routes expose admin identity, admin marketplace, provider admin, customer account, marketplace product catalogue/discovery, provider account/booking and expiry endpoints. API handlers and shared modules include product-commerce, customer, provider, booking, commission, service request and admin capabilities. Package dependencies include email, PDF, AI/graph, charting, JXL/image, Supabase, Postgres, UI and rendering packages that require import-level usage analysis before removal. Read-only Supabase inventory confirms active non-service commerce tables and synthetic product data remain; stores has foreign keys from provider service, booking, provider service people/resources, admins and legacy commerce. The public.admins table contains two rows and references auth.users; admin_activity_log contains 577 rows and must be retained as security/audit evidence. The active Super Admin must remain. Service provider and booking tables also exist but are out of scope for the reduced foundation and will be retired only in an ordered migration after callers and FK dependencies are removed. No hosted DDL/DML, storage deletion, deployment or account deletion occurred. Preserve Moodboard taxonomy, tile manifest and imagery, Super Admin auth/session/recovery/essential audit, category/subcategory admin controls and only supporting runtime dependencies."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T00:35:39.745Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52871539776",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52871539776"
   }
 }
