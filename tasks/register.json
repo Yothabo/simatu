@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-053",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T00:08:40.527Z",
+  "updatedAt": "2026-12-31T00:10:35.190Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -249,6 +249,14 @@
           "createdAt": "2026-12-31T00:08:40.526Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "PLAN artifact committed at docs/architecture/SIM-053_GUEST_LEADS_AND_ADMINISTRATOR_LIFECYCLE.md. It covers guest enquiry capture without OTP/account creation, purpose-specific consent, private data release, idempotency/rate limits/retention, removal of product-order claiming, and safe Store Admin deactivation with invitation/session revocation while preserving all identity/audit/FK history. No implementation or hosted database mutation has occurred. Awaiting owner approval to advance to IMPLEMENT.",
+          "stage": "plan",
+          "createdAt": "2026-12-31T00:10:35.189Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
           "changedFiles": []
         }
       ],
