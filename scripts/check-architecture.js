@@ -141,7 +141,7 @@ if (!exists('database/migrations/20261231_001_moodboard_taxonomy_and_super_admin
     errors.push('The Moodboard taxonomy migration must define category, subcategory and dedicated media storage.');
   }
 }
-if (!exists('database/migrations/20261231_002_retire_legacy_commerce_and_service_schema.sql')) {
+if (!exists('database/migrations/20261231_010_retire_deferred_provider_and_retail_schema.sql')) {
   errors.push('The forward-only deferred provider schema retirement migration is missing.');
 } else {
   const sql = fs.readFileSync(retirementMigration, 'utf8');
