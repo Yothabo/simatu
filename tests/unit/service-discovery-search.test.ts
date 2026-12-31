@@ -39,6 +39,12 @@ describe('service discovery search', () => {
     expect(handyman.some((item) => item.categoryId === 'home-property' && item.subcategoryId === 'handyman-callouts')).toBe(true);
   });
 
+  it('routes cultural artisan searches to Culture, not Home & Property', () => {
+    const results = searchServiceDiscovery('artisan', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+    expect(results.some((item) => item.kind === 'category' && item.categoryId === 'african-traditional')).toBe(true);
+    expect(results.some((item) => item.kind === 'category' && item.categoryId === 'home-property')).toBe(false);
+  });
+
   it('keeps cultural ceremony services separate from general event coordination', () => {
     const results = searchServiceDiscovery('event coordination', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
     expect(results.some((item) => item.categoryId === 'events-entertainment' && item.subcategoryId === 'coordination')).toBe(true);
