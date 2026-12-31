@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaBell, FaBookmark, FaCalendarCheck, FaCamera, FaCommentDots, FaComments, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
+import { FaBell, FaBookmark, FaCalendarCheck, FaCamera, FaComments, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
 import { PREVIEW_ACTIVITY } from '../pages/activity-data';
 
 export interface ServiceRequestDraft {
