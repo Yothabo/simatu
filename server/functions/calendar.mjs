@@ -47,7 +47,7 @@ async function replaceReminders(client, entry) {
      WHERE entry_id = $1 AND status IN ('pending','failed','processing')`,
     [entry.id],
   );
-  if (entry.reminder_minutes_before === null || entry.status === 'cancelled' || entry.status === 'completed') return;
+  if (entry.reminder_minutes_before === null || ['cancelled','completed','missed'].includes(entry.status)) return;
   const scheduledFor = new Date(new Date(entry.starts_at).getTime() - entry.reminder_minutes_before * 60000);
   for (const channel of ['in_app', 'email']) {
     await client.query(
@@ -153,8 +153,7 @@ export default async function calendar(request) {
         const existing = current.rows[0];
         const existingStart = new Date(existing.starts_at);
         const existingIsPast = existingStart <= new Date();
-        const hasScheduleChange = body.startsAt !== undefined || body.endsAt !== undefined || body.timezone !== undefined;
-        if (existingIsPast && Object.keys(body).some((key) => key !== 'status')) {
+        if (existingIsPast && (Object.keys(body).length !== 1 || !Object.prototype.hasOwnProperty.call(body, 'status'))) {
           await client.query('ROLLBACK'); return json({ error: 'Past calendar history cannot be rescheduled.' }, 409);
         }
         const startsAt = body.startsAt === undefined ? existingStart : parseDate(body.startsAt);
@@ -171,7 +170,7 @@ export default async function calendar(request) {
         if (!title || title.length > 120 || !validTimezone(timezone) ||
           (reminder !== null && (!Number.isInteger(reminder) || reminder < 0 || reminder > 10080)) ||
           !['planned','completed','cancelled','missed'].includes(status) ||
-          (!existingIsPast && ['completed','missed'].includes(status))) {
+          (!existingIsPast && ['completed','missed'].includes(status)) ||\n          (existingIsPast && !['completed','cancelled','missed'].includes(status))) {
           await client.query('ROLLBACK'); return json({ error: 'Check the plan details and try again.' }, 400);
         }
         const updated = await client.query(
