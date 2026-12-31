@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaCamera, FaHome, FaImage, FaLink, FaPaperPlane } from 'react-icons/fa';
+import { FaCamera, FaImage, FaLink, FaPaperPlane, FaRandom, FaThLarge } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -13,9 +13,10 @@ interface ServiceRequestComposerProps {
   subcategory: string;
   onSubmit?: (request: ServiceRequestDraft) => void;
   onHome?: () => void;
+  onExploreRandomly?: () => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -96,7 +97,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>}
 
       <nav className="simatu-client-nav" aria-label="Client navigation">
-        <button type="button" className="simatu-nav-button" aria-label="Home, Moodboard" aria-current="page" onClick={onHome}><FaHome aria-hidden="true" /></button>
+        {category ? <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={onHome}><FaThLarge aria-hidden="true" /></button> : <button type="button" className="simatu-nav-button" aria-label="Explore randomly" title="Explore randomly" onClick={onExploreRandomly}><FaRandom aria-hidden="true" /></button>}
         <button type="button" className="simatu-nav-button" aria-label="Choose a photo" title="Choose a photo" onClick={() => fileInputRef.current?.click()}><FaImage aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Take a photo" title="Take a photo" onClick={() => cameraInputRef.current?.click()}><FaCamera aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Share Simatu link" title="Share link" onClick={shareMoodboardLink}><FaLink aria-hidden="true" /></button>
