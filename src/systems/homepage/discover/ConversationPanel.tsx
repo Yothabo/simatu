@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble } from 'react-icons/fa';
+import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 
 type ChatMessageAttachment = { name: string; type: string; url: string };
 type ChatSendPayload = { text?: string; attachments?: File[] };
@@ -10,6 +10,9 @@ type DemoMessage = {
   time: string;
   delivery: 'sent' | 'delivered' | 'read';
   attachments?: ChatMessageAttachment[];
+  createdAt?: number;
+  edited?: boolean;
+  deleted?: boolean;
 };
 
 type DemoConversation = {
@@ -102,6 +105,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
   const [threadOpen, setThreadOpen] = useState(false);
+  const [messageActionsId, setMessageActionsId] = useState<string | null>(null);
   const attachmentUrlsRef = useRef<string[]>([]);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
@@ -133,6 +137,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date());
       const message: DemoMessage = {
         id: 'preview-' + Date.now().toString(36), sender: 'client', body, time, delivery: 'sent',
+        createdAt: Date.now(),
         ...(attachments.length ? { attachments } : {}),
       };
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
@@ -141,6 +146,31 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
     };
     window.addEventListener('simatu:chat-send', handleSend);
     return () => window.removeEventListener('simatu:chat-send', handleSend);
+  }, [activeConversationId, threadOpen]);
+
+  useEffect(() => {
+    const handleEdit = (event: Event) => {
+      const { messageId, text } = (event as CustomEvent<{ messageId: string; text: string }>).detail || {};
+      if (!messageId || typeof text !== 'string' || !activeConversationId || !threadOpen) return;
+      setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
+        ? { ...conversation, messages: conversation.messages.map((message) => message.id === messageId && message.sender === 'client' && !message.deleted && message.createdAt && Date.now() - message.createdAt <= 5 * 60 * 1000 ? { ...message, body: text, edited: true } : message) }
+        : conversation));
+      setMessageActionsId(null);
+    };
+    const handleDelete = (event: Event) => {
+      const { messageId } = (event as CustomEvent<{ messageId: string }>).detail || {};
+      if (!messageId || !activeConversationId || !threadOpen) return;
+      setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
+        ? { ...conversation, messages: conversation.messages.map((message) => message.id === messageId && message.sender === 'client' ? { ...message, body: '', attachments: [], deleted: true } : message) }
+        : conversation));
+      setMessageActionsId(null);
+    };
+    window.addEventListener('simatu:chat-edit-save', handleEdit);
+    window.addEventListener('simatu:chat-delete', handleDelete);
+    return () => {
+      window.removeEventListener('simatu:chat-edit-save', handleEdit);
+      window.removeEventListener('simatu:chat-delete', handleDelete);
+    };
   }, [activeConversationId, threadOpen]);
 
   useEffect(() => () => {
@@ -233,11 +263,19 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
             <button type="button" className="simatu-conversation-options" aria-label="Chat options" title="Chat options"><FaEllipsisV aria-hidden="true" /></button>
           </header>
           <div className="simatu-conversation-messages" role="log" aria-label="Messages">
-            {activeConversation.messages.map((message) => <div key={message.id} className={`simatu-conversation-message is-${message.sender}`}>
-              {message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt="Image attachment" loading="lazy" />)}</div> : null}
-              {message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}
-              <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
-            </div>)}
+            {activeConversation.messages.map((message) => {
+              const editable = message.sender === 'client' && !message.deleted && Boolean(message.createdAt) && Date.now() - (message.createdAt || 0) <= 5 * 60 * 1000;
+              const canManage = message.sender === 'client' && !message.deleted;
+              return <div key={message.id} className={`simatu-conversation-message is-${message.sender}`} role={canManage ? 'group' : undefined} aria-label={canManage ? 'Your message' : undefined} tabIndex={canManage ? 0 : undefined} onClick={canManage ? () => setMessageActionsId((current) => current === message.id ? null : message.id) : undefined} onKeyDown={canManage ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setMessageActionsId((current) => current === message.id ? null : message.id); } } : undefined}>
+                {messageActionsId === message.id && canManage && <div className="simatu-message-actions" role="toolbar" aria-label="Message actions" onClick={(event) => event.stopPropagation()}>
+                  {editable && <button type="button" title="Edit" aria-label="Edit message" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-start', { detail: { messageId: message.id, text: message.body } })); setMessageActionsId(null); }}><FaPen aria-hidden="true" /></button>}
+                  <button type="button" title="Delete" aria-label="Delete message" onClick={() => window.dispatchEvent(new CustomEvent('simatu:chat-delete', { detail: { messageId: message.id } }))}><FaTrash aria-hidden="true" /></button>
+                </div>}
+                {!message.deleted && message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt="Image attachment" loading="lazy" />)}</div> : null}
+                {message.deleted ? <span className="simatu-message-deleted">This message was deleted</span> : <>{message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}{message.edited && <span className="simatu-message-edited">edited</span>}</>}
+                <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
+              </div>;
+            })}
           </div>
         </section>}
       </div>
