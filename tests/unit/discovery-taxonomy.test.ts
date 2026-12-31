@@ -100,6 +100,16 @@ describe('Moodboard taxonomy', () => {
     expect(getMarketById('technology-digital')?.category).toBe('Technology & Digital');
   });
 
+  it('renders Moodboard tiles from bundled taxonomy when the optional database overlay fails', () => {
+    const moodboard = readFileSync(resolve(process.cwd(), 'src/systems/homepage/discover/KineticMoodboard.tsx'), 'utf8');
+    expect(moodboard).toContain('useState<MoodboardItem[]>(DISCOVERY_MARKETS)');
+    expect(moodboard).toContain('DISCOVERY_SUBCATEGORIES');
+    expect(moodboard).toContain("fetch('/api/moodboard-taxonomy'");
+    expect(moodboard).toContain('bundled taxonomy is the complete availability fallback.');
+    expect(moodboard).not.toContain('/api/marketplace-discovery-tiles');
+    expect(moodboard).not.toContain('Service discovery is temporarily unavailable');
+  });
+
   it('seeds the Moodboard category and subcategory catalogue in the reset migration', () => {
     const migration = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql'), 'utf8');
     const categoryStart = migration.indexOf('INSERT INTO public.moodboard_categories');
