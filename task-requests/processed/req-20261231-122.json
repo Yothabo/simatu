@@ -8,5 +8,12 @@
       "scripts"
     ],
     "reason": "The implementation entered VERIFY before committed-path recording ran. The controller currently permits recording only during IMPLEMENT despite preserving the approved plan and completed implementation record. Add scripts to SIM-056 scope only to correct this recorder lifecycle defect and safely record the already-committed policy and governance changes during VERIFY; no product runtime or deployment scope is added."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T11:10:59.373Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52953888826",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52953888826"
   }
 }

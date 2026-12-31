@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-055",
-  "updatedAt": "2026-12-31T11:09:43.229Z",
+  "updatedAt": "2026-12-31T11:10:58.699Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -532,6 +532,7 @@
         "docs/governance",
         "docs/implementation",
         "docs/policies",
+        "scripts",
         "server/functions",
         "src",
         "tasks/register.json",
@@ -632,7 +633,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T11:09:43.229Z",
+      "updatedAt": "2026-12-31T11:10:58.698Z",
       "workstream": "service-marketplace",
       "queueSequence": 33,
       "blocksProduction": false,
@@ -665,6 +666,15 @@
           ],
           "reason": "The approved SIM-056 plan explicitly requires updating the existing platform data governance/information lifecycle policy and client/provider data capture and consent standard. Both files reside under docs/governance and docs/implementation, which were omitted from the registered scope despite being named in the approved plan. Add only these two document directories; no source code, API, schema, Auth, storage, payment or deployment scope is added.",
           "amendedAt": "2026-12-31T10:58:22.919Z",
+          "statusAtAmendment": "paused",
+          "actor": "repository-owner"
+        },
+        {
+          "added": [
+            "scripts"
+          ],
+          "reason": "The implementation entered VERIFY before committed-path recording ran. The controller currently permits recording only during IMPLEMENT despite preserving the approved plan and completed implementation record. Add scripts to SIM-056 scope only to correct this recorder lifecycle defect and safely record the already-committed policy and governance changes during VERIFY; no product runtime or deployment scope is added.",
+          "amendedAt": "2026-12-31T11:10:58.698Z",
           "statusAtAmendment": "paused",
           "actor": "repository-owner"
         }
