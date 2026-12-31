@@ -343,7 +343,10 @@ export function canComplete(task, verifyEvidence = '') {
 
 export function recordCommittedPaths(task, baseSha, runGit = execFileSync, delegatedTask = null, cwd = ROOT) {
   if (!/^[a-f0-9]{40}$/i.test(baseSha || '')) throw new Error('Committed-path recording requires a full 40-character base commit SHA.');
-  if (task.currentStage !== 'implement' || task.stageRecords?.plan?.approvedToImplement !== true) {
+  const implementationWasApproved = task.stageRecords?.plan?.approvedToImplement === true;
+  const implementationWasCompleted = task.currentStage === 'implement'
+    || (task.currentStage === 'verify' && Boolean(task.stageRecords?.implement));
+  if (!implementationWasCompleted || !implementationWasApproved) {
     throw new Error('Committed paths can only be recorded for an implementation with an approved plan.');
   }
   const gitOptions = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
