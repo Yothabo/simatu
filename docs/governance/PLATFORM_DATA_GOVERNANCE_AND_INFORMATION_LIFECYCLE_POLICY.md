@@ -1,636 +1,224 @@
 # Platform Data Governance and Information Lifecycle Policy
 
-## Document Control
+**Document ID:** DOC-GOV-CCBFEFFEA0  
+**Version:** 2.0 (draft for approval)  
+**Status:** Draft — service-marketplace alignment  
+**Owner:** Platform governance / Information Officer  
+**Approving authority:** Appropriate company governance authority  
+**Jurisdictional baseline:** South Africa (POPIA)  
+**Review:** Annually and on material changes or incidents
 
-| Field | Value |
-|---|---|
-| Document ID | DOC-GOV-CCBFEFFEA0 |
-| Category | Governance |
-| Version | Not recorded |
-| Status | Not recorded |
-| Document Owner | Not recorded |
-| Approving Authority | Not recorded |
-| Creation Date | Not recorded |
-| Last Revision Date | Not recorded |
-| Effective Date | Not recorded |
-| Review Date | Not recorded |
+## 1. Purpose and scope
 
+This policy governs information created, collected, received, accessed, used, shared, retained and disposed of by Simatu in operating its service-provider discovery marketplace and platform administration.
 
-## 1. Purpose
+The approved product boundary is service-provider-only. Simatu's Moodboard categories and subcategories describe services. Stores, ready-made product sales, inventory, product orders, fulfilment and multi-store customer records are not part of the approved product model and must not be used as assumptions in new data designs.
 
-This policy establishes how the parent company governs information created, collected, processed, stored, shared and deleted across the multi-store platform.
+This policy applies to platform personnel, authorised contractors, independent service providers and clients to the extent they interact with Simatu or process personal information under an applicable arrangement. It does not make every provider an employee, agent, operator or data processor of Simatu. The legal role for each processing activity must be determined from the actual purposes, means and contractual relationship.
 
-The platform handles information belonging to several distinct groups:
+This policy governs information only. It does not authorise any new client/provider account, messaging, enquiry, booking, reservation, payment or deposit functionality.
 
-- The parent company.
-- Store Owners.
-- Customers.
-- Suppliers.
-- Employees and authorised service providers.
-- Marketing and creative partners.
-- Payment and fulfilment providers.
+## 2. Governance principles
 
-The objective is to ensure that information is accurate, appropriately protected, accessible only to authorised parties and retained only for legitimate business, operational or legal purposes.
+1. Define and document a specific purpose before collecting or using information.
+2. Identify the responsible party and any operator for each processing activity.
+3. Collect the minimum information reasonably necessary for that purpose.
+4. Be transparent about purposes, recipients, rights and consequences.
+5. Restrict access to authorised persons with a legitimate need.
+6. Protect confidentiality, integrity and availability using reasonable technical and organisational safeguards.
+7. Keep information accurate, relevant and appropriately current.
+8. Retain information only as long as justified by law, contract or a documented legitimate purpose.
+9. Dispose of information securely when retention is no longer justified, subject to lawful holds.
+10. Preserve evidence and auditability for material access, decisions, incidents and changes.
+11. Assess new purposes, data fields, integrations and cross-border transfers before they are introduced.
+12. Do not treat possession of data as ownership or unrestricted permission to use it.
 
-## 2. Core Principles
+## 3. Roles and accountability
 
-1. Every important data category must have an accountable owner.
-2. Data must have a documented purpose.
-3. Access must follow least-privilege principles.
-4. Store-specific information must remain logically isolated.
-5. Customer information must be protected across all stores.
-6. Personal information must be processed lawfully and transparently.
-7. Data quality must be maintained throughout its lifecycle.
-8. Retention periods must be defined and justified.
-9. Deletion must be controlled and verifiable.
-10. Data governance must support business continuity and accountability.
+### 3.1 Company governance and Information Officer
 
-## 3. Data Governance Roles
+The company must maintain the Information Officer and Deputy Information Officer arrangements required by POPIA. The Information Officer oversees privacy governance, regulator engagement, data-subject request handling and relevant compliance reporting.
 
-### 3.1 Parent Company
+### 3.2 Responsible party
 
-The parent company establishes platform-wide data governance rules and remains responsible for the systems and processing activities under its control.
+The responsible party for a processing activity determines its purpose and means, alone or jointly, as defined by applicable law. It must document that role and discharge the applicable duties.
 
-Responsibilities include:
+### 3.3 Operator
 
-- Defining data standards.
-- Maintaining the data inventory.
-- Managing platform access.
-- Establishing retention rules.
-- Maintaining security controls.
-- Managing data quality.
-- Coordinating data incidents.
-- Reviewing third-party data processing.
-- Maintaining governance records.
+An operator processes personal information for a responsible party under the relevant authority. Operator access must be limited to the authorised purpose and governed by a written contract that addresses confidentiality and appropriate security measures. An operator must notify the responsible party immediately when there are reasonable grounds to believe personal information has been accessed or acquired by an unauthorised person.
 
-### 3.2 Information Owner
+### 3.4 Independent service provider
 
-An Information Owner is responsible for the business purpose, meaning and authorised use of a particular information category.
+A provider may act as a separate responsible party for information used to operate its own business and deliver its own service. In another activity, a provider may process information under an arrangement with another responsible party. The relationship must be assessed per activity; it must not be assumed from marketplace membership.
 
-Examples include:
+### 3.5 System and information owners
 
-- Customer account information.
-- Store records.
-- Product catalogue information.
-- Financial records.
-- Marketing records.
-- Supplier records.
+System owners maintain technical controls, availability, integrity, backup and access management. Information owners are accountable for the approved purpose, quality, classification, retention and permitted use of the information category.
 
-The Information Owner must ensure that the information is used consistently with approved business purposes.
+### 3.6 Authorised platform roles
 
-### 3.3 System Owner
+Administrative, support, security, finance or other platform access must be separately authorised, least-privileged, attributable and reviewed. A role title alone does not confer unrestricted access to client or provider records.
 
-The System Owner is responsible for the technical environment that stores or processes information.
+## 4. Processing inventory
 
-Responsibilities include:
+Before a new processing activity is launched, maintain an inventory entry containing:
+- activity and data category;
+- purpose and lawful basis/justification;
+- responsible party and operator roles;
+- data subjects and information types;
+- collection source and method;
+- recipients, integrations and sub-processors;
+- system and storage location;
+- classification and risk;
+- access roles and security safeguards;
+- retention trigger, period and disposal method;
+- cross-border transfer assessment, if applicable;
+- data-subject notice and rights route; and
+- owner, review date and approval evidence.
 
-- Access controls.
-- System configuration.
-- Security.
-- Availability.
-- Backup arrangements.
-- Technical retention controls.
-- System integrity.
+The inventory must be updated when the purpose, data fields, recipients, systems, service categories or legal roles change.
 
-### 3.4 Store Owner
+## 5. Information classification
 
-A Store Owner is responsible for the accuracy and appropriate use of information they are authorised to manage within their assigned store.
+| Classification | Examples | Minimum handling |
+|---|---|---|
+| Public | Published service category descriptions, public provider information intentionally disclosed, approved public notices | Accuracy review; publish only approved information |
+| Internal | Non-sensitive operating procedures, internal project plans, general administrative records | Authenticated access for authorised personnel |
+| Confidential | Provider agreements, client/provider correspondence, complaint records, commercial terms, non-public business records | Need-to-know access, secure transmission and access logging |
+| Restricted | Credentials, identity documents, authentication secrets, special personal information, payment credentials, security incident evidence, legally privileged material | Strong access restrictions, encryption, secure storage, auditable access and strict retention |
 
-This may include:
+Classification must reflect the sensitivity of the actual content. A record containing several classes must receive the highest applicable handling standard.
 
-- Product descriptions.
-- Store-specific pricing.
-- Inventory information.
-- Store operating information.
-- Store-specific customer service records.
-- Marketing content submitted by the Store Owner.
+## 6. Purpose limitation and data minimisation
 
-A Store Owner must not access another store's restricted information merely because both stores operate on the same platform.
+Personal information may be collected and processed only for a defined, lawful and specific purpose. It must be adequate, relevant and not excessive in relation to that purpose.
 
-### 3.5 Information Officer
+Do not collect information merely because it might be useful later. Optional profile details must be distinguished from information genuinely required to provide a requested service. Do not require a permanent account where a lower-data method can reasonably fulfil the purpose.
 
-The parent company must identify and appoint the appropriate Information Officer and Deputy Information Officer arrangements required under applicable South African law.
+A new or materially different use requires a documented compatibility/lawfulness assessment, updated notice and any required consent or other legal step before use. Service information must not be silently repurposed for marketing, profiling or unrelated analytics.
 
-The Information Officer must oversee relevant privacy and information governance responsibilities.
+## 7. Data quality and subject rights
 
-## 4. Data Inventory
+Reasonable steps must be taken to ensure personal information is complete, accurate, not misleading and updated where necessary, having regard to its purpose.
 
-The parent company must maintain a data inventory.
+Provide a process to receive, authenticate and respond to requests for access, correction, deletion where legally permissible, objection, consent withdrawal and other rights under applicable law. Authentication must be proportionate and must not expose another person's information. Requests and decisions must be recorded, including any lawful reason for refusing or limiting a request.
 
-Each data category should record:
+## 8. Access control and confidentiality
 
-- Data category.
-- Description.
-- Business purpose.
-- Information Owner.
-- System Owner.
-- Source.
-- Storage location.
-- Classification.
-- Personal information status.
-- Permitted users.
-- Sharing restrictions.
-- Retention rule.
-- Disposal method.
-- Legal or contractual requirements.
+Access must be role-based and limited to the minimum necessary:
+- platform administration: platform governance and approved administration;
+- support: information needed to resolve an assigned matter;
+- security: information needed to investigate and mitigate security risk;
+- legal/privacy: information needed for advice, rights requests or compliance;
+- finance: only records necessary for an approved financial process;
+- provider: only information the provider is authorised to receive for its own service and legal duties; and
+- client: their own information and information properly disclosed for an intended service.
 
-The inventory must be updated when new information categories, systems or processing activities are introduced.
+Controls must include unique identities, authentication, least privilege, timely revocation, periodic access review, confidentiality obligations and logs for material privileged access. Temporary access requires a defined purpose, scope, approver, expiry and audit record.
 
-## 5. Data Classification
+No provider may access another provider's private client records merely because both participate in the marketplace. No client may access another client's information. Platform administrators must not browse private records without an authorised operational, security, legal or governance purpose.
 
-Information must be classified according to its sensitivity and potential impact if disclosed, altered, lost or misused.
+## 9. Security safeguards and incident response
 
-### 5.1 Public
+The responsible party must implement appropriate, reasonable technical and organisational measures under POPIA section 19, including risk identification, safeguards, regular verification and continuous improvement.
 
-Information intentionally made available to the public.
+Minimum controls should include:
+- secure authentication and privileged-session controls;
+- encryption in transit and at rest where appropriate to risk;
+- secret and credential management;
+- secure development, testing and change review;
+- vulnerability and dependency management;
+- backup, recovery and integrity checks;
+- monitoring and auditable access;
+- secure disposal and media handling;
+- operator and sub-processor oversight; and
+- incident detection, containment, investigation and remediation.
 
-Examples:
+An operator must notify the responsible party immediately when there are reasonable grounds to believe personal information has been accessed or acquired by an unauthorised person. The responsible party must assess and, where section 22 applies, notify the Information Regulator and affected data subjects as soon as reasonably possible after discovery. The Information Regulator states that there is no low-risk threshold for section 22 reporting; all security compromises must be reported. Do not delay statutory notification merely to complete an internal investigation. Follow the regulator's current eServices process and legal advice.
 
-- Published product descriptions.
-- Public storefront pages.
-- Approved store branding.
-- Public promotional material.
-- Public business contact details.
+Incident records must be access-restricted and capture discovery, scope, affected systems/data subjects, containment, evidence, decisions, notifications, remediation and lessons learned. Do not put secrets or unnecessary personal information in general logs.
 
-Public information must still be accurate and approved for publication.
+## 10. Sharing, operators and third parties
 
-### 5.2 Internal
+Personal information may be shared only where necessary, authorised and consistent with the documented purpose and applicable law.
 
-Information intended for authorised internal business use.
+Before appointing an operator or connecting a third party, assess:
+- exact information and purpose;
+- responsible party/operator roles;
+- security and confidentiality measures;
+- written contract and instructions;
+- sub-processors and onward disclosures;
+- data location and cross-border access;
+- retention, return and deletion;
+- incident notification and cooperation;
+- audit/evidence rights; and
+- termination and access revocation.
 
-Examples:
+Platform infrastructure suppliers (hosting, database, authentication, email, monitoring and similar vendors) are governed by the separate vendor management policy. Marketplace service providers are not automatically platform operators or infrastructure vendors.
 
-- Internal operating procedures.
-- General business documentation.
-- Non-sensitive project plans.
-- Internal administrative instructions.
+## 11. Cross-border processing
 
-Unauthorised public disclosure may create operational or reputational risk.
+Before transferring personal information outside South Africa or permitting offshore access, assess POPIA section 72 and any other applicable restrictions. Document the recipient, destination, purpose, safeguards, contractual mechanism, onward transfer controls and any required authorisation or consent. Do not assume that use of a cloud service alone resolves the legal analysis.
 
-### 5.3 Confidential
+## 12. Retention, archiving and legal holds
 
-Information that could harm a person, Store Owner or the parent company if disclosed without permission.
+Maintain a retention schedule for each information category. Determine periods from applicable law, contractual duties, legitimate operational needs and limitation periods, not from one universal default.
 
-Examples:
+The schedule must specify:
+- information category and purpose;
+- retention start event;
+- statutory/contractual requirement;
+- approved period and rationale;
+- archival conditions and access;
+- deletion/anonymisation method;
+- legal-hold conditions; and
+- accountable owner.
 
-- Supplier agreements.
-- Commercial pricing arrangements.
-- Unpublished financial reports.
-- Store performance information.
-- Internal marketing plans.
-- Non-public business strategies.
-- Contractual negotiations.
+Archiving does not remove personal information from POPIA. Archived information remains protected and must not be retained indefinitely merely because storage is inexpensive.
 
-Access must be limited to authorised users.
+A legal hold may suspend routine deletion only where a specific claim, investigation, regulatory request or legal duty justifies it. The hold must identify the scope, owner, reason, start date and review/release conditions.
 
-### 5.4 Restricted
+## 13. Secure disposal and deletion
 
-Highly sensitive information requiring stronger controls.
+When retention ends and no lawful hold or other valid basis remains, securely delete or irreversibly anonymise the information from active systems and scheduled copies in accordance with the approved disposal process.
 
-Examples:
+Deletion must consider replicas, exports, caches, attachments, third-party systems and backups. Where immediate removal from immutable backups is not technically feasible, isolate the data, prevent ordinary use, apply the backup expiry schedule and ensure it is not restored into active use without reapplying deletion requirements.
 
-- Authentication credentials.
-- Security secrets.
-- Payment-related sensitive information.
-- Customer personal information requiring strict protection.
-- Identity documents.
-- Security incident evidence.
-- Sensitive financial records.
-- Information protected by legal privilege.
+Record material deletion actions and exceptions. Do not retain data “just in case” or use archival status to evade deletion rights.
 
-Restricted information must use appropriate encryption, access restrictions, logging and secure storage.
+## 14. Marketing and communications data
 
-## 6. Data Ownership and Control
+Service/transactional communications must be separated from direct marketing. A request for a service, provider contact detail or prior transaction does not automatically authorise marketing.
 
-The parent company must distinguish between:
+Electronic direct marketing must comply with POPIA section 69 and applicable regulator guidance. Record the consent or the narrowly applicable existing-customer exception relied on, sender identity, channel, date, notice version and opt-out. Maintain a suppression record sufficient to honour opt-outs without continuing marketing.
 
-- Legal ownership.
-- Intellectual property rights.
-- Responsibility for processing.
-- Custody of records.
-- Permission to access or use information.
-- Contractual rights.
+## 15. Data subject requests and complaints
 
-Storing information in the platform does not automatically transfer ownership or intellectual property rights to the parent company.
+Publish a clear contact route for privacy requests and complaints. Verify identity proportionately, record the request and relevant statutory timeframe, assign an accountable owner, preserve evidence and provide a reasoned response. Escalate complaints to the Information Officer where required. Do not promise rights beyond applicable law or obstruct statutory complaint routes to the Information Regulator.
 
-### 6.1 Store Information
+## 16. Auditability and governance
 
-Store identity, branding and business information must be governed by the applicable Store Owner agreement.
+Maintain appropriate records of:
+- material access to restricted information;
+- changes to permissions and privileged roles;
+- data exports and external disclosures;
+- consent and marketing suppression;
+- data-subject requests;
+- retention exceptions and legal holds;
+- operator assessments and contracts;
+- incidents and notifications; and
+- policy approvals and material changes.
 
-The parent company retains the platform infrastructure and its underlying technical systems.
+Audit records must be protected against unauthorised alteration and must themselves follow purpose limitation and retention rules.
 
-Store Owners retain the rights established in their agreements over their own brand assets and business contributions.
+## 17. New feature and category gate
 
-### 6.2 Customer Information
+Before launching a new service category or capability that processes personal information, complete a privacy and security assessment covering purpose, data minimisation, legal roles, notice, lawful basis, access, recipients, retention, risk, safeguarding, cross-border processing and incident response. Higher-risk processing requires a documented impact assessment and legal/privacy review.
 
-Customer information must be governed by the platform's central customer identity architecture, privacy policy and applicable processing agreements.
+No future client/provider communication, enquiry, booking, reservation, calendar, deposit or payment feature is approved merely by this policy. Each requires its own product and legal design.
 
-A customer's account may support purchases across several stores.
+## 18. Review and approval
 
-That does not grant every Store Owner unrestricted access to the customer's complete purchase history.
+The Information Officer and platform governance owner must review this policy at least annually and after a material incident, law/regulator change, new data category, new integration, cross-border transfer or material architecture change.
 
-### 6.3 Product Information
-
-The platform must distinguish:
-
-- Global product catalogue records.
-- Store-specific product listings.
-- Store-specific prices.
-- Store-specific inventory.
-- Store-specific merchandising content.
-
-A shared catalogue record does not make every store's operational information public to other stores.
-
-### 6.4 Financial Information
-
-Financial records must be maintained with sufficient separation and traceability to identify:
-
-- Parent-company transactions.
-- Store-specific sales.
-- Store-specific expenses.
-- Supplier payments.
-- Customer payments.
-- Refunds.
-- Fees.
-- Settlements.
-- Reconciliation adjustments.
-
-## 7. Personal Information Governance
-
-Personal information must be processed in accordance with applicable privacy law, including the Protection of Personal Information Act (POPIA).
-
-The parent company must document:
-
-- The purpose of processing.
-- The applicable lawful basis or justification.
-- Categories of personal information.
-- Categories of data subjects.
-- Recipients and service providers.
-- Security safeguards.
-- Retention requirements.
-- Cross-border processing where applicable.
-- Data subject rights procedures.
-
-Personal information must not be collected simply because it may be useful in the future.
-
-Collect only information reasonably necessary for the stated purpose.
-
-## 8. Data Access and Permissions
-
-Access must be granted according to role, responsibility and legitimate business need.
-
-The platform should distinguish permissions for:
-
-- Parent-company administrators.
-- Technical administrators.
-- Finance personnel.
-- Customer support personnel.
-- Marketing personnel.
-- Creative production personnel.
-- Store Owners.
-- External suppliers.
-- Service providers.
-
-Access must be limited to the information required for the user's responsibilities.
-
-### 8.1 Store-Level Access
-
-Store Owners must only access information authorised for their assigned stores.
-
-### 8.2 Central Access
-
-Central administrators may access cross-store information where required for legitimate platform operations, governance, support, security or financial administration.
-
-Such access must be controlled and auditable.
-
-### 8.3 Temporary Access
-
-Temporary access must have:
-
-- An approved purpose.
-- An authorised requester.
-- A defined scope.
-- An expiry or review date.
-- An audit record.
-
-Access must be revoked when the purpose ends.
-
-## 9. Data Quality Standards
-
-Important business information must be accurate, complete, consistent and traceable.
-
-Data quality controls should address:
-
-- Missing information.
-- Duplicate records.
-- Invalid values.
-- Incorrect relationships.
-- Outdated information.
-- Conflicting records.
-- Unauthorised changes.
-
-Where possible, validation should occur when information is created or updated.
-
-Material corrections must preserve the required audit history.
-
-## 10. Data Lifecycle
-
-All information must follow a defined lifecycle.
-
-### 10.1 Creation or Collection
-
-Record information only for an authorised purpose.
-
-Identify:
-
-- Source.
-- Purpose.
-- Classification.
-- Responsible owner.
-- Required validation.
-
-### 10.2 Storage
-
-Store information in approved systems.
-
-Apply:
-
-- Access controls.
-- Encryption where appropriate.
-- Backup protection.
-- Retention rules.
-- Integrity controls.
-
-### 10.3 Use
-
-Information must only be used for authorised purposes.
-
-Secondary uses must be assessed before implementation.
-
-### 10.4 Sharing
-
-Information may only be shared with authorised recipients under an appropriate legal, contractual or operational basis.
-
-### 10.5 Archiving
-
-Information that is no longer required for active operations but must be retained may be moved into controlled archival storage.
-
-### 10.6 Disposal
-
-Information must be securely deleted or anonymised when retention is no longer justified and no legal hold or other valid requirement applies.
-
-## 11. Retention Schedule
-
-The parent company must maintain a formal retention schedule.
-
-The schedule should identify:
-
-- Information category.
-- Business purpose.
-- Applicable legal requirements.
-- Contractual requirements.
-- Retention start event.
-- Retention period.
-- Archival requirements.
-- Disposal method.
-- Responsible owner.
-
-Retention periods must be determined from applicable laws, contractual obligations and legitimate business needs.
-
-Do not assign one universal retention period to every information category.
-
-Financial records, customer account information, marketing consent, security logs, product content and creative assets may require different retention rules.
-
-## 12. Archiving
-
-Archived information must remain protected.
-
-The parent company must define:
-
-- Archival eligibility.
-- Storage location.
-- Access permissions.
-- Integrity verification.
-- Retrieval procedure.
-- Retention period.
-- Disposal procedure.
-
-Archiving must not be used to avoid deletion obligations.
-
-Personal information in archived records remains subject to applicable privacy requirements.
-
-## 13. Data Deletion
-
-Deletion must be controlled.
-
-Before deletion, determine:
-
-- Who requested it.
-- Whether the requester has authority.
-- Which information is affected.
-- Whether the information is subject to a legal retention requirement.
-- Whether a legal hold applies.
-- Whether related records must be retained.
-- Whether deletion affects other stores or customers.
-
-Deletion must not silently destroy financial, audit or legal records that must remain available.
-
-Where appropriate, use anonymisation or restricted archival storage instead of deleting the entire associated business record.
-
-Record material deletion actions.
-
-## 14. Customer Data Rights
-
-The parent company must maintain procedures for handling applicable data subject requests.
-
-Requests may include:
-
-- Access to personal information.
-- Correction of inaccurate information.
-- Deletion where legally permitted.
-- Objection to certain processing.
-- Withdrawal of consent where consent is the applicable basis.
-- Complaints about processing.
-
-Requests must be authenticated and handled within applicable legal timeframes.
-
-The platform must distinguish between:
-
-- A customer's central account.
-- Store-specific transaction records.
-- Marketing preferences.
-- Financial and legal records.
-- Information held by external providers.
-
-Deleting an account must not automatically erase records that must lawfully be retained.
-
-## 15. Store Owner Departure and Data Continuity
-
-When a Store Owner leaves:
-
-- Their platform access must be reviewed and revoked as appropriate.
-- Store operations must be handed over.
-- Store history must remain intact.
-- Previous contributions must remain correctly attributed.
-- Customer and financial records must remain protected.
-- Brand and intellectual property rights must follow the applicable agreement.
-- Personal information must not be transferred to an unauthorised successor.
-
-The departure of a Store Owner must not result in the destruction of the store's historical records.
-
-## 16. Third-Party Data Processing
-
-Before sharing information with an external provider, assess:
-
-- Purpose.
-- Information categories.
-- Provider access.
-- Security safeguards.
-- Data location.
-- Sub-processors.
-- Retention.
-- Deletion.
-- Breach notification.
-- Contractual responsibilities.
-- Cross-border transfer requirements.
-
-Where required, enter into appropriate written operator or data processing agreements.
-
-The parent company must not assume that a provider's general privacy policy satisfies all contractual requirements.
-
-## 17. Data Transfers Across Borders
-
-International storage or processing must be assessed under applicable South African privacy requirements.
-
-Before introducing cross-border processing, document:
-
-- Information being transferred.
-- Destination country.
-- Receiving organisation.
-- Processing purpose.
-- Applicable legal safeguards.
-- Contractual protections.
-- Security measures.
-- Any required authorisation or consent.
-
-A provider's international infrastructure must not be treated as automatically compliant.
-
-## 18. Data Integrity and Auditability
-
-Important changes must be traceable.
-
-Audit records should identify:
-
-- Actor.
-- Action.
-- Record affected.
-- Timestamp.
-- Previous value where appropriate.
-- New value where appropriate.
-- Reason or reference.
-- Relevant store.
-- Related request or transaction.
-
-Audit records must be protected against unauthorised alteration.
-
-Sensitive information must not be copied unnecessarily into audit logs.
-
-## 19. Data Incident Management
-
-Suspected data loss, exposure, corruption or unauthorised access must be reported through the platform incident response process.
-
-The parent company must:
-
-1. Identify the affected information.
-2. Determine the scope.
-3. Contain the incident.
-4. Preserve evidence.
-5. Assess affected data subjects.
-6. Determine legal and contractual obligations.
-7. Coordinate notifications where required.
-8. Restore or correct information where appropriate.
-9. Record decisions and actions.
-10. Implement corrective measures.
-
-The Information Officer must be involved where privacy or personal information obligations arise.
-
-## 20. Data Governance and Reporting
-
-Management should periodically review:
-
-- Data inventory completeness.
-- Data classification.
-- Access permissions.
-- Retention compliance.
-- Deletion requests.
-- Data quality issues.
-- Third-party processing.
-- Cross-border transfers.
-- Data incidents.
-- Outstanding governance actions.
-
-The review should identify gaps and assign corrective actions.
-
-## 21. Platform Implementation Requirements
-
-The platform should support the governance model through:
-
-- Data ownership metadata where appropriate.
-- Store-level data relationships.
-- Role-based permissions.
-- Access audit records.
-- Retention configuration.
-- Controlled archival.
-- Deletion workflows.
-- Data subject request tracking.
-- Processing activity records.
-- Third-party integration records.
-- Data quality validation.
-
-Do not introduce unnecessary data duplication simply to satisfy governance reporting.
-
-Use existing authoritative records wherever possible.
-
-## 22. Testing Requirements
-
-Verify that:
-
-1. Data categories have assigned owners.
-2. Classification is applied consistently.
-3. Store Owners cannot access unauthorised store information.
-4. Central access is permission-controlled.
-5. Personal information is excluded from unnecessary logs.
-6. Retention rules can be applied.
-7. Legal holds prevent inappropriate deletion.
-8. Deletion workflows preserve required financial records.
-9. Customer account deletion respects applicable retention obligations.
-10. Store Owner departure preserves store history.
-11. Third-party access is restricted to approved purposes.
-12. Data subject requests can be tracked.
-13. Audit records capture material changes.
-14. Cross-store customer privacy boundaries remain intact.
-15. Backup and archival processes preserve data integrity.
-
-## 23. Review and Ownership
-
-The parent company is responsible for maintaining this policy.
-
-The policy must be reviewed:
-
-- At least annually.
-- When new data categories are introduced.
-- When processing purposes change.
-- When new third-party providers are introduced.
-- When privacy laws or guidance change.
-- After a material data incident.
-- When the platform architecture changes significantly.
-
-Legal and privacy advisers should review the policy and its supporting procedures.
-
-## 24. Governing Rule
-
-Information is a business asset, but it is not unrestricted property.
-
-The parent company must govern information according to its purpose, legal obligations, contractual rights and the interests of the people and businesses represented in the platform.
-
-Every information category must have a clear reason for existing, a responsible owner, appropriate protection and a defined lifecycle.
+This policy remains a draft until formally approved. Approval must identify the version, approving authority, date and any outstanding conditions.
