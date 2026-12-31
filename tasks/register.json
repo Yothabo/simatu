@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-055",
-  "updatedAt": "2026-12-31T04:59:16.574Z",
+  "activeTaskId": "SIM-067",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-31T05:00:59.690Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -3974,8 +3974,8 @@
       "id": "SIM-067",
       "title": "Verify and finalize the Moodboard and Super Admin foundation reset",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -3999,7 +3999,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T04:59:16.574Z",
-      "updatedAt": "2026-12-31T04:59:16.574Z"
+      "updatedAt": "2026-12-31T04:59:16.574Z",
+      "activatedAt": "2026-12-31T05:00:59.690Z"
     }
   ],
   "programme": {
