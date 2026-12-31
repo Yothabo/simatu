@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-001",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T14:41:09.555Z",
+  "updatedAt": "2026-12-31T14:42:39.722Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -40,7 +40,7 @@
       "title": "Align architecture guard and runtime to Moodboard and Super Admin only",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -58,6 +58,10 @@
         "inspect": {
           "evidence": "INSPECT completed on codex/simatu-work. Reviewed the architecture checker, Vercel routing and API dispatch, all top-level server handlers, the Moodboard component and local search dependency, the canonical product-scope baseline, migration README, and migrations 001/003/004/005. Confirmed the production build fails at check-architecture with five concrete mismatches: outdated manifest identifier; stale provider-discovery CSS trigger; extra Vercel routes and provider API handlers; missing 20261231_002 legacy retirement migration. The canonical product baseline says service-provider-only overall, while the current immediate retained database foundation is Moodboard taxonomy/media and platform Super Admin only. Provider communications, booking and client/provider UI are deferred. No DB writes, migration execution, deployment or beta/main operations performed.",
           "completedAt": "2026-12-31T14:41:09.554Z"
+        },
+        "assess": {
+          "evidence": "ASSESS completed. The current branch contains three API entrypoints, nine top-level server handlers, and Vercel routes for provider discovery, provider account and provider management that conflict with the intended immediate Moodboard + Super Admin runtime. The Moodboard's search helper is local taxonomy matching, not a provider lookup, but stale provider-discovery CSS remains in the component and triggers the architecture guard. The database README names only Moodboard categories/subcategories/media and Super Admin identity/session/activity as the retained foundation; migration 002 is absent while migrations 004/005 reintroduce service/provider tables. Plan must align runtime and migration history to the current immediate product slice without executing DDL or deleting hosted records. The wider service-provider marketplace remains the long-term product direction; provider communications, bookings, reservations, deposits and client/provider screens are deferred for separate design. No assumption that historical migration files can be deleted or rewritten; any live-schema retirement requires a forward migration after a read-only dependency and migration-history audit.",
+          "completedAt": "2026-12-31T14:42:39.722Z"
         }
       },
       "checkpoints": [
@@ -65,6 +69,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-31T14:41:09.554Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-31T14:42:39.722Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -77,7 +89,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T14:36:21.289Z",
-      "updatedAt": "2026-12-31T14:41:09.554Z",
+      "updatedAt": "2026-12-31T14:42:39.722Z",
       "activatedAt": "2026-12-31T14:37:29.105Z"
     }
   ],
