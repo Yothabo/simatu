@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const config = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'));
-const apiRoutes = config.routes.filter((route) => route.src.startsWith('/api/') && route.dest.includes('__simatu_route='));
+const apiRoutes = config.routes.filter((route) => route.src.startsWith('/api/'));
 
 function getRouteMapping(route) {
   const destination = new URL(route.dest, 'https://vercel.invalid');
-  const handler = destination.searchParams.get('__simatu_route');
+  const handler = destination.searchParams.get('__simatu_route') || destination.pathname.split('/').filter(Boolean).at(-1).replace(/\\.mjs$/, '');
   return {
     source: route.src,
     group: destination.pathname.split('/').filter(Boolean).at(-1).replace(/\.mjs$/, ''),
@@ -17,19 +17,18 @@ function getRouteMapping(route) {
   };
 }
 
-describe('Moodboard and Super Admin Vercel API route map', () => {
-  it('exposes Super Admin, provider account and discovery, activity and Moodboard routes', () => {
+describe('Moodboard, Super Admin and client calendar Vercel API route map', () => {
+  it('exposes Super Admin, client calendar, activity and Moodboard routes', () => {
     const mappings = apiRoutes.map(getRouteMapping);
     expect(mappings.map((item) => item.source).sort()).toEqual([
       '/api/activity(/.*)?',
+      '/api/calendar(/.*)?',
+      '/api/calendar-reminders(/.*)?',
       '/api/admin-context(/.*)?',
       '/api/admin-moodboard-media(/.*)?',
       '/api/admin-moodboard-taxonomy(/.*)?',
-      '/api/admin-provider-management(/.*)?',
       '/api/admin-session(/.*)?',
       '/api/moodboard-taxonomy(/.*)?',
-      '/api/provider-account(/.*)?',
-      '/api/provider-discovery(/.*)?',
     ]);
     for (const mapping of mappings) {
       const source = readFileSync(resolve(root, 'api', `${mapping.group}.mjs`), 'utf8');
@@ -40,7 +39,7 @@ describe('Moodboard and Super Admin Vercel API route map', () => {
 
   it('keeps grouped API entrypoints on the Vercel request adapter', () => {
     const groups = [...new Set(apiRoutes.map(getRouteMapping).map((mapping) => mapping.group))];
-    expect(groups.sort()).toEqual(['admin', 'admin-moodboard', 'core']);
+    expect(groups.sort()).toEqual(['admin', 'admin-moodboard', 'calendar', 'calendar-reminders', 'core']);
     for (const group of groups) {
       const source = readFileSync(resolve(root, 'api', `${group}.mjs`), 'utf8');
       expect(source).toContain('withVercelRequest');
@@ -79,7 +78,7 @@ describe('Moodboard and Super Admin Vercel API route map', () => {
 
   it('keeps the Vercel deployment within the grouped function budget', () => {
     const groups = new Set(apiRoutes.map((route) => new URL(route.dest, 'https://vercel.invalid').pathname));
-    expect(groups.size).toBe(3);
+    expect(groups.size).toBe(5);
     const expectedEntrypoints = [...groups].map((path) => path.split('/').at(-1)).sort();
     const actualEntrypoints = readdirSync(resolve(root, 'api')).filter((name) => name.endsWith('.mjs')).sort();
     expect(actualEntrypoints).toEqual(expectedEntrypoints);
