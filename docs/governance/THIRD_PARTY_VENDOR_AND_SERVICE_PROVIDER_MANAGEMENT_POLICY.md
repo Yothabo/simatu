@@ -1,3 +1,7 @@
+> **Service-marketplace scope clarification — 31 December 2026:** Apply this policy to platform risks and external suppliers/vendors engaged by the platform owner. The phrase "service provider" in vendor-management context means a contracted third-party supplier to Simatu; it must not be conflated with an independent marketplace service provider offering services to clients. Marketplace providers are not platform vendors or employees by default. Retail stores, storefronts, goods inventory, product orders and fulfilment references are historical and not active Simatu marketplace scope. Use `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` for the current product boundary.
+
+---
+
 # Third-Party Vendor and Service Provider Management Policy
 
 ## Document Control
