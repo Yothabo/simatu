@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Retain the generic identity, security, accessibility, API and cache controls in this document. Interpret examples against current Simatu service-provider discovery, provider profiles, service requests, offers, bookings, client/provider communication and platform administration. Legacy store, storefront, product, inventory, goods checkout, order and fulfilment examples are superseded and must not create active routes, cache keys, roles, permissions or data dependencies. Provider identity is distinct from parent-company staff/admin identity. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`.
+
+---
+
 # Accessibility Standards
 
 ## Document Control
