@@ -75,9 +75,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useLayoutEffect(() => {
     const input = messageInputRef.current;
     if (!input) return;
-    input.style.height = 'auto';
-    const maxHeight = Number.parseFloat(window.getComputedStyle(input).maxHeight) || 180;
+    input.style.height = '38px';
+    const maxHeight = Number.parseFloat(window.getComputedStyle(input).maxHeight) || 120;
     input.style.height = `${Math.min(input.scrollHeight, maxHeight)}px`;
+    if (input.scrollHeight > maxHeight) input.scrollTop = input.scrollHeight;
   }, [description]);
 
   useEffect(() => {
@@ -439,7 +440,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       <style>{`
         .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:calc(var(--simatu-visible-height,100dvh) - 16px);min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
-        .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
+        .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(120px,22dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow:hidden;scrollbar-width:none;line-height:1.4;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
         .simatu-request-input:focus-visible{outline:none}
         .simatu-dock-action{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:17px;cursor:pointer;transition:background .18s ease,transform .18s ease}
