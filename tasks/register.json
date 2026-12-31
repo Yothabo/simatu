@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-054",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T04:10:39.766Z",
+  "updatedAt": "2026-12-31T04:15:51.227Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -328,7 +328,7 @@
       "title": "Rebaseline Intelligence for service discovery and bounded negotiation",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -356,6 +356,10 @@
         "inspect": {
           "evidence": "INSPECT complete on codex/simatu-work. Audited the complete intelligence/ tree, Intelligence event contract, event-ingestion handler, independent Intelligence SQL schema, event-ingestion tests, the legacy discovery-intelligence migration, marketplace outbox migration, customer-consent migration, SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md, current Moodboard discovery client/taxonomy and SIM-050 service discovery specification. Findings: the independent ingestion endpoint and model runtime are not wired into the current API tree and no model inference or memory runtime is active. The event contract and independent SQL schema still admit product views, cart changes, checkout and product inventory/order events. The historical marketplace discovery migration is product/store/revenue/purchase weighted and is not a valid service-only ranking foundation. The marketplace outbox migration emits product order and product inventory events, so it is incompatible with the service-only architecture. Customer consent migration includes AI personalisation and persistent memory purposes, but those must remain disabled and cannot imply active capability. The Moodboard uses a local canonical service taxonomy and optional metadata; the current runtime has no live provider search endpoint after the SIM-066 retirement. The provider discovery specification in SIM-050 describes intended privacy boundaries but must be revalidated against the newly reduced database and the user's explicit decision to design client/provider screens, communication, booking, reservation and deposit workflows later. No code, database, deployment or protected-branch changes were made during INSPECT.",
           "completedAt": "2026-12-31T04:10:39.765Z"
+        },
+        "assess": {
+          "evidence": "ASSESS complete. The former Intelligence event contract and SQL foundation are product-shopping oriented; the old marketplace discovery analytics migration is product/store/revenue weighted; the old transactional outbox emits product orders and product inventory; and the legacy Shopping Companion documentation is no longer aligned with the service-only product. The reusable signed ingestion boundary is inactive and has no current marketplace API route. A plan was committed at docs/architecture/SIM-054_SERVICE_DISCOVERY_INTELLIGENCE_REBASELINE.md. It narrows events to service discovery, defines a strict public service projection and deterministic matching, keeps model inference and persistent memory disabled, and defers negotiation and all client/provider communications, bookings, reservations and deposits until separate owner-led design. No implementation, hosted database mutation or deployment was performed.",
+          "completedAt": "2026-12-31T04:15:51.227Z"
         }
       },
       "checkpoints": [
@@ -363,6 +367,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-31T04:10:39.765Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-31T04:15:51.227Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -375,7 +387,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T04:10:39.765Z",
+      "updatedAt": "2026-12-31T04:15:51.227Z",
       "workstream": "service-marketplace",
       "queueSequence": 31,
       "blocksProduction": false,
