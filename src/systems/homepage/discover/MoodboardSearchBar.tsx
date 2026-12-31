@@ -1,5 +1,5 @@
-import React, { useState, type ReactNode } from 'react';
-import { FaHome, FaBars, FaTimes, FaBookmark, FaHistory, FaRandom, FaThLarge } from 'react-icons/fa';
+import React, { useEffect, useState, type ReactNode } from 'react';
+import { FaHome, FaBars, FaTimes, FaBookmark, FaHistory, FaThLarge } from 'react-icons/fa';
 import { TiArrowBack } from 'react-icons/ti';
 import './moodboard-search.css';
 import './search-bar-expansion.css';
@@ -57,6 +57,12 @@ export default function MoodboardSearchBar({
   const [savedOpen, setSavedOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
   const menuExpanded = className.includes("menu-expanded");
+
+  useEffect(() => {
+    const handleDockRandomDiscovery = () => onRandomDiscovery?.();
+    window.addEventListener('simatu:explore-randomly', handleDockRandomDiscovery);
+    return () => window.removeEventListener('simatu:explore-randomly', handleDockRandomDiscovery);
+  }, [onRandomDiscovery]);
   return (
     <div className={`kinetic-moodboard__search-header ${fixed ? 'moodboard-search-fixed' : ''} ${className}`} aria-hidden={!visible} style={!visible ? { transform: 'translate3d(0,-125%,0)', pointerEvents: 'none' } : undefined}>
       <div className={`kinetic-moodboard__search-row ${showMenu ? "has-menu" : ""}`}>
@@ -69,7 +75,6 @@ export default function MoodboardSearchBar({
               {activeCategory && <div className="kinetic-moodboard__active-category"><span>Showing {activeCategory}</span><button type="button" onClick={() => { onClearCategory?.(); onMenuClick?.(); }}>Show all discoveries</button></div>}
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Discovery</strong><small>Find something different</small></div>
-                <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { onRandomDiscovery?.(); onMenuClick?.(); }}><FaRandom aria-hidden="true" /><span>Explore Randomly</span></button>
                 </div>
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Personal Library</strong><small>Your discovery history</small></div>
