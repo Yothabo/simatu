@@ -1,6 +1,6 @@
 # SIM-066 — Moodboard and Super Admin Foundation Reset
 
-**Status:** PLAN — owner has directed implementation of this reduced foundation
+**Status:** IMPLEMENT — owner has directed implementation of this reduced foundation
 **Branch:** `codex/simatu-work`
 **Product boundary:** Moodboard categories/subcategories + one platform Super Admin only.
 
@@ -73,6 +73,17 @@ The exact existing taxonomy tables must be verified against the static 18/173 ca
 - Retired product, store, customer, provider, booking, reservation and commission routes return 404 and have no runtime imports.
 - No deleted commerce/service table is queried by the retained app.
 - Run unit tests, architecture checks, task governance, TypeScript, production build and full test suite.
+
+## Implementation progress
+
+- The application entry point is reduced to Moodboard and the platform Super Admin area.
+- Moodboard tiles and all 18 categories/173 subcategories are bundled locally and render synchronously. A new optional `/api/moodboard-taxonomy` overlay enriches category/subcategory labels and images when the database is available; failure is silent and cannot block the Moodboard.
+- Provider discovery cards, account/profile navigation, network/service tools, discovery event tracking and the previous service-discovery error screen have been removed from the Moodboard path.
+- Vercel exposes only Super Admin context/session/activity plus Moodboard taxonomy and media endpoints. Legacy Vercel commerce/provider APIs and the Netlify Functions runtime have been removed.
+- Store Admin management, provider administration, customer/profile, booking and commerce UI modules and their retired endpoint tests have been removed.
+- Migration `20261231_001` creates a standalone 18-category/173-subcategory Moodboard schema and a dedicated `moodboard-media` bucket.
+- Migration `20261231_002` is a destructive reset migration. It retains only `admins`, `admin_sessions`, `admin_activity_log`, `moodboard_categories`, `moodboard_subcategories` and `moodboard_content_media`; it hard-deletes all non-Super-Admin Auth identities, removes commerce/provider/service data and operational functions, and deletes product storage objects/buckets. It must be reviewed and tested before any hosted execution.
+- The connected Supabase project was inspected read-only: 18 category/173 subcategory static taxonomy; 2 administrator rows (one active global Super Admin, one inactive Store Admin); 2 Auth users; 577 activity rows; 25 objects in the legacy products bucket; no stored marketplace taxonomy media objects; no `cron.job` relation. No hosted mutation has been made.
 
 ## Destructive-operation boundaries
 
