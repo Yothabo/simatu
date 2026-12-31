@@ -97,7 +97,7 @@ function encodeStoragePath(path) {
 
 async function uploadObject(baseUrl, secret, path, bytes, contentType) {
   const response = await fetch(
-    `${baseUrl}/storage/v1/object/marketplace-media/${encodeStoragePath(path)}`,
+    `${baseUrl}/storage/v1/object/moodboard-media/${encodeStoragePath(path)}`,
     {
       method: 'POST',
       headers: {
@@ -118,7 +118,7 @@ async function uploadObject(baseUrl, secret, path, bytes, contentType) {
 }
 
 async function removeObjects(baseUrl, secret, paths) {
-  await fetch(`${baseUrl}/storage/v1/object/marketplace-media`, {
+  await fetch(`${baseUrl}/storage/v1/object/moodboard-media`, {
     method: 'DELETE',
     headers: {
       apikey: secret,
@@ -137,7 +137,7 @@ export default async (request) => {
   try {
     admin = await requireAdmin(request, pool);
   } catch (error) {
-    console.error('[admin-marketplace-media] auth failed', error?.message || 'unknown');
+    console.error('[admin-moodboard-media] auth failed', error?.message || 'unknown');
     return json({ error: 'Unable to verify administrator access.' }, 503);
   }
   if (!admin) return json({ error: 'Authentication required.' }, 401);
@@ -217,8 +217,8 @@ export default async (request) => {
     await client.query('BEGIN');
     transactionStarted = true;
     const target = categoryId
-      ? await client.query('SELECT id, image_media_id FROM public.marketplace_categories WHERE id=$1 FOR UPDATE', [categoryId])
-      : await client.query('SELECT id, image_media_id FROM public.marketplace_subcategories WHERE id=$1 FOR UPDATE', [subcategoryId]);
+      ? await client.query('SELECT id, image_media_id FROM public.moodboard_categories WHERE id=$1 FOR UPDATE', [categoryId])
+      : await client.query('SELECT id, image_media_id FROM public.moodboard_subcategories WHERE id=$1 FOR UPDATE', [subcategoryId]);
 
     if (!target.rowCount) {
       await client.query('ROLLBACK');
@@ -230,14 +230,14 @@ export default async (request) => {
     const previousMediaId = target.rows[0].image_media_id;
     if (previousMediaId) {
       await client.query(
-        'UPDATE public.marketplace_content_media SET retired_at=NOW() WHERE id=$1 AND retired_at IS NULL',
+        'UPDATE public.moodboard_content_media SET retired_at=NOW() WHERE id=$1 AND retired_at IS NULL',
         [previousMediaId]
       );
     }
 
     const media = await client.query(
-      `INSERT INTO public.marketplace_content_media
-        (marketplace_category_id, marketplace_subcategory_id, jpeg_path, jxl_path,
+      `INSERT INTO public.moodboard_content_media
+        (moodboard_category_id, moodboard_subcategory_id, jpeg_path, jxl_path,
          jpeg_size_bytes, jxl_size_bytes, width, height, alt_text, created_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        RETURNING id`,
@@ -247,19 +247,19 @@ export default async (request) => {
 
     if (categoryId) {
       await client.query(
-        'UPDATE public.marketplace_categories SET image_media_id=$2,updated_at=NOW() WHERE id=$1',
-        [categoryId, media.rows[0].id]
+        'UPDATE public.moodboard_categories SET image_media_id=$2,image_url=$3,image_jxl_url=$4,image_alt_text=$5,updated_at=NOW() WHERE id=$1',
+        [categoryId, media.rows[0].id, `${baseUrl}/storage/v1/object/public/moodboard-media/${encodeStoragePath(jpegPath)}`, `${baseUrl}/storage/v1/object/public/moodboard-media/${encodeStoragePath(jxlPath)}`, altText]
       );
     } else {
       await client.query(
-        'UPDATE public.marketplace_subcategories SET image_media_id=$2,updated_at=NOW() WHERE id=$1',
-        [subcategoryId, media.rows[0].id]
+        'UPDATE public.moodboard_subcategories SET image_media_id=$2,image_url=$3,image_jxl_url=$4,image_alt_text=$5,updated_at=NOW() WHERE id=$1',
+        [subcategoryId, media.rows[0].id, `${baseUrl}/storage/v1/object/public/moodboard-media/${encodeStoragePath(jpegPath)}`, `${baseUrl}/storage/v1/object/public/moodboard-media/${encodeStoragePath(jxlPath)}`, altText]
       );
     }
     await client.query('COMMIT');
     transactionStarted = false;
 
-    const publicBase = `${baseUrl}/storage/v1/object/public/marketplace-media/`;
+    const publicBase = `${baseUrl}/storage/v1/object/public/moodboard-media/`;
     return json({
       media: {
         id: media.rows[0].id,
@@ -275,7 +275,7 @@ export default async (request) => {
   } catch (error) {
     if (transactionStarted && client) await client.query('ROLLBACK').catch(() => {});
     await removeObjects(baseUrl, storageSecret, uploadedPaths);
-    console.error('[admin-marketplace-media] upload failed', {
+    console.error('[admin-moodboard-media] upload failed', {
       errorCode: error?.code || null,
       errorMessage: error?.message || 'Unknown error',
     });
