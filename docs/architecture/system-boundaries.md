@@ -1,29 +1,40 @@
-> **Service-only product boundary (31 December 2026):** Simatu is a service-provider marketplace, not a goods marketplace. Use `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md` as product authority. Retail storefront, product catalogue, inventory, cart, checkout and goods-order assumptions are historical and superseded for active product scope. Client service payments are provider-direct. Provider commission/wallet remains an unapproved draft.
-
----
-
 # Simatu system boundaries
 
-## Systems
+**Status:** Current product-domain boundary; exact source paths must be verified against the current repository tree.  
+**Authority:** `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`
 
-| System | Owns | Must not own |
+## Systems and domains
+
+| Domain | Owns | Must not own |
 |---|---|---|
-| Homepage | Corporate landing experience, homepage sections, animations, assets, styles, tokens and configuration | Store catalog/cart/order behaviour or Admin workflows |
-| Storefront | Store routing, catalog, product detail, cart, checkout, order-facing storefront behaviour, store configuration and store design systems | Corporate homepage composition or Admin-only workflows |
-| Admin | Authentication, authorization, inventory, products, orders, categories, operational overview, Admin styles and tokens | Storefront presentation or customer profiling/marketing analytics |
+| Application composition | Routing, providers, global styles and composition of active systems | Domain-specific business logic |
+| Moodboard/discovery | Client-facing service categories, subcategories and discovery presentation | Retail catalogues, product sales, store storefronts |
+| Provider/service | Shared provider identity, capabilities, profiles, portfolio, service prices, coverage, locations and availability | Parent-company staff permissions or client account ownership |
+| Requests/bookings | Client service requests, provider offers, client acceptance, booking state and booking-linked communication | Client service payment collection or provider price negotiation |
+| Admin | Platform administration, taxonomy, moderation, support, security and audit | Client/provider private data outside authorised scope |
+| Shared infrastructure | System-neutral utilities, API adapters, notifications, observability and integration primitives | Domain-specific business rules or private subsystem imports |
+| Provider finance — gated | Provider-funded commission ledger, top-ups and settlement only after formal approval | Client service payment processing or unapproved wallet debits |
+
+## Product exclusions
+
+Simatu does not operate a goods marketplace, retail storefront, store directory, product catalogue, supplier network, inventory system, shopping cart, goods checkout, marketplace goods orders or retail fulfilment workflow. Commissioned service work such as tailoring, alterations, repairs and making-to-order remains a service; ready-made goods sales are excluded.
+
+## Identity boundaries
+
+Client, independent service-provider and platform-administrator identities are distinct. A provider is not a corporate employee or platform administrator by default. Guest enquiry details are purpose-limited to the requested service interaction.
 
 ## Dependency direction
 
 - A system may import its own modules.
-- A system may import approved, system-neutral modules from `src/shared/`.
+- A system may import approved system-neutral modules from `src/shared/`.
 - A system must not import another system's private modules.
-- App composition, routing and top-level provider wiring belong in `src/app/`.
-- Public static assets are grouped by system under `public/systems/`; imported assets live with their owning system.
+- Application composition, routing and top-level provider wiring belong in the application layer.
+- Public assets follow active system ownership and current asset conventions.
 
 ## Customer-data boundary
 
-Customer name and phone collected during checkout are operational order fields only. They may be used to process, contact about, and fulfil the specific order. They must not be used to create customer profiles, segmentation, repeat-customer metrics, lifetime-value calculations, customer comparisons, marketing analytics, or equivalent reporting.
+Collect contact details only for an explicitly submitted service enquiry or booking lead. Use them only to respond to and manage that requested interaction, subject to applicable privacy and retention rules. Do not create customer profiling, segmentation, lifetime-value tracking or unrelated marketing analytics.
 
 ## Migration policy
 
-Move cohesive dependency groups. Update imports, route registrations, CSS imports, asset paths, tests and documentation in the same change. Do not delete a legacy module until its consumers have migrated and the build/test suite passes. Avoid duplicate implementations and permanent compatibility shims.
+Inspect current consumers, source paths, database objects, storage, scheduled jobs and integrations before changing or deleting any shared component. Move cohesive dependency groups, update imports and tests together, and preserve working behaviour. Do not delete a legacy module until its consumers are migrated and verification passes. Historical store/product architecture is not an implementation target.
