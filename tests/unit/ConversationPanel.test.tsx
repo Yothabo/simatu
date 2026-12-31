@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import ConversationPanel from '../../src/systems/homepage/discover/ConversationPanel';
 
@@ -35,11 +35,11 @@ describe('client chats UI', () => {
     expect(screen.getByRole('button', { name: /The Hair Lounge/ })).toBeInTheDocument();
   });
 
-  it('adds a message sent through the shared Ask composer event', () => {
+  it('adds a message sent through the shared Ask composer event', async () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'I will be there at nine.' }));
-    expect(screen.getByText('I will be there at nine.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('I will be there at nine.')).toBeInTheDocument());
   });
 
   it('opens notifications from the chat header', () => {
