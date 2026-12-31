@@ -70,6 +70,37 @@ describe('client chats UI', () => {
     await waitFor(() => expect(screen.getByText('I will be there at nine.')).toBeInTheDocument());
   });
 
+  it('allows a recently sent message to be edited through the message action tooltip', async () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'Original message' }));
+    const ownMessages = await screen.findAllByRole('group', { name: 'Your message' });
+    fireEvent.click(ownMessages[ownMessages.length - 1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit message' }));
+    const editStart = new CustomEvent('simatu:chat-edit-start', { detail: { messageId: 'new-message', text: 'Original message' } });
+    const editStartListener = vi.fn();
+    window.addEventListener('simatu:chat-edit-start', editStartListener);
+    window.dispatchEvent(editStart);
+    expect(editStartListener).toHaveBeenCalledTimes(1);
+    window.removeEventListener('simatu:chat-edit-start', editStartListener);
+
+    window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: ownMessages[ownMessages.length - 1].getAttribute('data-message-id'), text: 'Updated message' } }));
+    await waitFor(() => expect(screen.getByText('Updated message')).toBeInTheDocument());
+    expect(screen.getByText('edited')).toBeInTheDocument();
+  });
+
+  it('deletes a sent message without asking who to delete it for', async () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'Remove this message' }));
+    const ownMessages = await screen.findAllByRole('group', { name: 'Your message' });
+    fireEvent.click(ownMessages[ownMessages.length - 1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete message' }));
+    expect(await screen.findByText('This message was deleted')).toBeInTheDocument();
+    expect(screen.queryByText('Remove this message')).not.toBeInTheDocument();
+    expect(screen.queryByText(/delete for me|delete for everyone/i)).not.toBeInTheDocument();
+  });
+
   it('opens notifications from the chat header', () => {
     const listener = vi.fn();
     window.addEventListener('simatu:open-notifications', listener);
