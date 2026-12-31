@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Retain generic data retention, software supply-chain and development controls. Apply data lifecycle requirements to service-provider identities and profiles, portfolio media, service taxonomy, requests, offers, bookings, communications, support, audit and platform administration. Retail store, product catalogue, inventory, shopping cart, checkout, goods order and fulfilment records are not active product domains. Do not infer a retention period or deletion authorisation from historical examples. Preserve the user's current branch, deployment, task and hosted-data restrictions. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `AGENTS.md`.
+
+---
+
 # Data Retention, Archiving and Secure Disposal Standards
 
 ## Document Control
