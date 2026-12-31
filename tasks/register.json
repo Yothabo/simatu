@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": null,
   "nextTaskId": "SIM-054",
-  "updatedAt": "2026-12-31T00:29:45.722Z",
+  "updatedAt": "2026-12-31T00:32:38.994Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2279,6 +2279,43 @@
       "resumedAt": "2026-12-30T23:29:19.376Z",
       "diffReviewedAt": "2026-12-30T23:51:54.708Z",
       "completedAt": "2026-12-30T23:53:00.865Z"
+    },
+    {
+      "id": "SIM-066",
+      "title": "Reduce Simatu to Moodboard taxonomy and platform Super Admin foundation",
+      "taskType": "standard",
+      "status": "queued",
+      "currentStage": null,
+      "priority": "P0",
+      "dependsOn": [],
+      "scope": [
+        "src",
+        "server/functions",
+        "api",
+        "netlify/functions",
+        "database/migrations",
+        "supabase/operations",
+        "tests",
+        "docs",
+        "scripts",
+        "public",
+        "tasks/register.json",
+        "package.json",
+        "package-lock.json",
+        "vercel.json",
+        "netlify.toml"
+      ],
+      "acceptanceCriteria": [],
+      "stageRecords": {},
+      "checkpoints": [],
+      "changedFiles": [],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [],
+      "createdAt": "2026-12-31T00:32:38.993Z",
+      "updatedAt": "2026-12-31T00:32:38.994Z"
     }
   ],
   "programme": {
