@@ -59,7 +59,7 @@ if (/path=["']\/(?:provider|client|profile|request-service|join-network|cart|che
 const moodboardPath = path.join(systemsRoot, 'homepage', 'discover', 'KineticMoodboard.tsx');
 const moodboardSource = exists('src/systems/homepage/discover/KineticMoodboard.tsx')
   ? fs.readFileSync(moodboardPath, 'utf8') : '';
-for (const required of ['MOODBOARD_TILE_MANIFEST', 'DISCOVERY_MARKETS', 'DISCOVERY_SUBCATEGORIES', '/api/moodboard-taxonomy']) {
+for (const required of ['MOODBOARD_SUBCATEGORY_TILE_MANIFEST', 'DISCOVERY_MARKETS', 'DISCOVERY_SUBCATEGORIES', '/api/moodboard-taxonomy']) {
   if (!moodboardSource.includes(required)) errors.push('KineticMoodboard is missing local-first taxonomy requirement: ' + required);
 }
 if (/provider-discovery|providerServices|marketplace-products|Service discovery is temporarily unavailable|marketplace-discovery-tiles/i.test(moodboardSource)) {
@@ -130,7 +130,7 @@ if (exists('netlify.toml')) {
 
 // Destructive reset migrations must preserve the new Moodboard schema and one Super Admin.
 const taxonomyMigration = path.resolve('database/migrations/20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql');
-const retirementMigration = path.resolve('database/migrations/20261231_002_retire_legacy_commerce_and_service_schema.sql');
+const retirementMigration = path.resolve('database/migrations/20261231_009_retire_deferred_provider_schema.sql');
 if (!exists('database/migrations/20261231_001_moodboard_taxonomy_and_super_admin_foundation.sql')) {
   errors.push('The standalone Moodboard taxonomy migration is missing.');
 } else {
@@ -142,13 +142,16 @@ if (!exists('database/migrations/20261231_001_moodboard_taxonomy_and_super_admin
   }
 }
 if (!exists('database/migrations/20261231_002_retire_legacy_commerce_and_service_schema.sql')) {
-  errors.push('The destructive legacy schema retirement migration is missing.');
+  errors.push('The forward-only deferred provider schema retirement migration is missing.');
 } else {
   const sql = fs.readFileSync(retirementMigration, 'utf8');
   for (const required of ['public.admins', 'public.admin_sessions', 'public.admin_activity_log',
     'public.moodboard_categories', 'public.moodboard_subcategories', 'public.moodboard_content_media',
-    'DELETE FROM auth.users', "role='super_admin'"]) {
-    if (!sql.includes(required)) errors.push('The reset migration is missing preservation/deletion safeguard: ' + required);
+    'DROP TABLE IF EXISTS public.provider_services', 'DROP TABLE IF EXISTS public.service_provider_profiles']) {
+    if (!sql.includes(required)) errors.push('The retirement migration is missing retained-schema/legacy-retirement safeguard: ' + required);
+  }
+  if (/DELETE\\s+FROM\\s+auth\\.users/i.test(sql)) {
+    errors.push('Schema retirement must never delete Supabase Auth users.');
   }
 }
 
