@@ -108,7 +108,7 @@ if (!exists('vercel.json')) {
 } else {
   const config = JSON.parse(fs.readFileSync(path.resolve('vercel.json'), 'utf8'));
   const actualRoutes = (config.routes || []).filter((route) =>
-    String(route.src || '').startsWith('/api/') && String(route.dest || '').includes('__simatu_route=')
+    String(route.src || '').startsWith('/api/')
   ).map((route) => route.src);
   if (actualRoutes.length !== expectedRoutes.size || actualRoutes.some((route) => !expectedRoutes.has(route))) {
     errors.push('Vercel API routes must match the Moodboard, Super Admin and client calendar allowlist.');
