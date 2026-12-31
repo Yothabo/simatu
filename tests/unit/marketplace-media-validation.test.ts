@@ -6,7 +6,7 @@ import {
   validateDimensions,
   isMarketplaceMediaUploadWithinLimit,
   isMarketplaceMediaRequestWithinLimit,
-} from '../../server/functions/admin-marketplace-media.mjs';
+} from '../../server/functions/admin-moodboard-media.mjs';
 import { isOptimizedMarketplaceImagePairWithinLimit } from '../../src/systems/media/marketplaceImageOptimizer';
 
 function makeJpeg({ width = 32, height = 16, endMarker = true } = {}) {
@@ -21,7 +21,7 @@ function makeJpeg({ width = 32, height = 16, endMarker = true } = {}) {
   return endMarker ? Buffer.concat([frame, Buffer.from([0xff, 0xd9])]) : frame;
 }
 
-describe('marketplace media validators', () => {
+describe('Moodboard media validators', () => {
   describe('JPEG frame parsing', () => {
     it('extracts frame dimensions from JPEG SOF marker', () => {
       expect(getJpegDimensions(makeJpeg({ width: 640, height: 480 }))).toEqual({
@@ -106,7 +106,7 @@ describe('marketplace media validators', () => {
 });
 
 
-describe('Vercel marketplace media ingress limits', () => {
+describe('Vercel Moodboard media ingress limits', () => {
   const MiB = 1024 * 1024;
 
   it('allows a JPEG/JXL pair up to the exact 4 MiB combined payload limit', () => {
