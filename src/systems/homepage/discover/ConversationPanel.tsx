@@ -55,6 +55,39 @@ const INITIAL_CONVERSATIONS: DemoConversation[] = [
       { id: 'plumbing-2', sender: 'provider', body: 'I have the address details. Thank you.', time: '09:02', delivery: 'delivered' },
     ],
   },
+  {
+    id: 'makeup',
+    provider: 'Nandi Beauty Studio',
+    preview: 'Could you share the appointment address?',
+    previewTime: '11:18',
+    unread: 0,
+    messages: [
+      { id: 'makeup-1', sender: 'provider', body: 'Your preferred time is available.', time: '11:10', delivery: 'delivered' },
+      { id: 'makeup-2', sender: 'client', body: 'Could you share the appointment address?', time: '11:18', delivery: 'sent' },
+    ],
+  },
+  {
+    id: 'photography',
+    provider: 'Tumi Visuals',
+    preview: 'I will send the reference photos shortly.',
+    previewTime: '09:26',
+    unread: 0,
+    messages: [
+      { id: 'photography-1', sender: 'provider', body: 'Please send through your reference photos when ready.', time: '09:20', delivery: 'read' },
+      { id: 'photography-2', sender: 'client', body: 'I will send the reference photos shortly.', time: '09:26', delivery: 'delivered' },
+    ],
+  },
+  {
+    id: 'garden',
+    provider: 'Green Space Care',
+    preview: 'Thank you, the garden looks great.',
+    previewTime: 'Yesterday',
+    unread: 0,
+    messages: [
+      { id: 'garden-1', sender: 'provider', body: 'The garden maintenance is complete.', time: '15:40', delivery: 'read' },
+      { id: 'garden-2', sender: 'client', body: 'Thank you, the garden looks great.', time: '15:48', delivery: 'read' },
+    ],
+  },
 ];
 
 interface ConversationPanelProps {
@@ -130,9 +163,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-item-copy .simatu-conversation-item-bottom>span:first-child.is-unread{color:#8aa89b}
         .simatu-conversation-item time{flex:0 0 auto;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
         .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#8aa89b;color:#fff;font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
-        .simatu-conversation-status .is-sent,.simatu-conversation-status .is-delivered{color:var(--hp-color-text-muted)}
+        .simatu-conversation-status .is-sent,.simatu-conversation-status .is-delivered,.simatu-conversation-message-meta .is-sent,.simatu-conversation-message-meta .is-delivered{color:var(--hp-color-text-muted)}
         .simatu-conversation-status .is-read,.simatu-conversation-message-meta .is-read{color:#53bdeb}
-        .simatu-conversation-message-meta .is-sent,.simatu-conversation-message-meta .is-delivered{color:var(--hp-color-text-muted)}
         .simatu-conversation-thread{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-width:0;min-height:0}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
         .simatu-conversation-back{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
@@ -143,7 +175,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-message{display:grid;gap:4px;max-width:82%;padding:9px 11px;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
         .simatu-conversation-message.is-client{align-self:flex-end;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background)}
         .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
-        .simatu-conversation-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family);opacity:.72}
+        .simatu-conversation-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
+        .simatu-conversation-message-meta time{color:var(--hp-color-text-muted)}
         .simatu-conversation-message-meta svg{font-size:9px}
       `}</style>
 
