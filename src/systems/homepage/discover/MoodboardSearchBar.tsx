@@ -1,5 +1,5 @@
 import React, { useState, type ReactNode } from 'react';
-import { FaHome, FaBars, FaTimes, FaUsers, FaBookmark, FaHistory, FaRandom, FaThLarge } from 'react-icons/fa';
+import { FaHome, FaBars, FaTimes, FaBookmark, FaHistory, FaRandom, FaThLarge } from 'react-icons/fa';
 import { TiArrowBack } from 'react-icons/ti';
 import './moodboard-search.css';
 import './search-bar-expansion.css';
@@ -35,8 +35,8 @@ export default function MoodboardSearchBar({
   value,
   onChange,
   onBack,
-  placeholder = 'Search services and categories…',
-  ariaLabel = 'Search services and categories',
+  placeholder = 'Search categories and subcategories…',
+  ariaLabel = 'Search categories and subcategories',
   className = '',
   visible = true,
   backIcon = 'home',
@@ -63,19 +63,10 @@ export default function MoodboardSearchBar({
         {onBack && <button type="button" className="kinetic-moodboard__search-back" aria-label="Back" onClick={onBack} tabIndex={visible ? 0 : -1}>{backIcon === 'arrow' ? <TiArrowBack size={21} aria-hidden="true" /> : backIcon === 'moodboard' ? <FaThLarge size={18} aria-hidden="true" /> : <FaHome size={18} aria-hidden="true" />}</button>}
         <div className={`kinetic-moodboard__search-shell ${showMenu ? "has-menu" : ""}`}>
           {menuExpanded ? (
-            <nav className="kinetic-moodboard__discover-tools" aria-label={adminMenuContent ? 'Marketplace admin menu' : 'Discover tools'}>
+            <nav className="kinetic-moodboard__discover-tools" aria-label={adminMenuContent ? 'Moodboard admin menu' : 'Discover tools'}>
               {adminMenuContent != null ? adminMenuContent : null}
               {adminMenuContent == null && (<>
               {activeCategory && <div className="kinetic-moodboard__active-category"><span>Showing {activeCategory}</span><button type="button" onClick={() => { onClearCategory?.(); onMenuClick?.(); }}>Show all discoveries</button></div>}
-              <div className="kinetic-moodboard__discover-group">
-                <div className="kinetic-moodboard__discover-group-heading"><strong>Network</strong><small>Connect and participate</small></div>
-                <a href="/join-network" className="kinetic-moodboard__discover-tool"><FaUsers aria-hidden="true" /><span>Join Network</span></a>
-              </div>
-              <div className="kinetic-moodboard__discover-group">
-                <div className="kinetic-moodboard__discover-group-heading"><strong>Service tools</strong><small>Request work or manage a provider profile</small></div>
-                <a href="/request-service" className="kinetic-moodboard__discover-tool"><span>Request a Service</span></a>
-                <a href="/provider" className="kinetic-moodboard__discover-tool"><span>Provider Workspace</span></a>
-              </div>
               <div className="kinetic-moodboard__discover-group">
                 <div className="kinetic-moodboard__discover-group-heading"><strong>Discovery</strong><small>Find something different</small></div>
                 <button type="button" className="kinetic-moodboard__discover-tool" onClick={() => { onRandomDiscovery?.(); onMenuClick?.(); }}><FaRandom aria-hidden="true" /><span>Explore Randomly</span></button>
