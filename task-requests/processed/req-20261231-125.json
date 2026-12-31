@@ -7,5 +7,12 @@
     "name": "GitHub Actions governance, TypeScript, production build and unit tests",
     "status": "passed",
     "details": "GitHub Actions run 52954519144 completed successfully on codex/simatu-work. Task register validation, changed-file scope enforcement, whitespace check, task-controller tests, TypeScript check, production build and unit tests all passed. The task-controller regression test covers recording already-committed implementation paths during VERIFY after an approved implementation stage."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T11:17:20.162Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52954776391",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52954776391"
   }
 }
