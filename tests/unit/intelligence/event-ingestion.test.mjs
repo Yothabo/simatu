@@ -16,7 +16,7 @@ import {
 } from '../../../intelligence/contracts/events.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const migration = readFileSync(resolve(root, 'intelligence/database/001_event_ingestion.sql'), 'utf8');
+const migration = readFileSync(resolve(root, 'intelligence/database/002_service_discovery_event_contract.sql'), 'utf8');
 const secret = 'simatu-test-intelligence-secret-with-32-bytes-minimum';
 const fixedNow = Date.parse('2026-12-25T12:00:00.000Z');
 const eventId = 'b9f8bb68-9a7b-4d2c-8e21-8b2b2a4f1001';
@@ -56,7 +56,7 @@ const env = {
 
 describe('Intelligence event contract', () => {
   it('defines a versioned, finite event taxonomy', () => {
-    expect(INTELLIGENCE_EVENT_TYPES).toHaveLength(12);
+    expect(INTELLIGENCE_EVENT_TYPES).toEqual(['discovery.category_viewed', 'discovery.subcategory_viewed', 'service.viewed', 'service.search_submitted']);
     expect(validateIntelligenceEvent(categoryEvent)).toBeNull();
   });
 
@@ -80,14 +80,24 @@ describe('Intelligence event contract', () => {
   it('validates event-specific payloads and source consistency', () => {
     expect(validateIntelligenceEvent({
       ...categoryEvent,
-      event_type: 'catalogue.product_viewed',
-      payload: { product_id: 'b9f8bb68-9a7b-4d2c-8e21-8b2b2a4f1005' },
+      event_type: 'service.viewed',
+      payload: { service_id: eventId },
+    })).toBeNull();
+    expect(validateIntelligenceEvent({
+      ...categoryEvent,
+      event_type: 'service.search_submitted',
+      payload: { result_count: 12, category_slug: 'beauty' },
     })).toBeNull();
     expect(validateIntelligenceEvent({
       ...categoryEvent,
       event_type: 'cart.item_added',
-      payload: { cart_id: correlationId, offering_type: 'product', offering_id: eventId, quantity: 1, price: 10 },
-    })).toContain('Unsupported payload field: price');
+      payload: { cart_id: correlationId, offering_type: 'product', offering_id: eventId, quantity: 1 },
+    })).toContain('Unsupported event_type.');
+    expect(validateIntelligenceEvent({
+      ...categoryEvent,
+      event_type: 'service.search_submitted',
+      payload: { result_count: 12, raw_search_text: 'near my house', client_budget: 500 },
+    })).toContain('Unsupported payload field: raw_search_text');
     expect(validateIntelligenceBatch([{ ...categoryEvent, source: 'other-source' }], 'simatu-marketplace').valid).toBe(false);
   });
 
@@ -186,6 +196,11 @@ describe('Intelligence SQL isolation', () => {
     expect(migration).toContain('TO intelligence_ingest');
     expect(migration).not.toContain('FOR SELECT');
     expect(migration).toContain('GRANT INSERT ON intelligence.events TO intelligence_ingest');
+    expect(migration).toContain("'service.viewed'");
+    expect(migration).toContain("'service.search_submitted'");
+    expect(migration).not.toContain("'catalogue.product_viewed'");
+    expect(migration).not.toContain("'cart.item_added'");
+    expect(migration).not.toContain("'order.created'");
     expect(migration).toMatch(/REVOKE ALL ON ALL TABLES IN SCHEMA intelligence FROM PUBLIC, anon, authenticated, service_role/i);
     expect(migration).not.toMatch(/GRANT .* TO (PUBLIC|anon|authenticated|service_role)/i);
     expect(migration).not.toMatch(/SECURITY DEFINER/i);
