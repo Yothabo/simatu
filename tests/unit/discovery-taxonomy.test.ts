@@ -26,12 +26,27 @@ describe('Moodboard taxonomy', () => {
     const all = Object.values(DISCOVERY_SUBCATEGORIES).flat();
     const slugs = all.map((subcategory) => subcategory.id);
     expect(Object.keys(DISCOVERY_SUBCATEGORIES)).toHaveLength(18);
-    expect(all.length).toBe(173);
+    expect(all.length).toBe(185;
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('website-design');
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('web-development');
     expect(getSubcategories('african-traditional').map((item) => item.id)).toContain('traditional-wear-design-and-made-to-measure-manufacturing');
     expect(getSubcategories('african-traditional').map((item) => item.id)).toContain('handiwork');
+    const homeTrades = getSubcategories('home-property').map((item) => item.id);
+    expect(homeTrades).toEqual(expect.arrayContaining([
+      'bricklaying-and-blockwork',
+      'internal-wall-construction',
+      'drywall-and-partitioning',
+      'plastering-and-skimming',
+      'tiling-and-regrouting',
+      'screeding-and-floor-levelling',
+      'flooring-installation-and-repair',
+      'concrete-and-foundations',
+      'building-renovations-and-extensions',
+      'demolition-and-rubble-removal',
+      'ceilings-and-insulation',
+      'glazing-and-aluminium',
+    ]));
   });
 
   it('treats commissioned making and alterations as services, not ready-made goods', () => {
