@@ -30,6 +30,23 @@ SELECT id FROM public.admins WHERE role <> 'super_admin';
 -- Keep only platform security activity. Commerce/order audit is retired with commerce.
 DELETE FROM public.admin_activity_log WHERE entity_type <> 'admin';
 
+DO $
+DECLARE
+  item record;
+BEGIN
+  FOR item IN
+    SELECT conname
+    FROM pg_constraint
+    WHERE conrelid='public.admin_activity_log'::regclass
+      AND contype='c'
+      AND pg_get_constraintdef(oid) ILIKE '%entity_type%'
+  LOOP
+    EXECUTE format('ALTER TABLE public.admin_activity_log DROP CONSTRAINT %I', item.conname);
+  END LOOP;
+END $;
+ALTER TABLE public.admin_activity_log
+  ADD CONSTRAINT admin_activity_log_platform_events_only_check CHECK (entity_type='admin');
+
 -- Remove personal identifiers for retired administrators while retaining non-identifying
 -- event evidence and event timestamps. Events targeting retired identities are generalized.
 UPDATE public.admin_activity_log
