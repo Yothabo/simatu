@@ -479,6 +479,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 .simatu-attachment-toggle svg{transition:transform .24s ease}
         .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
+        .simatu-attachment-expansion.is-floating-attachments{position:absolute;left:10px;right:10px;bottom:140px;z-index:5;height:auto!important;max-height:min(240px,calc(var(--simatu-visible-height,100dvh) - 180px));overflow:visible;pointer-events:none}
+        .simatu-attachment-expansion.is-floating-attachments .simatu-attachment-expansion-inner{height:auto;min-height:0;max-height:inherit;overflow:visible}
+        .simatu-attachment-expansion.is-floating-attachments.is-open{pointer-events:auto}
+        .simatu-client-dock:has(.simatu-attachment-expansion.is-floating-attachments){overflow:visible}
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-dock-panel{min-height:102px}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
@@ -565,7 +569,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
-      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''}`} aria-hidden={!dockPanel}>
+      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel}>
         <div className="simatu-attachment-expansion-inner">
           {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
