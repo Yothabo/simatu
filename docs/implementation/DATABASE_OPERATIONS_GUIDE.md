@@ -1,3 +1,7 @@
+> **Service-only data scope — 31 December 2026:** Preserve generic database operation, schema-design, migration, backup and portability controls. Active domain modelling must follow the service-only product baseline: provider identity/capabilities, service taxonomy, profiles/media, prices, coverage, availability, service requests, offers, bookings, communications and platform administration. Do not create or revive retail store, product catalogue, inventory, cart, goods checkout, marketplace order or fulfilment schemas. Existing shared database objects must not be dropped or altered solely to match documentation; inspect consumers and obtain separate approval for migrations and destructive changes. Provider wallet/commission schema remains gated by policy approval. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Database Operations Guide
 
 ## Document Control
