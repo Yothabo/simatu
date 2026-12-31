@@ -32,7 +32,7 @@ describe('Moodboard, Super Admin and client calendar Vercel API route map', () =
     ]);
     for (const mapping of mappings) {
       const source = readFileSync(resolve(root, 'api', `${mapping.group}.mjs`), 'utf8');
-      expect(source).toContain(`'${mapping.handler}'`);
+      expect(source).toContain(`server/functions/${mapping.handler}.mjs`);
       expect(existsSync(resolve(root, 'server/functions', `${mapping.handler}.mjs`))).toBe(true);
     }
   });
