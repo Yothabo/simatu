@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-054",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T04:24:48.407Z",
+  "updatedAt": "2026-12-31T04:28:28.923Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -392,16 +392,40 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T04:28:28.923Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range 6930b5fce6705864735c5a82572308139fd50f6f..HEAD",
+          "changedFiles": [
+            "docs/architecture/SIM-054_SERVICE_DISCOVERY_INTELLIGENCE_REBASELINE.md",
+            "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+            "intelligence/contracts/events.mjs",
+            "intelligence/database/002_service_discovery_event_contract.sql",
+            "intelligence/discovery/service-matcher.mjs",
+            "tests/unit/intelligence/event-ingestion.test.mjs",
+            "tests/unit/intelligence/service-matcher.test.mjs"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "docs/architecture/SIM-054_SERVICE_DISCOVERY_INTELLIGENCE_REBASELINE.md",
+        "docs/architecture/SIMATU_INTELLIGENCE_NETWORK_IMPLEMENTATION.md",
+        "intelligence/contracts/events.mjs",
+        "intelligence/database/002_service_discovery_event_contract.sql",
+        "intelligence/discovery/service-matcher.mjs",
+        "tests/unit/intelligence/event-ingestion.test.mjs",
+        "tests/unit/intelligence/service-matcher.test.mjs"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T04:24:48.407Z",
+      "updatedAt": "2026-12-31T04:28:28.923Z",
       "workstream": "service-marketplace",
       "queueSequence": 31,
       "blocksProduction": false,
