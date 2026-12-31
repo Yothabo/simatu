@@ -244,11 +244,12 @@ export default async (request) => {
     }
     try {
       const result = type === 'service'
-        ? await pool.query('DELETE FROM public.provider_services WHERE id=$1 AND provider_id=$2 RETURNING id', [id, user.id])
+        ? await pool.query('DELETE FROM public.provider_services WHERE id=$1 AND provider_id=$2 AND is_active IS FALSE RETURNING id', [id, user.id])
         : await pool.query(
           `DELETE FROM public.provider_service_coverage cov
            USING public.provider_services s
            WHERE cov.id=$1 AND cov.provider_service_id=s.id AND s.provider_id=$2
+             AND cov.is_active IS FALSE
            RETURNING cov.id`,
           [id, user.id],
         );
