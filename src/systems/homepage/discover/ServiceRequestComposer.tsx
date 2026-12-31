@@ -90,7 +90,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     setCalendarLoading(true);
     setCalendarError('');
     try {
-      const token = sessionToken || (await clientSupabase.auth.getSession()).data.session?.access_token;
+      const token = sessionToken || (clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined);
       if (!token) {
         setCalendarSignedIn(false);
         setCalendarEntries([]);
@@ -119,6 +119,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   }, [dockPanel, loadCalendar]);
 
   useEffect(() => {
+    if (!clientSupabase) return;
     const { data: { subscription } } = clientSupabase.auth.onAuthStateChange((_event, session) => {
       if (session?.access_token && dockPanel === 'recent') void loadCalendar(session.access_token);
       if (!session) {
@@ -134,6 +135,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const email = calendarEmail.trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setCalendarAuthMessage('Enter a valid email address.');
+      return;
+    }
+    if (!clientSupabase) {
+      setCalendarAuthMessage('Client sign-in is not configured in this environment.');
       return;
     }
     setCalendarAuthLoading(true);
@@ -177,8 +182,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       return;
     }
     try {
-      const { data } = await clientSupabase.auth.getSession();
-      const token = data.session?.access_token;
+      const token = clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined;
       if (!token) throw new Error('Sign in to save a calendar plan.');
       const response = await fetch(editingCalendarEntryId ? '/api/calendar?id=' + encodeURIComponent(editingCalendarEntryId) : '/api/calendar', {
         method: editingCalendarEntryId ? 'PATCH' : 'POST',
@@ -216,8 +220,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   const updateCalendarPlanStatus = async (entry: CalendarEntry, status: 'completed' | 'cancelled') => {
     try {
-      const { data } = await clientSupabase.auth.getSession();
-      const token = data.session?.access_token;
+      const token = clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined;
       if (!token) throw new Error('Sign in to update this plan.');
       const response = await fetch('/api/calendar?id=' + encodeURIComponent(entry.id), {
         method: 'PATCH',
@@ -234,8 +237,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   const deleteCalendarPlan = async (entry: CalendarEntry) => {
     try {
-      const { data } = await clientSupabase.auth.getSession();
-      const token = data.session?.access_token;
+      const token = clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined;
       if (!token) throw new Error('Sign in to remove this plan.');
       const response = await fetch('/api/calendar?id=' + encodeURIComponent(entry.id), {
         method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
