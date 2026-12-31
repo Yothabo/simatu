@@ -87,9 +87,9 @@ export default async (request) => {
 
   if (publicationStatus === 'published' && request.method === 'PATCH') {
     try {
-      const existing = await pool.query(`SELECT image_media_id FROM public.${table} WHERE id=$1`, [id]);
+      const existing = await pool.query(`SELECT image_media_id, image_url FROM public.${table} WHERE id=$1`, [id]);
       if (!existing.rowCount) return json({ error: 'Moodboard item not found.' }, 404);
-      if (!existing.rows[0].image_media_id && !body.image_media_id) {
+      if (!existing.rows[0].image_media_id && !existing.rows[0].image_url && !body.image_media_id) {
         return json({ error: 'Upload a Moodboard image before publishing this item.' }, 409);
       }
     } catch (error) {
