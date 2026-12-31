@@ -14,7 +14,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import '../../../systems/homepage/design-system/index.css';
 import './MoodboardTaxonomyAdminModal.css';
-import { optimizeMarketplaceImage } from '../../../systems/media/marketplaceImageOptimizer';
+import { optimizeMoodboardImage } from '../../../systems/media/moodboardImageOptimizer';
 
 type Props = { accessToken: string; onReturn: () => void; };
 
