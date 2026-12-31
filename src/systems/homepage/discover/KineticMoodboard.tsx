@@ -845,6 +845,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           </div>
           {selectedSubcategory && (
             <ServiceRequestComposer
+              key={selectedSubcategory}
               category={selectedCategoryItem.category}
               subcategory={selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory}
             />

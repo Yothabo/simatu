@@ -70,9 +70,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const request = { category, subcategory, description: description.trim(), images, voiceNote };
     if (onSubmit) onSubmit(request);
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
-    setDescription('');
-    setImages([]);
-    setVoiceNote(null);
   };
 
   return (
