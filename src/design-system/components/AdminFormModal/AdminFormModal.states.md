@@ -8,7 +8,7 @@ three-region contract:
 - **Body** - form fields. Scrolls when content exceeds the modal.
 - **Footer** - Cancel + Submit. Sticky bottom. Never scrolls.
 
-Any admin form (product edit, category edit, store request, etc.) wraps its
+Any admin form (provider profile edit, service service category edit, booking review, etc.) wraps its
 fields in this shell. No form reimplements the layout.
 
 ## Props
