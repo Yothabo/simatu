@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** This document's corporate reporting and permission model applies to internal platform administration only where approved. It must not create provider employment, store-admin or retail commerce access assumptions. Provider and client permissions must be defined around service-provider marketplace roles and scoped records, with backend enforcement. Historical store, product, inventory, retail customer, order and fulfilment permissions are not active Simatu product capabilities. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Unified Permission Evaluation and Effective Access Engine
 
 ## Document Control
