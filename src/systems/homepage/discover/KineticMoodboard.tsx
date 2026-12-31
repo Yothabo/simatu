@@ -120,6 +120,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [dragging, setDragging] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchDismissed, setSearchDismissed] = useState(false);
+  const [libraryDockOpen, setLibraryDockOpen] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
@@ -777,7 +778,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         value={searchQuery}
         onChange={setSearchQuery}
         onBack={onExit ? () => { setSearchQuery(""); setSearchDismissed(true); onExit(); } : undefined}
-        visible={colorReveal && !searchDismissed && (headerVisible || menuOpen || normalizedSearch.length > 0)}
+        visible={colorReveal && !searchDismissed && !libraryDockOpen && (headerVisible || menuOpen || normalizedSearch.length > 0)}
         showMenu={Boolean(selectedCategory)}
         categories={marketItems}
         placeholder="What service are you looking for?"
@@ -844,6 +845,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         savedDiscoveries={savedDiscoveries}
         recentCategories={recentCategories}
         onSavedDiscoverySelect={openDiscovery}
+        onLibraryPanelChange={setLibraryDockOpen}
         onRecentCategorySelect={(category) => {
           const market = marketItems.find((entry) => entry.category === category);
           if (!market) return;
