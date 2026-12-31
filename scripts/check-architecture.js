@@ -81,7 +81,7 @@ if (/store_admin|storeId|storeSlug/.test(adminTypeSource) || !/role:\s*'super_ad
   errors.push('The frontend administrator model must contain only the platform Super Admin role.');
 }
 
-// Exact Vercel runtime allowlist. Netlify Functions are retired.
+// Exact Vercel runtime allowlist for Moodboard, Super Admin and client calendar. Netlify Functions are retired.
 const expectedRoutes = new Set([
   '/api/activity(/.*)?',
   '/api/calendar(/.*)?',
@@ -95,12 +95,12 @@ const expectedRoutes = new Set([
 const expectedApiEntrypoints = ['admin-moodboard.mjs', 'admin.mjs', 'calendar-reminders.mjs', 'calendar.mjs', 'core.mjs'];
 const expectedServerHandlers = [
   'activity.mjs',
-  'calendar-reminders.mjs',
-  'calendar.mjs',
   'admin-context.mjs',
   'admin-moodboard-media.mjs',
   'admin-moodboard-taxonomy.mjs',
   'admin-session.mjs',
+  'calendar-reminders.mjs',
+  'calendar.mjs',
   'moodboard-taxonomy.mjs',
 ];
 if (!exists('vercel.json')) {
@@ -111,7 +111,7 @@ if (!exists('vercel.json')) {
     String(route.src || '').startsWith('/api/') && String(route.dest || '').includes('__simatu_route=')
   ).map((route) => route.src);
   if (actualRoutes.length !== expectedRoutes.size || actualRoutes.some((route) => !expectedRoutes.has(route))) {
-    errors.push('Vercel API routes must match the Moodboard and Super Admin allowlist.');
+    errors.push('Vercel API routes must match the Moodboard, Super Admin and client calendar allowlist.');
   }
 }
 const actualApiEntrypoints = fs.existsSync(path.resolve('api'))
