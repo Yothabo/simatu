@@ -41,6 +41,24 @@ describe('Moodboard, Super Admin and client calendar Vercel API route map', () =
     }
   });
 
+  it('does not expose provider API handlers retired by the service-only reset', () => {
+    const sources = apiRoutes.map((route) => route.src);
+    for (const retiredRoute of [
+      '/api/admin-provider-management(/.*)?',
+      '/api/provider-account(/.*)?',
+      '/api/provider-discovery(/.*)?',
+    ]) {
+      expect(sources).not.toContain(retiredRoute);
+    }
+    for (const retiredHandler of [
+      'admin-provider-management.mjs',
+      'provider-account.mjs',
+      'provider-discovery.mjs',
+    ]) {
+      expect(existsSync(resolve(root, 'server/functions', retiredHandler))).toBe(false);
+    }
+  });
+
   it('keeps grouped API entrypoints on the Vercel request adapter', () => {
     const groups = [...new Set(apiRoutes.map(getRouteMapping).map((mapping) => mapping.group))];
     expect(groups.sort()).toEqual(['admin', 'admin-moodboard', 'calendar', 'calendar-reminders', 'core']);
