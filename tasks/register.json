@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-053",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T00:07:11.494Z",
+  "updatedAt": "2026-12-31T00:08:40.527Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -202,7 +202,7 @@
       "title": "Preserve guest lead capture and administrator identity/security boundaries",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "assess",
+      "currentStage": "plan",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -228,6 +228,10 @@
         "inspect": {
           "evidence": "INSPECT complete. Reviewed the service request handler, customer identity/profile UI and API, provider booking routes, admin authentication/session bootstrap, admin create/resend/revoke/accept/delete handlers, relevant migrations and tests. Confirmed guest lead schema is defined in 20261230_002 but not present in the connected test database because that migration is not recorded/applied. The existing create_request path requires requireVerifiedCustomer and ServiceRequestPage requires OTP before submission; guest lead table is unused in the inspected server handler. The guest lead schema stores contact name/email/phone, consent notice version/time and expiry but no deletion/retention worker was found. Found invitation acceptance does not reject an inactive admin before updating admin is_active to true; the test DB has one inactive Store Admin with one pending invitation, one active Super Admin with 55 active sessions, and historical admin audit rows. Admin deletion has restrictive FKs from financial and media records and CASCADE for admin sessions; deleting identities would risk audit/financial references. No hosted data changed. Proceed to ASSESS and plan safe fixes with test coverage and explicit migration boundaries.",
           "completedAt": "2026-12-31T00:07:11.493Z"
+        },
+        "assess": {
+          "evidence": "ASSESS complete. The service-only guest journey can use the existing service_guest_leads relationship in the canonical service schema, but requires a guest-aware create_request path, contact capture and consent, idempotency, abuse throttling, and a safe confirmation/response model. The customer profile API combines generic AI preferences with product-only order claiming; remove only product order-claim capability while retaining unrelated profile/AI consent only if it remains a separately optional account feature. The service request customer-only actions (request list, counter-offer, accept offer, cancel and booking dispute/cancel) must not be exposed as guest actions without a verified guest capability; initial guest capture should be a lead submission, not an anonymous privileged lifecycle. For admin lifecycle, add explicit deactivation state to admins; backfill existing inactive identities as deactivated; revoke their pending invitations; block accept/resend for deactivated admins; convert admin-delete to safe Store Admin deactivation with session revocation and immutable audit event, preserving identity and all FK history. Super Admin must remain unchanged and undeletable. The test DB confirms one active Super Admin with 55 active sessions and one inactive Store Admin with one pending invite; restrictive financial/media FK dependencies prohibit hard deletion. New code/migrations will be tested locally/CI; hosted schema/data changes remain unapplied.",
+          "completedAt": "2026-12-31T00:08:40.526Z"
         }
       },
       "checkpoints": [
@@ -235,6 +239,14 @@
           "note": "Automatic checkpoint: INSPECT completed",
           "stage": "inspect",
           "createdAt": "2026-12-31T00:07:11.493Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: ASSESS completed",
+          "stage": "assess",
+          "createdAt": "2026-12-31T00:08:40.526Z",
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
@@ -247,7 +259,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T00:07:11.493Z",
+      "updatedAt": "2026-12-31T00:08:40.526Z",
       "workstream": "service-marketplace",
       "queueSequence": 30,
       "blocksProduction": false,
