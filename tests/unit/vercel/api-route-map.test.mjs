@@ -9,7 +9,7 @@ const apiRoutes = config.routes.filter((route) => route.src.startsWith('/api/'))
 
 function getRouteMapping(route) {
   const destination = new URL(route.dest, 'https://vercel.invalid');
-  const handler = destination.searchParams.get('__simatu_route') || destination.pathname.split('/').filter(Boolean).at(-1).replace(/\\.mjs$/, '');
+  const handler = destination.searchParams.get('__simatu_route') || destination.pathname.split('/').filter(Boolean).at(-1).replace(/\.mjs$/, '');
   return {
     source: route.src,
     group: destination.pathname.split('/').filter(Boolean).at(-1).replace(/\.mjs$/, ''),
