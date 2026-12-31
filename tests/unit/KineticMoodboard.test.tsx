@@ -68,7 +68,8 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
     expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
-    expect(screen.getByText('Interface preview only. Messages and attachments are not delivered or saved.')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
 
   it('offers category and subcategory predictive search', () => {
