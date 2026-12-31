@@ -1,3 +1,7 @@
+> **Service-marketplace operations scope — 31 December 2026:** Preserve generic incident, monitoring, alerting and escalation controls. Monitor the actual service-only product: Moodboard discovery, provider capability and availability, service requests/offers, booking transitions, communications, support and platform administration. Do not create operational dependencies on retired stores, storefronts, inventory, goods checkout, orders or fulfilment. Avoid collecting message content or unnecessary personal information in logs. Financial wallet/commission alerts are not active until the financial policy is approved and implemented. Current runtime and deployment restrictions are governed by `AGENTS.md`.
+
+---
+
 # Platform Monitoring, Observability and Alerting Standards
 
 ## Document Control
