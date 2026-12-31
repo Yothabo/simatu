@@ -90,6 +90,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       const token = data.session?.access_token;
       if (!token) {
         setCalendarEntries([]);
+        setCalendarNotifications([]);
         setCalendarError('Sign in to save plans and receive calendar reminders.');
         return;
       }
