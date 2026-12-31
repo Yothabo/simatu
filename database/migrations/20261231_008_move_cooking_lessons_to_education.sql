@@ -1,5 +1,5 @@
 -- Cooking instruction is an education service, not a food-catering service.
--- Preserve provider-service references while moving the taxonomy entry.
+-- Remove the former Food & Catering entry after creating its Education replacement.
 
 BEGIN;
 
@@ -25,22 +25,6 @@ ON CONFLICT (category_id, slug) DO UPDATE SET
   image_alt_text = EXCLUDED.image_alt_text,
   sort_order = EXCLUDED.sort_order,
   updated_at = now();
-
-UPDATE public.provider_services AS service
-SET category_id = education_category.id,
-    subcategory_id = cooking.id,
-    updated_at = now()
-FROM public.moodboard_subcategories AS old_subcategory
-JOIN public.moodboard_categories AS old_category
-  ON old_category.id = old_subcategory.category_id
-JOIN public.moodboard_categories AS education_category
-  ON education_category.slug = 'education-skills'
-JOIN public.moodboard_subcategories AS cooking
-  ON cooking.category_id = education_category.id
- AND cooking.slug = 'cooking-lessons'
-WHERE old_category.slug = 'food-catering'
-  AND old_subcategory.slug = 'food-preparation-classes'
-  AND service.subcategory_id = old_subcategory.id;
 
 DELETE FROM public.moodboard_subcategories AS old_subcategory
 USING public.moodboard_categories AS old_category
