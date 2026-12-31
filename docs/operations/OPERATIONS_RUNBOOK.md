@@ -1,3 +1,7 @@
+> **Current service-only architecture authority (31 December 2026):** Read `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. This document's earlier product/store/retail catalogue, inventory, cart, checkout, goods-order and fulfilment assumptions are historical and superseded for active Simatu scope. Preserve applicable generic architecture, reliability, security, data integrity, observability and operational controls. The product is a service-provider marketplace; client service payments are provider-direct. Provider commission/wallet is not approved for implementation and is governed by `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md` pending sign-off.
+
+---
+
 # Operations Runbook
 
 ## Document Control
