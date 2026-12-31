@@ -1,10 +1,10 @@
 import { Pool } from 'pg';
-import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
+import { moodboardDbSsl, runtimeDatabaseUrl } from './_shared/moodboard-db-ssl.mjs';
 import { requireAdmin } from './_shared/auth.mjs';
 
 const pool = new Pool({
   connectionString: runtimeDatabaseUrl(),
-  ssl: marketplaceDbSsl(),
+  ssl: moodboardDbSsl(),
   max: 2,
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 10000,
@@ -71,14 +71,14 @@ export function validateDimensions(width, height, jpegDimensions) {
     jpegDimensions?.width === width && jpegDimensions?.height === height;
 }
 
-export function isMarketplaceMediaUploadWithinLimit(jpegBytes, jxlBytes) {
+export function isMoodboardMediaUploadWithinLimit(jpegBytes, jxlBytes) {
   return Number.isSafeInteger(jpegBytes) && Number.isSafeInteger(jxlBytes) &&
     jpegBytes > 0 && jxlBytes > 0 &&
     jpegBytes <= MAX_VARIANT_BYTES && jxlBytes <= MAX_VARIANT_BYTES &&
     jpegBytes + jxlBytes <= MAX_TOTAL_VARIANT_BYTES;
 }
 
-export function isMarketplaceMediaRequestWithinLimit(contentLength) {
+export function isMoodboardMediaRequestWithinLimit(contentLength) {
   return Number.isSafeInteger(contentLength) && contentLength >= 0 &&
     contentLength <= MAX_REQUEST_BYTES;
 }
@@ -141,18 +141,18 @@ export default async (request) => {
     return json({ error: 'Unable to verify administrator access.' }, 503);
   }
   if (!admin) return json({ error: 'Authentication required.' }, 401);
-  if (admin.role !== 'super_admin') return json({ error: 'Only platform administrators may manage marketplace images.' }, 403);
+  if (admin.role !== 'super_admin') return json({ error: 'Only platform administrators may manage moodboard images.' }, 403);
 
   const baseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
   const storageSecret = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!baseUrl || !storageSecret) {
-    return json({ error: 'Marketplace media storage is not configured on the server.' }, 503);
+    return json({ error: 'Moodboard media storage is not configured on the server.' }, 503);
   }
 
   // Reject oversized uploads before multipart parsing to limit memory pressure.
   const contentLength = Number(request.headers.get('content-length') || 0);
-  if (!isMarketplaceMediaRequestWithinLimit(contentLength)) {
-    return json({ error: 'Marketplace media upload exceeds the Vercel-safe 4.25 MB request limit.' }, 413);
+  if (!isMoodboardMediaRequestWithinLimit(contentLength)) {
+    return json({ error: 'Moodboard media upload exceeds the Vercel-safe 4.25 MB request limit.' }, 413);
   }
 
   let form;
@@ -177,7 +177,7 @@ export default async (request) => {
   if (!(jpegFile instanceof File) || !(jxlFile instanceof File)) {
     return json({ error: 'Both optimized JPEG and JPEG XL variants are required.' }, 400);
   }
-  if (!isMarketplaceMediaUploadWithinLimit(jpegFile.size, jxlFile.size)) {
+  if (!isMoodboardMediaUploadWithinLimit(jpegFile.size, jxlFile.size)) {
     return json({ error: 'The combined optimized JPEG and JPEG XL variants must not exceed 4 MB.' }, 413);
   }
 
@@ -224,7 +224,7 @@ export default async (request) => {
       await client.query('ROLLBACK');
       transactionStarted = false;
       await removeObjects(baseUrl, storageSecret, uploadedPaths);
-      return json({ error: 'Marketplace content item not found.' }, 404);
+      return json({ error: 'Moodboard content item not found.' }, 404);
     }
 
     const previousMediaId = target.rows[0].image_media_id;
@@ -279,7 +279,7 @@ export default async (request) => {
       errorCode: error?.code || null,
       errorMessage: error?.message || 'Unknown error',
     });
-    return json({ error: 'Marketplace image could not be stored.' }, 500);
+    return json({ error: 'Moodboard image could not be stored.' }, 500);
   } finally {
     if (client) client.release();
   }
