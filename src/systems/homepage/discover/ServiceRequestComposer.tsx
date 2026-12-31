@@ -491,8 +491,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-chat-attachment-preview .simatu-dock-image img{width:100%;height:100%;object-fit:cover;border-radius:9px}
         .simatu-chat-attachment-preview .simatu-dock-image button{position:absolute;z-index:2;top:-8px;right:-8px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:2px solid var(--hp-color-surface);border-radius:50%;background:var(--hp-color-text);color:var(--hp-color-background);font-size:14px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.28);cursor:pointer}
         .simatu-chat-attachment-error{margin:0;padding:0 5px 5px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
-        .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer}
-        .simatu-attachment-option:hover{background:var(--hp-color-background)}
+        .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:1px solid color-mix(in srgb,var(--hp-color-text) 9%,transparent);border-radius:12px;background:var(--hp-color-surface);color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);box-shadow:0 5px 14px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.12);transform:translateY(-1px);cursor:pointer;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+        .simatu-attachment-option:hover{background:var(--hp-color-background);box-shadow:0 7px 17px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.12);transform:translateY(-2px)}
+        .simatu-attachment-option:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.14)}
         .simatu-attachment-option svg{width:17px;height:17px;flex:0 0 auto;color:var(--hp-color-text-muted)}
         .simatu-attachment-expansion.is-open .simatu-attachment-menu{padding-top:4px;padding-bottom:7px}
         .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:#fff;box-shadow:none}
