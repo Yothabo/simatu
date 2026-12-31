@@ -1,465 +1,240 @@
 # Platform Dispute, Complaint and Appeal Resolution Policy
 
-## Document Control
-
-| Field | Value |
-|---|---|
-| Document ID | DOC-GOV-16CAB5F4E0 |
-| Category | Governance |
-| Version | Not recorded |
-| Status | Not recorded |
-| Document Owner | Not recorded |
-| Approving Authority | Not recorded |
-| Creation Date | Not recorded |
-| Last Revision Date | Not recorded |
-| Effective Date | Not recorded |
-| Review Date | Not recorded |
-
+**Document ID:** DOC-GOV-16CAB5F4E0  
+**Version:** 2.0 (draft for approval)  
+**Status:** Draft — service-marketplace alignment  
+**Owner:** Platform operations and governance  
+**Approving authority:** Platform owner, following legal review  
+**Jurisdictional baseline:** South Africa  
+**Review:** Annually and after material incidents or legal changes
 
-## 1. Purpose
+## 1. Purpose and scope
 
-This policy establishes a fair, consistent and traceable process for receiving, investigating and resolving disputes and complaints involving the platform.
+This policy establishes fair, accessible and evidence-based handling of complaints, safety reports, service disputes and appeals arising from Simatu's service-provider discovery marketplace or platform administration.
 
-It aims to protect customers, Store Owners, the parent company and other legitimate platform participants while ensuring that concerns are handled objectively.
+It applies to complaints raised by clients, independent service providers and other affected persons. It covers service scope, quality, attendance, pricing disclosures, conduct, safety, privacy, platform moderation and access decisions.
 
-Disputes must be assessed using relevant evidence, applicable agreements, platform records and legal requirements.
+Simatu's approved product scope is service-provider-only. Product sales, stores, inventory, product orders, delivery, returns and multi-store settlement disputes are outside this policy's marketplace scope.
 
-## 2. Scope
+This policy does not replace statutory consumer remedies, legal proceedings, police reports, professional regulators, Information Regulator processes, payment-provider disputes or applicable ombuds and alternative dispute resolution mechanisms. It does not determine that Simatu is or is not a supplier, agent or intermediary for every transaction.
 
-This policy applies to disputes and complaints involving:
+## 2. Resolution principles
 
-- Customers.
-- Store Owners.
-- The parent company.
-- Employees and contractors.
-- Suppliers and service providers.
-- Marketing and creative service arrangements.
-- Platform access and operational decisions.
-- Payments, settlements and financial records.
-- Products, orders, delivery, returns and refunds.
-- Store identity, brand use and ownership rights.
-- Platform rules and enforcement decisions.
+All complaints must be handled with:
+1. fairness and a reasonable opportunity to respond;
+2. impartiality and conflict-of-interest controls;
+3. evidence-based findings;
+4. confidentiality and least-privilege access;
+5. proportionality of protective and final action;
+6. timely acknowledgement and updates;
+7. clear reasons and accountability;
+8. accessibility and reasonable accommodation;
+9. non-retaliation for good-faith reporting; and
+10. respect for statutory rights and external remedies.
 
-This policy does not replace statutory consumer remedies, legal proceedings, payment-provider dispute processes or regulatory complaint mechanisms.
+A complaint is an allegation, not proof. A temporary protective action is not a final finding.
 
-## 3. Core resolution principles
+## 3. Complaint categories
 
-All complaints and disputes must be handled according to the following principles:
+### 3.1 Service and agreement
+- service not performed or materially delayed;
+- scope, quality, workmanship or agreed outcome;
+- price, estimate, additional charge or variation;
+- cancellation, rescheduling, attendance or no-show;
+- property damage or loss; and
+- disagreement about who agreed to perform or pay for the service.
 
-1. Fairness: each affected party must receive a reasonable opportunity to present its position.
-2. Impartiality: decisions must be made by people without an unmanaged conflict of interest.
-3. Evidence: conclusions must be supported by relevant information.
-4. Confidentiality: information must only be shared with authorised parties.
-5. Proportionality: responses must reflect the seriousness and impact of the issue.
-6. Timeliness: complaints must be acknowledged and handled within published service targets.
-7. Accountability: decisions, reasons and actions must be documented.
-8. Non-retaliation: legitimate complaints must not result in punishment or discrimination.
-9. Legal compliance: applicable South African laws and contractual rights must be respected.
+### 3.2 Conduct and safeguarding
+- harassment, threats, discrimination or retaliation;
+- unsafe work or unsafe premises;
+- suspected abuse, exploitation or coercion;
+- sexual misconduct or boundary violations;
+- fraud, impersonation or fabricated credentials; and
+- risk involving a child or vulnerable person.
 
-## 4. Types of disputes
+### 3.3 Platform and information
+- provider listing accuracy or verification-label concerns;
+- moderation, category restriction or access decisions;
+- privacy, data access, correction or deletion;
+- suspected security compromise;
+- misleading platform claims or undisclosed promotion; and
+- accessibility or platform process failures.
 
-### 4.1 Customer disputes
+## 4. Access and submission
 
-Examples include:
+A complaint route must be available to clients, providers and affected persons. An account must not be an absolute prerequisite to report a safety incident or material concern.
 
-- Incorrect products received.
-- Missing or damaged orders.
-- Delivery delays.
-- Product quality concerns.
-- Incorrect charges.
-- Refund disagreements.
-- Payment verification problems.
-- Misleading product information.
-- Privacy and personal information complaints.
+The process should request only information reasonably needed to assess the complaint:
+- safe contact method, where the complainant wishes to provide one;
+- relevant provider/service or platform reference, if known;
+- category and description;
+- when and where the issue occurred, at an appropriate level of detail;
+- immediate safety or ongoing harm indicators;
+- relevant communications, agreed scope/price or evidence; and
+- requested outcome, if known.
 
-### 4.2 Store Owner disputes
+Do not require unnecessary identity documents, health information, criminal-history information or sensitive details. Provide an alternative route where the complainant cannot safely use the ordinary channel.
 
-Examples include:
+Anonymous reports may be accepted where appropriate. The ability to investigate or communicate an outcome may be limited where no contact or identifying detail is available.
 
-- Incorrect financial settlements.
-- Disagreement over platform charges.
-- Store access restrictions.
-- Product or catalogue decisions.
-- Marketing service disagreements.
-- Creative production disagreements.
-- Brand identity and intellectual property concerns.
-- Store ownership history and succession disputes.
-- Enforcement actions.
-- Disagreements about platform functionality or support.
+## 5. Acknowledgement and case management
 
-### 4.3 Parent company and supplier disputes
+Where contact details are available, acknowledge receipt with:
+- a reference number;
+- the complaint category and urgency as understood;
+- the responsible team or contact route;
+- any additional information needed; and
+- the expected next update.
 
-Examples include:
+Acknowledgement is not an admission of fault or a final outcome. Do not promise fixed resolution times until the service capacity and operating model have been approved. Publish realistic acknowledgement and update targets before launch and monitor compliance.
 
-- Service delivery failures.
-- Contractual disagreements.
-- Payment disputes.
-- Data processing concerns.
-- Intellectual property disputes.
-- Security or confidentiality breaches.
+Each case must have an accountable owner, status, urgency, access restrictions, next action and review date.
 
-## 5. Complaint submission
+## 6. Triage and urgent escalation
 
-Complaints should be submitted through an available official support channel.
+### Critical — immediate risk
+Credible imminent danger, serious injury, threats, suspected abuse, an active security compromise or an ongoing situation that may cause serious harm. Escalate immediately to the designated safety/security lead and direct affected persons to emergency services or law enforcement where appropriate. Simatu is not an emergency response service.
 
-Where supported, the platform should provide a structured complaint workflow.
+### High — serious potential harm
+Alleged violence, exploitation, serious fraud, significant privacy exposure, repeated unsafe conduct or serious professional misconduct. Apply prompt protective review and preserve relevant evidence.
 
-A complaint should capture:
+### Standard — service dispute
+Quality, scope, price, delay, attendance, cancellation or conduct matters without immediate danger. Investigate under the ordinary process.
 
-- Complainant identity and contact method.
-- Relevant store or order.
-- Complaint category.
-- Description of the issue.
-- Date the issue occurred.
-- Supporting evidence.
-- Requested resolution.
-- Any immediate risk requiring urgent attention.
+### Feedback
+Suggestions and non-urgent concerns may be routed to product or policy review, without treating them as a formal dispute unless requested or risk requires.
 
-The platform must not require unnecessary personal information to accept a complaint.
+Triage is provisional and must be updated as facts emerge. Do not downgrade a safety or privacy report merely because the complainant lacks documentary evidence.
 
-Anonymous complaints may be accepted where appropriate, although the ability to investigate or provide feedback may be limited.
+## 7. Protective measures
 
-## 6. Complaint acknowledgement
+Where reasonably necessary to prevent harm, continued misconduct, evidence destruction or unlawful processing, Simatu may consider proportionate temporary measures within its actual platform authority, such as pausing a listing, limiting a feature, preserving relevant records or restricting platform access.
 
-The responsible team should acknowledge receipt within the published support response target.
+Before action, consider urgency, reliability of available information, foreseeable harm and less restrictive alternatives. Record the rationale, scope, decision-maker and review date. Give affected parties notice and an opportunity to respond as soon as doing so is safe and lawful. Do not describe a temporary restriction as a finding of guilt.
 
-Acknowledgement should confirm:
+Any final restriction or reinstatement decision must follow applicable contracts, law, evidence and the approved enforcement process.
 
-- That the complaint was received.
-- A reference number.
-- The responsible team or contact point.
-- Any additional information required.
-- The expected next update.
+## 8. Evidence preservation and handling
 
-An acknowledgement is not an admission of fault or a final decision.
+Relevant evidence may include:
+- the service description and published disclosures;
+- agreed scope, price, variation and schedule;
+- communications and timestamps;
+- attendance or completion evidence;
+- photographs or documents voluntarily provided;
+- platform records and access logs;
+- applicable provider credentials or verification record;
+- third-party or witness information; and
+- applicable agreements and legal requirements.
 
-## 7. Classification and prioritisation
+Evidence must be obtained lawfully, kept in its original form where practical, attributed to its source and protected against unauthorised alteration. Record gaps, uncertainty and chain-of-custody limitations. Do not encourage unsafe collection of evidence or entry into private premises. Do not place sensitive documents or credentials in general support notes.
 
-Complaints should be classified according to severity and business impact.
+Retain evidence only for the approved case, legal, safety and limitation purposes. Apply a legal hold where justified and remove it when no longer necessary.
 
-### Critical
+## 9. Investigation and fair response
 
-Issues involving immediate safety risks, suspected serious security incidents, significant personal information exposure, fraud or widespread platform disruption.
+The investigator should:
+1. confirm the complaint and identify the issues to be decided;
+2. assess immediate risk and preserve necessary evidence;
+3. identify relevant parties and the applicable agreement/policy;
+4. determine Simatu's actual role and authority in the matter;
+5. request relevant information without over-collecting;
+6. give each affected party a reasonable opportunity to respond;
+7. consider evidence consistently and without bias;
+8. identify established facts, disputed facts and unknowns;
+9. consider statutory rights and external processes;
+10. recommend proportionate action; and
+11. record and communicate the reasoned outcome.
 
-These must be escalated immediately through the applicable incident or emergency process.
+A response opportunity may be delayed where giving notice would create an immediate safety risk, facilitate evidence destruction or conflict with a lawful instruction. The reason and review point must be recorded.
 
-### High
+Investigators must disclose conflicts and recuse themselves where impartiality could reasonably be questioned. Commercial value, provider popularity, advertising spend or personal relationships must not determine the outcome.
 
-Issues involving significant financial harm, widespread customer impact, serious operational disruption or potentially unlawful conduct.
+## 10. Outcomes and remedies
 
-These should receive priority investigation.
+Depending on the facts and Simatu's legal authority, an outcome may include:
+- explanation or correction of information;
+- referral to the provider/client for direct resolution;
+- a documented service improvement request;
+- removal or correction of a misleading listing;
+- a warning or proportionate platform restriction;
+- referral to a professional body, regulator, law enforcement or external dispute mechanism;
+- a privacy/security remediation;
+- reinstatement after review; or
+- closure with reasons where evidence is insufficient or the matter is outside platform authority.
 
-### Normal
+Simatu must not promise a refund, compensation, replacement, repair or payment reversal where it is not legally and contractually responsible or lacks authority to provide it. A client may retain statutory rights against the legally responsible supplier. Any future platform-handled money or remedy process requires separate legal and financial approval.
 
-Routine order, product, service, payment or operational disagreements.
+## 11. Appeals and independent review
 
-These should follow the standard complaint process.
+Where a decision materially affects access to the platform or a participant's standing, provide a reasonable review route unless prohibited by law or impracticable in an urgent protective situation.
 
-### Low
+An appeal should identify:
+- the decision challenged;
+- the grounds (factual error, new evidence, procedural unfairness, disproportionate action or conflict);
+- relevant new evidence; and
+- the outcome sought.
 
-General feedback, suggestions and non-urgent improvement requests.
+Where proportionate, the appeal should be reviewed by a person not responsible for the original decision. The reviewer should consider the record, appeal grounds and any response, then issue a reasoned decision. Record whether the original decision is upheld, varied, set aside or remitted for further investigation.
 
-These may be handled through normal support and product feedback workflows.
+An appeal does not suspend urgent protective measures automatically. The reviewer must consider whether continuation remains necessary and proportionate.
 
-Classification must be reviewed if new evidence changes the seriousness of the matter.
+## 12. External rights and referrals
 
-## 8. Evidence and investigation
+Internal review is not a prerequisite to statutory or external remedies unless a lawful rule expressly provides otherwise. Depending on the issue, affected persons may contact:
+- the National Consumer Commission or an applicable provincial consumer authority;
+- the Information Regulator for POPIA matters;
+- a relevant professional regulator or ombud;
+- the police or emergency services for safety or criminal concerns;
+- a court or legally recognised alternative dispute resolution body; or
+- a payment provider or financial institution where it is responsible for a payment process.
 
-Investigations should consider relevant evidence, including:
+The platform must not misstate jurisdiction, guarantee outcomes or obstruct an external complaint.
 
-- Order records.
-- Payment and reconciliation records.
-- Customer communications.
-- Store Owner communications.
-- Delivery evidence.
-- Product descriptions and images.
-- Platform activity logs.
-- Agreements and published policies.
-- Supplier records.
-- Marketing approvals.
-- Relevant system events.
+## 13. Privacy, confidentiality and records
 
-Evidence must be obtained lawfully and accessed only by authorised personnel.
+Complaint records often contain sensitive information. Access must be restricted to people assigned to triage, investigation, safety, privacy, legal review or appeal. Disclose only what is necessary to allow a fair response or meet a legal duty.
 
-Records must not be altered, deleted or selectively presented to influence an investigation.
+Provide a privacy notice for complaint collection. Define the purpose, lawful basis, recipients, retention and rights route. Separate the complainant's contact preference from consent to marketing. Do not use complaint details for marketing or unrelated profiling.
 
-Where a material record is unavailable, the investigator must document that limitation.
+Maintain an auditable case record of receipt, triage, assignment, evidence, contact, decisions, reasons, restrictions, appeals and closure. Logs must not expose unnecessary personal information.
 
-## 9. Investigation process
+## 14. Non-retaliation and misuse
 
-The responsible person should:
+No person may threaten, penalise, intimidate or discriminate against someone for making a good-faith complaint, reporting a safety concern, participating as a witness or exercising privacy rights.
 
-1. Review the complaint and available evidence.
-2. Identify the relevant parties.
-3. Determine which policies, agreements or legal obligations apply.
-4. Request additional information where necessary.
-5. Give affected parties a reasonable opportunity to respond.
-6. Assess the evidence objectively.
-7. Identify findings and any unresolved uncertainty.
-8. Recommend an appropriate resolution.
-9. Record the decision and its reasons.
-10. Communicate the outcome to the relevant parties.
+Knowingly fabricated evidence, malicious reports or threats may be addressed proportionately, but a complaint must not be rejected merely because it is unsubstantiated. Distinguish a mistaken report from deliberate deception.
 
-The investigator should not make assumptions based solely on a party's commercial status, popularity or relationship with the parent company.
+## 15. Operational readiness
 
-## 10. Resolution options
+Before launch, the owner must approve:
+- complaint intake channels and accessibility;
+- safety/security escalation ownership and on-call arrangements;
+- realistic acknowledgement and update targets;
+- investigation and appeal authority;
+- conflict-of-interest controls;
+- evidence retention and access roles;
+- external referral information;
+- provider/client communications and notice templates; and
+- reporting metrics that do not expose unnecessary personal information.
 
-Depending on the circumstances, possible outcomes include:
+This policy does not specify a user interface, messaging channel, database schema or automated workflow.
 
-- Explanation or clarification.
-- Correction of inaccurate information.
-- Payment verification.
-- Financial adjustment.
-- Refund or replacement.
-- Order cancellation.
-- Product removal or correction.
-- Service remediation.
-- Access restoration.
-- Additional support or training.
-- Formal warning.
-- Contractual enforcement.
-- Referral to an appropriate external process.
-- No further action where the complaint is unsupported.
+## 16. South African legal baseline
 
-Any financial adjustment must follow the applicable financial controls and approval requirements.
+The following references are a working baseline and require legal confirmation against current consolidated texts and actual platform operations:
 
-A proposed resolution must not remove a customer's statutory rights or override an enforceable contractual obligation.
+- **CPA 68 of 2008:** sections 17, 22–23, 26–29, 48–49, 54 and 70 may be relevant to advance bookings, disclosure, records, misleading representations, fair terms, service quality and ADR. The CPA's application depends on statutory definitions and facts; do not assume every platform participant has the same legal status.
+- **POPIA 4 of 2013:** sections 19–22 govern security safeguards, operators and security compromise notifications. Section 22 notification is the responsible party's duty when the statutory test is met; the Information Regulator states all security compromises must be reported, without a low-risk threshold.
+- **ECTA 25 of 2002:** sections 73–78 contain conditional intermediary provisions. They do not create blanket immunity or eliminate other legal duties.
+- Other laws and professional rules may govern particular service categories, safety incidents, mandatory reporting and professional complaints.
 
-## 11. Customer complaint resolution
+Primary references:
+- CPA: https://www.gov.za/documents/consumer-protection-act
+- POPIA: https://www.justice.gov.za/legislation/acts/2013-004.pdf
+- Information Regulator: https://inforegulator.org.za/popia/
+- ECTA: https://www.dcdt.gov.za/sites/default/files/legislation/Electronic%20Communications_and_Transactions_Act_No._25_of_2002.pdf
 
-Customer complaints should be handled with particular attention to consumer protection obligations.
+## 17. Approval and review
 
-The responsible Store Owner should normally address issues relating to the products and orders supplied by that store.
-
-The parent company may coordinate or intervene where:
-
-- The platform caused or materially contributed to the issue.
-- The Store Owner cannot be reached.
-- There is a serious customer protection concern.
-- The matter affects multiple stores.
-- A legal or safety obligation requires intervention.
-
-The platform must distinguish between the parent company's technology services and the Store Owner's responsibility for the products or services they supply.
-
-This distinction must not be used to avoid responsibilities that legally belong to the parent company.
-
-## 12. Store Owner disputes
-
-Store Owners must have access to a documented process for challenging decisions that materially affect their business.
-
-This includes disputes concerning:
-
-- Financial calculations.
-- Settlement deductions.
-- Platform charges.
-- Access restrictions.
-- Marketing decisions.
-- Creative production decisions.
-- Product restrictions.
-- Store identity and branding.
-- Contract interpretation.
-- Enforcement measures.
-
-Where a decision affects a Store Owner's rights or commercial interests, the parent company should provide a clear explanation of the decision and the applicable basis.
-
-## 13. Conflicts of interest
-
-A person must not independently investigate and decide a dispute where they have a material personal, financial or operational interest in the outcome.
-
-Where a conflict exists:
-
-- The conflict must be disclosed.
-- Another authorised person should handle the investigation or decision.
-- The reason for reassignment should be recorded.
-
-If the complaint concerns senior management or the person normally responsible for dispute resolution, an independent reviewer should be appointed where reasonably possible.
-
-## 14. Appeal process
-
-A party may request an appeal where:
-
-- Material evidence was overlooked.
-- New evidence has become available.
-- The applicable policy was incorrectly interpreted.
-- The investigation was procedurally unfair.
-- The decision was disproportionate.
-- A conflict of interest may have affected the outcome.
-
-An appeal should identify the original decision, the grounds for appeal and any supporting information.
-
-Where practical, the appeal should be reviewed by someone who was not responsible for the original decision.
-
-The appeal reviewer may:
-
-- Uphold the original decision.
-- Amend the decision.
-- Reverse the decision.
-- Request further investigation.
-- Refer the matter for independent review.
-
-The appeal outcome must include the reasons for the decision.
-
-## 15. Interim protective measures
-
-The parent company may take temporary action while a serious dispute is being investigated.
-
-Examples include:
-
-- Temporarily restricting a compromised account.
-- Pausing a disputed campaign.
-- Restricting access to affected information.
-- Temporarily suspending a dangerous product listing.
-- Preserving relevant transaction or system records.
-
-Interim measures must be necessary, proportionate and reviewed regularly.
-
-They must not be used as a substitute for completing the investigation.
-
-Where a measure materially affects a Store Owner, the parent company should communicate the reason and expected review process unless doing so would create a legitimate security or legal risk.
-
-## 16. Financial disputes
-
-Financial complaints must be checked against authoritative records.
-
-This includes:
-
-- Order totals.
-- Payment-provider transactions.
-- Verified manual payments.
-- Refunds.
-- Chargebacks.
-- Platform fees.
-- Approved service charges.
-- Settlement calculations.
-- Previous adjustments.
-
-Disputed amounts must be identified clearly.
-
-The parent company must not make arbitrary deductions or change settlement figures without a documented contractual or legal basis.
-
-Where only part of a settlement is disputed, the undisputed portion should be handled according to the applicable settlement terms.
-
-## 17. Privacy and confidentiality complaints
-
-Complaints involving personal information must be escalated to the responsible privacy or information governance function.
-
-The investigation must consider:
-
-- The information involved.
-- The people affected.
-- The purpose and legal basis of processing.
-- Who accessed or received the information.
-- Whether unauthorised disclosure occurred.
-- Required containment and notification steps.
-
-Where a personal information security compromise may have occurred, the applicable incident response and POPIA notification obligations must be followed.
-
-## 18. External escalation
-
-Internal complaint handling does not prevent a customer, Store Owner or other affected party from using an applicable external dispute resolution or legal process.
-
-Depending on the matter, external escalation may include:
-
-- The relevant payment provider.
-- The Information Regulator.
-- The National Consumer Commission.
-- An appropriate industry ombud.
-- Law enforcement.
-- A competent court or tribunal.
-- Independent mediation or arbitration where agreed or legally applicable.
-
-The parent company must not misrepresent internal dispute resolution as a mandatory replacement for statutory remedies.
-
-## 19. Communication and record keeping
-
-All material complaints and disputes should have a traceable record containing:
-
-- Complaint reference.
-- Date received.
-- Parties involved.
-- Classification.
-- Assigned investigator.
-- Evidence reviewed.
-- Communications.
-- Findings.
-- Decision.
-- Resolution actions.
-- Appeal details.
-- Closure date.
-
-Records must be retained according to the applicable data retention and information lifecycle requirements.
-
-Sensitive information must not be included in general support notes where restricted records are more appropriate.
-
-## 20. Service targets
-
-The parent company should publish realistic service targets for:
-
-- Complaint acknowledgement.
-- Initial assessment.
-- Investigation updates.
-- Resolution.
-- Appeal acknowledgement.
-- Appeal review.
-
-Targets must reflect the complexity and seriousness of the issue.
-
-If a matter cannot be resolved within the expected period, the responsible team should provide an update explaining the delay and the next expected step.
-
-Service targets must not be presented as guaranteed legal deadlines unless they are legally prescribed.
-
-## 21. Protection against retaliation
-
-No customer, Store Owner, employee or supplier may be penalised merely for raising a legitimate complaint or participating in an investigation.
-
-Retaliation may include:
-
-- Unjustified account restrictions.
-- Unfair commercial treatment.
-- Threats or intimidation.
-- Deliberate withholding of legitimate settlements.
-- Unjustified removal of approved store functionality.
-- Unfair exclusion from business opportunities.
-
-This protection does not prevent proportionate action against proven misconduct, fraud or deliberate abuse of the complaint process.
-
-## 22. Implementation requirements
-
-The platform should support:
-
-- Complaint submission.
-- Complaint reference numbers.
-- Classification and priority.
-- Assignment to responsible teams.
-- Evidence attachment.
-- Internal investigation notes.
-- Customer and Store Owner communication.
-- Resolution tracking.
-- Appeal submission.
-- Audit history.
-- Role-based access.
-- Reporting on complaint trends.
-
-Complaint records must be isolated according to the permissions of the relevant parties.
-
-## 23. Review and maintenance
-
-This policy should be reviewed annually and whenever material changes affect:
-
-- Consumer protection obligations.
-- Store Owner agreements.
-- Financial settlement processes.
-- Privacy and information security.
-- Platform enforcement.
-- Customer support operations.
-- Dispute resolution arrangements.
-
-All material revisions must be documented and communicated to affected participants.
-
-## 24. Governing principle
-
-Every participant must have a fair opportunity to raise concerns, present evidence and receive an understandable decision.
-
-The parent company must protect the integrity of the platform without placing itself above customers, Store Owners, contractual obligations or applicable law.
-
-Dispute resolution must be transparent, proportionate, evidence-based and accountable.
+This document remains a draft until formally approved by the platform owner and reviewed by appropriate South African legal advisers. Review annually and after material incidents, legal changes or changes to the marketplace operating model.
