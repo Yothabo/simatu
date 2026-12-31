@@ -216,7 +216,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   // Database discovery metadata may decorate these tiles, but never gates them.
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>(DISCOVERY_SUBCATEGORIES);
-  const visibleSubcategorySlugsByCategory: Record<string, string[]> | null = null;
   // Database metadata is an optional overlay only. The local taxonomy and tile manifest
   // render synchronously and remain complete when Supabase is unavailable.
   useEffect(() => {
@@ -268,6 +267,21 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       });
     return () => { cancelled = true; };
   }, []);
+
+  const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (decorativeOnly) return;
+    try {
+      const saved = sessionStorage.getItem(MOODBOARD_RETURN_POSITION_KEY);
+      const position = parseMoodboardPosition(saved);
+      if (position) restorePositionRef.current = position;
+      else if (saved) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
+    } catch {
+      // Session storage can be unavailable in restricted browsing contexts.
+    }
+  }, []);
+
+  const sourceItems = items ?? marketItems;
   const boardTilePool = useMemo(() => {
     const subcategoryTiles = marketItems.flatMap((market) =>
       (marketSubcategories[market.id] || []).filter((subcategory) => Boolean(subcategory.image)).map((subcategory) => ({
@@ -288,11 +302,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const managedCategories = new Map(marketItems.map((market) => [market.id, market]));
     return MOODBOARD_TILE_MANIFEST
       .filter((entry) => visibleCategories.has(entry.categorySlug))
-      .filter((entry) => !entry.subcategorySlug
-        || visibleSubcategorySlugsByCategory === null
-        || (visibleSubcategorySlugsByCategory[entry.categorySlug] || []).includes(entry.subcategorySlug))
       .map((entry) => entry.subcategorySlug ? entry.item : managedCategories.get(entry.item.id) || entry.item);
-  }, [adminMode, boardTilePool, items, marketItems, visibleSubcategorySlugsByCategory]);
+  }, [adminMode, boardTilePool, items, marketItems]);
   const homepageTiles = useMemo(() => allTiles.slice(0, MOODBOARD_TILE_COUNT), [allTiles]);
   const tiles = useMemo(
     () => adminMode
@@ -307,8 +318,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const selectedCategoryItem = selectedCategory ? marketItems.find((market) => market.category === selectedCategory) : undefined;
   const selectedCategorySubcategories = selectedCategoryItem
     ? (marketSubcategories[selectedCategoryItem.id]?.length ? marketSubcategories[selectedCategoryItem.id] : (DISCOVERY_SUBCATEGORIES[selectedCategoryItem.id] || []))
-      .filter((subcategory) => adminMode || visibleSubcategorySlugsByCategory === null
-        || (visibleSubcategorySlugsByCategory[selectedCategoryItem.id] || []).includes(subcategory.id))
     : [];
   useEffect(() => {
     if (adminMode || !selectedCategory || !selectedCategorySubcategories.length) return;
