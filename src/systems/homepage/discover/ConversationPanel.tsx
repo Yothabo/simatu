@@ -83,7 +83,7 @@ interface ConversationPanelProps {
 
 const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
-  const [activeConversationId, setActiveConversationId] = useState(INITIAL_CONVERSATIONS[0].id);
+  const [activeConversationId, setActiveConversationId] = useState('');
   const [hasSelectedConversation, setHasSelectedConversation] = useState(false);
   const [draft, setDraft] = useState('');
   const [attachment, setAttachment] = useState<File | null>(null);
@@ -147,6 +147,9 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
         .simatu-conversation-item-meta{display:flex;align-items:center;gap:5px;justify-content:space-between}
         .simatu-conversation-item-meta time{flex:0 0 auto;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
         .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
+        .simatu-conversation-empty{display:grid;place-content:center;gap:6px;min-width:0;min-height:220px;padding:20px;border:1px dashed var(--hp-color-border);border-radius:15px;background:var(--hp-color-surface);text-align:center}
+        .simatu-conversation-empty strong{font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
+        .simatu-conversation-empty span{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.4 var(--hp-font-family)}
         .simatu-conversation-thread{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;min-width:0;min-height:0;padding:9px;border:1px solid var(--hp-color-border);border-radius:15px;background:var(--hp-color-surface)}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:8px;min-width:0}
         .simatu-conversation-thread-heading-copy{display:grid;gap:3px;flex:1;min-width:0}
@@ -219,6 +222,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
           ))}
         </nav>
 
+        {!activeConversation && <section className="simatu-conversation-empty" aria-label="No conversation selected"><strong>Choose a booking to open its conversation</strong><span>Chat is available only for a confirmed provider booking.</span></section>}
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.service + ' conversation'}>
           <header className="simatu-conversation-thread-heading">
             <button type="button" className="simatu-conversation-back" aria-label="Back to conversations" onClick={() => setHasSelectedConversation(false)}><FaArrowLeft aria-hidden="true" /></button>
