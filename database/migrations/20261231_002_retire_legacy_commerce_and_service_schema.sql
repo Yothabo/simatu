@@ -36,8 +36,7 @@ UPDATE public.admin_activity_log
 SET actor_email = NULL,
     description = 'Administrator security event retained; actor identity retired.',
     metadata = '{}'::jsonb
-WHERE actor_email IS NOT NULL
-  AND actor_email IS DISTINCT FROM (
+WHERE actor_email IS DISTINCT FROM (
     SELECT email FROM public.admins WHERE role='super_admin' AND is_active IS TRUE LIMIT 1
   );
 
@@ -82,6 +81,15 @@ WHERE id IN (SELECT id FROM sim066_retired_admin_ids);
 DELETE FROM auth.users
 WHERE id IN (SELECT id FROM sim066_retired_admin_ids);
 
+-- Remove every remaining non-Super-Admin Auth identity, including any orphaned
+-- customer/provider identities not represented by an application account row.
+DELETE FROM auth.users
+WHERE id <> (
+  SELECT id FROM public.admins
+  WHERE role='super_admin' AND is_active IS TRUE
+  LIMIT 1
+);
+
 -- The platform Super Admin is global; store tenancy is no longer part of this foundation.
 ALTER TABLE public.admins DROP COLUMN IF EXISTS store_id;
 ALTER TABLE public.admins ALTER COLUMN role SET DEFAULT 'super_admin';
@@ -122,13 +130,19 @@ BEGIN
   END LOOP;
 
   FOR item IN
-    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args
+    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args, p.prokind
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid=p.pronamespace
     WHERE n.nspname='public'
       AND p.prokind IN ('f','p')
   LOOP
-    IF item.args = '' THEN
+    IF item.prokind = 'p' THEN
+      IF item.args = '' THEN
+        EXECUTE format('DROP PROCEDURE IF EXISTS public.%I() CASCADE', item.proname);
+      ELSE
+        EXECUTE format('DROP PROCEDURE IF EXISTS public.%I(%s) CASCADE', item.proname, item.args);
+      END IF;
+    ELSIF item.args = '' THEN
       EXECUTE format('DROP FUNCTION IF EXISTS public.%I() CASCADE', item.proname);
     ELSE
       EXECUTE format('DROP FUNCTION IF EXISTS public.%I(%s) CASCADE', item.proname, item.args);
