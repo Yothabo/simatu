@@ -249,12 +249,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               {([{ id: 'all', label: 'All' }, { id: 'services', label: 'Services' }, { id: 'conversations', label: 'Conversations' }, { id: 'bookings', label: 'Bookings' }, { id: 'requests', label: 'Requests' }] as const).map((filter) => <button key={filter.id} type="button" className="simatu-activity-filter" aria-pressed={recentActivityFilter === filter.id} onClick={() => setRecentActivityFilter(filter.id)}>{filter.label}</button>)}
             </div>
             {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <section className="simatu-activity-group" aria-label="Recently viewed services">
-              <h3 className="simatu-activity-group-heading"><FaTools aria-hidden="true" />Recently viewed services</h3>
-              <div className="simatu-activity-group-top"><span></span><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/services')}>View all</button></div>
+              <div className="simatu-activity-group-top"><h3 className="simatu-activity-group-heading"><FaTools aria-hidden="true" />Recently viewed services</h3><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/services')}>View all</button></div>
               {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
             </section>}
             {(['conversations', 'bookings', 'requests'] as const).filter((type) => recentActivityFilter === 'all' || recentActivityFilter === type).map((type) => {
-              const groupItems = PREVIEW_ACTIVITY.filter((item) => item.type === type);
+              const groupItems = PREVIEW_ACTIVITY.filter((item) => item.type === type).slice(0, 2);
               const group = type === 'conversations'
                 ? { title: 'Conversations', icon: FaCommentDots }
                 : type === 'bookings'
