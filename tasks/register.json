@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-066",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T01:15:39.547Z",
+  "updatedAt": "2026-12-31T01:40:01.844Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2593,6 +2593,14 @@
             "tests/unit/vercel/supabase-cron-readiness.test.mjs",
             "vercel.json"
           ]
+        },
+        {
+          "note": "Owner explicitly authorized necessary destructive cleanup after the implementation plan. Applied SIM-066 migrations 20261231_001, 20261231_002 and 20261231_003 to Supabase test project tudcfupmilawoakmsrum. Post-migration read-only verification confirms six retained public tables, 18 categories, 173 subcategories, one active Super Admin/Auth identity, zero public application functions and read-only browser taxonomy grants. Legacy products/marketplace-media storage objects must be deleted through the Storage API; SQL deletion is prohibited. Added scripts/retire-legacy-storage.mjs for this remaining operation. No production deployment or protected branch operation.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T01:40:01.843Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
