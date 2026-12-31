@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T19:07:12.804Z",
+  "updatedAt": "2026-12-31T19:15:48.296Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -509,6 +509,17 @@
             "tests/unit/KineticMoodboard.test.tsx",
             "tests/unit/vercel/api-route-map.test.mjs"
           ]
+        },
+        {
+          "note": "Recorded the presentation-only client Conversations dock panel and its UI tests. This is a SIM-UI standing-lane change: sample booking-linked conversations, inbox/thread layout, responsive mobile thread navigation, unread indicators and local-only message composition. The interface explicitly states messages are not delivered or saved. No messaging backend, persistence, encryption claim or provider-side service was added. The active-task changed-file ledger includes the paths because the CI task guard requires every changed file to be recorded.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T19:15:48.296Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Chat UI implementation committed; CI scope guard ledger updated",
+          "changedFiles": [
+            "src/systems/homepage/discover/ConversationPanel.tsx",
+            "tests/unit/ConversationPanel.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -525,8 +536,10 @@
         "server/functions/calendar.mjs",
         "src/domain/marketplace/service-discovery-search.ts",
         "src/domain/marketplace/service-taxonomy.ts",
+        "src/systems/homepage/discover/ConversationPanel.tsx",
         "src/systems/homepage/discover/ServiceRequestComposer.tsx",
         "src/utils/client-supabase.ts",
+        "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/admin-provider-management.test.ts",
         "tests/unit/calendar-api.test.mjs",
@@ -549,7 +562,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T19:07:12.804Z",
+      "updatedAt": "2026-12-31T19:15:48.296Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
