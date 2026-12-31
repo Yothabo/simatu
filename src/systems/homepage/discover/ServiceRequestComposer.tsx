@@ -115,7 +115,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   }, []);
 
   const hasDraft = Boolean(description.trim() || images.length);
-  const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
+  const libraryPanelOpen = dockPanel === 'saved';
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
     const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
