@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-074",
+  "command": "complete",
+  "taskId": "SIM-066",
+  "args": {
+    "evidence": "VERIFY complete. Final CI run 52893428343 passed after the stable scrollbar-gutter change; task governance run 52893815515 passed and recorded final diff review. Hosted Supabase schema verification confirms the reduced foundation: 18 Moodboard categories, 173 subcategories, one active Super Admin/Auth identity, six public tables, no private application tables, no public application functions, and RLS enabled across all remaining public tables. Four ordered migrations were applied to the authorized Supabase test project. The local-first Moodboard and Super Admin runtime remains, with legacy commerce/provider/customer/booking routes and Netlify function surface removed. The remaining storage bucket/object deletion is isolated and documented; the repo contains scripts/retire-legacy-storage.mjs, but the connected Supabase tools do not expose the Storage API or the project service-role key required to execute it from this session.",
+    "outstanding": [
+      "Execute node scripts/retire-legacy-storage.mjs --apply from the authorized local environment with SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env to hard-delete the 25 objects in the legacy products bucket and remove both products and marketplace-media buckets; then verify both buckets are absent."
+    ]
+  }
+}
