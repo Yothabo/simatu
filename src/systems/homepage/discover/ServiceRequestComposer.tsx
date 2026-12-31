@@ -75,17 +75,30 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useLayoutEffect(() => {
     const input = messageInputRef.current;
     if (!input) return;
-    input.style.height = 'auto';
-    const styles = window.getComputedStyle(input);
-    const lineHeight = Number.parseFloat(styles.lineHeight) || 20;
-    const padding = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
-    const maxHeight = Math.min(120, window.innerHeight * 0.22);
-    const contentHeight = Math.max(lineHeight + padding, input.scrollHeight);
-    const nextHeight = Math.min(contentHeight, maxHeight);
-    input.style.height = `${nextHeight}px`;
-    input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
-    input.scrollTop = input.scrollHeight;
-  }, [description]);
+    const resizeInput = () => {
+      input.style.height = 'auto';
+      const styles = window.getComputedStyle(input);
+      const lineHeight = Number.parseFloat(styles.lineHeight) || 20;
+      const padding = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
+      const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
+      const maxHeight = Math.max(38, Math.min(120, visibleHeight * 0.22));
+      input.style.setProperty('--simatu-chat-input-max-height', `${maxHeight}px`);
+      const contentHeight = Math.max(lineHeight + padding, input.scrollHeight);
+      input.style.height = `${Math.min(contentHeight, maxHeight)}px`;
+      input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
+      input.scrollTop = input.scrollHeight;
+    };
+    resizeInput();
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', resizeInput);
+    viewport?.addEventListener('scroll', resizeInput);
+    window.addEventListener('resize', resizeInput);
+    return () => {
+      viewport?.removeEventListener('resize', resizeInput);
+      viewport?.removeEventListener('scroll', resizeInput);
+      window.removeEventListener('resize', resizeInput);
+    };
+  }, [description, dockPanel, chatThreadOpen]);
 
   useEffect(() => {
     const handleEditStart = (event: Event) => {
@@ -451,7 +464,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-row.is-chat-composer>.simatu-attachment-wrap{position:absolute;left:5px;bottom:8px;z-index:2}
         .simatu-request-row.is-chat-composer>.simatu-send{position:absolute;right:5px;bottom:8px;z-index:2}
         .simatu-request-row.is-chat-composer>.simatu-dock-action:not(.simatu-attachment-toggle):not(.simatu-send){position:absolute;right:42px;bottom:8px;z-index:2}
-        .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:absolute;left:53px;right:53px;bottom:11px;width:calc(100% - 106px);height:38px;max-height:min(120px,22dvh);min-height:38px;overflow-x:hidden;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%)}
+        .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:absolute;left:53px;right:53px;bottom:11px;width:calc(100% - 106px);height:38px;max-height:var(--simatu-chat-input-max-height,120px);min-height:38px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 26%,#000 100%)}
         .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input::-webkit-scrollbar{display:none}
         .simatu-request-row.is-chat-composer.is-editing .simatu-request-input.is-chat-input{right:96px;width:calc(100% - 149px)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
