@@ -52,7 +52,7 @@ Providers can edit their public profile fields, service descriptions, capability
 
 The endpoint is an API foundation; a dedicated Super Admin review interface and auditable decision history remain outstanding.
 
-## 4. Provider discovery API
+## 5. Provider discovery API
 
 `GET /api/provider-discovery`
 
@@ -88,7 +88,7 @@ Future location work must preserve:
 The current foundation provides the provider identity/capability/coverage schema, authenticated provider self-service, public read policies, a contextual provider discovery endpoint, and Moodboard integration. It does not yet provide:
 
 - provider self-service profile and service management;
-- Super Admin verification and publication workflows;
+- Super Admin provider review interface and auditable decision history;
 - provider media and portfolio management;
 - service availability, lead time, capacity, or booking eligibility evaluation;
 - contextual search across richer intent/alias data stored in the database;
