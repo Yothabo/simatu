@@ -15,7 +15,6 @@ import 'swiper/css/pagination';
 import '../../../systems/homepage/design-system/index.css';
 import './SimatuMarketplaceAdminModal.css';
 import { optimizeMarketplaceImage } from '../../../systems/media/marketplaceImageOptimizer';
-import { invalidateMarketplaceTaxonomyCache } from '../../../shared/api/marketplace-taxonomy-cache';
 
 type Props = { accessToken: string; onReturn: () => void; };
 
@@ -74,7 +73,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
   useEffect(() => {
     if (!accessToken) return;
     let cancelled = false;
-    fetch('/api/admin-marketplace-taxonomy', {
+    fetch('/api/admin-moodboard-taxonomy', {
       headers: { Accept: 'application/json', Authorization: 'Bearer ' + accessToken },
       cache: 'no-store',
     }).then(async (response) => {
@@ -129,14 +128,13 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
   }, [accessToken]);
 
   const apiRequest = async (method: 'POST' | 'PATCH' | 'DELETE', payload: Record<string, unknown>) => {
-    const response = await fetch('/api/admin-marketplace-taxonomy', {
+    const response = await fetch('/api/admin-moodboard-taxonomy', {
       method,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
       body: JSON.stringify(payload),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Marketplace content could not be saved.');
-    invalidateMarketplaceTaxonomyCache();
     return data;
   };
 
@@ -151,7 +149,7 @@ export default function SimatuMarketplaceAdmin({ accessToken, onReturn }: Props)
       form.append('height', String(optimized.height));
       form.append('jpeg', optimized.jpeg);
       form.append('jxl', optimized.jxl);
-      const response = await fetch('/api/admin-marketplace-media', {
+      const response = await fetch('/api/admin-moodboard-media', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + accessToken },
         body: form,
