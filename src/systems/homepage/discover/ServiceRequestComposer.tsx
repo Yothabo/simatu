@@ -406,6 +406,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
         .simatu-request-area.is-hidden{display:none}
+        .simatu-request-area.is-chat-inbox{visibility:hidden;min-height:102px;pointer-events:none}
         .simatu-attachment-expansion-inner{min-height:0}
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{min-height:48px;display:flex;align-items:center}
@@ -570,9 +571,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <div className={`simatu-request-area ${libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
-      {dockPanel === 'conversations' && chatThreadOpen && <div className="simatu-chat-attachment-slot">
-        {chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
+      <div className={`simatu-request-area ${libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''} ${dockPanel === 'conversations' && !chatThreadOpen ? 'is-chat-inbox' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
+      {dockPanel === 'conversations' && <div className="simatu-chat-attachment-slot">
+        {chatThreadOpen && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
         </div>}
