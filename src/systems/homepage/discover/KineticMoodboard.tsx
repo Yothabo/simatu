@@ -743,8 +743,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         savedDiscoveries={savedDiscoveries}
         onSavedDiscoverySelect={openDiscovery}
         categories={marketItems}
-        placeholder="Search subcategories…"
-        ariaLabel="Search subcategories"
+        placeholder="What service are you looking for?"
+        ariaLabel="Search for a service"
         recentCategories={recentCategories}
         activeCategory={selectedCategory}
         onCategorySelect={(category) => { recordVisitedCategory(category); selectCategory(category); }}
