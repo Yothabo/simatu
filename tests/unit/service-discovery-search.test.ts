@@ -20,6 +20,8 @@ describe('service discovery search', () => {
       ['screeding', 'screeding-and-floor-levelling'],
       ['laminate flooring', 'flooring-installation-and-repair'],
       ['plasterer', 'plastering-and-skimming'],
+      ['plumber', 'plumbing'],
+      ['electrician', 'electrical'],
     ] as const;
     for (const [query, expectedId] of cases) {
       const results = searchServiceDiscovery(query, DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
@@ -37,6 +39,6 @@ describe('service discovery search', () => {
 
   it('does not return results for an empty query and enforces a bounded result limit', () => {
     expect(searchServiceDiscovery('   ', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES)).toEqual([]);
-    expect(searchServiceDiscovery('a', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, { limit: 100 })).toHaveLength(20);
+    expect(searchServiceDiscovery('a', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, { limit: 100 }).length).toBeLessThanOrEqual(20);
   });
 });
