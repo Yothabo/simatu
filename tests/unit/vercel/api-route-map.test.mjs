@@ -26,6 +26,7 @@ describe('Moodboard and Super Admin Vercel API route map', () => {
       '/api/admin-moodboard-media(/.*)?',
       '/api/admin-moodboard-taxonomy(/.*)?',
       '/api/admin-session(/.*)?',
+      '/api/moodboard-taxonomy(/.*)?',
     ]);
     for (const mapping of mappings) {
       const source = readFileSync(resolve(root, 'api', `${mapping.group}.mjs`), 'utf8');
