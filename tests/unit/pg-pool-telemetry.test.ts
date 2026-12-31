@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { instrumentPgPool, poolSnapshot } from '../../netlify/functions/_shared/pg-pool-telemetry.mjs';
+import { instrumentPgPool, poolSnapshot } from '../../server/functions/_shared/pg-pool-telemetry.mjs';
 
 describe('PostgreSQL pool telemetry', () => {
   afterEach(() => vi.restoreAllMocks());
