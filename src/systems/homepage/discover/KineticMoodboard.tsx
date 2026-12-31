@@ -3,7 +3,7 @@ import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
-import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 
 export interface MoodboardItem {
   id: string;
@@ -47,6 +47,38 @@ const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
 const MOODBOARD_RETURN_POSITION_KEY = 'simatu-discover-return';
+const MOODBOARD_TILE_COUNT = 64;
+
+export const MOODBOARD_SUBCATEGORY_TILE_MANIFEST: MoodboardItem[] = (() => {
+  const selected: MoodboardItem[] = [];
+  const selectedKeys = new Set<string>();
+  for (let round = 0; selected.length < MOODBOARD_TILE_COUNT; round += 1) {
+    let foundInRound = false;
+    for (const market of DISCOVERY_MARKETS) {
+      const subcategory = DISCOVERY_SUBCATEGORIES[market.id]?.[round];
+      if (!subcategory) continue;
+      const key = `${market.id}-${subcategory.id}`;
+      if (selectedKeys.has(key)) continue;
+      selectedKeys.add(key);
+      const index = selected.length;
+      selected.push({
+        id: key,
+        image: subcategory.image,
+        imageJxl: subcategory.imageJxl,
+        alt: subcategory.alt,
+        category: market.category,
+        title: subcategory.title,
+        position: { row: Math.floor(index / 8), column: index % 8 },
+        shape: { rows: 1, columns: 1 },
+        destination: { kind: 'subcategory', categorySlug: market.id, subcategorySlug: subcategory.id },
+      });
+      foundInRound = true;
+      if (selected.length >= MOODBOARD_TILE_COUNT) break;
+    }
+    if (!foundInRound) break;
+  }
+  return selected;
+})();
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
@@ -299,10 +331,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     if (items) return items;
     if (adminMode) return boardTilePool;
     const visibleCategories = new Set(marketItems.map((market) => market.id));
-    const managedCategories = new Map(marketItems.map((market) => [market.id, market]));
-    return MOODBOARD_TILE_MANIFEST
-      .filter((entry) => visibleCategories.has(entry.categorySlug))
-      .map((entry) => entry.subcategorySlug ? entry.item : managedCategories.get(entry.item.id) || entry.item);
+    return MOODBOARD_SUBCATEGORY_TILE_MANIFEST.filter((item) => {
+      const categorySlug = item.destination?.categorySlug || '';
+      return visibleCategories.has(categorySlug);
+    }).map((item) => {
+      const market = marketItems.find((entry) => entry.id === item.destination?.categorySlug);
+      return market ? { ...item, category: market.category } : item;
+    });
   }, [adminMode, boardTilePool, items, marketItems]);
   const homepageTiles = useMemo(() => allTiles.slice(0, MOODBOARD_TILE_COUNT), [allTiles]);
   const tiles = useMemo(
