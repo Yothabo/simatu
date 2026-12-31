@@ -138,18 +138,17 @@ export async function requireAdmin(
            a.role,
            a.store_id,
            a.is_active,
-           s.slug AS store_slug,
-           s.is_active AS store_is_active,
            app_session.id AS app_session_id,
            app_session.ended_at AS app_session_ended_at,
            app_session.revoked_at AS app_session_revoked_at
          FROM public.admins a
-         LEFT JOIN public.stores s ON s.id = a.store_id
          LEFT JOIN public.admin_sessions app_session
            ON app_session.supabase_session_id = $2
           AND app_session.admin_id = a.id
          WHERE a.id = $1
            AND a.is_active IS TRUE
+           AND a.role = 'super_admin'
+           AND a.store_id IS NULL
          LIMIT 1`,
         [user.id, supabaseSessionId]
       );
@@ -171,17 +170,7 @@ export async function requireAdmin(
     }
 
     const admin = result.rows[0];
-    if (admin.role === 'super_admin') {
-      if (admin.store_id !== null) {
-        outcome = 'invalid_super_admin_store';
-        return null;
-      }
-    } else if (admin.role === 'store_admin') {
-      if (!admin.store_id || !admin.store_slug || admin.store_is_active !== true) {
-        outcome = 'invalid_store_admin_scope';
-        return null;
-      }
-    } else {
+    if (admin.role !== 'super_admin' || admin.store_id !== null) {
       outcome = 'invalid_admin_role';
       return null;
     }

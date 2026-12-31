@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type * as React from 'react';
 import { buildAdminThemeStyle } from '../../design-system/themes/admin';
 import '../../design-system/styles/admin-typography.css';
@@ -6,40 +6,18 @@ import '../../design-system/styles/admin-spacing.css';
 import '../../design-system/styles/admin-theme.css';
 import '../../design-system/components/AdminButton/AdminButton.css';
 import '../../design-system/components/AdminRow/AdminRow.css';
-import type { Tab } from '../../features/admin/types/admin.types';
-import AdminBottomNavigation from '../../features/admin/components/AdminBottomNavigation';
 import { useAdminAuth } from '../../features/admin/hooks/useAdminAuth';
-import { useAdminActivity } from '../../features/admin/hooks/useAdminActivity';
+import SimatuMarketplaceAdmin from '../../features/admin/components/SimatuMarketplaceAdmin';
 import { getAdminPageAuthScreen } from './components/AdminPageAuthScreen';
-import AdminPageHeader from './components/AdminPageHeader';
-import AdminPageDashboard from './components/AdminPageDashboard';
+import { AdminAccessDeniedScreen } from './AdminDeniedScreens';
 
 export default function AdminPage() {
   const {
     session, admin, isAdmin, isChecking, isLoggingIn, loginError, authError,
     clearLoginError, retryAuthorization, login, logout,
   } = useAdminAuth();
-  const activityData = useAdminActivity(isAdmin, session?.user.id ?? null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [activeTab, setActiveTab] = useState<Tab>('overview');
-  const [adminTheme, setAdminTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      return localStorage.getItem('simatu-admin-theme') === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('simatu-admin-theme', adminTheme);
-    } catch {
-      // Theme remains usable when browser storage is unavailable.
-    }
-  }, [adminTheme]);
-
-  useEffect(() => { window.scrollTo(0, 0); }, [activeTab]);
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,44 +31,37 @@ export default function AdminPage() {
   });
   if (authScreen) return authScreen;
   if (!session) return null;
-
-  const userName =
-    session.user.user_metadata?.first_name ??
-    session.user.user_metadata?.full_name ??
-    session.user.user_metadata?.name ??
-    session.user.email?.split('@')[0] ??
-    'Admin';
-  const isMoodboard = activeTab === 'marketplace';
+  if (admin?.role !== 'super_admin') return <AdminAccessDeniedScreen onLogout={logout} />;
 
   return (
     <main
-      className={isMoodboard ? 'admin-scope admin-marketplace-admin-viewport' : 'admin-scope min-h-screen bg-white'}
-      data-theme={adminTheme}
-      style={isMoodboard
-        ? { ...buildAdminThemeStyle(adminTheme), height: '100dvh', maxHeight: '100dvh', minHeight: 0, overflow: 'hidden', padding: 0, margin: 0, background: '#111' }
-        : buildAdminThemeStyle(adminTheme)}
+      className="admin-scope admin-marketplace-admin-viewport"
+      data-theme="dark"
+      style={{
+        ...buildAdminThemeStyle('dark'),
+        width: '100%',
+        height: '100dvh',
+        maxHeight: '100dvh',
+        minHeight: 0,
+        overflow: 'hidden',
+        padding: 0,
+        margin: 0,
+        background: '#111',
+      }}
     >
-      {!isMoodboard && (
-        <AdminPageHeader
-          email={session.user.email?.split('@')[0] || 'Admin'}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          adminTheme={adminTheme}
-          setAdminTheme={setAdminTheme}
-          onLogout={logout}
-        />
-      )}
-      <AdminPageDashboard
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        admin={admin}
-        session={session}
-        userName={userName}
-        activityData={activityData}
-      />
-      {!isMoodboard && (
-        <AdminBottomNavigation activeTab={activeTab} onTabChange={setActiveTab} adminRole={admin?.role} />
-      )}
+      <header style={{
+        position: 'absolute', zIndex: 80, top: 10, right: 14,
+        display: 'flex', alignItems: 'center', gap: 12,
+        color: '#fff', fontSize: 12,
+      }}>
+        <span>Super Admin</span>
+        <button type="button" onClick={() => void logout()} style={{
+          border: '1px solid rgba(255,255,255,.35)', borderRadius: 999,
+          padding: '7px 12px', background: 'rgba(0,0,0,.55)', color: '#fff',
+          cursor: 'pointer',
+        }}>Sign out</button>
+      </header>
+      <SimatuMarketplaceAdmin accessToken={session.access_token} onReturn={() => {}} />
     </main>
   );
 }

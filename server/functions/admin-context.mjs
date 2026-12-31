@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import { requireAdmin } from './_shared/auth.mjs';
 import { marketplaceDbSsl, runtimeDatabaseUrl } from './_shared/marketplace-db-ssl.mjs';
-import { instrumentPgPool, poolSnapshot } from './_shared/pg-pool-telemetry.mjs';
+import { instrumentPgPool } from './_shared/pg-pool-telemetry.mjs';
 
 const pool = instrumentPgPool(new Pool({
   connectionString: runtimeDatabaseUrl(),
@@ -35,7 +35,6 @@ export default async (request) => {
   const { requestId, flowId } = requestContext(request);
   const requestStartedAt = Date.now();
   let client;
-  let metadataClient;
   let databaseCommitted = false;
   let outcome = 'error';
 
@@ -113,44 +112,6 @@ export default async (request) => {
       }));
     }
 
-    const storeSql = `SELECT slug, created_at
-      FROM public.stores
-      WHERE ($1::text IS NULL OR slug = $1)
-      ORDER BY created_at ASC`;
-    const storeParams = [admin.role === 'store_admin' ? admin.store_slug : null];
-    let storeResult;
-
-    if (client) {
-      const queryStartedAt = Date.now();
-      storeResult = await client.query(storeSql, storeParams);
-      console.info('[admin-context-timing]', JSON.stringify({
-        requestId, flowId, stage: 'store_metadata_query_in_transaction',
-        durationMs: Date.now() - queryStartedAt,
-        rowCount: storeResult.rowCount,
-      }));
-    } else {
-      const acquireStartedAt = Date.now();
-      metadataClient = await pool.connect();
-      console.info('[admin-context-timing]', JSON.stringify({
-        requestId, flowId, stage: 'store_metadata_pool_acquire',
-        durationMs: Date.now() - acquireStartedAt,
-        outcome: 'acquired',
-        ...poolSnapshot(pool),
-      }));
-      const queryStartedAt = Date.now();
-      storeResult = await metadataClient.query(storeSql, storeParams);
-      console.info('[admin-context-timing]', JSON.stringify({
-        requestId, flowId, stage: 'store_metadata_query',
-        durationMs: Date.now() - queryStartedAt,
-        rowCount: storeResult.rowCount,
-        ...poolSnapshot(pool),
-      }));
-    }
-
-    const storeCreatedAt = Object.fromEntries(
-      storeResult.rows.map(store => [store.slug, new Date(store.created_at).toISOString()])
-    );
-
     if (client) {
       await client.query('COMMIT');
       databaseCommitted = true;
@@ -159,10 +120,8 @@ export default async (request) => {
     return json({
       admin: {
         id: admin.id, email: admin.email, role: admin.role,
-        storeId: admin.store_id, storeSlug: admin.store_slug,
       },
       sessionId: appSessionId,
-      storeCreatedAt,
     }, 200, requestId);
   } catch (error) {
     if (client && !databaseCommitted) await client.query('ROLLBACK').catch(() => {});
@@ -171,7 +130,6 @@ export default async (request) => {
     }));
     return json({ error: 'Unable to verify admin access.' }, 500, requestId);
   } finally {
-    metadataClient?.release();
     client?.release();
     console.info('[admin-context-timing]', JSON.stringify({
       requestId, flowId, stage: 'request_total',

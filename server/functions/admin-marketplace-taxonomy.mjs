@@ -33,19 +33,6 @@ export default async (request) => {
   if (!admin) return json({ error: 'Authentication required.' }, 401);
   if (admin.role !== 'super_admin') return json({ error: 'Only platform administrators may manage marketplace taxonomy.' }, 403);
 
-  if (request.method === 'GET' && new URL(request.url).searchParams.get('serviceTaxonomy') === '1') {
-    try {
-      const [categories, subcategories] = await Promise.all([
-        pool.query('SELECT * FROM public.service_taxonomy_categories ORDER BY sort_order, slug'),
-        pool.query('SELECT * FROM public.service_taxonomy_subcategories ORDER BY category_slug, sort_order, slug'),
-      ]);
-      return json({ categories: categories.rows, subcategories: subcategories.rows, taxonomy_version: 1 });
-    } catch (error) {
-      console.error('[admin-marketplace-taxonomy] service taxonomy read failed', error?.code || error?.message);
-      return json({ error: 'Unable to load service taxonomy.' }, 500);
-    }
-  }
-
   if (request.method === 'GET') {
     try {
       const [categories, subcategories] = await Promise.all([
@@ -80,30 +67,6 @@ export default async (request) => {
 
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body.' }, 400); }
-  if (request.method === 'PATCH' && ['service_category', 'service_subcategory'].includes(body?.type)) {
-    const categoryFields = ['discovery_visible', 'provider_onboarding_enabled', 'service_publishing_enabled', 'booking_request_enabled', 'waitlist_enabled', 'negotiation_enabled'];
-    const subcategoryFields = categoryFields;
-    const fields = body.type === 'service_category' ? categoryFields : subcategoryFields;
-    const slug = String(body?.slug || '');
-    if (!slugPattern.test(slug)) return json({ error: 'A valid taxonomy slug is required.' }, 400);
-    const supplied = fields.filter((field) => Object.prototype.hasOwnProperty.call(body, field));
-    if (!supplied.length || supplied.some((field) => typeof body[field] !== 'boolean')) {
-      return json({ error: 'Provide at least one capability switch with a boolean value.' }, 400);
-    }
-    const table = body.type === 'service_category' ? 'service_taxonomy_categories' : 'service_taxonomy_subcategories';
-    const assignments = supplied.map((field, index) => `${field} = ${index + 2}`).join(', ');
-    try {
-      const result = await pool.query(
-        `UPDATE public.${table} SET ${assignments}, updated_at = NOW() WHERE slug = $1 RETURNING *`,
-        [slug, ...supplied.map((field) => body[field])],
-      );
-      return result.rowCount ? json({ taxonomy: result.rows[0] }) : json({ error: 'Service taxonomy entry not found.' }, 404);
-    } catch (error) {
-      console.error('[admin-marketplace-taxonomy] service capability update failed', error?.code || error?.message);
-      return json({ error: 'Unable to update service taxonomy capabilities.' }, 500);
-    }
-  }
-
   const type = body?.type;
   if (!['category','subcategory'].includes(type)) return json({ error: 'Type must be category or subcategory.' }, 400);
   const id = String(body?.id || '');
