@@ -7,5 +7,12 @@
     "name": "CI TypeScript, unit tests, architecture checks and production build",
     "status": "passed",
     "details": "GitHub Actions Simatu Build Verification run 52889023434 completed successfully for commit 881ed58516889391cbadcbf7240347828e365d2d. Includes task validation/guard, TypeScript, unit tests, architecture checks, Vite production build and bundle-size checks."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T02:51:39.863Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52889348976",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52889348976"
   }
 }
