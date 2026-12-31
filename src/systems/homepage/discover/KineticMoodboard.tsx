@@ -5,6 +5,7 @@ import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPositio
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 import { searchServiceDiscovery } from '../../../domain/marketplace/service-discovery-search';
+import ServiceRequestComposer from './ServiceRequestComposer';
 
 export interface MoodboardItem {
   id: string;
@@ -735,7 +736,34 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard.has-category-selection{display:flex;flex-direction:column}
         .kinetic-moodboard.has-category-selection .kinetic-moodboard__viewport.has-selected-category{position:relative;inset:auto;flex:0 0 30dvh;width:100%;height:30dvh;min-height:0;transition:none}
         .kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-panel{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;flex:1 1 0%;width:100%;min-height:0;transition:none}
-        /* Keep tile painting isolated so image hover/reveal work stays local. */
+.kinetic-moodboard__subcategory-panel{padding:var(--hp-size-18) var(--hp-size-20) max(var(--hp-size-20),env(safe-area-inset-bottom));}
+        .service-request-composer{flex:0 0 auto;width:100%;max-width:860px;margin:auto auto 0;padding:var(--hp-size-18);box-sizing:border-box;border:1px solid var(--hp-color-border-strong);border-radius:var(--hp-size-18);background:var(--hp-color-surface);color:var(--hp-color-text);box-shadow:0 var(--hp-size-10) var(--hp-size-30) rgba(0,0,0,.12)}
+        .service-request-composer__heading{margin:0 0 var(--hp-size-10);font:var(--hp-font-weight-semibold) var(--hp-font-size-base)/1.25 var(--hp-font-family);letter-spacing:-.01em}
+        .service-request-composer__input{display:block;width:100%;min-height:64px;max-height:140px;resize:vertical;padding:0;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.55 var(--hp-font-family)}
+        .service-request-composer__input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
+        .service-request-composer__input:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:4px;border-radius:4px}
+        .service-request-composer__actions{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-12);margin-top:var(--hp-size-12);padding-top:var(--hp-size-12);border-top:1px solid var(--hp-color-border)}
+        .service-request-composer__tools{display:flex;align-items:center;gap:var(--hp-size-8)}
+        .service-request-composer__tool{display:grid;place-items:center;width:var(--hp-size-40);height:var(--hp-size-40);padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text-muted);cursor:pointer;transition:background .2s ease,color .2s ease}
+        .service-request-composer__tool:hover:not(:disabled){background:var(--hp-color-background);color:var(--hp-color-text)}
+        .service-request-composer__tool:disabled{opacity:.35;cursor:not-allowed}
+        .service-request-composer__tool svg{width:21px;height:21px}
+        .service-request-composer__tool.is-recording{background:rgba(220,55,65,.12);color:#e14d58}
+        .service-request-composer__recording-dot{width:12px;height:12px;border-radius:50%;background:#e14d58;box-shadow:0 0 0 5px rgba(225,77,88,.14);animation:service-request-pulse 1.1s ease-in-out infinite}
+        @keyframes service-request-pulse{50%{opacity:.45;transform:scale(.82)}}
+        .service-request-composer__send{display:inline-flex;align-items:center;justify-content:center;gap:var(--hp-size-8);min-width:88px;height:var(--hp-size-42);padding:0 var(--hp-size-16);border:0;border-radius:var(--hp-radius-pill);background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1 var(--hp-font-family);cursor:pointer;transition:opacity .2s ease,transform .2s ease}
+        .service-request-composer__send:disabled{opacity:.35;cursor:not-allowed}
+        .service-request-composer__send:not(:disabled):active{transform:scale(.97)}
+        .service-request-composer__send svg{width:17px;height:17px}
+        .service-request-composer__attachments{display:flex;align-items:center;flex-wrap:wrap;gap:var(--hp-size-8);margin-top:var(--hp-size-10)}
+        .service-request-composer__image{position:relative;width:48px;height:48px;overflow:hidden;border-radius:var(--hp-size-8);background:var(--hp-color-background)}
+        .service-request-composer__image img{display:block;width:100%;height:100%;object-fit:cover}
+        .service-request-composer__image button,.service-request-composer__voice-note button{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+        .service-request-composer__image button{position:absolute;top:3px;right:3px}
+        .service-request-composer__voice-note{display:flex;align-items:center;gap:var(--hp-size-8);min-height:36px;padding:0 var(--hp-size-10);border-radius:var(--hp-radius-pill);background:var(--hp-color-background);font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1 var(--hp-font-family)}
+        .service-request-composer__error{margin:var(--hp-size-8) 0 0;color:#e14d58;font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        @media(max-width:640px){.kinetic-moodboard__subcategory-panel{gap:var(--hp-size-12);padding:var(--hp-size-14) var(--hp-size-12) max(var(--hp-size-14),env(safe-area-inset-bottom))}.service-request-composer{margin-top:auto;padding:var(--hp-size-14);border-radius:var(--hp-size-16)}.service-request-composer__input{min-height:54px;max-height:112px}.service-request-composer__heading{font-size:var(--hp-font-size-sm)}}
+                /* Keep tile painting isolated so image hover/reveal work stays local. */
         .kinetic-moodboard__tile{contain:paint}
         .kinetic-moodboard__board{backface-visibility:hidden;-webkit-backface-visibility:hidden}
         .kinetic-moodboard__tile img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -806,8 +834,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         </div>
       </div>
       {!adminMode && selectedCategoryItem && (
-        <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} subcategories`}>
-          <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a subcategory" onScroll={handleSubcategoryTrackScroll}>
+        <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} services`}>
+          <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a service" onScroll={handleSubcategoryTrackScroll}>
             {orderedSelectedCategorySubcategories.map((subcategory) => (
               <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip"
                 aria-pressed={selectedSubcategory === subcategory.id} onClick={() => setSelectedSubcategory(subcategory.id)}>
@@ -815,6 +843,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               </button>
             ))}
           </div>
+          {selectedSubcategory && (
+            <ServiceRequestComposer
+              category={selectedCategoryItem.category}
+              subcategory={selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory}
+            />
+          )}
         </div>
       )}
 
