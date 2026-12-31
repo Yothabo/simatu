@@ -136,7 +136,6 @@ export async function requireAdmin(
            a.id,
            a.email,
            a.role,
-           a.store_id,
            a.is_active,
            app_session.id AS app_session_id,
            app_session.ended_at AS app_session_ended_at,
@@ -148,7 +147,6 @@ export async function requireAdmin(
          WHERE a.id = $1
            AND a.is_active IS TRUE
            AND a.role = 'super_admin'
-           AND a.store_id IS NULL
          LIMIT 1`,
         [user.id, supabaseSessionId]
       );
@@ -170,7 +168,7 @@ export async function requireAdmin(
     }
 
     const admin = result.rows[0];
-    if (admin.role !== 'super_admin' || admin.store_id !== null) {
+    if (admin.role !== 'super_admin') {
       outcome = 'invalid_admin_role';
       return null;
     }
@@ -229,13 +227,6 @@ export async function recordAdminSessionHeartbeat(pool, admin) {
   );
   return result.rowCount > 0;
 }
-export function canAccessStore(admin, storefront) {
-  if (!admin || !storefront) return false;
-
-  if (admin.role === 'super_admin') return true;
-
-  return (
-    admin.role === 'store_admin' &&
-    admin.store_slug === storefront
-  );
+export function canAccessStore(admin) {
+  return Boolean(admin?.role === 'super_admin');
 }
