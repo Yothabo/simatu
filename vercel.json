@@ -37,11 +37,11 @@
     },
     {
       "src": "/api/calendar(/.*)?",
-      "dest": "/api/calendar.mjs?__simatu_route=calendar$1"
+      "dest": "/api/calendar.mjs"
     },
     {
       "src": "/api/calendar-reminders(/.*)?",
-      "dest": "/api/calendar-reminders.mjs?__simatu_route=calendar-reminders$1"
+      "dest": "/api/calendar-reminders.mjs"
     },
     {
       "src": "/assets/(.*)",
