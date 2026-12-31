@@ -7,7 +7,7 @@ import {
   isMarketplaceMediaUploadWithinLimit,
   isMarketplaceMediaRequestWithinLimit,
 } from '../../server/functions/admin-moodboard-media.mjs';
-import { isOptimizedMarketplaceImagePairWithinLimit } from '../../src/systems/media/marketplaceImageOptimizer';
+import { isOptimizedMoodboardImagePairWithinLimit } from '../../src/systems/media/moodboardImageOptimizer';
 
 function makeJpeg({ width = 32, height = 16, endMarker = true } = {}) {
   const frame = Buffer.from([
@@ -112,18 +112,18 @@ describe('Vercel Moodboard media ingress limits', () => {
   it('allows a JPEG/JXL pair up to the exact 4 MiB combined payload limit', () => {
     expect(isMarketplaceMediaUploadWithinLimit(2 * MiB, 2 * MiB)).toBe(true);
     expect(isMarketplaceMediaUploadWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
-    expect(isOptimizedMarketplaceImagePairWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
+    expect(isOptimizedMoodboardImagePairWithinLimit(3 * MiB, 1 * MiB)).toBe(true);
   });
 
   it('rejects a JPEG/JXL pair one byte above the combined limit', () => {
     expect(isMarketplaceMediaUploadWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
-    expect(isOptimizedMarketplaceImagePairWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
+    expect(isOptimizedMoodboardImagePairWithinLimit(2 * MiB, (2 * MiB) + 1)).toBe(false);
   });
 
   it('rejects empty, invalid and individually oversized image variants', () => {
     for (const pair of [[0, 1], [1, 0], [-1, 1], [1.5, 1], [5 * MiB + 1, 1]]) {
       expect(isMarketplaceMediaUploadWithinLimit(pair[0], pair[1])).toBe(false);
-      expect(isOptimizedMarketplaceImagePairWithinLimit(pair[0], pair[1])).toBe(false);
+      expect(isOptimizedMoodboardImagePairWithinLimit(pair[0], pair[1])).toBe(false);
     }
   });
 
