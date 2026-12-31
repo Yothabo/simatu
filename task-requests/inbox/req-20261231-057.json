@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-057",
+  "command": "amend-scope",
+  "taskId": "SIM-066",
+  "args": {
+    "add": "database/audits",
+    "reason": "Replace the retired commerce security inventory with assertions for the Moodboard and single-Super-Admin database foundation."
+  }
+}
