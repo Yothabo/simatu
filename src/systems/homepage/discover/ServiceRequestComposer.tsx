@@ -479,8 +479,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 .simatu-attachment-toggle svg{transition:transform .24s ease}
         .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
-        .simatu-attachment-expansion.is-floating-attachments{position:absolute;left:10px;right:10px;bottom:140px;z-index:5;height:auto!important;max-height:min(240px,calc(var(--simatu-visible-height,100dvh) - 180px));overflow:visible;pointer-events:none}
-        .simatu-attachment-expansion.is-floating-attachments .simatu-attachment-expansion-inner{height:auto;min-height:0;max-height:inherit;overflow:visible}
+        .simatu-attachment-expansion.is-floating-attachments{position:fixed!important;left:50%;right:auto;bottom:calc(var(--simatu-dock-bottom,8px) + 122px);width:min(560px,calc(100vw - 48px));z-index:25;height:auto!important;max-height:min(240px,calc(var(--simatu-visible-height,100dvh) - 180px));overflow:visible;transform:translateX(-50%);pointer-events:none}
+        .simatu-attachment-expansion.is-floating-attachments .simatu-attachment-expansion-inner{height:auto!important;min-height:0;max-height:inherit;overflow:visible}
         .simatu-attachment-expansion.is-floating-attachments.is-open{pointer-events:auto}
         .simatu-client-dock:has(.simatu-attachment-expansion.is-floating-attachments){overflow:visible}
         .simatu-request-area.is-hidden{display:none}
