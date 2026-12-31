@@ -1,447 +1,195 @@
-# Customer Data Capture and Consent Standards
+# Client and Provider Data Capture and Consent Standards
 
-## Document Control
+**Document ID:** DOC-IMP-CC-001  
+**Version:** 2.0 (draft for approval)  
+**Status:** Draft — service-marketplace alignment  
+**Owner:** Information Officer / Product governance  
+**Approving authority:** Platform owner, following privacy/legal review  
+**Jurisdictional baseline:** South Africa (POPIA)  
+**Review:** Before each new collection flow and at least annually
 
-| Field | Value |
-|---|---|
-| Status | DRAFT |
-| Version | 0.1 |
-| Last Updated | 2026-11-07 |
-| Document Owner | Platform Owner |
-| Review Status | Pending |
-| Classification | Internal |
-| Document ID | DOC-IMP-631BAA89EA |
-| Category | Implementation |
-| Approving Authority | Not recorded |
-| Creation Date | Not recorded |
-| Effective Date | Not recorded |
-| Review Date | Not recorded |
+## 1. Purpose and scope
 
-## 1. Purpose
+This standard defines how Simatu should design future collection and use of personal information about clients and independent service providers.
 
-This document defines how the platform and participating stores collect, use, access, share and retain customer information.
+The approved product direction is a service-provider-only marketplace. These standards replace assumptions about store accounts, product purchases, orders, inventory, delivery and store-level customer databases.
 
-It establishes consistent controls for customer data capture across independent storefronts, WhatsApp-based commerce, order processing, customer support and future platform capabilities.
+This is a design standard, not an authorisation to build client/provider accounts, profile screens, enquiries, messaging, bookings, reservations, availability, deposits, payments, notifications or marketing features. Each future collection flow requires a documented purpose, lawful basis, privacy notice, data minimisation assessment, security review and approval.
 
-The objective is to collect only information necessary for legitimate business purposes, protect customer privacy and maintain clear accountability for data handling.
+## 2. Governing requirements
 
-## 2. Scope
+All collection must comply with POPIA and other applicable law. The design must:
+- identify the responsible party for the processing activity;
+- document the purpose and applicable lawful basis;
+- collect only adequate, relevant and non-excessive information;
+- provide a clear notice at or before collection;
+- restrict access and protect information;
+- maintain accuracy and appropriate retention/deletion;
+- respect data-subject rights; and
+- assess operator, recipient and cross-border arrangements.
 
-This standard applies to:
+Consent is not the default legal basis for every processing activity. Where consent is relied on, it must be voluntary, specific, informed, demonstrable and withdrawable. A service contract, legal obligation or another lawful basis may be relevant depending on the actual facts. Legal review must determine the correct basis; interface wording cannot manufacture a lawful basis.
 
-- The platform owner and authorised platform personnel.
-- Participating stores.
-- Store Admins and employees.
-- Frontend and backend developers.
-- Third-party service providers processing customer information.
-- Customer information collected through storefronts, WhatsApp and other approved channels.
+## 3. Collection design gate
 
-It applies to personal information processed by the platform or a participating store, whether collected electronically or through an approved manual process.
+Before adding a field or collection step, document:
+1. the exact purpose and user benefit;
+2. whether the information is personal or special personal information;
+3. whether the purpose can be achieved with less information;
+4. whether collection is required or optional;
+5. the responsible party/operator roles;
+6. the lawful basis and any required authorisation/consent;
+7. the notice shown at collection;
+8. who can access and receive the information;
+9. storage location, security and cross-border implications;
+10. retention trigger, period and deletion method;
+11. data-subject rights and support route; and
+12. risks to clients, providers and vulnerable people.
 
-## 3. Governing Principles
+Reject fields collected only because they may be useful later. Avoid making optional information a condition of access to unrelated functionality.
 
-Customer data handling must follow these principles:
+## 4. Client information — purpose-limited categories
 
-1. Collect only information needed for a defined purpose.
-2. Explain the purpose of collection before or when information is collected.
-3. Use information only for authorised purposes.
-4. Keep customer information accurate and reasonably up to date.
-5. Restrict access according to business responsibility.
-6. Protect information against unauthorised access, disclosure, alteration and loss.
-7. Retain information only for an approved and justified period.
-8. Respect customer rights and valid objections.
-9. Maintain evidence of consent where consent is the applicable legal basis.
-10. Do not assume that information supplied for an order can automatically be used for marketing.
+Future client data collection may include the following only where necessary for a defined service or legal purpose:
 
-## 4. Applicable Legal and Regulatory Requirements
-
-The platform and participating stores must obtain appropriate South African legal advice on applicable privacy and data protection obligations, including the Protection of Personal Information Act (POPIA).
-
-Where a store serves customers in other jurisdictions, additional privacy and consumer protection requirements may apply.
-
-This document establishes internal operating standards. It does not replace legal advice or determine the legal status of each party in every processing arrangement.
-
-The platform owner must maintain an appropriate assessment of the responsibilities of the platform and participating stores, including whether each party acts as a responsible party, operator or another legally recognised role for a particular processing activity.
-
-## 5. Data Classification
-
-Customer information must be classified according to sensitivity and business impact.
-
-| Classification | Examples | Handling |
+| Category | Examples | Design rule |
 |---|---|---|
-| Public | Public product and store information | May be displayed publicly when approved. |
-| Internal | Non-public operational customer references | Restricted to authorised personnel. |
-| Confidential | Customer names, contact details, order history and addresses | Access-controlled and protected. |
-| Highly Restricted | Identity documents, sensitive payment evidence and other high-risk personal information | Strictly limited access and additional safeguards. |
+| Contact and identity | Name, chosen contact method, limited identity details | Collect only what is needed to respond, authenticate or contract |
+| Service context | Requested category, service description, relevant location type, remote/on-site preference | Do not collect a full home address before it is necessary |
+| Scheduling | Availability windows or agreed appointment details | Collect only when a scheduling capability is separately approved |
+| Service-specific details | Measurements, access requirements, relevant constraints | Avoid sensitive details unless necessary and lawfully justified |
+| Safety/access | Information needed to perform a service safely | Restrict access; never collect broad health or vulnerability data by default |
+| Complaint/support | Description, reference, relevant evidence and safe contact route | Separate from marketing and apply case-specific retention |
+| Preferences | Language or accessibility preference | Optional unless genuinely required for an accommodation |
 
-Classification must reflect the actual information and applicable legal requirements.
+Do not assume every client needs a permanent account. A one-time service request may be possible with a lower-data collection method; product design must assess this before choosing an identity model.
 
-## 6. Data Collection Requirements
+## 5. Provider information — purpose-limited categories
 
-Before collecting customer information, the responsible store or platform function must identify:
+Future provider collection may include:
+- individual name and contact details;
+- business/legal-entity details where relevant;
+- service categories, descriptions, scope and service area;
+- pricing or estimate basis and material additional charges;
+- qualifications, licences, registration or permits required for the selected category;
+- insurance evidence where legally required or proportionate;
+- payment details only if a separately approved lawful payment flow requires them;
+- policy attestations and records of provider consent/acknowledgement where appropriate; and
+- complaint, safety or enforcement information where necessary and lawfully handled.
 
-- What information is required.
-- Why it is required.
-- Which party is collecting it.
-- Which party will use it.
-- Whether another service provider will process it.
-- How long it needs to be retained.
-- How customers can exercise applicable rights.
+Do not collect identity documents, criminal-history data, biometric data, health data or other special personal information by default. A proposed check requires a documented purpose, necessity, lawful authority/basis, proportionality, safeguards, restricted access, retention and deletion plan, plus legal review. A provider's consent alone does not automatically make otherwise unlawful or excessive processing permissible.
 
-Collection interfaces and manual processes must not request unnecessary personal information.
+## 6. Special personal information and children
 
-Optional information must be clearly distinguished from information required to complete a transaction or provide a requested service.
+Special personal information and information about children receive heightened protection under POPIA. Do not design their collection into a generic profile or enquiry form.
 
-## 7. Customer Data Categories
+Where a service category genuinely requires such information:
+- identify the specific statutory condition or authorisation;
+- assess whether the purpose can be met without collection;
+- determine who may lawfully consent or act;
+- restrict collection, access, disclosure and retention;
+- assess safeguarding and mandatory reporting duties; and
+- obtain specialist legal/privacy approval before launch.
 
-Depending on the transaction and service, the platform may process:
+Do not infer a person's health status, disability, religion, race, criminal history or other sensitive characteristic from service choices or behavioural data.
 
-### 7.1 Contact Information
+## 7. Privacy notice at collection
 
-- Customer name.
-- Telephone number.
-- Email address.
+At or before collection, provide a concise notice with a link to fuller details. It should explain:
+- the responsible party's identity and contact route;
+- the information requested and whether each field is required;
+- the specific purpose and lawful basis/justification;
+- consequences of not providing required information;
+- recipients, providers and relevant operator arrangements;
+- any cross-border processing where applicable;
+- retention principles;
+- data-subject rights and how to exercise them; and
+- how to complain to the Information Regulator.
 
-### 7.2 Order Information
+Notices must be readable, accessible and appropriate to the collection context. Do not hide material processing details in an unrelated terms page.
 
-- Order reference.
-- Products and variants purchased.
-- Quantities.
-- Order dates.
-- Order status.
-- Payment and fulfilment status.
+## 8. Consent records and withdrawal
 
-### 7.3 Delivery and Collection Information
+Where consent is the appropriate basis, record enough to demonstrate:
+- the identity or account context of the person consenting;
+- the specific purpose and channel;
+- the notice and consent wording/version shown;
+- the affirmative action and timestamp;
+- the collection source and relevant context; and
+- withdrawal or change history.
 
-- Delivery address, where required.
-- Collection arrangements.
-- Delivery instructions.
-- Relevant communication history.
+Consent must not be bundled across unrelated purposes. Do not use pre-ticked boxes, forced consent for unrelated processing, deceptive wording or obstructive withdrawal. Withdrawal does not retrospectively invalidate processing that was lawful before withdrawal, but future processing relying on that consent must stop unless another lawful basis applies and is properly assessed.
 
-### 7.4 Customer Support Information
+Do not treat acceptance of service terms, an enquiry, provider/client contact or a completed service as blanket consent to marketing.
 
-- Support enquiries.
-- Complaints.
-- Order-related correspondence.
-- Resolution history.
+## 9. Service communications and direct marketing
 
-### 7.5 Marketing Preferences
+Service communications are messages necessary to respond to a request, arrange or perform an agreed service, handle a complaint or meet a legal duty. Direct marketing promotes products, services or commercial offers.
 
-- Marketing consent status.
-- Communication channel preferences.
-- Subscription and withdrawal history.
-- Relevant consent timestamps and records.
+The future design must:
+- separate service communications from marketing preferences;
+- record the legal basis for each marketing channel;
+- apply POPIA section 69 to unsolicited electronic direct marketing;
+- use consent where required and rely on the existing-customer exception only where every statutory condition is met;
+- identify the sender and provide a practical opt-out;
+- honour suppression promptly and retain only the minimum suppression record needed to prevent re-contact; and
+- avoid reusing a service enquiry, phone number or conversation for marketing by default.
 
-The platform must not assume that every category is required for every customer or transaction.
+The current statutory and regulator interpretation must be checked before launch. Do not assume a WhatsApp, SMS, email or telephone channel is exempt.
 
-## 8. Purpose Limitation
+## 10. Location and sensitive context
 
-Customer information must be linked to a defined business purpose.
+Location information can create physical safety risks. Collect the least precise location that serves the current purpose. A broad service area or suburb may be sufficient for discovery; a full residential address should not be collected or disclosed until a separately approved service arrangement requires it.
 
-Permitted purposes may include:
+Do not expose a client's private address to providers before it is necessary and authorised. Do not expose provider home addresses or personal contact details publicly by default. Apply access, retention and sharing controls to location and access instructions.
 
-- Processing customer orders.
-- Communicating about an order.
-- Verifying payment or resolving payment discrepancies.
-- Coordinating delivery or collection.
-- Providing customer support.
-- Managing returns, refunds and complaints.
-- Maintaining required business and financial records.
-- Sending marketing communications where an appropriate legal basis exists.
-- Meeting applicable legal obligations.
+## 11. Accuracy, correction and identity matching
 
-A new use that is materially different from the original purpose must undergo privacy and legal review before implementation.
+Allow people to correct inaccurate information through an authenticated, proportionate process. Do not merge client or provider records based solely on similar names, phone numbers or approximate matches. Resolve identity conflicts with minimum additional data and human review where risk warrants it.
 
-## 9. Customer Notice and Transparency
+Credential and licence records must record source, date, scope, expiry and verification limitations. Expired or unverified evidence must not continue to display as current.
 
-Customers must receive clear information about relevant data processing.
+## 12. Access, sharing and operator controls
 
-The privacy notice should explain, as applicable:
+Access must be limited to people who need the information for the documented purpose. Providers must not browse other providers' or clients' records. Clients must not access other clients' information. Platform support access must be assigned, time-bounded where possible and auditable.
 
-- The identity and contact details of the responsible party.
-- The categories of personal information collected.
-- The purposes of processing.
-- Whether information is shared with other parties.
-- Relevant third-party service providers.
-- Retention principles.
-- Applicable customer rights.
-- How customers can submit privacy-related requests.
-- How to raise a complaint with the appropriate authority.
+Before sharing information with a third party, document the purpose, legal role, minimum fields, contract, security controls, sub-processors, location, retention, deletion and incident notification duties. A provider is not automatically an operator of Simatu, and an infrastructure vendor is not a marketplace service provider.
 
-Notices must be accessible through relevant storefronts and other collection channels.
+## 13. Retention and deletion
 
-Manual collection through WhatsApp must not be treated as an exemption from transparency requirements.
+Each collection flow must specify the event that starts retention, the approved period and the deletion/anonymisation method. Retention must be based on applicable law, contract, legitimate operational need and limitation periods. Do not set one universal retention period.
 
-## 10. Consent Management
+When the purpose ends, delete or anonymise information unless a lawful retention requirement or documented legal hold applies. Where backups cannot be edited immediately, isolate the information, prevent ordinary use and apply a defined expiry process. Keep only the minimum audit evidence necessary to demonstrate compliance.
 
-Consent must be requested only where it is the appropriate legal basis for the relevant processing activity.
+## 14. Security and incident handling
 
-Where consent is required, it must be:
+Use appropriate authentication, least privilege, encryption, secure transmission, secret management, access logging, backup protection and secure disposal. Do not place identity documents, passwords, access tokens, payment credentials or unnecessary sensitive information in ordinary logs, analytics events or unrestricted support messages.
 
-- Freely given.
-- Specific to the relevant purpose.
-- Informed.
-- Unambiguous.
-- Capable of being demonstrated.
-- Withdrawable through an appropriate process.
+Operators must notify the responsible party immediately when there are reasonable grounds to believe personal information has been accessed or acquired by an unauthorised person. The responsible party must meet POPIA section 22 duties as soon as reasonably possible after discovery. The Information Regulator states all security compromises must be reported regardless of perceived risk. Incident response must not wait for a completed forensic investigation before the responsible party assesses notification duties.
 
-A customer placing an order must not automatically be treated as consenting to unrelated marketing.
+## 15. Data subject rights and complaints
 
-Consent for different purposes must not be bundled into one unclear acceptance.
+Provide a clear channel for access, correction, deletion where legally permissible, objection, consent withdrawal and privacy complaints. Authenticate requests proportionately, record the request and response, and escalate to the Information Officer. Do not require consent withdrawal through the same channel used to give consent if that creates unnecessary friction.
 
-The platform must not rely on preselected marketing options or misleading interface design.
+## 16. Analytics, profiling and automated decisions
 
-## 11. Marketing Communications
+Do not introduce behavioural profiling, sensitive inference, automated eligibility decisions or ranking based on personal information without a documented purpose, lawful basis, transparency, necessity and risk assessment. Any material automated decision affecting a person must receive specific legal and fairness review. Analytics should use aggregated or de-identified data where feasible and must not be treated as anonymous if re-identification remains reasonably possible.
 
-Marketing communications must be managed separately from transactional communications.
+## 17. South African legal references
 
-Transactional communications include messages needed to process an order, confirm an operational status or resolve a customer request.
+This is a working reference, not a legal opinion. Confirm current consolidated text and applicability before launch.
 
-Marketing communications promote products, services, offers or commercial campaigns.
+- **POPIA 4 of 2013:** conditions for lawful processing; sections 19–22 security safeguards and operator/compromise duties; section 26 onwards special personal information; section 34 onwards children's information; section 69 direct marketing; section 72 cross-border transfers.
+- **Consumer Protection Act 68 of 2008:** applicable transparency, fair-term, intermediary disclosure and service obligations depend on the transaction and statutory definitions.
+- **ECTA 25 of 2002:** electronic records, communications and conditional intermediary provisions may be relevant to future digital processes.
 
-Stores must:
+Primary references:
+- POPIA: https://www.justice.gov.za/legislation/acts/2013-004.pdf
+- Information Regulator: https://inforegulator.org.za/popia/
+- Security compromise fact sheet: https://inforegulator.org.za/2025/08/19/fact-sheet-handling-of-security-compromises/
+- CPA: https://www.gov.za/documents/consumer-protection-act
+- ECTA: https://www.dcdt.gov.za/sites/default/files/legislation/Electronic%20Communications_and_Transactions_Act_No._25_of_2002.pdf
 
-- Use an appropriate legal basis for marketing.
-- Record relevant consent or other applicable legal justification.
-- Identify the sending business where required.
-- Provide a practical method to withdraw consent or opt out.
-- Respect withdrawal and suppression requests.
-- Avoid re-adding customers to marketing lists without an appropriate basis.
+## 18. Approval and review
 
-A customer who opts out of marketing must still receive necessary transactional communications where legally permitted and operationally required.
-
-WhatsApp marketing must follow applicable privacy, electronic communications and platform rules.
-
-## 12. Store-Level Data Separation
-
-Customer data access must respect the platform's multi-store architecture.
-
-A store must only access customer information necessary for its legitimate business activities.
-
-Where a customer places an order with one store, another participating store must not automatically gain access to that customer's order history or private contact details.
-
-Shared product catalogues do not create shared customer data permissions.
-
-Platform-level access must be limited to defined operational, security, support, legal or governance purposes and must be auditable.
-
-## 13. Customer Accounts and Guest Transactions
-
-The platform must not require customer accounts unless an approved business requirement justifies them.
-
-Where guest checkout or manual WhatsApp ordering is supported, customer information should be associated with the relevant order without automatically creating a permanent customer account.
-
-Where customer profiles are introduced, their purpose, data fields, access permissions and retention rules must be separately defined and approved.
-
-Duplicate customer records should be handled through controlled matching and review. The platform must not merge records based solely on similar names.
-
-## 14. WhatsApp and Manual Communication
-
-The current commerce model uses WhatsApp and manual store processes for customer communication, payment coordination and fulfilment.
-
-Stores must:
-
-- Use approved business communication channels.
-- Limit access to customer conversations.
-- Avoid sharing customer information with unrelated employees or stores.
-- Avoid requesting unnecessary sensitive information.
-- Transfer relevant order information into approved platform records where required.
-- Protect screenshots, documents and other customer-submitted evidence.
-- Avoid using personal devices or unmanaged storage for sensitive information where an approved alternative exists.
-
-Customer conversations must not be assumed to be securely or permanently available as the platform's only business record.
-
-The platform's recordkeeping process must identify which information must be retained independently of the messaging service.
-
-## 15. Third-Party Data Sharing
-
-Customer information may only be shared with third parties where the sharing is authorised, necessary and appropriately governed.
-
-Potential recipients include:
-
-- Hosting and infrastructure providers.
-- Database and storage providers.
-- Email service providers.
-- Communication service providers.
-- Delivery providers selected by a store.
-- Professional advisers.
-- Other authorised service providers.
-
-Before introducing a third-party service, the responsible party must assess:
-
-- The information being shared.
-- The purpose of sharing.
-- The provider's security controls.
-- Applicable contractual requirements.
-- Data location and cross-border processing considerations.
-- Retention and deletion arrangements.
-- Incident notification obligations.
-- Access and subcontracting arrangements.
-
-A provider must not receive unrestricted customer data merely because it offers a useful integration.
-
-## 16. Data Access and Correction Requests
-
-Customers must have an appropriate channel to submit requests concerning their personal information.
-
-Requests may include:
-
-- Access to personal information.
-- Correction of inaccurate information.
-- Deletion where legally permissible.
-- Objection to certain processing activities.
-- Withdrawal of consent.
-- Marketing suppression.
-- Other rights available under applicable law.
-
-Requests must be authenticated sufficiently to prevent disclosure or alteration of another person's information.
-
-The responsible party must assess each request against applicable legal obligations, including any requirement to retain transaction, financial or audit records.
-
-A deletion request must not result in the unauthorised removal of records that must lawfully be retained.
-
-## 17. Data Accuracy
-
-Customer information must be reasonably accurate for its intended purpose.
-
-Stores must provide a process for correcting incorrect contact, delivery and order information.
-
-Changes to customer details must not silently rewrite historical transaction records where the original value is necessary for audit or legal purposes.
-
-Where historical values must be preserved, corrections should be recorded with appropriate timestamps and audit history.
-
-## 18. Data Retention
-
-Customer information must be retained according to an approved retention schedule.
-
-Retention periods must consider:
-
-- The purpose for which information was collected.
-- Applicable legal and financial obligations.
-- Customer support and dispute requirements.
-- Contractual obligations.
-- Security and investigation requirements.
-- The platform's approved data retention policy.
-
-The platform must not retain all customer information indefinitely by default.
-
-When information is no longer required, it must be securely deleted, anonymised or otherwise disposed of through an approved process, subject to applicable retention obligations.
-
-## 19. Security Requirements
-
-Customer information must be protected through appropriate technical and organisational safeguards.
-
-Requirements include:
-
-- Server-side authorisation.
-- Store-level data isolation.
-- Least-privilege access.
-- Secure transmission.
-- Protected storage.
-- Appropriate secret management.
-- Audit logging for sensitive administrative actions.
-- Controlled access to customer evidence and attachments.
-- Secure backup and recovery.
-- Vulnerability management.
-- Incident detection and response.
-
-Public storefront APIs must expose only explicitly approved customer-related fields.
-
-Customer contact details, private order information and internal support notes must never be exposed through public catalogue or product endpoints.
-
-## 20. Privacy Incidents
-
-Suspected or confirmed unauthorised access, disclosure, alteration, loss or destruction of customer information must be handled under the platform's incident response procedures.
-
-Personnel must:
-
-1. Report the incident promptly.
-2. Preserve relevant evidence.
-3. Avoid unauthorised investigation or disclosure.
-4. Escalate through the approved incident process.
-5. Support containment and impact assessment.
-6. Cooperate with legally required notifications and remediation.
-
-The responsible party must determine applicable notification obligations with appropriate legal guidance.
-
-## 21. Development and Testing Requirements
-
-Developers must avoid using real customer personal information in development and test environments unless specifically authorised and protected.
-
-Test data should be synthetic or appropriately anonymised.
-
-Implementation must include tests for:
-
-- Store-level customer data isolation.
-- Unauthorised customer record access.
-- Public API data exposure.
-- Consent recording and withdrawal.
-- Marketing suppression.
-- Customer data correction.
-- Retention and deletion workflows.
-- Audit logging.
-- Access to customer attachments and evidence.
-
-Frontend visibility controls must not replace backend access enforcement.
-
-## 22. Data Breach and Third-Party Coordination
-
-Contracts and operating procedures with service providers must define responsibilities for handling customer information incidents.
-
-The platform and stores must maintain sufficient information to determine:
-
-- Which provider processed the affected information.
-- Which stores and customers may be affected.
-- What information was involved.
-- When the incident occurred or was discovered.
-- Which containment measures were taken.
-- Which party is responsible for required notifications.
-
-Third-party involvement does not remove the responsible party's accountability under applicable law.
-
-## 23. Prohibited Practices
-
-The following practices are prohibited:
-
-- Collecting personal information without a defined purpose.
-- Sharing customer records between stores without authorisation.
-- Using order contact details for unrelated marketing without an appropriate legal basis.
-- Exposing private customer information through public APIs.
-- Storing sensitive customer evidence in public storage.
-- Using customer data for unauthorised profiling.
-- Circumventing access controls.
-- Keeping customer information indefinitely without justification.
-- Deleting or altering records to conceal a complaint, transaction or incident.
-- Using real customer information in test environments without approval and safeguards.
-
-## 24. Responsibilities and Accountability
-
-The Platform Owner must maintain platform-wide privacy governance and ensure that platform services support appropriate data protection controls.
-
-Each participating store must ensure that its employees and operating procedures comply with applicable requirements.
-
-Store Admins must manage store-level access, customer requests and operational handling of customer information.
-
-Developers must implement privacy and security requirements in the platform architecture and application code.
-
-Third-party providers must operate within their approved contractual and processing responsibilities.
-
-## 25. Review and Maintenance
-
-This standard must be reviewed when:
-
-- New customer data categories are introduced.
-- New storefront collection methods are implemented.
-- Customer accounts or profiles are introduced.
-- Marketing workflows change.
-- New third-party processors are connected.
-- Cross-border processing is introduced.
-- Applicable privacy law or regulatory guidance changes.
-- A privacy incident exposes a control weakness.
-
-Changes must follow the platform's document and change-management procedures.
-
-## 26. Approval
-
-This document remains a draft until formally reviewed and approved by the appropriate platform governance authority.
-
-Approval must confirm consistency with the platform's customer architecture, data governance, security architecture, store operating model and applicable legal advice.
+This standard remains a draft pending approval by the platform owner and review by the Information Officer and South African legal/privacy advisers. It must be reviewed before every new high-risk collection flow, new category involving regulated or vulnerable-person services, new marketing channel, new third-party recipient or cross-border transfer.
