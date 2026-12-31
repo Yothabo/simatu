@@ -21,15 +21,6 @@ export interface MoodboardItem {
   destination?: { kind: 'category' | 'subcategory'; categorySlug: string; subcategorySlug?: string };
 }
 
-type ProviderDiscoveryService = {
-  service_id: string; service_name: string; service_description?: string | null;
-  delivery_mode: string; provider_name?: string; provider_display_name?: string;
-  provider_experience_state?: string; availability_state?: string;
-  booking_request_enabled?: boolean; waitlist_enabled?: boolean; negotiation_enabled?: boolean;
-  rating_count?: number; average_rating?: number | null;
-  prices?: Array<{ amount_minor?: number | null; minimum_amount_minor?: number | null; currency_code: string }>;
-  media?: Array<{ url: string; alt_text?: string | null }>;
-};
 
 interface KineticMoodboardProps {
   items?: MoodboardItem[];
@@ -150,9 +141,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const [providerServices, setProviderServices] = useState<ProviderDiscoveryService[]>([]);
-  const [providerServicesLoading, setProviderServicesLoading] = useState(false);
-  const [providerServicesError, setProviderServicesError] = useState('');
   useEffect(() => {
     setHeaderVisible(true);
     subcategoryScrollTopRef.current = 0;
@@ -422,32 +410,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       .filter((subcategory) => adminMode || visibleSubcategorySlugsByCategory === null
         || (visibleSubcategorySlugsByCategory[selectedCategoryItem.id] || []).includes(subcategory.id))
     : [];
-  useEffect(() => {
-    if (adminMode || !selectedCategoryItem) {
-      setProviderServices([]);
-      setProviderServicesLoading(false);
-      setProviderServicesError('');
-      return;
-    }
-    const controller = new AbortController();
-    const query = new URLSearchParams({ categorySlug: selectedCategoryItem.id, limit: '24' });
-    if (selectedSubcategory) query.set('subcategorySlug', selectedSubcategory);
-    setProviderServicesLoading(true);
-    setProviderServicesError('');
-    fetch(`/api/provider-discovery?${query.toString()}`, { headers: { Accept: 'application/json' }, signal: controller.signal })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.services)) throw new Error('Provider services are temporarily unavailable.');
-        setProviderServices(data.services as ProviderDiscoveryService[]);
-      })
-      .catch((error) => {
-        if (error instanceof Error && error.name === 'AbortError') return;
-        setProviderServicesError(error instanceof Error ? error.message : 'Provider services are temporarily unavailable.');
-        setProviderServices([]);
-      })
-      .finally(() => { if (!controller.signal.aborted) setProviderServicesLoading(false); });
-    return () => controller.abort();
-  }, [adminMode, selectedCategoryItem?.id, selectedSubcategory]);
   useEffect(() => {
     if (adminMode || !selectedCategory || !selectedCategorySubcategories.length) return;
     setSelectedSubcategory((current) => selectedCategorySubcategories.some((subcategory) => subcategory.id === current) ? current : selectedCategorySubcategories[0].id);
@@ -938,36 +900,16 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           </div>
           <div key={`${selectedCategoryItem.id || ''}-${selectedSubcategory || ''}`} ref={subcategoryContentRef}
             className="kinetic-moodboard__subcategory-content" aria-live="polite">
-            {providerServicesLoading && <p className="kinetic-moodboard__subcategory-empty" role="status">Finding service providers…</p>}
-            {!providerServicesLoading && providerServicesError && <p className="kinetic-moodboard__subcategory-empty" role="alert">{providerServicesError}</p>}
-            {!providerServicesLoading && !providerServicesError && providerServices.length === 0 && (
-              <p className="kinetic-moodboard__subcategory-empty" role="note">No published providers match this service category yet. Check back as providers join Simatu.</p>
-            )}
-            {!providerServicesLoading && providerServices.length > 0 && (
-              <div className="kinetic-moodboard__provider-grid">
-                {providerServices.map((service) => {
-                  const price = service.prices?.[0];
-                  const currency = price?.currency_code || 'ZAR';
-                  const amount = price?.amount_minor ?? price?.minimum_amount_minor;
-                  const priceLabel = amount == null ? 'Price by agreement' : `${price?.amount_minor == null ? 'From ' : ''}${new Intl.NumberFormat('en-ZA', { style: 'currency', currency }).format(amount / 100)}`;
-                  const providerName = service.provider_display_name || service.provider_name || 'Independent provider';
-                  return (
-                    <article className="kinetic-moodboard__provider-card" key={service.service_id}>
-                      {service.media?.[0]?.url && <img className="kinetic-moodboard__provider-image" src={service.media[0].url} alt={service.media[0].alt_text || service.service_name} loading="lazy" />}
-                      <div className="kinetic-moodboard__provider-card-body">
-                        <p className="kinetic-moodboard__provider-name">{providerName}</p>
-                        <h2>{service.service_name}</h2>
-                        {service.service_description && <p>{service.service_description}</p>}
-                        <p className="kinetic-moodboard__provider-price">{priceLabel}</p>
-                        <p className="kinetic-moodboard__provider-facts">{service.delivery_mode.replace(/_/g, ' ')} · {service.availability_state === 'schedule_configured_unverified' ? 'Schedule configured; slot unconfirmed' : 'Availability to be confirmed'}</p>
-                        <p className="kinetic-moodboard__provider-facts">{service.booking_request_enabled === false ? 'Booking requests paused' : 'Booking requests enabled'}{service.waitlist_enabled ? ' · Waitlist available' : ''}{service.negotiation_enabled ? ' · Negotiation available' : ''}</p>
-                        <p className="kinetic-moodboard__provider-facts">{service.provider_experience_state === 'has_completed_live_bookings' ? 'Completed bookings' : 'No completed live bookings recorded'} · {service.rating_count ? `${service.rating_count} ratings` : 'No ratings yet'}</p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+            {(() => {
+              const selected = selectedCategorySubcategories.find((entry) => entry.id === selectedSubcategory);
+              if (!selected) return null;
+              return (
+                <article className="kinetic-moodboard__subcategory-detail">
+                  <h2>{selected.title}</h2>
+                  {selected.description && <p>{selected.description}</p>}
+                </article>
+              );
+            })()}
           </div>
         </div>
       )}
