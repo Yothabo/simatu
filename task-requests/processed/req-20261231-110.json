@@ -8,5 +8,12 @@
     "outstanding": [
       "Client/provider communications, bookings, reservations, deposits and all client/provider screens remain intentionally deferred for separate product design."
     ]
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T06:56:44.366Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52919448915",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52919448915"
   }
 }
