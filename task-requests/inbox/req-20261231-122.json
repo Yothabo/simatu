@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-122",
+  "command": "advance",
+  "taskId": "SIM-001",
+  "args": {
+    "evidence": "INSPECT completed on codex/simatu-work. Reviewed the architecture checker, Vercel routing and API dispatch, all top-level server handlers, the Moodboard component and local search dependency, the canonical product-scope baseline, migration README, and migrations 001/003/004/005. Confirmed the production build fails at check-architecture with five concrete mismatches: outdated manifest identifier; stale provider-discovery CSS trigger; extra Vercel routes and provider API handlers; missing 20261231_002 legacy retirement migration. The canonical product baseline says service-provider-only overall, while the current immediate retained database foundation is Moodboard taxonomy/media and platform Super Admin only. Provider communications, booking and client/provider UI are deferred. No DB writes, migration execution, deployment or beta/main operations performed."
+  }
+}
