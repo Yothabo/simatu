@@ -211,9 +211,16 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-heading{display:flex;align-items:center;gap:8px;margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-        .simatu-library-panel[aria-label="Recent activity"]{display:grid;gap:24px}
-        .simatu-library-panel[aria-label="Recent activity"] .simatu-library-heading{margin-bottom:0}
-        .simatu-library-panel[aria-label="Recent activity"] .simatu-library-list{gap:8px}
+        .simatu-library-panel[aria-label="Calendar"]{display:grid;gap:24px;max-height:none;overflow:visible;padding:8px 5px 10px}
+        .simatu-client-dock:has(.simatu-library-panel[aria-label="Calendar"]){max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+        .simatu-calendar-group{display:grid;gap:8px;min-width:0}
+        .simatu-calendar-month{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .simatu-calendar-grid{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
+        .simatu-calendar-grid th,.simatu-calendar-grid td{width:14.285%;padding:3px 0;text-align:center;vertical-align:middle}
+        .simatu-calendar-grid th{color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1.3 var(--hp-font-family)}
+        .simatu-calendar-grid td button{display:inline-grid;place-items:center;min-width:32px;min-height:32px;padding:0 5px}
+        .simatu-library-panel[aria-label="Calendar"] .simatu-activity-group{display:grid;gap:8px}
+        .simatu-library-panel[aria-label="Calendar"] .simatu-activity-list{gap:8px}
         .simatu-activity-filters{gap:8px;padding:0 4px}
         .simatu-activity-group{margin:0;padding:0;border:0}
         .simatu-activity-group-heading{margin:0 4px 8px}
@@ -262,23 +269,25 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           </div>}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <h2 className="simatu-library-heading"><FaCalendarAlt aria-hidden="true" />Calendar</h2>
-            <div className="simatu-activity-group-top">
-              <button type="button" className="simatu-activity-filter" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
-              <h3 className="simatu-activity-group-heading">{monthLabel}</h3>
-              <button type="button" className="simatu-activity-filter" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button>
-            </div>
-            <table aria-label={monthLabel + ' appointments'}>
-              <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <th key={day} scope="col">{day}</th>)}</tr></thead>
-              <tbody>{Array.from({ length: Math.ceil(calendarDays.length / 7) }, (_, week) => <tr key={week}>{Array.from({ length: 7 }, (_, weekday) => {
-                const day = calendarDays[week * 7 + weekday];
-                if (!day) return <td key={weekday} />;
-                const dateKey = toDateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
-                const hasBooking = PREVIEW_BOOKINGS.some((booking) => booking.date === dateKey);
-                return <td key={weekday}>
-                  <button type="button" className="simatu-activity-filter" aria-pressed={selectedCalendarDate === dateKey} onClick={() => setSelectedCalendarDate(dateKey)}>{day}{hasBooking ? ' •' : ''}</button>
-                </td>;
-              })}</tr>)}</tbody>
-            </table>
+            <section className="simatu-calendar-group" aria-label="Monthly calendar">
+              <div className="simatu-calendar-month">
+                <button type="button" className="simatu-activity-filter" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
+                <h3 className="simatu-activity-group-heading">{monthLabel}</h3>
+                <button type="button" className="simatu-activity-filter" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button>
+              </div>
+              <table className="simatu-calendar-grid" aria-label={monthLabel + ' appointments'}>
+                <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <th key={day} scope="col">{day}</th>)}</tr></thead>
+                <tbody>{Array.from({ length: Math.ceil(calendarDays.length / 7) }, (_, week) => <tr key={week}>{Array.from({ length: 7 }, (_, weekday) => {
+                  const day = calendarDays[week * 7 + weekday];
+                  if (!day) return <td key={weekday} />;
+                  const dateKey = toDateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
+                  const hasBooking = PREVIEW_BOOKINGS.some((booking) => booking.date === dateKey);
+                  return <td key={weekday}>
+                    <button type="button" className="simatu-activity-filter" aria-pressed={selectedCalendarDate === dateKey} onClick={() => setSelectedCalendarDate(dateKey)}>{day}{hasBooking ? ' •' : ''}</button>
+                  </td>;
+                })}</tr>)}</tbody>
+              </table>
+            </section>
             <section className="simatu-activity-group" aria-label="Appointments on selected date">
               <h3 className="simatu-activity-group-heading">{formatBookingDate(selectedCalendarDate)}</h3>
               {selectedBookings.length ? <div className="simatu-activity-list">{selectedBookings.map((booking) => <article className="simatu-activity-item" key={booking.id}>
