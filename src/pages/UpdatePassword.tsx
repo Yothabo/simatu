@@ -9,7 +9,6 @@ export default function UpdatePassword() {
   const [isSaving, setIsSaving] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const navigate = useNavigate();
-  const invitationId = new URLSearchParams(window.location.search).get('invitationId');
 
   useEffect(() => {
     let mounted = true;
@@ -46,41 +45,14 @@ export default function UpdatePassword() {
     setIsSaving(true);
 
     try {
-      const { data, error } = await supabase.auth.updateUser({ password });
+      const { error } = await supabase.auth.updateUser({ password });
 
       if (error) {
         toast.error(error.message);
         return;
       }
 
-      const session = data.user
-        ? (await supabase.auth.getSession()).data.session
-        : null;
-
-      if (session?.access_token && invitationId) {
-        const response = await fetch('/api/admin-invitations-accept', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ invitationId }),
-        });
-
-        const result = await response.json().catch(() => null);
-
-        if (!response.ok || !result?.accepted) {
-          toast.error(
-            result?.error ||
-            'Password updated, but this invitation could not be activated.'
-          );
-          return;
-        }
-
-        toast.success('Password set. Your administrator account is active.');
-      } else {
-        toast.success('Password updated. Please sign in again.');
-      }
+      toast.success('Password updated. Please sign in again.');
 
       await supabase.auth.signOut({ scope: 'local' });
       navigate('/admin');
@@ -130,7 +102,7 @@ export default function UpdatePassword() {
 
         <form onSubmit={handleSubmit} className="mt-14 flex flex-col gap-4">
           <p className="text-center text-sm text-[#4d4d4d]/70">
-            Set a password to activate your administrator account or update your existing password.
+            Set a new password for your platform Super Admin account.
           </p>
 
           <div className="flex items-center gap-3 rounded-lg border border-black/10 bg-[#f5f5f5] px-4 py-3.5">
