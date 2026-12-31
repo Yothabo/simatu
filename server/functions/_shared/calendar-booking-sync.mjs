@@ -21,7 +21,7 @@ export async function syncBookingToCalendar(pool, booking) {
        booking_created_at, reminder_minutes_before
      )
      VALUES ($1, 'provider_booking', $2, $3, $4, $5, $6, $7, $8, $9, $10, $2, $11, $12)
-     ON CONFLICT (user_id, source_booking_id) WHERE source_booking_id IS NOT NULL
+     ON CONFLICT (source_booking_id) WHERE source_booking_id IS NOT NULL
      DO UPDATE SET
        title = EXCLUDED.title,
        description = EXCLUDED.description,
