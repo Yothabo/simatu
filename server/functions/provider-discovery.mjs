@@ -26,7 +26,7 @@ export default async (request) => {
   }
 
   const url = new URL(request.url);
-  const rawQuery = (url.searchParams.get('q') || '').trim();
+  const rawQuery = (url.searchParams.get('q') || '').trim().replace(/[\\%_]/g, '').trim();
   const category = (url.searchParams.get('category') || '').trim().toLowerCase();
   const subcategory = (url.searchParams.get('subcategory') || '').trim().toLowerCase();
   if (rawQuery.length > 100) return json({ error: 'Search query is too long.' }, 400);
