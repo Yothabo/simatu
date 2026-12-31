@@ -67,15 +67,20 @@ async function readProviderAccount(userId) {
 }
 
 async function saveProfile(userId, body, create) {
-  const displayName = text(body.display_name);
-  const bio = body.bio === undefined ? '' : text(body.bio);
-  const avatarUrl = validAvatar(body.avatar_url ?? null);
-  const accepts = body.accepts_new_enquiries === undefined ? false : body.accepts_new_enquiries;
-  if (displayName.length < 2 || displayName.length > 120 || bio.length > 4000
-    || avatarUrl === undefined || typeof accepts !== 'boolean') {
+  const displayName = body.display_name === undefined && !create ? null : text(body.display_name);
+  const bio = body.bio === undefined && !create ? null : text(body.bio);
+  const avatarProvided = Object.prototype.hasOwnProperty.call(body, 'avatar_url');
+  const avatarUrl = avatarProvided ? validAvatar(body.avatar_url) : null;
+  const accepts = body.accepts_new_enquiries;
+  if ((displayName !== null && (displayName.length < 2 || displayName.length > 120))
+    || (bio !== null && bio.length > 4000)
+    || (avatarProvided && avatarUrl === undefined)
+    || (accepts !== undefined && typeof accepts !== 'boolean')
+    || (!create && displayName === null && bio === null && !avatarProvided && accepts === undefined)) {
     return json({ error: 'Profile details are invalid.' }, 400);
   }
   if (create) {
+    if (displayName === null || displayName.length < 2) return json({ error: 'A display name is required.' }, 400);
     const result = await pool.query(
       `INSERT INTO public.service_provider_profiles
          (id, display_name, bio, avatar_url, accepts_new_enquiries)
@@ -83,19 +88,22 @@ async function saveProfile(userId, body, create) {
        ON CONFLICT (id) DO NOTHING
        RETURNING id, display_name, bio, avatar_url, verification_status,
                  is_discoverable, accepts_new_enquiries, created_at, updated_at`,
-      [userId, displayName, bio, avatarUrl, accepts],
+      [userId, displayName, bio ?? '', avatarProvided ? avatarUrl : null, accepts ?? false],
     );
     if (!result.rowCount) return json({ error: 'A provider profile already exists.' }, 409);
     return json({ profile: result.rows[0] }, 201);
   }
   const result = await pool.query(
     `UPDATE public.service_provider_profiles
-     SET display_name=$2, bio=$3, avatar_url=$4,
-         accepts_new_enquiries=$5, updated_at=now()
+     SET display_name=COALESCE($2, display_name),
+         bio=COALESCE($3, bio),
+         avatar_url=CASE WHEN $4 THEN $5 ELSE avatar_url END,
+         accepts_new_enquiries=COALESCE($6, accepts_new_enquiries),
+         updated_at=now()
      WHERE id=$1
      RETURNING id, display_name, bio, avatar_url, verification_status,
                is_discoverable, accepts_new_enquiries, created_at, updated_at`,
-    [userId, displayName, bio, avatarUrl, accepts],
+    [userId, displayName, bio, avatarProvided, avatarUrl, accepts ?? null],
   );
   return result.rowCount ? json({ profile: result.rows[0] }) : json({ error: 'Provider profile not found.' }, 404);
 }
