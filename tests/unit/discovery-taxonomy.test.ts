@@ -30,6 +30,8 @@ describe('Moodboard taxonomy', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('website-design');
     expect(getSubcategories('technology-digital').map((item) => item.id)).toContain('web-development');
+    expect(getSubcategories('education-skills').map((item) => item.id)).toContain('cooking-lessons');
+    expect(getSubcategories('food-catering').map((item) => item.id)).not.toContain('food-preparation-classes');
     expect(getSubcategories('african-traditional').map((item) => item.id)).toContain('traditional-wear-design-and-made-to-measure-manufacturing');
     expect(getSubcategories('african-traditional').map((item) => item.id)).not.toContain('handyman-services');
     expect(getSubcategories('african-traditional').map((item) => item.id)).not.toContain('handiwork');
