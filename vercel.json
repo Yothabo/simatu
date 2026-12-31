@@ -61,11 +61,10 @@
       "beta": true
     }
   },
-  "schedules": {
-    "calendar-reminders": {
+  "crons": [
+    {
       "path": "/api/calendar-reminders",
-      "schedule": "*/15 * * * *",
-      "requestMethod": "POST"
+      "schedule": "*/15 * * * *"
     }
-  }
+  ]
 }
