@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../src/domain/marketplace/service-taxonomy';
+import { normalizeDiscoveryQuery, searchServiceDiscovery } from '../../src/domain/marketplace/service-discovery-search';
+
+describe('service discovery search', () => {
+  it('normalises case, punctuation, accents and whitespace', () => {
+    expect(normalizeDiscoveryQuery('  TÍLING &   RE-GROUTING ')).toBe('tiling re grouting');
+  });
+
+  it('returns category and subcategory suggestions from the global Moodboard context', () => {
+    const results = searchServiceDiscovery('home', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+    expect(results.some((result) => result.kind === 'category' && result.categoryId === 'home-property')).toBe(true);
+  });
+
+  it('matches South African trade terms and common service wording', () => {
+    const cases = [
+      ['bricklayer', 'bricklaying-and-blockwork'],
+      ['dry wall', 'drywall-and-partitioning'],
+      ['tiler', 'tiling-and-regrouting'],
+      ['screeding', 'screeding-and-floor-levelling'],
+      ['laminate flooring', 'flooring-installation-and-repair'],
+      ['plasterer', 'plastering-and-skimming'],
+    ] as const;
+    for (const [query, expectedId] of cases) {
+      const results = searchServiceDiscovery(query, DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES);
+      expect(results.some((result) => result.kind === 'subcategory' && result.subcategoryId === expectedId), query).toBe(true);
+    }
+  });
+
+  it('restricts contextual service search to the selected category', () => {
+    const results = searchServiceDiscovery('plumbing', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, {
+      categoryId: 'home-property',
+    });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((result) => result.kind === 'subcategory' && result.categoryId === 'home-property')).toBe(true);
+  });
+
+  it('does not return results for an empty query and enforces a bounded result limit', () => {
+    expect(searchServiceDiscovery('   ', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES)).toEqual([]);
+    expect(searchServiceDiscovery('a', DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, { limit: 100 })).toHaveLength(20);
+  });
+});
