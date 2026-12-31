@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-130",
+  "command": "amend-scope",
+  "taskId": "SIM-001",
+  "args": {
+    "add": [
+      "src/pages/admin",
+      "src/features/admin/components"
+    ],
+    "reason": "SIM-001 removes the obsolete provider-management section and component from Super Admin. These two frontend paths are required to complete the planned Moodboard + Super Admin-only runtime and were omitted from the initial task scope."
+  }
+}
