@@ -4,7 +4,7 @@
 
 BEGIN;
 
-DO $$
+DO $$$
 DECLARE
   super_admin_count integer;
 BEGIN
@@ -30,7 +30,7 @@ SELECT id FROM public.admins WHERE role <> 'super_admin';
 -- Keep only platform security activity. Commerce/order audit is retired with commerce.
 DELETE FROM public.admin_activity_log WHERE entity_type <> 'admin';
 
-DO $
+DO $$
 DECLARE
   item record;
 BEGIN
@@ -43,7 +43,7 @@ BEGIN
   LOOP
     EXECUTE format('ALTER TABLE public.admin_activity_log DROP CONSTRAINT %I', item.conname);
   END LOOP;
-END $;
+END $$;
 ALTER TABLE public.admin_activity_log
   ADD CONSTRAINT admin_activity_log_platform_events_only_check CHECK (entity_type='admin');
 
@@ -65,7 +65,7 @@ WHERE entity_id IN (SELECT id FROM sim066_retired_admin_ids);
 -- Drop every public application table except the platform Super Admin security core
 -- and the newly created Moodboard taxonomy/media allowlist. CASCADE removes all inbound
 -- foreign keys, RLS policies and table triggers belonging to retired product/service tables.
-DO $$
+DO $$$
 DECLARE
   item record;
 BEGIN
@@ -111,7 +111,7 @@ WHERE id <> (
 ALTER TABLE public.admins DROP COLUMN IF EXISTS store_id;
 ALTER TABLE public.admins ALTER COLUMN role SET DEFAULT 'super_admin';
 
-DO $$
+DO $$$
 DECLARE
   item record;
 BEGIN
@@ -132,7 +132,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS admins_single_platform_super_admin_idx
 
 -- Remove the old RLS auto-enable event trigger and every legacy public application
 -- function after their owning tables have been retired.
-DO $$
+DO $$$
 DECLARE
   item record;
 BEGIN
@@ -195,7 +195,7 @@ DROP POLICY IF EXISTS "Public read access" ON storage.objects;
 DELETE FROM storage.objects WHERE bucket_id IN ('products', 'marketplace-media');
 DELETE FROM storage.buckets WHERE id IN ('products', 'marketplace-media');
 
-DO $$
+DO $$$
 DECLARE
   remaining text[];
   super_admin_count integer;
