@@ -7,5 +7,12 @@
     "name": "CI: task governance, TypeScript, production build and unit tests",
     "status": "passed",
     "details": "GitHub Actions build verification run 52917564460 completed successfully. Passed npm run task:validate, npm run task:guard, git diff --check, npm run task:test, npx tsc --noEmit, npm run build and npm run test:unit."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T06:45:07.404Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52918007337",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52918007337"
   }
 }
