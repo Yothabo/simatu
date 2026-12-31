@@ -705,7 +705,7 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "title": "Traditional Craft Commissions",
       "image": "https://picsum.photos/seed/simatu-african-traditional-traditional-craft-commissions/900/900",
       "alt": "Traditional Craft Commissions",
-      "description": "Client-commissioned traditional craft design and making; no ready-made goods listings.",
+      "description": "Client-commissioned traditional craft design and making.",
       "terms": [
         "traditional craft commissions"
       ]
