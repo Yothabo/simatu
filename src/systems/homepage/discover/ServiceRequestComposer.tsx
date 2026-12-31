@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaBookmark, FaCalendarCheck, FaCamera, FaCommentDots, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
+import { FaBell, FaBookmark, FaCalendarCheck, FaCamera, FaCommentDots, FaComments, FaHistory, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge, FaTools } from 'react-icons/fa';
 import { PREVIEW_ACTIVITY } from '../pages/activity-data';
 
 export interface ServiceRequestDraft {
@@ -12,7 +12,7 @@ export interface ServiceRequestDraft {
 
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
-type RecentActivityFilter = 'all' | 'services' | 'conversations' | 'bookings' | 'requests';
+type RecentActivityFilter = 'all' | 'services' | 'bookings' | 'requests';
 
 
 
@@ -224,7 +224,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-detail{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.35 var(--hp-font-family)}
         .simatu-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-activity-status{color:var(--hp-color-text);font-weight:var(--hp-font-weight-medium)}
-        .simatu-client-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
+        .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent}
         .simatu-nav-button svg{font-size:17px}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted)}
@@ -246,19 +246,17 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Recent activity">
             <h2 className="simatu-library-heading"><FaHistory aria-hidden="true" />Recent activity</h2>
             <div className="simatu-activity-filters" role="group" aria-label="Filter recent activity">
-              {([{ id: 'all', label: 'All' }, { id: 'services', label: 'Services' }, { id: 'conversations', label: 'Conversations' }, { id: 'bookings', label: 'Bookings' }, { id: 'requests', label: 'Requests' }] as const).map((filter) => <button key={filter.id} type="button" className="simatu-activity-filter" aria-pressed={recentActivityFilter === filter.id} onClick={() => setRecentActivityFilter(filter.id)}>{filter.label}</button>)}
+              {([{ id: 'all', label: 'All' }, { id: 'services', label: 'Services' }, { id: 'bookings', label: 'Bookings' }, { id: 'requests', label: 'Requests' }] as const).map((filter) => <button key={filter.id} type="button" className="simatu-activity-filter" aria-pressed={recentActivityFilter === filter.id} onClick={() => setRecentActivityFilter(filter.id)}>{filter.label}</button>)}
             </div>
             {(recentActivityFilter === 'all' || recentActivityFilter === 'services') && <section className="simatu-activity-group" aria-label="Recently viewed services">
               <div className="simatu-activity-group-top"><h3 className="simatu-activity-group-heading"><FaTools aria-hidden="true" />Recently viewed services</h3><button type="button" className="simatu-activity-view-all" onClick={() => navigate('/activity/services')}>View all</button></div>
               {recentCategories.length ? <div className="simatu-library-list">{recentCategories.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onRecentCategorySelect?.(item.category); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.category}</span></button>)}</div> : <p className="simatu-library-empty">Services you view will appear here.</p>}
             </section>}
-            {(['conversations', 'bookings', 'requests'] as const).filter((type) => recentActivityFilter === 'all' || recentActivityFilter === type).map((type) => {
+            {(['bookings', 'requests'] as const).filter((type) => recentActivityFilter === 'all' || recentActivityFilter === type).map((type) => {
               const groupItems = PREVIEW_ACTIVITY.filter((item) => item.type === type).slice(0, 2);
-              const group = type === 'conversations'
-                ? { title: 'Conversations', icon: FaCommentDots }
-                : type === 'bookings'
-                  ? { title: 'Bookings', icon: FaCalendarCheck }
-                  : { title: 'Service requests', icon: FaTools };
+              const group = type === 'bookings'
+                ? { title: 'Bookings', icon: FaCalendarCheck }
+                : { title: 'Service requests', icon: FaTools };
               if (!groupItems.length) return null;
               const GroupIcon = group.icon;
               return <section className="simatu-activity-group" key={type} aria-label={group.title}>
@@ -301,6 +299,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Saved discoveries" title="Saved" aria-expanded={dockPanel === 'saved'} onClick={() => setDockPanelSmoothly(dockPanel === 'saved' ? null : 'saved')}><FaBookmark aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Recently visited categories" title="Recent" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaHistory aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-conversations'))}><FaComments aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Notifications" title="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>
       </nav>
     </div>
   );
