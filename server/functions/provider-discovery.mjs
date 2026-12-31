@@ -96,6 +96,7 @@ export default async (request) => {
        ) coverage ON TRUE
        WHERE p.is_discoverable IS TRUE
          AND p.verification_status = 'verified'
+         AND p.accepts_new_enquiries IS TRUE
          AND s.is_active IS TRUE
          AND s.accepts_new_enquiries IS TRUE
          AND c.is_active IS TRUE AND c.publication_status = 'published'
