@@ -135,9 +135,9 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
         @media(max-width:520px){
           .simatu-conversations-layout{display:block;min-height:0;max-height:min(66vh,560px)}
           .simatu-conversation-list{max-height:min(60vh,480px)}
-          .simatu-conversations-panel.has-active .simatu-conversation-list{display:none}
+          .simatu-conversations-layout.has-active .simatu-conversation-list{display:none}
           .simatu-conversation-thread{display:none;min-height:min(60vh,480px);height:min(60vh,480px)}
-          .simatu-conversations-panel.has-active .simatu-conversation-thread{display:grid}
+          .simatu-conversations-layout.has-active .simatu-conversation-thread{display:grid}
           .simatu-conversation-back{display:grid}
           .simatu-conversation-status{margin-left:auto}
         }
