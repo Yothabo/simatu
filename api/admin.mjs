@@ -3,6 +3,7 @@ import { withVercelRequest } from '../vercel/_shared/request-adapter.mjs';
 const handlers = {
   'admin-context': () => import('../server/functions/admin-context.mjs'),
   'admin-session': () => import('../server/functions/admin-session.mjs'),
+  'admin-provider-management': () => import('../server/functions/admin-provider-management.mjs'),
 };
 
 async function dispatch(request) {
