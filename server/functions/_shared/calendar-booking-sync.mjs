@@ -6,6 +6,14 @@ export async function syncBookingToCalendar(pool, booking) {
   if (!booking?.id || !booking?.clientId || !booking?.startsAt || !booking?.serviceName) {
     throw new TypeError('A committed booking with id, clientId, startsAt and serviceName is required.');
   }
+  const status = booking.status || 'confirmed';
+  if (!['confirmed','completed','cancelled','missed'].includes(status)) {
+    throw new TypeError('Only authoritative booking lifecycle states can be synced to the client calendar.');
+  }
+  const reminderMinutesBefore = booking.reminderMinutesBefore === undefined ? 30 : booking.reminderMinutesBefore;
+  if (reminderMinutesBefore !== null && (!Number.isInteger(reminderMinutesBefore) || reminderMinutesBefore < 0 || reminderMinutesBefore > 10080)) {
+    throw new TypeError('Booking reminderMinutesBefore must be null or an integer between 0 and 10080.');
+  }
   const result = await pool.query(
     `INSERT INTO public.client_calendar_entries (
        user_id, entry_type, title, description, starts_at, ends_at, timezone,
@@ -34,12 +42,12 @@ export async function syncBookingToCalendar(pool, booking) {
       booking.startsAt,
       booking.endsAt || null,
       booking.timezone || 'Africa/Johannesburg',
-      booking.status || 'confirmed',
+      status,
       booking.id,
       booking.providerId || null,
       booking.providerName || null,
       booking.createdAt || new Date(),
-      booking.reminderMinutesBefore === undefined ? 30 : booking.reminderMinutesBefore,
+      reminderMinutesBefore,
     ],
   );
   const entry = result.rows[0];
