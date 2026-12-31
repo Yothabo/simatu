@@ -52,7 +52,9 @@ describe('local-first KineticMoodboard', () => {
     const subcategoryCount = Object.values(DISCOVERY_SUBCATEGORIES).reduce((sum, entries) => sum + entries.length, 0);
     expect(subcategoryCount).toBe(173);
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' }));
+    const beauty = DISCOVERY_MARKETS.find((market) => market.id === 'beauty-grooming')!;
+    const firstBeautySubcategory = DISCOVERY_SUBCATEGORIES[beauty.id][0];
+    fireEvent.click(screen.getByRole('button', { name: beauty.category + ': ' + firstBeautySubcategory.title }));
     expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Barbering' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Makeup' })).toBeInTheDocument();
