@@ -42,6 +42,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
+  const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
@@ -67,7 +68,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockStartHeightRef = useRef<number | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   const hasDraft = Boolean(description.trim() || images.length);
-  const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent' || dockPanel === 'conversations';
+  const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
     const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
@@ -342,6 +343,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const removeImage = (index: number) => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
 
   const submit = () => {
+    if (dockPanel === 'conversations' && chatThreadOpen) {
+      const message = description.trim();
+      if (!message) return;
+      window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: message }));
+      setDescription('');
+      return;
+    }
     if (!hasDraft) return;
     const request = { category, subcategory, description: description.trim(), images };
     if (onSubmit) onSubmit(request);
@@ -456,7 +464,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
-          {dockPanel === 'conversations' && <ConversationPanel onClose={() => setDockPanelSmoothly(null)} />}
+          {dockPanel === 'conversations' && <ConversationPanel draft={description} onDraftChange={setDescription} onThreadChange={setChatThreadOpen} onClose={() => { setChatThreadOpen(false); setDockPanelSmoothly(null); }} />}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <h2 className="simatu-library-heading"><FaCalendarAlt aria-hidden="true" />Calendar</h2>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
@@ -535,15 +543,15 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <div className={`simatu-request-area ${libraryPanelOpen || libraryPanelVisible ? 'is-hidden' : ''}`} aria-hidden={libraryPanelVisible}>
+      <div className={`simatu-request-area ${libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''}`} aria-hidden={libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations')}>
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className="simatu-attachment-wrap">
           <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments'} onClick={() => setDockPanelSmoothly(dockPanel === 'attachments' ? null : 'attachments')}><FaPlus aria-hidden="true" /></button>
         </div>
-        <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Ask Simatu..." rows={1} aria-label="Ask Simatu" />
-        {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request" title="Send"><FaPaperPlane aria-hidden="true" /></button>}
+        <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? 'Message...' : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+        {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim()) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
       {imagePreviews.length > 0 && <div className="simatu-dock-preview" aria-live="polite">
