@@ -75,16 +75,16 @@ describe('client chats UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'Original message' }));
     const ownMessages = await screen.findAllByRole('group', { name: 'Your message' });
-    fireEvent.click(ownMessages[ownMessages.length - 1]);
-    fireEvent.click(screen.getByRole('button', { name: 'Edit message' }));
-    const editStart = new CustomEvent('simatu:chat-edit-start', { detail: { messageId: 'new-message', text: 'Original message' } });
     const editStartListener = vi.fn();
     window.addEventListener('simatu:chat-edit-start', editStartListener);
-    window.dispatchEvent(editStart);
+    fireEvent.click(ownMessages[ownMessages.length - 1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit message' }));
     expect(editStartListener).toHaveBeenCalledTimes(1);
+    const editDetail = editStartListener.mock.calls[0][0] as CustomEvent<{ messageId: string; text: string }>;
+    expect(editDetail.detail.text).toBe('Original message');
     window.removeEventListener('simatu:chat-edit-start', editStartListener);
 
-    window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: ownMessages[ownMessages.length - 1].getAttribute('data-message-id'), text: 'Updated message' } }));
+    window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: editDetail.detail.messageId, text: 'Updated message' } }));
     await waitFor(() => expect(screen.getByText('Updated message')).toBeInTheDocument());
     expect(screen.getByText('edited')).toBeInTheDocument();
   });
