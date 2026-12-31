@@ -1,0 +1,40 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import ConversationPanel from '../../src/systems/homepage/discover/ConversationPanel';
+
+describe('client booking conversations UI', () => {
+  it('shows booking-linked conversations and the active message thread', () => {
+    render(<ConversationPanel />);
+    expect(screen.getByRole('heading', { name: 'Conversations' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Booking conversations' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Home cleaning conversation' })).toBeInTheDocument();
+    expect(screen.getByText('Booking confirmed')).toBeInTheDocument();
+    expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
+    expect(screen.getByLabelText('2 unread messages')).toBeInTheDocument();
+  });
+
+  it('switches between booking conversations and clears the selected unread indicator', () => {
+    render(<ConversationPanel />);
+    fireEvent.click(screen.getByRole('button', { name: /The Hair Lounge/ }));
+    expect(screen.getByRole('region', { name: 'Braiding appointment conversation' })).toBeInTheDocument();
+    expect(screen.getByText('Your appointment is confirmed. Please bring your preferred style reference.')).toBeInTheDocument();
+    expect(screen.queryByLabelText('0 unread messages')).not.toBeInTheDocument();
+  });
+
+  it('supports a local-only message composition preview without claiming delivery', () => {
+    render(<ConversationPanel />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Write a message' }), { target: { value: 'I will be there at nine.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send preview message' }));
+    expect(screen.getByText('I will be there at nine.')).toBeInTheDocument();
+    expect(screen.getByText('Interface preview only. Messages are not delivered or saved.')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Write a message' })).toHaveValue('');
+  });
+
+  it('closes through the dock panel callback', () => {
+    const onClose = vi.fn();
+    render(<ConversationPanel onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close conversations' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
