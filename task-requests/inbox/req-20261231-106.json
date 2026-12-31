@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-106",
+  "command": "record-check",
+  "taskId": "SIM-067",
+  "args": {
+    "name": "Supabase hosted schema and data allowlist",
+    "status": "passed",
+    "details": "Read-only query against project tudcfupmilawoakmsrum: 18 Moodboard categories, 173 subcategories, 0 media records, 1 active Super Admin, 55 active sessions, 70 audit events, 0 unexpected public tables, 0 storage objects, 1 retained Moodboard media bucket. No database writes performed."
+  }
+}
