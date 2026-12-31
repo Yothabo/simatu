@@ -19,7 +19,7 @@ const statuses = new Set(['unverified', 'pending', 'verified', 'rejected', 'susp
 async function listProviders() {
   const result = await pool.query(
     `SELECT
-       p.id, p.display_name, p.bio, p.avatar_url, p.verification_status,
+       p.id, u.email, p.display_name, p.bio, p.avatar_url, p.verification_status,
        p.is_discoverable, p.accepts_new_enquiries, p.created_at, p.updated_at,
        COALESCE((
          SELECT json_agg(json_build_object(
@@ -28,7 +28,15 @@ async function listProviders() {
            'title', s.title, 'description', s.description,
            'capability_terms', s.capability_terms, 'service_mode', s.service_mode,
            'is_active', s.is_active, 'accepts_new_enquiries', s.accepts_new_enquiries,
-           'booking_enabled', s.booking_enabled
+           'booking_enabled', s.booking_enabled,
+           'coverage', COALESCE((
+             SELECT json_agg(json_build_object(
+               'id', cov.id, 'area_label', cov.area_label, 'city', cov.city,
+               'province', cov.province, 'country_code', cov.country_code,
+               'radius_km', cov.radius_km, 'is_active', cov.is_active
+             ) ORDER BY cov.area_label)
+             FROM public.provider_service_coverage cov WHERE cov.provider_service_id=s.id
+           ), '[]'::json)
          ) ORDER BY c.sort_order, sc.sort_order, s.created_at)
          FROM public.provider_services s
          JOIN public.moodboard_categories c ON c.id=s.category_id
@@ -36,6 +44,7 @@ async function listProviders() {
          WHERE s.provider_id=p.id
        ), '[]'::json) AS services
      FROM public.service_provider_profiles p
+     LEFT JOIN auth.users u ON u.id=p.id
      ORDER BY
        CASE p.verification_status WHEN 'pending' THEN 0 WHEN 'unverified' THEN 1 ELSE 2 END,
        p.created_at DESC
