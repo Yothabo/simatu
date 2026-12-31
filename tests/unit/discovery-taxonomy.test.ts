@@ -126,6 +126,10 @@ describe('Moodboard taxonomy', () => {
     expect(boundaryCleanup).toContain("'Personal Shopping Assistance'");
     const cookingMove = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_008_move_cooking_lessons_to_education.sql'), 'utf8');
     expect(cookingMove).toContain("'cooking-lessons'");
+    const homeTaxonomySync = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_009_sync_home_property_service_taxonomy.sql'), 'utf8');
+    expect(homeTaxonomySync).toContain("'bricklaying-and-blockwork'");
+    expect(homeTaxonomySync).toContain("'glazing-and-aluminium'");
+    expect(homeTaxonomySync.match(/\('(?:bricklaying|internal-wall|drywall|plastering|tiling|screeding|flooring|concrete|building|demolition|ceilings|glazing)[^']*'/g)).toHaveLength(12);
     expect(cookingMove).toContain("old_subcategory.slug = 'food-preparation-classes'");
 
   });
