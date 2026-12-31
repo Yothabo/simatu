@@ -114,6 +114,14 @@ describe('Moodboard taxonomy', () => {
     expect(migration).toContain('moodboard_subcategories_public_read');
     expect(migration).not.toContain('provider_onboarding_enabled');
     expect(migration).not.toContain('service_taxonomy_categories');
+    const serviceCleanup = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_006_service_only_taxonomy_cleanup.sql'), 'utf8');
+    const boundaryCleanup = readFileSync(resolve(process.cwd(), 'database/migrations/20261231_007_refine_service_taxonomy_boundaries.sql'), 'utf8');
+    expect(serviceCleanup).toContain("name = 'Culture'");
+    expect(serviceCleanup).toContain("old_subcategory.slug = 'handyman-services'");
+    expect(serviceCleanup).toContain("old_subcategory.slug = 'handiwork'");
+    expect(boundaryCleanup).toContain("'Beauty Therapy'");
+    expect(boundaryCleanup).toContain("'Farm Fencing'");
+    expect(boundaryCleanup).toContain("'Personal Shopping Assistance'");
 
   });
 });
