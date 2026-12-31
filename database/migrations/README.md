@@ -11,7 +11,7 @@ Retained schema objects:
 - `public.admin_sessions`
 - `public.admin_activity_log`
 
-The retained SQL files define the Moodboard and platform administrator foundation. Migration `20261231_009_retire_deferred_provider_schema.sql` is the forward-only retirement boundary for provider workflow and legacy retail relations from older environments. It uses `DROP TABLE IF EXISTS` without `CASCADE`, preserves the six retained relations, and never deletes Supabase Auth users. The read-only catalog audit on 2026-12-31 found only the six retained public relations; the retirement statements are therefore no-ops in that audited database.
+The retained SQL files define the Moodboard and platform administrator foundation. Migration `20261231_010_retire_deferred_provider_and_retail_schema.sql` is the forward-only retirement boundary for provider workflow and legacy retail relations from older environments. It uses `DROP TABLE IF EXISTS` without `CASCADE`, preserves the six retained relations, and never deletes Supabase Auth users. The read-only catalog audit on 2026-12-31 found only the six retained public relations; the retirement statements are therefore no-ops in that audited database.
 
 Moodboard media is stored separately in the `moodboard-media` bucket. Browser clients may read published taxonomy; writes and media metadata management remain behind the authenticated Super Admin API.
 
