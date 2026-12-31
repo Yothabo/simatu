@@ -96,7 +96,7 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     const attachmentSlot = document.querySelector('.simatu-chat-attachment-slot');
     expect(attachmentSlot).toBeInTheDocument();
-    expect(attachmentSlot).toHaveStyle({ minHeight: '48px' });
+    expect(attachmentSlot).toHaveStyle({ height: '80px', minHeight: '80px' });
     fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }));
     expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-chat-attachment-slot')).toBe(attachmentSlot);
