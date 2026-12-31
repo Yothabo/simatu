@@ -7,5 +7,12 @@
     "name": "CI: TypeScript, production build and unit tests",
     "status": "passed",
     "details": "GitHub Actions Simatu Build Verification run 52917564460 completed successfully. Task register validation, scope guard, whitespace check, task-controller tests, TypeScript, production build and unit tests all passed. Route-map regression tests assert only the six Moodboard/Super Admin API routes and no service/commerce/invitation/Intelligence runtime."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T06:51:53.762Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52918823068",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52918823068"
   }
 }
