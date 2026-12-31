@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-002",
-  "updatedAt": "2026-12-31T18:27:07.751Z",
+  "activeTaskId": "SIM-002",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-31T18:27:15.075Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -322,7 +322,7 @@
       "id": "SIM-002",
       "title": "Client calendar plans, booking synchronisation and reminders",
       "taskType": "standard",
-      "status": "queued",
+      "status": "active",
       "currentStage": "inspect",
       "priority": "P1",
       "dependsOn": [],
@@ -358,7 +358,8 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:27:07.751Z"
+      "updatedAt": "2026-12-31T18:27:15.075Z",
+      "activatedAt": "2026-12-31T18:27:15.075Z"
     }
   ],
   "programme": {
