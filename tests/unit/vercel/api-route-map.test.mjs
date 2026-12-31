@@ -18,6 +18,10 @@ function getRouteMapping(route) {
 }
 
 describe('Moodboard, Super Admin and client calendar Vercel API route map', () => {
+  it('schedules the authenticated reminder worker through Vercel Cron', () => {
+    expect(config.crons).toEqual([{ path: '/api/calendar-reminders', schedule: '*/15 * * * *' }]);
+  });
+
   it('exposes Super Admin, client calendar, activity and Moodboard routes', () => {
     const mappings = apiRoutes.map(getRouteMapping);
     expect(mappings.map((item) => item.source).sort()).toEqual([
