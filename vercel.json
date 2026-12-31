@@ -12,6 +12,10 @@
   ],
   "routes": [
     {
+      "src": "/api/moodboard-taxonomy(/.*)?",
+      "dest": "/api/admin-moodboard.mjs?__simatu_route=moodboard-taxonomy$1"
+    },
+    {
       "src": "/api/admin-moodboard-media(/.*)?",
       "dest": "/api/admin-moodboard.mjs?__simatu_route=admin-moodboard-media$1"
     },
