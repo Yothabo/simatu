@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Preserve generic transaction integrity, idempotency, UI accessibility/motion and webhook security/reliability controls. Apply them to service requests, offer acceptance, booking confirmation, availability, booking state changes, notifications and approved provider financial ledger operations only after policy approval. Client service payments remain provider-direct; Simatu must not process them as platform transactions. Historical store/product/cart/checkout/goods-order/retail-payment/fulfilment examples are not active requirements. Do not remove generic idempotency, concurrency or audit safeguards. See the canonical product and booking lifecycle documents.
+
+---
+
 # User Interface and Motion Standards
 
 ## Document Control
