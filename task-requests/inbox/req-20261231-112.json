@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-112",
+  "command": "advance",
+  "taskId": "SIM-056",
+  "args": {
+    "evidence": "INSPECT completed on codex/simatu-work. Reviewed existing platform data governance and information lifecycle, complaints/disputes/appeals, third-party service-provider management, customer data capture and consent, authentication/session lifecycle, audit standards, enterprise risk management, and technology/security roles. These documents are largely written for the retired multi-store/product model and contain obsolete Store Owner, store, product/order, fulfilment and payment assumptions. They provide reusable controls (purpose limitation, data minimisation, role-based access, retention schedules, incident escalation, impartial complaint handling, provider due diligence, least privilege, auditable decisions) but need a service-provider-only rewrite. South African legal baseline identified: POPIA sections 19-22 and Information Regulator guidance on mandatory section 22 notifications; CPA sections 17 (advance booking cancellation and reasonable deposits/cancellation charges), 22-23 (plain-language/price disclosure), 26-27 (transaction records and intermediary disclosures), 28 (identification of persons performing services at consumer premises), 48-49 (fair terms and conspicuous notices), 54 (quality service and remedies), and 70 (ADR); ECTA Chapter XI intermediary liability provisions require careful role-specific legal review and must not be presented as blanket immunity. The platform's current hosted schema and runtime are only Moodboard plus Super Admin, so this task is policy/design only; no service workflows or personal-data collection should be implemented before separate design and legal review. No code, hosted database or deployment changes made during INSPECT."
+  }
+}
