@@ -606,39 +606,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </section>
             {calendarError && <p className="simatu-library-empty" role="alert">{calendarError}</p>}
             {calendarLoading ? <p className="simatu-library-empty">Loading your calendar…</p> : <>
-              <section className="simatu-activity-group" aria-label="Calendar entries on selected date">
+              {selectedEntries.length ? <section className="simatu-activity-group" aria-label="Calendar entries on selected date">
                 <h3 className="simatu-activity-group-heading">{formatBookingDate(selectedCalendarDate)}</h3>
-                {selectedEntries.length ? <div className="simatu-activity-list">{selectedEntries.map((entry) => <article className="simatu-activity-item" key={entry.id}>
+                <div className="simatu-activity-list">{selectedEntries.map((entry) => <article className="simatu-activity-item" key={entry.id}>
                   <span className="simatu-activity-icon"><FaCalendarAlt aria-hidden="true" /></span>
                   <span className="simatu-activity-copy">
                     <span className="simatu-activity-title">{entry.type === 'provider_booking' ? (entry.serviceName || entry.title) : entry.title}</span>
                     <span className="simatu-activity-detail">{entry.type === 'provider_booking' ? 'With ' + (entry.providerName || 'your service provider') : 'Your personal plan'} · {formatCalendarTime(entry.startsAt, entry.timezone)}</span>
                     <span className="simatu-activity-meta"><span>{entry.type === 'provider_booking' ? 'Booked ' + formatBookingDate((entry.bookedAt || entry.createdAt).slice(0, 10)) : 'Added ' + formatBookingDate(entry.createdAt.slice(0, 10))}</span><span className="simatu-activity-status">{formatCalendarStatus(entry.status)}</span></span>
-                    {entry.type === 'personal_plan' && selectedCalendarDate < todayCalendarDate && entry.status === 'planned' && <span className="simatu-calendar-actions"><button type="button" onClick={() => void updateCalendarPlanStatus(entry, 'completed')}>Mark completed</button><button type="button" onClick={() => void updateCalendarPlanStatus(entry, 'cancelled')}>Mark cancelled</button></span>}
-                    {entry.type === 'personal_plan' && selectedCalendarDate >= todayCalendarDate && <span className="simatu-calendar-actions"><button type="button" onClick={() => editCalendarPlan(entry)}>Edit</button><button type="button" onClick={() => void deleteCalendarPlan(entry)}>Remove</button></span>}
                   </span>
-                </article>)}</div> : <p className="simatu-library-empty">{selectedCalendarDate < todayCalendarDate ? 'Nothing was recorded on this day.' : 'Nothing planned for this day yet.'}</p>}
-              </section>
-              {selectedCalendarDate >= todayCalendarDate && <section className="simatu-activity-group" aria-label="Create a personal calendar plan">
-                <h3 className="simatu-activity-group-heading">{editingCalendarEntryId ? 'Edit your plan' : 'Plan something'}</h3>
-                <div className="simatu-calendar-editor">
-                  <input aria-label="Plan name" maxLength={120} placeholder="What would you like to do?" value={calendarTitle} onChange={(event) => setCalendarTitle(event.target.value)} />
-                  <div className="simatu-calendar-editor-row">
-                    <input aria-label="Plan date" type="date" min={todayCalendarDate} value={calendarFormDate} onChange={(event) => setCalendarFormDate(event.target.value)} />
-                    <input aria-label="Plan time" type="time" value={calendarTime} onChange={(event) => setCalendarTime(event.target.value)} />
-                  </div>
-                  <textarea aria-label="Plan notes" rows={2} maxLength={2000} placeholder="Add a note (optional)" value={calendarDescription} onChange={(event) => setCalendarDescription(event.target.value)} />
-                  <select aria-label="Reminder" value={calendarReminder} onChange={(event) => setCalendarReminder(event.target.value)}>
-                    <option value="">No reminder</option><option value="0">At the appointment time</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option>
-                  </select>
-                  <div className="simatu-calendar-editor-actions">
-                    <button type="button" onClick={() => void saveCalendarPlan()}>{editingCalendarEntryId ? 'Save changes' : 'Add to calendar'}</button>
-                    {editingCalendarEntryId && <button type="button" onClick={() => { setEditingCalendarEntryId(null); setCalendarTitle(''); setCalendarDescription(''); }}>Cancel edit</button>}
-                  </div>
-                </div>
-                <p className="simatu-library-empty">This is your personal plan, not a confirmed provider booking. Reminders are sent by email, with an in-app reminder record kept by Simatu.</p>
-              </section>}
-              {calendarNotifications.length > 0 && <section className="simatu-activity-group" aria-label="Recent calendar reminders">
+                </article>)}</div>
+              </section> : <p className="simatu-library-empty simatu-calendar-ai-hint">Ask Simatu to add something to your calendar. Tell it **what** you’re planning, **the date**, and **the time**.</p>}
+                            {calendarNotifications.length > 0 && <section className="simatu-activity-group" aria-label="Recent calendar reminders">
                 <h3 className="simatu-activity-group-heading">Recent reminders</h3>
                 <div className="simatu-activity-list">{calendarNotifications.slice(0, 5).map((notification) => <article className="simatu-calendar-notification" key={notification.id}>
                   <span className="simatu-activity-title">{notification.title}</span>
