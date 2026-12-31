@@ -1,3 +1,7 @@
+> **Service-only API scope — 31 December 2026:** Preserve generic API design, validation, pagination, rate limiting, abuse prevention, authorization and error-handling standards. Current domain examples must use provider capability, service taxonomy, discovery, requests, offers, bookings, provider availability, client/provider communication and platform administration. Legacy store IDs, storefronts, product catalogues, inventory, shopping carts, goods checkout, retail orders and fulfilment are not active Simatu API resources. Do not expose or implement endpoints for those entities. Provider and client access must be scoped independently and enforced server-side. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # API Development Guide
 
 ## Document Control
