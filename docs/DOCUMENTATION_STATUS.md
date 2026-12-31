@@ -53,3 +53,16 @@ A requirement is not proof of implementation. Claims require source paths, schem
 
 ## 8. Change control
 A document is authoritative only through its approval process. Conflicts require a recorded owner decision. Approval drafts do not authorise implementation, production deployment or financial activation.
+
+
+## 9. Historical validation and handover evidence
+
+The previous 27 December 2026 documentation checkpoint recorded 208 unit tests and 29 direct PostgreSQL integration tests passing, 237 combined tests, TypeScript validation passing, a production build passing with bundle-size warnings, and `git diff --check` passing. These are historical results only. They do not validate the current branch head or current service-only behaviour and must not be represented as current verification without rerunning the checks.
+
+The previous checkpoint also recorded outstanding API-handler-to-PostgreSQL integration, authentication/permission, cross-store isolation, catalogue CRUD, performance, concurrency, storefront regression and documentation reconciliation work. Product/storefront-specific items are now superseded by the service-only baseline; generic integration, authentication, isolation, performance, concurrency and regression obligations remain relevant where they apply to current service workflows.
+
+Earlier 27 December multi-store/product-selling decisions and the beta-to-production deployment description are superseded by the 31 December service-only product direction and current repository governance. Never use the historical branch table as an instruction. Follow `AGENTS.md` and current owner instructions for branch/deployment restrictions.
+
+## 10. Current reconciliation checkpoint
+
+On 31 December 2026, the service-only product baseline, service booking lifecycle, commission/wallet approval draft, documentation status index and reconciliation plan were added. High-impact legacy decision, roadmap, migration, architecture, discovery, payment, support, privacy and operations documents received explicit scope authority notices or current service-only addenda. The change is documentation-only. No source code, database schema, migration, hosted data, secrets or deployment configuration was changed. No tests/build were run as part of this documentation update.
