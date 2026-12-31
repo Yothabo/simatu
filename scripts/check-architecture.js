@@ -150,7 +150,7 @@ if (!exists('database/migrations/20261231_010_retire_deferred_provider_and_retai
     'DROP TABLE IF EXISTS public.provider_services', 'DROP TABLE IF EXISTS public.service_provider_profiles']) {
     if (!sql.includes(required)) errors.push('The retirement migration is missing retained-schema/legacy-retirement safeguard: ' + required);
   }
-  if (/DELETE\\s+FROM\\s+auth\\.users/i.test(sql)) {
+  if (sql.includes('DELETE FROM auth.users')) {
     errors.push('Schema retirement must never delete Supabase Auth users.');
   }
 }
