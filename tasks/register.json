@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:49:14.378Z",
+  "updatedAt": "2026-12-31T18:53:32.019Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -470,6 +470,14 @@
           "changedFiles": [
             "vite.config.ts"
           ]
+        },
+        {
+          "note": "Verification checkpoint: CI passed task-register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript and production build. Calendar API (5), booking-sync (2), reminder worker (4) and Vercel route/cron (6) tests passed. Full Vitest suite remains red on 9 unrelated existing Moodboard/provider/auth tests; 64 passed. Migration remains unapplied, and provider booking service integration cannot be end-to-end verified until that service exists.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:53:32.019Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "CI run 53020466574 completed; build and targeted calendar tests passed; full suite failed",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -495,9 +503,14 @@
         "checks": []
       },
       "finalDiffReviewed": false,
-      "outstanding": [],
+      "outstanding": [
+        "Apply migration 20261231_011 only after explicit approval and confirmation of the non-production Supabase target.",
+        "Configure the deployed application origin in Supabase Auth allowed redirect URLs and provide the required runtime variables for scheduled email delivery.",
+        "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists.",
+        "Resolve the 9 failing non-calendar Moodboard/provider/auth unit tests before claiming a green full-suite verification."
+      ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:49:14.378Z",
+      "updatedAt": "2026-12-31T18:53:32.019Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
