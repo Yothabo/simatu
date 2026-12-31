@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-066",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T00:36:41.674Z",
+  "updatedAt": "2026-12-31T00:38:31.919Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2285,7 +2285,7 @@
       "title": "Reduce Simatu to Moodboard taxonomy and platform Super Admin foundation",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "scope": [
@@ -2314,6 +2314,12 @@
         "assess": {
           "evidence": "The current application and database inventories are captured. Confirmed Moodboard is a separable local-first module; the route table still mounts customer profile, network application, provider portal and service request pages. The admin UI includes both the required Super Admin identity/security shell and unnecessary Store Admin, provider, booking, product and marketplace operations panels. API routing exposes all of those domains. The Supabase test project contains store/product/order/inventory/provider/booking/commission schema and data, while public.admins and admin_activity_log are required to preserve the Super Admin and security audit. The full 18-category/173-subcategory catalogue and 64-tile manifest are frontend-resident and must remain the canonical discovery source. Need a dependency-ordered reset with no destructive hosted execution: first remove route/API/UI callers and product/provider/service workflows from runtime; keep only Moodboard, taxonomy management and Super Admin; then add destructive schema retirement migrations with explicit allowlist for canonical Moodboard taxonomy and Super Admin auth/session/security audit. Retain shared assets only where used by Moodboard/admin; remove product media and selling dependencies after import/storage audit. Client/provider messaging, booking, reservation, deposit and future screens are deferred for later fresh design.",
           "completedAt": "2026-12-31T00:36:41.674Z"
+        },
+        "plan": {
+          "evidence": "PLAN complete. Committed docs/architecture/SIM-066_MOODBOARD_AND_SUPER_ADMIN_FOUNDATION_RESET.md. The approved implementation boundary is Moodboard categories/subcategories plus one platform Super Admin only. Remove all existing store/product/selling, customer/provider screens, service/guest, communication, booking/reservation/availability/deposit/commission and related APIs/jobs/data/runtime modules. Preserve the full 18-category/173-subcategory local taxonomy, 64-tile manifest, images, Moodboard and minimal Super Admin login/session/recovery/security audit plus taxonomy/media administration. Add ordered destructive migrations and verification assertions, but do not run hosted DDL/DML, delete hosted Auth users or storage objects, or deploy. Owner explicitly directed this reset and instructed implementation without another approval loop.",
+          "completedAt": "2026-12-31T00:38:31.918Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "ad0ab5b8847c0224cf472480c8f8cfe617054c25"
         }
       },
       "checkpoints": [
@@ -2332,6 +2338,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-31T00:38:31.918Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -2341,7 +2355,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T00:32:38.993Z",
-      "updatedAt": "2026-12-31T00:36:41.674Z",
+      "updatedAt": "2026-12-31T00:38:31.918Z",
       "activatedAt": "2026-12-31T00:33:52.737Z"
     }
   ],

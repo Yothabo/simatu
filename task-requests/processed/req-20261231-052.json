@@ -6,5 +6,12 @@
   "args": {
     "approved": true,
     "evidence": "PLAN complete. Committed docs/architecture/SIM-066_MOODBOARD_AND_SUPER_ADMIN_FOUNDATION_RESET.md. The approved implementation boundary is Moodboard categories/subcategories plus one platform Super Admin only. Remove all existing store/product/selling, customer/provider screens, service/guest, communication, booking/reservation/availability/deposit/commission and related APIs/jobs/data/runtime modules. Preserve the full 18-category/173-subcategory local taxonomy, 64-tile manifest, images, Moodboard and minimal Super Admin login/session/recovery/security audit plus taxonomy/media administration. Add ordered destructive migrations and verification assertions, but do not run hosted DDL/DML, delete hosted Auth users or storage objects, or deploy. Owner explicitly directed this reset and instructed implementation without another approval loop."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T00:38:32.537Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52871876936",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52871876936"
   }
 }
