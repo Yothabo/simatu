@@ -66,9 +66,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-action:hover:not(:disabled){background:var(--hp-color-background)}
         .simatu-dock-action:active:not(:disabled){transform:scale(.94)}
         .simatu-dock-action:focus-visible,.simatu-nav-button:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
-        .simatu-send{background:var(--hp-color-text);color:var(--hp-color-background)}
-        .simatu-send:hover:not(:disabled){background:var(--hp-color-text);opacity:.86}
-        .simatu-send:disabled{opacity:.35;cursor:not-allowed}
+        .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:#fff;box-shadow:none}
+        .simatu-send:hover:not(:disabled){background:transparent;color:#fff;opacity:.82}
+        .simatu-send:disabled{background:transparent;color:#777;opacity:1;cursor:not-allowed}
         .simatu-dock-preview{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 8px 0}
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
