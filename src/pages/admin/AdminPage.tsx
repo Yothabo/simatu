@@ -61,7 +61,7 @@ export default function AdminPage() {
           cursor: 'pointer',
         }}>Sign out</button>
       </header>
-      <SimatuMarketplaceAdmin accessToken={session.access_token} onReturn={() => {}} />
+      <MoodboardTaxonomyAdmin accessToken={session.access_token} onReturn={() => {}} />
     </main>
   );
 }
