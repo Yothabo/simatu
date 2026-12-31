@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-053",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T00:00:10.065Z",
+  "updatedAt": "2026-12-31T00:07:11.494Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -202,7 +202,7 @@
       "title": "Preserve guest lead capture and administrator identity/security boundaries",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "inspect",
+      "currentStage": "assess",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -224,8 +224,22 @@
         "Keep provider account ownership and provider membership separate from platform administrator roles; no customer/guest flow may elevate to admin.",
         "Add regression tests for guest lead isolation, admin invite acceptance, role boundaries, expiry/revocation and Super Admin retention."
       ],
-      "stageRecords": {},
-      "checkpoints": [],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT complete. Reviewed the service request handler, customer identity/profile UI and API, provider booking routes, admin authentication/session bootstrap, admin create/resend/revoke/accept/delete handlers, relevant migrations and tests. Confirmed guest lead schema is defined in 20261230_002 but not present in the connected test database because that migration is not recorded/applied. The existing create_request path requires requireVerifiedCustomer and ServiceRequestPage requires OTP before submission; guest lead table is unused in the inspected server handler. The guest lead schema stores contact name/email/phone, consent notice version/time and expiry but no deletion/retention worker was found. Found invitation acceptance does not reject an inactive admin before updating admin is_active to true; the test DB has one inactive Store Admin with one pending invitation, one active Super Admin with 55 active sessions, and historical admin audit rows. Admin deletion has restrictive FKs from financial and media records and CASCADE for admin sessions; deleting identities would risk audit/financial references. No hosted data changed. Proceed to ASSESS and plan safe fixes with test coverage and explicit migration boundaries.",
+          "completedAt": "2026-12-31T00:07:11.493Z"
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "Automatic checkpoint: INSPECT completed",
+          "stage": "inspect",
+          "createdAt": "2026-12-31T00:07:11.493Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
+        }
+      ],
       "changedFiles": [],
       "verification": {
         "checks": []
@@ -233,7 +247,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-29T16:27:00.000Z",
+      "updatedAt": "2026-12-31T00:07:11.493Z",
       "workstream": "service-marketplace",
       "queueSequence": 30,
       "blocksProduction": false,

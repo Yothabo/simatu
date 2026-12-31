@@ -5,5 +5,12 @@
   "taskId": "SIM-053",
   "args": {
     "evidence": "INSPECT complete. Reviewed the service request handler, customer identity/profile UI and API, provider booking routes, admin authentication/session bootstrap, admin create/resend/revoke/accept/delete handlers, relevant migrations and tests. Confirmed guest lead schema is defined in 20261230_002 but not present in the connected test database because that migration is not recorded/applied. The existing create_request path requires requireVerifiedCustomer and ServiceRequestPage requires OTP before submission; guest lead table is unused in the inspected server handler. The guest lead schema stores contact name/email/phone, consent notice version/time and expiry but no deletion/retention worker was found. Found invitation acceptance does not reject an inactive admin before updating admin is_active to true; the test DB has one inactive Store Admin with one pending invitation, one active Super Admin with 55 active sessions, and historical admin audit rows. Admin deletion has restrictive FKs from financial and media records and CASCADE for admin sessions; deleting identities would risk audit/financial references. No hosted data changed. Proceed to ASSESS and plan safe fixes with test coverage and explicit migration boundaries."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T00:07:11.946Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52867477787",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52867477787"
   }
 }
