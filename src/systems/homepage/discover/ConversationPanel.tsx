@@ -58,12 +58,11 @@ const INITIAL_CONVERSATIONS: DemoConversation[] = [
 ];
 
 interface ConversationPanelProps {
-  onClose?: () => void;
   onDraftChange: (value: string) => void;
   onThreadChange: (open: boolean) => void;
 }
 
-const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, onDraftChange, onThreadChange }) => {
+const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
   const activeConversation = useMemo(
@@ -104,7 +103,6 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, onDraftC
         .simatu-conversations-panel{display:grid;min-width:0;padding:4px 2px 8px;color:var(--hp-color-text);font-family:var(--hp-font-family)}
         .simatu-conversations-heading{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 3px 8px}
         .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
-        .simatu-conversations-close{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
         .simatu-conversation-list{display:grid;gap:2px;min-width:0}
         .simatu-conversation-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}
         .simatu-conversation-item:hover{background:var(--hp-color-background)}
@@ -128,11 +126,10 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose, onDraftC
         @media(max-width:520px){.simatu-conversation-thread{min-height:360px;max-height:min(62vh,520px)}}
       `}</style>
 
-      <header className="simatu-conversations-heading">
+      {!activeConversation && <header className="simatu-conversations-heading">
         <button type="button" className="simatu-conversations-close" aria-label="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>
         <h2>Chats</h2>
-        {onClose && <button type="button" className="simatu-conversations-close" aria-label="Close chats" onClick={onClose}>×</button>}
-      </header>
+      </header>}
 
       {!activeConversation ? (
         <nav className="simatu-conversation-list" aria-label="Chats">
