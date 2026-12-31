@@ -170,7 +170,8 @@ export default async function calendar(request) {
         if (!title || title.length > 120 || !validTimezone(timezone) ||
           (reminder !== null && (!Number.isInteger(reminder) || reminder < 0 || reminder > 10080)) ||
           !['planned','completed','cancelled','missed'].includes(status) ||
-          (!existingIsPast && ['completed','missed'].includes(status)) ||\n          (existingIsPast && !['completed','cancelled','missed'].includes(status))) {
+          (!existingIsPast && ['completed','missed'].includes(status)) ||
+          (existingIsPast && !['completed','cancelled','missed'].includes(status))) {
           await client.query('ROLLBACK'); return json({ error: 'Check the plan details and try again.' }, 400);
         }
         const updated = await client.query(
