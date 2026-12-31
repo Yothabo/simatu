@@ -18,7 +18,7 @@ function getRouteMapping(route) {
 }
 
 describe('Moodboard and Super Admin Vercel API route map', () => {
-  it('exposes Super Admin, activity, Moodboard and provider discovery routes', () => {
+  it('exposes Super Admin, provider account and discovery, activity and Moodboard routes', () => {
     const mappings = apiRoutes.map(getRouteMapping);
     expect(mappings.map((item) => item.source).sort()).toEqual([
       '/api/activity(/.*)?',
@@ -26,6 +26,7 @@ describe('Moodboard and Super Admin Vercel API route map', () => {
       '/api/admin-moodboard-media(/.*)?',
       '/api/admin-moodboard-taxonomy(/.*)?',
       '/api/admin-session(/.*)?',
+      '/api/admin-provider-management(/.*)?',
       '/api/moodboard-taxonomy(/.*)?',
       '/api/provider-discovery(/.*)?',
       '/api/provider-account(/.*)?',
