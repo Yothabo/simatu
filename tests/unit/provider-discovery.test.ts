@@ -65,6 +65,7 @@ describe('provider discovery endpoint', () => {
     const [sql, parameters] = queryMock.mock.calls[0];
     expect(sql).toContain("p.verification_status = 'verified'");
     expect(sql).toContain("sc.slug = $6");
+    expect(sql).toContain("sc.category_id = s.category_id");
     expect(parameters[4]).toBe('home-property');
     expect(parameters[5]).toBe('tiling-and-regrouting');
     expect(parameters[2]).toBeCloseTo(-26.2041);
