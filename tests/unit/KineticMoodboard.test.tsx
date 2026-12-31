@@ -2,8 +2,8 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import KineticMoodboard from '../../src/systems/homepage/discover/KineticMoodboard';
-import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST } from '../../src/systems/homepage/discover/discovery-taxonomy';
+import KineticMoodboard, { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from '../../src/systems/homepage/discover/KineticMoodboard';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 class TestResizeObserver {
   private callback: ResizeObserverCallback;
@@ -28,7 +28,7 @@ describe('local-first KineticMoodboard', () => {
 
   it('renders a 64-tile subcategory-first Moodboard without category tiles', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
+    expect(MOODBOARD_SUBCATEGORY_TILE_MANIFEST).toHaveLength(64);
     expect(DISCOVERY_MARKETS).toHaveLength(18);
     const firstMarket = DISCOVERY_MARKETS[0];
     const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
