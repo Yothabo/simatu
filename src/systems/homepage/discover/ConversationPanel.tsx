@@ -103,13 +103,14 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
         .simatu-conversations-close,.simatu-conversation-back{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--hp-color-background);color:var(--hp-color-text);cursor:pointer}
         .simatu-conversations-layout{display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr);gap:8px;min-width:0;min-height:360px;max-height:min(62vh,520px)}
         .simatu-conversation-list{display:grid;align-content:start;gap:8px;min-width:0;overflow-y:auto;padding-right:3px}
-        .simatu-conversation-item{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:9px;width:100%;min-width:0;padding:9px 8px;border:1px solid transparent;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);text-align:left;cursor:pointer}
+        .simatu-conversation-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;min-width:0;padding:9px 8px;border:1px solid transparent;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);text-align:left;cursor:pointer}
         .simatu-conversation-item[aria-pressed=true]{border-color:var(--hp-color-border-strong);background:var(--hp-color-surface)}
         .simatu-conversation-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--hp-color-surface);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) 11px/1 var(--hp-font-family)}
         .simatu-conversation-item-copy{display:grid;gap:4px;min-width:0}
         .simatu-conversation-item-copy strong,.simatu-conversation-item-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .simatu-conversation-item-copy strong{font:var(--hp-font-weight-semibold) 10px/1.3 var(--hp-font-family)}
         .simatu-conversation-item-copy span{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
+        .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
         .simatu-conversation-thread{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;min-width:0;min-height:0;padding:9px;border:1px solid var(--hp-color-border);border-radius:15px;background:var(--hp-color-surface)}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:8px;min-width:0}
         .simatu-conversation-thread-heading-copy{display:grid;gap:3px;flex:1;min-width:0}
@@ -167,6 +168,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onClose }) => {
                 <span>{conversation.service}</span>
                 <span>{conversation.preview}</span>
               </span>
+              {conversation.unread > 0 && <span className="simatu-conversation-unread" aria-label={conversation.unread + ' unread messages'}>{conversation.unread}</span>}
             </button>
           ))}
         </nav>
