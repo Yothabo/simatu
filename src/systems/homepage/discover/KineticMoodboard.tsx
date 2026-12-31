@@ -778,21 +778,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onChange={setSearchQuery}
         onBack={onExit ? () => { setSearchQuery(""); setSearchDismissed(true); onExit(); } : undefined}
         visible={colorReveal && !searchDismissed && (headerVisible || menuOpen || normalizedSearch.length > 0)}
-        showMenu
-        savedDiscoveries={savedDiscoveries}
-        onSavedDiscoverySelect={openDiscovery}
+        showMenu={Boolean(selectedCategory)}
         categories={marketItems}
         placeholder="What service are you looking for?"
         ariaLabel="Search for a service"
-        recentCategories={recentCategories}
         activeCategory={selectedCategory}
         onCategorySelect={(category) => { recordVisitedCategory(category); selectCategory(category); }}
-        onRecentCategorySelect={(category) => {
-          const market = marketItems.find((entry) => entry.category === category);
-          if (!market) return;
-          recordVisitedCategory(market.category);
-          selectCategory(market.category);
-        }}
         onClearCategory={returnToMoodboard}
         onRandomDiscovery={() => {
           if (tiles.length) openDiscovery(tiles[Math.floor(Math.random() * tiles.length)]);
@@ -850,6 +841,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         category={selectedCategoryItem?.category || ''}
         subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
         onHome={returnToMoodboard}
+        savedDiscoveries={savedDiscoveries}
+        recentCategories={recentCategories}
+        onSavedDiscoverySelect={openDiscovery}
+        onRecentCategorySelect={(category) => {
+          const market = marketItems.find((entry) => entry.category === category);
+          if (!market) return;
+          recordVisitedCategory(market.category);
+          selectCategory(market.category);
+        }}
       />}
       {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
         <MoodboardPredictiveSearch
