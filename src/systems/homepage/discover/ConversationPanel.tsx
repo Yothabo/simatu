@@ -100,7 +100,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   }, [activeConversationId, threadOpen]);
 
   return (
-    <section className="simatu-conversations-panel" aria-label="Chats">
+    <section className={`simatu-conversations-panel ${threadOpen ? "is-thread-open" : ""}`} aria-label="Chats">
       <style>{`
         .simatu-conversations-panel{position:relative;display:block;width:100%;height:clamp(360px,62vh,520px);min-width:0;overflow:hidden;padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
         .simatu-conversations-view{position:absolute;inset:4px 2px 8px;display:flex;flex-direction:column;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
