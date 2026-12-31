@@ -62,6 +62,7 @@ describe('Moodboard taxonomy', () => {
     expect(african).not.toContain('handyman');
     expect(african).not.toContain('handiwork');
     expect(getMarketById('african-traditional')?.category).toBe('Culture');
+    expect(getSubcategories('african-traditional')).toHaveLength(9);
     expect(fashion).toContain('clothing alterations');
     expect(fashion).toContain('garment construction');
     expect(DISCOVERY_MARKETS.some((market) => /pharmaceutical|digital products|hobbies & collecting/i.test(market.category))).toBe(false);
