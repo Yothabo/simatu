@@ -81,8 +81,21 @@ export default async (request) => {
   if (!validName(name) || !validSlug(slug) || !Number.isInteger(sortOrder) || sortOrder < 0 || !validStatus(publicationStatus)) {
     return json({ error: 'Name, slug, sort order or publication status is invalid.' }, 400);
   }
-  if (publicationStatus === 'published' && body.image_media_id === null && request.method === 'POST') {
+  if (publicationStatus === 'published' && request.method === 'POST' && !body.image_media_id) {
     return json({ error: 'Upload a Moodboard image before publishing new taxonomy content.' }, 409);
+  }
+
+  if (publicationStatus === 'published' && request.method === 'PATCH') {
+    try {
+      const existing = await pool.query(`SELECT image_media_id FROM public.${table} WHERE id=$1`, [id]);
+      if (!existing.rowCount) return json({ error: 'Moodboard item not found.' }, 404);
+      if (!existing.rows[0].image_media_id && !body.image_media_id) {
+        return json({ error: 'Upload a Moodboard image before publishing this item.' }, 409);
+      }
+    } catch (error) {
+      console.error('[admin-moodboard-taxonomy] publication check failed', error?.code || 'unknown');
+      return json({ error: 'Moodboard publication could not be verified.' }, 503);
+    }
   }
 
   try {
