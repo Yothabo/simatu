@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canAccessStore, recordAdminSessionHeartbeat, requireAdmin } from '../../netlify/functions/_shared/auth.mjs';
+import { canAccessStore, recordAdminSessionHeartbeat, requireAdmin } from '../../server/functions/_shared/auth.mjs';
 
 const adminId = '123e4567-e89b-42d3-a456-426614174000';
 const sessionId = '223e4567-e89b-42d3-a456-426614174000';
@@ -46,16 +46,6 @@ const activeSuperAdmin = {
   is_active: true,
   store_slug: null,
   store_is_active: null,
-};
-
-const activeStoreAdmin = {
-  id: adminId,
-  email: 'store@example.com',
-  role: 'store_admin',
-  store_id: 'store-y',
-  is_active: true,
-  store_slug: 'yotaabo',
-  store_is_active: true,
 };
 
 afterEach(() => {
@@ -267,62 +257,6 @@ describe('requireAdmin: admin account validation', () => {
     expect(pool.query).toHaveBeenCalledOnce();
   });
 
-  it('rejects a super admin assigned to a store', async () => {
-    setup();
-
-    const pool = makePool({
-      rowCount: 1,
-      rows: [{ ...activeSuperAdmin, store_id: 'store-y' }],
-    });
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledOnce();
-  });
-
-  it('rejects a store admin without a store assignment', async () => {
-    setup();
-
-    const pool = makePool({
-      rowCount: 1,
-      rows: [{ ...activeStoreAdmin, store_id: null }],
-    });
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledOnce();
-  });
-
-  it('rejects a store admin without a store slug', async () => {
-    setup();
-
-    const pool = makePool({
-      rowCount: 1,
-      rows: [{ ...activeStoreAdmin, store_slug: null }],
-    });
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledOnce();
-  });
-
-  it('rejects a store admin whose store is inactive', async () => {
-    setup();
-
-    const pool = makePool({
-      rowCount: 1,
-      rows: [{ ...activeStoreAdmin, store_is_active: false }],
-    });
-
-    const result = await requireAdmin(makeRequest(), pool);
-
-    expect(result).toBeNull();
-    expect(pool.query).toHaveBeenCalledOnce();
-  });
-
   it('rejects an unknown admin role', async () => {
     setup();
 
@@ -407,23 +341,6 @@ describe('requireAdmin: application sessions', () => {
     expect(pool.query).toHaveBeenCalledOnce();
   });
 
-  it('returns a valid store admin with its store scope and session', async () => {
-    setup();
-    const pool = makePool({ rowCount: 1, rows: [{
-      ...activeStoreAdmin,
-      app_session_id: appSessionId,
-      app_session_ended_at: null,
-      app_session_revoked_at: null,
-    }] });
-    const result = await requireAdmin(makeRequest(), pool);
-    expect(result).toMatchObject({
-      ...activeStoreAdmin,
-      app_session_id: appSessionId,
-      supabase_session_id: sessionId,
-    });
-    expect(pool.query).toHaveBeenCalledOnce();
-  });
-
   it('records pool acquisition separately from query execution and releases the client', async () => {
     setup();
     const pool = makePool({ rowCount: 1, rows: [{
@@ -495,29 +412,12 @@ describe('recordAdminSessionHeartbeat', () => {
 
 describe('canAccessStore', () => {
   it('rejects a missing admin', () => {
-    expect(canAccessStore(null, 'yotaabo')).toBe(false);
+    expect(canAccessStore(null)).toBe(false);
   });
 
-  it('rejects an empty storefront', () => {
-    expect(canAccessStore(activeSuperAdmin, '')).toBe(false);
-  });
-
-  it('allows a super admin to access either storefront', () => {
-    expect(canAccessStore(activeSuperAdmin, 'yotaabo')).toBe(true);
-    expect(canAccessStore(activeSuperAdmin, 'poshies')).toBe(true);
-  });
-
-  it('allows a store admin to access their own storefront', () => {
-    expect(canAccessStore(activeStoreAdmin, 'yotaabo')).toBe(true);
-  });
-
-  it('rejects a store admin accessing another storefront', () => {
-    expect(canAccessStore(activeStoreAdmin, 'poshies')).toBe(false);
-  });
-
-  it('rejects unknown roles', () => {
-    expect(
-      canAccessStore({ ...activeSuperAdmin, role: 'owner' }, 'yotaabo'),
-    ).toBe(false);
+  it('allows only the platform Super Admin', () => {
+    expect(canAccessStore(activeSuperAdmin)).toBe(true);
+    expect(canAccessStore({ ...activeSuperAdmin, role: 'store_admin' })).toBe(false);
+    expect(canAccessStore({ ...activeSuperAdmin, role: 'owner' })).toBe(false);
   });
 });
