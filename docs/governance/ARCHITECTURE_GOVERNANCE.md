@@ -1,3 +1,7 @@
+> **Current design and architecture scope — 31 December 2026:** Design research and architecture decisions must serve Simatu's service-provider-only marketplace and Moodboard discovery experience. References to storefronts, retail products, product advertising, store brands and multi-store commerce are historical examples and not active design targets. Prioritise service discovery, provider portfolios, booking flows, trust, accessibility and privacy. External references are inspiration only and must not override the approved product scope or design system. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Architecture Governance
 
 ## Document Control
