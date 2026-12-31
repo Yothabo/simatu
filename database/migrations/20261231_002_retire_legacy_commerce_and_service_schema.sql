@@ -184,6 +184,12 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Remove legacy product-storage policies before deleting the bucket and its objects.
+DROP POLICY IF EXISTS "Active platform administrators may delete marketplace product m" ON storage.objects;
+DROP POLICY IF EXISTS "Active platform administrators may update marketplace product m" ON storage.objects;
+DROP POLICY IF EXISTS "Active platform administrators may upload marketplace product m" ON storage.objects;
+DROP POLICY IF EXISTS "Public read access" ON storage.objects;
+
 -- The legacy product bucket contains only product media; marketplace-media has no
 -- referenced taxonomy objects in the audited project. Moodboard media has its own bucket.
 DELETE FROM storage.objects WHERE bucket_id IN ('products', 'marketplace-media');
