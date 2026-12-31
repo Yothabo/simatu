@@ -265,6 +265,36 @@ test('records committed implementation paths only from the approved SIM-050 base
   assert.ok(calls.some(args => args[0] === 'merge-base'));
 });
 
+test('records already-committed implementation paths during VERIFY after implementation was completed', () => {
+  const task = {
+    ...makeTask(),
+    id: 'SIM-056',
+    currentStage: 'verify',
+    scope: ['docs/policies', 'docs/governance', 'docs/implementation'],
+    stageRecords: {
+      plan: { approvedToImplement: true, implementationBaseSha: 'a'.repeat(40) },
+      implement: { evidence: 'Policy implementation completed.' }
+    }
+  };
+  const runGit = (_command, args) => {
+    if (args[0] === 'show') return 'chore(tasks): approve SIM-056 implementation plan';
+    if (args[0] === 'merge-base') return '';
+    if (args[0] === 'diff') return [
+      'docs/policies/SIMATU_SERVICE_MARKETPLACE_TRUST_SAFETY_PRIVACY_AND_OPERATING_POLICY.md',
+      'docs/governance/PLATFORM_DATA_GOVERNANCE_AND_INFORMATION_LIFECYCLE_POLICY.md',
+      'tasks/register.json'
+    ].join(String.fromCharCode(0));
+    throw new Error('Unexpected git command: ' + args[0]);
+  };
+  const paths = recordCommittedPaths(task, 'a'.repeat(40), runGit);
+  assert.deepEqual(paths, [
+    'docs/governance/PLATFORM_DATA_GOVERNANCE_AND_INFORMATION_LIFECYCLE_POLICY.md',
+    'docs/policies/SIMATU_SERVICE_MARKETPLACE_TRUST_SAFETY_PRIVACY_AND_OPERATING_POLICY.md'
+  ]);
+  assert.deepEqual(task.changedFiles, paths);
+  assert.equal(task.checkpoints.at(-1).stage, 'verify');
+});
+
 test('records NUL-delimited paths from real Git output, including filenames with spaces', () => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'simatu-committed-paths-'));
   const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
