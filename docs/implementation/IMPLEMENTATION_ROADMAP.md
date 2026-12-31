@@ -1,3 +1,7 @@
+> **Current service-marketplace authority (31 December 2026):** The active product scope is defined in `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`; the service workflow is defined in `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Historical product/store/retail catalogue, inventory, cart, checkout, goods-order and retail-fulfilment decisions below are retained for audit context only and are not active Simatu requirements. Client service payments are provider-direct. Provider commission/wallet terms are an unapproved draft at `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md`; this draft does not authorise financial implementation. Preserve applicable generic governance and technical controls.
+
+---
+
 # Implementation Roadmap
 
 ## Document Control
