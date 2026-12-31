@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-129",
+  "command": "pause",
+  "taskId": "SIM-001",
+  "args": {
+    "reason": "The implementation removes the deferred provider admin UI, so the active task scope must be amended to include src/pages/admin and src/features/admin/components before recording those changes. Implementation progress and approved plan are preserved."
+  }
+}
