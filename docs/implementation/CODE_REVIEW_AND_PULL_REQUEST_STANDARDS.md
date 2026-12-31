@@ -1,3 +1,7 @@
+> **Service-only implementation scope — 31 December 2026:** Retain generic business-rule, scalability and code-review controls. Current business rules must derive from service-provider discovery, provider-controlled prices and availability, client requests, provider offers, mutually accepted bookings, service delivery and the provider-direct client payment boundary. Do not preserve legacy store, product, inventory, checkout, goods order, fulfilment or retail commission rules as active requirements. Provider commission/wallet rules are not implementation-authorising until separately approved. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`.
+
+---
+
 # Code Review and Pull Request Standards
 
 ## Document Control
