@@ -36,6 +36,10 @@
       "dest": "/api/core.mjs?__simatu_route=provider-discovery$1"
     },
     {
+      "src": "/api/provider-account(/.*)?",
+      "dest": "/api/core.mjs?__simatu_route=provider-account$1"
+    },
+    {
       "src": "/api/activity(/.*)?",
       "dest": "/api/core.mjs?__simatu_route=activity$1"
     },
