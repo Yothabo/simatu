@@ -26,26 +26,25 @@ describe('local-first KineticMoodboard', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the complete local 64-tile manifest before optional API metadata', () => {
+  it('renders a 64-tile subcategory-first Moodboard without category tiles', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
     expect(DISCOVERY_MARKETS).toHaveLength(18);
-    expect(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Home & Property: Repairs, maintenance, property care and home improvement services.' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Technology & Digital: Technology, software, web, IT and digital expertise.' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lifestyle & Personal Assistance: Personal assistance, household support and concierge services.' })).toBeInTheDocument();
+    const firstMarket = DISCOVERY_MARKETS[0];
+    const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
+    expect(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: firstMarket.category + ': ' + firstMarket.title })).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('opens local category and subcategory navigation without loading provider data', () => {
+  it('opens the parent category context when a subcategory tile is selected', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Beauty & Grooming: Personal grooming, beauty treatments and wellness services.' }));
-    expect(screen.getByRole('heading', { name: 'Beauty & Grooming' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Nails And Nail Art' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Skincare Treatments' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Nails And Nail Art' }));
-    expect(screen.getByRole('heading', { name: 'Nails And Nail Art' })).toBeInTheDocument();
-    expect(screen.getByText('Nails And Nail Art services from independent providers.')).toBeInTheDocument();
+    const firstMarket = DISCOVERY_MARKETS[0];
+    const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
+    fireEvent.click(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title }));
+    expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: firstSubcategory.title })).toBeInTheDocument();
+    expect(screen.getByText(firstSubcategory.description)).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
