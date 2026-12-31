@@ -152,7 +152,7 @@
 
 
 /* Marketplace category view locks to the viewport; its parent admin shell cannot leak through. */
-.admin-scope.admin-marketplace-admin-viewport {
+.admin-scope.admin-moodboard-admin-viewport {
   width: 100%;
   height: 100dvh;
   min-height: 0;
@@ -162,7 +162,7 @@
   margin: 0;
   background: #111 !important;
 }
-.admin-scope.admin-marketplace-admin-viewport .admin-page-shell--marketplace {
+.admin-scope.admin-moodboard-admin-viewport .admin-page-shell--marketplace {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -171,19 +171,19 @@
   padding: 0;
   margin: 0;
 }
-.admin-marketplace-moodboard {
+.admin-moodboard-moodboard {
   min-height: 0;
 }
-.admin-marketplace-subcategory-swiper {
+.admin-moodboard-subcategory-swiper {
   position: relative;
   height: auto !important;
   min-height: 290px;
   overflow: visible;
 }
-.admin-marketplace-subcategory-swiper > .swiper-wrapper {
+.admin-moodboard-subcategory-swiper > .swiper-wrapper {
   height: 290px;
 }
-.admin-marketplace-subcategory-swiper .swiper-pagination {
+.admin-moodboard-subcategory-swiper .swiper-pagination {
   position: relative;
   inset: auto !important;
   width: 100%;
@@ -197,7 +197,7 @@
 }
 
 /* Keep card titles readable over every image, independent of image brightness. */
-.admin-marketplace-subcategory-swiper .discovery-subcategory-card::after {
+.admin-moodboard-subcategory-swiper .discovery-subcategory-card::after {
   content: '';
   position: absolute;
   z-index: 1;
@@ -211,14 +211,14 @@
     rgba(17, 17, 17, .94) 100%
   );
 }
-.admin-marketplace-subcategory-swiper .swiper-pagination-bullet {
+.admin-moodboard-subcategory-swiper .swiper-pagination-bullet {
   margin: 0 !important;
   background: rgba(255,255,255,.48) !important;
   opacity: 1 !important;
   width: 6px;
   height: 6px;
 }
-.admin-marketplace-subcategory-swiper .swiper-pagination-bullet-active {
+.admin-moodboard-subcategory-swiper .swiper-pagination-bullet-active {
   background: #fff !important;
   width: 7px;
   height: 7px;
@@ -226,9 +226,9 @@
 
 
 /* Prevent the global 100vh root from creating mobile viewport overflow while Marketplace is fullscreen. */
-html:has(.admin-marketplace-admin-viewport),
-body:has(.admin-marketplace-admin-viewport),
-#root:has(.admin-marketplace-admin-viewport) {
+html:has(.admin-moodboard-admin-viewport),
+body:has(.admin-moodboard-admin-viewport),
+#root:has(.admin-moodboard-admin-viewport) {
   height: 100dvh;
   min-height: 0;
   max-height: 100dvh;
@@ -237,7 +237,7 @@ body:has(.admin-marketplace-admin-viewport),
 
 
 /* Category detail actions share the Moodboard home control's solid, circular button system. */
-.admin-marketplace-category-header {
+.admin-moodboard-category-header {
   position: absolute;
   z-index: 10;
   top: 14px;
@@ -248,7 +248,7 @@ body:has(.admin-marketplace-admin-viewport),
   justify-content: space-between;
   pointer-events: none;
 }
-.admin-marketplace-category-action {
+.admin-moodboard-category-action {
   display: grid;
   place-items: center;
   width: 44px;
@@ -263,20 +263,20 @@ body:has(.admin-marketplace-admin-viewport),
   pointer-events: auto;
   transition: background-color 150ms ease, transform 150ms ease;
 }
-.admin-marketplace-category-action svg {
+.admin-moodboard-category-action svg {
   width: 19px;
   height: 19px;
 }
-.admin-marketplace-category-action:hover {
+.admin-moodboard-category-action:hover {
   background: #eaeaea;
 }
-.admin-marketplace-category-action:active {
+.admin-moodboard-category-action:active {
   transform: scale(.96);
 }
-.admin-marketplace-category-action:focus-visible {
+.admin-moodboard-category-action:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
-.admin-marketplace-category-header [aria-expanded="true"] {
+.admin-moodboard-category-header [aria-expanded="true"] {
   background: #eaeaea;
 }
