@@ -26,7 +26,7 @@ describe('local-first KineticMoodboard', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the complete local 64-tile manifest without making an API request', () => {
+  it('renders the complete local 64-tile manifest before optional API metadata', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     expect(MOODBOARD_TILE_MANIFEST).toHaveLength(64);
     expect(DISCOVERY_MARKETS).toHaveLength(18);
@@ -34,7 +34,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('button', { name: 'Home & Property: Repairs, maintenance, property care and home improvement services.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Technology & Digital: Technology, software, web, IT and digital expertise.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lifestyle & Personal Assistance: Personal assistance, household support and concierge services.' })).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('opens local category and subcategory navigation without loading provider data', () => {
