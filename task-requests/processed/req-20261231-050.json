@@ -5,5 +5,12 @@
   "taskId": "SIM-066",
   "args": {
     "evidence": "The current application and database inventories are captured. Confirmed Moodboard is a separable local-first module; the route table still mounts customer profile, network application, provider portal and service request pages. The admin UI includes both the required Super Admin identity/security shell and unnecessary Store Admin, provider, booking, product and marketplace operations panels. API routing exposes all of those domains. The Supabase test project contains store/product/order/inventory/provider/booking/commission schema and data, while public.admins and admin_activity_log are required to preserve the Super Admin and security audit. The full 18-category/173-subcategory catalogue and 64-tile manifest are frontend-resident and must remain the canonical discovery source. Need a dependency-ordered reset with no destructive hosted execution: first remove route/API/UI callers and product/provider/service workflows from runtime; keep only Moodboard, taxonomy management and Super Admin; then add destructive schema retirement migrations with explicit allowlist for canonical Moodboard taxonomy and Super Admin auth/session/security audit. Retain shared assets only where used by Moodboard/admin; remove product media and selling dependencies after import/storage audit. Client/provider messaging, booking, reservation, deposit and future screens are deferred for later fresh design."
+  },
+  "processed": {
+    "status": "success",
+    "processedAt": "2026-12-31T00:36:42.276Z",
+    "actor": "Yothabo",
+    "workflowRunId": "52871705060",
+    "workflowRunUrl": "https://github.com/Yothabo/simatu/actions/runs/52871705060"
   }
 }
