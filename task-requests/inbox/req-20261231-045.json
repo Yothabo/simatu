@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "requestId": "req-20261231-045",
+  "command": "checkpoint",
+  "taskId": "SIM-053",
+  "args": {
+    "note": "Owner rejected soft deactivation. Revised SIM-053 plan to require transactional hard deletion of eligible Store Admin identities and Supabase Auth identities, revocation of invitations/sessions, deliberate FK dependency handling, and preservation of financial/media/compliance/audit history; Super Admin and acting admin are protected. Also recorded owner direction that legacy stores, products, storefronts and selling flows must be retired/removed. Broad store/product/selling retirement must be a separate dependency-ordered task after exhaustive provider tenancy, service/booking, API/UI/job/storage and FK audit; do not blindly delete historical financial/order evidence or store structures still referenced by provider/service records. No implementation or hosted database mutation performed. Revised plan remains at PLAN pending approval."
+  }
+}
