@@ -283,8 +283,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     onLibraryPanelChange?.(libraryPanelVisible);
   }, [libraryPanelVisible, onLibraryPanelChange]);
 
-  useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
-
   const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | null) => {
     const element = dockPanelRef.current;
     if (element) {
@@ -372,14 +370,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const selected = Array.from(files);
     const valid = selected.filter((file) => file.type.startsWith('image/') && file.size > 0 && file.size <= 10 * 1024 * 1024);
     const invalidCount = selected.length - valid.length;
-    setImages((current) => {
-      const remaining = Math.max(0, 5 - current.length);
-      const next = [...current, ...valid.slice(0, remaining)];
-      setAttachmentError(invalidCount || valid.length > remaining
-        ? 'Choose up to 5 images, each no larger than 10 MB.'
-        : '');
-      return next;
-    });
+    const remaining = Math.max(0, 5 - images.length);
+    setImages((current) => [...current, ...valid.slice(0, remaining)].slice(0, 5));
+    setAttachmentError(invalidCount || valid.length > remaining
+      ? 'Choose up to 5 images, each no larger than 10 MB.'
+      : '');
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
@@ -434,6 +429,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{min-height:48px;display:flex;align-items:center}
         .simatu-chat-attachment-slot .simatu-attachment-menu{width:100%}
+        .simatu-chat-attachment-preview{display:flex;gap:7px;overflow-x:auto;padding:5px 4px 7px}
+        .simatu-chat-attachment-preview .simatu-dock-image{position:relative;flex:0 0 64px;width:64px;height:64px}
+        .simatu-chat-attachment-preview .simatu-dock-image img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+        .simatu-chat-attachment-preview .simatu-dock-image button{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border:0;border-radius:50%;background:var(--hp-color-text);color:var(--hp-color-background);font-size:14px;line-height:1;cursor:pointer}
+        .simatu-chat-attachment-error{margin:0;padding:0 5px 5px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer}
         .simatu-attachment-option:hover{background:var(--hp-color-background)}
         .simatu-attachment-option svg{width:17px;height:17px;flex:0 0 auto;color:var(--hp-color-text-muted)}
