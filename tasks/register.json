@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-054",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T04:30:15.330Z",
+  "updatedAt": "2026-12-31T04:34:22.586Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -328,7 +328,7 @@
       "title": "Rebaseline Intelligence for service discovery and bounded negotiation",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "implement",
+      "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -366,6 +366,10 @@
           "completedAt": "2026-12-31T04:24:48.407Z",
           "approvedToImplement": true,
           "implementationBaseSha": "6930b5fce6705864735c5a82572308139fd50f6f"
+        },
+        "implement": {
+          "evidence": "IMPLEMENT complete on codex/simatu-work. Replaced the Intelligence event allowlist with four service-discovery events only; added a forward-only SQL constraint migration for the independent Intelligence database; implemented a pure deterministic matcher over an explicit public published-service projection with category/subcategory filters, bounded transparent text scoring, stable tie-breaks and allowlisted output; retired the legacy Shopping Companion architecture document; updated the SIM-054 architecture record; and added contract/privacy/matcher tests. No public search endpoint, event publisher, hosted database migration, environment secret, model inference, persistent memory, negotiation, communication, booking, reservation, deposit, payment or deployment was introduced. CI run 52901769816 passed: task validation and scope guard, whitespace check, task-controller tests, TypeScript, architecture checks, production build and all 112 unit tests across 14 files. Final diff compared against approved implementation base 6930b5fce6705864735c5a82572308139fd50f6f contains only SIM-054 scoped files plus task-governance records.",
+          "completedAt": "2026-12-31T04:34:22.586Z"
         }
       },
       "checkpoints": [
@@ -424,6 +428,14 @@
             "tests/unit/intelligence/event-ingestion.test.mjs",
             "tests/unit/intelligence/service-matcher.test.mjs"
           ]
+        },
+        {
+          "note": "Automatic checkpoint: IMPLEMENT completed",
+          "stage": "implement",
+          "createdAt": "2026-12-31T04:34:22.586Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -441,7 +453,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T04:30:15.329Z",
+      "updatedAt": "2026-12-31T04:34:22.586Z",
       "workstream": "service-marketplace",
       "queueSequence": 31,
       "blocksProduction": false,
