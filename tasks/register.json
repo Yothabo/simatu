@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T18:42:48.571Z",
+  "updatedAt": "2026-12-31T18:44:23.989Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -340,6 +340,7 @@
         "vercel.json"
       ],
       "acceptanceCriteria": [
+        "Clients can create or access an account from the calendar using email magic-link authentication, with a dedicated Supabase Auth storage key that cannot overwrite the Super Admin session.",
         "Remove all fabricated calendar appointments from the client experience.",
         "Clients can create, edit and delete their own future personal calendar plans without implying a provider booking is confirmed.",
         "Personal plans persist across sessions and are protected by authenticated ownership and authorization checks.",
@@ -440,6 +441,16 @@
           "branch": "codex/simatu-work",
           "gitStatus": "remote Git status unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Recorded isolated client Supabase auth storage and email magic-link access in the active task.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T18:44:23.989Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed files recorded",
+          "changedFiles": [
+            "src/utils/client-supabase.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -453,6 +464,7 @@
         "server/functions/calendar-reminders.mjs",
         "server/functions/calendar.mjs",
         "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+        "src/utils/client-supabase.ts",
         "tests/unit/calendar-api.test.mjs",
         "tests/unit/calendar-booking-sync.test.mjs",
         "tests/unit/calendar-reminders.test.mjs",
@@ -465,7 +477,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T18:42:48.571Z",
+      "updatedAt": "2026-12-31T18:44:23.989Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
