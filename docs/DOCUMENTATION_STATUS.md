@@ -70,7 +70,7 @@ On 31 December 2026, the service-only product baseline, service booking lifecycl
 
 ## 11. Service-only documentation reconciliation — 31 December 2026
 
-The documentation reconciliation pass has inventoried the repository's 154 Markdown files and changed 138 files relative to the pre-reconciliation documentation baseline. The remaining 16 files were reviewed and retained because they are current design-system component contracts/templates, remote task-control instructions, or the already service-aligned platform data-governance draft. The pass includes canonical product and booking documents, finance approval draft, README, architecture/system boundaries, corporate governance clarifications, API/security/data standards, operations, release controls and design-system guidance.
+The documentation reconciliation pass has inventoried the repository's 154 Markdown files and changed 146 files relative to the pre-reconciliation documentation baseline. The remaining 8 files were reviewed and retained because they are current design-system component contracts/templates, remote task-control instructions, or the already service-aligned platform data-governance draft. The pass includes canonical product and booking documents, finance approval draft, README, architecture/system boundaries, corporate governance clarifications, API/security/data standards, operations, release controls and design-system guidance.
 
 ### Important status distinctions
 - Product and booking documents are current direction baselines pending owner approval; they do not prove implementation.
@@ -85,6 +85,7 @@ This was a documentation-only GitHub change. No application source, database sch
 ### Repository change record
 - Branch: `codex/simatu-work`
 - Pre-reconciliation baseline: `108110adc81ac780d86ee9db45df44f6d6422904`
-- Reconciliation head at this checkpoint: `faf1adab031465eed7f02d89d43c244f99385cca`
-- Changes relative to baseline: 138 Markdown files; 51 commits.
+- Reconciliation head at this checkpoint: `9a4b7b9fcc9e7162a06a99d3b357ef895d4d4e41`
+- Changes relative to baseline: 146 files; 56 commits.
+- Markdown inventory: 154 files; 146 changed, 8 reviewed and intentionally retained unchanged.
 - Protected `main` and `beta` were not used as work branches or targets.
