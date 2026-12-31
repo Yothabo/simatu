@@ -1,3 +1,7 @@
+> **Service-marketplace scope authority (31 December 2026):** Product scope is service-provider-only; see `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Earlier retail/product/storefront/inventory/cart/checkout/goods-order assumptions are historical and superseded for active Simatu scope. Preserve generic architecture, security, access-control, privacy, audit and retention controls where applicable. Clients pay providers directly. Provider commission/wallet remains an unapproved draft and is not an implementation instruction.
+
+---
+
 # Application Architecture
 
 ## Document Control
