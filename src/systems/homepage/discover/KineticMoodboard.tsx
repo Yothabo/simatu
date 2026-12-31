@@ -288,29 +288,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
   const boardHeight = boardRows * tileHeight + (boardRows - 1) * gap;
 
-  useEffect(() => {
-    if (adminMode || decorativeOnly || !interactive || !viewportRef.current) return;
-    const root = viewportRef.current;
-    const seen = new Set<string>();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
-        const el = entry.target as HTMLElement;
-        const categorySlug = el.dataset.discoveryCategory || '';
-        const subcategorySlug = el.dataset.discoverySubcategory || '';
-        const key = el.dataset.discoveryTileKey || '';
-        if (!key || !categorySlug || seen.has(key)) continue;
-        seen.add(key);
-        trackDiscoveryImpressions([{category_slug:categorySlug,subcategory_slug:subcategorySlug}]);
-        observer.unobserve(el);
-      }
-    }, { root, threshold: [0.5] });
-    root.querySelectorAll<HTMLElement>('.kinetic-moodboard__tile[data-discovery-category]').forEach(el => observer.observe(el));
-    return () => {
-      observer.disconnect();
-      flushPendingDiscoveryImpressions();
-    };
-  }, [adminMode, decorativeOnly, interactive, homepageBoardTilesFallback, viewport.width, viewport.height]);
   const applyPosition = useCallback((x: number, y: number) => {
     const minX = Math.min(0, viewport.width - boardWidth);
     const minY = Math.min(0, viewport.height - boardHeight);
@@ -569,13 +546,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
 
   return (
-      <section className={`kinetic-moodboard kinetic-moodboard--loading ${className}`} style={style} role="status" aria-label="Loading service categories">
-        <p>Loading service categories…</p>
-      </section>
-    );
-  }
-
-  if (marketDataError && !adminMode && !items && marketItems.length ===   return (
     <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label="Explore services by category">
       <style>{`
         .kinetic-moodboard.is-decorative .kinetic-moodboard__tile{opacity:1;transform:none;cursor:default}.kinetic-moodboard.is-decorative .kinetic-moodboard__tile img{filter:grayscale(1)}.kinetic-moodboard.is-decorative .kinetic-moodboard__label,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-header,.kinetic-moodboard.is-decorative .kinetic-moodboard__join-network,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-results{display:none!important}.kinetic-moodboard.is-decorative .kinetic-moodboard__viewport{pointer-events:none;cursor:default}
