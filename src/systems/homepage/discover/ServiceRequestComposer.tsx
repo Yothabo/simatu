@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
 
 export interface ServiceRequestDraft {
@@ -41,7 +40,6 @@ interface ServiceRequestComposerProps {
 }
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
-  const navigate = useNavigate();
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | null>(null);
