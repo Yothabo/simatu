@@ -5,7 +5,6 @@ import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_MANIFEST, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
-import { flushPendingDiscoveryImpressions, trackDiscoveryImpressions } from './discovery-event-client';
 
 export interface MoodboardItem {
   id: string;
@@ -42,11 +41,6 @@ interface KineticMoodboardProps {
   adminMode?: boolean;
 }
 
-
-const trackDiscoveryEvent = (type: 'impression'|'click'|'save', categorySlug: string, subcategorySlug = '') => {
-  if (!categorySlug) return;
-  fetch('/api/marketplace-discovery-event', { method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body:JSON.stringify({event_type:type,category_slug:categorySlug,subcategory_slug:subcategorySlug}), keepalive:true }).catch(()=>{});
-};
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
