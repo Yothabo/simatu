@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-002",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T19:19:20.789Z",
+  "updatedAt": "2026-12-31T19:28:05.348Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -528,6 +528,18 @@
           "branch": "codex/simatu-work",
           "gitStatus": "GitHub Actions Simatu Build Verification run 53024017760 passed",
           "changedFiles": []
+        },
+        {
+          "note": "Expanded the client Conversations UI while keeping it presentation-only: booking selection is required before a thread opens; each conversation is visibly linked to a booking reference and appointment date/time; inbox previews show message recency and unread counts; threads display message times and delivery-preview marks; composer includes local attachment selection; lifecycle copy states messages/attachments are temporary and excluded from permanent booking records, with chat closing when the booking ends. Updated client dock and panel tests. GitHub Actions Build Verification run 53025263549 passed: TypeScript check, production build, task governance and all 123 unit tests across 17 files. Seven ConversationPanel tests passed. No messaging backend, persistence, real delivery, encryption implementation or provider-side UI was added. Browser visual rendering remains unverified.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T19:28:05.348Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "GitHub Actions Build Verification run 53025263549 passed; branch remains codex/simatu-work",
+          "changedFiles": [
+            "src/systems/homepage/discover/ConversationPanel.tsx",
+            "tests/unit/ConversationPanel.test.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -570,7 +582,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T19:19:20.789Z",
+      "updatedAt": "2026-12-31T19:28:05.348Z",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
