@@ -389,6 +389,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-area.is-hidden{display:none}
         .simatu-attachment-expansion-inner{min-height:0}
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
+        .simatu-chat-attachment-slot{min-height:48px;display:flex;align-items:center}
+        .simatu-chat-attachment-slot .simatu-attachment-menu{width:100%}
         .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer}
         .simatu-attachment-option:hover{background:var(--hp-color-background)}
         .simatu-attachment-option svg{width:17px;height:17px;flex:0 0 auto;color:var(--hp-color-text-muted)}
@@ -550,9 +552,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>
 
       <div className={`simatu-request-area ${libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
-      {dockPanel === 'conversations' && chatThreadOpen && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
-        <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-        <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+      {dockPanel === 'conversations' && chatThreadOpen && <div className="simatu-chat-attachment-slot">
+        {chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
+          <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+          <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+        </div>}
       </div>}
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
