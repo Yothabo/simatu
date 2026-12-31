@@ -224,149 +224,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   // Database discovery metadata may decorate these tiles, but never gates them.
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>>>(DISCOVERY_SUBCATEGORIES);
-  const [visibleSubcategorySlugsByCategory, setVisibleSubcategorySlugsByCategory] = useState<Record<string, string[]> | null>(null);
-  const [marketDataLoaded, setMarketDataLoaded] = useState(true);
-  const [marketDataError, setMarketDataError] = useState('');
-  useEffect(() => {
-    if (!adminMode) return;
-    let cancelled = false;
-    fetch('/api/marketplace-categories', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.categories)) throw new Error('Marketplace categories unavailable');
-        const mapped: MoodboardItem[] = data.categories.map((category: { id?: string; slug?: string; name?: string; description?: string; image_url?: string | null; image_jxl_url?: string | null; image_alt_text?: string | null }) => {
-          const slug = String(category.slug || '');
-          return {
-            id: slug === 'home-living' ? 'spaces' : slug,
-            image: String(category.image_url || DISCOVERY_MARKETS.find((fallback) => fallback.id === (slug === 'home-living' ? 'spaces' : slug))?.image || ''),
-            imageJxl: category.image_jxl_url || undefined,
-            alt: String(category.image_alt_text || category.name || 'Marketplace category'),
-            category: String(category.name || slug),
-            title: String(category.description || ('Discover ' + (category.name || slug))),
-          } as MoodboardItem;
-        }).filter((item: MoodboardItem) => Boolean(item.id));
-        if (!cancelled) setMarketItems(mapped.length ? DISCOVERY_MARKETS.map((fallback) => mapped.find((item) => item.id === fallback.id) || fallback) : DISCOVERY_MARKETS);
-      })
-      .catch((error) => { if (!cancelled) setMarketDataError(error instanceof Error ? error.message : 'Marketplace categories unavailable'); })
-
-    return () => { cancelled = true; };
-  }, [adminMode]);
-  useEffect(() => {
-    if (!adminMode) return;
-    let cancelled = false;
-    fetch('/api/marketplace-subcategories', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.subcategories)) throw new Error('Marketplace subcategories unavailable');
-        const grouped: Record<string, Array<{ id: string; title: string; image: string; imageJxl?: string; alt: string; description: string; terms: string[] }>> = {};
-        for (const item of data.subcategories as Array<{ id: string; slug: string; name: string; description?: string | null; category_slug: string; image_url?: string | null; image_jxl_url?: string | null; image_alt_text?: string | null }>) {
-          const categoryKey = item.category_slug === 'home-living' ? 'spaces' : item.category_slug;
-          const entry = {
-            id: item.slug || item.id,
-            title: item.name,
-            image: item.image_url || '',
-            imageJxl: item.image_jxl_url || undefined,
-            alt: item.image_alt_text || item.name,
-            description: item.description || '',
-            terms: [item.name.toLowerCase()],
-          };
-          (grouped[categoryKey] ||= []).push(entry);
-        }
-        if (!cancelled) {
-          const merged: typeof grouped = {};
-          for (const market of DISCOVERY_MARKETS) {
-            const staticEntries = (DISCOVERY_SUBCATEGORIES[market.id] || []).map((entry) => ({
-              id: entry.id, title: entry.title, image: entry.image, imageJxl: entry.imageJxl, alt: entry.alt,
-              description: entry.description, terms: entry.terms,
-            }));
-            const apiEntries = grouped[market.id] || [];
-            const apiBySlug = new Map(apiEntries.map((entry) => [entry.id, entry]));
-            merged[market.id] = staticEntries.map((entry) => {
-              const api = apiBySlug.get(entry.id);
-              return api ? { ...entry, image: api.image || entry.image, imageJxl: api.imageJxl || entry.imageJxl, alt: api.alt || entry.alt, description: api.description || entry.description } : entry;
-            });
-            const known = new Set(staticEntries.map((entry) => entry.id));
-            merged[market.id].push(...apiEntries.filter((entry) => !known.has(entry.id) && Boolean(entry.image)));
-          }
-          setMarketSubcategories(merged);
-        }
-      })
-      .catch((error) => { if (!cancelled) setMarketDataError((current) => current || (error instanceof Error ? error.message : 'Marketplace subcategories unavailable')); })
-
-    return () => { cancelled = true; };
-  }, [adminMode]);
-  useEffect(() => {
-    if (decorativeOnly || items || adminMode) return;
-    let cancelled = false;
-    fetch('/api/marketplace-discovery-tiles', { headers: { Accept: 'application/json' } })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.tiles)) throw new Error('Discovery metadata unavailable');
-        const managedBySlug = new Map<string, {
-          category_slug?: string;
-          category_name?: string;
-          image_url?: string | null;
-          image_jxl_url?: string | null;
-          alt_text?: string;
-          title?: string;
-          subtitle?: string;
-          destination_path?: string;
-        }>();
-        for (const tile of data.tiles) {
-          const slug = String(tile.category_slug || '');
-          if (slug) managedBySlug.set(slug, tile);
-        }
-        const usedImages = new Set<string>();
-        const merged = DISCOVERY_MARKETS.map((fallback) => {
-          const tile = managedBySlug.get(fallback.id);
-          const candidateImage = typeof tile?.image_url === 'string' && tile.image_url
-            && !usedImages.has(tile.image_url) ? tile.image_url : fallback.image;
-          usedImages.add(candidateImage);
-          return {
-            ...fallback,
-            image: candidateImage,
-            imageJxl: tile?.image_jxl_url || fallback.imageJxl,
-            alt: String(tile?.alt_text || fallback.alt),
-            category: String(tile?.category_name || fallback.category),
-            title: String(tile?.subtitle || tile?.title || fallback.title),
-            destinationPath: String(tile?.destination_path || ''),
-          };
-        });
-        if (!cancelled) {
-          setMarketItems(merged);
-          // Taxonomy visibility controls service eligibility, not whether the
-          // customer can see or navigate the canonical Moodboard catalogue.
-          setVisibleSubcategorySlugsByCategory(null);
-          setMarketDataError('');
-          setMarketDataLoaded(true);
-        }
-      })
-      .catch(() => {
-        // Keep the local category catalogue and tile manifest. Discovery
-        // metadata is optional and a database outage must not blank the board.
-        if (!cancelled) {
-          setMarketDataLoaded(true);
-        }
-      });
-
-    return () => { cancelled = true; };
-  }, [adminMode, decorativeOnly, items]);
-  const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
-
-
-  useEffect(() => {
-    if (decorativeOnly) return;
-    try {
-      const saved = sessionStorage.getItem(MOODBOARD_RETURN_POSITION_KEY);
-      const position = parseMoodboardPosition(saved);
-      if (position) restorePositionRef.current = position;
-      else if (saved) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
-    } catch {
-      // Session storage can be unavailable in restricted browsing contexts.
-    }
-  }, []);
-
-  const sourceItems = items ?? marketItems;
+  const visibleSubcategorySlugsByCategory: Record<string, string[]> | null = null;
   const boardTilePool = useMemo(() => {
     const subcategoryTiles = marketItems.flatMap((market) =>
       (marketSubcategories[market.id] || []).filter((subcategory) => Boolean(subcategory.image)).map((subcategory) => ({
@@ -383,7 +241,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const allTiles = useMemo(() => {
     if (items) return items;
     if (adminMode) return boardTilePool;
-    if (!marketDataLoaded) return [];
     const visibleCategories = new Set(marketItems.map((market) => market.id));
     const managedCategories = new Map(marketItems.map((market) => [market.id, market]));
     return MOODBOARD_TILE_MANIFEST
@@ -392,7 +249,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         || visibleSubcategorySlugsByCategory === null
         || (visibleSubcategorySlugsByCategory[entry.categorySlug] || []).includes(entry.subcategorySlug))
       .map((entry) => entry.subcategorySlug ? entry.item : managedCategories.get(entry.item.id) || entry.item);
-  }, [adminMode, boardTilePool, items, marketDataLoaded, marketItems, visibleSubcategorySlugsByCategory]);
+  }, [adminMode, boardTilePool, items, marketItems, visibleSubcategorySlugsByCategory]);
   const homepageTiles = useMemo(() => allTiles.slice(0, MOODBOARD_TILE_COUNT), [allTiles]);
   const tiles = useMemo(
     () => adminMode
@@ -717,23 +574,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     wheelFrameRef.current = requestAnimationFrame(step);
   };
 
-  if (!marketDataLoaded && !adminMode && !items && !decorativeOnly) {
-    return (
+  return (
       <section className={`kinetic-moodboard kinetic-moodboard--loading ${className}`} style={style} role="status" aria-label="Loading service categories">
         <p>Loading service categories…</p>
       </section>
     );
   }
 
-  if (marketDataError && !adminMode && !items && marketItems.length === 0) {
-    return (
-      <section className={`kinetic-moodboard kinetic-moodboard--error ${className}`} style={style} role="status" aria-label="Service discovery unavailable">
-        <p>{marketDataError === 'No service categories are currently enabled.' ? 'Service categories will appear here when they are enabled.' : 'Service discovery is temporarily unavailable. Please try again shortly.'}</p>
-      </section>
-    );
-  }
-
-  return (
+  if (marketDataError && !adminMode && !items && marketItems.length ===   return (
     <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label="Explore services by category">
       <style>{`
         .kinetic-moodboard.is-decorative .kinetic-moodboard__tile{opacity:1;transform:none;cursor:default}.kinetic-moodboard.is-decorative .kinetic-moodboard__tile img{filter:grayscale(1)}.kinetic-moodboard.is-decorative .kinetic-moodboard__label,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-header,.kinetic-moodboard.is-decorative .kinetic-moodboard__join-network,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-results{display:none!important}.kinetic-moodboard.is-decorative .kinetic-moodboard__viewport{pointer-events:none;cursor:default}
