@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-054",
-  "nextTaskId": null,
-  "updatedAt": "2026-12-31T04:36:59.817Z",
+  "activeTaskId": null,
+  "nextTaskId": "SIM-055",
+  "updatedAt": "2026-12-31T04:38:34.831Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -327,7 +327,7 @@
       "id": "SIM-054",
       "title": "Rebaseline Intelligence for service discovery and bounded negotiation",
       "taskType": "standard",
-      "status": "active",
+      "status": "complete",
       "currentStage": "verify",
       "priority": "P1",
       "dependsOn": [],
@@ -370,6 +370,10 @@
         "implement": {
           "evidence": "IMPLEMENT complete on codex/simatu-work. Replaced the Intelligence event allowlist with four service-discovery events only; added a forward-only SQL constraint migration for the independent Intelligence database; implemented a pure deterministic matcher over an explicit public published-service projection with category/subcategory filters, bounded transparent text scoring, stable tie-breaks and allowlisted output; retired the legacy Shopping Companion architecture document; updated the SIM-054 architecture record; and added contract/privacy/matcher tests. No public search endpoint, event publisher, hosted database migration, environment secret, model inference, persistent memory, negotiation, communication, booking, reservation, deposit, payment or deployment was introduced. CI run 52901769816 passed: task validation and scope guard, whitespace check, task-controller tests, TypeScript, architecture checks, production build and all 112 unit tests across 14 files. Final diff compared against approved implementation base 6930b5fce6705864735c5a82572308139fd50f6f contains only SIM-054 scoped files plus task-governance records.",
           "completedAt": "2026-12-31T04:34:22.586Z"
+        },
+        "verify": {
+          "evidence": "VERIFY complete on codex/simatu-work. Final implementation diff reviewed and approved through request req-20261231-089. Passing CI run 52901769816 confirms task validation, scope guard, whitespace, task-controller tests, TypeScript, architecture boundaries, production build and 112 unit tests across 14 files. The service-only event contract, forward-only independent Intelligence schema migration, deterministic privacy-safe service matcher, retired Shopping Companion architecture notice and regression tests are committed and within SIM-054 scope. No live search route, publisher, hosted database change, model inference, persistent memory, negotiation, communications, booking, reservation, deposits, payments, environment-secret changes or deployment were made. The task is complete at source level; the separate Intelligence migration remains unapplied and ingestion remains inactive by design.",
+          "completedAt": "2026-12-31T04:38:34.831Z"
         }
       },
       "checkpoints": [
@@ -465,7 +469,8 @@
       "queueSequence": 31,
       "blocksProduction": false,
       "activatedAt": "2026-12-31T04:07:11.267Z",
-      "diffReviewedAt": "2026-12-31T04:36:59.817Z"
+      "diffReviewedAt": "2026-12-31T04:36:59.817Z",
+      "completedAt": "2026-12-31T04:38:34.831Z"
     },
     {
       "id": "SIM-055",
