@@ -44,7 +44,7 @@ export default async function calendarReminders(request) {
        FROM public.client_calendar_reminder_deliveries d
        JOIN public.client_calendar_entries e ON e.id=d.entry_id
        JOIN auth.users u ON u.id=d.user_id
-       WHERE e.status NOT IN ('cancelled','completed')
+       WHERE e.status NOT IN ('cancelled','completed','missed')
          AND d.attempts < 5
          AND (
            (d.status IN ('pending','failed') AND d.scheduled_for <= now())
@@ -77,6 +77,22 @@ export default async function calendarReminders(request) {
   let failed = 0;
   for (const delivery of claimed) {
     try {
+      const current = await pool.query(
+        `SELECT d.status,e.status AS entry_status
+         FROM public.client_calendar_reminder_deliveries d
+         JOIN public.client_calendar_entries e ON e.id=d.entry_id
+         WHERE d.id=$1`,
+        [delivery.delivery_id],
+      );
+      if (!current.rowCount || current.rows[0].status !== 'processing' ||
+          ['cancelled','completed','missed'].includes(current.rows[0].entry_status)) {
+        await pool.query(
+          `UPDATE public.client_calendar_reminder_deliveries
+           SET status='cancelled',updated_at=now() WHERE id=$1 AND status='processing'`,
+          [delivery.delivery_id],
+        );
+        continue;
+      }
       if (delivery.channel === 'in_app') {
         await pool.query(
           `INSERT INTO public.client_notifications
