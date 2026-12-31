@@ -1100,20 +1100,20 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
     },
     {
       "id": "baking-for-events",
-      "title": "Baking For Events",
+      "title": "Event Baking Service",
       "image": "https://picsum.photos/seed/simatu-food-catering-baking-for-events/900/900",
-      "alt": "Baking For Events",
-      "description": "Baking For Events services from independent providers.",
+      "alt": "Event Baking Service",
+      "description": "Baking prepared to a client’s brief for events and private functions.",
       "terms": [
         "baking for events"
       ]
     },
     {
       "id": "mobile-food-service",
-      "title": "Mobile Food Service",
+      "title": "Mobile Catering",
       "image": "https://picsum.photos/seed/simatu-food-catering-mobile-food-service/900/900",
-      "alt": "Mobile Food Service",
-      "description": "Mobile Food Service services from independent providers.",
+      "alt": "Mobile Catering",
+      "description": "On-site mobile food preparation and catering for events and locations.",
       "terms": [
         "mobile food service"
       ]
@@ -1126,16 +1126,6 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "description": "Barista Service services from independent providers.",
       "terms": [
         "barista service"
-      ]
-    },
-    {
-      "id": "food-preparation-classes",
-      "title": "Food Preparation Classes",
-      "image": "https://picsum.photos/seed/simatu-food-catering-food-preparation-classes/900/900",
-      "alt": "Food Preparation Classes",
-      "description": "Food Preparation Classes services from independent providers.",
-      "terms": [
-        "food preparation classes"
       ]
     },
     {
@@ -1238,6 +1228,16 @@ export const DISCOVERY_SUBCATEGORIES: Record<string, DiscoverySubcategory[]> = {
       "description": "Mentorship services from independent providers.",
       "terms": [
         "mentorship"
+      ]
+    },
+    {
+      "id": "cooking-lessons",
+      "title": "Cooking Lessons",
+      "image": "https://picsum.photos/seed/simatu-education-skills-cooking-lessons/900/900",
+      "alt": "Cooking Lessons",
+      "description": "One-to-one or group instruction in cooking techniques and meal preparation.",
+      "terms": [
+        "cooking lessons"
       ]
     }
   ],
