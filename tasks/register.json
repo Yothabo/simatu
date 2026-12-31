@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-054",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T04:15:51.227Z",
+  "updatedAt": "2026-12-31T04:24:48.407Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -328,7 +328,7 @@
       "title": "Rebaseline Intelligence for service discovery and bounded negotiation",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -360,6 +360,12 @@
         "assess": {
           "evidence": "ASSESS complete. The former Intelligence event contract and SQL foundation are product-shopping oriented; the old marketplace discovery analytics migration is product/store/revenue weighted; the old transactional outbox emits product orders and product inventory; and the legacy Shopping Companion documentation is no longer aligned with the service-only product. The reusable signed ingestion boundary is inactive and has no current marketplace API route. A plan was committed at docs/architecture/SIM-054_SERVICE_DISCOVERY_INTELLIGENCE_REBASELINE.md. It narrows events to service discovery, defines a strict public service projection and deterministic matching, keeps model inference and persistent memory disabled, and defers negotiation and all client/provider communications, bookings, reservations and deposits until separate owner-led design. No implementation, hosted database mutation or deployment was performed.",
           "completedAt": "2026-12-31T04:15:51.227Z"
+        },
+        "plan": {
+          "evidence": "PLAN reviewed against the service-only product boundary. Implementation is limited to service-discovery event contracts, privacy-safe deterministic matching, documentation and regression tests. No live provider search endpoint, negotiation workflow, client/provider communications, booking, reservation, deposits, model inference, persistent memory, hosted database mutation, environment-secret change or deployment is included. Owner has explicitly authorized necessary Simatu changes and instructed continuation without repeated approval prompts; this authorizes this bounded implementation plan.",
+          "completedAt": "2026-12-31T04:24:48.407Z",
+          "approvedToImplement": true,
+          "implementationBaseSha": "6930b5fce6705864735c5a82572308139fd50f6f"
         }
       },
       "checkpoints": [
@@ -378,6 +384,14 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Automatic checkpoint: PLAN completed",
+          "stage": "plan",
+          "createdAt": "2026-12-31T04:24:48.407Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "unavailable",
+          "changedFiles": []
         }
       ],
       "changedFiles": [],
@@ -387,7 +401,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-29T16:05:00.000Z",
-      "updatedAt": "2026-12-31T04:15:51.227Z",
+      "updatedAt": "2026-12-31T04:24:48.407Z",
       "workstream": "service-marketplace",
       "queueSequence": 31,
       "blocksProduction": false,
