@@ -114,6 +114,7 @@ CREATE POLICY provider_services_public_read
       WHERE p.id = provider_id
         AND p.is_discoverable IS TRUE
         AND p.verification_status = 'verified'
+        AND p.accepts_new_enquiries IS TRUE
     )
     AND EXISTS (
       SELECT 1 FROM public.moodboard_categories c
@@ -140,6 +141,7 @@ CREATE POLICY provider_service_coverage_public_read
         AND s.accepts_new_enquiries IS TRUE
         AND p.is_discoverable IS TRUE
         AND p.verification_status = 'verified'
+        AND p.accepts_new_enquiries IS TRUE
     )
   );
 
