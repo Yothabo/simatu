@@ -42,6 +42,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState('');
+  const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
@@ -70,6 +71,20 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockStartHeightRef = useRef<number | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
+  useEffect(() => {
+    const handleEditStart = (event: Event) => {
+      const detail = (event as CustomEvent<{ messageId: string; text: string }>).detail;
+      if (!detail?.messageId || typeof detail.text !== 'string') return;
+      setEditingChatMessageId(detail.messageId);
+      setDescription(detail.text);
+      setImages([]);
+      setAttachmentError('');
+      setChatAttachmentOpen(false);
+    };
+    window.addEventListener('simatu:chat-edit-start', handleEditStart);
+    return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
+  }, []);
+
   const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved' || dockPanel === 'recent';
   const calendarDays = useMemo(() => {
@@ -386,6 +401,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const submit = () => {
     if (dockPanel === 'conversations' && chatThreadOpen) {
       const message = description.trim();
+      if (editingChatMessageId) {
+        window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: editingChatMessageId, text: message } }));
+        setEditingChatMessageId(null);
+        setDescription('');
+        return;
+      }
       if (!message && !images.length) return;
       window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: { text: message, attachments: images } }));
       setDescription('');
@@ -621,8 +642,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
              }
            }}><FaPaperclip aria-hidden="true" /></button>
         </div>
-        <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? 'Message...' : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
-        {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
+        <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+        {dockPanel === 'conversations' && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
+        {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
       {imagePreviews.length > 0 && !(dockPanel === 'conversations' && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
