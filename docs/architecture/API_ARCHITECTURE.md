@@ -1,3 +1,7 @@
+> **Service-only scope authority (31 December 2026):** The current product baseline is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`; service workflow is `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Earlier retail/product catalogue, store, inventory, cart, goods checkout, goods order and fulfilment assumptions are historical and superseded for active Simatu scope. Preserve generic API, integration, security, data-integrity, deployment and operations controls. Client service payments remain provider-direct. Commission wallet is only an approval draft and must not be implemented or activated before formal sign-off.
+
+---
+
 # API Architecture
 
 ## Document Control
