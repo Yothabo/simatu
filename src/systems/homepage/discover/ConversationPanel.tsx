@@ -103,10 +103,10 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
     <section className={`simatu-conversations-panel ${threadOpen ? "is-thread-open" : ""}`} aria-label="Chats">
       <style>{`
         .simatu-conversations-panel{position:relative;display:block;width:100%;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-width:0;overflow:hidden;padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
-        .simatu-conversations-view{position:absolute;inset:4px 2px 8px;display:flex;flex-direction:column;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
+        .simatu-conversations-view{position:absolute;top:4px;bottom:8px;left:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
         .simatu-conversations-view.is-list{transform:translateX(0)}
-        .simatu-conversations-view.is-thread{transform:translateX(100%)}
-        .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-list{transform:translateX(-100%)}
+        .simatu-conversations-view.is-thread{transform:translateX(calc(100% + 4px))}
+        .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-list{transform:translateX(calc(-100% - 4px))}
         .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-thread{transform:translateX(0)}
         .simatu-conversation-list{flex:1;align-content:start}
         @media(prefers-reduced-motion:reduce){.simatu-conversations-view{transition:none}}
