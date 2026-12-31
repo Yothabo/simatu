@@ -1,3 +1,7 @@
+> **Service-only scope correction (31 December 2026):** Current product authority is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`; service lifecycle authority is `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Product retail, store storefront, inventory, shopping cart, goods checkout, marketplace order and retail fulfilment provisions in this legacy document are superseded for active Simatu scope. Preserve generic migration, search, security, payment-provider and transaction controls where applicable. Clients pay providers directly; Simatu must not collect client service payments. Provider commission/wallet is only an unapproved draft in `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md` and is not implementation-authorising.
+
+---
+
 # Migration Plan
 
 ## Document Control
