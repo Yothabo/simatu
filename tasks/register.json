@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-066",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T00:38:31.919Z",
+  "updatedAt": "2026-12-31T00:43:49.009Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -2346,16 +2346,48 @@
           "branch": "codex/simatu-work",
           "gitStatus": "unavailable",
           "changedFiles": []
+        },
+        {
+          "note": "Committed implementation paths recorded from the approved implementation baseline.",
+          "stage": "implement",
+          "createdAt": "2026-12-31T00:43:49.009Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed range ad0ab5b8847c0224cf472480c8f8cfe617054c25..HEAD",
+          "changedFiles": [
+            "api/admin-marketplace.mjs",
+            "api/admin.mjs",
+            "api/core.mjs",
+            "server/functions/_shared/auth.mjs",
+            "server/functions/activity.mjs",
+            "server/functions/admin-context.mjs",
+            "server/functions/admin-marketplace-taxonomy.mjs",
+            "src/app/App.tsx",
+            "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+            "src/pages/admin/AdminPage.tsx",
+            "vercel.json"
+          ]
         }
       ],
-      "changedFiles": [],
+      "changedFiles": [
+        "api/admin-marketplace.mjs",
+        "api/admin.mjs",
+        "api/core.mjs",
+        "server/functions/_shared/auth.mjs",
+        "server/functions/activity.mjs",
+        "server/functions/admin-context.mjs",
+        "server/functions/admin-marketplace-taxonomy.mjs",
+        "src/app/App.tsx",
+        "src/features/admin/components/SimatuMarketplaceAdmin.tsx",
+        "src/pages/admin/AdminPage.tsx",
+        "vercel.json"
+      ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-31T00:32:38.993Z",
-      "updatedAt": "2026-12-31T00:38:31.918Z",
+      "updatedAt": "2026-12-31T00:43:49.009Z",
       "activatedAt": "2026-12-31T00:33:52.737Z"
     }
   ],
