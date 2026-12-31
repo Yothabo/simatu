@@ -1,3 +1,7 @@
+> **Current product-scope status — 31 December 2026:** This document predates Simatu's service-only direction. Any participating-store, Store Owner, retail product, e-commerce infrastructure, storefront subscription, inventory, product transaction or goods-commerce commercial model described below is historical and is not an active Simatu business model. Do not use its pricing, subscriptions, marketing services or transaction-fee assumptions as approved terms. Current Simatu product scope is defined in `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`; the provider commission proposal is separately documented as an unapproved approval draft in `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md`. Generic corporate marketing, change-control, approval and risk controls may be reused only after explicit owner review and adaptation to service providers.
+
+---
+
 # Change Management Policy
 
 ## Document Control
