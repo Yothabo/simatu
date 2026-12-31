@@ -464,7 +464,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
-          {dockPanel === 'conversations' && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} onClose={() => { setChatThreadOpen(false); setDockPanelSmoothly(null); }} />}
+          {dockPanel === 'conversations' && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <h2 className="simatu-library-heading"><FaCalendarAlt aria-hidden="true" />Calendar</h2>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
@@ -543,7 +543,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <div className={`simatu-request-area ${libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''}`} aria-hidden={libraryPanelOpen || (libraryPanelVisible && dockPanel !== 'conversations')}>
+      <div className={`simatu-request-area ${libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations') ? 'is-hidden' : ''}`} aria-hidden={libraryPanelOpen || (dockPanel === 'conversations' && !chatThreadOpen) || (libraryPanelVisible && dockPanel !== 'conversations')}>
       <div className="simatu-request-row" role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
