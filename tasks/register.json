@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": null,
-  "nextTaskId": "SIM-053",
-  "updatedAt": "2026-12-30T23:53:00.865Z",
+  "activeTaskId": "SIM-053",
+  "nextTaskId": null,
+  "updatedAt": "2026-12-31T00:00:10.065Z",
   "tasks": [
     {
       "id": "SIM-052",
@@ -201,8 +201,8 @@
       "id": "SIM-053",
       "title": "Preserve guest lead capture and administrator identity/security boundaries",
       "taskType": "standard",
-      "status": "queued",
-      "currentStage": null,
+      "status": "active",
+      "currentStage": "inspect",
       "priority": "P1",
       "dependsOn": [],
       "scope": [
@@ -236,7 +236,8 @@
       "updatedAt": "2026-12-29T16:27:00.000Z",
       "workstream": "service-marketplace",
       "queueSequence": 30,
-      "blocksProduction": false
+      "blocksProduction": false,
+      "activatedAt": "2026-12-31T00:00:10.065Z"
     },
     {
       "id": "SIM-054",
