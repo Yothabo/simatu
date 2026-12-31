@@ -1,3 +1,7 @@
+> **Scope and authority clarification — 31 December 2026:** Apply this specification to internal platform-owner and parent-company administration only where the relevant corporate capability is approved. It does not define retail store administration or provider/client product permissions. Independent service providers are marketplace participants, not corporate organisational members by default. Storefront, store commerce, product, inventory, order and retail financial references are historical and superseded for active Simatu product scope. Keep platform-admin RBAC separate from provider/client authorization. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`.
+
+---
+
 # Unified Organisational Audit Trail and Change History Specification
 
 ## Document Control
