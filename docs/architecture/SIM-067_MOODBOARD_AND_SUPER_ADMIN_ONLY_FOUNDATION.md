@@ -1,6 +1,6 @@
 # SIM-067 — Moodboard and Super Admin Only Foundation
 
-**Status:** PLAN — owner-authorized implementation
+**Status:** IMPLEMENT — orphaned legacy code and architecture artifacts removed; verification in progress
 **Branch:** `codex/simatu-work`
 **Product boundary:** Kinetic Moodboard taxonomy and one platform Super Admin only.
 
@@ -71,3 +71,15 @@ Do not delete historical migrations that are already part of the target project'
 - No further hosted database writes, Auth deletion, Storage deletion or project-setting changes are required or authorized by this task.
 - Preserve the active Super Admin, its Auth identity, session capability, audit history, Moodboard taxonomy and `moodboard-media` bucket.
 - Preserve applied historical migration files needed for database reconstruction.
+
+
+## 7. Implementation record
+
+- Removed the unused discovery analytics client that posted to the retired marketplace discovery event endpoint.
+- Removed the disconnected Intelligence event contract, ingestion runtime, database helpers, deterministic service matcher and associated unit tests.
+- Removed the three unapplied 2026-12-30 provider/service taxonomy, booking lifecycle and commission-ledger migration files. They were not recorded in the target project's Supabase migration history.
+- Removed obsolete store, product, commerce, customer, provider, finance, inventory, communications, booking, reservation and Intelligence architecture documents, including the product-catalogue documentation tree.
+- Removed the Store-specific `canAccessStore` helper and its tests.
+- Removed invitation-acceptance behavior from the password-update page; password reset now updates the existing platform Super Admin account and signs out without calling a retired invitation endpoint.
+- Rewrote the SIM-066 reset record and database migration README to describe the verified final state and historical migration policy.
+- No additional hosted database changes or deployments were made.
