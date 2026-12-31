@@ -429,10 +429,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-menu{display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:80px;min-height:80px;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
         .simatu-chat-attachment-slot .simatu-attachment-menu{width:100%}
-        .simatu-chat-attachment-preview{display:flex;gap:7px;overflow-x:auto;padding:5px 4px 7px}
-        .simatu-chat-attachment-preview .simatu-dock-image{position:relative;flex:0 0 64px;width:64px;height:64px}
+        .simatu-chat-attachment-preview{display:flex;flex-wrap:wrap;gap:9px;overflow:visible;padding:10px 8px 9px}
+        .simatu-chat-attachment-preview .simatu-dock-image{position:relative;flex:0 0 64px;width:64px;height:64px;overflow:visible}
         .simatu-chat-attachment-preview .simatu-dock-image img{width:100%;height:100%;object-fit:cover;border-radius:9px}
-        .simatu-chat-attachment-preview .simatu-dock-image button{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border:0;border-radius:50%;background:var(--hp-color-text);color:var(--hp-color-background);font-size:14px;line-height:1;cursor:pointer}
+        .simatu-chat-attachment-preview .simatu-dock-image button{position:absolute;z-index:2;top:-8px;right:-8px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:2px solid var(--hp-color-surface);border-radius:50%;background:var(--hp-color-text);color:var(--hp-color-background);font-size:14px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.28);cursor:pointer}
         .simatu-chat-attachment-error{margin:0;padding:0 5px 5px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);cursor:pointer}
         .simatu-attachment-option:hover{background:var(--hp-color-background)}
