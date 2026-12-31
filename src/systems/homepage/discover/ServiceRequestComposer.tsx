@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPlus, FaRandom, FaThLarge } from 'react-icons/fa';
+import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge } from 'react-icons/fa';
 import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
@@ -376,8 +376,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-wrap{flex:0 0 40px}
         .simatu-attachment-toggle{background:transparent!important;border:0!important;box-shadow:none!important;transition:transform .24s ease!important}
         .simatu-attachment-toggle:hover,.simatu-attachment-toggle:active{background:transparent!important}
-        .simatu-attachment-toggle.is-open svg{transform:rotate(45deg)}
-        .simatu-attachment-toggle svg{transition:transform .24s ease}
+                .simatu-attachment-toggle svg{transition:transform .24s ease}
         .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
         .simatu-request-area.is-hidden{display:none}
@@ -548,7 +547,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className="simatu-attachment-wrap">
-          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments'} onClick={() => setDockPanelSmoothly(dockPanel === 'attachments' ? null : 'attachments')}><FaPlus aria-hidden="true" /></button>
+          <button type="button" className={`simatu-dock-action simatu-attachment-toggle ${dockPanel === 'attachments' ? 'is-open' : ''}`} aria-label={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} title={dockPanel === 'attachments' ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={dockPanel === 'attachments'} onClick={() => setDockPanelSmoothly(dockPanel === 'attachments' ? null : 'attachments')}><FaPaperclip aria-hidden="true" /></button>
         </div>
         <textarea className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? 'Message...' : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim()) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Send message' : 'Send request'} title="Send"><FaPaperPlane aria-hidden="true" /></button>}
