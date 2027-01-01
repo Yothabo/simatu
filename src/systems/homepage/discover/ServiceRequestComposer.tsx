@@ -728,23 +728,23 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>
 
       <DockPanelFooter className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen)}>
-      {(conversationHistoryOpen || assistantConversationOpen) && <div className="simatu-chat-attachment-slot">
-        {(chatThreadOpen || assistantConversationOpen) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
+      {(conversationHistoryOpen || assistantConversationOpen || dockPanel === null) && <div className="simatu-chat-attachment-slot">
+        {(chatThreadOpen || assistantConversationOpen || dockPanel === null) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
         </div>}
-        {(chatThreadOpen || assistantConversationOpen) && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
+        {(chatThreadOpen || assistantConversationOpen || dockPanel === null) && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
           {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
             <img src={url} alt={file.name} />
             <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
           </div>)}
         </div>}
-        {(chatThreadOpen || assistantConversationOpen) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
+        {(chatThreadOpen || assistantConversationOpen || dockPanel === null) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
       <div className={`simatu-request-row ${conversationHistoryOpen && chatThreadOpen || assistantConversationOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
-        {(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) ? <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
+        <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
           {outgoingMessage && <div className="simatu-message-cloud-flight" aria-hidden="true">
             <span className="simatu-message-cloud-flight-text">{outgoingMessage}</span>
             <i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" />
@@ -755,11 +755,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Message Simatu...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
           <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send to Simatu'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
-        </div> : <>
-          <span className="simatu-ask-ai-icon" aria-hidden="true"><span className="simatu-ask-ai-icon-layer is-visible"><WiStars /></span></span>
-          <textarea ref={messageInputRef} className="simatu-request-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Tell me what you need..." rows={1} aria-label="Ask Simatu" />
-          {hasDraft && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label="Send request" title="Send"><FaPaperPlane aria-hidden="true" /></button>}
-        </>}
+        </div>
       </div>
 
       {imagePreviews.length > 0 && !(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) && <div className="simatu-dock-preview" aria-live="polite">
