@@ -1,3 +1,4 @@
+import './DockPanelPrimitives.css';
 import React from 'react';
 
 export interface DockPanelHeaderProps {
