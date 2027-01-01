@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes } from 'react';
+import '../Control.css';
 import './TextInput.css';
 
 export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
