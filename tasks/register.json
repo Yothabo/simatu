@@ -827,10 +827,11 @@
           "approvalEvidence": "Owner explicitly approved the committed SIM-003 technical plan and authorised implementation, including the homepage architectural refactor, on 2027-01-01."
         },
         "implement": {
-          "evidence": "IMPLEMENT authorised by the repository owner after review of docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md. Work begins on codex/simatu-work. The homepage refactor is included as a structural implementation prerequisite: separate Moodboard navigation, persistence, gestures, rendering, dock shell/composer and independent panels into explicit modules while preserving existing behaviour and visual design. No beta/main operations, hosted database writes, migration execution or deployment are authorised.",
+          "evidence": "The first structural implementation tranche is complete and verified. The homepage now has explicit Moodboard and dock feature boundaries. Moodboard data/model/components/hooks are separated under discover/moodboard; dock composition, shared primitives, composer hooks and independent panels are separated under discover/dock. Root compatibility exports preserve existing imports. KineticMoodboard.tsx was reduced from 932 to 407 lines and Dock.tsx from 765 to 232 lines. GitHub Actions Build Verification run 53175837006 passed TypeScript, architecture checks, production build and all 133 unit tests across 17 files. Task Governance run 53175820725 passed. SIM-003 remains in IMPLEMENT: the planned guest-first service discovery, provider matching, invitations, negotiation, trust/reviews and backend workflows are not yet implemented. No hosted DB changes, migrations, beta/main operations or deployment were performed.",
           "startedAt": "2027-01-01T17:10:00.000+02:00",
           "approvedToImplement": true,
-          "implementationBaseSha": "3bed6a4215f5ef6bb0ac97cf87bd6d396c0538b6"
+          "implementationBaseSha": "3bed6a4215f5ef6bb0ac97cf87bd6d396c0538b6",
+          "completedAt": "2027-01-01T20:20:00.000+02:00"
         }
       },
       "checkpoints": [
@@ -1035,6 +1036,14 @@
           "changedFiles": [
             "tests/unit/discovery-taxonomy.test.ts"
           ]
+        },
+        {
+          "note": "Verified the homepage architectural refactor on codex/simatu-work. Build Verification run 53175837006 passed task validation/scope, whitespace, task-controller tests, TypeScript, architecture boundary checks, production build and 133 unit tests across 17 files. Task Governance run 53175820725 passed. This closes the structural refactor tranche only; SIM-003 remains active for the functional guest discovery, provider matching, invitations, negotiation, reviews and backend implementation.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:20:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Build Verification 53175837006 passed; Task Governance 53175820725 passed; latest source commit cbdd249a3b5fcd4c70daceccb6df5e8e067219e8",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -1142,7 +1151,22 @@
         "tests/unit/discovery-taxonomy.test.ts"
       ],
       "verification": {
-        "checks": []
+        "checks": [
+          {
+            "name": "GitHub Actions Build Verification",
+            "runId": 53175837006,
+            "commit": "cbdd249a3b5fcd4c70daceccb6df5e8e067219e8",
+            "status": "passed",
+            "evidence": "Task register validation, changed-file scope guard, whitespace check, task-controller tests, TypeScript check, architecture boundary check, Vite production build, and all 133 unit tests across 17 test files passed."
+          },
+          {
+            "name": "GitHub Actions Task Governance",
+            "runId": 53175820725,
+            "commit": "4bec6a98b2991afc645ebee3f323e63666bed749",
+            "status": "passed",
+            "evidence": "Task register validation, task scope enforcement, task-controller tests and remote processor governance checks passed."
+          }
+        ]
       },
       "finalDiffReviewed": false,
       "outstanding": [
@@ -1156,7 +1180,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:05:00.000+02:00",
+      "updatedAt": "2027-01-01T20:20:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [],
