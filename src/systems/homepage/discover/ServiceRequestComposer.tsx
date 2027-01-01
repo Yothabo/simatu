@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaCalendarAlt, FaCamera, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
@@ -517,7 +517,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         
         .simatu-calendar-group{display:grid;gap:8px;min-width:0}
         .simatu-calendar-month{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
-        .simatu-calendar-month .simatu-calendar-month-nav{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--hp-color-border);border-radius:50%;background:transparent;color:var(--hp-color-text);font:600 20px/1 var(--hp-font-family);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-calendar-month .simatu-calendar-month-nav{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--hp-color-border);border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:13px;line-height:1;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
         .simatu-calendar-month .simatu-calendar-month-nav:focus-visible,.simatu-calendar-day:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
         .simatu-calendar-month .simatu-calendar-month-nav:active{transform:scale(.96)}
         .simatu-calendar-month .simatu-activity-group-heading{justify-self:center;margin:0;text-align:center}
@@ -592,9 +592,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
               <div className="simatu-calendar-month">
-                <button type="button" className="simatu-calendar-month-nav" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
+                <button type="button" className="simatu-calendar-month-nav" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}><FaChevronLeft aria-hidden="true" /></button>
                 <h3 className="simatu-activity-group-heading">{monthLabel}</h3>
-                <button type="button" className="simatu-calendar-month-nav" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button>
+                <button type="button" className="simatu-calendar-month-nav" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}><FaChevronRight aria-hidden="true" /></button>
               </div>
               <table className="simatu-calendar-grid" aria-label={monthLabel + ' appointments'}>
                 <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <th key={day} scope="col">{day}</th>)}</tr></thead>
