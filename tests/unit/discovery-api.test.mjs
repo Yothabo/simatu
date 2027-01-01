@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -16,6 +18,7 @@ import {
   consumeDiscoveryRateLimit,
   createDiscoveryToken,
   parseDiscoveryInput,
+  PROVIDER_DISCOVERY_CTE,
   verifyDiscoveryToken,
 } from '../../server/functions/_shared/provider-discovery.mjs';
 
@@ -35,6 +38,35 @@ beforeEach(() => {
 afterEach(() => {
   delete process.env.DISCOVERY_TOKEN_SECRET;
   vi.restoreAllMocks();
+});
+
+describe('provider catalogue schema and discovery query boundaries', () => {
+  it('keeps provider data behind RLS and stores approximate public coordinates only', () => {
+    const migration = readFileSync(resolve(process.cwd(), 'database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql'), 'utf8');
+    for (const table of [
+      'public.provider_profiles',
+      'public.provider_service_offerings',
+      'public.provider_service_pricing',
+      'public.provider_service_modes',
+      'public.provider_service_locations',
+      'public.provider_coverage_areas',
+      'public.provider_availability_rules',
+      'public.provider_discovery_rate_limits',
+    ]) expect(migration).toContain(table);
+    expect(migration).toContain('ENABLE ROW LEVEL SECURITY');
+    expect(migration).toContain('REVOKE ALL');
+    expect(migration).toContain('Approximate public discovery coordinate only');
+    expect(migration).not.toMatch(/CREATE TABLE IF NOT EXISTS public\\.(?:provider_services|provider_service_coverage|service_provider_profiles)\\b/);
+    expect(migration).not.toMatch(/exact_address|street_address|residential_address/i);
+  });
+
+  it('keeps matching eligibility separate from client-preferred radius and exposes travel willingness', () => {
+    expect(PROVIDER_DISCOVERY_CTE).toContain('willingness_to_travel IS TRUE');
+    expect(PROVIDER_DISCOVERY_CTE).toContain('max_travel_km');
+    expect(PROVIDER_DISCOVERY_CTE).toContain('distance_km <= $5::double precision');
+    expect(PROVIDER_DISCOVERY_CTE).toContain("mode = 'remote'");
+    expect(PROVIDER_DISCOVERY_CTE).not.toMatch(/email|phone|exact_address/i);
+  });
 });
 
 describe('guest provider discovery primitives', () => {
