@@ -32,7 +32,7 @@ function PageFrame({ title, children }: { title: string; children: React.ReactNo
     <main className="client-account-page">
       <section className="client-account-page__hero" aria-label={title}>
         <SharedImage src={PAGE_BACKGROUND.image} jxlSrc={PAGE_BACKGROUND.imageJxl} alt="" loading="eager" decoding="async" />
-        <div className="client-account-page__hero-shade" aria-hidden="true" />
+        
         <button type="button" className="client-account-page__back" aria-label="Back to Moodboard" onClick={() => navigate('/')}>
           <FaArrowLeft aria-hidden="true" />
         </button>
@@ -45,7 +45,7 @@ function PageFrame({ title, children }: { title: string; children: React.ReactNo
         .client-account-page{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden;background:var(--hp-color-background);color:var(--hp-color-text)}
         .client-account-page__hero{position:relative;flex:0 0 30svh;width:100%;height:30svh;min-height:0;overflow:hidden;background:var(--hp-color-background)}
         .client-account-page__hero>img{display:block;width:100%;height:100%;object-fit:cover}
-        .client-account-page__hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.35) 0%,transparent 35%,rgba(0,0,0,.5) 100%)}
+        .client-account-page__hero:after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:38%;pointer-events:none;background:linear-gradient(to top,var(--hp-color-background) 0%,color-mix(in srgb,var(--hp-color-background) 78%,transparent) 34%,transparent 100%)}
         .client-account-page__back{position:absolute;z-index:2;top:var(--hp-size-16);left:var(--hp-size-16);display:grid;place-items:center;width:var(--hp-size-42);height:var(--hp-size-42);padding:0;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:transparent;color:#fff;cursor:pointer}
         .client-account-page__title{position:absolute;z-index:2;right:var(--hp-size-20);bottom:var(--hp-size-22);left:var(--hp-size-20);margin:0;color:#fff;font:var(--hp-font-weight-semibold) clamp(24px,4vw,48px)/1.08 var(--hp-font-family);letter-spacing:-.025em}
         .client-account-page__content{display:flex;flex:1 1 0%;flex-direction:column;gap:var(--hp-size-18);width:100%;min-height:0;padding:var(--hp-size-18) var(--hp-size-20) max(var(--hp-size-20),env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;background:var(--hp-color-background);color:var(--hp-color-text)}
