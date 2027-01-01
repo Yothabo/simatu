@@ -819,6 +819,7 @@
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardCategoryActions.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
+        "src/systems/homepage/index.ts",
         "src/systems/homepage/pages/ActivityHistoryPage.tsx",
         "src/systems/homepage/pages/ClientAccountPages.tsx",
         "src/systems/homepage/pages/DiscoveryPage.tsx",
@@ -1375,6 +1376,16 @@
             "src/systems/homepage/pages/SafetyServicesPage.tsx",
             "src/systems/homepage/pages/activity-data.ts"
           ]
+        },
+        {
+          "note": "Corrected the generic homepage barrel after moving DiscoveryPage into the client workspace. The system barrel now exports only reusable discovery-system modules and no longer points at a client-owned page path. The first build exposed this stale barrel reference; no application behaviour was changed.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T21:31:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; fixed stale homepage barrel exposed by TypeScript; rerun verification pending",
+          "changedFiles": [
+            "src/systems/homepage/index.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1597,7 +1608,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:25:00+02:00",
+      "updatedAt": "2027-01-01T21:31:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
