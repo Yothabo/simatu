@@ -39,7 +39,7 @@ interface ServiceRequestComposerProps {
   onLibraryPanelChange?: (open: boolean) => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState('');
