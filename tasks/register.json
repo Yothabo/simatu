@@ -815,6 +815,9 @@
         "src/domain/marketplace",
         "src/domain/services",
         "src/features/admin/components",
+        "src/features/admin/components/AdminLoginScreen.tsx",
+        "src/pages/admin/AdminDeniedScreens.tsx",
+        "src/pages/admin/AdminLoadingScreen.tsx",
         "src/pages/admin/AdminPage.tsx",
         "src/shared/README.md",
         "src/shared/components/index.ts",
@@ -1560,6 +1563,18 @@
             "src/workspaces/admin/design-system/index.ts",
             "tests/unit/design-system-central-foundations.test.ts"
           ]
+        },
+        {
+          "note": "Extended the central design-system adoption to Admin authentication, access-denied and loading states. Their surfaces, text, borders and actions now resolve from the shared --simatu-* semantic tokens. Admin primary actions use the homepage orange accent. Added no separate Admin palette or font. Existing Admin workflow-specific component behavior remains intact.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:18:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; central foundations applied to Admin workspace and auth states; verification pending",
+          "changedFiles": [
+            "src/features/admin/components/AdminLoginScreen.tsx",
+            "src/pages/admin/AdminDeniedScreens.tsx",
+            "src/pages/admin/AdminLoadingScreen.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1612,8 +1627,11 @@
         "src/domain/services/README.md",
         "src/domain/services/service-discovery-search.ts",
         "src/domain/services/service-taxonomy.ts",
+        "src/features/admin/components/AdminLoginScreen.tsx",
         "src/features/admin/components/AdminMoodboardLayoutPreview.tsx",
         "src/features/admin/components/MoodboardTaxonomyAdmin.tsx",
+        "src/pages/admin/AdminDeniedScreens.tsx",
+        "src/pages/admin/AdminLoadingScreen.tsx",
         "src/pages/admin/AdminPage.tsx",
         "src/shared/README.md",
         "src/shared/components/index.ts",
@@ -1858,7 +1876,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:10:00+02:00",
+      "updatedAt": "2027-01-01T23:18:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
