@@ -32,6 +32,43 @@ if (exists('src/systems/marketplace') || exists('src/features/provider') ||
   errors.push('Retired marketplace, provider and customer systems must not be restored.');
 }
 
+// The three participant workspaces are the application-level ownership boundaries.
+const workspacesRoot = path.join(sourceRoot, 'workspaces');
+const requiredWorkspaceFiles = [
+  'src/workspaces/README.md',
+  'src/workspaces/client/index.ts',
+  'src/workspaces/client/README.md',
+  'src/workspaces/provider/README.md',
+  'src/workspaces/admin/index.ts',
+  'src/workspaces/admin/README.md',
+];
+for (const relativePath of requiredWorkspaceFiles) {
+  if (!exists(relativePath)) errors.push('Required participant workspace boundary is missing: ' + relativePath);
+}
+const clientEntry = exists('src/workspaces/client/index.ts')
+  ? fs.readFileSync(path.resolve('src/workspaces/client/index.ts'), 'utf8') : '';
+const adminEntry = exists('src/workspaces/admin/index.ts')
+  ? fs.readFileSync(path.resolve('src/workspaces/admin/index.ts'), 'utf8') : '';
+if (!/DiscoveryPage/.test(clientEntry) || !/ActivityHistoryPage/.test(clientEntry) ||
+    !/ClientAccountPages/.test(clientEntry) || !/SafetyServicesPage/.test(clientEntry)) {
+  errors.push('The client workspace must expose its current client-facing pages through one public entrypoint.');
+}
+if (!/AdminPage/.test(adminEntry)) {
+  errors.push('The admin workspace must expose the Super Admin page through its public entrypoint.');
+}
+for (const file of collectFiles(workspacesRoot)) {
+  const source = fs.readFileSync(file, 'utf8');
+  for (const specifier of importsIn(source)) {
+    const resolved = specifier.startsWith('.') ? path.resolve(path.dirname(file), specifier) : '';
+    if (!resolved) continue;
+    const target = path.relative(workspacesRoot, resolved);
+    if (!target.startsWith('..') && target !== '' &&
+        target.split(path.sep)[0] !== path.relative(workspacesRoot, file).split(path.sep)[0]) {
+      errors.push(path.relative(process.cwd(), file) + ' must not import another participant workspace (' + specifier + ').');
+    }
+  }
+}
+
 // Shared infrastructure must not depend on system implementations.
 for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
   for (const specifier of importsIn(fs.readFileSync(file, 'utf8'))) {
@@ -42,13 +79,19 @@ for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
   }
 }
 
-// App composition includes Moodboard, Super Admin, password recovery and approved client utility pages.
+// App composition registers client and admin workspaces through their public entrypoints.
 const appPath = path.join(sourceRoot, 'app', 'App.tsx');
 const appSource = exists('src/app/App.tsx') ? fs.readFileSync(appPath, 'utf8') : '';
 if (!/path="\/"\s+element=\{<DiscoveryPage\s*\/>\}/.test(appSource) ||
     !/path="\/admin"/.test(appSource) ||
     !/path="\/update-password"/.test(appSource)) {
-  errors.push('App routes must retain Moodboard, Super Admin and password recovery.');
+  errors.push('App routes must retain client discovery, admin and password recovery.');
+}
+if (!appSource.includes("import('../workspaces/client')") ||
+    !appSource.includes("import('../workspaces/admin')") ||
+    /import\(['"][^'"]*systems\/homepage\/pages\//.test(appSource) ||
+    /import\(['"][^'"]*pages\/admin\/AdminPage/.test(appSource)) {
+  errors.push('App routes must load role pages through client/admin workspace entrypoints, not private implementation paths.');
 }
 if (/path=["']\/(?:provider|client|request-service|join-network|cart|checkout|orders?|bookings?|reservations?)(?:\/|["'])/i.test(appSource) ||
     /ProviderPortalPage|CustomerProfilePage|ServiceRequestPage|MarketplaceProduct|GlobalCartProvider|Storefront/i.test(appSource)) {
