@@ -457,7 +457,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   return (
     <div className="simatu-client-dock" ref={attachmentMenuRef}>
       <style>{`
-        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:calc(var(--simatu-visible-height,100dvh) - 16px);min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
+        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-row.is-chat-composer{position:relative;width:100%;margin-inline:0;height:54px;min-height:54px;flex:0 0 54px;overflow:visible;box-sizing:border-box}
@@ -487,7 +487,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-dock-panel{min-height:0}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
-        .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;overflow-y:auto;overscroll-behavior:contain}
+        .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:80px;min-height:80px;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
         .simatu-chat-attachment-slot{position:relative;z-index:7}.simatu-chat-attachment-slot .simatu-attachment-menu{position:relative;z-index:8;width:100%;isolation:isolate}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{z-index:1}.simatu-request-row.is-chat-composer>.simatu-attachment-wrap,.simatu-request-row.is-chat-composer>.simatu-send{z-index:9}
