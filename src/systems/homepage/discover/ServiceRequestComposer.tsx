@@ -9,7 +9,6 @@ import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
 import MoreMenu from './panels/more/MoreMenu';
 import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
-import type { AssistantConversation, AssistantMessage } from './panels/smart-chat/smart-chat.types';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
 
@@ -73,13 +72,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const smartChat = useSmartChatConversations();
   const {
     assistantConversations,
-    setAssistantConversations,
-    activeAssistantConversationId,
-    setActiveAssistantConversationId,
     assistantThreadOpen,
     setAssistantThreadOpen,
     assistantReturningToList,
-    setAssistantReturningToList,
     activeAssistantConversation,
     assistantMessages,
     sendAssistantMessage,
