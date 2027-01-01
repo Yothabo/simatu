@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaStop, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
@@ -17,7 +17,7 @@ type RecentCategory = { id: string; category: string; title: string; image: stri
 type CalendarNotification = { id: string; title: string; message: string; createdAt: string; readAt: string | null };
 type CalendarEntry = { id: string; type: 'personal_plan' | 'provider_booking'; title: string; description: string; startsAt: string; endsAt: string | null; timezone: string; reminderMinutesBefore: number | null; status: string; sourceBookingId: string | null; providerName: string | null; serviceName: string | null; bookedAt: string | null; createdAt: string; updatedAt: string };
 
-const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
+const askContextPrompts = [\n  'Tell me what service you need and where.',\n  'Finding the right service provider for you…',\n  'Comparing prices, reviews and availability…',\n  'I can help negotiate a price within your budget.',\n  'Let’s find a time and set up your appointment.',\n  'Ready when you are — I can help you book.',\n  'Attach photos so providers can understand the job.',\n  'Example: Find artisans from R100–R500 and negotiate within my budget.',\n];\n\nconst defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
 const formatCalendarTime = (value: string, timezone: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
 const calendarDateKey = (value: string, timezone: string) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).format(new Date(value));
 const formatCalendarStatus = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -47,7 +47,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
-  const [assistantProcessing, setAssistantProcessing] = useState(false);
+  const [assistantProcessing, setAssistantProcessing] = useState(false);\n  const [askContextIndex, setAskContextIndex] = useState(0);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -117,7 +117,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
   }, []);
 
-  const hasDraft = Boolean(description.trim() || images.length);
+  useEffect(() => {\n    if (dockPanel === 'conversations' && chatThreadOpen) return;\n    const interval = window.setInterval(() => setAskContextIndex((index) => (index + 1) % askContextPrompts.length), 3600);\n    return () => window.clearInterval(interval);\n  }, [dockPanel, chatThreadOpen]);\n\n  const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved';
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
@@ -452,7 +452,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
   };
 
-  const exploreRandomly = () => {
+  const stopAssistant = () => {\n    window.dispatchEvent(new CustomEvent('simatu:chat-stop'));\n    setAssistantProcessing(false);\n  };\n\n  const exploreRandomly = () => {
     if (onExploreRandomly) onExploreRandomly();
     else window.dispatchEvent(new CustomEvent('simatu:explore-randomly'));
   };
@@ -663,9 +663,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
         </div>}
         <span className={`simatu-ask-ai-icon${assistantProcessing ? ' is-processing' : ''}`} aria-hidden="true"><span className={`simatu-ask-ai-icon-layer${assistantProcessing ? '' : ' is-visible'}`}><WiStars /></span><span className={`simatu-ask-ai-icon-layer${assistantProcessing ? ' is-visible' : ''}`}><BsStars /></span></span>
-        <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+        <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : askContextPrompts[askContextIndex]} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {dockPanel === 'conversations' && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
-        {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
+        {assistantProcessing ? <button type="button" className="simatu-dock-action simatu-send is-stop" onClick={stopAssistant} aria-label="Stop Simatu" title="Stop"><FaStop aria-hidden="true" /></button> : (dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
       {imagePreviews.length > 0 && !(dockPanel === 'conversations' && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
