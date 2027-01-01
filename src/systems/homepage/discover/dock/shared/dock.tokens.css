@@ -10,6 +10,7 @@
   --dock-layer-floating: 10000;
   --dock-icon-muted: var(--hp-color-text-muted);
   --dock-icon-active: #fff;
+  --dock-icon-muted-opacity: .42;
   --dock-panel-header-height: 42px;
   --dock-panel-header-padding: 2px 4px 9px;
   --dock-border-divider: 1px solid var(--hp-color-border);
