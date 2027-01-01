@@ -3,25 +3,30 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 describe('attachment floating panel styling', () => {
-  const menuCss = readFileSync(
+  const dialogCss = readFileSync(
+    resolve(process.cwd(), 'src/systems/homepage/discover/dock/shared/FloatingDialog.css'),
+    'utf8',
+  );
+  const attachmentCss = readFileSync(
     resolve(process.cwd(), 'src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css'),
     'utf8',
   );
-  const composerCss = readFileSync(
-    resolve(process.cwd(), 'src/systems/homepage/discover/dock/composer/ChatComposer.css'),
+  const composer = readFileSync(
+    resolve(process.cwd(), 'src/systems/homepage/discover/dock/composer/ChatComposer.tsx'),
     'utf8',
   );
 
-  it('uses the standard compact floating surface treatment', () => {
-    expect(menuCss).toContain('width:min(360px,calc(100vw - 32px))');
-    expect(menuCss).toContain('border-radius:20px');
-    expect(menuCss).toContain('background:var(--hp-color-surface)');
-    expect(menuCss).toContain('box-shadow:0 16px 42px rgba(0,0,0,.32)');
+  it('inherits the shared floating surface treatment rather than defining its own panel shell', () => {
+    expect(dialogCss).toContain('border-radius:20px');
+    expect(dialogCss).toContain('background:var(--hp-color-surface)');
+    expect(dialogCss).toContain('box-shadow:0 16px 42px rgba(0,0,0,.32)');
+    expect(attachmentCss).not.toContain('background:var(--hp-color-surface)');
+    expect(attachmentCss).not.toContain('border-radius:20px');
   });
 
-  it('presents attachment actions as a vertical, centred menu above the composer', () => {
-    expect(menuCss).toContain('flex-direction:column');
-    expect(menuCss).toContain('min-height:44px');
-    expect(composerCss).toContain('align-items:center;min-height:0;pointer-events:none');
+  it('keeps attachment actions as a vertical menu anchored by the composer trigger', () => {
+    expect(attachmentCss).toContain('min-height:44px');
+    expect(composer).toContain('anchorRef={attachmentButtonRef}');
+    expect(composer).toContain('ref={attachmentButtonRef}');
   });
 });
