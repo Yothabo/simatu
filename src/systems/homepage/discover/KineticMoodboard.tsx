@@ -82,6 +82,15 @@ export const MOODBOARD_SUBCATEGORY_TILE_MANIFEST: MoodboardItem[] = (() => {
   return selected;
 })();
 
+const HAIR_SERVICE_OPTIONS = [
+  { id: 'wash-and-blow-dry', title: 'Wash & Blow-dry', image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=720&q=85', alt: 'Hair stylist working in a salon' },
+  { id: 'haircuts-and-trims', title: 'Haircuts & Trims', image: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=720&q=85', alt: 'Professional haircut in a salon' },
+  { id: 'silk-press', title: 'Silk Press', image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=720&q=85', alt: 'Styled natural hair' },
+  { id: 'hair-treatments', title: 'Hair Treatments', image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=720&q=85', alt: 'Healthy hair treatment and styling' },
+  { id: 'wig-installation', title: 'Wig Installation', image: 'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=720&q=85', alt: 'Woman with professionally styled hair' },
+  { id: 'loc-maintenance', title: 'Loc Maintenance', image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=720&q=85', alt: 'Natural loc hairstyle' },
+] as const;
+
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
   columns = 8,
@@ -163,6 +172,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
+  const [selectedHairService, setSelectedHairService] = useState<string | null>(null);
   const [carouselEntrySubcategory, setCarouselEntrySubcategory] = useState<string | null>(null);
   useEffect(() => {
     subcategoryScrollTopRef.current = 0;
@@ -171,6 +181,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       content.scrollTop = 0;
     }
   }, [selectedSubcategory]);
+  useEffect(() => { setSelectedHairService(null); }, [selectedSubcategory, selectedCategory]);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 50);
@@ -774,6 +785,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         }
         @media (prefers-reduced-motion:reduce){
         }
+        .kinetic-moodboard__hair-services{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--hp-size-4) var(--hp-size-20) var(--hp-size-16);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+        .kinetic-moodboard__hair-services::-webkit-scrollbar{display:none}
+        .kinetic-moodboard__hair-services-heading{margin:0 0 var(--hp-size-14);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family);letter-spacing:-.015em}
+        .kinetic-moodboard__hair-services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-12)}
+        .kinetic-moodboard__hair-service{position:relative;display:block;min-width:0;aspect-ratio:1.12;overflow:hidden;padding:0;border:0;border-radius:var(--hp-size-4);background:var(--hp-color-surface);color:#fff;text-align:left;cursor:pointer;isolation:isolate}
+        .kinetic-moodboard__hair-service img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.65,.25,1)}
+        .kinetic-moodboard__hair-service:after{content:"";position:absolute;z-index:1;inset:34% 0 0;background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.22) 30%,rgba(0,0,0,.76) 100%);pointer-events:none}
+        .kinetic-moodboard__hair-service-title{position:absolute;z-index:2;left:var(--hp-size-12);right:var(--hp-size-12);bottom:var(--hp-size-12);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.25 var(--hp-font-family);letter-spacing:-.01em}
+        .kinetic-moodboard__hair-service[aria-pressed=true]{outline:2px solid var(--hp-color-text);outline-offset:3px}
+        .kinetic-moodboard__hair-service:focus-visible{outline:2px solid var(--hp-color-text);outline-offset:3px}
+        .kinetic-moodboard__hair-service:hover img{transform:scale(1.035)}
+        @media(max-width:640px){.kinetic-moodboard__hair-services{padding:var(--hp-size-2) var(--hp-size-16) var(--hp-size-12)}.kinetic-moodboard__hair-services-heading{margin-bottom:var(--hp-size-12)}.kinetic-moodboard__hair-services-grid{gap:var(--hp-size-10)}.kinetic-moodboard__hair-service{aspect-ratio:1.08}.kinetic-moodboard__hair-service-title{left:var(--hp-size-10);right:var(--hp-size-8);bottom:var(--hp-size-10)}}
       `}</style>
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
@@ -832,6 +855,26 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               </button>
             ))}
           </div>
+          {selectedCategoryItem.id === 'beauty-grooming' && selectedSubcategory === 'hair-styling-and-treatment' && (
+            <div className="kinetic-moodboard__hair-services" aria-label="Hair services">
+              <h2 className="kinetic-moodboard__hair-services-heading">What would you like done?</h2>
+              <div className="kinetic-moodboard__hair-services-grid">
+                {HAIR_SERVICE_OPTIONS.map((service) => (
+                  <button
+                    key={service.id}
+                    type="button"
+                    className="kinetic-moodboard__hair-service"
+                    aria-label={service.title}
+                    aria-pressed={selectedHairService === service.id}
+                    onClick={() => setSelectedHairService(service.id)}
+                  >
+                    <SharedImage src={service.image} alt={service.alt} loading="lazy" decoding="async" />
+                    <span className="kinetic-moodboard__hair-service-title">{service.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
