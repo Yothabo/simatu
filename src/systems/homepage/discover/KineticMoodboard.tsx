@@ -888,10 +888,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
               <KineticMoodboard
                 items={HAIR_SERVICE_TILES}
                 columns={6}
-                tileWidth={115}
-                tileHeight={145}
-                gap={8}
-                borderRadius={2}
+                tileWidth={230}
+                tileHeight={290}
+                gap={16}
+                borderRadius={3}
                 interactive
                 subcategoryBoard
                 showLabels
