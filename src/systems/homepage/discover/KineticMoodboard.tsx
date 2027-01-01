@@ -696,7 +696,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
 
   return (
-    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label="Explore categories">
+    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : "Explore categories"}>
       <style>{`
         .kinetic-moodboard.is-decorative .kinetic-moodboard__tile{opacity:1;transform:none;cursor:default}.kinetic-moodboard.is-decorative .kinetic-moodboard__tile img{filter:grayscale(1)}.kinetic-moodboard.is-decorative .kinetic-moodboard__label,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-header,.kinetic-moodboard.is-decorative .kinetic-moodboard__join-network,.kinetic-moodboard.is-decorative .kinetic-moodboard__search-results{display:none!important}.kinetic-moodboard.is-decorative .kinetic-moodboard__viewport{pointer-events:none;cursor:default}
         .kinetic-moodboard{position:relative;display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;box-sizing:border-box;overflow:hidden;background:transparent;color:var(--hp-color-text);isolation:isolate}.kinetic-moodboard:before{content:"";position:absolute;top:0;left:0;right:0;z-index:8;pointer-events:none;height:clamp(160px,28vh,320px);background:linear-gradient(180,rgba(0,0,0,.82) 0%,rgba(0,0,0,.48) 42%,rgba(0,0,0,0) 100%)}
@@ -819,7 +819,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__hair-services{position:relative;flex:1 1 auto;width:100%;min-height:0;overflow:hidden;padding:0;box-sizing:border-box}
         .kinetic-moodboard--subcategory-board{width:100%;height:100%;min-height:0}
         .kinetic-moodboard--subcategory-board:before{display:none}
-        .kinetic-moodboard--subcategory-board .kinetic-moodboard__tile{cursor:grab}
+        .kinetic-moodboard--subcategory-board .kinetic-moodboard__tile{cursor:default;pointer-events:none}
         .kinetic-moodboard--subcategory-board .kinetic-moodboard__label{opacity:1;visibility:visible}
         .kinetic-moodboard--subcategory-board .kinetic-moodboard__category{font-size:var(--hp-font-size-2xs);line-height:1.15;letter-spacing:0;text-transform:none;opacity:1}
         .kinetic-moodboard--subcategory-board .kinetic-moodboard__tile img{filter:none}
