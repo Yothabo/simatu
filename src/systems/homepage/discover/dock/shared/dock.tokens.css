@@ -9,9 +9,10 @@
   --dock-layer-shell: 20;
   --dock-layer-floating: 10000;
   --dock-icon-color: var(--hp-color-text);
-  --dock-icon-muted: var(--dock-icon-color);
-  --dock-icon-active: var(--dock-icon-color);
+  --dock-icon-muted: var(--hp-color-text-muted);
+  --dock-icon-active: var(--hp-color-text);
   --dock-icon-muted-opacity: 1;
+  --dock-icon-active-background: color-mix(in srgb, var(--hp-color-text) 9%, transparent);
   --dock-icon-size: 20px;
   --dock-panel-header-height: 42px;
   --dock-panel-header-padding: 2px 4px 9px;
