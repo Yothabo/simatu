@@ -3,7 +3,7 @@ import { Block } from '../../features/admin/components/skeleton/SkeletonBlock';
 export default function AdminLoadingScreen() {
   return (
     <main
-      className="min-h-screen bg-white px-4 py-6"
+      className="min-h-screen bg-[var(--simatu-color-canvas)] px-4 py-6"
       aria-busy="true"
       aria-label="Verifying admin access"
     >
@@ -22,7 +22,7 @@ export default function AdminLoadingScreen() {
           {Array.from({ length: 4 }, (_, index) => (
             <div
               key={index}
-              className="space-y-3 rounded-xl border border-[#e5e5e5] p-4"
+              className="space-y-3 rounded-xl border border-[var(--simatu-color-border)] p-4"
             >
               <Block height="0.875rem" width="5rem" />
               <Block height="2rem" width="7rem" />
@@ -31,7 +31,7 @@ export default function AdminLoadingScreen() {
           ))}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-[#e5e5e5] p-4">
+        <div className="space-y-3 rounded-xl border border-[var(--simatu-color-border)] p-4">
           <Block height="1.25rem" width="10rem" />
           <Block height="3rem" />
           <Block height="3rem" />
