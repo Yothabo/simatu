@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS public.provider_service_offerings (
   status text NOT NULL DEFAULT 'draft'
     CHECK (status IN ('draft','published','paused','archived')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, provider_id)
 );
 CREATE INDEX IF NOT EXISTS provider_service_offerings_subcategory_idx
   ON public.provider_service_offerings(subcategory_id, status, provider_id);
@@ -79,7 +80,8 @@ CREATE TABLE IF NOT EXISTS public.provider_service_locations (
   is_primary boolean NOT NULL DEFAULT false,
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (id, provider_id)
 );
 CREATE INDEX IF NOT EXISTS provider_service_locations_provider_idx
   ON public.provider_service_locations(provider_id, is_active, is_primary);
@@ -93,8 +95,9 @@ COMMENT ON COLUMN public.provider_service_locations.longitude IS
 
 CREATE TABLE IF NOT EXISTS public.provider_coverage_areas (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  offering_id uuid NOT NULL REFERENCES public.provider_service_offerings(id) ON DELETE CASCADE,
-  location_id uuid NOT NULL REFERENCES public.provider_service_locations(id) ON DELETE CASCADE,
+  provider_id uuid NOT NULL REFERENCES public.provider_profiles(user_id) ON DELETE CASCADE,
+  offering_id uuid NOT NULL,
+  location_id uuid NOT NULL,
   radius_km numeric(7,2) NOT NULL DEFAULT 0 CHECK (radius_km BETWEEN 0 AND 1000),
   willingness_to_travel boolean NOT NULL DEFAULT false,
   max_travel_km numeric(7,2) CHECK (max_travel_km IS NULL OR max_travel_km BETWEEN 0 AND 2000),
@@ -102,6 +105,8 @@ CREATE TABLE IF NOT EXISTS public.provider_coverage_areas (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE(offering_id, location_id),
+  FOREIGN KEY (offering_id, provider_id) REFERENCES public.provider_service_offerings(id, provider_id) ON DELETE CASCADE,
+  FOREIGN KEY (location_id, provider_id) REFERENCES public.provider_service_locations(id, provider_id) ON DELETE CASCADE,
   CHECK (willingness_to_travel IS TRUE OR max_travel_km IS NULL)
 );
 CREATE INDEX IF NOT EXISTS provider_coverage_areas_offering_idx
@@ -109,8 +114,9 @@ CREATE INDEX IF NOT EXISTS provider_coverage_areas_offering_idx
 
 CREATE TABLE IF NOT EXISTS public.provider_travel_fee_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  offering_id uuid NOT NULL REFERENCES public.provider_service_offerings(id) ON DELETE CASCADE,
-  location_id uuid REFERENCES public.provider_service_locations(id) ON DELETE CASCADE,
+  provider_id uuid NOT NULL REFERENCES public.provider_profiles(user_id) ON DELETE CASCADE,
+  offering_id uuid NOT NULL,
+  location_id uuid,
   fee_model text NOT NULL CHECK (fee_model IN ('none','fixed','per_km','range','quote')),
   currency char(3) NOT NULL DEFAULT 'ZAR' CHECK (currency ~ '^[A-Z]{3}$'),
   min_amount numeric(12,2),
@@ -125,7 +131,9 @@ CREATE TABLE IF NOT EXISTS public.provider_travel_fee_rules (
     OR (fee_model IN ('fixed','per_km') AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount = min_amount)
     OR (fee_model = 'range' AND min_amount IS NOT NULL AND max_amount IS NOT NULL
         AND min_amount >= 0 AND max_amount >= min_amount)
-  )
+  ),
+  FOREIGN KEY (offering_id, provider_id) REFERENCES public.provider_service_offerings(id, provider_id) ON DELETE CASCADE,
+  FOREIGN KEY (location_id, provider_id) REFERENCES public.provider_service_locations(id, provider_id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS provider_travel_fee_rules_offering_idx
   ON public.provider_travel_fee_rules(offering_id, is_active);
@@ -133,8 +141,8 @@ CREATE INDEX IF NOT EXISTS provider_travel_fee_rules_offering_idx
 CREATE TABLE IF NOT EXISTS public.provider_availability_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id uuid NOT NULL REFERENCES public.provider_profiles(user_id) ON DELETE CASCADE,
-  offering_id uuid REFERENCES public.provider_service_offerings(id) ON DELETE CASCADE,
-  location_id uuid REFERENCES public.provider_service_locations(id) ON DELETE CASCADE,
+  offering_id uuid,
+  location_id uuid,
   weekday smallint NOT NULL CHECK (weekday BETWEEN 0 AND 6),
   starts_at_local time NOT NULL,
   ends_at_local time NOT NULL,
@@ -144,7 +152,9 @@ CREATE TABLE IF NOT EXISTS public.provider_availability_rules (
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (ends_at_local > starts_at_local)
+  CHECK (ends_at_local > starts_at_local),
+  FOREIGN KEY (offering_id, provider_id) REFERENCES public.provider_service_offerings(id, provider_id) ON DELETE CASCADE,
+  FOREIGN KEY (location_id, provider_id) REFERENCES public.provider_service_locations(id, provider_id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS provider_availability_rules_provider_idx
   ON public.provider_availability_rules(provider_id, weekday, is_active);
@@ -155,7 +165,7 @@ CREATE INDEX IF NOT EXISTS provider_availability_rules_offering_idx
 CREATE TABLE IF NOT EXISTS public.provider_availability_exceptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id uuid NOT NULL REFERENCES public.provider_profiles(user_id) ON DELETE CASCADE,
-  offering_id uuid REFERENCES public.provider_service_offerings(id) ON DELETE CASCADE,
+  offering_id uuid,
   starts_at timestamptz NOT NULL,
   ends_at timestamptz NOT NULL,
   availability text NOT NULL CHECK (availability IN ('available','unavailable')),
@@ -163,7 +173,8 @@ CREATE TABLE IF NOT EXISTS public.provider_availability_exceptions (
   note text NOT NULL DEFAULT '' CHECK (length(note) <= 500),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (ends_at > starts_at)
+  CHECK (ends_at > starts_at),
+  FOREIGN KEY (offering_id, provider_id) REFERENCES public.provider_service_offerings(id, provider_id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS provider_availability_exceptions_provider_idx
   ON public.provider_availability_exceptions(provider_id, starts_at, ends_at);
