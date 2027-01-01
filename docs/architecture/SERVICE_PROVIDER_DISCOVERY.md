@@ -1,103 +1,114 @@
-# Service Provider Capability and Discovery Architecture
+# Service Provider and Discovery Architecture
 
-**Status:** Implementation foundation  
-**Scope:** Service-only marketplace discovery. This document does not authorise hosted migration execution, provider onboarding activation, or launch activation.
+**Status:** SIM-003 Batch A implementation foundation; provider catalogue migration is authored but not applied.
+**Product scope:** Service-provider-only. No goods, stores, retail listings, inventory, storefronts or checkout.
 
-## 1. Core model
+## 1. Three participant workspaces
 
-Simatu has one authenticated provider identity and any number of independently described service capabilities.
+Simatu has three distinct participant workspaces. They collaborate through service-domain contracts and server-authorised APIs; they do not share private UI or business logic.
 
-- `service_provider_profiles` represents the provider identity and its public/verification state.
-- `provider_services` represents each service the provider is qualified and willing to offer.
-- `provider_service_coverage` represents the geographic area in which one particular service can be delivered.
-- `moodboard_categories` and `moodboard_subcategories` remain the platform-owned taxonomy. Provider service rows reference those records; providers do not create taxonomy categories.
+| Workspace | Primary responsibility | Current state |
+|---|---|---|
+| Client | Discover and compare providers, choose who to contact, manage enquiries, offers, conversations and bookings | Moodboard and client utility surfaces exist; guest discovery APIs exist but are not yet connected to the client UI |
+| Provider | Own a provider profile, publish services and prices, define coverage and availability, respond to selected enquiries and manage bookings | Provider catalogue schema is proposed; provider self-service UI and APIs are not implemented |
+| Admin | Govern taxonomy, provider verification and publication, safety, moderation and platform operations | Super Admin authentication and Moodboard taxonomy administration exist; provider review UI is not implemented |
 
-A provider can therefore offer, for example, plumbing, tiling and bricklaying under one provider profile without being forced into one primary category.
+Frontend workspace entrypoints live in `src/workspaces/client`, `src/workspaces/provider` and `src/workspaces/admin`. The provider workspace deliberately has no route until an authenticated provider-facing application exists. A directory or schema is not evidence of a completed workspace.
 
-## 2. Publication and eligibility
+Canonical service taxonomy and deterministic matching primitives live in `src/domain/services`. The legacy `src/domain/marketplace` namespace is a compatibility facade only.
 
-A provider service is discoverable only when all applicable conditions hold:
+## 2. Provider identity and service catalogue
 
-1. The provider profile is marked discoverable.
-2. The provider has verified status.
-3. The provider profile is accepting new enquiries.
-4. The service is active and accepting new enquiries.
-5. The referenced category and subcategory are active and published.
-6. An on-site or provider-location service has at least one active coverage area. Remote services do not require a geographic coverage record.
+The intended model is one provider identity with multiple service offerings. Taxonomy assignments do not create duplicate provider accounts.
 
-The initial schema deliberately defaults provider profiles and services to non-discoverable/non-active states. Creating a row does not publish a provider. Verification and publication controls must remain server-authorised platform operations.
+Migration `20270101_012_provider_catalogue_and_guest_discovery.sql` defines the proposed normalized catalogue:
 
-The `booking_enabled` service field is capability metadata only. This foundation does not implement booking, availability, deposits, payment, cancellation, or reservation lifecycle behaviour.
+- `provider_profiles`: provider identity, public display name, biography, avatar and platform-controlled visibility/verification state.
+- `provider_service_offerings`: service capability linked to a canonical Moodboard subcategory.
+- `provider_service_pricing`: fixed, from, range or quote-required pricing, currency, duration and conditions.
+- `provider_service_modes`: provider location, client location or remote delivery mode.
+- `provider_service_locations`: approximate public area label and coarsened coordinates.
+- `provider_coverage_areas`: offering-specific coverage radius and willingness/max distance to travel.
+- `provider_travel_fee_rules`: travel charges kept separate from service pricing.
+- `provider_availability_rules` and `provider_availability_exceptions`: schedule and date-specific availability data.
+- `provider_service_media`: public portfolio media.
+- `provider_discovery_rate_limits`: HMAC-hashed rate-limit keys; raw client IP addresses are not stored.
 
-## 3. Provider self-service API
+All catalogue tables have row-level security enabled and direct browser access revoked. The discovery handlers use the server database connection.
 
-`/api/provider-account` requires a bearer token validated against Supabase Auth. The authenticated user ID is taken only from the validated Supabase response; request-supplied provider IDs are ignored.
+**Migration 012 has not been applied to a hosted database.** Until it is applied through the approved migration process and provider data is populated, the new discovery handlers cannot return live provider records. No hosted database mutation is authorised by this document.
 
-- `GET` returns the caller's provider profile, service capabilities and coverage areas.
-- `POST` creates a profile, service capability or coverage area.
-- `PATCH` updates the caller's profile, service capability or coverage area.
-- `DELETE?type=service&id=…` or `DELETE?type=coverage&id=…` removes only a resource owned by the caller.
+## 3. Guest discovery read model
 
-Providers can edit their public profile fields, service descriptions, capability terms, service mode, enquiry preferences and coverage areas. They cannot set their own verification state, public discoverability, service activation or booking enablement. Those controls remain platform-owned. Provider service creation starts inactive and non-bookable.
+Batch A exposes two POST endpoints:
 
-## 4. Super Admin provider review
+### `POST /api/discovery/summary`
 
-`/api/admin-provider-management` is restricted to the existing Super Admin authentication boundary.
+Input: canonical category/subcategory slugs, optional approximate coordinate pair, preferred radius and optional appointment mode.
 
-- `GET` lists provider profiles, verification state, service capabilities and declared coverage areas for review.
-- `PATCH` updates provider verification, discoverability and enquiry state, plus explicit per-service activation, enquiry and booking capability flags.
-- A provider cannot self-verify, publish their profile, activate a service or enable booking through the provider self-service endpoint.
-- A provider can only be made discoverable when their verification status is `verified`.
-- Service enquiry and booking flags are constrained by service activation and provider verification/discoverability state.
+The server validates the input and published taxonomy, applies provider eligibility and service coverage rules, then returns aggregate information only:
 
-The endpoint is an API foundation; a dedicated Super Admin review interface and auditable decision history remain outstanding.
+- eligible specialist and service counts;
+- quote-required and missing-price counts;
+- provider counts by appointment mode;
+- service-price ranges and median values where data exists;
+- known travel-fee ranges and explicit travel-fee data-quality counts;
+- count of providers with a published schedule indicator.
 
-## 5. Provider discovery API
+The response includes a signed discovery token with a 10-minute lifetime. It does not expose provider names, profile images, contact details or stable provider identifiers.
 
-`GET /api/provider-discovery`
+### `POST /api/discovery/providers`
 
-Supported query parameters:
+Input: the signed discovery token and bounded pagination.
 
-| Parameter | Meaning |
-|---|---|
-| `q` | Optional service/provider capability text, maximum 100 characters |
-| `category` | Optional canonical category slug |
-| `subcategory` | Optional canonical subcategory slug |
-| `lat` and `lon` | Optional coordinate pair used for one request's coverage filtering |
-| `limit` | Optional result limit, capped at 30 |
+This second stage returns identified provider cards only after the client explicitly requests provider results. The current sort mode is alphabetical and unranked. No provider is automatically contacted or invited.
 
-At least one of `q`, `category`, or `subcategory` is required. The API returns only public provider/service fields and service-area labels. It does not return provider coverage centre coordinates or customer coordinates.
+The page number and page size are validated before any database query. Rate limits are applied independently to summary and provider-result requests.
 
-The API uses parameterised SQL, validates slug and coordinate inputs, caps result count, and returns no-store responses. Provider exposure is not ranked by price. The current tie-breaker rotates deterministically by provider and day after relevance and (when supplied) distance.
+## 4. Provider eligibility, coverage and privacy
 
-## 6. Location and privacy
+A discovery result must satisfy platform-controlled provider visibility and enquiry eligibility, a published offering, a matching canonical subcategory, a supported appointment mode and applicable coverage rules.
 
-The Moodboard does not continuously track customer location. Location filtering is initiated only when the customer selects **Use my location**. The browser provides a one-shot position after its permission flow; coordinates are held in page state and sent only with the provider discovery request. They are not written to the database or included in provider-facing results.
+Distance is not a universal exclusion where the provider has declared willingness and practical ability to travel. The preferred radius remains a client preference; travel willingness and maximum travel distance are evaluated separately. Provider exposure is currently alphabetical/unranked. A fairness-aware rotation or ranking algorithm has not been approved or implemented.
 
-If permission is denied or unavailable, discovery continues without customer-coordinate filtering. Provider coverage is modelled per service, not inferred from a provider's home address.
+Location controls:
 
-Future location work must preserve:
-- explicit user permission and a clear manual alternative;
-- no background or continuous tracking;
-- no persistence of customer movement history;
-- no disclosure of precise customer coordinates to providers;
-- service-specific coverage, not provider-wide assumptions.
+- Client coordinates are optional and supplied only for a discovery request.
+- Coordinates are coarsened before SQL and token creation.
+- Provider public coordinates are approximate, not exact residential addresses.
+- Exact client and provider addresses are outside the Batch A discovery schema.
+- Discovery responses must never expose precise coordinates or private contact details.
+- A later service request may collect an exact service address only when necessary and under a separate participant-authorised disclosure contract.
 
-## 7. Current boundary and outstanding capabilities
+## 5. Provider and Admin authority boundaries
 
-The current foundation provides the provider identity/capability/coverage schema, authenticated provider self-service, public read policies, a contextual provider discovery endpoint, and Moodboard integration. It does not yet provide:
+Provider self-service, when implemented, will own provider-authored profile content, service descriptions, pricing, service modes, coverage, availability and responses to enquiries. The server must derive the provider identity from a validated authenticated session; request-supplied provider IDs are not trusted.
 
-- provider self-service profile and service management;
-- Super Admin provider review interface and auditable decision history;
-- provider media and portfolio management;
-- service availability, lead time, capacity, or booking eligibility evaluation;
-- contextual search across richer intent/alias data stored in the database;
-- geographic rollout controls and manual city/province matching;
-- provider contact, messaging, booking, reservation, deposit, or payment workflows;
-- automated fairness monitoring and exposure analytics.
+Providers must not be able to set their own verification state, publish restricted profiles, override service activation or grant themselves platform privileges.
 
-Those capabilities must be added through explicit server-authorised contracts. They must not be approximated with client-side trust or by exposing provider/customer private data through the public discovery API.
+Admin-only provider governance will own verification, discoverability, publication and moderation decisions. These operations must be server-authorised against the platform Super Admin identity and auditable. A provider must not approve or publish itself.
 
-## 8. Operational note
+There is currently no provider-account self-service endpoint, no provider-management endpoint, and no provider review interface. The guest discovery read endpoints are not a provider portal.
 
-The SQL migration is version-controlled but must be applied and verified through the approved database migration process before the API can return provider results. No hosted database change is performed by committing a migration file.
+## 6. Workflows not yet implemented
+
+The following are separate future service-domain capabilities and must not be inferred from the existence of the discovery catalogue:
+
+- provider onboarding and authenticated provider account management;
+- provider service, pricing, media, coverage and availability self-service;
+- client enquiry drafts and client-selected provider invitations;
+- provider questions, responses and provider-authored offers;
+- client counteroffers and bounded client-authorised negotiation assistance;
+- participant-scoped client/provider conversations and notifications;
+- authoritative booking, rescheduling, cancellation and deposit lifecycle;
+- provider and client calendar synchronisation;
+- completed-engagement-linked two-sided reviews, moderation and appeals;
+- provider-side operational dashboard and Admin provider-review interface.
+
+A provider offer is not a confirmed booking. Availability indicators are not booking confirmations. Clients pay providers directly; Simatu does not collect client service payments or hold those funds.
+
+## 7. Verification and rollout constraints
+
+The current implementation has unit coverage for input validation, token tampering/expiry, rate limits, aggregate identity separation, provider result disclosure, pagination and schema privacy constraints. TypeScript, production build, architecture checks and unit tests must pass before the implementation tranche is considered verified.
+
+Migration 012 must be reviewed and applied separately. Provider onboarding, publication and production discovery activation require their own security and operational verification. No production database mutation, beta merge or production deployment is authorised by this architecture document.
