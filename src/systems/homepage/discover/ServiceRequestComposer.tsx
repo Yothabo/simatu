@@ -50,9 +50,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const assistantAttachmentUrlsRef = useRef<string[]>([]);
   const conversationHistoryOpen = dockPanel === 'conversations';
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
-  const [askFeedback, setAskFeedback] = useState('');
-  const [requestStatus, setRequestStatus] = useState('');
-  const requestStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -79,6 +76,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockAnimationRef = useRef<Animation | null>(null);
   const dockStartHeightRef = useRef<number | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
+  useEffect(() => () => {
+    assistantAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    assistantAttachmentUrlsRef.current = [];
+  }, []);
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
   useLayoutEffect(() => {
     const input = messageInputRef.current;
@@ -722,7 +723,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>
 
       <nav className="simatu-client-nav" aria-label="Client navigation">
-        <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
+        <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Ask Simatu" title="Ask Simatu" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
