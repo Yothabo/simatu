@@ -793,7 +793,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 </div>
               </DockPanelBody>
             </> : <>
-              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title="Smart Chat" optionsLabel="Conversation options" />
+              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title="Smart Chat" />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
