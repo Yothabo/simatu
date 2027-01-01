@@ -242,8 +242,9 @@ export function verifyDiscoveryToken(token, now = Date.now()) {
 }
 
 export async function consumeDiscoveryRateLimit(pool, request, scope, limit) {
-  const forwarded = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
-  const clientIp = forwarded.split(',')[0].trim().slice(0, 80) || 'unknown';
+  const realIp = request.headers.get('x-real-ip');
+  const forwarded = request.headers.get('x-forwarded-for') || '';
+  const clientIp = (realIp || forwarded.split(',').at(-1) || 'unknown').trim().slice(0, 80) || 'unknown';
   const keyHash = createHmac('sha256', discoverySecret()).update(scope + ':' + clientIp).digest('hex');
   const result = await pool.query(
     `INSERT INTO public.provider_discovery_rate_limits(key_hash,window_started_at,request_count,updated_at)
