@@ -12,7 +12,7 @@ describe('shared anchored floating dialog', () => {
   const navigation = read('src/systems/homepage/discover/dock/DockNavigation.tsx');
 
   it('positions the shared dialog from its opening control and tracks viewport changes', () => {
-    expect(dialog).toContain('anchorRef.current.getBoundingClientRect()');
+    expect(dialog).toContain('anchor.getBoundingClientRect()');
     expect(dialog).toContain('window.addEventListener(\'resize\', updatePosition)');
     expect(dialog).toContain('window.addEventListener(\'scroll\', updatePosition, true)');
     expect(dialog).toContain('anchorRect.left + anchorRect.width / 2');
