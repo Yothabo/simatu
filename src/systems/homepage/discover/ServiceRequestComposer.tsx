@@ -128,7 +128,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
   }, []);
 
-  const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved';
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
