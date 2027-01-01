@@ -4,6 +4,7 @@ import { adminThemes, buildAdminThemeStyle } from '../../src/design-system/theme
 
 const foundation = readFileSync(new URL('../../src/design-system/foundations/index.css', import.meta.url), 'utf8');
 const semantic = readFileSync(new URL('../../src/design-system/foundations/semantic.css', import.meta.url), 'utf8');
+const legacyShowcaseFoundation = readFileSync(new URL('../../src/design-system/styles/design-system/foundation.css', import.meta.url), 'utf8');
 
 describe('central Simatu design foundations', () => {
   it('loads the homepage visual foundations through one canonical entrypoint', () => {
@@ -18,6 +19,12 @@ describe('central Simatu design foundations', () => {
     expect(semantic).toContain('--simatu-space-4');
     expect(semantic).toContain('--simatu-ui-accent: var(--simatu-color-primary)');
     expect(semantic).toContain('--simatu-ui-surface: var(--simatu-color-surface)');
+  });
+
+  it('keeps legacy design-system showcase tokens mapped to central semantic tokens', () => {
+    expect(legacyShowcaseFoundation).toContain('--sage: var(--simatu-color-primary)');
+    expect(legacyShowcaseFoundation).toContain('--canvas: var(--simatu-color-canvas)');
+    expect(legacyShowcaseFoundation).not.toMatch(/#[0-9a-fA-F]{3,8}/);
   });
 
   it('keeps both legacy Admin theme modes on the same central visual foundation', () => {
