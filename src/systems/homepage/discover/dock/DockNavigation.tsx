@@ -9,7 +9,7 @@ interface DockNavigationProps {
   category: string;
   dockPanel: DockPanel;
   moreMenuOpen: boolean;
-  moreButtonRef: RefObject<HTMLButtonElement | null>;
+  moreButtonRef: RefObject<HTMLButtonElement>;
   assistantConversationOpen: boolean;
   onMoodboard: () => void;
   onCalendar: () => void;
