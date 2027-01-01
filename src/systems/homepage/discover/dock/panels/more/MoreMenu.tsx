@@ -1,5 +1,5 @@
 import './MoreMenu.css';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { FaBookmark, FaUser, FaCog, FaShieldAlt, FaQuestionCircle, FaComments } from 'react-icons/fa';
@@ -11,6 +11,12 @@ interface MoreMenuProps {
 
 const MoreMenu: React.FC<MoreMenuProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [open, onClose]);
   if (!open) return null;
   const go = (path: string) => {
     onClose();
