@@ -7,6 +7,9 @@ import { MOODBOARD_RETURN_POSITION_KEY, useMoodboardNavigation } from './hooks/u
 import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { useMoodboardGestures } from './hooks/useMoodboardGestures';
 import MoodboardCanvas from './components/MoodboardCanvas';
+import CategoryToolbar from './components/CategoryToolbar';
+import SubcategoryTrack from './components/SubcategoryTrack';
+import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../../shared/components/SharedImage';
@@ -68,36 +71,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
-  const subcategoryTrackMotionRef = useRef<{ scrollLeft: number; resetTimer: ReturnType<typeof setTimeout> | null }>({ scrollLeft: 0, resetTimer: null });
-
-  const handleSubcategoryTrackScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    const track = event.currentTarget;
-    const motion = subcategoryTrackMotionRef.current;
-    const delta = track.scrollLeft - motion.scrollLeft;
-    motion.scrollLeft = track.scrollLeft;
-    if (Math.abs(delta) < 0.5) return;
-
-    const stretch = 1 + Math.min(0.085, Math.abs(delta) * 0.0015);
-    const origin = delta > 0 ? 'left center' : 'right center';
-    Array.from(track.children).forEach((child) => {
-      const cell = child as HTMLElement;
-      cell.style.transformOrigin = origin;
-      cell.style.transform = `scaleX(${stretch})`;
-    });
-
-    if (motion.resetTimer !== null) clearTimeout(motion.resetTimer);
-    motion.resetTimer = setTimeout(() => {
-      Array.from(track.children).forEach((child) => {
-        (child as HTMLElement).style.transform = 'scaleX(1)';
-      });
-      motion.resetTimer = null;
-    }, 90);
-  }, []);
-
-  useEffect(() => () => {
-    const motion = subcategoryTrackMotionRef.current;
-    if (motion.resetTimer !== null) clearTimeout(motion.resetTimer);
-  }, []);
+  const handleSubcategoryTrackScroll = useSubcategoryTrackMotion();
   const { savedDiscoveries, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery } = useMoodboardPersistence();
   const {
     selectedCategory,
@@ -316,27 +290,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       >
         {selectedCategoryItem && <div className="kinetic-moodboard__category-background" aria-hidden="true"><SharedImage src={selectedCategoryItem.image} jxlSrc={selectedCategoryItem.imageJxl} alt="" loading="eager" decoding="async" /></div>}
         {selectedCategoryItem && <>
-          <div className="kinetic-moodboard__category-toolbar" aria-label="Category actions">
-            <button type="button" className="kinetic-moodboard__category-back" aria-label="Back to categories" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); returnToMoodboard(); }}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-            </button>
-            <div className="kinetic-moodboard__category-actions">
-              <button type="button" aria-label={isSelectedCategorySaved ? "Remove saved category" : "Save category"} aria-pressed={isSelectedCategorySaved} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); toggleSelectedCategorySave(); }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.8L6 21V4.75Z" /></svg>
-              </button>
-              <button type="button" aria-label="Share category" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); void shareSelectedCategory(); }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4" /></svg>
-              </button>
-            </div>
-          </div>
-          <div className="kinetic-moodboard__subcategory-track" role="group" aria-label="Choose a service" onPointerDown={(event) => event.stopPropagation()} onScroll={handleSubcategoryTrackScroll}>
-            {orderedSelectedCategorySubcategories.map((subcategory) => (
-              <button key={subcategory.id} type="button" className="kinetic-moodboard__subcategory-chip"
-                aria-pressed={selectedSubcategory === subcategory.id} onPointerDown={(event) => event.stopPropagation()} onClick={() => setSelectedSubcategory(subcategory.id)}>
-                {subcategory.title}
-              </button>
-            ))}
-          </div>
+          <CategoryToolbar
+            saved={isSelectedCategorySaved}
+            onBack={returnToMoodboard}
+            onToggleSave={toggleSelectedCategorySave}
+            onShare={() => { void shareSelectedCategory(); }}
+          />
+          <SubcategoryTrack
+            items={orderedSelectedCategorySubcategories}
+            selectedId={selectedSubcategory}
+            onSelect={setSelectedSubcategory}
+            onScroll={handleSubcategoryTrackScroll}
+          />
           <div className="kinetic-moodboard__category-heading-row">
             <h1 className="kinetic-moodboard__category-title">{selectedCategoryItem.category}</h1>
           </div>
