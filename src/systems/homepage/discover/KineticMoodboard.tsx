@@ -746,7 +746,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         /* Fixed category layout: keep the first container at 20dvh; the subcategory panel occupies all remaining space. */
         .kinetic-moodboard.has-category-selection{display:flex;flex-direction:column}
         .kinetic-moodboard.has-category-selection .kinetic-moodboard__viewport.has-selected-category{position:relative;inset:auto;flex:0 0 30svh;width:100%;height:30svh;min-height:0;transition:none}
-        .kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-panel{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;flex:1 1 0%;width:100%;min-height:0;transition:none}
+        .kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-panel{position:relative;inset:auto;top:auto;right:auto;bottom:auto;left:auto;flex:1 1 0%;width:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:calc(190px + env(safe-area-inset-bottom));transition:none}.kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-panel::-webkit-scrollbar{display:none}.kinetic-moodboard.has-category-selection .kinetic-moodboard__subcategory-track{position:sticky;top:0;z-index:6;background:var(--hp-color-background)}
 .kinetic-moodboard__subcategory-panel{padding:var(--hp-size-18) var(--hp-size-20) max(var(--hp-size-20),env(safe-area-inset-bottom));}
         .service-request-composer{flex:0 0 auto;width:100%;max-width:860px;margin:auto auto 0;padding:var(--hp-size-18);box-sizing:border-box;border:1px solid var(--hp-color-border-strong);border-radius:var(--hp-size-18);background:var(--hp-color-surface);color:var(--hp-color-text);box-shadow:0 var(--hp-size-10) var(--hp-size-30) rgba(0,0,0,.12)}
         .service-request-composer__heading{margin:0 0 var(--hp-size-10);font:var(--hp-font-weight-semibold) var(--hp-font-size-base)/1.25 var(--hp-font-family);letter-spacing:-.01em}
@@ -783,7 +783,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         }
         @media (prefers-reduced-motion:reduce){
         }
-        .kinetic-moodboard__hair-services{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--hp-size-4) var(--hp-size-20) calc(190px + env(safe-area-inset-bottom));scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+        .kinetic-moodboard__hair-services{flex:0 0 auto;min-height:0;overflow:visible;padding:var(--hp-size-4) var(--hp-size-20) var(--hp-size-12)}
         .kinetic-moodboard__hair-services::-webkit-scrollbar{display:none}
         .kinetic-moodboard__hair-services-heading{margin:0 0 var(--hp-size-14);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family);letter-spacing:-.015em}
         .kinetic-moodboard__hair-services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-12)}
@@ -791,7 +791,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__hair-service img{display:block;width:100%;height:100%;object-fit:cover}
         .kinetic-moodboard__hair-service:after{content:"";position:absolute;z-index:1;inset:34% 0 0;background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.22) 30%,rgba(0,0,0,.76) 100%);pointer-events:none}
         .kinetic-moodboard__hair-service-title{position:absolute;z-index:2;left:var(--hp-size-12);right:var(--hp-size-12);bottom:var(--hp-size-12);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.25 var(--hp-font-family);letter-spacing:-.01em}
-        @media(max-width:640px){.kinetic-moodboard__hair-services{padding:var(--hp-size-2) var(--hp-size-16) calc(190px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(190px + env(safe-area-inset-bottom))}.kinetic-moodboard__hair-services-heading{margin-bottom:var(--hp-size-12)}.kinetic-moodboard__hair-services-grid{gap:var(--hp-size-10)}.kinetic-moodboard__hair-service{aspect-ratio:1.08}.kinetic-moodboard__hair-service-title{left:var(--hp-size-10);right:var(--hp-size-8);bottom:var(--hp-size-10)}}
+        @media(max-width:640px){.kinetic-moodboard__hair-services{padding:var(--hp-size-2) var(--hp-size-16) var(--hp-size-12)}.kinetic-moodboard__hair-services-heading{margin-bottom:var(--hp-size-12)}.kinetic-moodboard__hair-services-grid{gap:var(--hp-size-10)}.kinetic-moodboard__hair-service{aspect-ratio:1.08}.kinetic-moodboard__hair-service-title{left:var(--hp-size-10);right:var(--hp-size-8);bottom:var(--hp-size-10)}}
       `}</style>
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
