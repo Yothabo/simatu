@@ -2,7 +2,7 @@ import './ChatComposer.css';
 import '../shared/DockAttachmentMenu.css';
 import React from 'react';
 import type { RefObject } from 'react';
-import { FaCamera, FaImage, FaPaperclip, FaPaperPlane } from 'react-icons/fa';
+import { FaCamera, FaImage, FaPlus, FaPaperPlane } from 'react-icons/fa';
 import { DockPanelFooter } from '../shared/DockPanelPrimitives';
 
 interface ChatComposerProps {
@@ -77,7 +77,7 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
             <i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" />
           </div>}
           <div className="simatu-attachment-wrap">
-            <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={onAttachmentToggle}><FaPaperclip aria-hidden="true" /></button>
+            <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={onAttachmentToggle}><FaPlus aria-hidden="true" /></button>
           </div>
           <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => onDescriptionChange(event.target.value)} placeholder={placeholder} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={onCancelEdit} aria-label="Cancel editing message" title="Cancel edit">×</button>}
