@@ -1,5 +1,5 @@
 import './KineticMoodboard.css';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
 export type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
@@ -10,11 +10,11 @@ import MoodboardCanvas from './components/MoodboardCanvas';
 import CategoryToolbar from './components/CategoryToolbar';
 import SubcategoryTrack from './components/SubcategoryTrack';
 import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
+import { useMoodboardBoardModel } from './hooks/useMoodboardBoardModel';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../../shared/components/SharedImage';
 import { clampMoodboardPosition, parseMoodboardPosition } from '../kinetic-moodboard-physics';
-import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_COUNT } from '../discovery-taxonomy';
 import ServiceRequestComposer from '../ServiceRequestComposer';
 
 interface KineticMoodboardProps {
@@ -105,91 +105,31 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     }
   }, []);
 
-  const sourceItems = items ?? marketItems;
-  const boardTilePool = useMemo(() => {
-    const subcategoryTiles = marketItems.flatMap((market) =>
-      (marketSubcategories[market.id] || []).filter((subcategory) => Boolean(subcategory.image)).map((subcategory) => ({
-        id: market.id + '-' + subcategory.id,
-        image: subcategory.image,
-        imageJxl: subcategory.imageJxl,
-        alt: subcategory.alt,
-        category: market.category,
-        title: subcategory.title,
-      } as MoodboardItem))
-    );
-    return [...sourceItems, ...subcategoryTiles];
-  }, [sourceItems, marketItems, marketSubcategories]);
-  const allTiles = useMemo(() => {
-    if (items) return items;
-    if (adminMode) return boardTilePool;
-    const visibleCategories = new Set(marketItems.map((market) => market.id));
-    return MOODBOARD_SUBCATEGORY_TILE_MANIFEST.filter((item) => {
-      const categorySlug = item.destination?.categorySlug || '';
-      return visibleCategories.has(categorySlug);
-    }).map((item) => {
-      const market = marketItems.find((entry) => entry.id === item.destination?.categorySlug);
-      return market ? { ...item, category: market.category } : item;
-    });
-  }, [adminMode, boardTilePool, items, marketItems]);
-  const homepageTiles = useMemo(() => allTiles.slice(0, MOODBOARD_TILE_COUNT), [allTiles]);
-  const tiles = useMemo(
-    () => adminMode
-      ? selectedCategory
-        ? boardTilePool.filter((item) => item.category === selectedCategory && !marketItems.some((market) => market.id === item.id))
-        : marketItems
-      : selectedCategory
-        ? allTiles.filter((item) => item.category === selectedCategory)
-        : allTiles.slice(0, 64),
-    [adminMode, allTiles, boardTilePool, marketItems, selectedCategory]
-  );
-  const selectedCategoryItem = selectedCategory ? marketItems.find((market) => market.category === selectedCategory) : undefined;
-  const isSelectedCategorySaved = Boolean(selectedCategoryItem && savedDiscoveries.some((item) => item.id === selectedCategoryItem.id));
-  const toggleSelectedCategorySave = () => {
-    if (selectedCategoryItem) toggleSavedDiscovery(selectedCategoryItem);
-  };
-  const shareSelectedCategory = async () => {
-    if (!selectedCategoryItem) return;
-    const shareData = {
-      title: selectedCategoryItem.category,
-      text: `Explore ${selectedCategoryItem.category} services on Simatu.`,
-      url: window.location.href,
-    };
-    try {
-      if (navigator.share) await navigator.share(shareData);
-      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
-    } catch {
-      // A dismissed share sheet or unavailable clipboard should not interrupt discovery.
-    }
-  };
-  const selectedCategorySubcategories = selectedCategoryItem
-    ? (marketSubcategories[selectedCategoryItem.id]?.length ? marketSubcategories[selectedCategoryItem.id] : (DISCOVERY_SUBCATEGORIES[selectedCategoryItem.id] || []))
-    : [];
-
-  useEffect(() => {
-    if (adminMode || !selectedCategory || !selectedCategorySubcategories.length) return;
-    setSelectedSubcategory((current) => selectedCategorySubcategories.some((subcategory) => subcategory.id === current) ? current : selectedCategorySubcategories[0].id);
-  }, [adminMode, selectedCategory, selectedCategorySubcategories]);
-  const orderedSelectedCategorySubcategories = useMemo(() => {
-    if (!carouselEntrySubcategory) return selectedCategorySubcategories;
-    const entrySubcategory = selectedCategorySubcategories.find((subcategory) => subcategory.id === carouselEntrySubcategory);
-    if (!entrySubcategory) return selectedCategorySubcategories;
-    return [entrySubcategory, ...selectedCategorySubcategories.filter((subcategory) => subcategory.id !== carouselEntrySubcategory)];
-  }, [selectedCategorySubcategories, carouselEntrySubcategory]);
-
-  const recentCategories = useMemo(
-    () => recentCategoryNames
-      .map((name) => marketItems.find((market) => market.category === name))
-      .filter((market): market is MoodboardItem => Boolean(market))
-      .slice(0, 5),
-    [recentCategoryNames, marketItems]
-  );
-
-  const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
-  const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
-  const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
-  const boardRows = Math.ceil(homepageBoardTilesFallback.length / boardColumns);
-  const boardWidth = boardColumns * tileWidth + (boardColumns - 1) * gap;
-  const boardHeight = boardRows * tileHeight + (boardRows - 1) * gap;
+  const {
+    selectedCategoryItem,
+    isSelectedCategorySaved,
+    selectedCategorySubcategories,
+    orderedSelectedCategorySubcategories,
+    recentCategories,
+    homepageBoardTilesFallback,
+    boardColumns,
+    boardRows,
+    boardWidth,
+    boardHeight,
+  } = useMoodboardBoardModel({
+    items,
+    marketItems,
+    marketSubcategories,
+    adminMode,
+    selectedCategory,
+    savedDiscoveries,
+    carouselEntrySubcategory,
+    recentCategoryNames,
+    columns,
+    tileWidth,
+    tileHeight,
+    gap,
+  });
 
   const applyPosition = useCallback((x: number, y: number) => {
     const minX = Math.min(0, viewport.width - boardWidth);
