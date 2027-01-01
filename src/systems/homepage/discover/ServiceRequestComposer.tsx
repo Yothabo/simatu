@@ -641,6 +641,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-item img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px}
         .simatu-library-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
         .simatu-library-empty{align-self:stretch;margin:auto 0;padding:12px 8px;border:0;border-radius:0;background:transparent;color:var(--hp-color-text-muted);text-align:center;font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.5 var(--hp-font-family)}
+        .simatu-saved-body:has(>.simatu-library-empty){display:flex;align-items:center;justify-content:center}.simatu-saved-body>.simatu-library-empty{width:100%;margin:0}
+        .simatu-assistant-body:has(>.simatu-assistant-intro){display:flex;align-items:center;justify-content:center}.simatu-assistant-body>.simatu-assistant-intro{width:100%;box-sizing:border-box;margin:0}
+        .simatu-assistant-messages:has(>.simatu-assistant-intro){flex:1 1 auto;min-height:100%;justify-content:center;align-items:center}.simatu-assistant-messages:has(>.simatu-assistant-intro)>.simatu-assistant-intro,.simatu-assistant-messages:has(>.simatu-assistant-intro)>.simatu-assistant-unavailable{width:100%;box-sizing:border-box;margin:0}
+        .simatu-calendar-ai-hint{display:flex;flex:1 1 auto;align-items:center;justify-content:center;box-sizing:border-box;width:100%;margin:0;text-align:center}
+
         .simatu-activity-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 4px 9px;scrollbar-width:none}
         .simatu-activity-filters::-webkit-scrollbar{display:none}
         .simatu-activity-filter{flex:0 0 auto;min-height:30px;padding:0 11px;border:1px solid var(--hp-color-border);border-radius:999px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 11px/1 var(--hp-font-family);cursor:pointer}
