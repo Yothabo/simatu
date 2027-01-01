@@ -7,6 +7,8 @@ import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChev
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
+import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
+import type { AssistantConversation, AssistantMessage } from './panels/smart-chat/smart-chat.types';
 import type { CalendarEntry, CalendarNotification } from './panels/calendar/calendar.types';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
 
@@ -84,8 +86,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null>(null);
   const assistantConversationOpen = dockPanel === 'assistant';
-  type AssistantMessage = { id: string; text: string; attachments: Array<{ name: string; url: string }>; createdAt: number };
-  type AssistantConversation = { id: string; title: string; preview: string; updatedAt: number; messages: AssistantMessage[] };
   const [assistantConversations, setAssistantConversations] = useState<AssistantConversation[]>([]);
   const [activeAssistantConversationId, setActiveAssistantConversationId] = useState<string | null>(null);
   const [assistantThreadOpen, setAssistantThreadOpen] = useState(false);
@@ -604,37 +604,30 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </DockPanelBody>
           </section>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
-          {assistantConversationOpen && <section
-            className={`simatu-assistant-panel ${assistantThreadOpen ? "is-thread-view" : "is-list-view"} ${assistantThreadOpen ? "is-thread-open" : assistantReturningToList ? "is-returning" : ""}`}
-            aria-label="Smart Chat"
-            onAnimationEnd={(event) => { if (event.target === event.currentTarget && !assistantThreadOpen) setAssistantReturningToList(false); }}
-          >
-            {assistantThreadOpen ? <>
-              <DockPanelHeader title={activeAssistantConversation?.title || "Smart Chat"} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={() => { setAssistantReturningToList(true); setAssistantThreadOpen(false); setDescription(""); setImages([]); setChatAttachmentOpen(false); setAttachmentError(""); }}><FaArrowLeft aria-hidden="true" /></button>} />
-              <DockPanelBody className="simatu-assistant-body">
-                <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
-                  {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
-                  {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
-                    {message.text && <p>{message.text}</p>}
-                    {message.attachments.length > 0 && <div className="simatu-assistant-message-media">{message.attachments.map((attachment) => <figure key={attachment.url}><img src={attachment.url} alt={attachment.name} /><figcaption>{attachment.name}</figcaption></figure>)}</div>}
-                    <time>{new Date(message.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
-                  </article>)}
-                  <p className="simatu-assistant-unavailable" role="status">I can keep your messages visible in this session, but I can't analyse your request or look for service providers just yet.</p>
-                </div>
-              </DockPanelBody>
-            </> : <>
-              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title="Smart Chat" />
-              <DockPanelBody className="simatu-assistant-body">
-                {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
-                  {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
-                    <span className="simatu-assistant-history-icon" aria-hidden="true"><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span></span>
-                    <span className="simatu-assistant-history-copy"><strong>{conversation.title}</strong><span>{conversation.preview}</span></span>
-                    <time>{new Date(conversation.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</time>
-                  </button>)}
-                </div> : <p className="simatu-assistant-intro">Your conversations with me will appear here. Start by telling me which service you need.</p>}
-              </DockPanelBody>
-            </>}
-          </section>}
+          {assistantConversationOpen && <SmartChatPanel
+            assistantThreadOpen={assistantThreadOpen}
+            assistantReturningToList={assistantReturningToList}
+            assistantConversations={assistantConversations}
+            activeAssistantConversation={activeAssistantConversation}
+            assistantMessages={assistantMessages}
+            onBackToList={() => {
+              setAssistantReturningToList(true);
+              setAssistantThreadOpen(false);
+              setDescription('');
+              setImages([]);
+              setChatAttachmentOpen(false);
+              setAttachmentError('');
+            }}
+            onOpenConversation={(conversationId) => {
+              setActiveAssistantConversationId(conversationId);
+              setAssistantThreadOpen(true);
+              setDescription('');
+              setImages([]);
+            }}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && !assistantThreadOpen) setAssistantReturningToList(false);
+            }}
+          />}
           {dockPanel === 'recent' && <CalendarPanel
             calendarMonth={calendarMonth}
             monthLabel={monthLabel}
