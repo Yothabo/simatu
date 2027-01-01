@@ -726,7 +726,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @keyframes simatu-more-rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
         @media(prefers-reduced-motion:reduce){.simatu-more-menu{animation:none}}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted);transform:none}.simatu-nav-button[aria-expanded='true'],.simatu-nav-button.is-active{color:#fff}
-        .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+        .kinetic-moodboard__subcategory-panel{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px 10px}.simatu-request-row.is-chat-composer{width:100%;height:auto;min-height:50px;flex-basis:auto}.simatu-chat-composer-shell{min-height:46px;padding:3px;grid-template-columns:34px minmax(0,1fr) 34px}.simatu-chat-composer-shell .simatu-attachment-wrap{flex-basis:34px;width:34px}.simatu-chat-composer-shell .simatu-dock-action{flex-basis:34px;width:34px;height:36px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
