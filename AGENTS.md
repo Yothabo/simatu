@@ -232,3 +232,30 @@ Scalability, security, recoverability and clear module boundaries remain design 
 ## 13. Service-only product scope clarification
 
 The service-provider-only scope supersedes earlier references in this file to stores, storefronts, retail products, inventory, product checkout and store customer records. These terms may remain in parent-company corporate governance where they describe a separate corporate entity, but they are not Simatu marketplace product capabilities. Current product authority is `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. Do not restore Yotaabo/Poshies retail stores or goods commerce. The Vercel, Supabase, branch, task-governance, deployment and authorization restrictions above remain in force.
+## 14. Shared floating dialogs and UI non-regression invariants
+
+The More menu and attachment picker are instances of the same anchored FloatingDialog. Their interaction contract is established and must not be weakened or replaced by parallel implementations.
+
+### Required dismissal behaviour
+- Clicking the trigger while its dialog is open must close that dialog. Clicking it while closed must open it.
+- Clicking inside the dialog must not dismiss it.
+- Clicking outside the dialog must dismiss it.
+- Pressing Escape must dismiss it.
+- Selecting a menu action or attachment action must close the dialog before performing navigation or opening the file picker.
+- The trigger must remain an actual reachable pointer target while the dialog is open. Do not place a full-viewport, pointer-active backdrop over the trigger.
+- Implement outside-pointer dismissal at the document level. Ignore pointer events whose target is inside either the dialog panel or its own anchor. This allows the trigger's normal click handler to perform the open/close toggle. The dialog must not intercept its anchor's click.
+- Do not add a second competing dismissal handler or invert/toggle state from a close callback. Close callbacks must set state explicitly to false.
+
+### Layering and viewport behaviour
+- Keep the dialog portal-backed and anchored to its trigger.
+- Preserve VisualViewport-aware placement, viewport clamping, resize/scroll observation, bounded height and internal scrolling.
+- Keep the floating layer non-interactive outside the dialog itself (pointer-events: none on the layer; pointer interaction enabled on the dialog). Do not reintroduce a backdrop that blocks the trigger.
+- More and attachment must continue using the same shared primitive and the same centralized floating elevation token. Do not create a separate attachment-only positioning or z-index system.
+
+### Regression prevention and change discipline
+- Before changing shared dialog code, inspect the current implementation, both call sites, trigger handlers, state owners and existing tests. Do not infer behaviour from CSS appearance alone.
+- Add or update regression tests for all dismissal paths: trigger toggles closed, outside click closes, inside click stays open, and Escape closes. Tests must verify the actual event/interaction contract, not only the presence of source-code strings where behavioural tests are feasible.
+- Preserve the already verified viewport placement and long-message composer sizing when changing dismissal behaviour. Run the focused dialog tests, TypeScript, production build and full unit suite after a shared-dialog change.
+- Do not refactor or rewrite unrelated code to solve a local defect. Change only the smallest responsible implementation surface, and only when inspection identifies a concrete defect or a required architectural reason.
+- When a previously fixed defect returns, identify the regression mechanism, add a durable invariant here and a regression test before considering the repair complete. Do not repeatedly patch symptoms or reintroduce a known competing implementation.
+- A passing automated build is not a substitute for checking the actual pointer interaction in the browser. Record visual verification separately and truthfully.
