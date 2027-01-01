@@ -125,6 +125,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         onRemoveImage={removeImage}
         onDescriptionChange={setDescription}
         onAttachmentToggle={() => setChatAttachmentOpen((open) => !open)}
+        onAttachmentClose={() => setChatAttachmentOpen(false)}
         onCancelEdit={() => {
           window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel'));
           setEditingChatMessageId(null);
