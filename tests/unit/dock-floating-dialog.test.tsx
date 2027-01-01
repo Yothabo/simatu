@@ -143,7 +143,26 @@ describe('shared anchored floating dialog', () => {
   it('keeps the send control visibly inactive until it has content or an edit to save', () => {
     expect(composer).toContain("disabled={!(description.trim() || images.length || editingChatMessageId)}");
     const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
-    expect(composerCss).toContain('.simatu-send:disabled{color:var(--hp-color-text-muted);opacity:.42;cursor:not-allowed}');
+    expect(composerCss).toContain('.simatu-send:disabled{color:var(--dock-icon-muted);opacity:.42;cursor:not-allowed}');
     expect(composerCss).toContain('.simatu-send:hover:not(:disabled)');
+  });
+
+  it('uses the centralized muted and active icon colors across dock controls', () => {
+    const tokens = read('src/systems/homepage/discover/dock/shared/dock.tokens.css');
+    const navigation = read('src/systems/homepage/discover/dock/DockNavigation.css');
+    const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
+    const moreCss = read('src/systems/homepage/discover/dock/panels/more/MoreMenu.css');
+    const calendarCss = read('src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css');
+    const primitives = read('src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css');
+    expect(tokens).toContain('--dock-icon-muted: var(--hp-color-text-muted)');
+    expect(tokens).toContain('--dock-icon-active: #fff');
+    expect(navigation).toContain('color:var(--dock-icon-muted)');
+    expect(navigation).toContain('[aria-current=\'page\']');
+    expect(navigation).toContain('color:var(--dock-icon-active)');
+    expect(composerCss).toContain('color:var(--dock-icon-muted)');
+    expect(composerCss).toContain('color:var(--dock-icon-active)');
+    expect(moreCss).toContain('.simatu-more-link:hover svg,.simatu-more-link:focus-visible svg,.simatu-more-link:active svg{color:var(--dock-icon-active)}');
+    expect(calendarCss).toContain('color:var(--dock-icon-muted)');
+    expect(primitives).toContain('color:var(--dock-icon-muted)');
   });
 });
