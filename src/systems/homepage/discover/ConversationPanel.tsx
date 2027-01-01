@@ -108,7 +108,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   const [threadOpen, setThreadOpen] = useState(false);
   const [messageActionsId, setMessageActionsId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
-  const attachmentUrlsRef = useRef<string[]>([]);\n  const responseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attachmentUrlsRef = useRef<string[]>([]);
+  const responseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);\n  const responseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
     [activeConversationId, conversations],
@@ -146,7 +147,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         ? { ...conversation, preview: body || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), previewTime: 'Now', messages: [...conversation.messages, message] }
         : conversation));
       onAssistantProcessingChange(true);
-      window.requestAnimationFrame(() => {
+      if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
+      responseTimerRef.current = setTimeout(() => {
         const unavailableMessage: DemoMessage = {
           id: 'assistant-unavailable-' + Date.now().toString(36),
           sender: 'provider',
@@ -157,11 +159,22 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
           ? { ...conversation, preview: unavailableMessage.body, previewTime: 'Now', messages: [...conversation.messages, unavailableMessage] }
           : conversation));
+        responseTimerRef.current = null;
         onAssistantProcessingChange(false);
-      });
+      }, 900);
+    };
+    const handleStop = () => {
+      if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
+      responseTimerRef.current = null;
+      onAssistantProcessingChange(false);
     };
     window.addEventListener('simatu:chat-send', handleSend);
-    return () => window.removeEventListener('simatu:chat-send', handleSend);
+    window.addEventListener('simatu:chat-stop', handleStop);
+    return () => {
+      window.removeEventListener('simatu:chat-send', handleSend);
+      window.removeEventListener('simatu:chat-stop', handleStop);
+      if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
+    };
   }, [activeConversationId, threadOpen, onAssistantProcessingChange]);
 
   useEffect(() => {
