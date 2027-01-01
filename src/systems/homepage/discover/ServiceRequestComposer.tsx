@@ -348,6 +348,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null) => {
     if (nextPanel !== 'conversations') setChatThreadOpen(false);
+    // Ask Simatu always opens on its conversation list; users choose a thread from there.
+    if (nextPanel !== 'assistant') setAssistantThreadOpen(false);
     const element = dockPanelRef.current;
     if (element) {
       const currentHeight = element.getBoundingClientRect().height;
