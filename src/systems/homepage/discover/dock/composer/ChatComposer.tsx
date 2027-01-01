@@ -2,7 +2,7 @@ import './ChatComposer.css';
 import React from 'react';
 import type { RefObject } from 'react';
 import { FaCamera, FaImage, FaPaperclip, FaPaperPlane } from 'react-icons/fa';
-import { DockPanelFooter } from '../../DockPanelPrimitives';
+import { DockPanelFooter } from '../shared/DockPanelPrimitives';
 
 interface ChatComposerProps {
   dockPanelOpen: boolean;
