@@ -3,7 +3,6 @@ import type { MoodboardItem } from '../model/moodboard.types';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../discovery-taxonomy';
 import type { DiscoverySubcategory } from '../discovery-taxonomy';
 
-type MoodboardCategory = (typeof DISCOVERY_MARKETS)[number];
 type MoodboardSubcategories = Record<string, DiscoverySubcategory[]>;
 
 /**
@@ -11,7 +10,7 @@ type MoodboardSubcategories = Record<string, DiscoverySubcategory[]>;
  * Remote metadata only decorates it and is never required for rendering.
  */
 export function useMoodboardTaxonomy(enabled: boolean) {
-  const [marketItems, setMarketItems] = useState<MoodboardCategory[]>(DISCOVERY_MARKETS);
+  const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
   const [marketSubcategories, setMarketSubcategories] = useState<MoodboardSubcategories>(DISCOVERY_SUBCATEGORIES);
 
   useEffect(() => {
