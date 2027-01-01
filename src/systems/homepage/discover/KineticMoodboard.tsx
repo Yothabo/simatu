@@ -852,7 +852,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} services`}>
           {selectedCategoryItem.id === 'beauty-grooming' && selectedSubcategory === 'hair-styling-and-treatment' && (
             <section className="kinetic-moodboard__hair-services" aria-label="Hair services">
-              <h2 className="kinetic-moodboard__hair-services-heading">What would you like done?</h2>
               <div className="kinetic-moodboard__hair-services-grid">
                 {HAIR_SERVICE_TILES.map((service) => (
                   <div className="kinetic-moodboard__hair-service" key={service.id}>
