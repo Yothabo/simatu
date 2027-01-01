@@ -1,0 +1,11 @@
+/* Shared dock panel primitives. Fixed controls and a flexible title prevent header collisions. */
+.simatu-dock-panel-header{display:flex;align-items:center;gap:var(--hp-space-1);width:100%;min-width:0;min-height:var(--dock-panel-header-height);padding:var(--dock-panel-header-padding);border-bottom:var(--dock-border-divider);flex:0 0 auto;box-sizing:border-box}
+.simatu-dock-panel-header h2{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font:var(--hp-font-weight-semibold) var(--hp-font-size-base)/1.3 var(--hp-font-family)}
+.simatu-dock-panel-header-icon,.simatu-dock-panel-header-back{display:grid;place-items:center;flex:0 0 var(--dock-control-size);width:var(--dock-control-size);height:var(--dock-control-size);color:var(--hp-color-text)}
+.simatu-dock-panel-header-icon{font-size:15px}
+.simatu-dock-panel-header-back{padding:0;border:0;border-radius:var(--dock-control-radius);background:transparent;cursor:pointer}
+.simatu-dock-panel-header-back:hover{background:var(--hp-color-background)}
+.simatu-dock-panel-header-back:focus-visible{outline:var(--dock-focus-ring);outline-offset:2px}
+.simatu-dock-panel-body{flex:1 1 auto;min-height:0;min-width:0;overscroll-behavior:contain}
+.simatu-dock-panel-footer{flex:0 0 auto}
+.simatu-dock-panel-tabs{flex:0 0 auto}
