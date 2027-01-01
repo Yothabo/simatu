@@ -1,5 +1,6 @@
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import '../design-system/foundations/index.css';
 import './styles/global.css';
 
 function showRuntimeError(title: string, detail: unknown) {
