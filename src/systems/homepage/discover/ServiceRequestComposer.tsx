@@ -47,6 +47,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [askFeedback, setAskFeedback] = useState('');
+  const [requestStatus, setRequestStatus] = useState('');
+  const requestStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -114,6 +116,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     };
     window.addEventListener('simatu:chat-edit-start', handleEditStart);
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
+  }, []);
+
+  useEffect(() => () => {
+    if (requestStatusTimerRef.current) clearTimeout(requestStatusTimerRef.current);
   }, []);
 
   const hasDraft = Boolean(description.trim() || images.length);
@@ -448,11 +454,23 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     if (!hasDraft) return;
     const request = { category, subcategory, description: description.trim(), images };
     setAskFeedback('');
+    if (requestStatusTimerRef.current) clearTimeout(requestStatusTimerRef.current);
+    setRequestStatus('Sending your request…');
     if (onSubmit) onSubmit(request);
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
     setDescription('');
     setImages([]);
-    setAskFeedback("Simatu Intelligence isn't configured yet. I couldn't process that request.");
+    requestStatusTimerRef.current = setTimeout(() => {
+      setRequestStatus('Checking Simatu Intelligence…');
+      requestStatusTimerRef.current = setTimeout(() => {
+        setRequestStatus('Retrying connection…');
+        requestStatusTimerRef.current = setTimeout(() => {
+          setRequestStatus('');
+          setAskFeedback("Simatu Intelligence isn't configured yet. I couldn't process that request.");
+          requestStatusTimerRef.current = null;
+        }, 850);
+      }, 700);
+    }, 500);
   };
 
   const exploreRandomly = () => {
@@ -464,6 +482,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}`} ref={attachmentMenuRef}>
       <style>{`
         .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}.simatu-client-dock.is-expanded{height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));display:flex;flex-direction:column}.simatu-client-dock.is-expanded>.simatu-request-area{flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-library-panel,.simatu-client-dock.is-expanded>.simatu-conversations-panel{flex:1 1 auto;min-height:0}
+        .simatu-request-status{display:flex;align-items:center;gap:8px;margin:0 8px 5px;padding:7px 10px;border:1px solid var(--hp-color-border);border-radius:10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1.3 var(--hp-font-family)}.simatu-request-status-spinner{width:11px;height:11px;flex:0 0 11px;border:1.5px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:simatu-request-spin .7s linear infinite}@keyframes simatu-request-spin{to{transform:rotate(360deg)}}.simatu-request-status-dots{display:flex;gap:3px;margin-left:auto}.simatu-request-status-dots i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:simatu-request-dot 1s ease-in-out infinite}.simatu-request-status-dots i:nth-child(2){animation-delay:.15s}.simatu-request-status-dots i:nth-child(3){animation-delay:.3s}@keyframes simatu-request-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.simatu-request-status-spinner,.simatu-request-status-dots i{animation:none}}
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-row.is-chat-composer{position:relative;width:100%;margin-inline:0;height:54px;min-height:54px;flex:0 0 54px;overflow:visible;box-sizing:border-box}
@@ -659,6 +678,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>}
         {chatThreadOpen && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
+      {!chatThreadOpen && requestStatus && <div className="simatu-request-status" role="status" aria-live="polite"><span className="simatu-request-status-spinner" aria-hidden="true" /><span>{requestStatus}</span><span className="simatu-request-status-dots" aria-hidden="true"><i /><i /><i /></span></div>}
       <div className={`simatu-request-row ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
