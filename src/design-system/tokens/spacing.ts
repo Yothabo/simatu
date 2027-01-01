@@ -1,40 +1,37 @@
 /**
- * Admin layout spacing tokens.
- * Everyday spacing follows a 4px base scale.
+ * Shared layout spacing compatibility API.
+ * Values resolve to the central Simatu 4px-based spacing scale.
  */
-
 export const spacing = {
   none: '0px',
-  xxs: '4px',
-  xs: '8px',
-  sm: '12px',
-  md: '16px',
-  lg: '20px',
-  xl: '24px',
-  '2xl': '32px',
-  '3xl': '40px',
-  '4xl': '48px',
-  '5xl': '64px',
+  xxs: 'var(--hp-space-1)',
+  xs: 'var(--hp-space-2)',
+  sm: 'var(--hp-space-3)',
+  md: 'var(--hp-space-4)',
+  lg: 'var(--hp-space-5)',
+  xl: 'var(--hp-space-6)',
+  '2xl': 'var(--hp-space-8)',
+  '3xl': 'var(--hp-space-10)',
+  '4xl': 'var(--hp-space-12)',
+  '5xl': 'var(--hp-space-16)',
 } as const;
 
-/** Exceptional layout dimensions, separate from everyday spacing. */
 export const layoutSpacing = {
-  pageGutter: '16px',
-  pageGutterWide: '40px',
-  pageBottom: '128px',
-  pageBottomWide: '144px',
-  contentWidth: '1120px',
-  contentWidthWide: '1280px',
-  pageHeaderOffset: '65px',
+  pageGutter: 'var(--hp-space-4)',
+  pageGutterWide: 'var(--hp-space-8)',
+  pageBottom: 'var(--hp-space-16)',
+  pageBottomWide: 'var(--hp-space-20)',
+  contentWidth: 'var(--hp-size-content)',
+  contentWidthWide: 'var(--hp-size-content-wide)',
+  pageHeaderOffset: 'var(--hp-size-navigation-height)',
 } as const;
 
 export const shadows = {
-  dropdown: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-  mobileNavigation: '0 8px 35px rgba(0, 0, 0, 0.14)',
-  modal: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+  dropdown: '0 8px 24px rgba(0, 0, 0, 0.28)',
+  mobileNavigation: '0 8px 24px rgba(0, 0, 0, 0.28)',
+  modal: '0 16px 40px rgba(0, 0, 0, 0.36)',
 } as const;
 
-/** CSS variables consumed by Admin-only styles. */
 export const adminSpacingVariables = {
   '--admin-space-none': spacing.none,
   '--admin-space-xxs': spacing.xxs,
@@ -68,13 +65,13 @@ export const adminSpacingVariables = {
 
 export const borderRadius = {
   default: '0px',
-  large: '8px',
-  extraLarge: '12px',
-  circular: '50%',
+  large: 'var(--hp-radius-large)',
+  extraLarge: 'var(--hp-radius-large)',
+  circular: 'var(--hp-radius-circle)',
 } as const;
 
 export const borders = {
-  subtle: '1px solid rgba(77, 77, 77, 0.10)',
-  standard: '1px solid rgba(0, 0, 0, 0.10)',
-  focus: '2px solid #929BA5',
+  subtle: 'var(--hp-border-subtle)',
+  standard: 'var(--hp-color-border)',
+  focus: '2px solid var(--hp-color-focus)',
 } as const;
