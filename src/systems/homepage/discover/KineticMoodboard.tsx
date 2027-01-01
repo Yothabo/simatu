@@ -2,11 +2,12 @@ import './KineticMoodboard.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
+import { useMoodboardNavigation } from './hooks/useMoodboardNavigation';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
-import { DISCOVERY_MARKETS } from './discovery-taxonomy';
+import { DISCOVERY_MARKETS, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import ServiceRequestComposer from './ServiceRequestComposer';
 
 interface KineticMoodboardProps {
@@ -37,7 +38,6 @@ const MOMENTUM_TIME_CONSTANT_MS = 440;
 const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
 const MOODBOARD_RETURN_POSITION_KEY = 'simatu-discover-return';
-const MOODBOARD_TILE_COUNT = 64;
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
@@ -119,16 +119,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
     } catch { return []; }
   });
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const [carouselEntrySubcategory, setCarouselEntrySubcategory] = useState<string | null>(null);
-  useEffect(() => {
-    subcategoryScrollTopRef.current = 0;
-    const content = subcategoryContentRef.current;
-    if (content) {
-      content.scrollTop = 0;
-    }
-  }, [selectedSubcategory]);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 50);
@@ -136,69 +126,22 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return next;
     });
   };
-  const categoryHistoryState = 'simatuDiscoveryCategory';
-  const selectCategory = (category: string) => {
-    if (!selectedCategory && category) {
-      const position = { ...positionRef.current };
-      categoryReturnPositionRef.current = position;
-      try {
-        sessionStorage.setItem(MOODBOARD_RETURN_POSITION_KEY, serializeMoodboardPosition(position));
-      } catch {
-        // In-memory restoration remains available when session storage is blocked.
-      }
-    }
-    setSelectedCategory((current) => {
-      if (!current && category) {
-        window.history.pushState(
-          { ...(window.history.state || {}), [categoryHistoryState]: true },
-          '',
-          window.location.href
-        );
-      }
-      return category;
-    });
-    setSelectedSubcategory(null);
-    setCarouselEntrySubcategory(null);
-  };
-  const returnToMoodboard = () => {
-    if (selectedCategory && window.history.state?.[categoryHistoryState]) {
-      window.history.back();
-      return;
-    }
-    setSelectedCategory(null);
-    try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
-  };
-  const openDiscovery = (item: MoodboardItem) => {
-    recordVisitedCategory(item.category);
-    selectCategory(item.category);
-    const subcategoryId = item.destination?.subcategorySlug || null;
-    setCarouselEntrySubcategory(subcategoryId);
-    setSelectedSubcategory(subcategoryId);
-  };
-
-  useEffect(() => {
-    if (!selectedCategory || adminMode) return;
-    const handlePopState = () => {
-      setSelectedCategory(null);
-      setSelectedSubcategory(null);
-    };
-    const handleKeyboard = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const isTyping = Boolean(target && (
-        target.isContentEditable ||
-        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-      ));
-      if (isTyping || (event.key !== 'Escape' && event.key !== 'Backspace')) return;
-      event.preventDefault();
-      returnToMoodboard();
-    };
-    window.addEventListener('popstate', handlePopState);
-    window.addEventListener('keydown', handleKeyboard);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('keydown', handleKeyboard);
-    };
-  }, [selectedCategory, adminMode]);
+  const {
+    selectedCategory,
+    selectedSubcategory,
+    carouselEntrySubcategory,
+    setSelectedSubcategory,
+    selectCategory,
+    returnToMoodboard,
+    openDiscovery,
+  } = useMoodboardNavigation({
+    adminMode,
+    positionRef,
+    categoryReturnPositionRef,
+    subcategoryScrollTopRef,
+    subcategoryContentRef,
+    recordVisitedCategory,
+  });
   const { marketItems, marketSubcategories } = useMoodboardTaxonomy(!subcategoryBoard);
 
 
