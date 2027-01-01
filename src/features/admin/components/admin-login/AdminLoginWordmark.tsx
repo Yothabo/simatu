@@ -138,10 +138,10 @@ export default function AdminLoginWordmark({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
       >
-        <div className="absolute inset-y-0 left-[8%] w-px bg-[#A39E96]/10" />
-        <div className="absolute inset-y-0 left-[22%] w-px bg-[#A39E96]/15" />
-        <div className="absolute inset-y-0 right-[22%] w-px bg-[#A39E96]/15" />
-        <div className="absolute inset-y-0 right-[8%] w-px bg-[#A39E96]/10" />
+        <div className="absolute inset-y-0 left-[8%] w-px bg-[var(--simatu-color-border)]" />
+        <div className="absolute inset-y-0 left-[22%] w-px bg-[var(--simatu-color-border)]" />
+        <div className="absolute inset-y-0 right-[22%] w-px bg-[var(--simatu-color-border)]" />
+        <div className="absolute inset-y-0 right-[8%] w-px bg-[var(--simatu-color-border)]" />
       </div>
 
       <div
@@ -180,7 +180,7 @@ export default function AdminLoginWordmark({
                 {[0, 1, 2].map((dot) => (
                   <span
                     key={dot}
-                    className="h-1.5 w-1.5 rounded-full bg-[#8aa89b]"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--simatu-color-primary)]"
                     style={{
                       animation: 'yotaabo-dot-size 900ms ease-in-out infinite',
                       animationDelay: `${dot * 180}ms`,
@@ -243,7 +243,7 @@ export default function AdminLoginWordmark({
                   filter: 'url(#wordmark-destruction)',
                   opacity: 1,
                 }}
-                fill="#EDE8E0"
+                fill="var(--simatu-color-text)"
                 fontSize="100"
               >
                 simatu
@@ -253,7 +253,7 @@ export default function AdminLoginWordmark({
 
           {!isFullscreen && (
             <div className="pointer-events-none absolute -bottom-1 right-4 z-10 flex w-full justify-end pr-4 sm:pr-12">
-              <span className="font-heading text-[clamp(12px,2.5vw,22px)] uppercase tracking-[0.22em] text-[#A39E96]">
+              <span className="font-heading text-[clamp(12px,2.5vw,22px)] uppercase tracking-[0.22em] text-[var(--simatu-color-text-secondary)]">
                 cooperative
               </span>
             </div>
