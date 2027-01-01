@@ -570,7 +570,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 .simatu-assistant-panel{display:flex;flex-direction:column;min-width:0;min-height:0;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}.simatu-assistant-heading{width:100%;box-sizing:border-box}.simatu-assistant-heading .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-assistant-heading .simatu-conversation-options:hover{background:var(--hp-color-background)}
         .simatu-assistant-panel>.simatu-conversations-heading{flex:0 0 auto}
         .simatu-assistant-preview-label{margin-left:auto;padding:4px 8px;border:1px solid var(--hp-color-border);border-radius:999px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 8px/1 var(--hp-font-family)}
-        .simatu-assistant-messages{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-end;gap:9px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 5px 76px}
+        .simatu-assistant-messages{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;gap:9px;min-height:0;overflow:visible;padding:12px 5px 76px}
         .simatu-assistant-intro{align-self:flex-start;max-width:88%;margin:0;padding:11px 12px;border:1px solid var(--hp-color-border);border-radius:13px;border-bottom-left-radius:4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.5 var(--hp-font-family)}
         .simatu-assistant-message{display:grid;gap:5px;max-width:86%;padding:9px 11px;border-radius:13px;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
         .simatu-assistant-message p{margin:0;white-space:pre-wrap}
@@ -663,7 +663,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Ask Simatu conversation">
             <DockPanelHeader icon={<WiStars />} title="Ask Simatu" optionsLabel="Ask Simatu options" />
-            <DockPanelBody className="simatu-assistant-body" scrollable={false}>
+            <DockPanelBody className="simatu-assistant-body">
             <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
               {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
               {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
