@@ -144,6 +144,6 @@ describe('shared anchored floating dialog', () => {
     expect(composer).toContain("disabled={!(description.trim() || images.length || editingChatMessageId)}");
     const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
     expect(composerCss).toContain('.simatu-send:disabled{color:var(--hp-color-text-muted);opacity:.42;cursor:not-allowed}');
-    expect(composerCss).toContain('.simatu-send:not(:disabled)');
+    expect(composerCss).toContain('.simatu-send:hover:not(:disabled)');
   });
 });
