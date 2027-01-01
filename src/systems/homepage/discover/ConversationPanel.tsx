@@ -109,6 +109,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   const [messageActionsId, setMessageActionsId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const attachmentUrlsRef = useRef<string[]>([]);
+  const [requestStatus, setRequestStatus] = useState('');
+  const responseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
     [activeConversationId, conversations],
@@ -145,21 +147,31 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
         ? { ...conversation, preview: body || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), previewTime: 'Now', messages: [...conversation.messages, message] }
         : conversation));
-      const unavailableMessage: DemoMessage = {
-        id: 'assistant-unavailable-' + Date.now().toString(36),
-        sender: 'provider',
-        body: 'Simatu Intelligence is not configured yet. Your message was added to this local conversation preview, but no AI processing took place.',
-        time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date()),
-        delivery: 'delivered',
-      };
-      setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
-        ? { ...conversation, preview: unavailableMessage.body, previewTime: 'Now', messages: [...conversation.messages, unavailableMessage] }
-        : conversation));
-      onAssistantProcessingChange(false);
+      setRequestStatus('Checking Simatu Intelligence…');
+      if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
+      responseTimerRef.current = setTimeout(() => {
+        setRequestStatus('Retrying connection…');
+        responseTimerRef.current = setTimeout(() => {
+          const unavailableMessage: DemoMessage = {
+            id: 'assistant-unavailable-' + Date.now().toString(36),
+            sender: 'provider',
+            body: 'Simatu Intelligence is not configured yet. Your message was added to this local conversation preview, but no AI processing took place.',
+            time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+            delivery: 'delivered',
+          };
+          setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
+            ? { ...conversation, preview: unavailableMessage.body, previewTime: 'Now', messages: [...conversation.messages, unavailableMessage] }
+            : conversation));
+          setRequestStatus('');
+          responseTimerRef.current = null;
+          onAssistantProcessingChange(false);
+        }, 850);
+      }, 650);
     };
     window.addEventListener('simatu:chat-send', handleSend);
     return () => {
       window.removeEventListener('simatu:chat-send', handleSend);
+      if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
     };
   }, [activeConversationId, threadOpen, onAssistantProcessingChange]);
 
@@ -252,6 +264,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
          .simatu-conversation-options:hover{background:var(--hp-color-background)}
         .simatu-conversation-thread-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
         .simatu-conversation-messages{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-height:0;overflow-y:auto;padding:7px 3px}
+        .simatu-conversation-request-status{display:flex;align-items:center;gap:8px;align-self:flex-start;max-width:82%;padding:9px 11px;border:1px solid var(--hp-color-border);border-radius:13px;border-bottom-left-radius:4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 9px/1.4 var(--hp-font-family)}.simatu-conversation-request-status .status-spinner{width:10px;height:10px;flex:0 0 10px;border:1.5px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:simatu-chat-spin .7s linear infinite}.simatu-conversation-request-status .status-dots{display:flex;gap:3px;margin-left:2px}.simatu-conversation-request-status .status-dots i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:simatu-chat-dot 1s ease-in-out infinite}.simatu-conversation-request-status .status-dots i:nth-child(2){animation-delay:.15s}.simatu-conversation-request-status .status-dots i:nth-child(3){animation-delay:.3s}@keyframes simatu-chat-spin{to{transform:rotate(360deg)}}@keyframes simatu-chat-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.simatu-conversation-request-status .status-spinner,.simatu-conversation-request-status .status-dots i{animation:none}}
         .simatu-conversation-message{display:grid;gap:4px;max-width:82%;padding:9px 11px;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
         .simatu-conversation-message.is-client{align-self:flex-end;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background)}
         .simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
@@ -319,6 +332,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
                 <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
               </div>;
             })}
+            {requestStatus && <div className="simatu-conversation-request-status" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" /><span>{requestStatus}</span><span className="status-dots" aria-hidden="true"><i /><i /><i /></span></div>}
           </div>
         </section>}
       </div>
