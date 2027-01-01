@@ -76,6 +76,33 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     else window.dispatchEvent(new CustomEvent('simatu:explore-randomly'));
   };
 
+  // Persistent dock surfaces are mutually exclusive. Explore is a one-shot
+  // navigation action: dismiss every open surface before running discovery.
+  const handleExplore = () => {
+    setMoreMenuOpen(false);
+    setChatAttachmentOpen(false);
+    setDockPanelSmoothly(null);
+    exploreRandomly();
+  };
+
+  const handleHome = () => {
+    setMoreMenuOpen(false);
+    setChatAttachmentOpen(false);
+    setDockPanelSmoothly(null);
+    onHome?.();
+  };
+
+  const handlePanelToggle = (panel: Exclude<Parameters<typeof setDockPanelSmoothly>[0], null>) => {
+    setMoreMenuOpen(false);
+    setChatAttachmentOpen(false);
+    setDockPanelSmoothly(dockPanel === panel ? null : panel);
+  };
+
+  const handleMoreToggle = () => {
+    setChatAttachmentOpen(false);
+    if (!moreMenuOpen) setDockPanelSmoothly(null);
+    setMoreMenuOpen((open) => !open);
+  };
 
   return (
     <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}${dockScrollHidden && !dockPanel ? ' is-scroll-hidden' : ''}`} ref={attachmentMenuRef}>
@@ -135,11 +162,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         moreMenuOpen={moreMenuOpen}
         moreButtonRef={moreButtonRef}
         assistantConversationOpen={assistantConversationOpen}
-        onMoodboard={category ? onHome || (() => undefined) : exploreRandomly}
-        onCalendar={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}
-        onSmartChat={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}
-        onProviderChats={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}
-        onMore={() => setMoreMenuOpen((open) => !open)}
+        onMoodboard={category ? handleHome : handleExplore}
+        onCalendar={() => handlePanelToggle('recent')}
+        onSmartChat={() => handlePanelToggle('assistant')}
+        onProviderChats={() => handlePanelToggle('conversations')}
+        onMore={handleMoreToggle}
       />
     </div>
   );
