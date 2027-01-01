@@ -87,7 +87,7 @@ describe('client chats UI', () => {
     window.removeEventListener('simatu:chat-edit-start', editStartListener);
 
     window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: editDetail.detail.messageId, text: 'Updated message' } }));
-    await waitFor(() => expect(screen.getByText('Updated message')).toBeInTheDocument());
+    await waitFor(() => expect(within(conversation).getByText('Updated message')).toBeInTheDocument());
     expect(screen.getByText('edited')).toBeInTheDocument();
   });
 

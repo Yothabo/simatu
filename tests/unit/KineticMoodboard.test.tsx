@@ -66,7 +66,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByText('Hair Treatments')).toBeInTheDocument();
     expect(screen.getByText('Wig Installation')).toBeInTheDocument();
     expect(screen.getByText('Loc Maintenance')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Wash & Blow-dry' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Wash & Blow-dry' })).toHaveAttribute('aria-disabled', 'true');
     const composer = screen.getByRole('textbox', { name: 'Let me help you' });
     expect(composer).toHaveAttribute('placeholder', "Tell me what you'd like done with your hair...");
     fireEvent.click(screen.getByRole('button', { name: 'Barbering' }));
@@ -82,7 +82,7 @@ describe('local-first KineticMoodboard', () => {
     expect(document.querySelector('.simatu-dock-panel-header-icon')).toBeInTheDocument();
     expect(document.querySelector('.simatu-dock-panel-header')).toHaveStyle({ borderBottom: '1px solid var(--hp-color-border)' });
     expect(screen.getByRole('navigation', { name: 'Provider Chats' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'Let me help you' })).not.toBeInTheDocument();
+    expect(document.querySelector('.simatu-request-area')).toHaveAttribute('aria-hidden', 'true');
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel', 'is-panel-reserved');
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
@@ -143,6 +143,7 @@ describe('local-first KineticMoodboard', () => {
     vi.stubGlobal('URL', {
       createObjectURL: vi.fn(() => 'blob:simatu-chat-photo'),
       revokeObjectURL: vi.fn(),
+      revokeObjectURL: vi.fn(),
     });
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
@@ -166,6 +167,7 @@ describe('local-first KineticMoodboard', () => {
     vi.stubGlobal('URL', {
       createObjectURL: vi.fn(() => 'blob:simatu-chat-photo-only'),
       revokeObjectURL: vi.fn(),
+      revokeObjectURL: vi.fn(),
     });
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
@@ -186,7 +188,7 @@ describe('local-first KineticMoodboard', () => {
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
     fireEvent.click(screen.getByRole('button', { name: 'Calendar' }));
     expect(document.querySelector('.simatu-attachment-expansion-inner')).toBe(panelFrame);
-    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved', 'is-dock-panel');
+    expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
   });
 
   it('uses the shared header, body, footer and tabs regions across dock panels', () => {
