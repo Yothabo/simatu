@@ -159,6 +159,9 @@ describe('shared anchored floating dialog', () => {
     expect(tokens).toContain('--dock-icon-muted-opacity: .42');
     expect(navigation).toContain('opacity:var(--dock-icon-muted-opacity)');
     expect(navigation).toContain('opacity:1');
+    expect(navigation).toContain('.simatu-nav-button>svg,.simatu-nav-button>.simatu-thinking-stars');
+    expect(navigation).toContain('.simatu-nav-button>.simatu-thinking-stars svg{opacity:1}');
+    expect(navigation).toContain('.simatu-nav-button:active>.simatu-thinking-stars');
     expect(moreCss).toContain('opacity:var(--dock-icon-muted-opacity)');
     expect(calendarCss).toContain('opacity:var(--dock-icon-muted-opacity)');
     expect(composerCss).toContain('.simatu-attachment-toggle svg{opacity:var(--dock-icon-muted-opacity)');
