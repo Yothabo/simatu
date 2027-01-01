@@ -1,2 +1,2 @@
 export { default } from './moodboard/KineticMoodboard';
-export type { MoodboardItem } from './model/moodboard.types';
+export type { MoodboardItem } from './moodboard/model/moodboard.types';
