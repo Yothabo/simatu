@@ -606,7 +606,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-detail{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.35 var(--hp-font-family)}
         .simatu-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-activity-status{color:var(--hp-color-text);font-weight:var(--hp-font-weight-medium)}
-        .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:1px solid var(--hp-color-border);background:transparent}
+        .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:0;background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .16s ease}
         .simatu-nav-button svg{font-size:17px}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted);transform:none}.simatu-nav-button[aria-expanded='true'],.simatu-nav-button.is-active{color:#fff}
