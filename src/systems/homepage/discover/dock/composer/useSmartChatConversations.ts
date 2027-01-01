@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AssistantConversation, AssistantMessage } from '../../panels/smart-chat/smart-chat.types';
+import type { AssistantConversation, AssistantMessage } from '../panels/smart-chat/smart-chat.types';
 
 function createAssistantConversationTitle(message: string) {
   const normalized = message.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
