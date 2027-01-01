@@ -89,6 +89,37 @@ for (const file of collectFiles(sourceRoot)) {
   }
 }
 
+// Participant implementation layers must not reach into another participant's private UI.
+const adminImplementationRoots = [
+  path.join(sourceRoot, 'features', 'admin'),
+  path.join(sourceRoot, 'pages', 'admin'),
+];
+for (const root of adminImplementationRoots) {
+  for (const file of collectFiles(root)) {
+    for (const specifier of importsIn(fs.readFileSync(file, 'utf8'))) {
+      if (specifier.includes('/systems/homepage/') || specifier.includes('/workspaces/client/')) {
+        errors.push(path.relative(process.cwd(), file) + ' must not depend on private client UI (' + specifier + ').');
+      }
+    }
+  }
+}
+for (const file of collectFiles(path.join(systemsRoot, 'homepage'))) {
+  for (const specifier of importsIn(fs.readFileSync(file, 'utf8'))) {
+    if (specifier.includes('/features/admin/') || specifier.includes('/pages/admin/') ||
+        specifier.includes('/workspaces/admin/')) {
+      errors.push(path.relative(process.cwd(), file) + ' must not depend on private admin UI (' + specifier + ').');
+    }
+  }
+}
+for (const file of collectFiles(path.join(sourceRoot, 'domain', 'services'))) {
+  for (const specifier of importsIn(fs.readFileSync(file, 'utf8'))) {
+    if (specifier.includes('/workspaces/') || specifier.includes('/systems/') ||
+        specifier.includes('/features/')) {
+      errors.push(path.relative(process.cwd(), file) + ' must remain independent of participant UI (' + specifier + ').');
+    }
+  }
+}
+
 // Shared infrastructure must not depend on system implementations.
 for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
   for (const specifier of importsIn(fs.readFileSync(file, 'utf8'))) {
