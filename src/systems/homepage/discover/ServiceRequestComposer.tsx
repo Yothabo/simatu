@@ -633,7 +633,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-toggle{background:transparent!important;border:0!important;box-shadow:none!important;transition:color .16s ease!important}
         .simatu-attachment-toggle:hover,.simatu-attachment-toggle:active{background:transparent!important;transform:none!important}
                 .simatu-attachment-toggle svg{transition:transform .24s ease}
-        .simatu-attachment-expansion{height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}
+        .simatu-attachment-expansion{height:0;min-height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}.simatu-client-dock.is-expanded>.simatu-attachment-expansion{display:flex;flex:1 1 0%;min-height:0;flex-direction:column}
         .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
         .simatu-attachment-expansion.is-floating-attachments{position:fixed!important;left:50%;right:auto;bottom:calc(var(--simatu-dock-bottom,8px) + 122px);width:min(560px,calc(100vw - 48px));z-index:25;height:auto!important;max-height:min(240px,calc(var(--simatu-visible-height,100dvh) - 180px));overflow:visible;transform:translateX(-50%);pointer-events:none}
         .simatu-attachment-expansion.is-floating-attachments .simatu-attachment-expansion-inner{height:auto!important;min-height:0;max-height:inherit;overflow:visible}
@@ -642,7 +642,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-client-nav{margin:0}.simatu-client-dock.is-expanded:has(.simatu-library-panel[aria-label="Calendar"])>.simatu-client-nav{margin-top:0}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
-        .simatu-attachment-expansion-inner{display:flex;flex-direction:column;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+        .simatu-attachment-expansion-inner{display:flex;flex:1 1 auto;flex-direction:column;height:auto;min-height:0;overflow-y:hidden;overscroll-behavior:contain}
         .simatu-attachment-expansion-inner{touch-action:pan-y}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
