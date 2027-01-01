@@ -8,7 +8,7 @@ import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import DockNavigation from './DockNavigation';
 import DockExpandedPanels from './DockExpandedPanels';
 import { getDiscoveryPlaceholder } from './composer/discovery-placeholder';
-import type { DockProps, ServiceRequestDraft } from './dock.types';
+import type { DockProps } from './dock.types';
 export type { ServiceRequestDraft } from './dock.types';
 import { useDockController } from './hooks/useDockController';
 import { useDockVisibility } from './hooks/useDockVisibility';
@@ -25,16 +25,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const smartChat = useSmartChatConversations();
   const {
-    assistantConversations,
     assistantThreadOpen,
     setAssistantThreadOpen,
-    assistantReturningToList,
-    activeAssistantConversation,
-    assistantMessages,
     sendAssistantMessage,
-    openAssistantConversation,
-    returnToAssistantList,
-    finishAssistantReturn,
   } = smartChat;
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const { dockPanel, dockPanelRef, dockAnimationRef, libraryPanelVisible, setDockPanelSmoothly } = useDockController({
