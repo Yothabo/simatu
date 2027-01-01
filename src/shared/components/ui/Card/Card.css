@@ -1,0 +1,7 @@
+.simatu-ui-card { min-width: 0; border: 1px solid var(--simatu-ui-border, #d8ddd9); border-radius: 0.8rem; background: var(--simatu-ui-surface, #fff); color: var(--simatu-ui-text, #202521); }
+.simatu-ui-card--none { padding: 0; }
+.simatu-ui-card--sm { padding: 0.65rem; }
+.simatu-ui-card--md { padding: 1rem; }
+.simatu-ui-card--lg { padding: 1.4rem; }
+.simatu-ui-card--muted { background: var(--simatu-ui-surface-muted, #f5f6f5); }
+.simatu-ui-card--transparent { background: transparent; }
