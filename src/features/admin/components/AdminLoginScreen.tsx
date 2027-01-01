@@ -26,8 +26,8 @@ export default function AdminLoginScreen({
     <main
       className={
         isFullscreen
-          ? 'fixed inset-0 m-0 flex h-screen w-screen items-center justify-center overflow-hidden bg-[#181715] p-0'
-          : 'relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#181715] px-6 py-16 text-[#EDE8E0]'
+          ? 'fixed inset-0 m-0 flex h-screen w-screen items-center justify-center overflow-hidden bg-[var(--simatu-color-canvas)] p-0'
+          : 'relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[var(--simatu-color-canvas)] px-6 py-16 text-[var(--simatu-color-text)]'
       }
     >
       <AdminLoginWordmark
@@ -40,7 +40,7 @@ export default function AdminLoginScreen({
 
       {!isFullscreen && (
         <>
-          <div className="relative z-10 mt-12 w-full max-w-[400px] border border-[#A39E96]/20 bg-[#181715]/80 p-6 shadow-2xl backdrop-blur-md sm:mt-16 sm:p-8">
+          <div className="relative z-10 mt-12 w-full max-w-[400px] border border-[var(--simatu-color-border)] bg-[var(--simatu-color-canvas)]/80 p-6 shadow-2xl backdrop-blur-md sm:mt-16 sm:p-8">
             <AdminLoginForm
               email={email}
               password={password}
@@ -51,8 +51,8 @@ export default function AdminLoginScreen({
               onForgotPassword={() => setIsForgotMode(true)}
             />
 
-            <p className="mt-8 text-center text-xs text-[#A39E96]/60">
-              <Link to="/" className="hover:text-[#EDE8E0]">
+            <p className="mt-8 text-center text-xs text-[var(--simatu-color-text-secondary)]">
+              <Link to="/" className="hover:text-[var(--simatu-color-text)]">
                 ← Back to site
               </Link>
             </p>
