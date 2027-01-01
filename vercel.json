@@ -44,6 +44,14 @@
       "dest": "/api/calendar-reminders.mjs"
     },
     {
+      "src": "/api/discovery/summary(/.*)?",
+      "dest": "/api/discovery-summary.mjs"
+    },
+    {
+      "src": "/api/discovery/providers(/.*)?",
+      "dest": "/api/discovery-providers.mjs"
+    },
+    {
       "src": "/assets/(.*)",
       "dest": "/assets/$1"
     },
