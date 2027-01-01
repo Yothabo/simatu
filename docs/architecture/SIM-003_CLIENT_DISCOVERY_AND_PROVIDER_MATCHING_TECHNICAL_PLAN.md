@@ -142,10 +142,18 @@ Reviews are permitted only for genuine completed engagements. Client and provide
 ## 8. Implementation batches and acceptance checks
 
 ### Batch A — authoritative provider data and guest discovery
-- Approve and add the new service-only provider/catalogue/coverage/price/availability schema.
+- Add the new service-only provider/catalogue/coverage/price/availability schema through a forward-only migration.
 - Implement guest aggregate summary and provider-result APIs.
 - Test empty catalogue, missing prices, mixed delivery modes, travel-fee uncertainty, radius/extended coverage, inactive providers, out-of-coverage providers, duplicate service capability and privacy-safe aggregate output.
 - Verify no provider identity or exact address leaks from the summary endpoint.
+
+**Implementation checkpoint — 2027-01-01**
+- Migration `20270101_012_provider_catalogue_and_guest_discovery.sql` is authored but not applied. It creates normalized provider profiles, service offerings, pricing, modes, approximate public locations, coverage, travel fees, weekly availability, exceptions, portfolio media and hashed discovery rate limits. New relation names deliberately avoid restoring legacy `provider_services`, `provider_service_coverage` and `service_provider_profiles`.
+- `GET /api/discovery/summary` validates taxonomy and optional approximate coordinates, enforces a hashed-IP rate limit, and returns aggregate provider/service counts, appointment-mode counts, price/travel-fee ranges and a clearly qualified published-schedule indicator. It does not return provider identities.
+- `GET /api/discovery/providers` requires a signed ten-minute discovery token and returns public provider cards only after the second-stage request. The interim order is explicitly alphabetical and unranked; it is not represented as a recommendation score or fair-exposure algorithm.
+- The API layer stores no raw client IP and exposes no phone, email or exact address. Public location values are approximate coordinates and area labels only.
+- The homepage structural refactor is verified; Moodboard-to-Smart-Chat activation and summary-first rendering remain Batch B.
+- Migration application and any hosted configuration remain separately gated by explicit owner approval.
 
 ### Batch B — Moodboard and Smart Chat integration
 - Make subcategory service tiles actionable in `discover/moodboard/KineticMoodboard.tsx` without changing Moodboard layout or visual styling.
@@ -189,4 +197,4 @@ The following are deliberately not guessed:
 
 ## 10. Approval boundary
 
-The owner explicitly approved this technical plan and authorised implementation on 2027-01-01. SIM-003 is in IMPLEMENT on `codex/simatu-work`. The homepage structural refactor tranche is complete and verified; Batch A (authoritative provider data and guest discovery) is the next implementation phase. Repository migrations and API code may be prepared and tested, but applying migrations to any hosted database, merging to `beta`, touching `main`, deploying or releasing requires separate explicit authorisation.
+The owner explicitly approved this technical plan and authorised implementation on 2027-01-01. SIM-003 is in IMPLEMENT on `codex/simatu-work`. The homepage structural refactor tranche is complete and verified; Batch A (authoritative provider data and guest discovery) is underway: schema and API code are authored, with verification pending. Repository migrations and API code may be prepared and tested, but applying migrations to any hosted database, merging to `beta`, touching `main`, deploying or releasing requires separate explicit authorisation.
