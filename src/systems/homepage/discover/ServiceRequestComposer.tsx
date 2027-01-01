@@ -687,11 +687,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Let me help you">
             {assistantThreadOpen ? <>
-              <DockPanelHeader
-                leading={<button type="button" className="simatu-assistant-back" aria-label="Back to your conversations" onClick={() => { setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaArrowLeft aria-hidden="true" /></button>}
-                title="Let me help you"
-                action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}><FaPlus aria-hidden="true" /></button>}
-              />
+              <DockPanelHeader icon={<WiStars />} title="Let me help you" optionsLabel="Conversation options" />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
                   {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
@@ -704,7 +700,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 </div>
               </DockPanelBody>
             </> : <>
-              <DockPanelHeader icon={<WiStars />} title="Let me help you" action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); messageInputRef.current?.focus(); }}><FaPlus aria-hidden="true" /></button>} />
+              <DockPanelHeader icon={<WiStars />} title="Let me help you" optionsLabel="Conversation options" />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
