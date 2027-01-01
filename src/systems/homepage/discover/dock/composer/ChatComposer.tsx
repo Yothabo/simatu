@@ -62,20 +62,20 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => onAddImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => onAddImages(event.target.files)} aria-label="Take a photo" />
         <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
-          {composerVisible && <div className="simatu-chat-attachment-slot">
+          <div className="simatu-chat-attachment-slot">
             <FloatingDialog open={chatAttachmentOpen} anchorRef={attachmentButtonRef} onClose={onAttachmentClose} className="simatu-attachment-menu simatu-chat-attachment-menu" ariaLabel="Add an attachment" width={360}>
               <div role="menu" aria-label="Add an attachment">
-              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentClose(); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentClose(); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+                <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentClose(); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+                <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentClose(); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
               </div>
             </FloatingDialog>
-            {attachmentAreaVisible && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
+            {composerVisible && attachmentAreaVisible && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
               {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
                 <img src={url} alt={file.name} />
                 <button type="button" onClick={() => onRemoveImage(index)} aria-label={'Remove ' + file.name}>×</button>
               </div>)}
             </div>}
-            {attachmentAreaVisible && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
+            {composerVisible && attachmentAreaVisible && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
           </div>}
           {outgoingMessage && <div className="simatu-message-cloud-flight" aria-hidden="true">
             <span className="simatu-message-cloud-flight-text">{outgoingMessage}</span>
