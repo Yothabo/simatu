@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { MoodboardItem } from '../model/moodboard.types';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../discovery-taxonomy';
-import type { DiscoverySubcategory } from '../discovery-taxonomy';
+import type { DiscoverySubcategory } from '../../discovery-taxonomy';
 
 type MoodboardSubcategories = Record<string, DiscoverySubcategory[]>;
 
