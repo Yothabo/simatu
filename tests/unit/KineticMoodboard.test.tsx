@@ -46,6 +46,8 @@ describe('local-first KineticMoodboard', () => {
     expect(explore).not.toHaveAttribute('aria-current', 'page');
     fireEvent.click(explore);
     expect(screen.getByRole('heading', { name: DISCOVERY_MARKETS[0].category })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('simatu-recent-discovery-categories') || '[]')).toEqual([DISCOVERY_MARKETS[0].category]);
+    expect(window.history.state?.simatuDiscoveryCategory).toBe(true);
   });
 
   it('opens the parent category context when a subcategory tile is selected', () => {
