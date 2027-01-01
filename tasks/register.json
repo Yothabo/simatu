@@ -906,6 +906,23 @@
             "src/systems/homepage/discover/composer/useChatAttachments.ts",
             "src/systems/homepage/discover/composer/useSmartChatConversations.ts"
           ]
+        },
+        {
+          "note": "Recorded the dock panel extraction and stylesheet ownership pass. Calendar loading/state is now a dedicated hook; Calendar, Smart Chat, Saved Services and More each have separate panel components and dedicated stylesheets. Cross-component DockTypography and legacy combined panel stylesheets were retired; typography and presentation rules were assigned to their owning panels. A prior CI run stopped at the changed-file guard because these paths were not yet in the ledger; all current changed/deleted paths are now recorded.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T18:05:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; code implementation ongoing, no hosted or deployment actions",
+          "changedFiles": [
+            "src/systems/homepage/discover/ServiceRequestComposer.css",
+            "src/systems/homepage/discover/DockNavigation.css",
+            "src/systems/homepage/discover/ConversationPanel.css",
+            "src/systems/homepage/discover/DockComposer.css",
+            "src/systems/homepage/discover/DockLibraryPanels.css",
+            "src/systems/homepage/discover/DockTypography.css",
+            "src/systems/homepage/discover/SmartChatPanel.css",
+            "src/systems/homepage/discover/CalendarPanel.css"
+          ]
         }
       ],
       "changedFiles": [
@@ -920,11 +937,19 @@
         "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
         "docs/product/SERVICE_BOOKING_LIFECYCLE.md",
         "scripts/check-architecture.js",
+        "src/systems/homepage/discover/CalendarPanel.css",
+        "src/systems/homepage/discover/ConversationPanel.css",
         "src/systems/homepage/discover/ConversationPanel.tsx",
+        "src/systems/homepage/discover/DockComposer.css",
+        "src/systems/homepage/discover/DockLibraryPanels.css",
+        "src/systems/homepage/discover/DockNavigation.css",
         "src/systems/homepage/discover/DockPanelPrimitives.tsx",
+        "src/systems/homepage/discover/DockTypography.css",
         "src/systems/homepage/discover/KineticMoodboard.css",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/ServiceRequestComposer.css",
         "src/systems/homepage/discover/ServiceRequestComposer.tsx",
+        "src/systems/homepage/discover/SmartChatPanel.css",
         "src/systems/homepage/discover/components/MoodboardCanvas.css",
         "src/systems/homepage/discover/components/MoodboardCanvas.tsx",
         "src/systems/homepage/discover/components/MoodboardTile.css",
@@ -964,7 +989,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T17:45:00.000+02:00",
+      "updatedAt": "2027-01-01T18:05:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [],
