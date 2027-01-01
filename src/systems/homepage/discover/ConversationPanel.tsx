@@ -151,12 +151,12 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       setRequestStatus('I can only show a local conversation preview here…');
       if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
       responseTimerRef.current = setTimeout(() => {
-        setRequestStatus('I haven't sent this message to your service provider…');
+        setRequestStatus("I haven’t sent this message to your service provider…");
         responseTimerRef.current = setTimeout(() => {
           const unavailableMessage: DemoMessage = {
             id: 'assistant-unavailable-' + Date.now().toString(36),
             sender: 'provider',
-            body: 'I can't reply to this message yet. I've only added it to this local conversation preview; it hasn't been sent to your service provider.',
+            body: "I can’t reply to this message yet. I’ve only added it to this local conversation preview; it hasn’t been sent to your service provider.",
             time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date()),
             delivery: 'delivered',
           };
