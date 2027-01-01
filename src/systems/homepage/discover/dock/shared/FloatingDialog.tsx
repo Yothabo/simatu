@@ -27,12 +27,24 @@ export default function FloatingDialog({
 
   useEffect(() => {
     if (!open) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return;
+      onClose();
+    };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
+
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, anchorRef, onClose]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -103,16 +115,6 @@ export default function FloatingDialog({
   if (!open) return null;
   return createPortal(
     <div className="simatu-floating-layer">
-      <button
-        type="button"
-        className="simatu-floating-dismiss"
-        aria-label={`Close ${ariaLabel}`}
-        tabIndex={-1}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          onClose();
-        }}
-      />
       <div
         ref={panelRef}
         className={`simatu-floating-dialog ${className}`}
