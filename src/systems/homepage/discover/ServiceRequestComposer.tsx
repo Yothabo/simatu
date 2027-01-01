@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaRobot, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { WiStars } from 'react-icons/wi';
 import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
@@ -659,7 +660,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         {dockPanel === 'conversations' && chatThreadOpen && <div className="simatu-attachment-wrap">
           <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
         </div>}
-        {!(dockPanel === 'conversations' && chatThreadOpen) && <span className="simatu-ask-ai-icon" aria-hidden="true"><FaRobot /></span>}
+        {!(dockPanel === 'conversations' && chatThreadOpen) && <span className="simatu-ask-ai-icon" aria-hidden="true"><WiStars /></span>}
         <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {dockPanel === 'conversations' && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
         {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
