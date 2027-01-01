@@ -20,3 +20,6 @@
         .simatu-assistant-messages:has(>.simatu-assistant-intro){flex:1 1 auto;min-height:100%;justify-content:center;align-items:center}.simatu-assistant-messages:has(>.simatu-assistant-intro)>.simatu-assistant-intro,.simatu-assistant-messages:has(>.simatu-assistant-intro)>.simatu-assistant-unavailable{width:100%;box-sizing:border-box;margin:0}
 .simatu-thinking-stars{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;vertical-align:middle;color:inherit}
         .simatu-thinking-stars svg{display:block;width:1em;height:1em;color:currentColor;fill:currentColor}
+
+.simatu-assistant-history-copy span,.simatu-assistant-history-item time,.simatu-assistant-intro,.simatu-assistant-message{font-size:var(--hp-font-size-xs)}
+.simatu-assistant-message time,.simatu-assistant-message-media figcaption{font-size:var(--hp-font-size-xs)}
