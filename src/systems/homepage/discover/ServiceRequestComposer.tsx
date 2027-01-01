@@ -25,7 +25,7 @@ const askContextPrompts = [
   'Let’s find a time and set up your appointment.',
   'Ready when you are — I can help you book.',
   'Attach photos so providers can understand the job.',
-  'Example: Find artisans from R100–R500 and negotiate within my budget.',
+  'Example: I found 10 artisans from R100–R500. What is your budget so I can negotiate?',
 ];
 
 const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
@@ -59,7 +59,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [assistantProcessing, setAssistantProcessing] = useState(false);
-  const [askContextIndex, setAskContextIndex] = useState(0);
+  const [askContextIndex, setAskContextIndex] = useState(0);\n  const [askFeedback, setAskFeedback] = useState('');\n  const requestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -688,7 +688,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
         </div>}
         <span className={`simatu-ask-ai-icon${assistantProcessing ? ' is-processing' : ''}`} aria-hidden="true"><span className={`simatu-ask-ai-icon-layer${assistantProcessing ? '' : ' is-visible'}`}><WiStars /></span><span className={`simatu-ask-ai-icon-layer${assistantProcessing ? ' is-visible' : ''}`}><BsStars /></span></span>
-        <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : askContextPrompts[askContextIndex]} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+        <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => { setDescription(event.target.value); setAskFeedback(''); }} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : (askFeedback || askContextPrompts[askContextIndex])} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {dockPanel === 'conversations' && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
         {assistantProcessing ? <button type="button" className="simatu-dock-action simatu-send is-stop" onClick={stopAssistant} aria-label="Stop Simatu" title="Stop"><FaStop aria-hidden="true" /></button> : (dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
       </div>
