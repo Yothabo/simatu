@@ -116,7 +116,7 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
     expect(screen.getByText('Lerato Cleaning Services')).toBeInTheDocument();
-    
+
     expect(document.querySelector('.simatu-conversation-thread-heading .simatu-conversation-avatar')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
