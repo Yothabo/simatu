@@ -1415,6 +1415,14 @@
             "src/workspaces/client/README.md",
             "tests/unit/client-discovery-api.test.ts"
           ]
+        },
+        {
+          "note": "Verified the typed client discovery API boundary with the full Build Verification workflow. TypeScript, production build, all unit tests, task governance, changed-file scope and whitespace checks passed. The client now has a typed API contract for the backend's aggregate summary → signed discovery token → provider-card pagination flow. This is not yet wired to a results screen, and the provider catalogue migration remains unapplied pending explicit database rollout and verification.",
+          "stage": "verify",
+          "createdAt": "2027-01-01T22:02:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; client pages and discovery API contract verified; live database discovery still gated by migration 012",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -1634,6 +1642,13 @@
             "commit": "df302f1d5dd2610523bdf8bc486a882fb8a15031",
             "status": "passed",
             "evidence": "Build Verification passed task-register validation, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and unit tests. An initial TypeScript run identified a stale DiscoveryPage export in the generic homepage barrel; that export was removed and the current branch verification passed. No database migration, beta merge, main operation or deployment was performed."
+          },
+          {
+            "name": "Client-owned two-stage discovery API boundary",
+            "runId": 53183697772,
+            "commit": "745f9eba887b5c7126695d57a80a0ad8ec366158",
+            "status": "passed",
+            "evidence": "Build Verification passed task-register validation, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and unit tests. The new client discovery API tests cover aggregate summary POST contract, separate token-authenticated provider paging, HTTP error preservation, network failure handling and invalid response payloads. Provider catalogue migration 20270101_012 remains unapplied; no live database mutation was attempted."
           }
         ]
       },
@@ -1649,7 +1664,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:50:00+02:00",
+      "updatedAt": "2027-01-01T22:02:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
