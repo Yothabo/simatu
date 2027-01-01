@@ -4,7 +4,6 @@ import type { DockPanel } from './useDockController';
 
 interface UseDockInteractionsOptions {
   dockPanel: DockPanel;
-  chatAttachmentOpen: boolean;
   attachmentMenuRef: RefObject<HTMLDivElement>;
   setDockPanelSmoothly: (panel: DockPanel) => void;
   setChatAttachmentOpen: (open: boolean) => void;
@@ -15,7 +14,7 @@ interface UseDockInteractionsOptions {
 }
 
 export function useDockInteractions({
-  dockPanel, chatAttachmentOpen, attachmentMenuRef, setDockPanelSmoothly,
+  dockPanel, attachmentMenuRef, setDockPanelSmoothly,
   setChatAttachmentOpen, setEditingChatMessageId, setDescription, setImages, setAttachmentError,
 }: UseDockInteractionsOptions) {
   useEffect(() => {
@@ -48,4 +47,6 @@ export function useDockInteractions({
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [attachmentMenuRef, dockPanel, setDockPanelSmoothly]);}
+  }, [attachmentMenuRef, dockPanel, setDockPanelSmoothly]);
+}
+
