@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import DockPanelHeader from './DockPanelHeader';
 import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 
 type ChatMessageAttachment = { name: string; type: string; url: string };
@@ -284,11 +285,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       `}</style>
 
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
-        <header className="simatu-conversations-heading">
-          <span className="simatu-conversations-heading-icon" aria-hidden="true"><FaComments /></span>
-          <h2>Chats</h2>
-          <button type="button" className="simatu-conversation-options" aria-label="Chat list options" title="Chat list options"><FaEllipsisV aria-hidden="true" /></button>
-        </header>
+        <DockPanelHeader icon={<FaComments />} title="Chats" optionsLabel="Chat list options" />
         <nav className="simatu-conversation-list" aria-label="Chats">
           {conversations.map((conversation) => {
             const lastMessage = conversation.messages[conversation.messages.length - 1];
