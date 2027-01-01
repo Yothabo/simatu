@@ -7,10 +7,11 @@ import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
 import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
 import MoreMenu from './panels/more/MoreMenu';
+import ChatComposer from './composer/ChatComposer';
 import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
-import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
+import { DockPanelTabs } from './DockPanelPrimitives';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -402,44 +403,36 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <DockPanelFooter className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} ariaHidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen)}>
-      <div className={`simatu-request-row is-chat-composer ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
-        <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
-        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
-        <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
-          {(conversationHistoryOpen || assistantConversationOpen || dockPanel === null) && <div className="simatu-chat-attachment-slot">
-            {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
-              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
-            </div>}
-            {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
-              {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
-                <img src={url} alt={file.name} />
-                <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
-              </div>)}
-            </div>}
-            {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
-          </div>}
-          {outgoingMessage && <div className="simatu-message-cloud-flight" aria-hidden="true">
-            <span className="simatu-message-cloud-flight-text">{outgoingMessage}</span>
-            <i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" />
-          </div>}
-          <div className="simatu-attachment-wrap">
-            <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
-          </div>
-          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message your provider...') : assistantConversationOpen && assistantThreadOpen ? 'Ask me anything about your service...' : assistantConversationOpen ? 'Tell me what service you need...' : discoveryPlaceholder} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
-          {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
-          <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message')  : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
-        </div>
-      </div>
-
-      {imagePreviews.length > 0 && !(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) && <div className="simatu-dock-preview" aria-live="polite">
-        {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
-          <img src={url} alt={file.name} />
-          <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
-        </div>)}
-      </div>}
-      </DockPanelFooter>
+      <ChatComposer
+        dockPanelOpen={Boolean(dockPanel)}
+        libraryPanelOpen={libraryPanelOpen}
+        libraryPanelVisible={libraryPanelVisible}
+        conversationHistoryOpen={conversationHistoryOpen}
+        chatThreadOpen={chatThreadOpen}
+        assistantConversationOpen={assistantConversationOpen}
+        assistantThreadOpen={assistantThreadOpen}
+        editingChatMessageId={editingChatMessageId}
+        description={description}
+        discoveryPlaceholder={discoveryPlaceholder}
+        outgoingMessage={outgoingMessage}
+        chatAttachmentOpen={chatAttachmentOpen}
+        imagePreviews={imagePreviews}
+        images={images}
+        attachmentError={attachmentError}
+        fileInputRef={fileInputRef}
+        cameraInputRef={cameraInputRef}
+        messageInputRef={messageInputRef}
+        onAddImages={addImages}
+        onRemoveImage={removeImage}
+        onDescriptionChange={setDescription}
+        onAttachmentToggle={() => setChatAttachmentOpen((open) => !open)}
+        onCancelEdit={() => {
+          window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel'));
+          setEditingChatMessageId(null);
+          setDescription('');
+        }}
+        onSubmit={submit}
+      />
 
       <MoreMenu open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} />
       <DockPanelTabs className="simatu-client-nav">
