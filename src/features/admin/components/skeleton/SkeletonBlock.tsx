@@ -24,11 +24,11 @@ export function Block({
   style,
 }: BlockProps) {
   const bg: Record<string, string> = {
-    subtle: 'var(--admin-surface-subtle, var(--admin-surface-subtle))',
-    strong: 'var(--admin-border-subtle, rgba(0,0,0,0.1))',
-    accent: 'var(--admin-accent, var(--admin-text-primary))',
-    dark: 'var(--admin-text-primary, #2a2a2a)',
-    light: 'var(--admin-surface, var(--admin-surface))',
+    subtle: 'var(--simatu-color-surface-raised)',
+    strong: 'var(--simatu-color-border-strong)',
+    accent: 'var(--simatu-color-primary)',
+    dark: 'var(--simatu-color-text)',
+    light: 'var(--simatu-color-surface)',
   };
 
   return (
@@ -66,11 +66,11 @@ export function Card({ children, height, variant = 'default', className = '' }: 
         height,
         borderRadius: 'var(--ds-radius-xl, 0.75rem)',
         borderColor: isDark
-          ? 'var(--admin-border-strong, rgba(0,0,0,0.2))'
-          : 'var(--admin-border-subtle, rgba(0,0,0,0.1))',
+          ? 'var(--simatu-color-border-strong)'
+          : 'var(--simatu-color-border)',
         backgroundColor: isDark
-          ? 'var(--admin-text-primary, #2a2a2a)'
-          : 'var(--admin-surface, var(--admin-surface))',
+          ? 'var(--simatu-color-surface-raised)'
+          : 'var(--simatu-color-surface)',
       }}
     >
       {children}
