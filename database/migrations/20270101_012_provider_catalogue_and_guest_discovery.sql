@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS public.provider_service_pricing (
   )
 );
 CREATE UNIQUE INDEX IF NOT EXISTS provider_service_pricing_active_idx
-  ON public.provider_service_pricing(offering_id, currency)
+  ON public.provider_service_pricing(offering_id)
   WHERE is_active IS TRUE;
 
 CREATE TABLE IF NOT EXISTS public.provider_service_modes (
