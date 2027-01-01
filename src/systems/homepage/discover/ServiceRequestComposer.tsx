@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { clientSupabase } from '../../../utils/client-supabase';
 import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
+import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
@@ -46,6 +47,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
+  const [assistantProcessing, setAssistantProcessing] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -469,7 +471,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input::-webkit-scrollbar{display:none}
         .simatu-request-row.is-chat-composer.is-editing .simatu-request-input.is-chat-input{right:96px;width:calc(100% - 149px)}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
-        .simatu-ask-ai-icon{position:absolute;left:14px;bottom:22px;z-index:2;display:grid;place-items:center;width:16px;height:16px;color:var(--hp-color-text-muted);font-size:15px;pointer-events:none}
+        .simatu-ask-ai-icon{position:absolute;left:14px;bottom:22px;z-index:2;display:grid;place-items:center;width:16px;height:16px;color:var(--hp-color-text-muted);font-size:15px;pointer-events:none}.simatu-ask-ai-icon-layer{position:absolute;display:grid;place-items:center;inset:0;opacity:0;transform:scale(.78) rotate(-12deg);transition:opacity .28s ease,transform .38s cubic-bezier(.2,.8,.2,1)}.simatu-ask-ai-icon-layer.is-visible{opacity:1;transform:scale(1) rotate(0)}.simatu-ask-ai-icon.is-processing .simatu-ask-ai-icon-layer.is-visible{animation:simatu-stars-breathe 1.05s ease-in-out infinite alternate}@keyframes simatu-stars-breathe{from{transform:scale(.92) rotate(-8deg)}to{transform:scale(1.12) rotate(8deg)}}@media(prefers-reduced-motion:reduce){.simatu-ask-ai-icon-layer{transition:none;transform:none}.simatu-ask-ai-icon.is-processing .simatu-ask-ai-icon-layer.is-visible{animation:none}}
         .simatu-request-row:not(.is-chat-composer)>.simatu-request-input{padding-left:34px!important}
         .simatu-request-input:focus-visible{outline:none}
         .simatu-dock-action{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text-muted);font-size:17px;cursor:pointer;transition:color .16s ease}
@@ -590,7 +592,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
-          {dockPanel === 'conversations' && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
+          {dockPanel === 'conversations' && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} onAssistantProcessingChange={setAssistantProcessing} />}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
@@ -660,7 +662,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         {dockPanel === 'conversations' && chatThreadOpen && <div className="simatu-attachment-wrap">
           <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
         </div>}
-        {!(dockPanel === 'conversations' && chatThreadOpen) && <span className="simatu-ask-ai-icon" aria-hidden="true"><WiStars /></span>}
+        {!(dockPanel === 'conversations' && chatThreadOpen) && <span className={`simatu-ask-ai-icon${assistantProcessing ? ' is-processing' : ''}`} aria-hidden="true"><span className={`simatu-ask-ai-icon-layer${assistantProcessing ? '' : ' is-visible'}`}><WiStars /></span><span className={`simatu-ask-ai-icon-layer${assistantProcessing ? ' is-visible' : ''}`}><BsStars /></span></span>}
         <textarea ref={messageInputRef} className={`simatu-request-input ${dockPanel === 'conversations' && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Ask Simatu...'} rows={1} aria-label={dockPanel === 'conversations' && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {dockPanel === 'conversations' && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
         {(dockPanel === 'conversations' && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
