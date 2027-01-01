@@ -21,7 +21,7 @@ interface DockNavigationProps {
 export default function DockNavigation({ category, dockPanel, moreMenuOpen, moreButtonRef, assistantConversationOpen, onMoodboard, onCalendar, onSmartChat, onProviderChats, onMore }: DockNavigationProps) {
   return (
     <DockPanelTabs className="simatu-client-nav">
-      <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" aria-current={!dockPanel && !assistantConversationOpen && !moreMenuOpen ? "page" : undefined} onClick={onMoodboard}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
+      <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" aria-current={category && !dockPanel && !assistantConversationOpen && !moreMenuOpen ? "page" : undefined} onClick={onMoodboard}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
       <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={onCalendar}><FaCalendarAlt aria-hidden="true" /></button>
       <button type="button" className="simatu-nav-button simatu-smart-chat-nav" aria-label="Smart Chat" title="Smart Chat" aria-expanded={assistantConversationOpen} onClick={onSmartChat}><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span></button>
       <button type="button" className="simatu-nav-button" aria-label="Provider Chats" title="Provider Chats" aria-expanded={dockPanel === 'conversations'} onClick={onProviderChats}><FaComments aria-hidden="true" /></button>
