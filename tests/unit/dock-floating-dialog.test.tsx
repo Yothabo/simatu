@@ -24,12 +24,15 @@ describe('shared anchored floating dialog', () => {
     expect(moreMenu).toContain('anchorRef={anchorRef}');
     expect(composer).toContain('<FloatingDialog');
     expect(composer).toContain('anchorRef={attachmentButtonRef}');
+    expect(composer).toContain('{composerVisible && <div className="simatu-chat-attachment-slot">');
+    expect(composer).toContain('<FloatingDialog open={chatAttachmentOpen}');
+    expect(composer).not.toContain('attachmentAreaVisible && <FloatingDialog');
   });
 
   it('connects each dialog to its own trigger button', () => {
     expect(navigation).toContain('ref={moreButtonRef}');
     expect(composer).toContain('ref={attachmentButtonRef}');
-    expect(dialog).toContain('onClick={onClose}');
+    expect(dialog).toContain('onPointerDown={(event) => {');
   });
 
   it('keeps the shared surface styling in one component stylesheet', () => {
@@ -51,5 +54,23 @@ describe('shared anchored floating dialog', () => {
     expect(composer).toContain('onClose={onAttachmentClose}');
     expect(dock).toContain('onAttachmentClose={() => setChatAttachmentOpen(false)}');
     expect(interactions).not.toContain('if (dockPanel !== \'attachments\' && !chatAttachmentOpen) return');
+  });
+
+  it('clamps floating panels to the visible viewport and tracks mobile viewport changes', () => {
+    expect(dialog).toContain('window.visualViewport');
+    expect(dialog).toContain('viewport?.offsetTop');
+    expect(dialog).toContain('viewport?.offsetLeft');
+    expect(dialog).toContain('panel.style.maxHeight = `${maxHeight}px`');
+    expect(dialog).toContain('viewport?.addEventListener(\'resize\', updatePosition)');
+    expect(dialog).toContain('viewport?.addEventListener(\'scroll\', updatePosition)');
+    expect(dialogCss).toContain('z-index:10000');
+    expect(dialogCss).toContain('overscroll-behavior:contain');
+  });
+
+  it('bounds long composer messages instead of allowing the dock to grow indefinitely', () => {
+    const sizing = read('src/systems/homepage/discover/dock/hooks/useDockInputSizing.ts');
+    expect(sizing).toContain('Math.min(120, visibleHeight * 0.22)');
+    expect(sizing).toContain('input.style.overflowY = contentHeight > maxHeight ? \'auto\' : \'hidden\'');
+    expect(sizing).toContain('viewport?.addEventListener(\'resize\', resizeInput)');
   });
 });
