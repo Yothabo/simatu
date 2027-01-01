@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUser } from 'react-icons/fa';
+import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisH, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
@@ -49,6 +51,8 @@ interface ServiceRequestComposerProps {
 }
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
+  const navigate = useNavigate();
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [description, setDescription] = useState('');
   const [outgoingMessage, setOutgoingMessage] = useState('');
   const outgoingMessageTimerRef = useRef<number | null>(null);
@@ -417,6 +421,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   }, [dockPanel]);
 
   useEffect(() => {
+    if (!moreMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMoreMenuOpen(false); };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [moreMenuOpen]);
+
+  useEffect(() => {
     if (dockPanel !== 'attachments' && !chatAttachmentOpen) return;
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (!attachmentMenuRef.current?.contains(event.target as Node)) {
@@ -684,9 +695,14 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-thinking-stars{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;vertical-align:middle;color:inherit}
         .simatu-thinking-stars svg{display:block;width:1em;height:1em;color:currentColor;fill:currentColor}
         .simatu-smart-chat-nav{color:var(--hp-color-text)}
-        .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:0;background:transparent}
+         .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:0;background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .16s ease}
         .simatu-nav-button svg{font-size:17px}
+        .simatu-more-backdrop{position:fixed;inset:0;z-index:19;background:transparent}
+        .simatu-more-menu{position:fixed;z-index:30;left:50%;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px)) + 76px);width:min(620px,calc(100vw - 24px));max-height:min(70dvh,560px);overflow-y:auto;box-sizing:border-box;padding:12px;border:1px solid var(--hp-color-border-strong);border-radius:20px;background:var(--hp-color-surface);color:var(--hp-color-text);box-shadow:0 16px 42px rgba(0,0,0,.32);transform:translateX(-50%);animation:simatu-more-rise .22s cubic-bezier(.16,1,.3,1) both}
+        .simatu-more-section{display:grid;gap:4px;padding:4px 0 9px}.simatu-more-section+.simatu-more-section{border-top:1px solid var(--hp-color-border);padding-top:10px}.simatu-more-section h2{margin:0 7px 4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-semibold) 9px/1.3 var(--hp-font-family);letter-spacing:.07em;text-transform:uppercase}.simatu-more-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:11px;background:transparent;color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) 11px/1.3 var(--hp-font-family);cursor:pointer}.simatu-more-link:hover,.simatu-more-link:focus-visible{background:var(--hp-color-background)}.simatu-more-link svg{width:16px;color:var(--hp-color-text-muted)}
+        @keyframes simatu-more-rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+        @media(prefers-reduced-motion:reduce){.simatu-more-menu{animation:none}}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted);transform:none}.simatu-nav-button[aria-expanded='true'],.simatu-nav-button.is-active{color:#fff}
         .kinetic-moodboard__subcategory-panel{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px 10px}.simatu-request-row.is-chat-composer{width:100%;height:auto;min-height:50px;flex-basis:auto}.simatu-chat-composer-shell{min-height:46px;padding:3px;grid-template-columns:34px minmax(0,1fr) 34px}.simatu-chat-composer-shell .simatu-attachment-wrap{flex-basis:34px;width:34px}.simatu-chat-composer-shell .simatu-dock-action{flex-basis:34px;width:34px;height:36px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
@@ -823,12 +839,34 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>}
       </DockPanelFooter>
 
+      {moreMenuOpen && createPortal(
+        <>
+          <button type="button" className="simatu-more-backdrop" aria-label="Close More menu" onClick={() => setMoreMenuOpen(false)} />
+          <nav className="simatu-more-menu" aria-label="More navigation">
+            <section className="simatu-more-section">
+              <h2>Your Services</h2>
+              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/saved'); }}><FaBookmark aria-hidden="true" />Saved Services</button>
+            </section>
+            <section className="simatu-more-section">
+              <h2>Your Account</h2>
+              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/profile'); }}><span aria-hidden="true">●</span>My Profile</button>
+              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/settings'); }}><span aria-hidden="true">⚙</span>Settings</button>
+            </section>
+            <section className="simatu-more-section">
+              <h2>Support</h2>
+              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/help'); }}><span aria-hidden="true">?</span>Help &amp; Support</button>
+              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/contact'); }}><FaComments aria-hidden="true" />Contact Simatu</button>
+            </section>
+          </nav>
+        </>,
+        document.body
+      )}
       <DockPanelTabs className="simatu-client-nav">
         <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button simatu-smart-chat-nav" aria-label="Smart Chat" title="Smart Chat" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span></button>
         <button type="button" className="simatu-nav-button" aria-label="Provider Chats" title="Provider Chats" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="My Profile" title="My Profile" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUser aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="More" title="More" aria-expanded={moreMenuOpen} onClick={() => setMoreMenuOpen((open) => !open)}><FaEllipsisH aria-hidden="true" /></button>
       </DockPanelTabs>
     </div>
   );
