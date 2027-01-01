@@ -484,7 +484,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     requestTimerRef.current = setTimeout(() => {
       requestTimerRef.current = null;
       setAssistantProcessing(false);
-      setAskFeedback("Simatu Intelligence isn't configured yet. Your request was sent to the local preview only.");
+      setAskFeedback("Simatu Intelligence isn't configured yet. I couldn't process that request.");
     }, 900);
   };
 
