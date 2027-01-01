@@ -242,3 +242,14 @@ Primary references:
 ## 17. Approval and review
 
 This document remains a draft until formally approved by the platform owner and reviewed by appropriate South African legal advisers. Review annually and after material incidents, legal changes or changes to the marketplace operating model.
+
+
+## 18. Review integrity and two-sided reputation
+
+Reviews are permitted only where the review is linked to a genuine eligible completed service engagement. Both client and provider may review the other party under the same core rules. A star rating without written feedback is invalid. Reviews are independently submitted and are not exposed to the other party before that party submits, subject to the approved review-window rules.
+
+A rating is an opinion about an experience, not automatic proof of every allegation. Reports involving threats, harassment, discrimination, fraud, safety concerns or personal-data exposure must be triaged under the applicable complaint and safety process. Preserve evidence and provide a fair response/appeal path. Moderation must not be used to suppress legitimate criticism or enable retaliation.
+
+The calculated average must derive from eligible review records and be displayed with the review count. Do not fabricate, purchase or manually assign ratings. Cancelled enquiries and uncompleted jobs do not automatically qualify for service-quality reviews. Detailed product rules are in `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md`.
+
+This addition is a product/governance direction baseline and does not claim that review submission, moderation or reputation calculations are implemented.
