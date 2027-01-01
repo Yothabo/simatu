@@ -1614,6 +1614,16 @@
             "src/features/admin/components/admin-login/AdminLoginWordmark.tsx",
             "src/features/admin/components/skeleton/SkeletonBlock.tsx"
           ]
+        },
+        {
+          "note": "Production build exposed one stale stylesheet import in the client workspace barrel after the old homepage design-system folder was removed. Removed that import because the canonical foundation stylesheet is now loaded once from src/app/main.tsx. This prevents workspace-level duplicate CSS ownership and resolves the missing-path build error.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:38:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; stale homepage CSS import removed; build re-verification pending",
+          "changedFiles": [
+            "src/workspaces/client/index.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1925,7 +1935,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:32:00+02:00",
+      "updatedAt": "2027-01-01T23:38:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
