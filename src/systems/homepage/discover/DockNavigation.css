@@ -4,3 +4,5 @@
         @keyframes simatu-more-rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
         @media(prefers-reduced-motion:reduce){}
         .simatu-nav-button:hover,.simatu-nav-button:active{background:transparent;color:var(--hp-color-text-muted);transform:none}.simatu-nav-button[aria-expanded='true'],.simatu-nav-button.is-active{color:#fff}
+
+.simatu-nav-button{font-size:var(--hp-font-size-xs)}
