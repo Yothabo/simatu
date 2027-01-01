@@ -720,3 +720,34 @@ Until approved, implementations must use the simplest architecture that meets th
 This document remains a draft until reviewed and approved by the Platform Owner.
 
 Approval must confirm that the search rules align with the platform's product catalogue, store operating model, security architecture, API standards, and data governance requirements.
+
+
+---
+
+## 25. Service-provider discovery and fair matching baseline
+
+**Current product authority:** `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md`. This service-only section supersedes the retail catalogue, product ranking and store-isolation examples above for active Simatu marketplace discovery.
+
+### 25.1 Smart Chat purpose
+
+Smart Chat is a specialised service-discovery and provider-matching interface, not a general-purpose chatbot. It interprets service requirements, asks focused clarifying questions, queries authoritative provider capability and availability data, and presents suitable matches. The universal composer routes client intent across Simatu capabilities; it is not synonymous with Smart Chat.
+
+### 25.2 Eligibility, preferences and ranking
+
+Separate hard eligibility requirements from preferences and ranking signals. Hard requirements may include service capability, practical service coverage, appointment mode, availability/capacity, account standing and any applicable legal or safety constraints. Preferences may include distance, budget, time, provider specialisation and review history.
+
+Distance is a ranking and disclosure factor, not an automatic exclusion when a provider can reasonably serve the job and is willing to travel. Clearly identify providers outside the client's preferred area and disclose known travel costs or uncertainty. Do not send requests to providers outside their practical service coverage merely to increase exposure.
+
+Fair exposure controls should give eligible providers a reasonable opportunity, including newer providers and providers farther away. Do not rank solely by cheapest price or treat a small review history as evidence of poor quality.
+
+### 25.3 Client-controlled distribution
+
+Clients choose an individual provider or a selected group of providers to invite. Do not broadcast detailed requests to all providers in a broad radius. Provider invitations are opportunities to respond, not obligations to accept. A provider response or quotation is not a confirmed booking.
+
+### 25.4 Guest discovery and privacy
+
+Guests may use discovery and compare public provider information before registering. Account creation and email verification are required before an enquiry is delivered to providers. Use approximate location for initial discovery where possible; exact service location is restricted to the selected provider when necessary and authorised. See the client discovery/trust/privacy model for the full account, privacy and retention baseline.
+
+### 25.5 Review signals
+
+Reviews are two-sided and tied to genuine completed service engagements. A rating requires written feedback. Display calculated averages alongside review counts. Review history may inform matching but must not be the sole ranking signal; new providers must not be automatically disadvantaged for having limited history.
