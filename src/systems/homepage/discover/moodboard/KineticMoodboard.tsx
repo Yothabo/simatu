@@ -227,6 +227,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         category={selectedCategoryItem?.category || ''}
         subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
         onHome={returnToMoodboard}
+        onExploreRandomly={exploreRandomly}
         savedDiscoveries={savedDiscoveries}
         recentCategories={recentCategories}
         onSavedDiscoverySelect={openDiscovery}
