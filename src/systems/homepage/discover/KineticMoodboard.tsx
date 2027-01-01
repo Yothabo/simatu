@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
 import { useMoodboardNavigation } from './hooks/useMoodboardNavigation';
+import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../shared/components/SharedImage';
@@ -105,27 +106,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const motion = subcategoryTrackMotionRef.current;
     if (motion.resetTimer !== null) clearTimeout(motion.resetTimer);
   }, []);
-  const [savedDiscoveries, setSavedDiscoveries] = useState<MoodboardItem[]>(() => {
-    try {
-      const stored = localStorage.getItem('simatu-saved-discoveries');
-      const parsed = stored ? JSON.parse(stored) : [];
-      return Array.isArray(parsed) ? parsed as MoodboardItem[] : [];
-    } catch { return []; }
-  });
-  const [recentCategoryNames, setRecentCategoryNames] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem('simatu-recent-discovery-categories');
-      const parsed = stored ? JSON.parse(stored) : [];
-      return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
-    } catch { return []; }
-  });
-  const recordVisitedCategory = (category: string) => {
-    setRecentCategoryNames((current) => {
-      const next = [category, ...current.filter((name) => name !== category)].slice(0, 50);
-      try { localStorage.setItem('simatu-recent-discovery-categories', JSON.stringify(next)); } catch {}
-      return next;
-    });
-  };
+  const { savedDiscoveries, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery } = useMoodboardPersistence();
   const {
     selectedCategory,
     selectedSubcategory,
@@ -198,14 +179,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const selectedCategoryItem = selectedCategory ? marketItems.find((market) => market.category === selectedCategory) : undefined;
   const isSelectedCategorySaved = Boolean(selectedCategoryItem && savedDiscoveries.some((item) => item.id === selectedCategoryItem.id));
   const toggleSelectedCategorySave = () => {
-    if (!selectedCategoryItem) return;
-    setSavedDiscoveries((current) => {
-      const next = current.some((item) => item.id === selectedCategoryItem.id)
-        ? current.filter((item) => item.id !== selectedCategoryItem.id)
-        : [...current, selectedCategoryItem];
-      try { localStorage.setItem('simatu-saved-discoveries', JSON.stringify(next)); } catch {}
-      return next;
-    });
+    if (selectedCategoryItem) toggleSavedDiscovery(selectedCategoryItem);
   };
   const shareSelectedCategory = async () => {
     if (!selectedCategoryItem) return;
