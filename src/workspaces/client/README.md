@@ -8,7 +8,7 @@ The client workspace is the service-seeker experience.
 - Service taxonomy browsing and contextual search.
 - Aggregate market summary followed by identified provider results.
 - Client-controlled provider selection and enquiry submission.
-- Provider conversations, offer review and client-authorised counteroffers.
+- Provider Chats presentation (currently local preview-only), future offer review and client-authorised counteroffers.
 - Booking, calendar, reminders, saved services, activity and account settings.
 - Client safety, privacy and support experiences.
 
