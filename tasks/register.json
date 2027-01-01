@@ -1025,6 +1025,16 @@
             "src/systems/homepage/discover/moodboard/index.ts",
             "src/systems/homepage/index.ts"
           ]
+        },
+        {
+          "note": "Recorded the discovery taxonomy regression test updated to read the relocated Moodboard feature entrypoint and its extracted taxonomy hook. The previous verification attempt was blocked only by the task scope ledger omitting this test path; no test assertion or application failure occurred in that run.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:05:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; test path ledger corrected; full verification rerun required",
+          "changedFiles": [
+            "tests/unit/discovery-taxonomy.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1128,7 +1138,8 @@
         "src/systems/homepage/index.ts",
         "tests/task-controller.test.mjs",
         "tests/unit/ConversationPanel.test.tsx",
-        "tests/unit/KineticMoodboard.test.tsx"
+        "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/discovery-taxonomy.test.ts"
       ],
       "verification": {
         "checks": []
@@ -1145,7 +1156,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T19:20:00.000+02:00",
+      "updatedAt": "2027-01-01T20:05:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [],
