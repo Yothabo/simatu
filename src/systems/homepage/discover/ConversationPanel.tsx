@@ -219,7 +219,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   }, [activeConversationId, threadOpen]);
 
   useEffect(() => () => {
-    attachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    attachmentUrlsRef.current.forEach((url) => { if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url); });
     attachmentUrlsRef.current = [];
   }, []);
 

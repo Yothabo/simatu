@@ -29,8 +29,10 @@ export const DockPanelBody: React.FC<DockPanelRegionProps> = ({ children, classN
   </div>
 );
 
-export const DockPanelFooter: React.FC<Omit<DockPanelRegionProps, 'scrollable' | 'role' | 'ariaLabel'>> = ({ children, className = '' }) => (
-  <div className={`simatu-dock-panel-footer ${className}`}>{children}</div>
+interface DockPanelFooterProps { children: React.ReactNode; className?: string; ariaHidden?: boolean; }
+
+export const DockPanelFooter: React.FC<DockPanelFooterProps> = ({ children, className = '', ariaHidden }) => (
+  <div className={`simatu-dock-panel-footer ${className}`} aria-hidden={ariaHidden}>{children}</div>
 );
 
 export const DockPanelTabs: React.FC<Omit<DockPanelRegionProps, 'scrollable' | 'role' | 'ariaLabel'>> = ({ children, className = '' }) => (
