@@ -673,13 +673,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-activity-status{color:var(--hp-color-text);font-weight:var(--hp-font-weight-medium)}
 
-        .simatu-thinking-stars{position:relative;display:inline-grid;place-items:center;flex:0 0 26px;width:26px;height:26px;vertical-align:middle;isolation:isolate}
-        .simatu-thinking-stars svg{position:absolute;display:block;width:1em;height:1em;transform-origin:center;animation:simatu-stars-interchange 1.8s ease-in-out infinite}
-        .simatu-thinking-stars svg+svg{animation-name:simatu-stars-interchange-reverse}
-        @keyframes simatu-stars-interchange{0%,100%{transform:translateX(-5px) scale(.86) rotate(-12deg);opacity:.72}50%{transform:translateX(5px) scale(1.12) rotate(12deg);opacity:1}}
-        @keyframes simatu-stars-interchange-reverse{0%,100%{transform:translateX(5px) scale(1.12) rotate(12deg);opacity:1}50%{transform:translateX(-5px) scale(.86) rotate(-12deg);opacity:.72}}
-        @media(prefers-reduced-motion:reduce){.simatu-thinking-stars svg{animation:none}.simatu-thinking-stars svg:first-child{transform:translateX(-3px)}.simatu-thinking-stars svg+svg{transform:translateX(3px)}}
-        .simatu-smart-chat-nav{position:relative;z-index:1;height:52px;transform:scale(1.12);color:var(--hp-color-text)}.simatu-smart-chat-nav .simatu-thinking-stars{width:32px;height:32px}.simatu-smart-chat-nav .simatu-thinking-stars svg{font-size:29px}
+        .simatu-thinking-stars{position:relative;display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;vertical-align:middle;isolation:isolate;color:inherit}
+        .simatu-thinking-stars svg{position:absolute;display:block;width:1em;height:1em;transform-origin:center;color:currentColor;fill:currentColor;opacity:1}
+        .simatu-thinking-stars svg:first-child{transform:translateX(-2px) scale(1.18)}
+        .simatu-thinking-stars svg+svg{transform:translateX(2px) scale(1.18)}
+        .simatu-smart-chat-nav{position:relative;z-index:1;height:52px;transform:scale(1.12);color:var(--hp-color-text)}.simatu-smart-chat-nav .simatu-thinking-stars{width:36px;height:36px}.simatu-smart-chat-nav .simatu-thinking-stars svg{font-size:32px}
         .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:0;background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .16s ease}
         .simatu-nav-button svg{font-size:17px}
