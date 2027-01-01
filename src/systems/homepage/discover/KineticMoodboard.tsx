@@ -201,7 +201,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     });
     setSelectedSubcategory(null);
     setCarouselEntrySubcategory(null);
-    setSearchQuery("");
   };
   const returnToMoodboard = () => {
     if (selectedCategory && window.history.state?.[categoryHistoryState]) {
@@ -209,7 +208,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       return;
     }
     setSelectedCategory(null);
-    setSearchQuery("");
     try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
   };
   const openDiscovery = (item: MoodboardItem) => {
@@ -225,7 +223,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const handlePopState = () => {
       setSelectedCategory(null);
       setSelectedSubcategory(null);
-      setSearchQuery("");
     };
     const handleKeyboard = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -244,7 +241,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       window.removeEventListener('keydown', handleKeyboard);
     };
   }, [selectedCategory, adminMode]);
-  useEffect(() => { if (colorReveal) setSearchDismissed(false); }, [colorReveal]);
   // The canonical local taxonomy and 64-tile manifest are the render source.
   // Database discovery metadata may decorate these tiles, but never gates them.
   const [marketItems, setMarketItems] = useState<MoodboardItem[]>(DISCOVERY_MARKETS);
