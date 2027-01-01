@@ -44,4 +44,12 @@ describe('shared anchored floating dialog', () => {
     expect(composer).toContain("aria-expanded={chatAttachmentOpen}");
     expect(composer).toContain("onClick={onAttachmentToggle}");
   });
+
+  it('closes attachments through an explicit close action without a competing outside-click toggle', () => {
+    const dock = read('src/systems/homepage/discover/dock/Dock.tsx');
+    const interactions = read('src/systems/homepage/discover/dock/hooks/useDockInteractions.ts');
+    expect(composer).toContain('onClose={onAttachmentClose}');
+    expect(dock).toContain('onAttachmentClose={() => setChatAttachmentOpen(false)}');
+    expect(interactions).not.toContain('if (dockPanel !== \'attachments\' && !chatAttachmentOpen) return');
+  });
 });
