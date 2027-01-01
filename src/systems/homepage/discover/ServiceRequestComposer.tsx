@@ -2,14 +2,13 @@ import './ServiceRequestComposer.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { clientSupabase } from '../../../utils/client-supabase';
 import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisH, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaQuestionCircle, FaRandom, FaShieldAlt, FaThLarge, FaTimes, FaUser, FaCog } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
 import type { AssistantConversation, AssistantMessage } from './panels/smart-chat/smart-chat.types';
-import type { CalendarEntry, CalendarNotification } from './panels/calendar/calendar.types';
+import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
 
 export interface ServiceRequestDraft {
@@ -22,10 +21,6 @@ export interface ServiceRequestDraft {
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
 
-const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
-const formatCalendarTime = (value: string, timezone: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
-const calendarDateKey = (value: string, timezone: string) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).format(new Date(value));
-const formatCalendarStatus = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 const createAssistantConversationTitle = (message: string) => {
   const normalized = message.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
   if (!normalized) return 'Photo request';
@@ -35,8 +30,6 @@ const createAssistantConversationTitle = (message: string) => {
   return title.slice(0, wordBoundary > 24 ? wordBoundary : 55).trimEnd() + '…';
 };
 
-const toDateKey = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-const formatBookingDate = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 
 
@@ -97,22 +90,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
-  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => toDateKey(new Date()));
-  const [calendarEntries, setCalendarEntries] = useState<CalendarEntry[]>([]);
-  const [calendarNotifications, setCalendarNotifications] = useState<CalendarNotification[]>([]);
-  const [calendarLoading, setCalendarLoading] = useState(false);
-  const [calendarSignedIn, setCalendarSignedIn] = useState(false);
-  const [calendarEmail, setCalendarEmail] = useState('');
-  const [calendarAuthLoading, setCalendarAuthLoading] = useState(false);
-  const [calendarAuthMessage, setCalendarAuthMessage] = useState('');
-  const [calendarError, setCalendarError] = useState('');
-  const [calendarTitle, setCalendarTitle] = useState('');
-  const [calendarDescription, setCalendarDescription] = useState('');
-  const [calendarFormDate, setCalendarFormDate] = useState(() => toDateKey(new Date()));
-  const [calendarTime, setCalendarTime] = useState(defaultCalendarTime);
-  const [calendarReminder, setCalendarReminder] = useState('30');
-  const [editingCalendarEntryId, setEditingCalendarEntryId] = useState<string | null>(null);
+  const calendar = useClientCalendar(dockPanel === 'recent');
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -207,14 +185,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   }, []);
 
   const libraryPanelOpen = dockPanel === 'saved';
-  const calendarDays = useMemo(() => {
-    const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
-    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
-    return [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
-  }, [calendarMonth]);
-  const selectedEntries = calendarEntries.filter((entry) => calendarDateKey(entry.startsAt, entry.timezone) === selectedCalendarDate).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  const todayCalendarDate = toDateKey(new Date());
-  const monthLabel = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
 
   useLayoutEffect(() => {
     const dock = attachmentMenuRef.current;
@@ -249,170 +220,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useEffect(() => {
     if (libraryPanelOpen) setLibraryPanelVisible(true);
   }, [libraryPanelOpen]);
-
-  const loadCalendar = React.useCallback(async (sessionToken?: string) => {
-    setCalendarLoading(true);
-    setCalendarError('');
-    try {
-      const token = sessionToken || (clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined);
-      if (!token) {
-        setCalendarSignedIn(false);
-        setCalendarEntries([]);
-        setCalendarNotifications([]);
-        setCalendarError('');
-        return;
-      }
-      setCalendarSignedIn(true);
-      const response = await fetch('/api/calendar', { headers: { Authorization: 'Bearer ' + token } });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        if (response.status === 401) setCalendarSignedIn(false);
-        throw new Error(payload.error || 'I couldn’t load your calendar.');
-      }
-      setCalendarEntries(Array.isArray(payload.entries) ? payload.entries : []);
-      setCalendarNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
-    } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'I couldn’t load your calendar.');
-    } finally {
-      setCalendarLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (dockPanel === 'recent') void loadCalendar();
-  }, [dockPanel, loadCalendar]);
-
-  useEffect(() => {
-    if (!clientSupabase) return;
-    const { data: { subscription } } = clientSupabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.access_token && dockPanel === 'recent') void loadCalendar(session.access_token);
-      if (!session) {
-        setCalendarSignedIn(false);
-        setCalendarEntries([]);
-        setCalendarNotifications([]);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [dockPanel, loadCalendar]);
-
-  const sendCalendarSignInLink = async () => {
-    const email = calendarEmail.trim().toLowerCase();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setCalendarAuthMessage('Enter a valid email address.');
-      return;
-    }
-    if (!clientSupabase) {
-      setCalendarAuthMessage('Client sign-in is not configured in this environment.');
-      return;
-    }
-    setCalendarAuthLoading(true);
-    setCalendarAuthMessage('');
-    try {
-      const { error } = await clientSupabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: window.location.origin,
-        },
-      });
-      if (error) throw error;
-      setCalendarAuthMessage('Check your email for a secure sign-in link. Open it on this device to access your calendar.');
-    } catch (error) {
-      setCalendarAuthMessage(error instanceof Error ? error.message : 'I couldn’t send the sign-in link.');
-    } finally {
-      setCalendarAuthLoading(false);
-    }
-  };
-
-  const selectCalendarDate = (dateKey: string) => {
-    setSelectedCalendarDate(dateKey);
-    setCalendarFormDate(dateKey);
-    setEditingCalendarEntryId(null);
-    setCalendarTitle('');
-    setCalendarDescription('');
-    setCalendarTime(defaultCalendarTime());
-    setCalendarReminder('30');
-    setCalendarError('');
-  };
-
-  const saveCalendarPlan = async () => {
-    if (!calendarTitle.trim()) {
-      setCalendarError('Add a name for your plan.');
-      return;
-    }
-    const localStart = new Date(calendarFormDate + 'T' + calendarTime + ':00');
-    if (!Number.isFinite(localStart.getTime()) || localStart <= new Date()) {
-      setCalendarError('Choose a future date and time.');
-      return;
-    }
-    try {
-      const token = clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined;
-      if (!token) throw new Error('Sign in to save a calendar plan.');
-      const response = await fetch(editingCalendarEntryId ? '/api/calendar?id=' + encodeURIComponent(editingCalendarEntryId) : '/api/calendar', {
-        method: editingCalendarEntryId ? 'PATCH' : 'POST',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: calendarTitle.trim(),
-          description: calendarDescription.trim(),
-          startsAt: localStart.toISOString(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Johannesburg',
-          reminderMinutesBefore: calendarReminder === '' ? null : Number(calendarReminder),
-        }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'I couldn’t save this plan.');
-      const savedDate = calendarFormDate;
-      setEditingCalendarEntryId(null);
-      setCalendarTitle('');
-      setCalendarDescription('');
-      await loadCalendar();
-      selectCalendarDate(savedDate);
-    } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'I couldn’t save this plan.');
-    }
-  };
-
-  const editCalendarPlan = (entry: CalendarEntry) => {
-    setEditingCalendarEntryId(entry.id);
-    setCalendarTitle(entry.title);
-    setCalendarDescription(entry.description || '');
-    setCalendarFormDate(toDateKey(new Date(entry.startsAt)));
-    setCalendarTime(new Date(entry.startsAt).toTimeString().slice(0, 5));
-    setCalendarReminder(entry.reminderMinutesBefore === null ? '' : String(entry.reminderMinutesBefore));
-    setCalendarError('');
-  };
-
-  const updateCalendarPlanStatus = async (entry: CalendarEntry, status: 'completed' | 'cancelled') => {
-    try {
-      const token = clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined;
-      if (!token) throw new Error('Sign in to update this plan.');
-      const response = await fetch('/api/calendar?id=' + encodeURIComponent(entry.id), {
-        method: 'PATCH',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'I couldn’t update this plan.');
-      await loadCalendar();
-    } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'I couldn’t update this plan.');
-    }
-  };
-
-  const deleteCalendarPlan = async (entry: CalendarEntry) => {
-    try {
-      const token = clientSupabase ? (await clientSupabase.auth.getSession()).data.session?.access_token : undefined;
-      if (!token) throw new Error('Sign in to remove this plan.');
-      const response = await fetch('/api/calendar?id=' + encodeURIComponent(entry.id), {
-        method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'I couldn’t remove this plan.');
-      await loadCalendar();
-    } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'I couldn’t remove this plan.');
-    }
-  };
 
   useEffect(() => {
     onLibraryPanelChange?.(libraryPanelVisible);
@@ -629,19 +436,19 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             }}
           />}
           {dockPanel === 'recent' && <CalendarPanel
-            calendarMonth={calendarMonth}
-            monthLabel={monthLabel}
-            calendarDays={calendarDays}
-            calendarEntries={calendarEntries}
-            calendarError={calendarError}
-            calendarLoading={calendarLoading}
-            selectedEntries={selectedEntries}
-            selectedCalendarDate={selectedCalendarDate}
-            todayCalendarDate={todayCalendarDate}
-            calendarNotifications={calendarNotifications}
-            onPreviousMonth={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-            onNextMonth={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-            onSelectDate={selectCalendarDate}
+            calendarMonth={calendar.calendarMonth}
+            monthLabel={calendar.monthLabel}
+            calendarDays={calendar.calendarDays}
+            calendarEntries={calendar.calendarEntries}
+            calendarError={calendar.calendarError}
+            calendarLoading={calendar.calendarLoading}
+            selectedEntries={calendar.selectedEntries}
+            selectedCalendarDate={calendar.selectedCalendarDate}
+            todayCalendarDate={calendar.todayCalendarDate}
+            calendarNotifications={calendar.calendarNotifications}
+            onPreviousMonth={() => calendar.setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}
+            onNextMonth={() => calendar.setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}
+            onSelectDate={calendar.selectCalendarDate}
           />}
         </div>
       </div>
