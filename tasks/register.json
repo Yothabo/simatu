@@ -42,6 +42,7 @@
         "tests/unit/dock-floating-panel-style.test.tsx",
         "tests/unit/dock-icon-system.test.ts",
         "tests/unit/dock-more-menu-layout.test.tsx",
+        "tests/unit/dock-navigation-exclusivity.test.ts",
         "tests/unit/dock-panel-header.test.ts",
         "tests/unit/dock-panel-motion.test.ts"
       ],
@@ -319,6 +320,17 @@
             "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
             "tests/unit/dock-icon-system.test.ts"
           ]
+        },
+        {
+          "note": "Enforced exclusive dock surface transitions. Explore now closes the currently open Calendar, Smart Chat, Provider Chats or More surface, closes the attachment dialog, clears persistent active state, and only then invokes the existing random discovery callback. Switching between persistent panel tabs closes More and attachment first; opening More closes the expanded panel and attachment; Home navigation also clears open surfaces. Added regression tests covering Explore dismissal order, mutually exclusive panel switching, More opening, and active-state semantics. No panel content, animation, or visual styling changed.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T08:35:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; dock panel transitions exclusive; Explore remains a one-shot action; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/Dock.tsx",
+            "tests/unit/dock-navigation-exclusivity.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -349,6 +361,7 @@
         "tests/unit/dock-floating-panel-style.test.tsx",
         "tests/unit/dock-icon-system.test.ts",
         "tests/unit/dock-more-menu-layout.test.tsx",
+        "tests/unit/dock-navigation-exclusivity.test.ts",
         "tests/unit/dock-panel-header.test.ts",
         "tests/unit/dock-panel-motion.test.ts"
       ],
@@ -358,7 +371,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T08:00:00+02:00",
+      "updatedAt": "2027-01-02T08:35:00+02:00",
       "dependsOn": []
     },
     {
