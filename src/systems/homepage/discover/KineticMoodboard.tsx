@@ -862,7 +862,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                 ))}
               </div>
             </section>
-          )}}
+          )}
         </div>
       )}
 
