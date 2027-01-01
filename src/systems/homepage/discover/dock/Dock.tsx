@@ -20,6 +20,7 @@ type ServiceRequestComposerProps = DockProps;
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
   const [description, setDescription] = useState('');
   const discoveryPlaceholder = useMemo(() => getDiscoveryPlaceholder(category, subcategory), [category, subcategory]);
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
@@ -132,11 +133,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         onSubmit={submit}
       />
 
-      <MoreMenu open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} />
+      <MoreMenu open={moreMenuOpen} anchorRef={moreButtonRef} onClose={() => setMoreMenuOpen(false)} />
       <DockNavigation
         category={category}
         dockPanel={dockPanel}
         moreMenuOpen={moreMenuOpen}
+        moreButtonRef={moreButtonRef}
         assistantConversationOpen={assistantConversationOpen}
         onMoodboard={category ? onHome || (() => undefined) : exploreRandomly}
         onCalendar={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}
