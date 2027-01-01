@@ -23,7 +23,7 @@ function importsIn(source) {
   return [...source.matchAll(pattern)].map((match) => match[1]);
 }
 
-// The only active application system is the Moodboard homepage.
+// The client discovery system remains a public implementation boundary.
 if (!exists('src/systems/homepage/index.ts')) {
   errors.push('The Moodboard homepage must expose src/systems/homepage/index.ts.');
 }
@@ -65,6 +65,26 @@ for (const file of collectFiles(workspacesRoot)) {
     if (!target.startsWith('..') && target !== '' &&
         target.split(path.sep)[0] !== path.relative(workspacesRoot, file).split(path.sep)[0]) {
       errors.push(path.relative(process.cwd(), file) + ' must not import another participant workspace (' + specifier + ').');
+    }
+  }
+}
+
+// New service-domain consumers must not depend on the retired marketplace namespace.
+const legacyDomainFiles = collectFiles(path.join(sourceRoot, 'domain', 'marketplace'));
+const allowedLegacyDomainFacades = new Set([
+  path.resolve('src/domain/marketplace/service-taxonomy.ts'),
+  path.resolve('src/domain/marketplace/service-discovery-search.ts'),
+]);
+for (const file of legacyDomainFiles) {
+  if (!allowedLegacyDomainFacades.has(path.resolve(file))) {
+    errors.push(path.relative(process.cwd(), file) + ' is not an approved service-domain compatibility facade.');
+  }
+}
+for (const file of collectFiles(sourceRoot)) {
+  if (allowedLegacyDomainFacades.has(path.resolve(file))) continue;
+  for (const specifier of importsIn(fs.readFileSync(file, 'utf8'))) {
+    if (specifier.includes('/domain/marketplace/')) {
+      errors.push(path.relative(process.cwd(), file) + ' must import service-domain modules from src/domain/services (' + specifier + ').');
     }
   }
 }
