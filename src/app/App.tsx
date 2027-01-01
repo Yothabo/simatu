@@ -12,6 +12,7 @@ const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
 const AdminPage = React.lazy(() => import('../pages/admin/AdminPage'));
 const ActivityHistoryPage = React.lazy(() => import('../systems/homepage/pages/ActivityHistoryPage'));
+const ClientAccountPages = React.lazy(() => import('../systems/homepage/pages/ClientAccountPages'));
 
 function RouteLoadingFallback() {
   return (
@@ -32,6 +33,11 @@ function AppRoutes() {
           <Route path="/" element={<DiscoveryPage />} />
           <Route path="/activity" element={<ActivityHistoryPage />} />
           <Route path="/activity/:type" element={<ActivityHistoryPage />} />
+          <Route path="/saved" element={<ClientAccountPages />} />
+          <Route path="/profile" element={<ClientAccountPages />} />
+          <Route path="/settings" element={<ClientAccountPages />} />
+          <Route path="/help" element={<ClientAccountPages />} />
+          <Route path="/contact" element={<ClientAccountPages />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="*" element={<NotFound />} />
