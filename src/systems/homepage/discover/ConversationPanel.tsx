@@ -108,7 +108,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   const [threadOpen, setThreadOpen] = useState(false);
   const [messageActionsId, setMessageActionsId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
-  const attachmentUrlsRef = useRef<string[]>([]);
+  const attachmentUrlsRef = useRef<string[]>([]);\n  const responseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) || null,
     [activeConversationId, conversations],
