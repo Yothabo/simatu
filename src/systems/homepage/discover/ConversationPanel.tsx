@@ -148,15 +148,15 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
         ? { ...conversation, preview: body || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), previewTime: 'Now', messages: [...conversation.messages, message] }
         : conversation));
-      setRequestStatus('Checking Simatu Intelligence…');
+      setRequestStatus('I'm not connected to this chat yet…');
       if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
       responseTimerRef.current = setTimeout(() => {
-        setRequestStatus('Retrying connection…');
+        setRequestStatus('I still can't reach your service provider…');
         responseTimerRef.current = setTimeout(() => {
           const unavailableMessage: DemoMessage = {
             id: 'assistant-unavailable-' + Date.now().toString(36),
             sender: 'provider',
-            body: 'Simatu Intelligence is not configured yet. Your message was added to this local conversation preview, but no AI processing took place.',
+            body: 'I can't reply to this message yet. I've only added it to this local conversation preview; it hasn't been sent to your service provider.',
             time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date()),
             delivery: 'delivered',
           };
@@ -189,7 +189,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         if (conversation.id !== activeConversationId) return conversation;
         const messages = conversation.messages.map((message) => message.id === messageId && message.sender === 'client' && !message.deleted && message.createdAt && Date.now() - message.createdAt <= 5 * 60 * 1000 ? { ...message, body: text, edited: true } : message);
         const lastMessage = messages[messages.length - 1];
-        return { ...conversation, messages, preview: lastMessage?.deleted ? 'This message was deleted' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
+        return { ...conversation, messages, preview: lastMessage?.deleted ? 'You deleted this message' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
       }));
       setEditingMessageId(null);
       setMessageActionsId(null);
@@ -201,7 +201,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         if (conversation.id !== activeConversationId) return conversation;
         const messages = conversation.messages.map((message) => message.id === messageId && message.sender === 'client' ? { ...message, body: '', attachments: [], deleted: true } : message);
         const lastMessage = messages[messages.length - 1];
-        return { ...conversation, messages, preview: lastMessage?.deleted ? 'This message was deleted' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
+        return { ...conversation, messages, preview: lastMessage?.deleted ? 'You deleted this message' : (lastMessage?.body || (lastMessage?.attachments?.length ? (lastMessage.attachments.length === 1 ? 'Photo' : `${lastMessage.attachments.length} photos`) : conversation.preview)) };
       }));
       setEditingMessageId(null);
       setMessageActionsId(null);
@@ -225,7 +225,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
   }, []);
 
   return (
-    <section className={`simatu-conversations-panel ${threadOpen ? "is-thread-open" : ""}`} aria-label="Chats">
+    <section className={`simatu-conversations-panel ${threadOpen ? "is-thread-open" : ""}`} aria-label="Your conversations">
       <style>{`
         .simatu-conversations-panel{position:relative;display:block;width:100%;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-width:0;overflow:hidden;padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
         .simatu-conversations-view{position:absolute;top:4px;bottom:8px;left:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
@@ -286,9 +286,9 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       `}</style>
 
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
-        <DockPanelHeader icon={<FaComments />} title="Chats" optionsLabel="Chat list options" />
+        <DockPanelHeader icon={<FaComments />} title="Your conversations" optionsLabel="Conversation options" />
         <DockPanelBody className="simatu-conversation-list-body">
-          <nav className="simatu-conversation-list" aria-label="Chats">
+          <nav className="simatu-conversation-list" aria-label="Your conversations">
           {conversations.map((conversation) => {
             const lastMessage = conversation.messages[conversation.messages.length - 1];
             return <button key={conversation.id} type="button" className="simatu-conversation-item" onClick={() => selectConversation(conversation.id)} tabIndex={threadOpen ? -1 : 0}>
@@ -312,8 +312,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.provider + " conversation"}>
           <SharedDockPanelHeader
             title={activeConversation.provider}
-            leading={<button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
-            action={<button type="button" className="simatu-dock-panel-header-options" aria-label="Chat options" title="Chat options"><FaEllipsisV aria-hidden="true" /></button>}
+            leading={<button type="button" className="simatu-conversation-back" aria-label="Back to conversations" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
+            action={<button type="button" className="simatu-dock-panel-header-options" aria-label="Conversation options" title="Conversation options"><FaEllipsisV aria-hidden="true" /></button>}
           />
           <DockPanelBody className="simatu-conversation-messages" role="log" ariaLabel="Messages">
             {activeConversation.messages.map((message) => {
@@ -326,7 +326,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
                   <button type="button" title="Delete" aria-label="Delete message" onClick={() => window.dispatchEvent(new CustomEvent('simatu:chat-delete', { detail: { messageId: message.id } }))}><FaTrash aria-hidden="true" /></button>
                 </div>}
                 {!message.deleted && message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt="Image attachment" loading="lazy" />)}</div> : null}
-                {message.deleted ? <span className="simatu-message-deleted">This message was deleted</span> : <>{message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}{message.edited && <span className="simatu-message-edited">edited</span>}</>}
+                {message.deleted ? <span className="simatu-message-deleted">You deleted this message</span> : <>{message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}{message.edited && <span className="simatu-message-edited">edited</span>}</>}
                 <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
               </div>;
             })}
