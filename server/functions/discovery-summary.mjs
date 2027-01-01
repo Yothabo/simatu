@@ -18,8 +18,8 @@ const pool = new Pool({
 });
 
 export default async function discoverySummary(request) {
-  if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
-  const input = parseDiscoveryInput(request);
+  if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });
+  const input = await parseDiscoveryInput(request);
   if (input.error) return json({ error: input.error }, 400);
 
   try {
