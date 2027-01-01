@@ -92,6 +92,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const dockPanelRef = useRef<HTMLDivElement>(null);
   const dockAnimationRef = useRef<Animation | null>(null);
   const dockStartHeightRef = useRef<number | null>(null);
+  const [panelSlide, setPanelSlide] = useState<{ phase: 'enter' | 'exit'; direction: 'next' | 'previous' } | null>(null);
+  const panelTransitionTimerRef = useRef<number | null>(null);
+  const panelTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   useEffect(() => () => {
     assistantAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -354,8 +357,37 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   }, [libraryPanelVisible, onLibraryPanelChange]);
 
   const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null) => {
+    if (panelTransitionTimerRef.current !== null) {
+      window.clearTimeout(panelTransitionTimerRef.current);
+      panelTransitionTimerRef.current = null;
+    }
+    const navigablePanels = ['recent', 'assistant', 'conversations'] as const;
+    const currentIndex = navigablePanels.indexOf(dockPanel as typeof navigablePanels[number]);
+    const nextIndex = navigablePanels.indexOf(nextPanel as typeof navigablePanels[number]);
+    const isPanelNavigation = currentIndex >= 0 && (nextIndex >= 0 || nextPanel === null);
+    const direction = nextIndex >= 0 && currentIndex >= 0 && nextIndex < currentIndex ? 'previous' : 'next';
+
+    if (isPanelNavigation && dockPanel !== nextPanel) {
+      setPanelSlide({ phase: 'exit', direction });
+      panelTransitionTimerRef.current = window.setTimeout(() => {
+        if (nextPanel !== 'conversations') setChatThreadOpen(false);
+        if (nextPanel !== 'assistant') setAssistantThreadOpen(false);
+        const element = dockPanelRef.current;
+        if (element) {
+          const currentHeight = element.getBoundingClientRect().height;
+          dockAnimationRef.current?.cancel();
+          dockAnimationRef.current = null;
+          element.style.height = `${currentHeight}px`;
+          dockStartHeightRef.current = currentHeight;
+        }
+        setDockPanel(nextPanel);
+        setPanelSlide(nextPanel ? { phase: 'enter', direction } : null);
+        panelTransitionTimerRef.current = null;
+      }, 150);
+      return;
+    }
+
     if (nextPanel !== 'conversations') setChatThreadOpen(false);
-    // Ask Simatu always opens on its conversation list; users choose a thread from there.
     if (nextPanel !== 'assistant') setAssistantThreadOpen(false);
     const element = dockPanelRef.current;
     if (element) {
@@ -365,8 +397,47 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       element.style.height = `${currentHeight}px`;
       dockStartHeightRef.current = currentHeight;
     }
+    setPanelSlide(nextPanel ? { phase: 'enter', direction } : null);
     setDockPanel(nextPanel);
   };
+
+  const handlePanelTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!['recent', 'assistant', 'conversations'].includes(dockPanel || '')) {
+      panelTouchStartRef.current = null;
+      return;
+    }
+    const target = event.target as HTMLElement;
+    if (target.closest('button,input,textarea,select,[role="button"],[contenteditable="true"]')) {
+      panelTouchStartRef.current = null;
+      return;
+    }
+    const horizontalScroller = target.closest<HTMLElement>('[data-horizontal-scroll],.simatu-calendar-month,.simatu-assistant-history');
+    if (horizontalScroller && horizontalScroller.scrollWidth > horizontalScroller.clientWidth + 4) {
+      panelTouchStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    panelTouchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handlePanelTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = panelTouchStartRef.current;
+    panelTouchStartRef.current = null;
+    if (!start || !event.changedTouches.length) return;
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 58 || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) return;
+    const panels = ['recent', 'assistant', 'conversations'] as const;
+    const currentIndex = panels.indexOf(dockPanel as typeof panels[number]);
+    if (currentIndex < 0) return;
+    const nextIndex = Math.max(0, Math.min(panels.length - 1, currentIndex + (deltaX < 0 ? 1 : -1)));
+    if (nextIndex !== currentIndex) setDockPanelSmoothly(panels[nextIndex]);
+  };
+
+  useEffect(() => () => {
+    if (panelTransitionTimerRef.current !== null) window.clearTimeout(panelTransitionTimerRef.current);
+  }, []);
 
   useLayoutEffect(() => {
     const element = dockPanelRef.current;
@@ -573,6 +644,16 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-client-nav{margin:0}.simatu-client-dock.is-expanded:has(.simatu-library-panel[aria-label="Calendar"])>.simatu-client-nav{margin-top:0}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
         .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+        .simatu-attachment-expansion-inner{touch-action:pan-y}
+        .simatu-attachment-expansion-inner.is-sliding-next{animation:simatu-dock-panel-enter-next .22s cubic-bezier(.16,1,.3,1) both}
+        .simatu-attachment-expansion-inner.is-sliding-previous{animation:simatu-dock-panel-enter-previous .22s cubic-bezier(.16,1,.3,1) both}
+        .simatu-attachment-expansion-inner.is-sliding-out-next{animation:simatu-dock-panel-exit-next .15s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+        .simatu-attachment-expansion-inner.is-sliding-out-previous{animation:simatu-dock-panel-exit-previous .15s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+        @keyframes simatu-dock-panel-enter-next{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+        @keyframes simatu-dock-panel-enter-previous{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
+        @keyframes simatu-dock-panel-exit-next{from{transform:translate3d(0,0,0)}to{transform:translate3d(-100%,0,0)}}
+        @keyframes simatu-dock-panel-exit-previous{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}
+        @media(prefers-reduced-motion:reduce){.simatu-attachment-expansion-inner.is-sliding-next,.simatu-attachment-expansion-inner.is-sliding-previous,.simatu-attachment-expansion-inner.is-sliding-out-next,.simatu-attachment-expansion-inner.is-sliding-out-previous{animation:none!important}}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
         .simatu-chat-attachment-slot{position:relative;z-index:7}.simatu-chat-attachment-slot .simatu-attachment-menu{position:relative;z-index:8;width:100%;isolation:isolate}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{z-index:1}.simatu-request-row.is-chat-composer>.simatu-attachment-wrap,.simatu-request-row.is-chat-composer>.simatu-send{z-index:9}
@@ -684,8 +765,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
-      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel}>
-        <div className="simatu-attachment-expansion-inner">
+      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel} onTouchStart={handlePanelTouchStart} onTouchEnd={handlePanelTouchEnd}>
+        <div className={`simatu-attachment-expansion-inner${panelSlide ? (panelSlide.phase === 'exit' ? ' is-sliding-out-' : ' is-sliding-') + panelSlide.direction : ''}`} onAnimationEnd={() => { if (panelSlide?.phase === 'enter') setPanelSlide(null); }}>
           {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
