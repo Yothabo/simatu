@@ -137,6 +137,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     return () => window.clearInterval(interval);
   }, [dockPanel, chatThreadOpen]);
 
+  useEffect(() => () => {
+    if (requestTimerRef.current) clearTimeout(requestTimerRef.current);
+  }, []);
+
   const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved';
   const calendarDays = useMemo(() => {
@@ -451,6 +455,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   };
 
   const submit = () => {
+    if (assistantProcessing) return;
     if (dockPanel === 'conversations' && chatThreadOpen) {
       const message = description.trim();
       if (editingChatMessageId) {
@@ -459,7 +464,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         setDescription('');
         return;
       }
-      if (assistantProcessing) return;
       if (!message && !images.length) return;
       setAssistantProcessing(true);
       window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: { text: message, attachments: images } }));
@@ -470,13 +474,26 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     }
     if (!hasDraft) return;
     const request = { category, subcategory, description: description.trim(), images };
+    setAssistantProcessing(true);
+    setAskFeedback('');
     if (onSubmit) onSubmit(request);
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
+    setDescription('');
+    setImages([]);
+    if (requestTimerRef.current) clearTimeout(requestTimerRef.current);
+    requestTimerRef.current = setTimeout(() => {
+      requestTimerRef.current = null;
+      setAssistantProcessing(false);
+      setAskFeedback("Simatu Intelligence isn't configured yet. Your request was sent to the local preview only.");
+    }, 900);
   };
 
   const stopAssistant = () => {
+    if (requestTimerRef.current) clearTimeout(requestTimerRef.current);
+    requestTimerRef.current = null;
     window.dispatchEvent(new CustomEvent('simatu:chat-stop'));
     setAssistantProcessing(false);
+    setAskFeedback('Request stopped.');
   };
 
   const exploreRandomly = () => {
