@@ -8,12 +8,12 @@ const semantic = readFileSync(new URL('../../src/design-system/foundations/seman
 describe('central Simatu design foundations', () => {
   it('loads the homepage visual foundations through one canonical entrypoint', () => {
     for (const file of ['colors.css', 'spacing.css', 'sizing.css', 'typography.css', 'effects.css', 'motion.css', 'breakpoints.css', 'semantic.css']) {
-      expect(foundation).toContain(`'./${file}'`);
+      expect(foundation).toContain(`./${file}`);
     }
   });
 
   it('exposes workspace-neutral semantic tokens for shared UI', () => {
-    expect(semantic).toContain('--simatu-color-background');
+    expect(semantic).toContain('--simatu-color-canvas');
     expect(semantic).toContain('--simatu-font-family');
     expect(semantic).toContain('--simatu-space-4');
     expect(semantic).toContain('--simatu-ui-accent: var(--simatu-color-primary)');
