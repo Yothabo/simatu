@@ -1,5 +1,5 @@
-.simatu-floating-layer{position:fixed;inset:0;z-index:1000;pointer-events:none}
+.simatu-floating-layer{position:fixed;inset:0;z-index:10000;pointer-events:none}
 .simatu-floating-dismiss{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;pointer-events:auto;cursor:default}
-.simatu-floating-dialog{position:fixed;z-index:1001;box-sizing:border-box;max-width:calc(100vw - 32px);max-height:min(70dvh,560px);overflow:auto;padding:12px;border:1px solid var(--hp-color-border-strong);border-radius:20px;background:var(--hp-color-surface);color:var(--hp-color-text);box-shadow:0 16px 42px rgba(0,0,0,.32);isolation:isolate;pointer-events:auto;animation:simatu-floating-dialog-rise .2s cubic-bezier(.16,1,.3,1) both}
+.simatu-floating-dialog{position:fixed;z-index:10001;box-sizing:border-box;max-width:calc(100vw - 32px);max-height:min(70dvh,560px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--hp-color-border-strong);border-radius:20px;background:var(--hp-color-surface);color:var(--hp-color-text);box-shadow:0 16px 42px rgba(0,0,0,.32);isolation:isolate;pointer-events:auto;animation:simatu-floating-dialog-rise .2s cubic-bezier(.16,1,.3,1) both}
 @keyframes simatu-floating-dialog-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.simatu-floating-dialog{animation:none}}
