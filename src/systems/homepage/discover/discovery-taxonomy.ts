@@ -1,4 +1,4 @@
-import type { MoodboardItem } from './KineticMoodboard';
+import type { MoodboardItem } from './model/moodboard.types';
 import {
   DISCOVERY_MARKETS,
   DISCOVERY_SUBCATEGORIES,
