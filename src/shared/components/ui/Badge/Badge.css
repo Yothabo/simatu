@@ -1,0 +1,6 @@
+.simatu-ui-badge { display: inline-flex; align-items: center; width: fit-content; max-width: 100%; padding: 0.2rem 0.55rem; border: 1px solid transparent; border-radius: 999px; font-size: 0.72rem; font-weight: 700; line-height: 1.35; }
+.simatu-ui-badge--neutral { color: #48524b; background: #eef1ee; border-color: #dce2dd; }
+.simatu-ui-badge--success { color: #245b3d; background: #e8f4ec; border-color: #c8e5d1; }
+.simatu-ui-badge--warning { color: #765015; background: #fbf2df; border-color: #eddfbd; }
+.simatu-ui-badge--danger { color: #812d2d; background: #f9eaea; border-color: #eccaca; }
+.simatu-ui-badge--info { color: #28516c; background: #eaf2f8; border-color: #cadce9; }
