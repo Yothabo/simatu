@@ -1,6 +1,6 @@
 # SIM-003 — Client Discovery and Provider Matching Technical Plan
 
-**Status:** Technical plan prepared — awaiting owner approval to enter IMPLEMENT  
+**Status:** Owner-approved — implementation in progress  
 **Branch:** `codex/simatu-work`  
 **Task:** `SIM-003`  
 **Authority:** Product behaviour is defined by `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. This document translates those decisions into a source- and schema-aware implementation sequence; it does not claim that the future provider workflow exists.
