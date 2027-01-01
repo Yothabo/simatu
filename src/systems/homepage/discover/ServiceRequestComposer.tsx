@@ -772,7 +772,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
           </div>}
           {dockPanel === 'saved' && <section className="simatu-library-panel simatu-saved-panel" aria-label="Saved Services">
-            <DockPanelHeader icon={<FaBookmark />} title="Saved Services" optionsLabel="Saved services options" />
+            <DockPanelHeader icon={<FaBookmark />} title="Saved Services" />
             <DockPanelBody className="simatu-saved-body">
               {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
             </DockPanelBody>
@@ -780,7 +780,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Smart Chat">
             {assistantThreadOpen ? <>
-              <DockPanelHeader title={activeAssistantConversation?.title || "Smart Chat"} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={() => { setAssistantThreadOpen(false); setDescription(""); setImages([]); setChatAttachmentOpen(false); setAttachmentError(""); }}><FaArrowLeft aria-hidden="true" /></button>} optionsLabel="Conversation options" />
+              <DockPanelHeader title={activeAssistantConversation?.title || "Smart Chat"} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={() => { setAssistantThreadOpen(false); setDescription(""); setImages([]); setChatAttachmentOpen(false); setAttachmentError(""); }}><FaArrowLeft aria-hidden="true" /></button>} />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
                   {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
@@ -806,7 +806,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </>}
           </section>}
           {dockPanel === 'recent' && <section className="simatu-library-panel" aria-label="Calendar">
-            <DockPanelHeader icon={<FaCalendarAlt />} title="Calendar" optionsLabel="Calendar options" />
+            <DockPanelHeader icon={<FaCalendarAlt />} title="Calendar" />
             <DockPanelBody className="simatu-calendar-body">
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
               <div className="simatu-calendar-month">
