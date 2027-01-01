@@ -8,6 +8,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/settings': 'Settings',
   '/help': 'Help & Support',
   '/contact': 'Contact Simatu',
+  '/safety-services': 'Safety Services',
 };
 
 export default function ClientAccountPages() {

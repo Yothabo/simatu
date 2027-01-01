@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisH, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaQuestionCircle, FaRandom, FaThLarge, FaTimes, FaUser, FaCog } from 'react-icons/fa';
+import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisH, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaQuestionCircle, FaRandom, FaShieldAlt, FaThLarge, FaTimes, FaUser, FaCog } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
@@ -737,6 +737,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               <h2>Your Account</h2>
               <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/profile'); }}><FaUser aria-hidden="true" />My Profile</button>
               <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/settings'); }}><FaCog aria-hidden="true" />Settings</button>
+            </section>
+            <section className="simatu-more-section">
+              <h2>Safety</h2>
+              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/safety-services'); }}><FaShieldAlt aria-hidden="true" />Safety Services</button>
             </section>
             <section className="simatu-more-section">
               <h2>Support</h2>

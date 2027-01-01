@@ -38,6 +38,7 @@ function AppRoutes() {
           <Route path="/settings" element={<ClientAccountPages />} />
           <Route path="/help" element={<ClientAccountPages />} />
           <Route path="/contact" element={<ClientAccountPages />} />
+          <Route path="/safety-services" element={<ClientAccountPages />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="*" element={<NotFound />} />
