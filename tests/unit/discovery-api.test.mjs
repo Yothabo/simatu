@@ -71,18 +71,25 @@ describe('provider catalogue schema and discovery query boundaries', () => {
 
 describe('guest provider discovery primitives', () => {
   it('validates taxonomy slugs, approximate coordinates and bounded radius', () => {
-    const request = new Request('https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&latitude=-26.2&longitude=28.0&radiusKm=20&mode=client_location');
-    expect(parseDiscoveryInput(request)).toEqual({
+    const request = new Request('https://simatu.test/api/discovery/summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categorySlug: 'beauty', subcategorySlug: 'hair-styling', latitude: -26.2041, longitude: 28.0473, radiusKm: 20, mode: 'client_location' }),
+    });
+    await expect(parseDiscoveryInput(request)).resolves.toEqual({
       categorySlug: 'beauty',
       subcategorySlug: 'hair-styling',
       latitude: -26.2,
-      longitude: 28,
+      longitude: 28.05,
       radiusKm: 20,
       mode: 'client_location',
     });
-    expect(parseDiscoveryInput(new Request('https://simatu.test/api/discovery/summary?categorySlug=bad%20slug&subcategorySlug=hair-styling'))).toHaveProperty('error');
-    expect(parseDiscoveryInput(new Request('https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&latitude=-26.2'))).toHaveProperty('error');
-    expect(parseDiscoveryInput(new Request('https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&radiusKm=500'))).toHaveProperty('error');
+    const invalid = (body) => new Request('https://simatu.test/api/discovery/summary', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    await expect(parseDiscoveryInput(invalid({ categorySlug: 'bad slug', subcategorySlug: 'hair-styling' }))).resolves.toHaveProperty('error');
+    await expect(parseDiscoveryInput(invalid({ categorySlug: 'beauty', subcategorySlug: 'hair-styling', latitude: -26.2 }))).resolves.toHaveProperty('error');
+    await expect(parseDiscoveryInput(invalid({ categorySlug: 'beauty', subcategorySlug: 'hair-styling', radiusKm: 500 }))).resolves.toHaveProperty('error');
   });
 
   it('signs short-lived discovery tokens and rejects tampering and expiry', () => {
@@ -131,9 +138,10 @@ describe('guest market summary endpoint', () => {
         services_with_known_travel_fee: 3,
       }] });
 
-    const response = await discoverySummary(new Request(
-      'https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&latitude=-26.2&longitude=28.0',
-    ));
+    const response = await discoverySummary(new Request('https://simatu.test/api/discovery/summary', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categorySlug: 'beauty', subcategorySlug: 'hair-styling', latitude: -26.2, longitude: 28.0 }),
+    }));
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.market.eligibleSpecialists).toBe(7);
@@ -148,18 +156,20 @@ describe('guest market summary endpoint', () => {
   });
 
   it('rejects invalid taxonomy input before querying the database', async () => {
-    const response = await discoverySummary(new Request(
-      'https://simatu.test/api/discovery/summary?categorySlug=bad%20slug&subcategorySlug=hair-styling',
-    ));
+    const response = await discoverySummary(new Request('https://simatu.test/api/discovery/summary', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categorySlug: 'bad slug', subcategorySlug: 'hair-styling' }),
+    }));
     expect(response.status).toBe(400);
     expect(mocks.pool.query).not.toHaveBeenCalled();
   });
 
   it('rate-limits repeated guest summary requests', async () => {
     mocks.pool.query.mockResolvedValueOnce({ rows: [{ request_count: 31 }] });
-    const response = await discoverySummary(new Request(
-      'https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling',
-    ));
+    const response = await discoverySummary(new Request('https://simatu.test/api/discovery/summary', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ categorySlug: 'beauty', subcategorySlug: 'hair-styling' }),
+    }));
     expect(response.status).toBe(429);
     expect(mocks.pool.query).toHaveBeenCalledOnce();
   });
@@ -167,7 +177,9 @@ describe('guest market summary endpoint', () => {
 
 describe('identified provider results endpoint', () => {
   it('requires a valid discovery token before exposing provider identities', async () => {
-    const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers?token=invalid'));
+    const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'invalid' }),
+    }));
     expect(response.status).toBe(410);
     expect(mocks.pool.query).not.toHaveBeenCalled();
   });
@@ -189,9 +201,9 @@ describe('identified provider results endpoint', () => {
         services: [{ offeringId: 'service-1', title: 'Braiding', appointmentModes: ['client_location'] }],
       }] });
 
-    const response = await discoveryProviders(new Request(
-      'https://simatu.test/api/discovery/providers?token=' + encodeURIComponent(token),
-    ));
+    const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+    }));
     const payload = await response.json();
     expect(response.status).toBe(200);
     expect(payload.sortMode).toBe('alphabetical_unranked');
@@ -210,9 +222,9 @@ describe('identified provider results endpoint', () => {
 
   it('validates pagination and does not query for invalid pages', async () => {
     const token = createDiscoveryToken(input);
-    const response = await discoveryProviders(new Request(
-      'https://simatu.test/api/discovery/providers?token=' + encodeURIComponent(token) + '&page=0',
-    ));
+    const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, page: 0 }),
+    }));
     expect(response.status).toBe(400);
     expect(mocks.pool.query).not.toHaveBeenCalled();
   });
