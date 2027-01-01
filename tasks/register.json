@@ -796,6 +796,12 @@
         "src/systems/README.md",
         "src/systems/homepage/design-system",
         "src/systems/homepage/discover",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures.ts",
+        "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.types.ts",
+        "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
         "src/utils",
         "src/workspaces",
         "tests/task-controller.test.mjs",
@@ -1203,6 +1209,21 @@
             "src/systems/homepage/discover/moodboard/hooks/useMoodboardViewport.ts",
             "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx"
           ]
+        },
+        {
+          "note": "Decomposed Provider Chats from a 282-line mixed fixture/state/event/render component into typed conversation contracts, isolated local demo fixtures, a state/event lifecycle hook, separate conversation-list and conversation-thread presentation components, and a small panel composition root. Existing CSS classes, dock integration, custom event names, local-preview-only messaging behaviour, and visual structure are preserved. This is still a local preview, not live provider communication.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:35:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider chat decomposition implemented; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.types.ts",
+            "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures.ts",
+            "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1283,8 +1304,13 @@
         "src/systems/homepage/discover/dock/panels/calendar/useClientCalendar.ts",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures.ts",
+        "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.types.ts",
+        "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
         "src/systems/homepage/discover/dock/panels/saved-services/SavedServicesPanel.css",
         "src/systems/homepage/discover/dock/panels/saved-services/SavedServicesPanel.tsx",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
@@ -1392,7 +1418,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:50:00.000+02:00",
+      "updatedAt": "2027-01-01T20:35:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
