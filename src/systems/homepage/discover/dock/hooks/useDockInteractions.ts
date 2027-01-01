@@ -33,18 +33,14 @@ export function useDockInteractions({
   }, [setAttachmentError, setChatAttachmentOpen, setDescription, setEditingChatMessageId, setImages]);
 
   useEffect(() => {
-    if (dockPanel !== 'attachments' && !chatAttachmentOpen) return;
+    if (dockPanel !== 'attachments') return;
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (!attachmentMenuRef.current?.contains(event.target as Node)) {
-        if (dockPanel === 'attachments') setDockPanelSmoothly(null);
-        setChatAttachmentOpen(false);
+        setDockPanelSmoothly(null);
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (dockPanel === 'attachments') setDockPanelSmoothly(null);
-        setChatAttachmentOpen(false);
-      }
+      if (event.key === 'Escape') setDockPanelSmoothly(null);
     };
     document.addEventListener('pointerdown', closeOnOutsideClick);
     document.addEventListener('keydown', closeOnEscape);
@@ -52,5 +48,4 @@ export function useDockInteractions({
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [attachmentMenuRef, chatAttachmentOpen, dockPanel, setChatAttachmentOpen, setDockPanelSmoothly]);
-}
+  }, [attachmentMenuRef, dockPanel, setDockPanelSmoothly]);}
