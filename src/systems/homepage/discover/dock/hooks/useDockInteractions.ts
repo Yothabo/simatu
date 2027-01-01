@@ -1,11 +1,7 @@
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
-import type { DockPanel } from './useDockController';
 
 interface UseDockInteractionsOptions {
-  dockPanel: DockPanel;
-  attachmentMenuRef: RefObject<HTMLDivElement>;
-  setDockPanelSmoothly: (panel: DockPanel) => void;
   setChatAttachmentOpen: (open: boolean) => void;
   setEditingChatMessageId: (id: string | null) => void;
   setDescription: (value: string) => void;
@@ -14,7 +10,6 @@ interface UseDockInteractionsOptions {
 }
 
 export function useDockInteractions({
-  dockPanel, attachmentMenuRef, setDockPanelSmoothly,
   setChatAttachmentOpen, setEditingChatMessageId, setDescription, setImages, setAttachmentError,
 }: UseDockInteractionsOptions) {
   useEffect(() => {
@@ -30,6 +25,4 @@ export function useDockInteractions({
     window.addEventListener('simatu:chat-edit-start', handleEditStart);
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
   }, [setAttachmentError, setChatAttachmentOpen, setDescription, setEditingChatMessageId, setImages]);
-
 }
-
