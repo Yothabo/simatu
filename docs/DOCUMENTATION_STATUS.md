@@ -24,6 +24,7 @@ Commissioned tailoring, alterations, repairs and making-to-order may be services
 |---|---|
 | Product scope | `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` |
 | Service lifecycle | `docs/product/SERVICE_BOOKING_LIFECYCLE.md` |
+| Client discovery, trust, privacy and negotiation | `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md` |
 | Commission/wallet | `docs/finance/COMMISSION_AND_PROVIDER_WALLET_POLICY.md` |
 | Architecture | `docs/architecture/SYSTEM_ARCHITECTURE.md`, `APPLICATION_ARCHITECTURE.md` |
 | Data | `docs/architecture/DATA_ARCHITECTURE.md` |
@@ -89,3 +90,12 @@ This was a documentation-only GitHub change. No application source, database sch
 - Changes relative to baseline: 146 files.
 - Markdown inventory: 154 files; 146 changed, 8 reviewed and intentionally retained unchanged.
 - Protected `main` and `beta` were not used as work branches or targets.
+
+
+## 12. Client discovery and trust model — 1 January 2027
+
+A new product-direction baseline was added at `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md`. It records guest-first discovery, progressive conversational registration, email-control verification, location and identity separation, service matching and fair provider exposure, client-controlled individual or multi-provider invitations, bounded client-side negotiation assistance, and two-sided verified reviews.
+
+The product baseline and service lifecycle were reconciled to remove conflicting prohibitions against all negotiation assistance and to establish that distance is not an automatic exclusion. Identity/access, search/discovery, security and dispute governance documents now reference or contain service-specific addenda. Older retail-specific content remains historical and must not be used as active service-marketplace requirements.
+
+This is documentation and task-governance work only. It does not implement authentication changes, provider matching, messaging, negotiation, reviews, address storage, data retention enforcement or booking workflows. It does not authorise hosted database changes, deployment, beta merge or production release. Legal review of POPIA and other applicable South African requirements remains necessary.
