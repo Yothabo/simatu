@@ -1476,6 +1476,14 @@
             "src/workspaces/admin/README.md",
             "src/workspaces/admin/design-system/index.ts"
           ]
+        },
+        {
+          "note": "Shared component architecture and source ownership map verified. Added workspace-neutral shared UI primitives (Button, TextInput, SelectInput, TextArea, FormField, Card, Badge) with per-component folders and scoped styles, exported from src/shared/components and src/shared. Existing Modal, ConfirmModal and SharedImage remain shared. Admin-specific components are explicitly kept out of shared and exposed through the Admin workspace design-system boundary. Added src/ARCHITECTURE.md documenting client/provider/admin/shared/system ownership and transitional legacy paths. Full Build Verification passed: task governance, changed-file scope, whitespace, task-controller tests, TypeScript, production build and unit tests.",
+          "stage": "verify",
+          "createdAt": "2027-01-01T22:40:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; shared UI component architecture verified; Admin implementation migration remains transitional",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -1723,6 +1731,13 @@
             "commit": "745f9eba887b5c7126695d57a80a0ad8ec366158",
             "status": "passed",
             "evidence": "Build Verification passed task-register validation, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and unit tests. The new client discovery API tests cover aggregate summary POST contract, separate token-authenticated provider paging, HTTP error preservation, network failure handling and invalid response payloads. Provider catalogue migration 20270101_012 remains unapplied; no live database mutation was attempted."
+          },
+          {
+            "name": "Shared UI primitive and workspace component ownership architecture",
+            "runId": 53184966556,
+            "commit": "16930104335d10d6452b6e8c0a2495d0f8dc3d4a",
+            "status": "passed",
+            "evidence": "Build Verification passed task-register validation, active-task changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all unit tests. New workspace-neutral Button, TextInput, SelectInput, TextArea, FormField, Card and Badge components compile and are exported through the shared component barrel. Admin-specific controls remain separate behind the Admin workspace design-system entrypoint."
           }
         ]
       },
@@ -1738,7 +1753,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T22:25:00+02:00",
+      "updatedAt": "2027-01-01T22:40:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
