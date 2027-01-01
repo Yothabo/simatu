@@ -85,10 +85,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const { marketItems, marketSubcategories } = useMoodboardTaxonomy(!subcategoryBoard);
   const exploreRandomly = () => {
-    if (!marketItems.length) return;
-    const alternatives = marketItems.filter((item) => item.category !== selectedCategory);
-    const choices = alternatives.length ? alternatives : marketItems;
-    const randomItem = choices[Math.floor(Math.random() * choices.length)];
+    // Explore behaves like selecting a random tile from the actual home board.
+    // Home-board tiles represent subcategories; openDiscovery then preserves
+    // the normal parent-category context and selected-subcategory flow.
+    if (!homepageBoardTilesFallback.length) return;
+    const randomItem = homepageBoardTilesFallback[
+      Math.floor(Math.random() * homepageBoardTilesFallback.length)
+    ];
     if (!randomItem) return;
     openDiscovery(randomItem);
   };
