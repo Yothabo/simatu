@@ -600,7 +600,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-assistant-message-media img{display:block;width:100%;max-height:150px;aspect-ratio:1/1;object-fit:cover;border-radius:7px}
         .simatu-assistant-message-media figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;opacity:.75}
         .simatu-assistant-unavailable{flex:0 0 auto;align-self:stretch;margin:8px 0;padding:8px 10px;border:0;border-radius:0;background:transparent;color:var(--hp-color-text-muted);text-align:center;font:var(--hp-font-weight-regular) 9px/1.4 var(--hp-font-family)}
-        .simatu-library-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-height:none;overflow:hidden;padding:8px 5px 10px}.simatu-saved-body{padding-top:8px}.simatu-calendar-body{padding-top:8px}
+        .simatu-library-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-height:none;overflow:hidden;padding:8px 5px 10px}.simatu-saved-body{padding-top:8px}.simatu-calendar-body{display:flex;flex-direction:column;padding-top:8px}
         .simatu-library-heading{display:flex;align-items:center;gap:8px;margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
