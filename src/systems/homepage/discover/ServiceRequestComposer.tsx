@@ -62,6 +62,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [assistantConversations, setAssistantConversations] = useState<AssistantConversation[]>([]);
   const [activeAssistantConversationId, setActiveAssistantConversationId] = useState<string | null>(null);
   const [assistantThreadOpen, setAssistantThreadOpen] = useState(false);
+  const [assistantReturningToList, setAssistantReturningToList] = useState(false);
   const activeAssistantConversation = assistantConversations.find((conversation) => conversation.id === activeAssistantConversationId) || null;
   const assistantMessages = activeAssistantConversation?.messages || [];
   const assistantAttachmentUrlsRef = useRef<string[]>([]);
@@ -598,7 +599,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-assistant-panel{position:relative;display:block;overflow:hidden}
         .simatu-assistant-subview{position:absolute;inset:4px 2px 8px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;width:100%;overflow:hidden;background:var(--hp-color-surface)}
         .simatu-assistant-subview.is-thread{animation:simatu-assistant-thread-enter .28s cubic-bezier(.22,.61,.36,1) both}
-        .simatu-assistant-subview.is-list{animation:simatu-assistant-list-enter .28s cubic-bezier(.22,.61,.36,1) both}
+        .simatu-assistant-subview.is-list.is-returning{animation:simatu-assistant-list-enter .28s cubic-bezier(.22,.61,.36,1) both}
         @keyframes simatu-assistant-thread-enter{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
         @keyframes simatu-assistant-list-enter{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
         @media(prefers-reduced-motion:reduce){.simatu-assistant-subview{animation:none!important}}
@@ -707,7 +708,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className={`simatu-assistant-panel ${assistantThreadOpen ? "is-thread-open" : ""}`} aria-label="Smart Chat">
             {assistantThreadOpen ? <div className="simatu-assistant-subview is-thread">
-              <DockPanelHeader title={activeAssistantConversation?.title || "Smart Chat"} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={() => { setAssistantThreadOpen(false); setDescription(""); setImages([]); setChatAttachmentOpen(false); setAttachmentError(""); }}><FaArrowLeft aria-hidden="true" /></button>} />
+              <DockPanelHeader title={activeAssistantConversation?.title || "Smart Chat"} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={() => { setAssistantReturningToList(true); setAssistantThreadOpen(false); setDescription(""); setImages([]); setChatAttachmentOpen(false); setAttachmentError(""); }}><FaArrowLeft aria-hidden="true" /></button>} />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
                   {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
@@ -719,7 +720,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   <p className="simatu-assistant-unavailable" role="status">I can keep your messages visible in this session, but I can't analyse your request or look for service providers just yet.</p>
                 </div>
               </DockPanelBody>
-            </div> : <div className="simatu-assistant-subview is-list">
+            </div> : <div className={`simatu-assistant-subview is-list${assistantReturningToList ? " is-returning" : ""}`} onAnimationEnd={(event) => { if (event.target === event.currentTarget) setAssistantReturningToList(false); }}>
               <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title="Smart Chat" />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
