@@ -36,7 +36,7 @@
 .yds-metric > strong {
   display: block;
   margin: 13px 0 10px;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--simatu-font-family);
   font-size: clamp(20px, 2.3vw, 26px);
   font-weight: 700;
   letter-spacing: -.045em;
@@ -90,7 +90,7 @@
 
 .yds-panel-heading h2 {
   margin: 5px 0 0;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--simatu-font-family);
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -.02em;
@@ -101,7 +101,7 @@
   padding: 0 9px;
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
   color: var(--ink-soft);
   font-size: 10px;
 }
@@ -114,7 +114,7 @@
 }
 
 .yds-chart-summary strong {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--simatu-font-family);
   font-size: 24px;
   letter-spacing: -.04em;
 }
@@ -135,7 +135,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding-bottom: 2px;
-  color: #a0a8a0;
+  color: var(--muted);
   font-size: 8px;
 }
 
@@ -162,11 +162,11 @@
   width: min(24px, 72%);
   min-height: 5px;
   border-radius: 4px 4px 0 0;
-  background: linear-gradient(180deg, #9fb6a7, #dbe6dd);
+  background: linear-gradient(180deg, var(--sage), color-mix(in srgb, var(--sage) 30%, var(--surface)));
 }
 
 .yds-chart-column:nth-child(3n) > div {
-  background: linear-gradient(180deg, #718f7c, #cbd9ce);
+  background: linear-gradient(180deg, var(--sage-dark), color-mix(in srgb, var(--sage) 18%, var(--surface)));
 }
 
 .yds-chart-gridlines {
@@ -178,14 +178,14 @@
 }
 
 .yds-chart-gridlines i {
-  border-top: 1px dashed #edf0ec;
+  border-top: 1px dashed var(--line);
 }
 
 .yds-chart-x {
   display: flex;
   justify-content: space-around;
   margin: 9px 0 0 34px;
-  color: #a0a8a0;
+  color: var(--muted);
   font-size: 8px;
 }
 
@@ -198,7 +198,7 @@
   align-items: center;
   gap: 10px;
   padding: 13px 0;
-  border-top: 1px solid #f0f2ef;
+  border-top: 1px solid var(--line);
 }
 
 .yds-activity-icon {
@@ -232,7 +232,7 @@
 }
 
 .yds-activity time {
-  color: #a0a8a0;
+  color: var(--muted);
   font-size: 8px;
   white-space: nowrap;
 }
