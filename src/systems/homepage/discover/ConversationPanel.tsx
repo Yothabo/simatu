@@ -99,6 +99,7 @@ const INITIAL_CONVERSATIONS: DemoConversation[] = [
 interface ConversationPanelProps {
   onDraftChange: (value: string) => void;
   onThreadChange: (open: boolean) => void;
+  onAssistantProcessingChange: (processing: boolean) => void;
 }
 
 const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange, onAssistantProcessingChange }) => {
