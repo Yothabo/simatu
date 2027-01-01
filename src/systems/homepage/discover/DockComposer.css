@@ -10,7 +10,6 @@
           .simatu-chat-composer-shell .simatu-request-input.is-chat-input{position:static;display:block;grid-column:2;grid-row:1;flex:1 1 auto;width:100%;min-width:0;height:38px;min-height:38px;max-height:var(--simatu-chat-input-max-height,120px);margin:0;padding:9px 3px!important;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:none;mask-image:none}
           .simatu-chat-composer-shell.is-composing .simatu-request-input.is-chat-input{grid-column:1/-1;grid-row:1;height:auto;min-height:38px}
           .simatu-chat-composer-shell .simatu-request-input.is-chat-input::-webkit-scrollbar{display:none}
-          .simatu-chat-composer-shell .simatu-attachment-wrap{grid-row:1}
           .simatu-chat-composer-shell.is-composing .simatu-attachment-wrap{grid-column:1;grid-row:2}
           .simatu-chat-composer-shell .simatu-chat-cancel-edit{grid-column:2;grid-row:2;justify-self:end}
           .simatu-chat-composer-shell .simatu-send{grid-column:3;grid-row:1}
@@ -49,8 +48,8 @@
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-client-nav{margin:0}.simatu-client-dock.is-expanded:has(.simatu-library-panel[aria-label="Calendar"])>.simatu-client-nav{margin-top:0}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
-        .simatu-attachment-expansion-inner{display:flex;flex:1 1 auto;flex-direction:column;height:auto;min-height:0;overflow-y:hidden;overscroll-behavior:contain}
-        .simatu-attachment-expansion-inner{touch-action:pan-y}
+        .simatu-attachment-expansion-inner{display:flex;flex:1 1 auto;flex-direction:column;height:auto;min-height:0;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-y}
+        
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px}
         .simatu-chat-attachment-slot{position:absolute;z-index:60;left:0;right:0;bottom:calc(100% + 9px);display:flex;flex-direction:column;align-items:flex-start;min-height:0;pointer-events:none}
         .simatu-request-area{position:relative;z-index:50}.simatu-chat-attachment-slot .simatu-attachment-menu{position:relative;z-index:61;width:max-content;max-width:100%;isolation:isolate;pointer-events:auto}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:relative;z-index:1}.simatu-request-row.is-chat-composer .simatu-attachment-wrap,.simatu-request-row.is-chat-composer .simatu-send{position:relative;z-index:9}
