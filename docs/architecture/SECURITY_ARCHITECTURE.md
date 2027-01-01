@@ -1070,3 +1070,18 @@ Changes to security requirements must be reviewed when they affect:
 Material changes must be documented and reviewed against the other approved architecture and product documents.
 
 Security architecture approval does not mean that every control has already been implemented. Implementation status must be verified separately through development, testing and operational review.
+
+
+---
+
+## 28. Service marketplace privacy and reputation controls
+
+The service-marketplace privacy, guest access and two-sided reputation baseline is defined in `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md`.
+
+Security design must explicitly distinguish account identity, public display identity, approximate discovery location, exact service address, service request content and communication records. Apply least privilege and participant-scoped access. Exact addresses must not be included in public search results, broad provider notifications, analytics, URLs or routine logs. They may be disclosed only to the selected provider when required for the service and authorised by the client.
+
+Email verification proves control of the address, not legal identity. Avoid collecting identity documents by default; apply additional verification proportionately to documented risks and approved requirements. Progressive, conversational registration must not weaken authentication, account recovery or backend authorisation.
+
+Review records require integrity, provenance and moderation controls. Only eligible completed engagements may create reviews. Preserve an auditable distinction between submitted, published, reported, moderated and appealed reviews. Do not silently alter ratings or suppress legitimate negative feedback. Protect participants from retaliation, review manipulation and exposure of personal information.
+
+Data minimisation does not replace security safeguards. Define purpose limitation, retention/deletion, correction, access logging, encryption, backup protection and incident response before production handling of sensitive location or identity data.
