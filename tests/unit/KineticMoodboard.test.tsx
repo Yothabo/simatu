@@ -178,10 +178,9 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.queryByRole('img', { name: 'appointment.jpg' })).toBeInTheDocument();
   });
 
-  it('allows sending a photo without adding a caption', () => {
+  it('keeps the send action hidden when an attachment is added without text', () => {
     vi.stubGlobal('URL', {
       createObjectURL: vi.fn(() => 'blob:simatu-chat-photo-only'),
-      revokeObjectURL: vi.fn(),
       revokeObjectURL: vi.fn(),
     });
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
@@ -190,8 +189,8 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.change(screen.getByLabelText('Choose photos'), {
       target: { files: [new File(['image-bytes'], 'photo.jpg', { type: 'image/jpeg' })] },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
-    expect(document.querySelector('.simatu-conversation-message-media img')).toHaveAttribute('alt', 'photo.jpg');
+    expect(screen.getByRole('img', { name: 'photo.jpg' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send message' })).not.toBeInTheDocument();
   });
 
   it('keeps the expanded dock panel and composer reserve the same size across bottom panels', () => {
