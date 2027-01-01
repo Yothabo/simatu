@@ -622,10 +622,14 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    const gestureDeltaY = event.clientY - drag.lastY;
+    if (Math.abs(gestureDeltaY) >= 2) {
+      window.dispatchEvent(new CustomEvent('simatu:content-scroll-direction', { detail: { hidden: gestureDeltaY < 0 } }));
+    }
     const now = performance.now();
     const elapsed = Math.max(1, now - drag.lastTime);
     const sampleVelocityX = ((event.clientX - drag.lastX) / elapsed) * 1000;
-    const sampleVelocityY = ((event.clientY - drag.lastY) / elapsed) * 1000;
+    const sampleVelocityY = (gestureDeltaY / elapsed) * 1000;
     // Smooth noisy touch samples without erasing the difference between a drag and a flick.
     drag.velocityX = clamp(drag.velocityX * 0.55 + sampleVelocityX * 0.45, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
     drag.velocityY = clamp(drag.velocityY * 0.55 + sampleVelocityY * 0.45, -MAX_FLING_VELOCITY, MAX_FLING_VELOCITY);
@@ -663,6 +667,9 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (!enableWheel || !interactive) return;
     event.preventDefault();
+    if (Math.abs(event.deltaY) >= 1) {
+      window.dispatchEvent(new CustomEvent('simatu:content-scroll-direction', { detail: { hidden: event.deltaY > 0 } }));
+    }
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.height : 1;
