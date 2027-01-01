@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adminThemes, buildAdminThemeStyle } from '../../src/design-system/themes/admin';
 
-const foundation = readFileSync(new URL('../../src/design-system/foundations/index.css', import.meta.url), 'utf8');
-const semantic = readFileSync(new URL('../../src/design-system/foundations/semantic.css', import.meta.url), 'utf8');
-const legacyShowcaseFoundation = readFileSync(new URL('../../src/design-system/styles/design-system/foundation.css', import.meta.url), 'utf8');
+const foundation = readFileSync(resolve(process.cwd(), 'src/design-system/foundations/index.css'), 'utf8');
+const semantic = readFileSync(resolve(process.cwd(), 'src/design-system/foundations/semantic.css'), 'utf8');
+const legacyShowcaseFoundation = readFileSync(resolve(process.cwd(), 'src/design-system/styles/design-system/foundation.css'), 'utf8');
 
 describe('central Simatu design foundations', () => {
   it('loads the homepage visual foundations through one canonical entrypoint', () => {
