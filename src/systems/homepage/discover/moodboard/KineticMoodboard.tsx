@@ -90,8 +90,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const choices = alternatives.length ? alternatives : marketItems;
     const randomItem = choices[Math.floor(Math.random() * choices.length)];
     if (!randomItem) return;
-    recordVisitedCategory(randomItem.category);
-    selectCategory(randomItem.category);
+    openDiscovery(randomItem);
   };
 
 
