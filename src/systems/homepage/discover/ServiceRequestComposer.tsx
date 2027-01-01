@@ -4,6 +4,7 @@ import { FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaC
 import { WiStars } from 'react-icons/wi';
 import ConversationPanel from './ConversationPanel';
 import DockPanelHeader from './DockPanelHeader';
+import { DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -545,11 +546,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-assistant-message-media img{display:block;width:100%;max-height:150px;aspect-ratio:1/1;object-fit:cover;border-radius:7px}
         .simatu-assistant-message-media figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;opacity:.75}
         .simatu-assistant-unavailable{flex:0 0 auto;margin:4px 5px 7px;padding:8px 10px;border:1px solid var(--hp-color-border);border-radius:10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.4 var(--hp-font-family)}
-        .simatu-library-panel{max-height:none;overflow:visible;padding:8px 5px 10px}
+        .simatu-library-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;max-height:none;overflow:hidden;padding:8px 5px 10px}.simatu-saved-body{padding-top:8px}.simatu-calendar-body{padding-top:8px}
         .simatu-library-heading{display:flex;align-items:center;gap:8px;margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-        .simatu-library-panel[aria-label="Calendar"]{display:flex;flex:1 1 auto;flex-direction:column;gap:24px;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:8px 5px 10px}.simatu-calendar-heading{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}.simatu-calendar-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}.simatu-calendar-heading .simatu-conversations-heading-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;color:var(--hp-color-text);font-size:15px}.simatu-calendar-heading .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-calendar-heading .simatu-conversation-options:hover{background:var(--hp-color-background)}
+        .simatu-library-panel[aria-label="Calendar"]{display:flex;flex:1 1 auto;flex-direction:column;gap:8px;min-height:0;max-height:none;overflow:hidden;padding:8px 5px 10px}.simatu-calendar-heading{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}.simatu-calendar-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}.simatu-calendar-heading .simatu-conversations-heading-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;color:var(--hp-color-text);font-size:15px}.simatu-calendar-heading .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-calendar-heading .simatu-conversation-options:hover{background:var(--hp-color-background)}
         
         .simatu-calendar-group{display:grid;gap:8px;min-width:0}
         .simatu-calendar-month{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
@@ -619,13 +620,16 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
           </div>}
-          {dockPanel === 'saved' && <div className="simatu-library-panel" aria-label="Saved services">
-            <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
-            {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
-          </div>}
+          {dockPanel === 'saved' && <section className="simatu-library-panel simatu-saved-panel" aria-label="Saved services">
+            <DockPanelHeader icon={<FaBookmark />} title="Saved services" optionsLabel="Saved services options" />
+            <DockPanelBody className="simatu-saved-body">
+              {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
+            </DockPanelBody>
+          </section>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Ask Simatu conversation">
             <DockPanelHeader icon={<WiStars />} title="Ask Simatu" optionsLabel="Ask Simatu options" />
+            <DockPanelBody className="simatu-assistant-body" scrollable={false}>
             <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
               {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
               {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
@@ -635,9 +639,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               </article>)}
             </div>
             <p className="simatu-assistant-unavailable" role="status">Your messages stay visible in this session, but Simatu Intelligence is not connected yet. I have not analysed your request or searched for providers.</p>
+            </DockPanelBody>
           </section>}
-          {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
+          {dockPanel === 'recent' && <section className="simatu-library-panel" aria-label="Calendar">
             <DockPanelHeader icon={<FaCalendarAlt />} title="Calendar" optionsLabel="Calendar options" />
+            <DockPanelBody className="simatu-calendar-body">
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
               <div className="simatu-calendar-month">
                 <button type="button" className="simatu-calendar-month-nav" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}><FaChevronLeft aria-hidden="true" /></button>
@@ -681,11 +687,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 </article>)}</div>
               </section>}
             </>}
-          </div>}
+            </DockPanelBody>
+          </section>}
         </div>
       </div>
 
-      <div className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen)}>
+      <DockPanelFooter className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen)}>
       {(conversationHistoryOpen || assistantConversationOpen) && <div className="simatu-chat-attachment-slot">
         {(chatThreadOpen || assistantConversationOpen) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
@@ -717,15 +724,15 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
         </div>)}
       </div>}
-      </div>
+      </DockPanelFooter>
 
-      <nav className="simatu-client-nav" aria-label="Client navigation">
+      <DockPanelTabs className="simatu-client-nav">
         <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Ask Simatu" title="Ask Simatu" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Me" title="Me" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
-      </nav>
+      </DockPanelTabs>
     </div>
   );
 };
