@@ -10,7 +10,7 @@ const renderChats = () => render(
 describe('client chats UI', () => {
   it('shows a simple chat list with names, latest messages and times', () => {
     renderChats();
-    expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Provider Chats' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
     expect(screen.getAllByText('Perfect, see you then.').length).toBeGreaterThan(0);
     expect(screen.getByText('10:42')).toBeInTheDocument();
@@ -30,11 +30,11 @@ describe('client chats UI', () => {
 
     fireEvent.click(sentChat);
     expect(document.querySelector('.simatu-conversation-message-meta .is-sent')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Tumi Visuals/ }));
     expect(document.querySelector('.simatu-conversation-message-meta .is-delivered')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Green Space Care/ }));
     expect(document.querySelector('.simatu-conversation-message-meta .is-read')).toBeInTheDocument();
@@ -45,11 +45,11 @@ describe('client chats UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-conversations-panel')).toHaveClass('is-thread-open');
-    expect(document.querySelector('.simatu-conversations-panel')).toHaveStyle({ height: 'clamp(360px, 62vh, 520px)' });
+    expect(document.querySelector('.simatu-conversations-panel')).toHaveStyle({ height: 'auto' });
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
     expect(screen.getByText('Perfect, see you then.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Back to chats' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Close chats' })).not.toBeInTheDocument();
   });
@@ -57,8 +57,8 @@ describe('client chats UI', () => {
   it('returns to the chat list', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /The Hair Lounge/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Back to chats' }));
-    expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
+    expect(screen.getByRole('navigation', { name: 'Provider Chats' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-conversations-panel')).not.toHaveClass('is-thread-open');
     expect(screen.getByRole('button', { name: /The Hair Lounge/ })).toBeInTheDocument();
   });
@@ -96,7 +96,7 @@ describe('client chats UI', () => {
     const ownMessages = await screen.findAllByRole('group', { name: 'Your message' });
     fireEvent.click(ownMessages[ownMessages.length - 1]);
     fireEvent.click(screen.getByRole('button', { name: 'Delete message' }));
-    expect(await screen.findByText('This message was deleted')).toBeInTheDocument();
+    expect(await screen.findByText('You deleted this message')).toBeInTheDocument();
     expect(screen.queryByText('Remove this message')).not.toBeInTheDocument();
     expect(screen.queryByText(/delete for me|delete for everyone/i)).not.toBeInTheDocument();
   });

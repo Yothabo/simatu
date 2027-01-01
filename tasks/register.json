@@ -876,7 +876,9 @@
         "scripts/check-architecture.js",
         "src/systems/homepage/discover/ConversationPanel.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
-        "tests/task-controller.test.mjs"
+        "tests/task-controller.test.mjs",
+        "tests/unit/ConversationPanel.test.tsx",
+        "tests/unit/KineticMoodboard.test.tsx"
       ],
       "verification": {
         "checks": []
@@ -893,7 +895,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T16:30:32.248Z",
+      "updatedAt": "2027-01-01T16:34:27.743Z",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": []

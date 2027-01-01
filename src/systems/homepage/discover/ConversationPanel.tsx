@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import DockPanelHeader from './DockPanelHeader';
 import { DockPanelBody, DockPanelHeader as SharedDockPanelHeader } from './DockPanelPrimitives';
-import { FaArrowLeft, FaComments, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
+import { FaArrowLeft, FaBell, FaComments, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 
 type ChatMessageAttachment = { name: string; type: string; url: string };
 type ChatSendPayload = { text?: string; attachments?: File[] };
@@ -235,6 +234,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-thread{transform:translateX(0)}
         .simatu-conversation-list{flex:1;align-content:start}.simatu-conversation-list-body{flex:1 1 auto;min-height:0;overflow-y:auto}
         @media(prefers-reduced-motion:reduce){.simatu-conversations-view{transition:none}}
+        .simatu-conversations-notifications{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-conversations-notifications:hover{background:var(--hp-color-background)}
         .simatu-conversations-heading{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
         .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
         .simatu-conversations-heading-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;color:var(--hp-color-text);font-size:15px}
@@ -286,7 +286,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       `}</style>
 
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
-        <DockPanelHeader icon={<FaComments />} title="Provider Chats" />
+        <SharedDockPanelHeader leading={<button type="button" className="simatu-conversations-notifications" aria-label="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>} icon={<FaComments />} title="Provider Chats" />
         <DockPanelBody className="simatu-conversation-list-body">
           <nav className="simatu-conversation-list" aria-label="Provider Chats">
           {conversations.map((conversation) => {
@@ -324,7 +324,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
                   {editable && <button type="button" title="Edit" aria-label="Edit message" onClick={() => { if (message.createdAt && Date.now() - message.createdAt <= 5 * 60 * 1000) window.dispatchEvent(new CustomEvent('simatu:chat-edit-start', { detail: { messageId: message.id, text: message.body } })); setMessageActionsId(null); }}><FaPen aria-hidden="true" /></button>}
                   <button type="button" title="Delete" aria-label="Delete message" onClick={() => window.dispatchEvent(new CustomEvent('simatu:chat-delete', { detail: { messageId: message.id } }))}><FaTrash aria-hidden="true" /></button>
                 </div>}
-                {!message.deleted && message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt="Image attachment" loading="lazy" />)}</div> : null}
+                {!message.deleted && message.attachments?.length ? <div className="simatu-conversation-message-media">{message.attachments.map((attachment) => <img key={attachment.url} src={attachment.url} alt={attachment.name || "Image attachment"} loading="lazy" />)}</div> : null}
                 {message.deleted ? <span className="simatu-message-deleted">You deleted this message</span> : <>{message.body && <span className={message.attachments?.length ? 'simatu-conversation-message-caption' : undefined}>{message.body}</span>}{message.edited && <span className="simatu-message-edited">edited</span>}</>}
                 <span className="simatu-conversation-message-meta"><time>{message.time}</time>{message.sender === "client" && <span className={`is-${message.delivery}`} aria-label={message.delivery === "read" ? "Read" : message.delivery === "delivered" ? "Delivered" : "Sent"}>{message.delivery === "sent" ? <FaCheck /> : <FaCheckDouble />}</span>}</span>
               </div>;

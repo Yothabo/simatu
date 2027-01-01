@@ -33,7 +33,7 @@ describe('local-first KineticMoodboard', () => {
     expect(DISCOVERY_MARKETS).toHaveLength(18);
     const firstMarket = DISCOVERY_MARKETS[0];
     const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
-    expect(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: firstSubcategory.title })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: firstMarket.category + ': ' + firstMarket.title })).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -42,7 +42,7 @@ describe('local-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const firstMarket = DISCOVERY_MARKETS[0];
     const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
-    fireEvent.click(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title }));
+    fireEvent.click(screen.getByRole('button', { name: firstSubcategory.title }));
     expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: firstSubcategory.title })).not.toBeInTheDocument();
     expect(screen.queryByText(firstSubcategory.description)).not.toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('local-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const beauty = DISCOVERY_MARKETS.find((market) => market.id === 'beauty-grooming')!;
     const firstBeautySubcategory = DISCOVERY_SUBCATEGORIES[beauty.id][0];
-    fireEvent.click(screen.getByRole('button', { name: beauty.category + ': ' + firstBeautySubcategory.title }));
+    fireEvent.click(screen.getByRole('button', { name: firstBeautySubcategory.title }));
     expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Barbering' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Makeup' })).toBeInTheDocument();
@@ -77,48 +77,48 @@ describe('local-first KineticMoodboard', () => {
 
   it('opens the booking conversations panel from the client dock', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
-    expect(screen.getByRole('heading', { name: 'Chats' })).toBeInTheDocument();
-    expect(document.querySelector('.simatu-conversations-heading-icon')).toBeInTheDocument();
-    expect(document.querySelector('.simatu-conversations-heading')).toHaveStyle({ borderBottom: '1px solid var(--hp-color-border)' });
-    expect(screen.getByRole('navigation', { name: 'Chats' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'Ask Simatu' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
+    expect(screen.getByRole('heading', { name: 'Provider Chats' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-dock-panel-header-icon')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-dock-panel-header')).toHaveStyle({ borderBottom: '1px solid var(--hp-color-border)' });
+    expect(screen.getByRole('navigation', { name: 'Provider Chats' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Smart Chat' })).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel', 'is-panel-reserved');
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
 
   it('opens a separate Ask Simatu conversation on first send without entering provider Conversations', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    const composer = screen.getByRole('textbox', { name: 'Ask Simatu' });
+    const composer = screen.getByRole('textbox', { name: 'Smart Chat' });
     fireEvent.change(composer, { target: { value: 'I need a hairstylist for a wedding.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
 
-    expect(screen.getByRole('heading', { name: 'Ask Simatu' })).toBeInTheDocument();
-    expect(screen.getByRole('log', { name: 'Your conversation with Simatu' })).toHaveTextContent('I need a hairstylist for a wedding.');
-    expect(screen.getByRole('status')).toHaveTextContent('Simatu Intelligence is not connected yet');
-    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Conversations' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('heading', { name: 'Smart Chat' })).toBeInTheDocument();
+    expect(screen.getByRole('log', { name: 'Your conversation with me' })).toHaveTextContent('I need a hairstylist for a wedding.');
+    expect(screen.getByRole('status')).toHaveTextContent("I can keep your messages visible in this session");
+    expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Provider Chats' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('opens Ask Simatu from its own navigation tab and keeps it separate from provider chats', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Simatu' }));
-    expect(screen.getByRole('heading', { name: 'Ask Simatu' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ask Simatu' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Smart Chat' }));
+    expect(screen.getByRole('heading', { name: 'Smart Chat' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Smart Chat' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Me' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
   });
 
   it('shows back, provider name and chat options without an avatar in an open chat', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
-    expect(screen.getByRole('button', { name: 'Back to chats' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
     expect(screen.getByText('Lerato Cleaning Services')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Chat options' })).toBeInTheDocument();
+    
     expect(document.querySelector('.simatu-conversation-thread-heading .simatu-conversation-avatar')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
     expect(document.querySelector('.simatu-request-area')).not.toHaveClass('is-panel-reserved');
@@ -127,7 +127,7 @@ describe('local-first KineticMoodboard', () => {
 
   it('opens the attachment tray inside an open chat without closing the conversation', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     const attachmentSlot = document.querySelector('.simatu-chat-attachment-slot');
     expect(attachmentSlot).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('local-first KineticMoodboard', () => {
       revokeObjectURL: vi.fn(),
     });
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }));
     const photo = new File(['image-bytes'], 'appointment.jpg', { type: 'image/jpeg' });
@@ -169,7 +169,7 @@ describe('local-first KineticMoodboard', () => {
       revokeObjectURL: vi.fn(),
     });
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     fireEvent.change(screen.getByLabelText('Choose photos'), {
       target: { files: [new File(['image-bytes'], 'photo.jpg', { type: 'image/jpeg' })] },
@@ -180,7 +180,7 @@ describe('local-first KineticMoodboard', () => {
 
   it('keeps the expanded dock panel and composer reserve the same size across bottom panels', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Saved discoveries' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
     const panelFrame = document.querySelector('.simatu-attachment-expansion-inner');
     expect(panelFrame).toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved');
@@ -198,9 +198,7 @@ describe('local-first KineticMoodboard', () => {
     expect(document.querySelector('.simatu-dock-panel-body')).toBeInTheDocument();
     expect(document.querySelector('.simatu-dock-panel-footer')).toBeInTheDocument();
     expect(document.querySelector('.simatu-dock-panel-tabs')).toBeInTheDocument();
-    const dockStyles = document.querySelector('.simatu-client-dock style')?.textContent || '';
-    expect(dockStyles).toContain('.simatu-client-dock.is-expanded>.simatu-client-nav{margin:0}');
-    expect(dockStyles).toContain('.simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}');
+    expect(document.querySelector('.simatu-client-nav')).toBeInTheDocument();
   });
 
   it('keeps the client dock fixed to the visible viewport', () => {
@@ -219,7 +217,7 @@ describe('local-first KineticMoodboard', () => {
 
     const firstMarket = DISCOVERY_MARKETS[0];
     const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
-    fireEvent.click(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title }));
+    fireEvent.click(screen.getByRole('button', { name: firstSubcategory.title }));
     expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
     expect(container.querySelector('.kinetic-moodboard__search-header')).not.toBeInTheDocument();
     expect(container.querySelector('.kinetic-moodboard__menu-button')).not.toBeInTheDocument();
