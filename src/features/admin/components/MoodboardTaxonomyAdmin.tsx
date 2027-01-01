@@ -11,7 +11,6 @@ import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
-import '../../../systems/homepage/design-system/index.css';
 import './MoodboardTaxonomyAdminModal.css';
 import { optimizeMoodboardImage } from '../../../systems/media/moodboardImageOptimizer';
 
