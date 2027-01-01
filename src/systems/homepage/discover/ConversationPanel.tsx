@@ -286,7 +286,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       `}</style>
 
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
-        <DockPanelHeader icon={<FaComments />} title="Provider Chats" optionsLabel="Conversation options" />
+        <DockPanelHeader icon={<FaComments />} title="Provider Chats" />
         <DockPanelBody className="simatu-conversation-list-body">
           <nav className="simatu-conversation-list" aria-label="Provider Chats">
           {conversations.map((conversation) => {
