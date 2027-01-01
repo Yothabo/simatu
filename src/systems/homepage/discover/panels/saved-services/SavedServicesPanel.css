@@ -1,1 +1,11 @@
-/* SavedServicesPanel owns the saved-service list presentation. */
+/* SavedServicesPanel owns saved-list layout and item styling. */
+.simatu-library-panel.simatu-saved-panel{display:flex;flex:1 1 auto;flex-direction:column;gap:8px;min-height:0;max-height:none;overflow:hidden;padding:4px 2px 8px}
+.simatu-saved-body{padding-top:0}
+.simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.simatu-library-item{display:flex;align-items:center;gap:8px;min-width:0;min-height:54px;padding:5px;border:0;border-radius:12px;background:var(--hp-color-background);color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.25 var(--hp-font-family);cursor:pointer}
+.simatu-library-item:hover{filter:brightness(1.06)}
+.simatu-library-item img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px}
+.simatu-library-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.simatu-library-empty{align-self:stretch;margin:auto 0;padding:12px 8px;border:0;border-radius:0;background:transparent;color:var(--hp-color-text-muted);text-align:center;font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.5 var(--hp-font-family)}
+.simatu-saved-body:has(>.simatu-library-empty){display:flex;align-items:center;justify-content:center}
+.simatu-saved-body>.simatu-library-empty{width:100%;margin:0}
