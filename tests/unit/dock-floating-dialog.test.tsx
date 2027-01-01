@@ -171,4 +171,22 @@ describe('shared anchored floating dialog', () => {
     expect(calendarCss).toContain('color:var(--dock-icon-muted)');
     expect(primitives).toContain('color:var(--dock-icon-muted)');
   });
+
+  it('keeps Explore inactive by default and restores its random-category action', () => {
+    const navigation = read('src/systems/homepage/discover/dock/DockNavigation.tsx');
+    const moodboard = read('src/systems/homepage/discover/moodboard/KineticMoodboard.tsx');
+    expect(navigation).toContain('aria-label={category ? "Moodboard" : "Explore"}');
+    expect(navigation).toContain('aria-current={category && !dockPanel');
+    expect(moodboard).toContain('const randomItem = marketItems[Math.floor(Math.random() * marketItems.length)]');
+    expect(moodboard).toContain('recordVisitedCategory(randomItem.category)');
+    expect(moodboard).toContain('selectCategory(randomItem.category)');
+    expect(moodboard).toContain('onExploreRandomly={exploreRandomly}');
+  });
+
+  it('applies muted opacity once to Smart Chat navigation icon, matching other dock icons', () => {
+    const navigationCss = read('src/systems/homepage/discover/dock/DockNavigation.css');
+    expect(navigationCss).toContain('.simatu-nav-button svg{font-size:17px;opacity:var(--dock-icon-muted-opacity)');
+    expect(navigationCss).toContain('.simatu-nav-button .simatu-thinking-stars{font-size:17px;transition:color .16s ease}');
+    expect(navigationCss).not.toContain('.simatu-nav-button svg,.simatu-nav-button .simatu-thinking-stars{');
+  });
 });
