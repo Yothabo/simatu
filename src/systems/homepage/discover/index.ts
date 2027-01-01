@@ -1,4 +1,4 @@
-export { default as KineticMoodboard } from './KineticMoodboard';
-export type { MoodboardItem } from './moodboard/model/moodboard.types';
-export { default as Dock } from './dock/Dock';
-export type { ServiceRequestDraft } from './dock/Dock';
+export { default as KineticMoodboard } from './moodboard';
+export type { MoodboardItem } from './moodboard';
+export { default as Dock } from './dock';
+export type { ServiceRequestDraft } from './dock';
