@@ -642,7 +642,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-client-nav{margin:0}.simatu-client-dock.is-expanded:has(.simatu-library-panel[aria-label="Calendar"])>.simatu-client-nav{margin-top:0}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
-        .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+        .simatu-attachment-expansion-inner{display:flex;flex-direction:column;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
         .simatu-attachment-expansion-inner{touch-action:pan-y}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
