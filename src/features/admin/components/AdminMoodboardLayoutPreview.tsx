@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { FaHome } from 'react-icons/fa';
-import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
-import { DISCOVERY_SUBCATEGORIES } from '../../../systems/homepage/discover/discovery-taxonomy';
+import type { ServiceTaxonomyCategory as MoodboardItem } from '../../../domain/marketplace/service-taxonomy';
+import { DISCOVERY_SUBCATEGORIES } from '../../../domain/marketplace/service-taxonomy';
 
 type AdminSubcategoryTile = { id: string; categoryId?: string; title: string; image: string; imageJxl?: string; alt: string; isActive?: boolean };
 type Props = {
