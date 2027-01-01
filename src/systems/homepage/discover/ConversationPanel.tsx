@@ -101,7 +101,7 @@ interface ConversationPanelProps {
   onThreadChange: (open: boolean) => void;
 }
 
-const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange }) => {
+const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange, onAssistantProcessingChange }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
   const [threadOpen, setThreadOpen] = useState(false);
