@@ -773,7 +773,7 @@
       "title": "Client discovery, provider matching, guest access and two-sided trust",
       "taskType": "standard",
       "status": "active",
-      "currentStage": "plan",
+      "currentStage": "implement",
       "priority": "P0",
       "dependsOn": [],
       "objective": "Translate the approved Simatu client discovery and trust direction into a coherent technical architecture and staged implementation plan: guest-first discovery with progressive conversational account creation, fair location-aware provider matching, client-controlled individual or multi-provider invitations, provider offer and bounded negotiation workflows, two-sided verified reviews, and privacy-preserving identity/location handling.",
@@ -822,7 +822,15 @@
         "plan": {
           "evidence": "A source/schema-aware technical implementation plan is recorded at docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md. Inspection confirmed that KineticMoodboard currently leaves subcategory service tiles inert; ServiceRequestComposer holds only session-local Smart Chat messages and explicitly reports that provider search is unavailable; ConversationPanel is a hardcoded local demonstration; service-discovery-search.ts searches taxonomy only; current Vercel/server routes contain no provider discovery or negotiation API; and migrations 010/011 leave no authoritative provider catalogue or booking schema. The plan defines anonymous aggregate market summary first, identified provider results only after the client opens the list, explicit client-selected invitations, server-side availability rechecks, bounded human-controlled negotiation, booking lifecycle integration, schema/API batches, privacy boundaries and verification. No code, schema, hosted database, beta/main or deployment changes were made. The task remains in PLAN pending owner review and explicit approval of this technical plan.",
           "completedAt": "2027-01-01T14:56:37.085Z",
-          "approvedToImplement": false
+          "approvedToImplement": true,
+          "approvedAt": "2027-01-01T17:10:00.000+02:00",
+          "approvalEvidence": "Owner explicitly approved the committed SIM-003 technical plan and authorised implementation, including the homepage architectural refactor, on 2027-01-01."
+        },
+        "implement": {
+          "evidence": "IMPLEMENT authorised by the repository owner after review of docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md. Work begins on codex/simatu-work. The homepage refactor is included as a structural implementation prerequisite: separate Moodboard navigation, persistence, gestures, rendering, dock shell/composer and independent panels into explicit modules while preserving existing behaviour and visual design. No beta/main operations, hosted database writes, migration execution or deployment are authorised.",
+          "startedAt": "2027-01-01T17:10:00.000+02:00",
+          "approvedToImplement": true,
+          "implementationBaseSha": "3bed6a4215f5ef6bb0ac97cf87bd6d396c0538b6"
         }
       },
       "checkpoints": [
@@ -860,6 +868,14 @@
           "changedFiles": [
             "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md"
           ]
+        },
+        {
+          "note": "Owner approved SIM-003 technical plan and authorised IMPLEMENT, including the homepage architectural refactor. Implementation is restricted to codex/simatu-work; hosted database changes, migrations, beta/main operations and deployment remain prohibited without separate authorisation.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T17:10:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "branch head verified at 3bed6a4215f5ef6bb0ac97cf87bd6d396c0538b6",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -897,10 +913,11 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T16:43:05.627Z",
+      "updatedAt": "2027-01-01T17:10:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
-      "scopeAmendments": []
+      "scopeAmendments": [],
+      "resumedAt": "2027-01-01T17:10:00.000+02:00"
     }
   ],
   "programme": {
