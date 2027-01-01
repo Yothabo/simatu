@@ -37,4 +37,11 @@ describe('shared anchored floating dialog', () => {
     expect(dialogCss).toContain('background:var(--hp-color-surface)');
     expect(dialogCss).toContain('box-shadow:0 16px 42px rgba(0,0,0,.32)');
   });
+
+  it('rotates the attachment plus into a close icon while the dialog is open', () => {
+    const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
+    expect(composerCss).toContain(".simatu-attachment-toggle[aria-expanded='true'] svg{transform:rotate(45deg)}");
+    expect(composer).toContain("aria-expanded={chatAttachmentOpen}");
+    expect(composer).toContain("onClick={onAttachmentToggle}");
+  });
 });
