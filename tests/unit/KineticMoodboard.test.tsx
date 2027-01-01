@@ -179,6 +179,15 @@ describe('local-first KineticMoodboard', () => {
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved', 'is-dock-panel');
   });
 
+  it('uses the shared header, body, footer and tabs regions across dock panels', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Calendar' }));
+    expect(document.querySelector('.simatu-dock-panel-header')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-dock-panel-body')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-dock-panel-footer')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-dock-panel-tabs')).toBeInTheDocument();
+  });
+
   it('keeps the client dock fixed to the visible viewport', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const dock = document.querySelector('.simatu-client-dock');
