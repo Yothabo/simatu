@@ -59,7 +59,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [assistantProcessing, setAssistantProcessing] = useState(false);
-  const [askContextIndex, setAskContextIndex] = useState(0);\n  const [askFeedback, setAskFeedback] = useState('');\n  const requestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [askContextIndex, setAskContextIndex] = useState(0);
+  const [askFeedback, setAskFeedback] = useState('');
+  const requestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
