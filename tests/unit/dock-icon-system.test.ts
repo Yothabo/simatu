@@ -31,17 +31,22 @@ describe('central dock icon tokens and active states', () => {
     }
   });
 
-  it('shows active white icons on a subtle shared background', () => {
+  it('limits persistent active styling to stateful dock tabs', () => {
     const navigation = read('src/systems/homepage/discover/dock/DockNavigation.css');
     const composer = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
     const header = read('src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css');
     const more = read('src/systems/homepage/discover/dock/panels/more/MoreMenu.css');
     const attachment = read('src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css');
-    expect(navigation).toContain('background:var(--dock-icon-active-background);color:var(--dock-icon-active)');
+    expect(navigation).toContain('.simatu-nav-button[aria-expanded=\'true\'],.simatu-nav-button[aria-current=\'page\']{background:var(--dock-icon-active-background);color:var(--dock-icon-active)}');
+    expect(navigation).not.toContain('.simatu-nav-button:active{background:var(--dock-icon-active-background)');
+    expect(navigation).toContain('.simatu-nav-button:hover{background:transparent;color:var(--dock-icon-muted)');
     expect(composer).toContain('background:var(--dock-icon-active-background);color:var(--dock-icon-active)');
     expect(header).toContain('background:var(--dock-icon-active-background);color:var(--dock-icon-active)');
     expect(more).toContain('background:var(--dock-icon-active-background);color:var(--hp-color-text)');
     expect(attachment).toContain('background:var(--dock-icon-active-background);color:var(--dock-icon-active)');
+    const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
+    expect(composerCss).toContain('.simatu-dock-action.simatu-attachment-toggle[aria-expanded=\'true\']{background:transparent!important;color:var(--dock-icon-muted)!important');
+    expect(composerCss).toContain('.simatu-attachment-toggle svg{width:var(--dock-icon-size);height:var(--dock-icon-size);color:var(--dock-icon-muted)');
   });
 
   it('does not hard-code white for dock action icons', () => {
