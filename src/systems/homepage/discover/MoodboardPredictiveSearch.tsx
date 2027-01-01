@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ServiceDiscoverySuggestion } from '../../../domain/marketplace/service-discovery-search';
+import type { ServiceDiscoverySuggestion } from '../../../domain/services/service-discovery-search';
 import './moodboard-search.css';
 
 type Props = {
