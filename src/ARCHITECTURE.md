@@ -1,48 +1,48 @@
 # Source architecture
 
-Simatu has three distinct participant workspaces, reusable platform UI primitives, domain rules and independently owned product systems.
+Simatu has three participant workspaces and one central visual design system. The homepage established the visual language; it is now the shared visual foundation for Client, Provider and Admin.
 
 ## Ownership map
 
 ```text
 src/
 ├── app/                         # Application bootstrap, routing and global shell
-├── shared/                      # Workspace-neutral primitives and utilities
+├── design-system/               # Single central Simatu visual system
+│   ├── foundations/             # Brand palette, typography, spacing, sizing, motion and effects
+│   ├── components/              # Workspace-specific component implementations during migration
+│   ├── themes/                  # Compatibility bridges into central tokens
+│   └── tokens/                  # Typed token APIs backed by central foundations
+├── shared/                      # Workspace-neutral UI primitives and utilities
 │   ├── components/
-│   │   └── ui/
-│   │       ├── Badge/
-│   │       ├── Button/
-│   │       ├── Card/
-│   │       ├── FormField/
-│   │       ├── SelectInput/
-│   │       ├── TextArea/
-│   │       └── TextInput/
+│   │   └── ui/                  # Button, Badge, Card, FormField and native controls
 │   ├── hooks/
 │   └── utilities/
 ├── workspaces/
-│   ├── client/                  # Service seeker experience
-│   │   ├── discovery/           # Client-owned provider discovery API boundary
-│   │   └── pages/
-│   ├── provider/                # Provider self-service boundary; screens/workflows pending
+│   ├── client/                  # Service seeker experience and discovery API
+│   ├── provider/                # Provider self-service boundary
 │   └── admin/                   # Platform governance boundary
-│       └── design-system/       # Admin-only design-system public entrypoint
 ├── domain/                      # Service taxonomy and business-domain rules
 ├── systems/
-│   └── homepage/                # Reusable Moodboard and dock discovery system
-├── features/
-│   └── admin/                   # Existing Admin feature implementation (migration in progress)
-├── pages/                       # Remaining route-level legacy pages, including Admin implementation
-└── design-system/               # Existing Admin-only design-system implementation (legacy location)
+│   └── homepage/                # Moodboard and dock product system; consumes central foundations
+├── features/                    # Feature implementations pending workspace migration
+└── pages/                       # Remaining route-level implementations pending workspace migration
 ```
+
+## Central visual system
+
+The canonical CSS entrypoint is `src/design-system/foundations/index.css`, imported once by `src/app/main.tsx`. Its source tokens are the established homepage palette, DM Sans typography, 4px spacing scale, sizing, motion, effects and breakpoints.
+
+The semantic `--simatu-*` variables in `foundations/semantic.css` are the preferred API for new code. Existing `--hp-*` names are retained as compatibility aliases for the Moodboard and dock; they are not a separate homepage theme.
+
+Admin's previous theme and typography APIs now resolve to the same central foundation tokens. Admin retains specialised component behavior and layout, but not a separate brand palette, font system, spacing scale or theme. The compatibility `--admin-*` variables exist only to migrate existing Admin styles without changing every component in one risky pass.
 
 ## Component ownership
 
-- `shared/components/ui` contains neutral controls that can be used by client, provider and admin without inheriting another workspace's theme.
-- `shared/components/Modal`, `ConfirmModal` and `SharedImage` are generic shared components.
-- `workspaces/admin/design-system` is the intended import boundary for Admin-specific controls. The implementation still lives at `src/design-system` for compatibility while its consumers are migrated.
-- `systems/homepage` owns Moodboard and dock presentation and interaction. These are not generic shared components.
-- Client, provider and admin business workflows belong to their respective workspaces. Shared UI must never own business rules or authority checks.
+- `shared/components/ui` contains neutral primitives usable by all workspaces. These consume central `--simatu-ui-*` semantic aliases.
+- `systems/homepage` owns Moodboard and dock feature components. It consumes the central design system and is not itself the design-system owner.
+- `workspaces/admin` owns Admin workflows and can compose shared primitives with Admin-specific components. Admin-specific behavior must not fork the central visual language.
+- Client, Provider and Admin business workflows belong to their respective workspaces. Shared UI must never own business rules or authority checks.
 
 ## Migration status
 
-This is a transitional architecture, not a claim that every file has reached its final location. The Admin page and feature implementation still have legacy locations. The provider workspace is an ownership boundary, not a completed provider application. Remaining legacy paths must be migrated with import and regression verification rather than duplicated.
+The central token source and app-wide entrypoint are in place. Admin's token bridge has been aligned, but legacy Admin component CSS and inline styles still need a systematic pass to replace remaining literal visual values with semantic tokens. The Admin page and feature implementation also retain legacy locations. The Provider workspace is an ownership boundary, not a completed provider application. This is a verified migration stage, not a claim that all UI code is already fully modular.
