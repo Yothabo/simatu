@@ -792,7 +792,9 @@
         "src/systems/homepage/discover",
         "src/utils",
         "tests/task-controller.test.mjs",
-        "tests/unit"
+        "tests/unit",
+        "vercel.json",
+        "vite.config.ts"
       ],
       "acceptanceCriteria": [
         "The technical plan identifies the authoritative records, state transitions, API boundaries and ownership rules for service requests, provider invitations, provider responses/offers, client acceptance, bookings, reviews and reputation calculations.",
@@ -1044,10 +1046,36 @@
           "branch": "codex/simatu-work",
           "gitStatus": "Build Verification 53175837006 passed; Task Governance 53175820725 passed; latest source commit cbdd249a3b5fcd4c70daceccb6df5e8e067219e8",
           "changedFiles": []
+        },
+        {
+          "note": "Started SIM-003 Batch A. Authored migration 012 for normalized provider catalogue/coverage/pricing/modes/availability/media and hashed guest rate limits; added signed-token guest summary and second-stage provider results handlers; exposed two Vercel routes; updated architecture allowlists, route-map tests, migration documentation and technical plan. Migration remains unapplied. Added vercel.json and vite.config.ts to task scope because Batch A requires route registration and explicit Vitest inclusion.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:40:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Batch A code authored; verification pending; no hosted database or deployment actions",
+          "changedFiles": [
+            "database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql",
+            "database/migrations/README.md",
+            "server/functions/_shared/provider-discovery.mjs",
+            "server/functions/discovery-summary.mjs",
+            "server/functions/discovery-providers.mjs",
+            "api/discovery-summary.mjs",
+            "api/discovery-providers.mjs",
+            "tests/unit/discovery-api.test.mjs",
+            "tests/unit/vercel/api-route-map.test.mjs",
+            "vite.config.ts",
+            "vercel.json",
+            "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md",
+            "scripts/check-architecture.js"
+          ]
         }
       ],
       "changedFiles": [
         ".github/workflows/simatu-build-verification.yml",
+        "api/discovery-providers.mjs",
+        "api/discovery-summary.mjs",
+        "database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql",
+        "database/migrations/README.md",
         "docs/DOCUMENTATION_STATUS.md",
         "docs/architecture/SECURITY_ARCHITECTURE.md",
         "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md",
@@ -1058,6 +1086,9 @@
         "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
         "docs/product/SERVICE_BOOKING_LIFECYCLE.md",
         "scripts/check-architecture.js",
+        "server/functions/_shared/provider-discovery.mjs",
+        "server/functions/discovery-providers.mjs",
+        "server/functions/discovery-summary.mjs",
         "src/systems/homepage/discover/CalendarPanel.css",
         "src/systems/homepage/discover/ConversationPanel.css",
         "src/systems/homepage/discover/ConversationPanel.tsx",
@@ -1148,7 +1179,11 @@
         "tests/task-controller.test.mjs",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
-        "tests/unit/discovery-taxonomy.test.ts"
+        "tests/unit/discovery-api.test.mjs",
+        "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/vercel/api-route-map.test.mjs",
+        "vercel.json",
+        "vite.config.ts"
       ],
       "verification": {
         "checks": [
@@ -1180,10 +1215,21 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:20:00.000+02:00",
+      "updatedAt": "2027-01-01T20:40:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
-      "scopeAmendments": [],
+      "scopeAmendments": [
+        {
+          "added": [
+            "vercel.json",
+            "vite.config.ts"
+          ],
+          "reason": "Batch A adds two Vercel guest-discovery routes and two new .mjs API test suites. The Vercel route map and Vitest explicit include allowlist must be updated to expose and execute the approved discovery endpoints safely.",
+          "amendedAt": "2027-01-01T20:40:00.000+02:00",
+          "statusAtAmendment": "active",
+          "actor": "repository-owner-approved-implementation"
+        }
+      ],
       "resumedAt": "2027-01-01T17:10:00.000+02:00"
     }
   ],
