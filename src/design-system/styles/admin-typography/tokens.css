@@ -62,12 +62,12 @@
 
   /* Role - Micro label (metric label, table header, eyebrow, form label) */
   --admin-size-fine: var(--hp-font-size-xs);
-  --admin-text-micro-size: 11px;
+  --admin-text-micro-size: var(--hp-font-size-xs);
   --admin-text-micro-weight: 500;
   --admin-text-micro-line: 1.3;
   --admin-text-micro-color: var(--admin-text-tertiary);
   --admin-text-metric-label-color: var(--admin-text-secondary);
-  --admin-text-metric-label-size: 12px;
+  --admin-text-metric-label-size: var(--hp-font-size-xs);
 
   /* Role - Numeric (inherits parent size; enforce tabular-nums) */
   --admin-text-numeric-variant: tabular-nums;
