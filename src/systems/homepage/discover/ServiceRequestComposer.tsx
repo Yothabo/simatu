@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
 import ConversationPanel from './ConversationPanel';
 
@@ -618,7 +618,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <h2 className="simatu-library-heading"><FaBookmark aria-hidden="true" />Saved services</h2>
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
-          {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} onAssistantProcessingChange={setAssistantProcessing} />}
+          {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
