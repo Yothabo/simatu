@@ -5,7 +5,7 @@
   z-index: 30;
   margin-inline: calc(-1 * var(--admin-layout-page-gutter));
   padding: var(--admin-space-xxs) var(--admin-layout-page-gutter) var(--admin-space-xs);
-  background: #fff;
+  background: var(--admin-bg);
 }
 
 .admin-scope .admin-section-header-title {
@@ -17,7 +17,7 @@
 }
 
 .admin-scope .admin-search-control {
-  height: 50px;
+  height: var(--hp-size-50);
   gap: var(--admin-space-sm);
   padding-inline: var(--admin-space-md);
 }
@@ -51,9 +51,9 @@
 .admin-scope .admin-stat-card {
   min-height: 132px;
   padding: var(--admin-space-lg) var(--admin-space-md);
-  border: 1px solid rgba(77, 77, 77, 0.12);
-  border-radius: 5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.035);
+  border: 1px solid var(--admin-border-subtle);
+  border-radius: var(--hp-radius-medium);
+  box-shadow: var(--ds-shadow-xs);
 }
 
 .admin-scope .admin-stat-value {
