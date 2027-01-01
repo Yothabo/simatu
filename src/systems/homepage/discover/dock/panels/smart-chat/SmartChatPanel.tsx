@@ -2,7 +2,7 @@ import './SmartChatPanel.css';
 import React from 'react';
 import { BsStars } from 'react-icons/bs';
 import { FaArrowLeft } from 'react-icons/fa';
-import { DockPanelBody, DockPanelHeader } from '../../../DockPanelPrimitives';
+import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
 import type { AssistantConversation, AssistantMessage } from './smart-chat.types';
 
 interface SmartChatPanelProps {
