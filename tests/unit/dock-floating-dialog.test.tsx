@@ -49,7 +49,7 @@ describe('shared anchored floating dialog', () => {
 
   it('rotates the attachment plus into a close icon while the dialog is open', () => {
     const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
-    expect(composerCss).toContain(".simatu-attachment-toggle[aria-expanded='true'] svg{transform:rotate(45deg)}");
+    expect(composerCss).toContain(".simatu-attachment-toggle[aria-expanded='true'] svg{opacity:1;transform:rotate(45deg)}");
     expect(composer).toContain("aria-expanded={chatAttachmentOpen}");
     expect(composer).toContain("onClick={onAttachmentToggle}");
   });
@@ -183,16 +183,16 @@ describe('shared anchored floating dialog', () => {
     const moodboard = read('src/systems/homepage/discover/moodboard/KineticMoodboard.tsx');
     expect(navigation).toContain('aria-label={category ? "Moodboard" : "Explore"}');
     expect(navigation).toContain('aria-current={category && !dockPanel');
-    expect(moodboard).toContain('const randomItem = marketItems[Math.floor(Math.random() * marketItems.length)]');
-    expect(moodboard).toContain('recordVisitedCategory(randomItem.category)');
-    expect(moodboard).toContain('selectCategory(randomItem.category)');
+    expect(moodboard).toContain('if (!homepageBoardTilesFallback.length) return;');
+    expect(moodboard).toContain('Math.floor(Math.random() * homepageBoardTilesFallback.length)');
+    expect(moodboard).toContain('openDiscovery(randomItem)');
     expect(moodboard).toContain('onExploreRandomly={exploreRandomly}');
   });
 
   it('applies muted opacity once to Smart Chat navigation icon, matching other dock icons', () => {
     const navigationCss = read('src/systems/homepage/discover/dock/DockNavigation.css');
-    expect(navigationCss).toContain('.simatu-nav-button svg{font-size:17px;opacity:var(--dock-icon-muted-opacity)');
-    expect(navigationCss).toContain('.simatu-nav-button .simatu-thinking-stars{font-size:17px;transition:color .16s ease}');
+    expect(navigationCss).toContain('.simatu-nav-button>svg,.simatu-nav-button>.simatu-thinking-stars{font-size:17px;opacity:var(--dock-icon-muted-opacity)');
+    expect(navigationCss).toContain('.simatu-nav-button>.simatu-thinking-stars svg{opacity:1}');
     expect(navigationCss).not.toContain('.simatu-nav-button svg,.simatu-nav-button .simatu-thinking-stars{');
   });
 });
