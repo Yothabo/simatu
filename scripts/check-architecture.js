@@ -57,8 +57,13 @@ if (/path=["']\/(?:provider|client|request-service|join-network|cart|checkout|or
 
 // The Moodboard must render from the bundled taxonomy immediately; database data is optional.
 const moodboardPath = path.join(systemsRoot, 'homepage', 'discover', 'moodboard', 'KineticMoodboard.tsx');
-const moodboardSource = exists('src/systems/homepage/discover/moodboard/KineticMoodboard.tsx')
-  ? fs.readFileSync(moodboardPath, 'utf8') : '';
+const moodboardTaxonomyHookPath = path.join(systemsRoot, 'homepage', 'discover', 'moodboard', 'hooks', 'useMoodboardTaxonomy.ts');
+const moodboardSource = [
+  exists('src/systems/homepage/discover/moodboard/KineticMoodboard.tsx')
+    ? fs.readFileSync(moodboardPath, 'utf8') : '',
+  exists('src/systems/homepage/discover/moodboard/hooks/useMoodboardTaxonomy.ts')
+    ? fs.readFileSync(moodboardTaxonomyHookPath, 'utf8') : '',
+].join('\\n');
 for (const required of ['MOODBOARD_SUBCATEGORY_TILE_MANIFEST', 'DISCOVERY_MARKETS', 'DISCOVERY_SUBCATEGORIES', '/api/moodboard-taxonomy']) {
   if (!moodboardSource.includes(required)) errors.push('KineticMoodboard is missing local-first taxonomy requirement: ' + required);
 }
