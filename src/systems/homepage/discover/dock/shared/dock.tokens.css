@@ -8,6 +8,8 @@
   --dock-radius-shell: 24px;
   --dock-layer-shell: 20;
   --dock-layer-floating: 10000;
+  --dock-icon-muted: var(--hp-color-text-muted);
+  --dock-icon-active: #fff;
   --dock-panel-header-height: 42px;
   --dock-panel-header-padding: 2px 4px 9px;
   --dock-border-divider: 1px solid var(--hp-color-border);
