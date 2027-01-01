@@ -4,10 +4,10 @@ import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
 import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
-import { useChatAttachments } from './composer/useChatAttachments';
-import { useSmartChatConversations } from './composer/useSmartChatConversations';
-import { useClientCalendar } from './panels/calendar/useClientCalendar';
-import { useDockController } from './hooks/useDockController';
+import type { useChatAttachments } from './composer/useChatAttachments';
+import type { useSmartChatConversations } from './composer/useSmartChatConversations';
+import type { useClientCalendar } from './panels/calendar/useClientCalendar';
+import type { useDockController } from './hooks/useDockController';
 import type { DockPanel } from './hooks/useDockController';
 import type { SavedDiscovery } from './dock.types';
 
