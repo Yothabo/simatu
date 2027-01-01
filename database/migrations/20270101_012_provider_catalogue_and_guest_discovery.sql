@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS public.provider_service_pricing (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (
     (pricing_model = 'quote' AND min_amount IS NULL AND max_amount IS NULL)
-    OR (pricing_model = 'fixed' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount = min_amount)
+    OR (pricing_model = 'fixed' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount IS NOT NULL AND max_amount = min_amount)
     OR (pricing_model = 'from' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount IS NULL)
     OR (pricing_model = 'range' AND min_amount IS NOT NULL AND max_amount IS NOT NULL
         AND min_amount >= 0 AND max_amount >= min_amount)
@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS public.provider_travel_fee_rules (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (
     (fee_model IN ('none','quote') AND min_amount IS NULL AND max_amount IS NULL)
-    OR (fee_model = 'fixed' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount = min_amount)
+    OR (fee_model = 'fixed' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount IS NOT NULL AND max_amount = min_amount)
     OR (fee_model = 'per_km' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount IS NULL)
     OR (fee_model = 'range' AND min_amount IS NOT NULL AND max_amount IS NOT NULL
         AND min_amount >= 0 AND max_amount >= min_amount)
