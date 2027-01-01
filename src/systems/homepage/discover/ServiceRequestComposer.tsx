@@ -1,6 +1,6 @@
 import './ServiceRequestComposer.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaEllipsisH, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge } from 'react-icons/fa';
+import { FaCalendarAlt, FaCamera, FaComments, FaEllipsisH, FaImage, FaRandom, FaThLarge } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
@@ -61,7 +61,6 @@ interface ServiceRequestComposerProps {
 }
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
-  const navigate = useNavigate();
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [description, setDescription] = useState('');
   const discoveryPlaceholder = useMemo(() => getDiscoveryPlaceholder(category, subcategory), [category, subcategory]);
