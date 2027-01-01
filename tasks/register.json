@@ -1009,6 +1009,22 @@
             "src/systems/homepage/discover/hooks/useMoodboardPersistence.ts",
             "src/systems/homepage/discover/hooks/useMoodboardGestures.ts"
           ]
+        },
+        {
+          "note": "Completed another responsibility extraction inside the dock: panel transition/animation control, viewport and scroll visibility, composer input sizing, attachment/edit event listeners, and message submission now live in dedicated hooks. Dock.tsx is reduced from 448 lines to a 232-line composition layer. Added explicit Moodboard, discover and homepage entrypoint exports. Existing UI behaviour is intended to remain unchanged; final CI and diff review are still required.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T19:20:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; latest structural work recorded; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/hooks/useDockController.ts",
+            "src/systems/homepage/discover/dock/hooks/useDockVisibility.ts",
+            "src/systems/homepage/discover/dock/hooks/useDockInputSizing.ts",
+            "src/systems/homepage/discover/dock/hooks/useDockInteractions.ts",
+            "src/systems/homepage/discover/dock/hooks/useDockComposerSubmission.ts",
+            "src/systems/homepage/discover/moodboard/index.ts",
+            "src/systems/homepage/index.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1055,6 +1071,11 @@
         "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
         "src/systems/homepage/discover/dock/composer/useChatAttachments.ts",
         "src/systems/homepage/discover/dock/composer/useSmartChatConversations.ts",
+        "src/systems/homepage/discover/dock/hooks/useDockComposerSubmission.ts",
+        "src/systems/homepage/discover/dock/hooks/useDockController.ts",
+        "src/systems/homepage/discover/dock/hooks/useDockInputSizing.ts",
+        "src/systems/homepage/discover/dock/hooks/useDockInteractions.ts",
+        "src/systems/homepage/discover/dock/hooks/useDockVisibility.ts",
         "src/systems/homepage/discover/dock/index.ts",
         "src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css",
         "src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.tsx",
@@ -1091,6 +1112,7 @@
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardNavigation.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardPersistence.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardTaxonomy.ts",
+        "src/systems/homepage/discover/moodboard/index.ts",
         "src/systems/homepage/discover/moodboard/model/moodboard.types.ts",
         "src/systems/homepage/discover/panels/calendar/CalendarPanel.css",
         "src/systems/homepage/discover/panels/calendar/CalendarPanel.tsx",
@@ -1103,6 +1125,7 @@
         "src/systems/homepage/discover/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/panels/smart-chat/SmartChatPanel.tsx",
         "src/systems/homepage/discover/panels/smart-chat/smart-chat.types.ts",
+        "src/systems/homepage/index.ts",
         "tests/task-controller.test.mjs",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx"
@@ -1122,7 +1145,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T18:55:00.000+02:00",
+      "updatedAt": "2027-01-01T19:20:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [],
