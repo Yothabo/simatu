@@ -82,13 +82,39 @@ export const MOODBOARD_SUBCATEGORY_TILE_MANIFEST: MoodboardItem[] = (() => {
   return selected;
 })();
 
-const HAIR_SERVICE_OPTIONS = [
-  { id: 'wash-and-blow-dry', title: 'Wash & Blow-dry', image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=720&q=85', alt: 'Hair stylist working in a salon' },
-  { id: 'haircuts-and-trims', title: 'Haircuts & Trims', image: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=720&q=85', alt: 'Professional haircut in a salon' },
-  { id: 'silk-press', title: 'Silk Press', image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=720&q=85', alt: 'Styled natural hair' },
-  { id: 'hair-treatments', title: 'Hair Treatments', image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=720&q=85', alt: 'Healthy hair treatment and styling' },
-  { id: 'wig-installation', title: 'Wig Installation', image: 'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=720&q=85', alt: 'Woman with professionally styled hair' },
-  { id: 'loc-maintenance', title: 'Loc Maintenance', image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=720&q=85', alt: 'Natural loc hairstyle' },
+const HAIR_EDITORIAL_FEATURES = [
+  {
+    eyebrow: 'STYLE & FINISH',
+    title: 'A look that feels like you.',
+    description: 'From a fresh cut or a neat trim to a smooth blow-dry, silk press or occasion-ready finish, explore the styling that brings your look together.',
+    image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=88',
+    alt: 'Editorial portrait showcasing a polished hairstyle',
+    layout: 'feature',
+  },
+  {
+    eyebrow: 'COLOUR & CHANGE',
+    title: 'Ready for something different?',
+    description: 'Explore hair colour, highlights, lightening, straightening and other styling transformations with a professional who understands the result you have in mind.',
+    image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1000&q=88',
+    alt: 'Hair professional working with a client in a salon',
+    layout: 'story',
+  },
+  {
+    eyebrow: 'CARE & TREATMENT',
+    title: 'Good hair is cared for, too.',
+    description: 'Give your hair and scalp attention with conditioning, hydration, strengthening, repair and ongoing treatments suited to your needs.',
+    image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=1000&q=88',
+    alt: 'Healthy hair and beauty care editorial image',
+    layout: 'story',
+  },
+  {
+    eyebrow: 'NATURAL HAIR',
+    title: 'Care for your texture.',
+    description: 'Whether your hair is coily, curly, wavy or straight, find styling and maintenance that works with your texture, routine and personal preferences.',
+    image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=1200&q=88',
+    alt: 'Natural textured hairstyle',
+    layout: 'closing',
+  },
 ] as const;
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
@@ -172,7 +198,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
-  const [selectedHairService, setSelectedHairService] = useState<string | null>(null);
   const [carouselEntrySubcategory, setCarouselEntrySubcategory] = useState<string | null>(null);
   useEffect(() => {
     subcategoryScrollTopRef.current = 0;
@@ -181,7 +206,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       content.scrollTop = 0;
     }
   }, [selectedSubcategory]);
-  useEffect(() => { setSelectedHairService(null); }, [selectedSubcategory, selectedCategory]);
   const recordVisitedCategory = (category: string) => {
     setRecentCategoryNames((current) => {
       const next = [category, ...current.filter((name) => name !== category)].slice(0, 50);
@@ -785,19 +809,22 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         }
         @media (prefers-reduced-motion:reduce){
         }
-        .kinetic-moodboard__hair-services{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--hp-size-4) var(--hp-size-20) var(--hp-size-16);scrollbar-width:none;-webkit-overflow-scrolling:touch}
-        .kinetic-moodboard__hair-services::-webkit-scrollbar{display:none}
-        .kinetic-moodboard__hair-services-heading{margin:0 0 var(--hp-size-14);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-lg)/1.2 var(--hp-font-family);letter-spacing:-.015em}
-        .kinetic-moodboard__hair-services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-12)}
-        .kinetic-moodboard__hair-service{position:relative;display:block;min-width:0;aspect-ratio:1.12;overflow:hidden;padding:0;border:0;border-radius:var(--hp-size-4);background:var(--hp-color-surface);color:#fff;text-align:left;cursor:pointer;isolation:isolate}
-        .kinetic-moodboard__hair-service img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.65,.25,1)}
-        .kinetic-moodboard__hair-service:after{content:"";position:absolute;z-index:1;inset:34% 0 0;background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.22) 30%,rgba(0,0,0,.76) 100%);pointer-events:none}
-        .kinetic-moodboard__hair-service-title{position:absolute;z-index:2;left:var(--hp-size-12);right:var(--hp-size-12);bottom:var(--hp-size-12);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.25 var(--hp-font-family);letter-spacing:-.01em}
-        .kinetic-moodboard__hair-service[aria-pressed=true]{outline:2px solid var(--hp-color-text);outline-offset:3px}
-        .kinetic-moodboard__hair-service:focus-visible{outline:2px solid var(--hp-color-text);outline-offset:3px}
-        .kinetic-moodboard__hair-service:hover img{transform:scale(1.035)}
-        @media(max-width:640px){.kinetic-moodboard__hair-services{padding:var(--hp-size-2) var(--hp-size-16) var(--hp-size-12)}.kinetic-moodboard__hair-services-heading{margin-bottom:var(--hp-size-12)}.kinetic-moodboard__hair-services-grid{gap:var(--hp-size-10)}.kinetic-moodboard__hair-service{aspect-ratio:1.08}.kinetic-moodboard__hair-service-title{left:var(--hp-size-10);right:var(--hp-size-8);bottom:var(--hp-size-10)}}
-        @media(prefers-reduced-motion:reduce){.kinetic-moodboard__hair-service img{transition:none}}
+        .kinetic-moodboard__hair-editorial{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--hp-size-2) var(--hp-size-20) var(--hp-size-24);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+        .kinetic-moodboard__hair-editorial::-webkit-scrollbar{display:none}
+        .kinetic-moodboard__hair-intro{max-width:760px;margin:0 0 clamp(26px,4vw,48px)}
+        .kinetic-moodboard__hair-kicker,.kinetic-moodboard__hair-feature-kicker{display:block;margin:0 0 var(--hp-size-10);color:var(--hp-color-text-muted);font:var(--hp-font-weight-semibold) var(--hp-font-size-2xs)/1.3 var(--hp-font-family);letter-spacing:.18em;text-transform:uppercase}
+        .kinetic-moodboard__hair-intro h2{max-width:680px;margin:0 0 var(--hp-size-12);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) clamp(27px,4.4vw,46px)/1.04 var(--hp-font-family);letter-spacing:-.045em}
+        .kinetic-moodboard__hair-intro p,.kinetic-moodboard__hair-feature-copy p{max-width:620px;margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.65 var(--hp-font-family)}
+        .kinetic-moodboard__hair-feature{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(220px,.88fr);align-items:center;gap:clamp(18px,3.5vw,48px);margin:0 0 clamp(30px,5vw,58px)}
+        .kinetic-moodboard__hair-feature.is-reversed{grid-template-columns:minmax(220px,.88fr) minmax(0,1.12fr)}
+        .kinetic-moodboard__hair-feature.is-reversed .kinetic-moodboard__hair-feature-media{order:2}
+        .kinetic-moodboard__hair-feature-media{position:relative;min-width:0;aspect-ratio:1.42;overflow:hidden;background:var(--hp-color-surface)}
+        .kinetic-moodboard__hair-feature-media img{display:block;width:100%;height:100%;object-fit:cover}
+        .kinetic-moodboard__hair-feature-copy{min-width:0;padding:clamp(2px,1vw,12px) 0}
+        .kinetic-moodboard__hair-feature-copy h3{max-width:520px;margin:0 0 var(--hp-size-10);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) clamp(21px,2.5vw,30px)/1.12 var(--hp-font-family);letter-spacing:-.03em}
+        .kinetic-moodboard__hair-feature.is-closing{grid-template-columns:minmax(0,1fr);gap:var(--hp-size-14);margin-bottom:var(--hp-size-12)}
+        .kinetic-moodboard__hair-feature.is-closing .kinetic-moodboard__hair-feature-media{aspect-ratio:2.1}
+        @media(max-width:700px){.kinetic-moodboard__hair-editorial{padding:var(--hp-size-2) var(--hp-size-16) var(--hp-size-20)}.kinetic-moodboard__hair-intro{margin-bottom:var(--hp-size-26)}.kinetic-moodboard__hair-intro h2{font-size:clamp(27px,8vw,36px)}.kinetic-moodboard__hair-feature,.kinetic-moodboard__hair-feature.is-reversed{grid-template-columns:minmax(0,1fr);gap:var(--hp-size-12);margin-bottom:var(--hp-size-30)}.kinetic-moodboard__hair-feature.is-reversed .kinetic-moodboard__hair-feature-media{order:0}.kinetic-moodboard__hair-feature-media{aspect-ratio:1.48}.kinetic-moodboard__hair-feature-copy h3{font-size:22px}.kinetic-moodboard__hair-feature.is-closing .kinetic-moodboard__hair-feature-media{aspect-ratio:1.65}}
       `}</style>
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
@@ -857,24 +884,28 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             ))}
           </div>
           {selectedCategoryItem.id === 'beauty-grooming' && selectedSubcategory === 'hair-styling-and-treatment' && (
-            <div className="kinetic-moodboard__hair-services" aria-label="Hair services">
-              <h2 className="kinetic-moodboard__hair-services-heading">What would you like done?</h2>
-              <div className="kinetic-moodboard__hair-services-grid">
-                {HAIR_SERVICE_OPTIONS.map((service) => (
-                  <button
-                    key={service.id}
-                    type="button"
-                    className="kinetic-moodboard__hair-service"
-                    aria-label={service.title}
-                    aria-pressed={selectedHairService === service.id}
-                    onClick={() => setSelectedHairService(service.id)}
-                  >
-                    <SharedImage src={service.image} alt={service.alt} loading="lazy" decoding="async" />
-                    <span className="kinetic-moodboard__hair-service-title">{service.title}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <section className="kinetic-moodboard__hair-editorial" aria-label="Hair styling and treatment services">
+              <header className="kinetic-moodboard__hair-intro">
+                <span className="kinetic-moodboard__hair-kicker">HAIR, YOUR WAY</span>
+                <h2>Good hair starts with the right care.</h2>
+                <p>From a fresh style to a little extra care, explore the professionals and possibilities behind the look you have in mind. Whether you know exactly what you want or are still finding your direction, you can describe it below.</p>
+              </header>
+              {HAIR_EDITORIAL_FEATURES.map((feature, index) => (
+                <article
+                  key={feature.eyebrow}
+                  className={`kinetic-moodboard__hair-feature${feature.layout === 'story' && index === 2 ? ' is-reversed' : ''}${feature.layout === 'closing' ? ' is-closing' : ''}`}
+                >
+                  <div className="kinetic-moodboard__hair-feature-media">
+                    <SharedImage src={feature.image} alt={feature.alt} loading="lazy" decoding="async" />
+                  </div>
+                  <div className="kinetic-moodboard__hair-feature-copy">
+                    <span className="kinetic-moodboard__hair-feature-kicker">{feature.eyebrow}</span>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.description}</p>
+                  </div>
+                </article>
+              ))}
+            </section>
           )}
         </div>
       )}
