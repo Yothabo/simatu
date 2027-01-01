@@ -65,8 +65,8 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
           {composerVisible && <div className="simatu-chat-attachment-slot">
             <FloatingDialog open={chatAttachmentOpen} anchorRef={attachmentButtonRef} onClose={onAttachmentClose} className="simatu-attachment-menu simatu-chat-attachment-menu" ariaLabel="Add an attachment" width={360}>
               <div role="menu" aria-label="Add an attachment">
-              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentToggle(); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentToggle(); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentClose(); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { onAttachmentClose(); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
               </div>
             </FloatingDialog>
             {attachmentAreaVisible && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
