@@ -1,0 +1,32 @@
+.simatu-conversation-thread{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;min-height:0}
+.simatu-conversation-messages{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-height:0;overflow-y:auto;padding:7px 3px 76px}
+.simatu-conversation-request-status{display:flex;align-items:center;justify-content:center;gap:8px;align-self:stretch;max-width:none;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--hp-color-text-muted);text-align:center;font:var(--hp-font-weight-medium) 9px/1.4 var(--hp-font-family)}
+.simatu-conversation-request-status .status-spinner{width:10px;height:10px;flex:0 0 10px;border:1.5px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:simatu-chat-spin .7s linear infinite}
+.simatu-conversation-request-status .status-dots{display:flex;gap:3px;margin-left:0}
+.simatu-conversation-request-status .status-dots i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:simatu-chat-dot 1s ease-in-out infinite}
+.simatu-conversation-request-status .status-dots i:nth-child(2){animation-delay:.15s}
+.simatu-conversation-request-status .status-dots i:nth-child(3){animation-delay:.3s}
+@keyframes simatu-chat-spin{to{transform:rotate(360deg)}}
+@keyframes simatu-chat-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.simatu-conversation-request-status .status-spinner,.simatu-conversation-request-status .status-dots i{animation:none}}
+.simatu-conversation-message{display:grid;gap:4px;max-width:82%;padding:9px 11px;border-radius:13px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
+.simatu-conversation-message.is-client{position:relative;align-self:flex-end;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background);cursor:pointer}
+.simatu-conversation-message.is-provider{align-self:flex-start;border-bottom-left-radius:4px}
+.simatu-conversation-message.is-client:focus-visible{outline:2px solid var(--hp-color-text-muted);outline-offset:3px}
+.simatu-message-actions{position:absolute;z-index:5;left:50%;bottom:-19px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--hp-color-border);border-radius:999px;background:var(--hp-color-surface);box-shadow:0 5px 16px rgba(0,0,0,.28)}
+.simatu-message-actions button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:12px;cursor:pointer}
+.simatu-message-actions button:hover{background:var(--hp-color-background)}
+.simatu-message-actions button:focus-visible{outline:2px solid var(--hp-color-text-muted);outline-offset:2px}
+.simatu-message-edited{font-size:8px;color:var(--hp-color-text-muted)}
+.simatu-message-deleted{font-style:italic;color:var(--hp-color-text-muted)}
+.simatu-conversation-message-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px;width:min(260px,100%);overflow:hidden;border-radius:9px}
+.simatu-conversation-message-media img{display:block;width:100%;height:auto;min-height:104px;max-height:220px;aspect-ratio:1/1;object-fit:cover;background:var(--hp-color-background);border-radius:6px}
+.simatu-conversation-message-media img:only-child{width:100%;max-height:260px;aspect-ratio:4/3;object-fit:cover}
+.simatu-conversation-message-caption{white-space:pre-wrap;overflow-wrap:anywhere}
+.simatu-conversation-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
+.simatu-conversation-message-meta time{color:var(--hp-color-text-muted)}
+.simatu-conversation-message-meta svg{font-size:9px}
+.simatu-conversation-message-meta .is-sent,.simatu-conversation-message-meta .is-delivered{color:var(--hp-color-text-muted)}
+.simatu-conversation-message-meta .is-read{color:#53bdeb}
+.simatu-conversation-message{font-size:var(--hp-font-size-sm)}
+.simatu-conversation-message-meta,.simatu-message-edited{font-size:var(--hp-font-size-xs)}
