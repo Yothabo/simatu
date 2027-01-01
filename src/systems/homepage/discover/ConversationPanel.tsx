@@ -259,7 +259,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-status .is-read,.simatu-conversation-message-meta .is-read{color:#53bdeb}
         .simatu-conversation-thread{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;min-height:0}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
-        .simatu-conversation-back{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
+        
          .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
          .simatu-conversation-options:hover{background:var(--hp-color-background)}
         .simatu-conversation-thread-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
@@ -312,7 +312,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.provider + " conversation"}>
           <SharedDockPanelHeader
             title={activeConversation.provider}
-            leading={<button type="button" className="simatu-conversation-back" aria-label="Back to conversations" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
+            leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
             action={<button type="button" className="simatu-dock-panel-header-options" aria-label="Conversation options" title="Conversation options"><FaEllipsisV aria-hidden="true" /></button>}
           />
           <DockPanelBody className="simatu-conversation-messages" role="log" ariaLabel="Messages">
