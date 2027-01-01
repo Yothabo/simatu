@@ -880,6 +880,7 @@
         "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
+        "src/systems/homepage/discover/moodboard/KineticMoodboard.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardCategoryActions.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
@@ -909,6 +910,7 @@
         "tests/unit/client-discovery-api.test.ts",
         "tests/unit/design-system-central-foundations.test.ts",
         "tests/unit/dock-discovery-placeholder.test.ts",
+        "tests/unit/moodboard-natural-height.test.tsx",
         "vercel.json",
         "vite.config.ts"
       ],
@@ -1654,6 +1656,17 @@
             "src/systems/homepage/discover/dock/DockShell.css",
             "src/systems/homepage/discover/dock/shared/dock.tokens.css"
           ]
+        },
+        {
+          "note": "Removed the fixed 30svh category hero height and the constrained inner subcategory scroll viewport. Selected-category layout now follows natural document flow: the category hero uses a responsive 16:9 aspect ratio and the subcategory panel expands to its content height without an internal overflow clip. Added a focused regression test for natural sizing.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T00:20:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; natural category/subcategory sizing implemented; CI verification running",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.css",
+            "tests/unit/moodboard-natural-height.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1889,6 +1902,7 @@
         "tests/unit/discovery-api.test.mjs",
         "tests/unit/discovery-taxonomy.test.ts",
         "tests/unit/dock-discovery-placeholder.test.ts",
+        "tests/unit/moodboard-natural-height.test.tsx",
         "tests/unit/vercel/api-route-map.test.mjs",
         "vercel.json",
         "vite.config.ts"
@@ -1972,7 +1986,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:35:00+02:00",
+      "updatedAt": "2027-01-02T00:20:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
