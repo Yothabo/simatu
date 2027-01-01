@@ -1,6 +1,4 @@
 .simatu-conversation-list-body{flex:1 1 auto;min-height:0;overflow-y:auto}
-.simatu-conversations-notifications{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
-.simatu-conversations-notifications:hover{background:var(--hp-color-background)}
 .simatu-conversation-list{display:grid;flex:1;align-content:start;gap:2px;min-width:0}
 .simatu-conversation-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}
 .simatu-conversation-item:hover{background:var(--hp-color-background)}
