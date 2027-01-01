@@ -160,7 +160,7 @@ export function json(data, status = 200, headers = {}) {
 }
 
 function discoverySecret() {
-  const secret = process.env.DISCOVERY_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  const secret = process.env.DISCOVERY_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_DB_RUNTIME_URL;
   if (!secret || secret.length < 32) throw new Error('A discovery signing secret is not configured.');
   return secret;
 }
