@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
 import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
-import { WiStars } from 'react-icons/wi';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
@@ -673,10 +672,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
         .simatu-activity-status{color:var(--hp-color-text);font-weight:var(--hp-font-weight-medium)}
 
-        .simatu-thinking-stars{position:relative;display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;vertical-align:middle;isolation:isolate;color:inherit}
-        .simatu-thinking-stars svg{position:absolute;display:block;width:1em;height:1em;transform-origin:center;color:currentColor;fill:currentColor;opacity:1}
-        .simatu-thinking-stars svg:first-child{transform:translateX(-2px) scale(1.18)}
-        .simatu-thinking-stars svg+svg{transform:translateX(2px) scale(1.18)}
+        .simatu-thinking-stars{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;vertical-align:middle;color:inherit}
+        .simatu-thinking-stars svg{display:block;width:1em;height:1em;color:currentColor;fill:currentColor}
         .simatu-smart-chat-nav{position:relative;z-index:1;height:52px;transform:scale(1.12);color:var(--hp-color-text)}.simatu-smart-chat-nav .simatu-thinking-stars{width:36px;height:36px}.simatu-smart-chat-nav .simatu-thinking-stars svg{font-size:32px}
         .simatu-client-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;width:100%;min-height:54px;margin:auto auto 0;padding:5px 5px 0;border-top:0;background:transparent}
         .simatu-nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;justify-self:center;width:100%;height:46px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1 var(--hp-font-family);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .16s ease}
@@ -702,7 +699,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Smart Chat">
             {assistantThreadOpen ? <>
-              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /><WiStars /></span>} title={activeAssistantConversation?.title || "Smart Chat"} optionsLabel="Conversation options" />
+              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title={activeAssistantConversation?.title || "Smart Chat"} optionsLabel="Conversation options" />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
                   {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
@@ -715,11 +712,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 </div>
               </DockPanelBody>
             </> : <>
-              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /><WiStars /></span>} title="Smart Chat" optionsLabel="Conversation options" />
+              <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title="Smart Chat" optionsLabel="Conversation options" />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
-                    <span className="simatu-assistant-history-icon" aria-hidden="true"><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /><WiStars /></span></span>
+                    <span className="simatu-assistant-history-icon" aria-hidden="true"><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span></span>
                     <span className="simatu-assistant-history-copy"><strong>{conversation.title}</strong><span>{conversation.preview}</span></span>
                     <time>{new Date(conversation.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</time>
                   </button>)}
@@ -820,7 +817,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       <DockPanelTabs className="simatu-client-nav">
         <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button simatu-smart-chat-nav" aria-label="Smart Chat" title="Smart Chat" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /><WiStars /></span></button>
+        <button type="button" className="simatu-nav-button simatu-smart-chat-nav" aria-label="Smart Chat" title="Smart Chat" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span></button>
         <button type="button" className="simatu-nav-button" aria-label="Provider Chats" title="Provider Chats" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="My Profile" title="My Profile" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
       </DockPanelTabs>
