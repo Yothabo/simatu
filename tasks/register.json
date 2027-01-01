@@ -1634,6 +1634,14 @@
           "changedFiles": [
             "tests/unit/design-system-central-foundations.test.ts"
           ]
+        },
+        {
+          "note": "Verified the central design-system migration. The canonical homepage foundations now live at src/design-system/foundations and load once from src/app/main.tsx. Duplicate homepage-owned foundation files were removed. Admin theme, typography, spacing, radius, elevation, primary accent, login/auth/loading states and legacy design-system showcase styles now resolve to the same central visual language. Added regression coverage for foundation imports, shared semantic tokens, legacy showcase compatibility and Admin theme mapping. Full Build Verification passed (TypeScript, production build, unit tests, task governance, changed-file scope and whitespace); task-governance workflow also passed. Remaining work is a broader sweep of Admin component inline styles and migration of legacy Admin component implementations into their final workspace locations; no claim of 100% token adoption.",
+          "stage": "verify",
+          "createdAt": "2027-01-01T23:55:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; central design foundations verified; Admin token compatibility bridge active; literal-style and component migration remains",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -1930,6 +1938,13 @@
             "commit": "16930104335d10d6452b6e8c0a2495d0f8dc3d4a",
             "status": "passed",
             "evidence": "Build Verification passed task-register validation, active-task changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all unit tests. New workspace-neutral Button, TextInput, SelectInput, TextArea, FormField, Card and Badge components compile and are exported through the shared component barrel. Admin-specific controls remain separate behind the Admin workspace design-system entrypoint."
+          },
+          {
+            "name": "Central Simatu design foundations and Admin adoption",
+            "runId": 53187626912,
+            "commit": "3bc08fa66a0f13fb9c1fdbf078ec216a5c6b725f",
+            "status": "passed",
+            "evidence": "Full Build Verification passed task-register validation, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all unit tests. A separate task-governance workflow also passed. Regression tests confirm the canonical foundations entrypoint, shared semantic UI aliases, legacy showcase token mapping and Admin theme bridge. Earlier failed runs were caused by a stale client import after moving the CSS entrypoint and an invalid Vitest fixture URL; both were corrected before this successful run."
           }
         ]
       },
@@ -1945,7 +1960,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:44:00+02:00",
+      "updatedAt": "2027-01-01T23:55:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
