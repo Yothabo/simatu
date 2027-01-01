@@ -1,3 +1,1 @@
-@import "./dock.tokens.css";
-@import "./DockComposer.css";
-@import "./DockNavigation.css";
+/* Legacy import compatibility; Dock owns its stylesheet. */
