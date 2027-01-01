@@ -1,4 +1,5 @@
 import type { TextareaHTMLAttributes } from 'react';
+import '../Control.css';
 import './TextArea.css';
 
 export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
