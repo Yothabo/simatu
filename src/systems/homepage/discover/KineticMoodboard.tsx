@@ -6,6 +6,7 @@ import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
 import { MOODBOARD_RETURN_POSITION_KEY, useMoodboardNavigation } from './hooks/useMoodboardNavigation';
 import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { useMoodboardGestures } from './hooks/useMoodboardGestures';
+import MoodboardTile from './components/MoodboardTile';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../shared/components/SharedImage';
@@ -342,7 +343,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         </>}
         <div ref={boardRef} className="kinetic-moodboard__board" style={{ width: boardWidth, height: boardHeight, gridTemplateColumns: `repeat(${boardColumns}, ${tileWidth}px)`, gridTemplateRows: `repeat(${boardRows}, ${tileHeight}px)`, gap, transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
           {homepageBoardTilesFallback.map((item, index) => {
-            const parent = marketItems.find(m => m.id === item.id || item.id.startsWith(m.id + '-'));
+            const parent = marketItems.find((market) => market.id === item.id || item.id.startsWith(market.id + '-'));
             const categorySlug = item.destination?.categorySlug || (parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '');
             const subcategorySlug = item.destination?.subcategorySlug || (parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '');
             const tileRow = item.position?.row ?? Math.floor(index / boardColumns);
@@ -350,12 +351,33 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const tileRows = item.shape?.rows ?? 1;
             const tileColumns = item.shape?.columns ?? 1;
             return (
-            <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (subcategoryBoard) return; if (adminMode) { onItemClick?.(item); return; } openDiscovery(item); }} aria-label={item.title} aria-disabled={subcategoryBoard || !interactive} tabIndex={subcategoryBoard ? -1 : undefined} disabled={!interactive} style={{ '--discover-row': tileRow, width: tileWidth, height: tileHeight, borderTopLeftRadius: tileRow === 0 || tileColumn === 0 ? 0 : borderRadius, borderTopRightRadius: tileRow === 0 || tileColumn + tileColumns >= boardColumns ? 0 : borderRadius, borderBottomLeftRadius: tileRow + tileRows >= boardRows || tileColumn === 0 ? 0 : borderRadius, borderBottomRightRadius: tileRow + tileRows >= boardRows || tileColumn + tileColumns >= boardColumns ? 0 : borderRadius, gridColumn: `${tileColumn + 1} / span ${tileColumns}`, gridRow: `${tileRow + 1} / span ${tileRows}` } as React.CSSProperties} draggable={false}>
-              <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading="eager" fetchPriority={index < 12 ? 'high' : 'low'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
-              {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.destination?.kind === 'subcategory' ? item.title : item.category}</span></span>}
-            </button>
+              <MoodboardTile
+                key={item.id + '-' + index}
+                item={item}
+                index={index}
+                categorySlug={categorySlug}
+                subcategorySlug={subcategorySlug}
+                row={tileRow}
+                column={tileColumn}
+                rowSpan={tileRows}
+                columnSpan={tileColumns}
+                boardRows={boardRows}
+                boardColumns={boardColumns}
+                tileWidth={tileWidth}
+                tileHeight={tileHeight}
+                borderRadius={borderRadius}
+                showLabel={showLabels}
+                interactive={interactive}
+                subcategoryBoard={subcategoryBoard}
+                onClick={() => {
+                  if (dragRef.current.moved) { dragRef.current.moved = false; return; }
+                  if (subcategoryBoard) return;
+                  if (adminMode) { onItemClick?.(item); return; }
+                  openDiscovery(item);
+                }}
+              />
             );
-          })}
+          })}}
         </div>
       </div>
       {!adminMode && selectedCategoryItem && (
