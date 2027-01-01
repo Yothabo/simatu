@@ -1,99 +1,48 @@
 import type { CSSProperties } from 'react';
 
-import { primitives } from '../tokens/primitives';
-import { adminTypography } from '../tokens/adminTypography';
-import { colors } from '../tokens/colors';
-import { adminSpacingVariables } from '../tokens/spacing';
-import { adminTypographyTokens } from '../tokens/adminTypography';
-import { spacing } from '../tokens/spacing';
+import { adminTypography, adminTypographyTokens } from '../tokens/adminTypography';
+import { adminSpacingVariables, spacing } from '../tokens/spacing';
 import { elevationShadows, radiusTokens } from '../tokens/elevation';
 
-const n = primitives.neutral;
-const a = primitives.accent;
-const status = primitives.status;
-
 /**
- * Semantic tokens.
- * Components consume these names, never primitive hex values.
+ * Admin compatibility theme backed by the shared Simatu homepage foundations.
+ * Both legacy mode keys intentionally resolve to the same central visual system:
+ * workspaces may not introduce a separate brand palette or typography.
  */
-
-const light = {
-  colorBg: n.white,
-  colorBgSurface: n.gray50,
-  colorBgSurfaceSecondary: n.gray50,
-  colorBgSurfaceSecondaryHover: n.gray100,
-
-  colorBgFillPrimary: a.orange500,
-  colorBgFillPrimaryHover: a.orange600,
-  colorBgFillPrimaryActive: a.orange700,
-  colorBgFillDisabled: n.gray100,
-
-  colorTextPrimary: n.gray700,
-  colorTextSecondary: n.gray500,
-  colorTextTertiary: n.gray400,
-  colorTextPrimaryDisabled: n.gray400,
-  colorTextAccent: a.orange600,
-  colorTextOnAccent: n.white,
-
-  colorBorderPrimary: n.gray200,
-  colorBorderSecondary: n.gray100,
-  colorBorderTertiaryDefault: n.gray50,
-
-  colorIconPrimary: n.gray700,
-  colorIconSecondary: n.gray500,
-  colorIconSecondaryHover: n.gray700,
-  colorIconDisabled: n.gray300,
-
-  colorFocusRing: a.orange600,
-
-  colorStatusSuccess: status.success.light,
-  colorBgStatusSuccess: status.success.backgroundLight,
-  colorStatusWarning: status.warning.light,
-  colorBgStatusWarning: status.warning.backgroundLight,
-  colorStatusDanger: status.danger.light,
-  colorBgStatusDanger: status.danger.backgroundLight,
-} as const;
-
-const dark = {
-  colorBg: n.gray800,
-  colorBgSurface: n.gray700,
-  colorBgSurfaceSecondary: n.gray600,
-  colorBgSurfaceSecondaryHover: n.gray500,
-
-  colorBgFillPrimary: a.orange500,
-  colorBgFillPrimaryHover: a.orange600,
-  colorBgFillPrimaryActive: a.orange700,
-  colorBgFillDisabled: n.gray600,
-
-  colorTextPrimary: n.gray50,
-  colorTextSecondary: n.gray200,
-  colorTextTertiary: n.gray300,
-  colorTextPrimaryDisabled: n.gray300,
-  colorTextAccent: a.orange300,
-  colorTextOnAccent: n.white,
-
-  colorBorderPrimary: n.gray500,
-  colorBorderSecondary: n.gray600,
-  colorBorderTertiaryDefault: n.gray700,
-
-  colorIconPrimary: n.gray50,
-  colorIconSecondary: n.gray200,
-  colorIconSecondaryHover: n.white,
-  colorIconDisabled: n.gray400,
-
-  colorFocusRing: a.orange300,
-
-  colorStatusSuccess: status.success.dark,
-  colorBgStatusSuccess: status.success.backgroundDark,
-  colorStatusWarning: status.warning.dark,
-  colorBgStatusWarning: status.warning.backgroundDark,
-  colorStatusDanger: status.danger.dark,
-  colorBgStatusDanger: status.danger.backgroundDark,
+const centralTheme = {
+  colorBg: 'var(--hp-color-background)',
+  colorBgSurface: 'var(--hp-color-surface)',
+  colorBgSurfaceSecondary: 'var(--hp-color-surface-raised)',
+  colorBgSurfaceSecondaryHover: 'var(--simatu-color-surface-hover)',
+  colorBgFillPrimary: 'var(--hp-color-primary)',
+  colorBgFillPrimaryHover: 'var(--hp-color-primary-hover)',
+  colorBgFillPrimaryActive: 'var(--hp-color-primary-hover)',
+  colorBgFillDisabled: 'var(--hp-color-surface-raised)',
+  colorTextPrimary: 'var(--hp-color-text)',
+  colorTextSecondary: 'var(--hp-color-text-muted)',
+  colorTextTertiary: 'var(--hp-palette-grey-400)',
+  colorTextPrimaryDisabled: 'var(--hp-palette-grey-600)',
+  colorTextAccent: 'var(--hp-color-primary)',
+  colorTextOnAccent: 'var(--hp-color-on-primary)',
+  colorBorderPrimary: 'var(--hp-color-border-strong)',
+  colorBorderSecondary: 'var(--hp-color-border)',
+  colorBorderTertiaryDefault: 'var(--hp-color-surface)',
+  colorIconPrimary: 'var(--hp-color-text)',
+  colorIconSecondary: 'var(--hp-color-text-muted)',
+  colorIconSecondaryHover: 'var(--hp-color-text)',
+  colorIconDisabled: 'var(--hp-palette-grey-600)',
+  colorFocusRing: 'var(--hp-color-focus)',
+  colorStatusSuccess: 'var(--hp-color-success)',
+  colorBgStatusSuccess: 'var(--simatu-color-success-soft)',
+  colorStatusWarning: 'var(--hp-color-warning)',
+  colorBgStatusWarning: 'var(--simatu-color-warning-soft)',
+  colorStatusDanger: 'var(--hp-color-danger)',
+  colorBgStatusDanger: 'var(--simatu-color-danger-soft)',
 } as const;
 
 export const adminThemes = {
-  light,
-  dark,
+  light: centralTheme,
+  dark: centralTheme,
 } as const;
 
 export type AdminThemeMode = keyof typeof adminThemes;
@@ -102,13 +51,7 @@ function toKebabCase(value: string): string {
   return value.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
-/**
- * Converts the active TypeScript theme into runtime CSS variables.
- * The same semantic variable names are available to Tailwind and CSS.
- */
-export function getAdminThemeCssVariables(
-  mode: AdminThemeMode,
-): CSSProperties {
+export function getAdminThemeCssVariables(mode: AdminThemeMode): CSSProperties {
   const theme = adminThemes[mode];
   const variables: Record<string, string> = {};
 
@@ -118,7 +61,6 @@ export function getAdminThemeCssVariables(
 
   Object.entries(adminTypographyTokens.styles).forEach(([name, style]) => {
     const tokenName = toKebabCase(name);
-
     variables[`--ds-font-size-${tokenName}`] = style.fontSize;
     variables[`--ds-line-height-${tokenName}`] = style.lineHeight;
     variables[`--ds-font-weight-${tokenName}`] = String(style.fontWeight);
@@ -139,15 +81,12 @@ export function getAdminThemeCssVariables(
     '12': spacing['4xl'],
     '16': spacing['5xl'],
   };
-
   Object.entries(spacingVariables).forEach(([key, value]) => {
     variables[`--ds-space-${key}`] = value;
   });
-
   Object.entries(radiusTokens).forEach(([key, value]) => {
     variables[`--ds-radius-${key}`] = value;
   });
-
   Object.entries(elevationShadows).forEach(([key, value]) => {
     variables[`--ds-shadow-${key}`] = value;
   });
@@ -155,75 +94,41 @@ export function getAdminThemeCssVariables(
   return variables as CSSProperties;
 }
 
-/**
- * Builds the full CSS-variable style object that the admin root element
- * needs to paint the theme. Extracted from pages/Admin.tsx so the block
- * isn't duplicated across shells.
- */
-export function buildAdminThemeStyle(
-  mode: AdminThemeMode,
-): React.CSSProperties {
-  const semanticTheme = adminThemes[mode];
-  const themeColors = {
-    background: semanticTheme.colorBg,
-    surface: semanticTheme.colorBgSurface,
-    surfaceSubtle: semanticTheme.colorBgSurfaceSecondary,
-    surfaceRaised: semanticTheme.colorBgSurface,
-    text: semanticTheme.colorTextPrimary,
-    textSecondary: semanticTheme.colorTextSecondary,
-    textMuted: semanticTheme.colorTextTertiary,
-    textDisabled: semanticTheme.colorTextPrimaryDisabled,
-    border: semanticTheme.colorBorderSecondary,
-    borderStrong: semanticTheme.colorBorderPrimary,
-    hover: semanticTheme.colorBgSurfaceSecondaryHover,
-    accentText: semanticTheme.colorTextAccent,
-    focus: semanticTheme.colorFocusRing,
-    shadow: mode === 'dark' ? elevationShadows.darkSm : elevationShadows.sm,
-  };
-
-  const charcoal40 =
-    mode === 'dark' ? 'rgba(244, 241, 236, 0.4)' : colors.opacity.charcoal40;
-  const charcoal50 =
-    mode === 'dark' ? 'rgba(244, 241, 236, 0.5)' : colors.opacity.charcoal50;
-  const charcoal70 =
-    mode === 'dark' ? 'rgba(244, 241, 236, 0.7)' : colors.opacity.charcoal70;
-
+/** Legacy Admin CSS variable bridge. Every visual value resolves centrally. */
+export function buildAdminThemeStyle(mode: AdminThemeMode): React.CSSProperties {
+  const theme = adminThemes[mode];
   return {
     ...getAdminThemeCssVariables(mode),
-    '--admin-bg': themeColors.background,
-    '--admin-surface': themeColors.surface,
-    '--admin-surface-subtle': themeColors.surfaceSubtle,
-    '--admin-surface-raised': themeColors.surfaceRaised,
-    '--admin-text-primary': themeColors.text,
-    '--admin-text-secondary': themeColors.textSecondary,
-    '--admin-text-supporting': themeColors.textSecondary,
-    '--admin-text-muted': themeColors.textMuted,
-    '--admin-text-disabled': themeColors.textDisabled,
-    '--admin-border-subtle': themeColors.border,
-    '--admin-border-strong': themeColors.borderStrong,
-    // HARDCODED — category header background.
-    // Light: #E2E2E2 / Dark: #3A3A3A
-    '--admin-category-header-bg': mode === 'dark' ? '#3A3A3A' : '#E2E2E2',
-    '--admin-hover': themeColors.hover,
-    '--admin-accent': 'var(--admin-text-primary)',
-    '--admin-accent-hover': 'var(--admin-text-secondary)',
-    '--admin-accent-text': themeColors.accentText,
-    '--admin-on-accent': 'var(--admin-bg)',
-    '--admin-focus': themeColors.focus,
-    '--admin-shadow': themeColors.shadow,
-    '--admin-charcoal-40': charcoal40,
-    '--admin-charcoal-50': charcoal50,
-    '--admin-charcoal-70': charcoal70,
-    '--admin-card-order-media-surface': themeColors.surfaceSubtle,
-    '--admin-status-amber': colors.statusPalette.amber,
-    '--admin-status-green': colors.statusPalette.green,
-    '--admin-status-red': colors.statusPalette.red,
-
+    '--admin-bg': theme.colorBg,
+    '--admin-surface': theme.colorBgSurface,
+    '--admin-surface-subtle': theme.colorBgSurfaceSecondary,
+    '--admin-surface-raised': theme.colorBgSurfaceSecondary,
+    '--admin-text-primary': theme.colorTextPrimary,
+    '--admin-text-secondary': theme.colorTextSecondary,
+    '--admin-text-supporting': theme.colorTextSecondary,
+    '--admin-text-muted': theme.colorTextTertiary,
+    '--admin-text-disabled': theme.colorTextPrimaryDisabled,
+    '--admin-border-subtle': theme.colorBorderSecondary,
+    '--admin-border-strong': theme.colorBorderPrimary,
+    '--admin-category-header-bg': 'var(--hp-color-surface-raised)',
+    '--admin-hover': theme.colorBgSurfaceSecondaryHover,
+    '--admin-accent': 'var(--hp-color-primary)',
+    '--admin-accent-hover': 'var(--hp-color-primary-hover)',
+    '--admin-accent-text': 'var(--hp-color-primary)',
+    '--admin-accent-contrast': 'var(--hp-color-on-primary)',
+    '--admin-on-accent': 'var(--hp-color-on-primary)',
+    '--admin-focus': 'var(--hp-color-focus)',
+    '--admin-shadow': elevationShadows.darkSm,
+    '--admin-charcoal-40': 'color-mix(in srgb, var(--hp-color-text) 40%, transparent)',
+    '--admin-charcoal-50': 'color-mix(in srgb, var(--hp-color-text) 50%, transparent)',
+    '--admin-charcoal-70': 'color-mix(in srgb, var(--hp-color-text) 70%, transparent)',
+    '--admin-card-order-media-surface': 'var(--hp-color-surface-raised)',
+    '--admin-status-amber': 'var(--hp-color-warning)',
+    '--admin-status-green': 'var(--hp-color-success)',
+    '--admin-status-red': 'var(--hp-color-danger)',
     ...adminSpacingVariables,
-
     '--admin-font-heading': adminTypography.heading,
     '--admin-font-body': adminTypography.body,
-
     '--admin-size-page-title': adminTypography.size.pageTitle,
     '--admin-size-section-title': adminTypography.size.sectionTitle,
     '--admin-size-card-title': adminTypography.size.cardTitle,
@@ -231,11 +136,9 @@ export function buildAdminThemeStyle(
     '--admin-size-body': adminTypography.size.body,
     '--admin-size-supporting': adminTypography.size.supporting,
     '--admin-size-micro': adminTypography.size.micro,
-
     '--admin-weight-normal': adminTypography.weight.normal,
     '--admin-weight-medium': adminTypography.weight.medium,
     '--admin-weight-semibold': adminTypography.weight.semibold,
-
     '--admin-line-tight': adminTypography.lineHeight.tight,
     '--admin-line-heading': adminTypography.lineHeight.heading,
     '--admin-line-body': adminTypography.lineHeight.body,
