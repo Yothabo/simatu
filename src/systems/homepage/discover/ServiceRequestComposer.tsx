@@ -8,6 +8,7 @@ import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
 import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
 import MoreMenu from './panels/more/MoreMenu';
 import { useChatAttachments } from './composer/useChatAttachments';
+import { useSmartChatConversations } from './composer/useSmartChatConversations';
 import type { AssistantConversation, AssistantMessage } from './panels/smart-chat/smart-chat.types';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
@@ -21,15 +22,6 @@ export interface ServiceRequestDraft {
 
 type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
 type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
-
-const createAssistantConversationTitle = (message: string) => {
-  const normalized = message.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
-  if (!normalized) return 'Photo request';
-  const title = normalized.charAt(0).toLocaleUpperCase() + normalized.slice(1);
-  if (title.length <= 56) return title;
-  const wordBoundary = title.lastIndexOf(' ', 55);
-  return title.slice(0, wordBoundary > 24 ? wordBoundary : 55).trimEnd() + '…';
-};
 
 
 
@@ -78,13 +70,23 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null>(null);
   const assistantConversationOpen = dockPanel === 'assistant';
-  const [assistantConversations, setAssistantConversations] = useState<AssistantConversation[]>([]);
-  const [activeAssistantConversationId, setActiveAssistantConversationId] = useState<string | null>(null);
-  const [assistantThreadOpen, setAssistantThreadOpen] = useState(false);
-  const [assistantReturningToList, setAssistantReturningToList] = useState(false);
-  const activeAssistantConversation = assistantConversations.find((conversation) => conversation.id === activeAssistantConversationId) || null;
-  const assistantMessages = activeAssistantConversation?.messages || [];
-  const assistantAttachmentUrlsRef = useRef<string[]>([]);
+  const smartChat = useSmartChatConversations();
+  const {
+    assistantConversations,
+    setAssistantConversations,
+    activeAssistantConversationId,
+    setActiveAssistantConversationId,
+    assistantThreadOpen,
+    setAssistantThreadOpen,
+    assistantReturningToList,
+    setAssistantReturningToList,
+    activeAssistantConversation,
+    assistantMessages,
+    sendAssistantMessage,
+    openAssistantConversation,
+    returnToAssistantList,
+    finishAssistantReturn,
+  } = smartChat;
   const conversationHistoryOpen = dockPanel === 'conversations';
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
@@ -134,8 +136,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     if (dockPanel) setDockScrollHidden(false);
   }, [dockPanel]);
   useEffect(() => () => {
-    assistantAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    assistantAttachmentUrlsRef.current = [];
     if (outgoingMessageTimerRef.current !== null) window.clearTimeout(outgoingMessageTimerRef.current);
   }, []);
   useLayoutEffect(() => {
@@ -326,24 +326,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const message = description.trim();
     if (assistantConversationOpen || (!conversationHistoryOpen && !chatThreadOpen)) {
       if (!message && !images.length) return;
-      const attachments = images.map((file) => {
-        const url = URL.createObjectURL(file);
-        assistantAttachmentUrlsRef.current.push(url);
-        return { name: file.name, url };
-      });
-      const createdAt = Date.now();
-      const messageRecord: AssistantMessage = { id: `assistant-request-${createdAt}`, text: message, attachments, createdAt };
-      if (assistantConversationOpen && activeAssistantConversationId && assistantThreadOpen) {
-        setAssistantConversations((current) => current.map((conversation) => conversation.id === activeAssistantConversationId
-          ? { ...conversation, preview: message || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), updatedAt: createdAt, messages: [...conversation.messages, messageRecord] }
-          : conversation));
-      } else {
-        const title = createAssistantConversationTitle(message);
-        const conversation: AssistantConversation = { id: `ask-${createdAt}`, title, preview: message || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), updatedAt: createdAt, messages: [messageRecord] };
-        setAssistantConversations((current) => [conversation, ...current]);
-        setActiveAssistantConversationId(conversation.id);
-        setAssistantThreadOpen(true);
-      }
+      sendAssistantMessage(message, images);
       playMessageCloudEffect(message);
       setDescription('');
       setImages([]);
@@ -391,21 +374,19 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             activeAssistantConversation={activeAssistantConversation}
             assistantMessages={assistantMessages}
             onBackToList={() => {
-              setAssistantReturningToList(true);
-              setAssistantThreadOpen(false);
+              returnToAssistantList();
               setDescription('');
               setImages([]);
               setChatAttachmentOpen(false);
               setAttachmentError('');
             }}
             onOpenConversation={(conversationId) => {
-              setActiveAssistantConversationId(conversationId);
-              setAssistantThreadOpen(true);
+              openAssistantConversation(conversationId);
               setDescription('');
               setImages([]);
             }}
             onAnimationEnd={(event) => {
-              if (event.target === event.currentTarget && !assistantThreadOpen) setAssistantReturningToList(false);
+              if (event.target === event.currentTarget && !assistantThreadOpen) finishAssistantReturn();
             }}
           />}
           {dockPanel === 'recent' && <CalendarPanel
