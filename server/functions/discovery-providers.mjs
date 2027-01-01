@@ -16,13 +16,14 @@ const pool = new Pool({
 });
 
 export default async function discoveryProviders(request) {
-  if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
-  const url = new URL(request.url);
-  const input = verifyDiscoveryToken(url.searchParams.get('token') || '');
+  if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'A discovery token is required.' }, 400);
+  const input = verifyDiscoveryToken(typeof body.token === 'string' ? body.token : '');
   if (!input) return json({ error: 'This discovery session has expired. Search again to refresh the results.' }, 410);
 
-  const page = Number(url.searchParams.get('page') || 1);
-  const pageSize = Number(url.searchParams.get('pageSize') || 20);
+  const page = Number(body.page || 1);
+  const pageSize = Number(body.pageSize || 20);
   if (!Number.isInteger(page) || page < 1 || page > 100 ||
       !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 20) {
     return json({ error: 'Choose a valid results page.' }, 400);
