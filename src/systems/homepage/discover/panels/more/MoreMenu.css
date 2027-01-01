@@ -1,1 +1,10 @@
-/* MoreMenu owns the More navigation overlay presentation. */
+
+        .simatu-more-backdrop{position:fixed;inset:0;z-index:21;border:0;background:transparent;cursor:default}
+
+        .simatu-more-menu{position:fixed;z-index:30;left:50%;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px)) + 76px);width:min(620px,calc(100vw - 24px));max-height:min(70dvh,560px);overflow-y:auto;box-sizing:border-box;padding:12px;border:1px solid var(--hp-color-border-strong);border-radius:20px;background:var(--hp-color-surface);color:var(--hp-color-text);box-shadow:0 16px 42px rgba(0,0,0,.32);transform:translateX(-50%);animation:simatu-more-rise .22s cubic-bezier(.16,1,.3,1) both}
+
+        .simatu-more-section{display:grid;gap:4px;padding:4px 0 9px}
+.simatu-more-section+.simatu-more-section{border-top:1px solid var(--hp-color-border);padding-top:10px}
+.simatu-more-section h2{margin:0 7px 4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-semibold) 9px/1.3 var(--hp-font-family);letter-spacing:.07em;text-transform:uppercase}
+.simatu-more-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:11px;background:transparent;color:var(--hp-color-text);text-align:left;font:var(--hp-font-weight-medium) 11px/1.3 var(--hp-font-family);cursor:pointer}
+.simatu-more-menu{animation:none}
