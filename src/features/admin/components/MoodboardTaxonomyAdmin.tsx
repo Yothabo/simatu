@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { FaPalette, FaEllipsisV } from 'react-icons/fa';
 import Modal from '../../../shared/components/Modal';
 import toast from 'react-hot-toast';
-import type { MoodboardItem } from '../../../systems/homepage/discover/KineticMoodboard';
-import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
+import type { ServiceTaxonomyCategory as MoodboardItem, DiscoverySubcategory } from '../../../domain/marketplace/service-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../../domain/marketplace/service-taxonomy';
 import AdminMoodboardLayoutPreview from './AdminMoodboardLayoutPreview';
 import './AdminMoodboardLayoutPreview.css';
-import { getSubcategories, type DiscoverySubcategory } from '../../../systems/homepage/discover/discovery-taxonomy';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -99,7 +98,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
       });
       const subcategories = (Array.isArray(data.subcategories) ? data.subcategories : []).map((item: any) => {
         const category = categories.find((entry: CategoryDraft) => entry.dbId === item.category_id);
-        const fallback = category ? getSubcategories(category.id).find((entry) => entry.id === item.slug) : undefined;
+        const fallback = category ? (DISCOVERY_SUBCATEGORIES[category.id] || []).find((entry) => entry.id === item.slug) : undefined;
         return {
           id: String(item.id),
           dbId: String(item.id),
@@ -166,7 +165,7 @@ export default function MoodboardTaxonomyAdmin({ accessToken, onReturn }: Props)
     setActiveMarket(market);
     setCategoryDraft({ ...market });
     const stored = allSubcategories.filter((item) => item.categoryId === market.dbId && item.isActive !== false);
-    setSubcategoryDrafts(stored.length || allSubcategories.length ? stored : getSubcategories(market.id).map((item) => ({ ...item })));
+    setSubcategoryDrafts(stored.length || allSubcategories.length ? stored : (DISCOVERY_SUBCATEGORIES[market.id] || []).map((item) => ({ ...item })));
     setIsAddingSubcategory(false);
   };
   const returnToTiles = () => {
