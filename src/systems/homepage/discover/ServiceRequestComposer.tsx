@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaCalendarAlt, FaCamera, FaComments, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { FaBell, FaCalendarAlt, FaCamera, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
@@ -457,7 +457,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   return (
     <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}`} ref={attachmentMenuRef}>
       <style>{`
-        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}.simatu-client-dock.is-expanded{height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px))}
+        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}.simatu-client-dock.is-expanded{height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));display:flex;flex-direction:column}.simatu-client-dock.is-expanded>.simatu-request-area{flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-library-panel,.simatu-client-dock.is-expanded>.simatu-conversations-panel{flex:1 1 auto;min-height:0}
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-row.is-chat-composer{position:relative;width:100%;margin-inline:0;height:54px;min-height:54px;flex:0 0 54px;overflow:visible;box-sizing:border-box}
@@ -582,7 +582,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           </div>}
           {dockPanel === 'conversations' && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
-            <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2></header>
+            <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
               <div className="simatu-calendar-month">
                 <button type="button" className="simatu-activity-filter" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
