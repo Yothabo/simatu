@@ -879,6 +879,7 @@
         "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.types.ts",
         "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
+        "src/systems/homepage/discover/dock/shared/dock.tokens.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardCategoryActions.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
@@ -1642,6 +1643,17 @@
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work; central design foundations verified; Admin token compatibility bridge active; literal-style and component migration remains",
           "changedFiles": []
+        },
+        {
+          "note": "Refined the client dock shell to use the same opaque charcoal canvas token as the selected-category/subcategory surface. Removed the translucent gradient, backdrop blur/saturation and inset glass highlight; retained the existing shell geometry, sizing, spacing, border radius, navigation, panel layout and motion. Removed now-unused dock glass-effect tokens. No Admin changes.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T21:35:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; dock surface updated to solid homepage charcoal; CI verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/DockShell.css",
+            "src/systems/homepage/discover/dock/shared/dock.tokens.css"
+          ]
         }
       ],
       "changedFiles": [
@@ -1960,7 +1972,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:55:00+02:00",
+      "updatedAt": "2027-01-01T21:35:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
