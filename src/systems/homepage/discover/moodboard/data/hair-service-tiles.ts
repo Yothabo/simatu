@@ -1,4 +1,4 @@
-import type { MoodboardItem } from '../model/moodboard.types';
+import type { ServiceTaxonomyCategory as MoodboardItem } from '../../../../../domain/services/service-taxonomy';
 
 export const HAIR_SERVICE_TILES: MoodboardItem[] = [
   { id: 'wash-and-blow-dry', title: 'Wash & Blow-dry', image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=720&q=85', alt: 'Hair stylist working in a salon', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 0 }, shape: { rows: 1, columns: 1 } },
