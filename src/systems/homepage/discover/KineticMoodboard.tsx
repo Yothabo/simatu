@@ -6,7 +6,7 @@ import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
 import { MOODBOARD_RETURN_POSITION_KEY, useMoodboardNavigation } from './hooks/useMoodboardNavigation';
 import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { useMoodboardGestures } from './hooks/useMoodboardGestures';
-import MoodboardTile from './components/MoodboardTile';
+import MoodboardCanvas from './components/MoodboardCanvas';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../shared/components/SharedImage';
@@ -341,44 +341,27 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             <h1 className="kinetic-moodboard__category-title">{selectedCategoryItem.category}</h1>
           </div>
         </>}
-        <div ref={boardRef} className="kinetic-moodboard__board" style={{ width: boardWidth, height: boardHeight, gridTemplateColumns: `repeat(${boardColumns}, ${tileWidth}px)`, gridTemplateRows: `repeat(${boardRows}, ${tileHeight}px)`, gap, transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
-          {homepageBoardTilesFallback.map((item, index) => {
-            const parent = marketItems.find((market) => market.id === item.id || item.id.startsWith(market.id + '-'));
-            const categorySlug = item.destination?.categorySlug || (parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '');
-            const subcategorySlug = item.destination?.subcategorySlug || (parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '');
-            const tileRow = item.position?.row ?? Math.floor(index / boardColumns);
-            const tileColumn = item.position?.column ?? index % boardColumns;
-            const tileRows = item.shape?.rows ?? 1;
-            const tileColumns = item.shape?.columns ?? 1;
-            return (
-              <MoodboardTile
-                key={item.id + '-' + index}
-                item={item}
-                index={index}
-                categorySlug={categorySlug}
-                subcategorySlug={subcategorySlug}
-                row={tileRow}
-                column={tileColumn}
-                rowSpan={tileRows}
-                columnSpan={tileColumns}
-                boardRows={boardRows}
-                boardColumns={boardColumns}
-                tileWidth={tileWidth}
-                tileHeight={tileHeight}
-                borderRadius={borderRadius}
-                showLabel={showLabels}
-                interactive={interactive}
-                subcategoryBoard={subcategoryBoard}
-                onClick={() => {
-                  if (dragRef.current.moved) { dragRef.current.moved = false; return; }
-                  if (subcategoryBoard) return;
-                  if (adminMode) { onItemClick?.(item); return; }
-                  openDiscovery(item);
-                }}
-              />
-            );
-          })}}
-        </div>
+        <MoodboardCanvas
+          boardRef={boardRef}
+          items={homepageBoardTilesFallback}
+          marketItems={marketItems}
+          boardRows={boardRows}
+          boardColumns={boardColumns}
+          tileWidth={tileWidth}
+          tileHeight={tileHeight}
+          gap={gap}
+          borderRadius={borderRadius}
+          position={positionRef.current}
+          showLabels={showLabels}
+          interactive={interactive}
+          subcategoryBoard={subcategoryBoard}
+          onTileClick={(item) => {
+            if (dragRef.current.moved) { dragRef.current.moved = false; return; }
+            if (subcategoryBoard) return;
+            if (adminMode) { onItemClick?.(item); return; }
+            openDiscovery(item);
+          }}
+        />
       </div>
       {!adminMode && selectedCategoryItem && (
         <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} services`}>
