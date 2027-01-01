@@ -63,7 +63,9 @@ describe('shared anchored floating dialog', () => {
     expect(dialog).toContain('panel.style.maxHeight = `${maxHeight}px`');
     expect(dialog).toContain('viewport?.addEventListener(\'resize\', updatePosition)');
     expect(dialog).toContain('viewport?.addEventListener(\'scroll\', updatePosition)');
-    expect(dialogCss).toContain('z-index:10000');
+    expect(dialogCss).toContain('z-index:var(--dock-layer-floating)');
+    const dockTokens = read('src/systems/homepage/discover/dock/shared/dock.tokens.css');
+    expect(dockTokens).toContain('--dock-layer-floating: 10000;');
     expect(dialogCss).toContain('overscroll-behavior:contain');
   });
 
