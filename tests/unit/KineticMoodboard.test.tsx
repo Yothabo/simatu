@@ -82,7 +82,7 @@ describe('local-first KineticMoodboard', () => {
     expect(document.querySelector('.simatu-dock-panel-header-icon')).toBeInTheDocument();
     expect(document.querySelector('.simatu-dock-panel-header')).toHaveStyle({ borderBottom: '1px solid var(--hp-color-border)' });
     expect(screen.getByRole('navigation', { name: 'Provider Chats' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'Smart Chat' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Let me help you' })).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel', 'is-panel-reserved');
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
@@ -93,7 +93,7 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.change(composer, { target: { value: 'I need a hairstylist for a wedding.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
 
-    expect(screen.getByRole('heading', { name: 'Smart Chat' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Smart Chat' })).toBeInTheDocument();
     expect(screen.getByRole('log', { name: 'Your conversation with me' })).toHaveTextContent('I need a hairstylist for a wedding.');
     expect(screen.getByRole('status')).toHaveTextContent("I can keep your messages visible in this session");
     expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();

@@ -67,7 +67,7 @@ describe('client chats UI', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'I will be there at nine.' }));
-    await waitFor(() => expect(screen.getByText('I will be there at nine.')).toBeInTheDocument());
+    await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).getByText('I will be there at nine.')).toBeInTheDocument());
   });
 
   it('allows a recently sent message to be edited through the message action tooltip', async () => {
