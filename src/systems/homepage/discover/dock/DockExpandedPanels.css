@@ -1,5 +1,18 @@
-
-.simatu-attachment-expansion{height:0;min-height:0;overflow:hidden;opacity:0;transition:opacity .18s ease;pointer-events:none}.simatu-client-dock.is-expanded>.simatu-attachment-expansion{display:flex;flex:1 1 0%;min-height:0;flex-direction:column}
+/* Shared lifecycle motion for every dock panel. Panel stylesheets own content only. */
+:root{
+  --dock-panel-open-duration:320ms;
+  --dock-panel-close-duration:220ms;
+  --dock-panel-open-ease:cubic-bezier(.16,1,.3,1);
+  --dock-panel-close-ease:cubic-bezier(.4,0,1,1);
+  --dock-panel-content-duration:180ms;
+}
+.simatu-attachment-expansion{height:0;min-height:0;overflow:hidden;opacity:0;transition:opacity var(--dock-panel-content-duration) ease;pointer-events:none}
+.simatu-client-dock.is-expanded>.simatu-attachment-expansion{display:flex;flex:1 1 0%;min-height:0;flex-direction:column}
 .simatu-attachment-expansion.is-open{opacity:1;pointer-events:auto}
 .simatu-attachment-expansion-inner{display:flex;flex:1 1 auto;flex-direction:column;height:auto;min-height:0;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-y}
-@media(prefers-reduced-motion:reduce){.simatu-attachment-expansion{transition:none}}
+.simatu-attachment-expansion.is-open>.simatu-attachment-expansion-inner>section{animation:simatu-dock-panel-enter var(--dock-panel-open-duration) var(--dock-panel-open-ease) both}
+@keyframes simatu-dock-panel-enter{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){
+  .simatu-attachment-expansion{transition:none}
+  .simatu-attachment-expansion.is-open>.simatu-attachment-expansion-inner>section{animation:none}
+}
