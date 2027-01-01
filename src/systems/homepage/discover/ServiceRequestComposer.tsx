@@ -1,12 +1,12 @@
 import './ServiceRequestComposer.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisH, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaQuestionCircle, FaRandom, FaShieldAlt, FaThLarge, FaTimes, FaUser, FaCog } from 'react-icons/fa';
+import { FaBookmark, FaCalendarAlt, FaCamera, FaComments, FaEllipsisH, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
+import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
+import MoreMenu from './panels/more/MoreMenu';
 import type { AssistantConversation, AssistantMessage } from './panels/smart-chat/smart-chat.types';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
@@ -404,12 +404,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
           </div>}
-          {dockPanel === 'saved' && <section className="simatu-library-panel simatu-saved-panel" aria-label="Saved Services">
-            <DockPanelHeader icon={<FaBookmark />} title="Saved Services" />
-            <DockPanelBody className="simatu-saved-body">
-              {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
-            </DockPanelBody>
-          </section>}
+          {dockPanel === 'saved' && <SavedServicesPanel items={savedDiscoveries} onSelect={(item) => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }} />}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <SmartChatPanel
             assistantThreadOpen={assistantThreadOpen}
@@ -492,32 +487,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>}
       </DockPanelFooter>
 
-      {moreMenuOpen && createPortal(
-        <>
-          <button type="button" className="simatu-more-backdrop" aria-label="Close More menu" onClick={() => setMoreMenuOpen(false)} />
-          <nav className="simatu-more-menu" aria-label="More navigation">
-            <section className="simatu-more-section">
-              <h2>Your Services</h2>
-              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/saved'); }}><FaBookmark aria-hidden="true" />Saved Services</button>
-            </section>
-            <section className="simatu-more-section">
-              <h2>Your Account</h2>
-              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/profile'); }}><FaUser aria-hidden="true" />My Profile</button>
-              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/settings'); }}><FaCog aria-hidden="true" />Settings</button>
-            </section>
-            <section className="simatu-more-section">
-              <h2>Safety</h2>
-              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/safety-services'); }}><FaShieldAlt aria-hidden="true" />Safety Services</button>
-            </section>
-            <section className="simatu-more-section">
-              <h2>Support</h2>
-              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/help'); }}><FaQuestionCircle aria-hidden="true" />Help &amp; Support</button>
-              <button type="button" className="simatu-more-link" onClick={() => { setMoreMenuOpen(false); navigate('/contact'); }}><FaComments aria-hidden="true" />Contact Simatu</button>
-            </section>
-          </nav>
-        </>,
-        document.body
-      )}
+      <MoreMenu open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} />
       <DockPanelTabs className="simatu-client-nav">
         <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
