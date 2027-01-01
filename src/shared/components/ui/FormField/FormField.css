@@ -1,0 +1,6 @@
+.simatu-ui-field { display: grid; gap: 0.4rem; min-width: 0; }
+.simatu-ui-field__label { color: var(--simatu-ui-text, #202521); font-size: 0.82rem; font-weight: 700; line-height: 1.35; }
+.simatu-ui-field__label span { color: var(--simatu-ui-danger, #a93434); }
+.simatu-ui-field__hint, .simatu-ui-field__error { margin: 0; font-size: 0.76rem; line-height: 1.45; }
+.simatu-ui-field__hint { color: var(--simatu-ui-muted, #78817b); }
+.simatu-ui-field__error { color: var(--simatu-ui-danger, #a93434); }
