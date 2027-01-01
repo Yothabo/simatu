@@ -45,8 +45,11 @@ describe('local-first KineticMoodboard', () => {
     const explore = screen.getByRole('button', { name: 'Explore' });
     expect(explore).not.toHaveAttribute('aria-current', 'page');
     fireEvent.click(explore);
-    expect(screen.getByRole('heading', { name: DISCOVERY_MARKETS[0].category })).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem('simatu-recent-discovery-categories') || '[]')).toEqual([DISCOVERY_MARKETS[0].category]);
+    const firstMarket = DISCOVERY_MARKETS[0];
+    const firstBoardSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
+    expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: firstBoardSubcategory.title })).toHaveAttribute('aria-pressed', 'true');
+    expect(JSON.parse(localStorage.getItem('simatu-recent-discovery-categories') || '[]')).toEqual([firstMarket.category]);
     expect(window.history.state?.simatuDiscoveryCategory).toBe(true);
   });
 
