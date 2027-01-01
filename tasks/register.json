@@ -877,6 +877,7 @@
         "src/systems/homepage/discover/ConversationPanel.tsx",
         "src/systems/homepage/discover/DockPanelPrimitives.tsx",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/ServiceRequestComposer.tsx",
         "tests/task-controller.test.mjs",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx"
@@ -896,7 +897,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T16:42:14.131Z",
+      "updatedAt": "2027-01-01T16:43:05.627Z",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": []
