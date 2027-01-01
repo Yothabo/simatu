@@ -1,3 +1,4 @@
+import './DockExpandedPanels.css';
 import type { Dispatch, SetStateAction } from 'react';
 import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
