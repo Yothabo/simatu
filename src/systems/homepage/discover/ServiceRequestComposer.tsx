@@ -3,6 +3,7 @@ import { clientSupabase } from '../../../utils/client-supabase';
 import { FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
 import ConversationPanel from './ConversationPanel';
+import DockPanelHeader from './DockPanelHeader';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -624,7 +625,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           </div>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Ask Simatu conversation">
-            <header className="simatu-conversations-heading simatu-assistant-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><WiStars /></span><h2>Ask Simatu</h2><button type="button" className="simatu-conversation-options" aria-label="Ask Simatu options" title="Ask Simatu options"><FaEllipsisV aria-hidden="true" /></button></header>
+            <DockPanelHeader icon={<WiStars />} title="Ask Simatu" optionsLabel="Ask Simatu options" />
             <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
               {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
               {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
@@ -636,7 +637,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <p className="simatu-assistant-unavailable" role="status">Your messages stay visible in this session, but Simatu Intelligence is not connected yet. I have not analysed your request or searched for providers.</p>
           </section>}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
-            <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
+            <DockPanelHeader icon={<FaCalendarAlt />} title="Calendar" optionsLabel="Calendar options" />
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
               <div className="simatu-calendar-month">
                 <button type="button" className="simatu-calendar-month-nav" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}><FaChevronLeft aria-hidden="true" /></button>
