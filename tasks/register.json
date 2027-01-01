@@ -1386,6 +1386,14 @@
           "changedFiles": [
             "src/systems/homepage/index.ts"
           ]
+        },
+        {
+          "note": "Client page ownership migration verified successfully after correcting the stale homepage system barrel. All Build Verification checks passed on the current refactor branch: TypeScript, production build, unit tests, task governance and whitespace. Client-facing pages now reside under src/workspaces/client/pages and the generic homepage barrel exposes only reusable discovery-system modules.",
+          "stage": "verify",
+          "createdAt": "2027-01-01T21:40:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; client page migration verified; database-backed discovery integration remains outstanding",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -1593,6 +1601,13 @@
             "commit": "7b9d3834dfe8a8d63bd2d37f9f1d61188cd2fd15",
             "status": "passed",
             "evidence": "GitHub Actions Build Verification passed task-register validation, active-task changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all unit tests. Includes the extracted dock placeholder regression tests and the workspace, Moodboard, provider-chat, Dock composition and stylesheet changes. No hosted database migration, beta merge, main operation or deployment was performed."
+          },
+          {
+            "name": "Client workspace page ownership migration",
+            "runId": 53183328127,
+            "commit": "df302f1d5dd2610523bdf8bc486a882fb8a15031",
+            "status": "passed",
+            "evidence": "Build Verification passed task-register validation, changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and unit tests. An initial TypeScript run identified a stale DiscoveryPage export in the generic homepage barrel; that export was removed and the current branch verification passed. No database migration, beta merge, main operation or deployment was performed."
           }
         ]
       },
@@ -1608,7 +1623,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:31:00+02:00",
+      "updatedAt": "2027-01-01T21:40:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
