@@ -680,7 +680,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           </section>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Ask Simatu">
-            {assistantThreadOpen && activeAssistantConversation ? <>
+            {assistantThreadOpen ? <>
               <DockPanelHeader
                 leading={<button type="button" className="simatu-assistant-back" aria-label="Back to Ask Simatu history" onClick={() => { setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaArrowLeft aria-hidden="true" /></button>}
                 title="Ask Simatu"
@@ -688,6 +688,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
+                  {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
                   {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
                     {message.text && <p>{message.text}</p>}
                     {message.attachments.length > 0 && <div className="simatu-assistant-message-media">{message.attachments.map((attachment) => <figure key={attachment.url}><img src={attachment.url} alt={attachment.name} /><figcaption>{attachment.name}</figcaption></figure>)}</div>}
@@ -697,7 +698,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 </div>
               </DockPanelBody>
             </> : <>
-              <DockPanelHeader icon={<WiStars />} title="Ask Simatu" action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(false); setDescription(''); setImages([]); messageInputRef.current?.focus(); }}><FaPlus aria-hidden="true" /></button>} />
+              <DockPanelHeader icon={<WiStars />} title="Ask Simatu" action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); messageInputRef.current?.focus(); }}><FaPlus aria-hidden="true" /></button>} />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Ask Simatu conversation history">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
