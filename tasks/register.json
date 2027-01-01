@@ -778,6 +778,7 @@
       "dependsOn": [],
       "objective": "Translate the approved Simatu client discovery and trust direction into a coherent technical architecture and staged implementation plan: guest-first discovery with progressive conversational account creation, fair location-aware provider matching, client-controlled individual or multi-provider invitations, provider offer and bounded negotiation workflows, two-sided verified reviews, and privacy-preserving identity/location handling.",
       "scope": [
+        ".github/workflows",
         "api",
         "database/migrations",
         "docs/architecture",
@@ -785,12 +786,12 @@
         "docs/identity-access",
         "docs/implementation",
         "docs/product",
+        "scripts/check-architecture.js",
         "server/functions",
         "src/domain/marketplace",
         "src/systems/homepage/discover",
         "src/utils",
-        "tests/unit",
-        "scripts/check-architecture.js"
+        "tests/unit"
       ],
       "acceptanceCriteria": [
         "The technical plan identifies the authoritative records, state transitions, API boundaries and ownership rules for service requests, provider invitations, provider responses/offers, client acceptance, bookings, reviews and reputation calculations.",
@@ -861,15 +862,16 @@
         }
       ],
       "changedFiles": [
-        "docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md",
-        "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
-        "docs/product/SERVICE_BOOKING_LIFECYCLE.md",
+        ".github/workflows/simatu-build-verification.yml",
+        "docs/DOCUMENTATION_STATUS.md",
+        "docs/architecture/SECURITY_ARCHITECTURE.md",
+        "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md",
+        "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
         "docs/identity-access/IDENTITY_AND_ACCESS.md",
         "docs/implementation/SEARCH_AND_DISCOVERY_STANDARDS.md",
-        "docs/architecture/SECURITY_ARCHITECTURE.md",
-        "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
-        "docs/DOCUMENTATION_STATUS.md",
-        "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md"
+        "docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md",
+        "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
+        "docs/product/SERVICE_BOOKING_LIFECYCLE.md"
       ],
       "verification": {
         "checks": []
@@ -886,7 +888,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T14:56:37.085Z",
+      "updatedAt": "2027-01-01T16:25:07.031Z",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": []
