@@ -178,17 +178,7 @@
         @media(max-width:640px){.simatu-client-dock{width:calc(100% - 20px);padding:8px;border-radius:21px}.simatu-request-row{min-height:50px;gap:4px;padding:2px 3px 10px}.simatu-request-row.is-chat-composer{width:100%;height:auto;min-height:50px;flex-basis:auto}.simatu-chat-composer-shell{min-height:46px;padding:3px;grid-template-columns:34px minmax(0,1fr) 34px}.simatu-chat-composer-shell .simatu-attachment-wrap{flex-basis:34px;width:34px}.simatu-chat-composer-shell .simatu-dock-action{flex-basis:34px;width:34px;height:36px}.simatu-dock-action{flex-basis:38px;width:38px;height:38px}.simatu-attachment-wrap{flex-basis:38px}.simatu-client-nav{min-height:52px;margin:auto auto 0;padding-top:4px}.simatu-nav-button{width:44px;height:44px}}
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
 
-.simatu-dock-panel-header{display:flex;align-items:center;gap:var(--hp-space-1);min-height:var(--dock-panel-header-height);padding:var(--dock-panel-header-padding);border-bottom:var(--dock-border-divider);flex:0 0 auto;box-sizing:border-box}
-.simatu-dock-panel-header h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
-.simatu-dock-panel-header-icon,.simatu-dock-panel-header-back,.simatu-dock-panel-header-options{display:grid;place-items:center;flex:0 0 var(--dock-control-size);width:var(--dock-control-size);height:var(--dock-control-size);color:var(--hp-color-text)}
-.simatu-dock-panel-header-icon{font-size:15px}
-.simatu-dock-panel-header-back,.simatu-dock-panel-header-options{padding:0;border:0;border-radius:var(--dock-control-radius);background:transparent;cursor:pointer}
-.simatu-dock-panel-header-options{margin-left:auto}
-.simatu-dock-panel-header-back:hover,.simatu-dock-panel-header-options:hover{background:var(--hp-color-background)}
-.simatu-dock-panel-header-back:focus-visible,.simatu-dock-panel-header-options:focus-visible{outline:var(--dock-focus-ring);outline-offset:2px}
-.simatu-dock-panel-body{flex:1 1 auto;min-height:0;min-width:0;overscroll-behavior:contain}
-.simatu-dock-panel-footer{flex:0 0 auto}
-.simatu-dock-panel-tabs{flex:0 0 auto}
+
 
 /* Dock typography follows the Moodboard scale: 10px / 13px / 16px / 18px. */
 .simatu-request-status,.simatu-assistant-history-copy span,.simatu-assistant-history-item time,.simatu-assistant-intro,.simatu-assistant-message,.simatu-activity-detail,.simatu-calendar-grid th,.simatu-calendar-editor-actions button,.simatu-calendar-actions button,.simatu-activity-view-all,.simatu-activity-meta,.simatu-nav-button,.simatu-more-section h2{font-size:var(--hp-font-size-xs)}
