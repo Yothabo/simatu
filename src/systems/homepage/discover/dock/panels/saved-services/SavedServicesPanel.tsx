@@ -1,7 +1,7 @@
 import './SavedServicesPanel.css';
 import React from 'react';
 import { FaBookmark } from 'react-icons/fa';
-import { DockPanelBody, DockPanelHeader } from '../../../DockPanelPrimitives';
+import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
 
 export interface SavedServiceItem {
   id: string;
