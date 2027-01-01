@@ -59,8 +59,13 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Barbering' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Makeup' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Good hair starts with the right care.' })).toBeInTheDocument();
-    expect(screen.getByText('STYLE & FINISH')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What would you like done?' })).toBeInTheDocument();
+    expect(screen.getByText('Wash & Blow-dry')).toBeInTheDocument();
+    expect(screen.getByText('Haircuts & Trims')).toBeInTheDocument();
+    expect(screen.getByText('Silk Press')).toBeInTheDocument();
+    expect(screen.getByText('Hair Treatments')).toBeInTheDocument();
+    expect(screen.getByText('Wig Installation')).toBeInTheDocument();
+    expect(screen.getByText('Loc Maintenance')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Wash & Blow-dry' })).not.toBeInTheDocument();
     const composer = screen.getByRole('textbox', { name: 'Let me help you' });
     expect(composer).toHaveAttribute('placeholder', "Tell me what you'd like done with your hair...");
