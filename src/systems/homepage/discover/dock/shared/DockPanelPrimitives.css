@@ -12,6 +12,6 @@
 .simatu-dock-panel-footer{flex:0 0 auto}
 .simatu-dock-panel-tabs{flex:0 0 auto}
 
-.simatu-dock-panel-header-action{display:grid;place-items:center;flex:0 0 var(--dock-control-size);width:var(--dock-control-size);height:var(--dock-control-size);padding:0;border:0;border-radius:var(--dock-control-radius);background:transparent;color:var(--dock-icon-muted);opacity:var(--dock-icon-muted-opacity);cursor:pointer;transition:opacity .16s ease,color .16s ease,background .16s ease}
+.simatu-dock-panel-header-action{display:grid;place-items:center;flex:0 0 var(--dock-control-size);width:var(--dock-control-size);height:var(--dock-control-size);padding:0;border:0;border-radius:var(--dock-control-radius);background:transparent;color:var(--dock-icon-color);opacity:1;cursor:pointer;transition:opacity .16s ease,color .16s ease,background .16s ease}
 .simatu-dock-panel-header-action:hover,.simatu-dock-panel-header-action:active{background:var(--hp-color-background);color:var(--dock-icon-active);opacity:1}
 .simatu-dock-panel-header-action:focus-visible{outline:var(--dock-focus-ring);outline-offset:2px}
