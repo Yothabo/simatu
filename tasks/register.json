@@ -810,6 +810,9 @@
         "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures.ts",
         "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.types.ts",
         "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
+        "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/moodboard/hooks/useMoodboardCategoryActions.ts",
+        "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
         "src/utils",
         "src/workspaces",
         "tests/task-controller.test.mjs",
@@ -1265,6 +1268,18 @@
             "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
             "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx"
           ]
+        },
+        {
+          "note": "Completed the next Moodboard separation: category save/share actions and category-return position restoration now live in dedicated hooks. KineticMoodboard remains the composition root for the canvas, toolbar, subcategory track, dock and their hooks; gesture physics, viewport measurement, navigation, persistence and board derivation remain independently owned modules. This preserves the existing interaction and presentation while removing the remaining cross-cutting lifecycle logic from the page component.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:55:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Moodboard orchestration further decomposed; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/hooks/useMoodboardCategoryActions.ts",
+            "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1386,9 +1401,11 @@
         "src/systems/homepage/discover/moodboard/data/hair-service-tiles.ts",
         "src/systems/homepage/discover/moodboard/data/moodboard-manifest.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardBoardModel.ts",
+        "src/systems/homepage/discover/moodboard/hooks/useMoodboardCategoryActions.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardGestures.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardNavigation.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardPersistence.ts",
+        "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardTaxonomy.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardViewport.ts",
         "src/systems/homepage/discover/moodboard/hooks/useSubcategoryTrackMotion.ts",
@@ -1465,7 +1482,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:49:00+02:00",
+      "updatedAt": "2027-01-01T20:55:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
