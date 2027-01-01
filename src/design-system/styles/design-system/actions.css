@@ -14,8 +14,8 @@
 }
 
 .yds-button-primary {
-  background: var(--ink);
-  color: white;
+  background: var(--sage);
+  color: var(--simatu-color-on-primary);
 }
 
 .yds-button-primary:hover {
@@ -24,7 +24,7 @@
 
 .yds-button-secondary {
   border-color: var(--line-strong);
-  background: white;
+  background: var(--surface);
   color: var(--ink-soft);
 }
 
@@ -40,8 +40,8 @@
 
 .yds-button-disabled,
 .yds-button:disabled {
-  background: #eff0ee;
-  color: #aeb4ad;
+  background: var(--surface-soft);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
