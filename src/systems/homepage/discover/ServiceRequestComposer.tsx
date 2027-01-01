@@ -439,7 +439,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   };
 
   const submit = () => {
-    if (dockPanel === 'conversations' && chatThreadOpen) {
+    if (conversationHistoryOpen && chatThreadOpen) {
       const message = description.trim();
       if (editingChatMessageId) {
         window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: editingChatMessageId, text: message } }));
@@ -607,7 +607,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
-      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel}>
+      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel || initialChatOpen ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel && !initialChatOpen}>
         <div className="simatu-attachment-expansion-inner">
           {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
@@ -694,7 +694,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         {(conversationHistoryOpen && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
-      {imagePreviews.length > 0 && !(dockPanel === 'conversations' && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
+      {imagePreviews.length > 0 && !(conversationHistoryOpen && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
         {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
           <img src={url} alt={file.name} />
           <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
