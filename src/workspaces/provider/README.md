@@ -31,6 +31,6 @@ These are ownership boundaries for future implementation, not claims that these 
 
 ## Current status
 
-The provider catalogue migration and guest discovery read APIs are an implementation foundation. They do not constitute a provider portal. Provider account self-service, service management, availability management, enquiries, offers, communications and bookings remain to be implemented.
+The provider catalogue migration is authored but has not been applied to a hosted database. The guest discovery read APIs are implemented but do not constitute a provider portal or provider self-service API. Provider account self-service, service management, availability management, enquiries, offers, communications and bookings remain to be implemented.
 
 No provider route is registered in the app until an authenticated provider workspace and its route-level access boundary are implemented and tested.
