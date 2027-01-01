@@ -801,8 +801,11 @@
         "src/systems/homepage/discover/dock/DockNavigation.tsx",
         "src/systems/homepage/discover/dock/composer/discovery-placeholder.ts",
         "src/systems/homepage/discover/dock/dock.types.ts",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures.ts",
         "src/systems/homepage/discover/dock/panels/provider-chats/provider-chat.types.ts",
@@ -1243,6 +1246,25 @@
             "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
             "src/systems/homepage/discover/dock/Dock.tsx"
           ]
+        },
+        {
+          "note": "Completed a second dock architecture pass: Dock now delegates bottom-navigation and expanded-panel rendering to dedicated components, with public prop contracts and service-request placeholder logic extracted. Provider Chats now has component-owned CSS for panel shell, list and thread rather than one cross-component stylesheet. Removed stale imports from the dock orchestration root. Visual structure and existing interaction semantics remain unchanged; awaiting full CI verification.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:49:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; dock and provider-chat component/style boundaries decomposed; full CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/Dock.tsx",
+            "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
+            "src/systems/homepage/discover/dock/DockNavigation.tsx",
+            "src/systems/homepage/discover/dock/dock.types.ts",
+            "src/systems/homepage/discover/dock/composer/discovery-placeholder.ts",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1327,7 +1349,9 @@
         "src/systems/homepage/discover/dock/panels/calendar/useClientCalendar.ts",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
@@ -1441,7 +1465,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:42:00+02:00",
+      "updatedAt": "2027-01-01T20:49:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
