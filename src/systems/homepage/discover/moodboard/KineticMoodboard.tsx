@@ -84,6 +84,13 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     recordVisitedCategory,
   });
   const { marketItems, marketSubcategories } = useMoodboardTaxonomy(!subcategoryBoard);
+  const exploreRandomly = () => {
+    if (!marketItems.length) return;
+    const randomItem = marketItems[Math.floor(Math.random() * marketItems.length)];
+    if (!randomItem) return;
+    recordVisitedCategory(randomItem.category);
+    selectCategory(randomItem.category);
+  };
 
 
   const {
