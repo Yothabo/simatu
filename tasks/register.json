@@ -815,6 +815,7 @@
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
         "src/utils",
         "src/workspaces",
+        "src/workspaces/client/README.md",
         "tests/task-controller.test.mjs",
         "tests/unit",
         "vercel.json",
@@ -1280,6 +1281,17 @@
             "src/systems/homepage/discover/moodboard/hooks/useMoodboardReturnPosition.ts",
             "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx"
           ]
+        },
+        {
+          "note": "Kept expanded-panel hook dependencies type-only to avoid runtime coupling and clarified in the client workspace contract that Provider Chats is currently a local preview, not live provider communication. This prevents the architecture documentation from overstating the implemented workflow.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:58:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; module boundaries and implementation status clarified; full CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
+            "src/workspaces/client/README.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -1482,7 +1494,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:55:00+02:00",
+      "updatedAt": "2027-01-01T20:58:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
