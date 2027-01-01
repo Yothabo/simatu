@@ -15,7 +15,7 @@ export function AdminVerificationErrorScreen({
         <h1 className="font-heading text-3xl italic text-[var(--simatu-color-text)]">
           Verification Unavailable
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--simatu-color-text)]/70">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--simatu-color-text-secondary)]">
           {authError}
         </p>
         <button
@@ -28,7 +28,7 @@ export function AdminVerificationErrorScreen({
         <button
           type="button"
           onClick={onLogout}
-          className="mt-3 h-11 w-full border border-solid border-[var(--simatu-color-primary)]/30 bg-transparent text-xs font-semibold text-[var(--simatu-color-text)] hover:bg-[var(--simatu-color-surface-hover)]"
+          className="mt-3 h-11 w-full border border-solid border-[var(--simatu-color-border)] bg-transparent text-xs font-semibold text-[var(--simatu-color-text)] hover:bg-[var(--simatu-color-surface-hover)]"
         >
           Log Out
         </button>
@@ -50,7 +50,7 @@ export function AdminAccessDeniedScreen({
         <h1 className="font-heading text-3xl italic text-[var(--simatu-color-text)]">
           Access Denied
         </h1>
-        <p className="mt-2 text-sm text-[var(--simatu-color-text)]/60">
+        <p className="mt-2 text-sm text-[var(--simatu-color-text-secondary)]">
           This account is not authorized for admin access.
         </p>
         <button
