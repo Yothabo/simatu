@@ -1,21 +1,19 @@
-> **Service-only product scope (31 December 2026):** Simatu's active product is a service-provider marketplace. See `docs/product/PRODUCT_AND_SCOPE_BASELINE.md` and `docs/product/SERVICE_BOOKING_LIFECYCLE.md`. Do not interpret historical product/storefront/inventory/cart/checkout/goods-order language as active product scope. Preserve applicable current UI, admin, deployment and subsystem guidance. Client service payments are provider-direct; provider commission/wallet remains an unapproved draft.
+> **Service-only product scope:** Simatu is a service-provider marketplace. There are three application workspaces: Client, Provider and Admin. See `src/workspaces/README.md` and `docs/product/PRODUCT_AND_SCOPE_BASELINE.md`. Do not interpret historical product/storefront/inventory/cart/checkout/goods-order language as active product scope. Client service payments are provider-direct; provider commission/wallet remains an unapproved draft.
 
 ---
 
 # System ownership
 
-The application is organised around explicit system boundaries:
+The application is organised around participant workspaces:
 
-- `homepage/`: discovery landing experience, category discovery, and network application entry.
-- `marketplace/`: product catalogue interactions, global cart, checkout, and marketplace order presentation.
-- `workflows/`: reusable provider workflow engine and workflow rendering.
-- `customer-identity/`: customer authentication and identity integration.
-- `media/`: shared marketplace media optimisation.
+- `src/workspaces/client/`: the service-seeker application, currently composed from the homepage/discovery system.
+- `src/workspaces/provider/`: the provider application boundary. Provider self-service UI is not yet implemented; the folder documents its ownership and authority contract.
+- `src/workspaces/admin/`: the platform-governance application, currently composed from the existing Super Admin page and admin feature modules.
 
-The authenticated admin experience is owned by `src/features/admin/` and `src/pages/admin/`.
+The underlying `src/systems/` directory contains implementation systems and domain-specific subsystems, not the complete list of user roles. The homepage system is a client-side implementation detail; it is not the entire Simatu application.
 
-A system owns its pages, layouts, components, hooks, data, services, types, assets, styles, configuration, design tokens, and tests. A file belongs to the system responsible for its business or visual behaviour, not merely the system that imports it.
+A system owns its pages, layouts, components, hooks, data, services, types, assets, styles, configuration, design tokens and tests. A file belongs to the system responsible for its business or visual behaviour, not merely the system that imports it.
 
-Only genuinely system-neutral infrastructure belongs in `src/shared/`. Cross-system imports are prohibited. Systems may depend on approved shared modules, but not on another system's implementation details.
+Only genuinely participant-neutral infrastructure belongs in `src/shared/`. Service-domain rules belong in `src/domain/`. Cross-workspace imports are prohibited; workspaces communicate through domain contracts and authorised server APIs.
 
-Application composition imports systems through their public `index.ts` entry points. Providers are mounted only around the routes that need them; the global marketplace cart is scoped to marketplace discovery and checkout routes.
+Application composition imports executable workspace pages through their public `index.ts` entrypoints. The provider workspace has no route until its real provider-facing application and server-side access boundary are implemented and tested.
