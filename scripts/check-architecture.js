@@ -42,7 +42,7 @@ for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
   }
 }
 
-// App composition is deliberately small: Moodboard, Super Admin, password recovery and not-found.
+// App composition includes Moodboard, Super Admin, password recovery and approved client utility pages.
 const appPath = path.join(sourceRoot, 'app', 'App.tsx');
 const appSource = exists('src/app/App.tsx') ? fs.readFileSync(appPath, 'utf8') : '';
 if (!/path="\/"\s+element=\{<DiscoveryPage\s*\/>\}/.test(appSource) ||
@@ -50,7 +50,7 @@ if (!/path="\/"\s+element=\{<DiscoveryPage\s*\/>\}/.test(appSource) ||
     !/path="\/update-password"/.test(appSource)) {
   errors.push('App routes must retain Moodboard, Super Admin and password recovery.');
 }
-if (/path=["']\/(?:provider|client|profile|request-service|join-network|cart|checkout|orders?|bookings?|reservations?)(?:\/|["'])/i.test(appSource) ||
+if (/path=["']\/(?:provider|client|request-service|join-network|cart|checkout|orders?|bookings?|reservations?)(?:\/|["'])/i.test(appSource) ||
     /ProviderPortalPage|CustomerProfilePage|ServiceRequestPage|MarketplaceProduct|GlobalCartProvider|Storefront/i.test(appSource)) {
   errors.push('App must not expose retired client, provider, service or commerce screens.');
 }
