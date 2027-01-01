@@ -17,12 +17,12 @@ function getRouteMapping(route) {
   };
 }
 
-describe('Moodboard, Super Admin and client calendar Vercel API route map', () => {
+describe('Moodboard, Super Admin, client calendar and guest discovery Vercel API route map', () => {
   it('schedules the authenticated reminder worker through Vercel Cron', () => {
     expect(config.crons).toEqual([{ path: '/api/calendar-reminders', schedule: '*/15 * * * *' }]);
   });
 
-  it('exposes Super Admin, client calendar, activity and Moodboard routes', () => {
+  it('exposes Super Admin, client calendar, guest discovery, activity and Moodboard routes', () => {
     const mappings = apiRoutes.map(getRouteMapping);
     expect(mappings.map((item) => item.source).sort()).toEqual([
       '/api/activity(/.*)?',
@@ -32,6 +32,8 @@ describe('Moodboard, Super Admin and client calendar Vercel API route map', () =
       '/api/admin-session(/.*)?',
       '/api/calendar(/.*)?',
       '/api/calendar-reminders(/.*)?',
+      '/api/discovery/providers(/.*)?',
+      '/api/discovery/summary(/.*)?',
       '/api/moodboard-taxonomy(/.*)?',
     ]);
     for (const mapping of mappings) {
@@ -61,7 +63,7 @@ describe('Moodboard, Super Admin and client calendar Vercel API route map', () =
 
   it('keeps grouped API entrypoints on the Vercel request adapter', () => {
     const groups = [...new Set(apiRoutes.map(getRouteMapping).map((mapping) => mapping.group))];
-    expect(groups.sort()).toEqual(['admin', 'admin-moodboard', 'calendar', 'calendar-reminders', 'core']);
+    expect(groups.sort()).toEqual(['admin', 'admin-moodboard', 'calendar', 'calendar-reminders', 'core', 'discovery-providers', 'discovery-summary']);
     for (const group of groups) {
       const source = readFileSync(resolve(root, 'api', `${group}.mjs`), 'utf8');
       expect(source).toContain('withVercelRequest');
@@ -100,7 +102,7 @@ describe('Moodboard, Super Admin and client calendar Vercel API route map', () =
 
   it('keeps the Vercel deployment within the grouped function budget', () => {
     const groups = new Set(apiRoutes.map((route) => new URL(route.dest, 'https://vercel.invalid').pathname));
-    expect(groups.size).toBe(5);
+    expect(groups.size).toBe(7);
     const expectedEntrypoints = [...groups].map((path) => path.split('/').at(-1)).sort();
     const actualEntrypoints = readdirSync(resolve(root, 'api')).filter((name) => name.endsWith('.mjs')).sort();
     expect(actualEntrypoints).toEqual(expectedEntrypoints);
