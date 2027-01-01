@@ -684,7 +684,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
               <DockPanelHeader
                 leading={<button type="button" className="simatu-assistant-back" aria-label="Back to Ask Simatu history" onClick={() => { setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaArrowLeft aria-hidden="true" /></button>}
                 title="Ask Simatu"
-                action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaPlus aria-hidden="true" /></button>}
+                action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}><FaPlus aria-hidden="true" /></button>}
               />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
