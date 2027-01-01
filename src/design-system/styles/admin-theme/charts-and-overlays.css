@@ -60,7 +60,7 @@
 
 /* Modal — admin-scoped, theme-aware backdrop + panel. */
 .admin-scope [data-modal-backdrop] {
-  background-color: rgba(255, 255, 255, 0.6) !important;
+  background-color: color-mix(in srgb, var(--hp-color-text) 60%, transparent) !important;
 }
 
 .admin-scope [data-modal-panel] {
@@ -70,7 +70,7 @@
 }
 
 .admin-scope[data-theme='dark'] [data-modal-backdrop] {
-  background-color: rgba(0, 0, 0, 0.7) !important;
+  background-color: var(--hp-color-overlay) !important;
 }
 
 
@@ -98,12 +98,12 @@
 .admin-scope:not([data-theme]) {
   /* Light mode: dark grey text at low opacity -> renders as a very pale
      grey, close to the near-white surface, still readable. */
-  --admin-text-faint: color-mix(in srgb, #4d4d4d 32%, var(--admin-surface));
+  --admin-text-faint: color-mix(in srgb, var(--hp-color-text) 32%, var(--admin-surface));
 }
 
 .admin-scope[data-theme='dark'] {
   /* Dark mode: pale grey text at low opacity -> renders as a dark grey
      close to the dark surface, still readable. */
-  --admin-text-faint: color-mix(in srgb, #c2c2c2 38%, var(--admin-surface));
+  --admin-text-faint: color-mix(in srgb, var(--hp-palette-grey-400) 38%, var(--admin-surface));
 }
 
