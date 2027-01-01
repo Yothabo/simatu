@@ -18,6 +18,9 @@
   --simatu-color-success: var(--hp-color-success);
   --simatu-color-warning: var(--hp-color-warning);
   --simatu-color-danger: var(--hp-color-danger);
+  --simatu-color-success-soft: color-mix(in srgb, var(--hp-color-success) 18%, var(--hp-color-background));
+  --simatu-color-warning-soft: color-mix(in srgb, var(--hp-color-warning) 18%, var(--hp-color-background));
+  --simatu-color-danger-soft: color-mix(in srgb, var(--hp-color-danger) 18%, var(--hp-color-background));
   --simatu-font-family: var(--hp-font-family);
   --simatu-font-size-xs: var(--hp-font-size-xs);
   --simatu-font-size-sm: var(--hp-font-size-sm);
