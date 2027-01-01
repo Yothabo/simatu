@@ -817,7 +817,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         @media (prefers-reduced-motion:reduce){
         }
         .kinetic-moodboard__hair-services{position:relative;flex:1 1 auto;width:100%;min-height:0;overflow:hidden;padding:0;box-sizing:border-box}
-        .kinetic-moodboard--subcategory-board{width:100%;height:100%;min-height:0}
+        .kinetic-moodboard--subcategory-board{width:121.95122%;height:121.95122%;min-height:0;transform:scale(.82);transform-origin:top left}
         .kinetic-moodboard--subcategory-board:before{display:none}
         .kinetic-moodboard--subcategory-board .kinetic-moodboard__tile{cursor:default;pointer-events:none}
         .kinetic-moodboard--subcategory-board .kinetic-moodboard__label{opacity:1;visibility:visible}
