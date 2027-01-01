@@ -1,5 +1,5 @@
 import './KineticMoodboard.css';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
 export type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
@@ -11,10 +11,11 @@ import CategoryToolbar from './components/CategoryToolbar';
 import SubcategoryTrack from './components/SubcategoryTrack';
 import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
 import { useMoodboardBoardModel } from './hooks/useMoodboardBoardModel';
+import { useMoodboardViewport } from './hooks/useMoodboardViewport';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../../shared/components/SharedImage';
-import { clampMoodboardPosition, parseMoodboardPosition } from '../kinetic-moodboard-physics';
+import { clampMoodboardPosition } from '../kinetic-moodboard-physics';
 import ServiceRequestComposer from '../ServiceRequestComposer';
 
 interface KineticMoodboardProps {
@@ -39,9 +40,6 @@ interface KineticMoodboardProps {
 }
 
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
   columns = 8,
@@ -62,13 +60,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   style,
   onItemClick,
 }) => {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
   const positionRef = useRef({ x: 0, y: 0 });
   const categoryReturnPositionRef = useRef<{ x: number; y: number } | null>(null);
-  const transformOriginRef = useRef('');
-  const boundsRef = useRef({ x: 0, y: 0 });
-  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
   const handleSubcategoryTrackScroll = useSubcategoryTrackMotion();
@@ -91,19 +84,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
   const { marketItems, marketSubcategories } = useMoodboardTaxonomy(!subcategoryBoard);
 
-
-  const restorePositionRef = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => {
-    if (decorativeOnly) return;
-    try {
-      const saved = sessionStorage.getItem(MOODBOARD_RETURN_POSITION_KEY);
-      const position = parseMoodboardPosition(saved);
-      if (position) restorePositionRef.current = position;
-      else if (saved) sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY);
-    } catch {
-      // Session storage can be unavailable in restricted browsing contexts.
-    }
-  }, []);
 
   const {
     selectedCategoryItem,
@@ -130,28 +110,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     tileHeight,
     gap,
   });
-
-  const applyPosition = useCallback((x: number, y: number) => {
-    const minX = Math.min(0, viewport.width - boardWidth);
-    const minY = Math.min(0, viewport.height - boardHeight);
-    const boundedX = clamp(x, minX, 0);
-    const boundedY = clamp(y, minY, 0);
-    const overX = x > 0 ? x : x < minX ? minX - x : 0;
-    const overY = y > 0 ? y : y < minY ? minY - y : 0;
-    const stretchX = 1 + Math.min(0.12, (overX * 0.22) / Math.max(1, viewport.width));
-    const stretchY = 1 + Math.min(0.12, (overY * 0.22) / Math.max(1, viewport.height));
-    positionRef.current = { x, y };
-    if (boardRef.current) {
-      const originX = x > 0 ? 'left' : x < minX ? 'right' : 'center';
-      const originY = y > 0 ? 'top' : y < minY ? 'bottom' : 'center';
-      const nextOrigin = `${originX} ${originY}`;
-      if (transformOriginRef.current !== nextOrigin) {
-        boardRef.current.style.transformOrigin = nextOrigin;
-        transformOriginRef.current = nextOrigin;
-      }
-      boardRef.current.style.transform = `translate3d(${boundedX}px,${boundedY}px,0) scale(${stretchX},${stretchY})`;
-    }
-  }, [boardWidth, boardHeight, viewport.width, viewport.height]);
 
   const { dragging, dragRef, stopMotion, onPointerDown, onPointerMove, onPointerUp, onWheel } = useMoodboardGestures({
     interactive,
@@ -184,36 +142,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     // Preserve the current position when bounds change; restore only on an explicit return.
   }, [selectedCategory, applyPosition, stopMotion]);
 
-  useEffect(() => {
-    const savedPosition = restorePositionRef.current;
-    if (!savedPosition || !viewport.width || !viewport.height) return;
-    const restoredPosition = clampMoodboardPosition(savedPosition, viewport, {
-      width: boardWidth,
-      height: boardHeight,
-    });
-    applyPosition(restoredPosition.x, restoredPosition.y);
-    restorePositionRef.current = null;
-    try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
-  }, [viewport.width, viewport.height, applyPosition, boardWidth, boardHeight]);
 
-  useEffect(() => {
-    const element = viewportRef.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = { width: entry.contentRect.width, height: entry.contentRect.height };
-      setViewport((current) => current.width === next.width && current.height === next.height ? current : next);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    boundsRef.current = {
-      x: Math.min(0, viewport.width - boardWidth),
-      y: Math.min(0, viewport.height - boardHeight),
-    };
-    applyPosition(positionRef.current.x, positionRef.current.y);
-  }, [applyPosition, boardWidth, boardHeight, viewport.width, viewport.height]);
 
   return (
     <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : "Explore categories"}>
