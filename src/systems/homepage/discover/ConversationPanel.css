@@ -46,3 +46,7 @@
         .simatu-conversation-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:var(--hp-font-weight-regular) 8px/1.2 var(--hp-font-family)}
         .simatu-conversation-message-meta time{color:var(--hp-color-text-muted)}
         .simatu-conversation-message-meta svg{font-size:9px}
+
+.simatu-conversation-message,.simatu-conversation-item-copy span{font-size:var(--hp-font-size-sm)}
+.simatu-conversation-item-copy strong{font-size:var(--hp-font-size-base)}
+.simatu-conversation-item time,.simatu-conversation-message-meta,.simatu-message-edited{font-size:var(--hp-font-size-xs)}
