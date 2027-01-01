@@ -1,3 +1,4 @@
+import './ProviderChatThread.css';
 import React from 'react';
 import { FaArrowLeft, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
