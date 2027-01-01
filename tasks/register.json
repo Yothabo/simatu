@@ -1181,6 +1181,17 @@
             "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
             "src/systems/homepage/discover/moodboard/KineticMoodboard.css"
           ]
+        },
+        {
+          "note": "Extracted the Moodboard board/view-model derivation into useMoodboardBoardModel: category and subcategory tile pools, selected category and saved state, ordered service options, recent categories and responsive board dimensions now belong to a dedicated hook. KineticMoodboard is reduced to 312 lines and primarily composes state hooks and rendering components. Verification pending.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:35:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Moodboard board model extracted; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/hooks/useMoodboardBoardModel.ts",
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1290,6 +1301,7 @@
         "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.tsx",
         "src/systems/homepage/discover/moodboard/data/hair-service-tiles.ts",
         "src/systems/homepage/discover/moodboard/data/moodboard-manifest.ts",
+        "src/systems/homepage/discover/moodboard/hooks/useMoodboardBoardModel.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardGestures.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardNavigation.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardPersistence.ts",
@@ -1368,7 +1380,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:20:00.000+02:00",
+      "updatedAt": "2027-01-01T23:35:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
