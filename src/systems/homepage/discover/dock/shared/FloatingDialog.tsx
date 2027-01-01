@@ -49,7 +49,8 @@ export default function FloatingDialog({
         Math.min(anchorRect.left + anchorRect.width / 2 - panelWidth / 2, window.innerWidth - panelWidth - VIEWPORT_GUTTER),
       );
       const spaceAbove = anchorRect.top - gap - VIEWPORT_GUTTER;
-      const placeAbove = spaceAbove >= Math.min(panelRect.height, window.innerHeight * 0.7) || anchorRect.top > window.innerHeight / 2;
+      const spaceBelow = window.innerHeight - anchorRect.bottom - gap - VIEWPORT_GUTTER;
+      const placeAbove = spaceAbove >= panelRect.height || spaceBelow < panelRect.height;
       const top = placeAbove
         ? Math.max(VIEWPORT_GUTTER, anchorRect.top - panelRect.height - gap)
         : Math.min(window.innerHeight - panelRect.height - VIEWPORT_GUTTER, anchorRect.bottom + gap);
