@@ -1165,6 +1165,22 @@
             "src/workspaces/README.md",
             "src/workspaces/provider/README.md"
           ]
+        },
+        {
+          "note": "Continued Moodboard responsibility decomposition without changing presentation: extracted the category action toolbar and horizontal service selector into independent components with dedicated stylesheets, and moved the subcategory track's scroll-stretch/reset lifecycle into its own hook. KineticMoodboard now composes these modules instead of owning their markup and motion implementation. Verification pending.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:20:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Moodboard toolbar and service-track components extracted; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/components/CategoryToolbar.tsx",
+            "src/systems/homepage/discover/moodboard/components/CategoryToolbar.css",
+            "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.tsx",
+            "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.css",
+            "src/systems/homepage/discover/moodboard/hooks/useSubcategoryTrackMotion.ts",
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.css"
+          ]
         }
       ],
       "changedFiles": [
@@ -1264,16 +1280,21 @@
         "src/systems/homepage/discover/model/moodboard.types.ts",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/moodboard/components/CategoryToolbar.css",
+        "src/systems/homepage/discover/moodboard/components/CategoryToolbar.tsx",
         "src/systems/homepage/discover/moodboard/components/MoodboardCanvas.css",
         "src/systems/homepage/discover/moodboard/components/MoodboardCanvas.tsx",
         "src/systems/homepage/discover/moodboard/components/MoodboardTile.css",
         "src/systems/homepage/discover/moodboard/components/MoodboardTile.tsx",
+        "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.css",
+        "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.tsx",
         "src/systems/homepage/discover/moodboard/data/hair-service-tiles.ts",
         "src/systems/homepage/discover/moodboard/data/moodboard-manifest.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardGestures.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardNavigation.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardPersistence.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardTaxonomy.ts",
+        "src/systems/homepage/discover/moodboard/hooks/useSubcategoryTrackMotion.ts",
         "src/systems/homepage/discover/moodboard/index.ts",
         "src/systems/homepage/discover/moodboard/model/moodboard.types.ts",
         "src/systems/homepage/discover/panels/calendar/CalendarPanel.css",
@@ -1347,7 +1368,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:00:00.000+02:00",
+      "updatedAt": "2027-01-01T23:20:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
