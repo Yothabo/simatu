@@ -49,7 +49,7 @@
         .simatu-chat-attachment-preview .simatu-dock-image img{width:100%;height:100%;object-fit:cover;border-radius:9px}
         .simatu-chat-attachment-preview .simatu-dock-image button{position:absolute;z-index:2;top:-8px;right:-8px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:2px solid var(--hp-color-surface);border-radius:50%;background:var(--hp-color-text);color:var(--hp-color-background);font-size:14px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.28);cursor:pointer}
         .simatu-chat-attachment-error{margin:0;padding:0 5px 5px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}
-        .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:#fff;box-shadow:none}
+        .simatu-send{flex-basis:32px;width:32px;height:38px;border-radius:0;background:transparent;color:var(--dock-icon-color);box-shadow:none}
         .simatu-send:hover:not(:disabled),.simatu-send:active:not(:disabled){background:transparent;color:#fff;opacity:1;transform:none}
         .simatu-dock-preview{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 8px 0}
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
