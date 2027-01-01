@@ -36,7 +36,9 @@ describe('shared anchored floating dialog', () => {
   it('connects each dialog to its own trigger button', () => {
     expect(navigation).toContain('ref={moreButtonRef}');
     expect(composer).toContain('ref={attachmentButtonRef}');
-    expect(dialog).toContain('onPointerDown={(event) => {');
+    expect(dialog).toContain('document.addEventListener(\'pointerdown\', handlePointerDown)');
+    expect(dialog).toContain('anchorRef.current?.contains(target)');
+    expect(dialog).toContain('panelRef.current?.contains(target)');
   });
 
   it('keeps the shared surface styling in one component stylesheet', () => {
