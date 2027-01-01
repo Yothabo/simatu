@@ -1192,6 +1192,17 @@
             "src/systems/homepage/discover/moodboard/hooks/useMoodboardBoardModel.ts",
             "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx"
           ]
+        },
+        {
+          "note": "Extracted viewport measurement, ResizeObserver lifecycle, bounded board positioning, overscroll stretch rendering and session-position restoration into useMoodboardViewport. KineticMoodboard now composes viewport and gesture hooks, reducing the main Moodboard component to 241 lines while preserving category-return handling. Verification pending.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:50:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Moodboard viewport lifecycle extracted; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/hooks/useMoodboardViewport.ts",
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1306,6 +1317,7 @@
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardNavigation.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardPersistence.ts",
         "src/systems/homepage/discover/moodboard/hooks/useMoodboardTaxonomy.ts",
+        "src/systems/homepage/discover/moodboard/hooks/useMoodboardViewport.ts",
         "src/systems/homepage/discover/moodboard/hooks/useSubcategoryTrackMotion.ts",
         "src/systems/homepage/discover/moodboard/index.ts",
         "src/systems/homepage/discover/moodboard/model/moodboard.types.ts",
@@ -1380,7 +1392,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:35:00.000+02:00",
+      "updatedAt": "2027-01-01T23:50:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
