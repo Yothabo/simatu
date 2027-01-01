@@ -2,7 +2,7 @@
   "version": 1,
   "activeTaskId": "SIM-003",
   "nextTaskId": null,
-  "updatedAt": "2027-01-01T09:00:00.000+02:00",
+  "updatedAt": "2027-01-01T14:56:37.085Z",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -756,8 +756,8 @@
           "completedAt": "2027-01-01T09:00:00.000+02:00"
         },
         "plan": {
-          "evidence": "The product architecture baseline is recorded in docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md and cross-referenced from canonical product, lifecycle, identity/access, discovery, security, dispute and documentation-status documents. The next planning step is a source/schema-aware technical design covering records, state machines, API boundaries, matching/fairness logic, auth/session separation, address handling, review integrity, migration dependencies and test strategy. Implementation is not yet authorised by this task record; the owner must review and approve the technical plan before code or schema work.",
-          "completedAt": "2027-01-01T09:00:00.000+02:00",
+          "evidence": "A source/schema-aware technical implementation plan is recorded at docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md. Inspection confirmed that KineticMoodboard currently leaves subcategory service tiles inert; ServiceRequestComposer holds only session-local Smart Chat messages and explicitly reports that provider search is unavailable; ConversationPanel is a hardcoded local demonstration; service-discovery-search.ts searches taxonomy only; current Vercel/server routes contain no provider discovery or negotiation API; and migrations 010/011 leave no authoritative provider catalogue or booking schema. The plan defines anonymous aggregate market summary first, identified provider results only after the client opens the list, explicit client-selected invitations, server-side availability rechecks, bounded human-controlled negotiation, booking lifecycle integration, schema/API batches, privacy boundaries and verification. No code, schema, hosted database, beta/main or deployment changes were made. The task remains in PLAN pending owner review and explicit approval of this technical plan.",
+          "completedAt": "2027-01-01T14:56:37.085Z",
           "approvedToImplement": false
         }
       },
@@ -786,6 +786,16 @@
             "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
             "docs/DOCUMENTATION_STATUS.md"
           ]
+        },
+        {
+          "note": "Source/schema-aware SIM-003 technical plan committed; awaiting owner approval before implementation.",
+          "stage": "plan",
+          "createdAt": "2027-01-01T14:56:37.085Z",
+          "branch": "codex/simatu-work",
+          "gitStatus": "committed plan document b47e2b13ca858aa71def806289ed93d917d7a7e1; repository working-tree status unavailable through GitHub connector",
+          "changedFiles": [
+            "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -796,23 +806,25 @@
         "docs/implementation/SEARCH_AND_DISCOVERY_STANDARDS.md",
         "docs/architecture/SECURITY_ARCHITECTURE.md",
         "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
-        "docs/DOCUMENTATION_STATUS.md"
+        "docs/DOCUMENTATION_STATUS.md",
+        "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md"
       ],
       "verification": {
         "checks": []
       },
       "finalDiffReviewed": false,
       "outstanding": [
-        "Inspect current source, schema and migrations to establish the actual implementation baseline before technical design.",
-        "Resolve matching fairness and provider invitation limits.",
-        "Define exact review window, moderation and appeal workflow.",
-        "Define the scope of client-authorised negotiation and when human approval is mandatory.",
-        "Define email authentication, display-name, phone and risk-based identity verification details.",
-        "Define precise-address storage, disclosure, retention and deletion controls with applicable South African legal review.",
-        "Produce a source/schema-aware technical implementation plan and obtain explicit owner approval before implementation."
+        "Owner review and explicit approval of docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md before advancing to IMPLEMENT.",
+        "Resolve matching exposure/rotation algorithm and provider invitation caps/expiry.",
+        "Define availability freshness and initial result granularity.",
+        "Define review window, moderation and appeal workflow.",
+        "Define exact client-authorised negotiation actions and human-approval thresholds.",
+        "Define authentication/recovery, display-name and risk-based verification details.",
+        "Define exact-address storage, access, retention and deletion controls with applicable South African privacy/legal review.",
+        "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T09:00:00.000+02:00",
+      "updatedAt": "2027-01-01T14:56:37.085Z",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": []
