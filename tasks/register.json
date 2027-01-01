@@ -273,6 +273,17 @@
             "src/systems/homepage/discover/dock/hooks/useDockController.ts",
             "tests/unit/dock-panel-motion.test.ts"
           ]
+        },
+        {
+          "note": "Reconciled stale regression expectations exposed by the full unit run. Attachment rotation assertion now includes the active opacity declaration actually used by the control. Explore assertions now verify random selection from homepageBoardTilesFallback and the shared openDiscovery path. Smart Chat muted-opacity assertions now match the direct-child selector used to avoid compounded opacity. Updated the former photo-only send test to enforce the latest explicit requirement: attachments alone do not reveal Send; the button remains hidden until non-whitespace text is entered.",
+          "stage": "test-maintenance",
+          "createdAt": "2027-01-02T06:55:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; stale dock assertions aligned with current implementation; CI pending",
+          "changedFiles": [
+            "tests/unit/dock-floating-dialog.test.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -308,7 +319,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T06:35:00+02:00",
+      "updatedAt": "2027-01-02T06:55:00+02:00",
       "dependsOn": []
     },
     {
