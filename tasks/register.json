@@ -796,6 +796,11 @@
         "src/systems/README.md",
         "src/systems/homepage/design-system",
         "src/systems/homepage/discover",
+        "src/systems/homepage/discover/dock/Dock.tsx",
+        "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
+        "src/systems/homepage/discover/dock/DockNavigation.tsx",
+        "src/systems/homepage/discover/dock/composer/discovery-placeholder.ts",
+        "src/systems/homepage/discover/dock/dock.types.ts",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
@@ -1224,6 +1229,20 @@
             "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
             "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx"
           ]
+        },
+        {
+          "note": "Continued Dock decomposition: extracted typed public dock contracts, service-request placeholder copy, bottom navigation presentation and expanded-panel composition. Dock.tsx is now a smaller orchestration root; composer, attachments, calendar, provider chats, Smart Chat, saved services, More and navigation are delegated to dedicated modules. Existing dock styling and interaction state remain in the established components/styles; no visual redesign was introduced.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T20:42:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; dock composition decomposition implemented; verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/dock.types.ts",
+            "src/systems/homepage/discover/dock/composer/discovery-placeholder.ts",
+            "src/systems/homepage/discover/dock/DockNavigation.tsx",
+            "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
+            "src/systems/homepage/discover/dock/Dock.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1286,12 +1305,16 @@
         "src/systems/homepage/discover/dock.tokens.css",
         "src/systems/homepage/discover/dock/Dock.css",
         "src/systems/homepage/discover/dock/Dock.tsx",
+        "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
         "src/systems/homepage/discover/dock/DockNavigation.css",
+        "src/systems/homepage/discover/dock/DockNavigation.tsx",
         "src/systems/homepage/discover/dock/DockShell.css",
         "src/systems/homepage/discover/dock/composer/ChatComposer.css",
         "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
+        "src/systems/homepage/discover/dock/composer/discovery-placeholder.ts",
         "src/systems/homepage/discover/dock/composer/useChatAttachments.ts",
         "src/systems/homepage/discover/dock/composer/useSmartChatConversations.ts",
+        "src/systems/homepage/discover/dock/dock.types.ts",
         "src/systems/homepage/discover/dock/hooks/useDockComposerSubmission.ts",
         "src/systems/homepage/discover/dock/hooks/useDockController.ts",
         "src/systems/homepage/discover/dock/hooks/useDockInputSizing.ts",
@@ -1418,7 +1441,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:35:00+02:00",
+      "updatedAt": "2027-01-01T20:42:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
