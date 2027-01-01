@@ -119,6 +119,12 @@ describe('guest provider discovery primitives', () => {
 });
 
 describe('guest market summary endpoint', () => {
+  it('requires POST so approximate coordinates never enter the URL query string', async () => {
+    const response = await discoverySummary(new Request('https://simatu.test/api/discovery/summary?latitude=-26.2&longitude=28'));
+    expect(response.status).toBe(405);
+    expect(mocks.pool.query).not.toHaveBeenCalled();
+  });
+
   it('returns aggregate market information without provider identities', async () => {
     mocks.pool.query
       .mockResolvedValueOnce({ rows: [{ request_count: 1 }] })
@@ -150,6 +156,7 @@ describe('guest market summary endpoint', () => {
     expect(payload.market.servicePriceRanges[0]).toMatchObject({ currency: 'ZAR', minimumAmount: 150, maximumAmount: 900 });
     expect(payload.market.travelFees).toEqual({ quoteRequired: 2, noTravelFee: 3, notSpecified: 2 });
     expect(payload.discoveryToken).toBeTruthy();
+    expect(verifyDiscoveryToken(payload.discoveryToken)).toMatchObject({ latitude: -26.2, longitude: 28 });
     expect(payload.market).not.toHaveProperty('providers');
     expect(payload.market).not.toHaveProperty('displayName');
     expect(response.headers.get('cache-control')).toContain('no-store');
@@ -176,6 +183,12 @@ describe('guest market summary endpoint', () => {
 });
 
 describe('identified provider results endpoint', () => {
+  it('requires a POST body rather than a token in the URL', async () => {
+    const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers?token=visible'));
+    expect(response.status).toBe(405);
+    expect(mocks.pool.query).not.toHaveBeenCalled();
+  });
+
   it('requires a valid discovery token before exposing provider identities', async () => {
     const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'invalid' }),
