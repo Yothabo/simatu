@@ -199,18 +199,17 @@ describe('local-first KineticMoodboard', () => {
     expect(dock).toHaveStyle({ maxHeight: 'calc(var(--simatu-visible-height,100dvh) - 16px)' });
   });
 
-  it('offers category and subcategory predictive search', () => {
-    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    const serviceSearch = screen.getByRole('searchbox', { name: 'Search for a service' });
-    expect(serviceSearch).toHaveAttribute('placeholder', 'What service are you looking for?');
-    fireEvent.change(serviceSearch, {
-      target: { value: 'Makeup' },
-    });
-    expect(screen.getByText('CATEGORIES')).toBeInTheDocument();
-    expect(screen.getByText('SERVICES')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Makeup/ })).toBeInTheDocument();
-    expect(screen.queryByText('PRODUCTS')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Profile' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Join Network' })).not.toBeInTheDocument();
+  it('does not render the legacy floating search bar on the Moodboard or category view', () => {
+    const { container } = render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    expect(container.querySelector('.kinetic-moodboard__search-header')).not.toBeInTheDocument();
+    expect(container.querySelector('.kinetic-moodboard__menu-button')).not.toBeInTheDocument();
+    expect(container.querySelector('.kinetic-moodboard__search-results')).not.toBeInTheDocument();
+
+    const firstMarket = DISCOVERY_MARKETS[0];
+    const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
+    fireEvent.click(screen.getByRole('button', { name: firstMarket.category + ': ' + firstSubcategory.title }));
+    expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
+    expect(container.querySelector('.kinetic-moodboard__search-header')).not.toBeInTheDocument();
+    expect(container.querySelector('.kinetic-moodboard__menu-button')).not.toBeInTheDocument();
   });
 });
