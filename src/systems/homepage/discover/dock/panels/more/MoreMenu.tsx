@@ -1,31 +1,25 @@
 import './MoreMenu.css';
-import React, { useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import React from 'react';
+import FloatingDialog from '../../shared/FloatingDialog';
 import { useNavigate } from 'react-router-dom';
 import { FaBookmark, FaUser, FaCog, FaShieldAlt, FaQuestionCircle, FaComments } from 'react-icons/fa';
 
 interface MoreMenuProps {
   open: boolean;
   onClose: () => void;
+  anchorRef: { current: HTMLElement | null };
 }
 
-const MoreMenu: React.FC<MoreMenuProps> = ({ open, onClose }) => {
+const MoreMenu: React.FC<MoreMenuProps> = ({ open, onClose, anchorRef }) => {
   const navigate = useNavigate();
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [open, onClose]);
   if (!open) return null;
   const go = (path: string) => {
     onClose();
     navigate(path);
   };
-  return createPortal(
-    <>
-      <button type="button" className="simatu-more-backdrop" aria-label="Close More menu" onClick={onClose} />
-      <nav className="simatu-more-menu" aria-label="More navigation">
+  return (
+    <FloatingDialog open={open} anchorRef={anchorRef} onClose={onClose} className="simatu-more-menu" ariaLabel="More navigation" width={360}>
+      <nav aria-label="More navigation">
         <section className="simatu-more-section">
           <h2>Your Services</h2>
           <button type="button" className="simatu-more-link" onClick={() => go('/saved')}><FaBookmark aria-hidden="true" />Saved Services</button>
@@ -45,8 +39,7 @@ const MoreMenu: React.FC<MoreMenuProps> = ({ open, onClose }) => {
           <button type="button" className="simatu-more-link" onClick={() => go('/contact')}><FaComments aria-hidden="true" />Contact Simatu</button>
         </section>
       </nav>
-    </>,
-    document.body
+    </FloatingDialog>
   );
 };
 
