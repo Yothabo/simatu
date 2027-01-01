@@ -29,16 +29,16 @@
           .simatu-chat-composer-shell .simatu-dock-action:focus-visible{outline-offset:-2px}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
         .simatu-request-input:focus-visible{outline:none}
-        .simatu-dock-action{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dock-icon-muted);font-size:17px;cursor:pointer;transition:color .16s ease}
-        .simatu-dock-action:hover:not(:disabled){background:transparent;color:var(--dock-icon-muted);transform:none}.simatu-dock-action:active:not(:disabled){background:transparent;color:var(--dock-icon-active);transform:none}
+        .simatu-dock-action{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dock-icon-color);font-size:var(--dock-icon-size);cursor:pointer;transition:color .16s ease}
+        .simatu-dock-action:hover:not(:disabled){background:transparent;color:var(--dock-icon-color);transform:none}.simatu-dock-action:active:not(:disabled){background:transparent;color:var(--dock-icon-active);transform:none}
         .simatu-dock-action[aria-expanded='true'],.simatu-dock-action.is-active{color:var(--dock-icon-active)}
-        .simatu-dock-action.simatu-send:not(:disabled){color:#fff}
+        .simatu-dock-action.simatu-send:not(:disabled){color:var(--dock-icon-color)}
         .simatu-dock-action:focus-visible,.simatu-nav-button:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
         .simatu-attachment-wrap{flex:0 0 40px}
         .simatu-attachment-toggle{background:transparent!important;border:0!important;box-shadow:none!important;transition:color .16s ease!important}
         .simatu-attachment-toggle:hover,.simatu-attachment-toggle:active{background:transparent!important;transform:none!important}
                 .simatu-attachment-toggle svg{transition:transform .24s ease}
-        .simatu-attachment-toggle svg{opacity:var(--dock-icon-muted-opacity);transition:opacity .16s ease,transform .24s ease}
+        .simatu-attachment-toggle svg{width:var(--dock-icon-size);height:var(--dock-icon-size);color:var(--dock-icon-color);opacity:1;transition:opacity .16s ease,transform .24s ease}
 .simatu-attachment-toggle[aria-expanded='true'] svg{opacity:1;transform:rotate(45deg)}
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
