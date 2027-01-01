@@ -22,8 +22,8 @@ export default async function discoveryProviders(request) {
   const input = verifyDiscoveryToken(typeof body.token === 'string' ? body.token : '');
   if (!input) return json({ error: 'This discovery session has expired. Search again to refresh the results.' }, 410);
 
-  const page = Number(body.page || 1);
-  const pageSize = Number(body.pageSize || 20);
+  const page = body.page === undefined ? 1 : Number(body.page);
+  const pageSize = body.pageSize === undefined ? 20 : Number(body.pageSize);
   if (!Number.isInteger(page) || page < 1 || page > 100 ||
       !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 20) {
     return json({ error: 'Choose a valid results page.' }, 400);
