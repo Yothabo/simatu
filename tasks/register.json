@@ -1335,6 +1335,14 @@
           "changedFiles": [
             "src/systems/homepage/discover/dock/DockExpandedPanels.tsx"
           ]
+        },
+        {
+          "note": "Full Build Verification passed on the current refactor batch. TypeScript, production build, unit tests, task-controller tests, whitespace and active-task scope checks are all green. The implementation remains on codex/simatu-work only; this does not mean the Provider workspace or all client/provider workflows are complete.",
+          "stage": "verify",
+          "createdAt": "2027-01-01T21:15:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Build Verification 53181883882 passed; client/admin entrypoints and client discovery/dock modular refactor verified; provider workspace remains documented boundary only",
+          "changedFiles": []
         }
       ],
       "changedFiles": [
@@ -1525,6 +1533,13 @@
             "commit": "a6a13436e67d7f484910424b137b820a22aaa670",
             "status": "passed",
             "evidence": "GitHub Actions Build Verification passed task validation/scope, whitespace, task-controller tests, TypeScript, architecture checks, production build and all unit tests after adding explicit guards against Admin-to-Client, Client-to-Admin and service-domain-to-workspace dependencies."
+          },
+          {
+            "name": "Three-workspace, Moodboard, Dock and provider-chat modular refactor",
+            "runId": 53181883882,
+            "commit": "7b9d3834dfe8a8d63bd2d37f9f1d61188cd2fd15",
+            "status": "passed",
+            "evidence": "GitHub Actions Build Verification passed task-register validation, active-task changed-file scope, whitespace checks, task-controller tests, TypeScript, production build and all unit tests. Includes the extracted dock placeholder regression tests and the workspace, Moodboard, provider-chat, Dock composition and stylesheet changes. No hosted database migration, beta merge, main operation or deployment was performed."
           }
         ]
       },
@@ -1540,7 +1555,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:10:00+02:00",
+      "updatedAt": "2027-01-01T21:15:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
