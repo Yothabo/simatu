@@ -989,6 +989,26 @@
             "src/systems/homepage/discover/DockTypography.css",
             "scripts/check-architecture.js"
           ]
+        },
+        {
+          "note": "Recorded legacy Moodboard source paths retired by the move into discover/moodboard, including data, model, hooks and rendering components. Compatibility entrypoints remain for existing application and test imports.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T18:55:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Moodboard and dock feature module moves recorded; CI verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/model/moodboard.types.ts",
+            "src/systems/homepage/discover/data/moodboard-manifest.ts",
+            "src/systems/homepage/discover/data/hair-service-tiles.ts",
+            "src/systems/homepage/discover/components/MoodboardTile.tsx",
+            "src/systems/homepage/discover/components/MoodboardTile.css",
+            "src/systems/homepage/discover/components/MoodboardCanvas.tsx",
+            "src/systems/homepage/discover/components/MoodboardCanvas.css",
+            "src/systems/homepage/discover/hooks/useMoodboardTaxonomy.ts",
+            "src/systems/homepage/discover/hooks/useMoodboardNavigation.ts",
+            "src/systems/homepage/discover/hooks/useMoodboardPersistence.ts",
+            "src/systems/homepage/discover/hooks/useMoodboardGestures.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1023,6 +1043,8 @@
         "src/systems/homepage/discover/components/MoodboardTile.tsx",
         "src/systems/homepage/discover/composer/useChatAttachments.ts",
         "src/systems/homepage/discover/composer/useSmartChatConversations.ts",
+        "src/systems/homepage/discover/data/hair-service-tiles.ts",
+        "src/systems/homepage/discover/data/moodboard-manifest.ts",
         "src/systems/homepage/discover/discovery-taxonomy.ts",
         "src/systems/homepage/discover/dock.tokens.css",
         "src/systems/homepage/discover/dock/Dock.css",
@@ -1053,8 +1075,10 @@
         "src/systems/homepage/discover/hooks/useMoodboardGestures.ts",
         "src/systems/homepage/discover/hooks/useMoodboardNavigation.ts",
         "src/systems/homepage/discover/hooks/useMoodboardPersistence.ts",
+        "src/systems/homepage/discover/hooks/useMoodboardTaxonomy.ts",
         "src/systems/homepage/discover/index.ts",
         "src/systems/homepage/discover/kinetic-moodboard-physics.ts",
+        "src/systems/homepage/discover/model/moodboard.types.ts",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
         "src/systems/homepage/discover/moodboard/components/MoodboardCanvas.css",
@@ -1098,7 +1122,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T18:40:00.000+02:00",
+      "updatedAt": "2027-01-01T18:55:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [],
