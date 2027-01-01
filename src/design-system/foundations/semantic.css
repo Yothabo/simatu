@@ -1,0 +1,64 @@
+/* Simatu semantic tokens: shared by every workspace and product surface. */
+:root {
+  color-scheme: dark;
+
+  --simatu-color-canvas: var(--hp-color-background);
+  --simatu-color-surface: var(--hp-color-surface);
+  --simatu-color-surface-raised: var(--hp-color-surface-raised);
+  --simatu-color-surface-hover: color-mix(in srgb, var(--hp-color-surface-raised) 82%, var(--hp-color-text) 18%);
+  --simatu-color-text: var(--hp-color-text);
+  --simatu-color-text-secondary: var(--hp-color-text-muted);
+  --simatu-color-text-subtle: var(--hp-color-text-subtle);
+  --simatu-color-border: var(--hp-color-border);
+  --simatu-color-border-strong: var(--hp-color-border-strong);
+  --simatu-color-primary: var(--hp-color-primary);
+  --simatu-color-primary-hover: var(--hp-color-primary-hover);
+  --simatu-color-on-primary: var(--hp-color-on-primary);
+  --simatu-color-focus: var(--hp-color-focus);
+  --simatu-color-success: var(--hp-color-success);
+  --simatu-color-warning: var(--hp-color-warning);
+  --simatu-color-danger: var(--hp-color-danger);
+  --simatu-font-family: var(--hp-font-family);
+  --simatu-font-size-xs: var(--hp-font-size-xs);
+  --simatu-font-size-sm: var(--hp-font-size-sm);
+  --simatu-font-size-base: var(--hp-font-size-base);
+  --simatu-font-size-lg: var(--hp-font-size-lg);
+  --simatu-font-size-xl: var(--hp-font-size-xl);
+  --simatu-font-weight-regular: var(--hp-font-weight-regular);
+  --simatu-font-weight-medium: var(--hp-font-weight-medium);
+  --simatu-font-weight-semibold: var(--hp-font-weight-semibold);
+  --simatu-font-weight-bold: var(--hp-font-weight-bold);
+  --simatu-line-height-tight: var(--hp-line-height-tight);
+  --simatu-line-height-normal: var(--hp-line-height-normal);
+  --simatu-line-height-relaxed: var(--hp-line-height-relaxed);
+  --simatu-space-1: var(--hp-space-1);
+  --simatu-space-2: var(--hp-space-2);
+  --simatu-space-3: var(--hp-space-3);
+  --simatu-space-4: var(--hp-space-4);
+  --simatu-space-5: var(--hp-space-5);
+  --simatu-space-6: var(--hp-space-6);
+  --simatu-space-8: var(--hp-space-8);
+  --simatu-space-10: var(--hp-space-10);
+  --simatu-space-12: var(--hp-space-12);
+  --simatu-space-16: var(--hp-space-16);
+  --simatu-radius-sm: var(--hp-radius-small);
+  --simatu-radius-md: var(--hp-radius-medium);
+  --simatu-radius-lg: var(--hp-radius-large);
+  --simatu-radius-pill: var(--hp-radius-pill);
+  --simatu-motion-fast: var(--hp-motion-duration-fast);
+  --simatu-motion-base: var(--hp-motion-duration-base);
+  --simatu-motion-slow: var(--hp-motion-duration-slow);
+
+  /* Compatibility aliases consumed by shared UI primitives. */
+  --simatu-ui-accent: var(--simatu-color-primary);
+  --simatu-ui-accent-hover: var(--simatu-color-primary-hover);
+  --simatu-ui-on-accent: var(--simatu-color-on-primary);
+  --simatu-ui-surface: var(--simatu-color-surface);
+  --simatu-ui-surface-hover: var(--simatu-color-surface-hover);
+  --simatu-ui-surface-muted: var(--simatu-color-surface-raised);
+  --simatu-ui-text: var(--simatu-color-text);
+  --simatu-ui-muted: var(--simatu-color-text-secondary);
+  --simatu-ui-border: var(--simatu-color-border);
+  --simatu-ui-focus: var(--simatu-color-focus);
+  --simatu-ui-danger: var(--simatu-color-danger);
+}
