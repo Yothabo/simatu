@@ -76,7 +76,7 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
               </div>)}
             </div>}
             {composerVisible && attachmentAreaVisible && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
-          </div>}
+          </div>
           {outgoingMessage && <div className="simatu-message-cloud-flight" aria-hidden="true">
             <span className="simatu-message-cloud-flight-text">{outgoingMessage}</span>
             <i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" />
