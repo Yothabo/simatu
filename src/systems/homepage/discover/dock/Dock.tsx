@@ -1,7 +1,6 @@
 import './Dock.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaCalendarAlt, FaCamera, FaComments, FaEllipsisH, FaImage, FaRandom, FaThLarge } from 'react-icons/fa';
-import { BsStars } from 'react-icons/bs';
+import { FaCamera, FaImage } from 'react-icons/fa';
 import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
@@ -11,59 +10,17 @@ import ChatComposer from './composer/ChatComposer';
 import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
-import { DockPanelTabs } from './shared/DockPanelPrimitives';
+import DockNavigation from './DockNavigation';
+import { getDiscoveryPlaceholder } from './composer/discovery-placeholder';
+import type { DockProps, ServiceRequestDraft, SavedDiscovery } from './dock.types';
+export type { ServiceRequestDraft } from './dock.types';
 import { useDockController } from './hooks/useDockController';
 import { useDockVisibility } from './hooks/useDockVisibility';
 import { useDockInputSizing } from './hooks/useDockInputSizing';
 import { useDockInteractions } from './hooks/useDockInteractions';
 import { useDockComposerSubmission } from './hooks/useDockComposerSubmission';
 
-export interface ServiceRequestDraft {
-  category: string;
-  subcategory: string;
-  description: string;
-  images: File[];
-}
-
-type SavedDiscovery = { id: string; image: string; alt: string; category: string; title: string; objectPosition?: string };
-type RecentCategory = { id: string; category: string; title: string; image: string; alt: string };
-
-
-
-
-const getDiscoveryPlaceholder = (category: string, subcategory: string) => {
-  const key = subcategory.trim().toLocaleLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (category === 'Beauty & Grooming') {
-    const beautyPlaceholders: Record<string, string> = {
-      'hair-styling-and-treatment': "Tell me what you'd like done with your hair...",
-      barbering: 'Tell me what haircut or grooming service you need...',
-      'braiding-and-protective-styles': 'Tell me what braid or protective style you have in mind...',
-      'nails-and-nail-art': "Tell me what you'd like done with your nails...",
-      makeup: "Tell me what makeup look you're going for...",
-      'skincare-treatments': "Tell me what you'd like help with for your skin...",
-      'lashes-and-brows': "Tell me what you'd like done with your lashes or brows...",
-      'waxing-and-grooming': 'Tell me what grooming service you need...',
-      'massage-and-beauty-therapy': "Tell me what kind of beauty treatment you're looking for...",
-    };
-    if (beautyPlaceholders[key]) return beautyPlaceholders[key];
-  }
-  if (subcategory.trim()) return `Tell me what you need for ${subcategory.trim().toLocaleLowerCase()}...`;
-  if (category.trim()) return `Tell me what you need for ${category.trim().toLocaleLowerCase()}...`;
-  return 'Tell me what you need...';
-};
-
-interface ServiceRequestComposerProps {
-  category: string;
-  subcategory: string;
-  onSubmit?: (request: ServiceRequestDraft) => void;
-  onHome?: () => void;
-  onExploreRandomly?: () => void;
-  savedDiscoveries?: SavedDiscovery[];
-  recentCategories?: RecentCategory[];
-  onSavedDiscoverySelect?: (item: SavedDiscovery) => void;
-  onRecentCategorySelect?: (category: string) => void;
-  onLibraryPanelChange?: (open: boolean) => void;
-}
+type ServiceRequestComposerProps = DockProps;
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -218,13 +175,17 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       />
 
       <MoreMenu open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} />
-      <DockPanelTabs className="simatu-client-nav">
-        <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
-        <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button simatu-smart-chat-nav" aria-label="Smart Chat" title="Smart Chat" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span></button>
-        <button type="button" className="simatu-nav-button" aria-label="Provider Chats" title="Provider Chats" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="More" title="More" aria-expanded={moreMenuOpen} onClick={() => setMoreMenuOpen((open) => !open)}><FaEllipsisH aria-hidden="true" /></button>
-      </DockPanelTabs>
+      <DockNavigation
+        category={category}
+        dockPanel={dockPanel}
+        moreMenuOpen={moreMenuOpen}
+        assistantConversationOpen={assistantConversationOpen}
+        onMoodboard={category ? onHome || (() => undefined) : exploreRandomly}
+        onCalendar={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}
+        onSmartChat={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}
+        onProviderChats={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}
+        onMore={() => setMoreMenuOpen((open) => !open)}
+      />
     </div>
   );
 };
