@@ -824,6 +824,7 @@
         "src/workspaces/client/README.md",
         "tests/task-controller.test.mjs",
         "tests/unit",
+        "tests/unit/dock-discovery-placeholder.test.ts",
         "vercel.json",
         "vite.config.ts"
       ],
@@ -1314,6 +1315,16 @@
             "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
             "src/systems/homepage/discover/dock/composer/ChatComposer.tsx"
           ]
+        },
+        {
+          "note": "Added focused regression tests for the extracted discovery-placeholder helper: category-specific beauty copy, generic subcategory fallback, category fallback and neutral fallback. This locks the existing copy behaviour while keeping the helper independent from Dock rendering.",
+          "stage": "test",
+          "createdAt": "2027-01-01T21:08:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; dock stylesheet split and placeholder regression coverage added; CI pending",
+          "changedFiles": [
+            "tests/unit/dock-discovery-placeholder.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1470,6 +1481,7 @@
         "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/discovery-api.test.mjs",
         "tests/unit/discovery-taxonomy.test.ts",
+        "tests/unit/dock-discovery-placeholder.test.ts",
         "tests/unit/vercel/api-route-map.test.mjs",
         "vercel.json",
         "vite.config.ts"
@@ -1518,7 +1530,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:04:00+02:00",
+      "updatedAt": "2027-01-01T21:08:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
