@@ -1,0 +1,2 @@
+/* CalendarPanel owns the calendar presentation rules. */
+.simatu-calendar-body{display:flex;flex-direction:column;gap:var(--hp-size-18)}
