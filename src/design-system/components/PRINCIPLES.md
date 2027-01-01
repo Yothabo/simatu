@@ -1,25 +1,25 @@
-# Design System Principles
+# Simatu Design System Principles
 
-## 1. Tokens over literals
-Every color, spacing, size, radius, and font in a design-system component resolves through a token. If a value does not exist as a token, add it through the approved token definition.
+## 1. One central visual foundation
+The homepage established Simatu's visual language. Its palette, typography, spacing, sizing, motion, effects and responsive foundations are the shared source of truth for Client, Provider and Admin.
 
-## 2. One card, one chrome
-Use the approved shared card surface and documented variants. Do not create one-off card chrome without a demonstrated requirement and review.
+## 2. Tokens over literals
+Every reusable component resolves color, spacing, size, radius and typography through central semantic tokens. New code uses `--simatu-*`; existing `--hp-*` and `--admin-*` names are compatibility aliases only.
 
-## 3. Every component documents states
-Document default, hover, focus-visible, active, disabled, loading and error states where applicable. States are defined by the design system, not ad hoc page-level overrides.
+## 3. One card, one chrome
+Use the approved central surface and documented variants. Do not create one-off card chrome without a demonstrated requirement and review.
 
-## 4. Accessibility is part of the contract
+## 4. Every component documents states
+Document default, hover, focus-visible, active, disabled, loading and error states where applicable. States are defined by shared foundations and intentional component variants, not ad hoc page-level overrides.
+
+## 5. Accessibility is part of the contract
 - Focus indicators remain visible.
 - Interactive components require accessible names.
 - Semantic elements come first.
 - Keyboard and touch interaction must be supported.
 
-## 5. Composition, not configuration
-Pages compose design-system components. They do not pass arbitrary style overrides to restyle them. A reusable variation must be an intentional component variant.
+## 6. Composition, not configuration
+Pages compose shared primitives and workspace-specific components. They do not introduce another theme or pass arbitrary style overrides to restyle components.
 
-## 6. Current implementation is the reference
-Use the current, approved Admin implementation as a reference where applicable, but verify the current source path before treating a path as authoritative.
-
-## 7. Standalone first
-The design system must remain independently testable. Adoption by a feature is a separate reviewable change; do not introduce unverified runtime dependencies.
+## 7. Compatibility aliases are transitional
+Do not add new `--admin-*` or `--hp-*` tokens. Migrate existing consumers to `--simatu-*` incrementally and remove compatibility aliases only after all consumers have moved.
