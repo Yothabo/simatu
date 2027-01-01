@@ -26,6 +26,8 @@
         "src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
@@ -39,6 +41,7 @@
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
         "tests/unit/dock-more-menu-layout.test.tsx",
+        "tests/unit/dock-panel-header.test.ts",
         "tests/unit/dock-panel-motion.test.ts"
       ],
       "acceptanceCriteria": [
@@ -284,6 +287,19 @@
             "tests/unit/dock-floating-dialog.test.tsx",
             "tests/unit/KineticMoodboard.test.tsx"
           ]
+        },
+        {
+          "note": "Standardized dock panel header styling at the shared DockPanelPrimitives.css source. Removed the shared header bottom border so the existing vertical spacing between header and panel content provides separation. Added a shared 36px header-action style and moved Provider Chats notification control onto it, deleting its panel-specific 32px sizing and hover overrides. Calendar, Smart Chat list/thread, Provider Chats list/thread, and Saved Services already render the same DockPanelHeader component; header geometry, title typography, icon/back-control sizing and divider treatment are now centrally owned. Added dock-panel-header.test.ts to guard shared component usage, header sizing/typography, no divider line, and shared notification control styling.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T07:20:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; shared dock panel header has no divider and provider notification uses shared action geometry; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
+            "tests/unit/dock-panel-header.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -299,6 +315,8 @@
         "src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
@@ -311,6 +329,7 @@
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
         "tests/unit/dock-more-menu-layout.test.tsx",
+        "tests/unit/dock-panel-header.test.ts",
         "tests/unit/dock-panel-motion.test.ts"
       ],
       "verification": {
@@ -319,7 +338,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T06:55:00+02:00",
+      "updatedAt": "2027-01-02T07:20:00+02:00",
       "dependsOn": []
     },
     {
