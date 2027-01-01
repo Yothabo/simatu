@@ -90,12 +90,12 @@ function getVariantTokens(
   switch (variant) {
     case 'primary':
       return {
-        background: 'var(--admin-text-primary)',
-        backgroundHover: 'var(--admin-text-primary)',
-        border: 'var(--admin-text-primary)',
-        borderHover: 'var(--admin-text-primary)',
-        color: 'var(--admin-bg)',
-        colorHover: 'var(--admin-bg)',
+        background: 'var(--hp-color-primary)',
+        backgroundHover: 'var(--hp-color-primary-hover)',
+        border: 'var(--hp-color-primary)',
+        borderHover: 'var(--hp-color-primary-hover)',
+        color: 'var(--hp-color-on-primary)',
+        colorHover: 'var(--hp-color-on-primary)',
       };
     case 'accent':
       return {
