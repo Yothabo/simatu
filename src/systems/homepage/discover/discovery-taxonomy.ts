@@ -1,4 +1,4 @@
-import type { MoodboardItem } from './moodboard/model/moodboard.types';
+import type { ServiceTaxonomyCategory as MoodboardItem } from '../../../domain/services/service-taxonomy';
 import {
   DISCOVERY_MARKETS,
   DISCOVERY_SUBCATEGORIES,
