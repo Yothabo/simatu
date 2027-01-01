@@ -223,6 +223,17 @@
             "tests/unit/KineticMoodboard.test.tsx",
             "tests/unit/dock-floating-dialog.test.tsx"
           ]
+        },
+        {
+          "note": "Aligned Explore with the exact category-tile discovery flow. Previously Explore called recordVisitedCategory + selectCategory directly, bypassing openDiscovery. It now passes the randomly selected market item to openDiscovery, which is the same callback used by MoodboardCanvas tile clicks. This preserves shared visit recording, category selection/history handling, and destination/subcategory handling. Extended the Explore regression test to assert recent-category persistence and browser history state, in addition to the selected category heading.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T05:22:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Explore now routes through shared openDiscovery tile-selection handler; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+            "tests/unit/KineticMoodboard.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -256,7 +267,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T05:10:00+02:00",
+      "updatedAt": "2027-01-02T05:22:00+02:00",
       "dependsOn": []
     },
     {
