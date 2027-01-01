@@ -1,21 +1,19 @@
-# Admin Design System
+# Design-system component implementations
 
-Standalone component library for platform administration. Its purpose is to provide consistent, accessible admin interaction primitives for provider, service taxonomy, booking support, safety and platform operations.
+These are specialised component implementations currently used by Admin workflows. They are not a second design system.
 
 ## Rules
 
-1. Components here import only from approved tokens and themes.
-2. Components must not import feature-private modules or create circular dependencies.
-3. Every component has a sibling `.states.md` documenting default, hover, focus-visible, active, disabled, loading and error states where applicable.
-4. Tokens are the source of color, size, spacing, radius and typography values.
-5. Public Admin components are imported through the documented design-system entrypoint, not deep private paths.
+1. Components consume the central foundations in `src/design-system/foundations`.
+2. Components must not define workspace-specific brand colors, fonts, spacing scales, radius systems or motion systems.
+3. Components must not import feature-private modules or create circular dependencies.
+4. Every component has a sibling `.states.md` documenting default, hover, focus-visible, active, disabled, loading and error states where applicable.
+5. Public Admin component APIs are exposed through the Admin workspace compatibility entrypoint while migration proceeds.
 
 ## Scope
 
-This library is for platform administration. It is not a provider-facing design system and must not contain client Moodboard business logic.
-
-Examples of Admin use include provider review, service taxonomy management, booking support, moderation, access control and operational reporting. Retail product/store/inventory administration is out of scope.
+This folder contains Admin-specific behavior and composition. Shared low-level primitives belong in `src/shared/components/ui`. Client, Provider and Admin all consume the same central visual foundations.
 
 ## Adoption
 
-The design-system components are not assumed to be wired into every app feature. Migration happens in a separate bounded review, one feature at a time, with visual and interaction regression checks.
+Migration into shared primitives or workspace-owned components happens in bounded reviews with visual and interaction regression checks. Keep Admin-specific components where their behavior is genuinely specialised; do not duplicate their visual tokens.
