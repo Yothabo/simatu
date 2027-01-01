@@ -148,10 +148,10 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
         ? { ...conversation, preview: body || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), previewTime: 'Now', messages: [...conversation.messages, message] }
         : conversation));
-      setRequestStatus('I'm not connected to this chat yet…');
+      setRequestStatus('I can only show a local conversation preview here…');
       if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
       responseTimerRef.current = setTimeout(() => {
-        setRequestStatus('I still can't reach your service provider…');
+        setRequestStatus('I haven't sent this message to your service provider…');
         responseTimerRef.current = setTimeout(() => {
           const unavailableMessage: DemoMessage = {
             id: 'assistant-unavailable-' + Date.now().toString(36),
