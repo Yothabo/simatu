@@ -2,7 +2,7 @@ import './Dock.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FaCalendarAlt, FaCamera, FaComments, FaEllipsisH, FaImage, FaRandom, FaThLarge } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
-import ConversationPanel from '../ConversationPanel';
+import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
 import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
