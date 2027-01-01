@@ -1,34 +1,35 @@
+/* Legacy .yds-app surface now consumes the central Simatu foundations. */
 .yds-app {
-  --ink: #343b36;
-  --ink-soft: #626b64;
-  --muted: #929a93;
-  --sage: #82998b;
-  --sage-dark: #647c6d;
-  --sage-pale: #edf2ee;
-  --paper: #ffffff;
-  --canvas: #f7f8f6;
-  --surface: #ffffff;
-  --surface-soft: #f3f5f2;
-  --line: #e8ebe7;
-  --line-strong: #dce2dc;
-  --success: #557d61;
-  --success-bg: #edf5ef;
-  --warning: #a87932;
-  --warning-bg: #faf3e7;
-  --danger: #b45f5b;
-  --danger-bg: #f9eeed;
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow: 0 2px 12px rgba(38, 51, 42, .045);
+  --ink: var(--simatu-color-text);
+  --ink-soft: var(--simatu-color-text-secondary);
+  --muted: var(--simatu-color-text-secondary);
+  --sage: var(--simatu-color-primary);
+  --sage-dark: var(--simatu-color-primary-hover);
+  --sage-pale: var(--simatu-color-surface-raised);
+  --paper: var(--simatu-color-surface);
+  --canvas: var(--simatu-color-canvas);
+  --surface: var(--simatu-color-surface);
+  --surface-soft: var(--simatu-color-surface-raised);
+  --line: var(--simatu-color-border);
+  --line-strong: var(--simatu-color-border-strong);
+  --success: var(--simatu-color-success);
+  --success-bg: var(--simatu-color-success-soft);
+  --warning: var(--simatu-color-warning);
+  --warning-bg: var(--simatu-color-warning-soft);
+  --danger: var(--simatu-color-danger);
+  --danger-bg: var(--simatu-color-danger-soft);
+  --radius-sm: var(--simatu-radius-sm);
+  --radius: var(--simatu-radius-md);
+  --radius-lg: var(--simatu-radius-lg);
+  --shadow: 0 2px 12px rgba(0, 0, 0, .26);
 
   min-height: 100vh;
   display: flex;
   background: var(--canvas);
   color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  line-height: 1.5;
+  font-family: var(--simatu-font-family);
+  font-size: var(--simatu-font-size-sm);
+  line-height: var(--simatu-line-height-relaxed);
   -webkit-font-smoothing: antialiased;
 }
 
