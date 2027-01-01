@@ -1,5 +1,5 @@
 import './KineticMoodboard.css';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
 export type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
@@ -12,6 +12,7 @@ import SubcategoryTrack from './components/SubcategoryTrack';
 import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
 import { useMoodboardBoardModel } from './hooks/useMoodboardBoardModel';
 import { useMoodboardViewport } from './hooks/useMoodboardViewport';
+import { useMoodboardCategoryActions } from './hooks/useMoodboardCategoryActions';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../../shared/components/SharedImage';
@@ -111,24 +112,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     gap,
   });
 
-  const toggleSelectedCategorySave = useCallback(() => {
-    if (selectedCategoryItem) toggleSavedDiscovery(selectedCategoryItem);
-  }, [selectedCategoryItem, toggleSavedDiscovery]);
-
-  const shareSelectedCategory = useCallback(async () => {
-    if (!selectedCategoryItem) return;
-    const shareData = {
-      title: selectedCategoryItem.category,
-      text: `Explore ${selectedCategoryItem.category} services on Simatu.`,
-      url: window.location.href,
-    };
-    try {
-      if (navigator.share) await navigator.share(shareData);
-      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
-    } catch {
-      // A dismissed share sheet or unavailable clipboard should not interrupt discovery.
-    }
-  }, [selectedCategoryItem]);
+  const { toggleSelectedCategorySave, shareSelectedCategory } = useMoodboardCategoryActions({ selectedCategoryItem, toggleSavedDiscovery });
 
   const { viewportRef, boardRef, boundsRef, viewport, applyPosition } = useMoodboardViewport({
     positionRef,
