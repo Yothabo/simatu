@@ -115,7 +115,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const boundsRef = useRef({ x: 0, y: 0 });
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
-  const [libraryDockOpen, setLibraryDockOpen] = useState(false);
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
   const subcategoryTrackMotionRef = useRef<{ scrollLeft: number; resetTimer: ReturnType<typeof setTimeout> | null }>({ scrollLeft: 0, resetTimer: null });
@@ -808,7 +807,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         savedDiscoveries={savedDiscoveries}
         recentCategories={recentCategories}
         onSavedDiscoverySelect={openDiscovery}
-        onLibraryPanelChange={setLibraryDockOpen}
         onRecentCategorySelect={(category) => {
           const market = marketItems.find((entry) => entry.category === category);
           if (!market) return;
