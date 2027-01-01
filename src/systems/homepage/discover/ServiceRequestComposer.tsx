@@ -339,6 +339,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
 
   const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | null) => {
     setInitialChatOpen(false);
+    if (nextPanel !== 'conversations') setChatThreadOpen(false);
     const element = dockPanelRef.current;
     if (element) {
       const currentHeight = element.getBoundingClientRect().height;
