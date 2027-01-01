@@ -1,5 +1,5 @@
 import './FloatingDialog.css';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 type AnchorRef = { current: HTMLElement | null };
@@ -23,6 +23,13 @@ export default function FloatingDialog({
 }: FloatingDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<Position>({ top: 0, left: 0, ready: false });
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
 
   useLayoutEffect(() => {
     if (!open) {
