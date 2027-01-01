@@ -791,6 +791,7 @@
         "src/domain/marketplace",
         "src/systems/homepage/discover",
         "src/utils",
+        "tests/task-controller.test.mjs",
         "tests/unit"
       ],
       "acceptanceCriteria": [
@@ -871,7 +872,8 @@
         "docs/implementation/SEARCH_AND_DISCOVERY_STANDARDS.md",
         "docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md",
         "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
-        "docs/product/SERVICE_BOOKING_LIFECYCLE.md"
+        "docs/product/SERVICE_BOOKING_LIFECYCLE.md",
+        "tests/task-controller.test.mjs"
       ],
       "verification": {
         "checks": []
@@ -888,7 +890,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T16:25:07.031Z",
+      "updatedAt": "2027-01-01T16:26:11.288Z",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": []

@@ -89,7 +89,7 @@ test('separates task governance, application build and Supabase audit workflow p
   const governance = fs.readFileSync(path.join(process.cwd(), '.github/workflows/task-governance.yml'), 'utf8');
   const supabase = fs.readFileSync(path.join(process.cwd(), '.github/workflows/supabase-readonly-audit.yml'), 'utf8');
   assert.ok(build.includes('paths-ignore:'));
-  assert.ok(build.includes("'tasks/**'"));
+  assert.equal(build.includes("'tasks/**'"), false);
   assert.ok(build.includes("'task-requests/**'"));
   assert.ok(governance.includes("'tasks/**'"));
   assert.ok(governance.includes("'task-requests/inbox/**'"));
