@@ -1153,6 +1153,18 @@
           "changedFiles": [
             "docs/architecture/SERVICE_PROVIDER_DISCOVERY.md"
           ]
+        },
+        {
+          "note": "Extended architecture enforcement beyond workspace folders: Admin implementation files cannot import private Client UI, Client implementation cannot import private Admin UI, and the service domain cannot import any participant UI. Updated provider workspace status to state that migration 012 is authored but unapplied and discovery endpoints do not constitute provider self-service. The complete check/build/test pipeline passed.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:00:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Build Verification 53179650373 passed all checks; latest architecture guard commit a6a13436e67d7f484910424b137b820a22aaa670",
+          "changedFiles": [
+            "scripts/check-architecture.js",
+            "src/workspaces/README.md",
+            "src/workspaces/provider/README.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -1313,6 +1325,13 @@
             "commit": "155e4de56dece5cfc196c17016b09880f76633b5",
             "status": "passed",
             "evidence": "GitHub Actions Build Verification passed task register validation, changed-file scope, whitespace checks, task-controller tests, TypeScript, architecture boundary checks, production build and all unit tests. The run also verifies the provider pagination correction and the client/admin workspace entrypoints."
+          },
+          {
+            "name": "Participant dependency-direction architecture guard",
+            "runId": 53179650373,
+            "commit": "a6a13436e67d7f484910424b137b820a22aaa670",
+            "status": "passed",
+            "evidence": "GitHub Actions Build Verification passed task validation/scope, whitespace, task-controller tests, TypeScript, architecture checks, production build and all unit tests after adding explicit guards against Admin-to-Client, Client-to-Admin and service-domain-to-workspace dependencies."
           }
         ]
       },
@@ -1328,7 +1347,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T22:40:00.000+02:00",
+      "updatedAt": "2027-01-01T23:00:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
