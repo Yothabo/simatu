@@ -338,9 +338,3 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
 };
 
 export default ConversationPanel;
-        /* Conversation typography aligned with Moodboard's 10px / 13px / 16px scale. */
-        .simatu-conversations-heading h2,.simatu-conversation-item-top strong,.simatu-conversation-thread-heading strong{font-size:var(--hp-font-size-base)}
-        .simatu-conversation-item-bottom>span:first-child,.simatu-conversation-message,.simatu-conversation-request-status{font-size:var(--hp-font-size-sm)}
-        .simatu-conversation-item time,.simatu-conversation-message-meta,.simatu-message-edited{font-size:var(--hp-font-size-xs)}
-        .simatu-conversation-avatar{font-size:var(--hp-font-size-sm)}
-
