@@ -1,10 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import MoodboardSearchBar from './MoodboardSearchBar';
 import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
-import MoodboardPredictiveSearch from './MoodboardPredictiveSearch';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
-import { searchServiceDiscovery } from '../../../domain/marketplace/service-discovery-search';
 import ServiceRequestComposer from './ServiceRequestComposer';
 
 export interface MoodboardItem {
@@ -111,21 +108,17 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const wheelFrameRef = useRef<number | null>(null);
   const pendingDragPositionRef = useRef<{ x: number; y: number } | null>(null);
   const wheelTargetRef = useRef<{ x: number; y: number } | null>(null);
-  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false, headerDirection: 0 });
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, lastX: 0, lastY: 0, lastTime: 0, velocityX: 0, velocityY: 0, moved: false });
   const positionRef = useRef({ x: 0, y: 0 });
   const categoryReturnPositionRef = useRef<{ x: number; y: number } | null>(null);
   const transformOriginRef = useRef('');
   const boundsRef = useRef({ x: 0, y: 0 });
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchDismissed, setSearchDismissed] = useState(false);
   const [libraryDockOpen, setLibraryDockOpen] = useState(false);
-  const [headerVisible, setHeaderVisible] = useState(true);
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
   const subcategoryTrackMotionRef = useRef<{ scrollLeft: number; resetTimer: ReturnType<typeof setTimeout> | null }>({ scrollLeft: 0, resetTimer: null });
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleSubcategoryTrackScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
     const track = event.currentTarget;
@@ -173,7 +166,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [carouselEntrySubcategory, setCarouselEntrySubcategory] = useState<string | null>(null);
   useEffect(() => {
-    setHeaderVisible(true);
     subcategoryScrollTopRef.current = 0;
     const content = subcategoryContentRef.current;
     if (content) {
@@ -384,10 +376,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     [recentCategoryNames, marketItems]
   );
 
-  const normalizedSearch = searchQuery.trim().toLowerCase();
-  const searchSuggestions = normalizedSearch.length
-    ? searchServiceDiscovery(normalizedSearch, marketItems, marketSubcategories, { categoryId: selectedCategoryItem?.id, limit: 8 })
-    : [];
   const homepageBoardTilesFallback = adminMode ? tiles : selectedCategory ? [] : homepageTiles;
   const hasFixedManifestLayout = !adminMode && !items && homepageBoardTilesFallback.length === MOODBOARD_TILE_COUNT;
   const boardColumns = hasFixedManifestLayout ? 8 : Math.max(1, Math.min(columns, homepageBoardTilesFallback.length));
@@ -572,13 +560,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-    if (Math.abs(dy) > 14) {
-      const direction = dy > 0 ? 1 : -1;
-      if (direction !== drag.headerDirection) {
-        drag.headerDirection = direction;
-        setHeaderVisible(direction > 0);
-      }
-    }
     const now = performance.now();
     const elapsed = Math.max(1, now - drag.lastTime);
     const sampleVelocityX = ((event.clientX - drag.lastX) / elapsed) * 1000;
@@ -774,24 +755,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         @media (prefers-reduced-motion:reduce){
         }
       `}</style>
-      {!adminMode && <MoodboardSearchBar
-        value={searchQuery}
-        onChange={setSearchQuery}
-        onBack={onExit ? () => { setSearchQuery(""); setSearchDismissed(true); onExit(); } : undefined}
-        visible={colorReveal && !searchDismissed && !libraryDockOpen && (headerVisible || menuOpen || normalizedSearch.length > 0)}
-        showMenu={Boolean(selectedCategory)}
-        categories={marketItems}
-        placeholder="What service are you looking for?"
-        ariaLabel="Search for a service"
-        activeCategory={selectedCategory}
-        onCategorySelect={(category) => { recordVisitedCategory(category); selectCategory(category); }}
-        onClearCategory={returnToMoodboard}
-        onRandomDiscovery={() => {
-          if (tiles.length) openDiscovery(tiles[Math.floor(Math.random() * tiles.length)]);
-        }}
-        onMenuClick={() => setMenuOpen((open) => !open)}
-        className={menuOpen ? "menu-expanded" : ""}
-      />}
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
         ref={viewportRef}
@@ -853,21 +816,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           selectCategory(market.category);
         }}
       />}
-      {!adminMode && normalizedSearch.length >= 1 && interactive && !searchDismissed && (
-        <MoodboardPredictiveSearch
-          query={searchQuery}
-          suggestions={searchSuggestions}
-          onSuggestionSelect={(suggestion) => {
-            const market = marketItems.find((entry) => entry.id === suggestion.categoryId);
-            if (!market) return;
-            recordVisitedCategory(market.category);
-            selectCategory(market.category);
-            setSelectedSubcategory(suggestion.kind === 'subcategory' ? suggestion.subcategoryId || null : null);
-          }}
-          emptyMessage="No matching categories or services."
-          ariaLabel="Category and service suggestions"
-        />
-      )}
 
     </section>
   );
