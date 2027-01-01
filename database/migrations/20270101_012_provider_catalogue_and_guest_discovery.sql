@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS public.provider_profiles (
   display_name text NOT NULL CHECK (length(btrim(display_name)) BETWEEN 1 AND 100),
   public_slug text UNIQUE CHECK (public_slug IS NULL OR public_slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'),
   biography text NOT NULL DEFAULT '' CHECK (length(biography) <= 2000),
-  avatar_url text,
+  avatar_url text CHECK (avatar_url IS NULL OR avatar_url ~ '^https://'),
   is_public boolean NOT NULL DEFAULT false,
   is_active boolean NOT NULL DEFAULT false,
   accepting_enquiries boolean NOT NULL DEFAULT false,
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS public.provider_service_pricing (
         AND min_amount >= 0 AND max_amount >= min_amount)
   )
 );
-CREATE INDEX IF NOT EXISTS provider_service_pricing_active_idx
+CREATE UNIQUE INDEX IF NOT EXISTS provider_service_pricing_active_idx
   ON public.provider_service_pricing(offering_id, currency)
   WHERE is_active IS TRUE;
 
@@ -83,6 +83,9 @@ CREATE TABLE IF NOT EXISTS public.provider_service_locations (
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (id, provider_id)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS provider_service_locations_primary_idx
+  ON public.provider_service_locations(provider_id)
+  WHERE is_primary IS TRUE AND is_active IS TRUE;
 CREATE INDEX IF NOT EXISTS provider_service_locations_provider_idx
   ON public.provider_service_locations(provider_id, is_active, is_primary);
 CREATE INDEX IF NOT EXISTS provider_service_locations_coordinates_idx
@@ -128,15 +131,17 @@ CREATE TABLE IF NOT EXISTS public.provider_travel_fee_rules (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (
     (fee_model IN ('none','quote') AND min_amount IS NULL AND max_amount IS NULL)
-    OR (fee_model IN ('fixed','per_km') AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount = min_amount)
+    OR (fee_model = 'fixed' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount = min_amount)
+    OR (fee_model = 'per_km' AND min_amount IS NOT NULL AND min_amount >= 0 AND max_amount IS NULL)
     OR (fee_model = 'range' AND min_amount IS NOT NULL AND max_amount IS NOT NULL
         AND min_amount >= 0 AND max_amount >= min_amount)
   ),
   FOREIGN KEY (offering_id, provider_id) REFERENCES public.provider_service_offerings(id, provider_id) ON DELETE CASCADE,
   FOREIGN KEY (location_id, provider_id) REFERENCES public.provider_service_locations(id, provider_id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS provider_travel_fee_rules_offering_idx
-  ON public.provider_travel_fee_rules(offering_id, is_active);
+CREATE UNIQUE INDEX IF NOT EXISTS provider_travel_fee_rules_active_idx
+  ON public.provider_travel_fee_rules(offering_id, COALESCE(location_id, '00000000-0000-0000-0000-000000000000'::uuid))
+  WHERE is_active IS TRUE;
 
 CREATE TABLE IF NOT EXISTS public.provider_availability_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -182,7 +187,7 @@ CREATE INDEX IF NOT EXISTS provider_availability_exceptions_provider_idx
 CREATE TABLE IF NOT EXISTS public.provider_service_media (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   offering_id uuid NOT NULL REFERENCES public.provider_service_offerings(id) ON DELETE CASCADE,
-  media_url text NOT NULL,
+  media_url text NOT NULL CHECK (media_url ~ '^https://'),
   alt_text text NOT NULL CHECK (length(btrim(alt_text)) BETWEEN 1 AND 250),
   sort_order integer NOT NULL DEFAULT 0 CHECK (sort_order >= 0),
   is_public boolean NOT NULL DEFAULT true,
