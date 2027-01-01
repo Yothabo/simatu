@@ -33,6 +33,7 @@
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
         "tests/unit",
+        "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/dock-composer-surface.test.tsx",
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
@@ -209,6 +210,19 @@
             "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
             "tests/unit/dock-floating-dialog.test.tsx"
           ]
+        },
+        {
+          "note": "Addressed two specific defects from the dock icon pass. Explore was being presented as the current page even when no category was selected, so it stayed white; active-page semantics are now conditional on a selected category. Random category selection now excludes the currently selected category when alternatives exist, preventing a click from appearing to do nothing. Smart Chat's icon wrapper and nested SVG now use a single opacity layer (42% muted, 100% active), avoiding compounded/inconsistent opacity compared with the other dock icons. Added behavioural Explore navigation coverage and CSS regression assertions for the single-layer Smart Chat icon state.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T05:10:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Explore action/state corrected; Smart Chat icon opacity aligned; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+            "src/systems/homepage/discover/dock/DockNavigation.css",
+            "tests/unit/KineticMoodboard.test.tsx",
+            "tests/unit/dock-floating-dialog.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -230,6 +244,7 @@
         "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+        "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/dock-composer-surface.test.tsx",
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
@@ -241,7 +256,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T04:35:00+02:00",
+      "updatedAt": "2027-01-02T05:10:00+02:00",
       "dependsOn": []
     },
     {
