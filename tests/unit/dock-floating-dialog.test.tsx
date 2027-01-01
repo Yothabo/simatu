@@ -54,7 +54,7 @@ describe('shared anchored floating dialog', () => {
     const interactions = read('src/systems/homepage/discover/dock/hooks/useDockInteractions.ts');
     expect(composer).toContain('onClose={onAttachmentClose}');
     expect(dock).toContain('onAttachmentClose={() => setChatAttachmentOpen(false)}');
-    expect(interactions).not.toContain('if (dockPanel !== \'attachments\' && !chatAttachmentOpen) return');
+    expect(interactions).not.toContain("dockPanel !== 'attachments'");
   });
 
   it('clamps floating panels to the visible viewport and tracks mobile viewport changes', () => {
