@@ -62,7 +62,7 @@ export function useMoodboardTaxonomy(enabled: boolean) {
         })));
       })
       .catch(() => {
-        // Bundled taxonomy remains complete when optional metadata is unavailable.
+        // bundled taxonomy remains complete when optional metadata is unavailable.
       });
 
     return () => { cancelled = true; };
