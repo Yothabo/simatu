@@ -1,4 +1,5 @@
 import './ChatComposer.css';
+import '../shared/DockAttachmentMenu.css';
 import React from 'react';
 import type { RefObject } from 'react';
 import { FaCamera, FaImage, FaPaperclip, FaPaperPlane } from 'react-icons/fa';
