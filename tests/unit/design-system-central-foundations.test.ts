@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { adminThemes, buildAdminThemeStyle } from '../../src/design-system/themes/admin';
+
+const foundation = readFileSync(new URL('../../src/design-system/foundations/index.css', import.meta.url), 'utf8');
+const semantic = readFileSync(new URL('../../src/design-system/foundations/semantic.css', import.meta.url), 'utf8');
+
+describe('central Simatu design foundations', () => {
+  it('loads the homepage visual foundations through one canonical entrypoint', () => {
+    for (const file of ['colors.css', 'spacing.css', 'sizing.css', 'typography.css', 'effects.css', 'motion.css', 'breakpoints.css', 'semantic.css']) {
+      expect(foundation).toContain(`'./${file}'`);
+    }
+  });
+
+  it('exposes workspace-neutral semantic tokens for shared UI', () => {
+    expect(semantic).toContain('--simatu-color-background');
+    expect(semantic).toContain('--simatu-font-family');
+    expect(semantic).toContain('--simatu-space-4');
+    expect(semantic).toContain('--simatu-ui-accent: var(--simatu-color-primary)');
+    expect(semantic).toContain('--simatu-ui-surface: var(--simatu-color-surface)');
+  });
+
+  it('keeps both legacy Admin theme modes on the same central visual foundation', () => {
+    expect(adminThemes.light).toBe(adminThemes.dark);
+    const style = buildAdminThemeStyle('dark') as Record<string, string>;
+    expect(style['--admin-bg']).toBe('var(--hp-color-background)');
+    expect(style['--admin-surface']).toBe('var(--hp-color-surface)');
+    expect(style['--admin-accent']).toBe('var(--hp-color-primary)');
+    expect(style['--admin-font-body']).toBe('var(--hp-font-family)');
+    expect(style['--admin-space-md']).toBe('var(--hp-space-4)');
+  });
+});
