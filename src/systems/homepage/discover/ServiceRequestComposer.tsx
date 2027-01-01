@@ -485,7 +485,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-expansion.is-floating-attachments.is-open{pointer-events:auto}
         .simatu-client-dock:has(.simatu-attachment-expansion.is-floating-attachments){overflow:visible}
         .simatu-request-area.is-hidden{display:none}
-        .simatu-request-area.is-dock-panel{min-height:0}
+        .simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded:has(.simatu-library-panel[aria-label="Calendar"])>.simatu-client-nav{margin-top:0}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
         .simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
