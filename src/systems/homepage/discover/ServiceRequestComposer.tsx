@@ -7,6 +7,7 @@ import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
 import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
 import MoreMenu from './panels/more/MoreMenu';
+import { useChatAttachments } from './composer/useChatAttachments';
 import type { AssistantConversation, AssistantMessage } from './panels/smart-chat/smart-chat.types';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
@@ -74,8 +75,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const discoveryPlaceholder = useMemo(() => getDiscoveryPlaceholder(category, subcategory), [category, subcategory]);
   const [outgoingMessage, setOutgoingMessage] = useState('');
   const outgoingMessageTimerRef = useRef<number | null>(null);
-  const [images, setImages] = useState<File[]>([]);
-  const [attachmentError, setAttachmentError] = useState('');
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null>(null);
   const assistantConversationOpen = dockPanel === 'assistant';
@@ -92,8 +91,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const calendar = useClientCalendar(dockPanel === 'recent');
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const { images, setImages, attachmentError, setAttachmentError, imagePreviews, addImages, removeImage, fileInputRef, cameraInputRef } = useChatAttachments();
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
   const dockPanelRef = useRef<HTMLDivElement>(null);
   const dockAnimationRef = useRef<Animation | null>(null);
@@ -135,13 +133,11 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useEffect(() => {
     if (dockPanel) setDockScrollHidden(false);
   }, [dockPanel]);
-  const imagePreviews = useMemo(() => images.map((file) => ({ file, url: URL.createObjectURL(file) })), [images]);
   useEffect(() => () => {
     assistantAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     assistantAttachmentUrlsRef.current = [];
     if (outgoingMessageTimerRef.current !== null) window.clearTimeout(outgoingMessageTimerRef.current);
   }, []);
-  useEffect(() => () => imagePreviews.forEach(({ url }) => { if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url); }), [imagePreviews]);
   useLayoutEffect(() => {
     const input = messageInputRef.current;
     if (!input) return;
@@ -315,24 +311,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, [dockPanel, chatAttachmentOpen]);
-
-  const addImages = (files: FileList | null) => {
-    if (!files) return;
-    const selected = Array.from(files);
-    const valid = selected.filter((file) => file.type.startsWith('image/') && file.size > 0 && file.size <= 10 * 1024 * 1024);
-    const invalidCount = selected.length - valid.length;
-    const remaining = Math.max(0, 5 - images.length);
-    setImages((current) => [...current, ...valid.slice(0, remaining)].slice(0, 5));
-    setAttachmentError(invalidCount || valid.length > remaining
-      ? 'Choose up to 5 images, each no larger than 10 MB.'
-      : '');
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    if (cameraInputRef.current) cameraInputRef.current.value = '';
-  };
-  const removeImage = (index: number) => {
-    setImages((current) => current.filter((_, itemIndex) => itemIndex !== index));
-    setAttachmentError('');
-  };
 
   const playMessageCloudEffect = (message: string) => {
     if (!message) return;
