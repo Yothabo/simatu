@@ -1,0 +1,5 @@
+.simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px}
+.simatu-attachment-option{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;min-height:48px;padding:0 10px;border:1px solid color-mix(in srgb,var(--hp-color-text) 9%,transparent);border-radius:12px;background-color:var(--hp-color-surface)!important;background-image:none;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.2 var(--hp-font-family);box-shadow:0 5px 14px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.12);transform:translateY(-1px);cursor:pointer;transition:background-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.simatu-attachment-option:hover{background-color:var(--hp-color-surface)!important;box-shadow:0 7px 17px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.12);transform:translateY(-2px)}
+.simatu-attachment-option:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.simatu-attachment-option svg{width:17px;height:17px;flex:0 0 auto;color:var(--hp-color-text-muted)}
