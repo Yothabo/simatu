@@ -43,6 +43,8 @@ interface ServiceRequestComposerProps {
 
 const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [description, setDescription] = useState('');
+  const [outgoingMessage, setOutgoingMessage] = useState('');
+  const outgoingMessageTimerRef = useRef<number | null>(null);
   const [images, setImages] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState('');
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
@@ -81,6 +83,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useEffect(() => () => {
     assistantAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     assistantAttachmentUrlsRef.current = [];
+    if (outgoingMessageTimerRef.current !== null) window.clearTimeout(outgoingMessageTimerRef.current);
   }, []);
   useEffect(() => () => imagePreviews.forEach(({ url }) => URL.revokeObjectURL(url)), [imagePreviews]);
   useLayoutEffect(() => {
@@ -439,6 +442,16 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     setAttachmentError('');
   };
 
+  const playMessageCloudEffect = (message: string) => {
+    if (!message) return;
+    if (outgoingMessageTimerRef.current !== null) window.clearTimeout(outgoingMessageTimerRef.current);
+    setOutgoingMessage(message);
+    outgoingMessageTimerRef.current = window.setTimeout(() => {
+      setOutgoingMessage('');
+      outgoingMessageTimerRef.current = null;
+    }, 760);
+  };
+
   const submit = () => {
     const message = description.trim();
     if (assistantConversationOpen || (!conversationHistoryOpen && !chatThreadOpen)) {
@@ -449,6 +462,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         return { name: file.name, url };
       });
       setAssistantMessages((current) => [...current, { id: `assistant-request-${Date.now()}-${current.length}`, text: message, attachments, createdAt: Date.now() }]);
+      playMessageCloudEffect(message);
       setDescription('');
       setImages([]);
       setAttachmentError('');
@@ -464,6 +478,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       }
       if (!message && !images.length) return;
       window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: { text: message, attachments: images } }));
+      playMessageCloudEffect(message);
       setDescription('');
       setImages([]);
       setAttachmentError('');
@@ -483,7 +498,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
         .simatu-request-row.is-chat-composer{position:relative;width:100%;margin-inline:0;height:auto;min-height:54px;flex:0 0 auto;padding:0;overflow:visible;box-sizing:border-box}
-         .simatu-chat-composer-shell{display:grid;grid-template-columns:38px minmax(0,1fr) 36px;grid-template-rows:auto;align-items:center;column-gap:3px;row-gap:2px;width:100%;min-width:0;min-height:50px;padding:4px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--hp-color-text) 9%,transparent);border-radius:16px;background:var(--hp-color-surface);box-shadow:0 5px 14px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.12)}
+         .simatu-chat-composer-shell{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) 36px;grid-template-rows:auto;align-items:center;column-gap:3px;row-gap:2px;width:100%;min-width:0;min-height:50px;padding:4px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--hp-color-text) 9%,transparent);border-radius:16px;background:var(--hp-color-surface);box-shadow:0 5px 14px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.12)}
           .simatu-chat-composer-shell.is-composing{grid-template-rows:auto 38px}
           .simatu-chat-composer-shell .simatu-attachment-wrap{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1;flex:0 0 38px;width:38px}
           .simatu-chat-composer-shell .simatu-dock-action{flex:0 0 36px;width:36px;height:38px}
@@ -495,6 +510,19 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           .simatu-chat-composer-shell .simatu-chat-cancel-edit{grid-column:2;grid-row:2;justify-self:end}
           .simatu-chat-composer-shell .simatu-send{grid-column:3;grid-row:1}
           .simatu-chat-composer-shell.is-composing .simatu-send{grid-column:3;grid-row:2}
+          .simatu-message-cloud-flight{position:absolute;z-index:5;inset:3px;display:flex;align-items:center;justify-content:center;overflow:visible;border-radius:13px;background:var(--hp-color-surface);pointer-events:none;animation:simatu-message-cloud-flight .76s cubic-bezier(.2,.72,.25,1) forwards}
+          .simatu-message-cloud-flight-text{position:relative;z-index:2;max-width:82%;overflow:hidden;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.35 var(--hp-font-family);text-overflow:ellipsis;white-space:nowrap;animation:simatu-message-cloud-text .76s ease-out forwards}
+          .simatu-message-cloud-particle{position:absolute;z-index:1;width:20px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--hp-color-text) 32%,transparent);filter:blur(7px);opacity:0;animation:simatu-message-cloud-particle .76s ease-out forwards}
+          .simatu-message-cloud-particle:nth-of-type(2){--cloud-x:-44px;--cloud-y:-27px;left:40%;top:48%;animation-delay:0ms}
+          .simatu-message-cloud-particle:nth-of-type(3){--cloud-x:42px;--cloud-y:-32px;left:56%;top:50%;animation-delay:35ms}
+          .simatu-message-cloud-particle:nth-of-type(4){--cloud-x:-72px;--cloud-y:5px;left:45%;top:48%;animation-delay:55ms}
+          .simatu-message-cloud-particle:nth-of-type(5){--cloud-x:70px;--cloud-y:8px;left:52%;top:48%;animation-delay:25ms}
+          .simatu-message-cloud-particle:nth-of-type(6){--cloud-x:-18px;--cloud-y:-45px;left:50%;top:48%;animation-delay:70ms}
+          .simatu-message-cloud-particle:nth-of-type(7){--cloud-x:20px;--cloud-y:35px;left:48%;top:48%;animation-delay:45ms}
+          @keyframes simatu-message-cloud-flight{0%{opacity:0;transform:translateY(5px) scale(.98)}12%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translateY(-28px) scale(1.04)}}
+          @keyframes simatu-message-cloud-text{0%{opacity:0;transform:translateY(5px);filter:blur(0)}15%{opacity:1}48%{opacity:.9;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-34px);filter:blur(5px)}}
+          @keyframes simatu-message-cloud-particle{0%{opacity:0;transform:translate(0,8px) scale(.55)}25%{opacity:.7}100%{opacity:0;transform:translate(var(--cloud-x,0),var(--cloud-y,-35px)) scale(2.2)}}
+          @media(prefers-reduced-motion:reduce){.simatu-message-cloud-flight,.simatu-message-cloud-flight-text,.simatu-message-cloud-particle{animation-duration:.12s}}
           .simatu-chat-composer-shell .simatu-dock-action:focus-visible{outline-offset:-2px}
         .simatu-request-input::placeholder{color:var(--hp-color-text-muted);opacity:.9}
         .simatu-ask-ai-icon{position:absolute;left:14px;bottom:22px;z-index:2;display:grid;place-items:center;width:16px;height:16px;color:var(--hp-color-text-muted);font-size:15px;pointer-events:none}.simatu-ask-ai-icon-layer{position:absolute;display:grid;place-items:center;inset:0;opacity:0;transform:scale(.78) rotate(-12deg);transition:opacity .28s ease,transform .38s cubic-bezier(.2,.8,.2,1)}.simatu-ask-ai-icon-layer.is-visible{opacity:1;transform:scale(1) rotate(0)}.simatu-ask-ai-icon.is-processing .simatu-ask-ai-icon-layer.is-visible{animation:simatu-stars-breathe 1.05s ease-in-out infinite alternate}@keyframes simatu-stars-breathe{from{transform:scale(.92) rotate(-8deg)}to{transform:scale(1.12) rotate(8deg)}}@media(prefers-reduced-motion:reduce){.simatu-ask-ai-icon-layer{transition:none;transform:none}.simatu-ask-ai-icon.is-processing .simatu-ask-ai-icon-layer.is-visible{animation:none}}
@@ -717,6 +745,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         {(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) ? <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
+          {outgoingMessage && <div className="simatu-message-cloud-flight" aria-hidden="true">
+            <span className="simatu-message-cloud-flight-text">{outgoingMessage}</span>
+            <i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" />
+          </div>}
           <div className="simatu-attachment-wrap">
             <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
           </div>
