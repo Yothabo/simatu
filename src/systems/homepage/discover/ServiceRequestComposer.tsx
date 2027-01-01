@@ -2,7 +2,6 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { clientSupabase } from '../../../utils/client-supabase';
 import { FaBell, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
-import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './ConversationPanel';
 
 export interface ServiceRequestDraft {
