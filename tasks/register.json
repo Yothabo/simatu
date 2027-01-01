@@ -1143,6 +1143,16 @@
           "changedFiles": [
             "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md"
           ]
+        },
+        {
+          "note": "Replaced the stale provider-discovery architecture document, which described retired provider tables and non-existent provider-account/admin-provider endpoints. The document now matches the current three workspace boundaries, the authored-but-unapplied migration 012 schema, the actual two-stage guest discovery POST APIs, their token/rate-limit/privacy controls, and the explicit absence of provider self-service and admin provider review UI.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T22:40:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; stale provider architecture corrected; verification pending",
+          "changedFiles": [
+            "docs/architecture/SERVICE_PROVIDER_DISCOVERY.md"
+          ]
         }
       ],
       "changedFiles": [
@@ -1153,6 +1163,7 @@
         "database/migrations/README.md",
         "docs/DOCUMENTATION_STATUS.md",
         "docs/architecture/SECURITY_ARCHITECTURE.md",
+        "docs/architecture/SERVICE_PROVIDER_DISCOVERY.md",
         "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md",
         "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
         "docs/identity-access/IDENTITY_AND_ACCESS.md",
@@ -1317,7 +1328,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T22:25:00.000+02:00",
+      "updatedAt": "2027-01-01T22:40:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
