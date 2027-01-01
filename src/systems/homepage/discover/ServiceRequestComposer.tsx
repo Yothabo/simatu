@@ -686,26 +686,26 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </DockPanelBody>
           </section>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
-          {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Ask Simatu">
+          {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Let me help you">
             {assistantThreadOpen ? <>
               <DockPanelHeader
                 leading={<button type="button" className="simatu-assistant-back" aria-label="Back to Ask Simatu history" onClick={() => { setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaArrowLeft aria-hidden="true" /></button>}
-                title="Ask Simatu"
+                title="Let me help you"
                 action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}><FaPlus aria-hidden="true" /></button>}
               />
               <DockPanelBody className="simatu-assistant-body">
-                <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
+                <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
                   {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
                   {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
                     {message.text && <p>{message.text}</p>}
                     {message.attachments.length > 0 && <div className="simatu-assistant-message-media">{message.attachments.map((attachment) => <figure key={attachment.url}><img src={attachment.url} alt={attachment.name} /><figcaption>{attachment.name}</figcaption></figure>)}</div>}
                     <time>{new Date(message.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
                   </article>)}
-                  <p className="simatu-assistant-unavailable" role="status">Your messages stay visible in this session, but Simatu Intelligence is not connected yet. I have not analysed your request or searched for providers.</p>
+                  <p className="simatu-assistant-unavailable" role="status">I can keep your messages visible in this session, but I can't analyse your request or look for service providers just yet.</p>
                 </div>
               </DockPanelBody>
             </> : <>
-              <DockPanelHeader icon={<WiStars />} title="Ask Simatu" action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); messageInputRef.current?.focus(); }}><FaPlus aria-hidden="true" /></button>} />
+              <DockPanelHeader icon={<WiStars />} title="Let me help you" action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); messageInputRef.current?.focus(); }}><FaPlus aria-hidden="true" /></button>} />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Ask Simatu conversation history">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
@@ -713,7 +713,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                     <span className="simatu-assistant-history-copy"><strong>{conversation.title}</strong><span>{conversation.preview}</span></span>
                     <time>{new Date(conversation.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</time>
                   </button>)}
-                </div> : <p className="simatu-assistant-intro">Your Ask Simatu conversations will appear here. Start a conversation by describing the service you need below.</p>}
+                </div> : <p className="simatu-assistant-intro">Your conversations with me will appear here. Start by telling me which service you need.</p>}
               </DockPanelBody>
             </>}
           </section>}
@@ -753,7 +753,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                     <span className="simatu-activity-meta"><span>{entry.type === 'provider_booking' ? 'Booked ' + formatBookingDate((entry.bookedAt || entry.createdAt).slice(0, 10)) : 'Added ' + formatBookingDate(entry.createdAt.slice(0, 10))}</span><span className="simatu-activity-status">{formatCalendarStatus(entry.status)}</span></span>
                   </span>
                 </article>)}</div>
-              </section> : <p className="simatu-library-empty simatu-calendar-ai-hint">Looking for a service? Tell me what you need and when. For example: “Find me a babysitter for Thursday night, 10 PM to Friday, 5 AM.”</p>}
+              </section> : <p className="simatu-library-empty simatu-calendar-ai-hint">Need a service? Tell me what you're looking for and when. For example: “I need a babysitter from 10 PM Thursday to 5 AM Friday.”</p>}
                             {calendarNotifications.length > 0 && <section className="simatu-activity-group" aria-label="Recent calendar reminders">
                 <h3 className="simatu-activity-group-heading">Recent reminders</h3>
                 <div className="simatu-activity-list">{calendarNotifications.slice(0, 5).map((notification) => <article className="simatu-calendar-notification" key={notification.id}>
@@ -782,7 +782,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>}
         {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
-      <div className={`simatu-request-row ${conversationHistoryOpen && chatThreadOpen || assistantConversationOpen && assistantThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
+      <div className={`simatu-request-row ${conversationHistoryOpen && chatThreadOpen || assistantConversationOpen && assistantThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
@@ -795,7 +795,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           </div>
           <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Message Simatu...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
-          <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send to Simatu'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
+          <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message')  : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
         </div>
       </div>
 
@@ -811,7 +811,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Ask Simatu" title="Ask Simatu" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Let me help you" title="Let me help you" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Me" title="Me" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
       </DockPanelTabs>
     </div>
