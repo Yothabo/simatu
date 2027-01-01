@@ -1,18 +1,13 @@
 import './Dock.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FaCamera, FaImage } from 'react-icons/fa';
-import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
-import CalendarPanel from './panels/calendar/CalendarPanel';
-import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
-import SavedServicesPanel from './panels/saved-services/SavedServicesPanel';
 import MoreMenu from './panels/more/MoreMenu';
 import ChatComposer from './composer/ChatComposer';
 import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
-import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import DockNavigation from './DockNavigation';
+import DockExpandedPanels from './DockExpandedPanels';
 import { getDiscoveryPlaceholder } from './composer/discovery-placeholder';
-import type { DockProps, ServiceRequestDraft, SavedDiscovery } from './dock.types';
+import type { DockProps, ServiceRequestDraft } from './dock.types';
 export type { ServiceRequestDraft } from './dock.types';
 import { useDockController } from './hooks/useDockController';
 import { useDockVisibility } from './hooks/useDockVisibility';
@@ -95,53 +90,22 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}${dockScrollHidden && !dockPanel ? ' is-scroll-hidden' : ''}`} ref={attachmentMenuRef}>
       
 
-      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel}>
-        <div className="simatu-attachment-expansion-inner">
-          {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
-            <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-            <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
-          </div>}
-          {dockPanel === 'saved' && <SavedServicesPanel items={savedDiscoveries} onSelect={(item) => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }} />}
-          {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
-          {assistantConversationOpen && <SmartChatPanel
-            assistantThreadOpen={assistantThreadOpen}
-            assistantReturningToList={assistantReturningToList}
-            assistantConversations={assistantConversations}
-            activeAssistantConversation={activeAssistantConversation}
-            assistantMessages={assistantMessages}
-            onBackToList={() => {
-              returnToAssistantList();
-              setDescription('');
-              setImages([]);
-              setChatAttachmentOpen(false);
-              setAttachmentError('');
-            }}
-            onOpenConversation={(conversationId) => {
-              openAssistantConversation(conversationId);
-              setDescription('');
-              setImages([]);
-            }}
-            onAnimationEnd={(event) => {
-              if (event.target === event.currentTarget && !assistantThreadOpen) finishAssistantReturn();
-            }}
-          />}
-          {dockPanel === 'recent' && <CalendarPanel
-            calendarMonth={calendar.calendarMonth}
-            monthLabel={calendar.monthLabel}
-            calendarDays={calendar.calendarDays}
-            calendarEntries={calendar.calendarEntries}
-            calendarError={calendar.calendarError}
-            calendarLoading={calendar.calendarLoading}
-            selectedEntries={calendar.selectedEntries}
-            selectedCalendarDate={calendar.selectedCalendarDate}
-            todayCalendarDate={calendar.todayCalendarDate}
-            calendarNotifications={calendar.calendarNotifications}
-            onPreviousMonth={() => calendar.setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-            onNextMonth={() => calendar.setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-            onSelectDate={calendar.selectCalendarDate}
-          />}
-        </div>
-      </div>
+      <DockExpandedPanels
+        dockPanel={dockPanel}
+        dockPanelRef={dockPanelRef}
+        setDockPanelSmoothly={setDockPanelSmoothly}
+        fileInputRef={fileInputRef}
+        cameraInputRef={cameraInputRef}
+        savedDiscoveries={savedDiscoveries}
+        onSavedDiscoverySelect={onSavedDiscoverySelect}
+        setDescription={setDescription}
+        setChatThreadOpen={setChatThreadOpen}
+        setImages={setImages}
+        setChatAttachmentOpen={setChatAttachmentOpen}
+        setAttachmentError={setAttachmentError}
+        smartChat={smartChat}
+        calendar={calendar}
+      />
 
       <ChatComposer
         dockPanelOpen={Boolean(dockPanel)}
