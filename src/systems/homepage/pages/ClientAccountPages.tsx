@@ -1,17 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaBookmark, FaCog, FaEnvelope, FaQuestionCircle, FaUser } from 'react-icons/fa';
+import { FaArrowLeft } from 'react-icons/fa';
+import SharedImage from '../../../shared/components/SharedImage';
+import { DISCOVERY_MARKETS } from '../discover/discovery-taxonomy';
 import { clientSupabase } from '../../../utils/client-supabase';
 
 type SavedService = { id?: string; title?: string; category?: string; image?: string; alt?: string };
 
-const PAGE_COPY: Record<string, { title: string; description: string }> = {
-  '/saved': { title: 'Saved Services', description: 'Services you save will be kept here so you can find them again.' },
-  '/profile': { title: 'My Profile', description: 'Your personal details and account information.' },
-  '/settings': { title: 'Settings', description: 'Manage your Simatu preferences and account controls.' },
-  '/help': { title: 'Help & Support', description: 'Find help with using Simatu.' },
-  '/contact': { title: 'Contact Simatu', description: 'Get in touch with the Simatu team.' },
+const PAGE_COPY: Record<string, { title: string }> = {
+  '/saved': { title: 'Saved Services' },
+  '/profile': { title: 'My Profile' },
+  '/settings': { title: 'Settings' },
+  '/help': { title: 'Help & Support' },
+  '/contact': { title: 'Contact Simatu' },
 };
+
+const PAGE_BACKGROUND = DISCOVERY_MARKETS.find((market) => market.id === 'technology-digital') || DISCOVERY_MARKETS[0];
 
 function readSavedServices(): SavedService[] {
   try {
@@ -22,23 +26,37 @@ function readSavedServices(): SavedService[] {
   }
 }
 
-function PageFrame({ title, description, icon, children }: { title: string; description: string; icon: React.ReactNode; children: React.ReactNode }) {
+function PageFrame({ title, children }: { title: string; children: React.ReactNode }) {
   const navigate = useNavigate();
   return (
-    <main className="min-h-screen overflow-y-auto bg-[var(--hp-color-background)] px-4 py-6 text-[var(--hp-color-text)] sm:px-7 sm:py-8">
-      <div className="mx-auto w-full max-w-[1440px]">
-        <button type="button" className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[var(--hp-color-border-strong)] bg-transparent text-[var(--hp-color-text)] transition-colors hover:bg-[var(--hp-color-text)] hover:text-[var(--hp-color-background)]" aria-label="Back to Moodboard" onClick={() => navigate('/')}>
+    <main className="client-account-page">
+      <section className="client-account-page__hero" aria-label={title}>
+        <SharedImage src={PAGE_BACKGROUND.image} jxlSrc={PAGE_BACKGROUND.imageJxl} alt="" loading="eager" decoding="async" />
+        <div className="client-account-page__hero-shade" aria-hidden="true" />
+        <button type="button" className="client-account-page__back" aria-label="Back to Moodboard" onClick={() => navigate('/')}>
           <FaArrowLeft aria-hidden="true" />
         </button>
-        <header className="mb-7 mt-6 flex items-center gap-3">
-          <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border border-[var(--hp-color-border-strong)] bg-transparent text-[var(--hp-color-text)]">{icon}</span>
-          <span className="grid min-w-0 gap-1">
-            <h1 className="text-[clamp(22px,3vw,34px)] font-semibold leading-[1.15] tracking-tight">{title}</h1>
-            <p className="text-xs leading-relaxed text-[var(--hp-color-text-muted)]">{description}</p>
-          </span>
-        </header>
+        <h1 className="client-account-page__title">{title}</h1>
+      </section>
+      <section className="client-account-page__content" aria-label={title + ' content'}>
         {children}
-      </div>
+      </section>
+      <style>{`
+        .client-account-page{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden;background:var(--hp-color-background);color:var(--hp-color-text)}
+        .client-account-page__hero{position:relative;flex:0 0 30svh;width:100%;height:30svh;min-height:0;overflow:hidden;background:var(--hp-color-background)}
+        .client-account-page__hero>img{display:block;width:100%;height:100%;object-fit:cover}
+        .client-account-page__hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.35) 0%,transparent 35%,rgba(0,0,0,.5) 100%)}
+        .client-account-page__back{position:absolute;z-index:2;top:var(--hp-size-16);left:var(--hp-size-16);display:grid;place-items:center;width:var(--hp-size-42);height:var(--hp-size-42);padding:0;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+        .client-account-page__title{position:absolute;z-index:2;right:var(--hp-size-20);bottom:var(--hp-size-22);left:var(--hp-size-20);margin:0;color:#fff;font:var(--hp-font-weight-semibold) clamp(24px,4vw,48px)/1.08 var(--hp-font-family);letter-spacing:-.025em}
+        .client-account-page__content{display:flex;flex:1 1 0%;flex-direction:column;gap:var(--hp-size-18);width:100%;min-height:0;padding:var(--hp-size-18) var(--hp-size-20) max(var(--hp-size-20),env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;background:var(--hp-color-background);color:var(--hp-color-text)}
+        .client-account-page__row{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);min-height:var(--hp-size-42);padding:var(--hp-size-12) 0;border-bottom:1px solid var(--hp-color-border);color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.4 var(--hp-font-family);text-decoration:none}
+        .client-account-page__muted{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.5 var(--hp-font-family)}
+        .client-account-page__saved{display:flex;align-items:center;gap:var(--hp-size-12);min-width:0;padding:var(--hp-size-8) 0;border-bottom:1px solid var(--hp-color-border);color:var(--hp-color-text);text-decoration:none}
+        .client-account-page__saved img{width:var(--hp-size-52);height:var(--hp-size-52);flex:0 0 var(--hp-size-52);border-radius:var(--hp-size-6);object-fit:cover}
+        .client-account-page__saved-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
+        .client-account-page__saved-category{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
+        @media(max-width:640px){.client-account-page__hero{flex-basis:30svh;height:30svh}.client-account-page__content{gap:var(--hp-size-12);padding:var(--hp-size-14) var(--hp-size-12) max(var(--hp-size-14),env(safe-area-inset-bottom))}.client-account-page__title{left:var(--hp-size-16);right:var(--hp-size-16);bottom:max(var(--hp-size-14),env(safe-area-inset-bottom))}}
+      `}</style>
     </main>
   );
 }
@@ -77,95 +95,55 @@ export default function ClientAccountPages() {
 
   if (pathname === '/saved') {
     return (
-      <PageFrame title={copy.title} description={copy.description} icon={<FaBookmark aria-hidden="true" />}>
-        {savedServices.length ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {savedServices.map((item, index) => (
-              <Link key={item.id || item.title || index} to="/" className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--hp-color-border)] bg-transparent p-3 transition-colors hover:border-[var(--hp-color-border-strong)]">
-                {item.image ? <img src={item.image} alt={item.alt || ''} className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-[var(--hp-color-border)] bg-transparent"><FaBookmark /></span>}
-                <span className="grid min-w-0 gap-1">
-                  <strong className="truncate text-sm">{item.title || 'Saved service'}</strong>
-                  <span className="truncate text-xs text-[var(--hp-color-text-muted)]">{item.category || 'Service'}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <section className="rounded-xl border border-dashed border-[var(--hp-color-border-strong)] bg-transparent px-5 py-12 text-center">
-            <FaBookmark className="mx-auto mb-3 text-xl text-[var(--hp-color-text-muted)]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[var(--hp-color-text)]">No saved services yet</h2>
-            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-[var(--hp-color-text-muted)]">Save services while exploring and they’ll be collected here for easy access.</p>
-            <Link to="/" className="mt-5 inline-flex rounded-full border border-[var(--hp-color-border-strong)] bg-[var(--hp-color-text)] px-5 py-2.5 text-xs font-semibold text-[var(--hp-color-background)]">Explore services</Link>
-          </section>
-        )}
+      <PageFrame title={copy.title}>
+        {savedServices.length ? savedServices.map((item, index) => (
+          <Link key={item.id || item.title || index} to="/" className="client-account-page__saved">
+            {item.image ? <img src={item.image} alt={item.alt || ''} /> : null}
+            <span className="min-w-0">
+              <span className="client-account-page__saved-title">{item.title || 'Saved service'}</span>
+              <span className="client-account-page__saved-category">{item.category || 'Service'}</span>
+            </span>
+          </Link>
+        )) : <p className="client-account-page__muted">Your saved services will appear here.</p>}
       </PageFrame>
     );
   }
 
   if (pathname === '/profile') {
     return (
-      <PageFrame title={copy.title} description={copy.description} icon={<FaUser aria-hidden="true" />}>
-        <section className="rounded-xl border border-[var(--hp-color-border)] bg-transparent p-4 sm:p-5">
-          {accountLoading ? <p className="text-sm text-[var(--hp-color-text-muted)]" role="status">Loading your account…</p> : account ? (
-            <div className="grid gap-4">
-              {account.name && <div><p className="text-[10px] uppercase tracking-wider text-[var(--hp-color-text-muted)]">Name</p><p className="mt-1 text-sm font-medium text-[var(--hp-color-text)]">{account.name}</p></div>}
-              <div><p className="text-[10px] uppercase tracking-wider text-[var(--hp-color-text-muted)]">Email address</p><p className="mt-1 break-all text-sm font-medium text-[var(--hp-color-text)]">{account.email || 'Not available'}</p></div>
-              <p className="border-t border-[var(--hp-color-border)] pt-3 text-xs leading-relaxed text-[var(--hp-color-text-muted)]">Profile editing and additional account details will be available here as the account experience is completed.</p>
-            </div>
-          ) : (
-            <div className="py-5 text-center">
-              <p className="text-sm font-medium">Your profile will appear here</p>
-              <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-[var(--hp-color-text-muted)]">Sign-in and profile setup need to be connected before account details can be shown.</p>
-            </div>
-          )}
-        </section>
-        <nav className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Account pages">
-          <Link to="/settings" className="rounded-xl border border-[var(--hp-color-border)] bg-transparent p-4 text-sm transition-colors hover:border-[var(--hp-color-border-strong)]">Settings <span className="mt-1 block text-xs text-[var(--hp-color-text-muted)]">Preferences and controls</span></Link>
-          <Link to="/help" className="rounded-xl border border-[var(--hp-color-border)] bg-transparent p-4 text-sm transition-colors hover:border-[var(--hp-color-border-strong)]">Help &amp; Support <span className="mt-1 block text-xs text-[var(--hp-color-text-muted)]">Get help using Simatu</span></Link>
-        </nav>
+      <PageFrame title={copy.title}>
+        {accountLoading ? <p className="client-account-page__muted">Loading your account…</p> : account ? (
+          <>
+            {account.name ? <div className="client-account-page__row"><span>Name</span><span>{account.name}</span></div> : null}
+            <div className="client-account-page__row"><span>Email</span><span>{account.email || 'Not available'}</span></div>
+          </>
+        ) : <p className="client-account-page__muted">Your profile details will appear here.</p>}
+        <Link to="/settings" className="client-account-page__row">Settings <span aria-hidden="true">→</span></Link>
       </PageFrame>
     );
   }
 
   if (pathname === '/settings') {
     return (
-      <PageFrame title={copy.title} description={copy.description} icon={<FaCog aria-hidden="true" />}>
-        <div className="grid gap-3">
-          {[
-            ['Account', 'Profile details and sign-in options.'],
-            ['Privacy', 'Your personal information and sharing controls.'],
-            ['Notifications', 'Updates about bookings, messages and service requests.'],
-            ['Appearance', 'Display and accessibility preferences.'],
-          ].map(([title, detail]) => (
-            <section key={title} className="rounded-xl border border-[var(--hp-color-border)] bg-transparent p-4">
-              <h2 className="text-sm font-semibold">{title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--hp-color-text-muted)]">{detail}</p>
-              <p className="mt-3 text-[10px] text-[var(--hp-color-text-muted)]">Controls will be added here as the related settings become available.</p>
-            </section>
-          ))}
-        </div>
+      <PageFrame title={copy.title}>
+        {['Account', 'Privacy', 'Notifications', 'Appearance'].map((item) => (
+          <div key={item} className="client-account-page__row">{item}<span aria-hidden="true">→</span></div>
+        ))}
       </PageFrame>
     );
   }
 
   if (pathname === '/help') {
     return (
-      <PageFrame title={copy.title} description={copy.description} icon={<FaQuestionCircle aria-hidden="true" />}>
-        <section className="rounded-xl border border-[var(--hp-color-border)] bg-transparent p-5">
-          <h2 className="text-sm font-semibold">How can we help?</h2>
-          <p className="mt-2 text-xs leading-relaxed text-[var(--hp-color-text-muted)]">Help articles and guided support will be available here. For now, you can return to Explore to find a service or use Provider Chats to contact a provider you’re already speaking with.</p>
-          <Link to="/" className="mt-5 inline-flex rounded-full border border-[var(--hp-color-border-strong)] bg-[var(--hp-color-text)] px-5 py-2.5 text-xs font-semibold text-[var(--hp-color-background)]">Back to Explore</Link>
-        </section>
+      <PageFrame title={copy.title}>
+        <p className="client-account-page__muted">Help with using Simatu will appear here.</p>
       </PageFrame>
     );
   }
 
   return (
-    <PageFrame title={copy.title} description={copy.description} icon={<FaEnvelope aria-hidden="true" />}>
-      <section className="rounded-xl border border-[var(--hp-color-border)] bg-transparent p-5">
-        <h2 className="text-sm font-semibold">Contact Simatu</h2>
-        <p className="mt-2 text-xs leading-relaxed text-[var(--hp-color-text-muted)]">Our support contact channel is being set up. Help and contact options will appear here when they’re ready.</p>
-      </section>
+    <PageFrame title={copy.title}>
+      <p className="client-account-page__muted">Contact options will appear here.</p>
     </PageFrame>
   );
 }
