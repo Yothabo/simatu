@@ -1575,6 +1575,16 @@
             "src/pages/admin/AdminDeniedScreens.tsx",
             "src/pages/admin/AdminLoadingScreen.tsx"
           ]
+        },
+        {
+          "note": "Corrected the central-foundations regression test to match the CSS entrypoint's quote style and the canonical --simatu-color-canvas token name before final verification.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:22:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; central design-system test assertions aligned; verification pending",
+          "changedFiles": [
+            "tests/unit/design-system-central-foundations.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1876,7 +1886,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:18:00+02:00",
+      "updatedAt": "2027-01-01T23:22:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
