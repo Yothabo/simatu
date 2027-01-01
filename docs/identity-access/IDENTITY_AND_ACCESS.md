@@ -784,3 +784,22 @@ Changes must preserve:
 New roles and permissions must have an identified operational purpose and clearly defined scope.
 
 This document defines the approved identity and access baseline for the current application. Future identity, workforce-management and delegated-access capabilities remain subject to separate approval, specification and implementation.
+
+
+---
+
+## 21. Service-marketplace client identity and progressive registration
+
+The current client identity direction is governed by `docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md`. This section supersedes legacy store/customer registration assumptions for Simatu client and provider workflows.
+
+- Guests may discover and compare services, providers and reviews before registration.
+- Require account creation and email control verification before sending provider enquiries, starting provider conversations, submitting reviews or creating binding bookings.
+- Email verification establishes control of an email address, not legal identity. Never infer a verified name from an email username.
+- Collect the client's name through a short conversational prompt where practical. Do not require a lengthy profile form at initial registration.
+- Separate authentication identity, user-supplied display name, approximate discovery location and exact service address.
+- Do not require identity-document collection by default. Introduce additional identity or phone verification only where an approved, proportionate risk or service-delivery requirement justifies it.
+- Apply backend-enforced participant authorisation to requests, offers, conversations, reviews and exact service locations.
+- Disclose an exact service address only to the selected provider when necessary for the agreed service and authorised by the client.
+- Define account recovery, session revocation, retention, correction and deletion controls before production use.
+
+Email control, display-name collection and service-location disclosure are separate events and must not be treated as a single identity-verification step.
