@@ -288,7 +288,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
         <DockPanelHeader icon={<FaComments />} title="Provider Chats" optionsLabel="Conversation options" />
         <DockPanelBody className="simatu-conversation-list-body">
-          <nav className="simatu-conversation-list" aria-label="Your conversations">
+          <nav className="simatu-conversation-list" aria-label="Provider Chats">
           {conversations.map((conversation) => {
             const lastMessage = conversation.messages[conversation.messages.length - 1];
             return <button key={conversation.id} type="button" className="simatu-conversation-item" onClick={() => selectConversation(conversation.id)} tabIndex={threadOpen ? -1 : 0}>
