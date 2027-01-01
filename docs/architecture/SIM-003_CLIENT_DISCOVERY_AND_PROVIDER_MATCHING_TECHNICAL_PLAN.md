@@ -29,18 +29,30 @@ No budget question is required before discovery. Show the actual market price di
 - `src/systems/homepage/discover/ServiceRequestComposer.tsx` is now a compatibility export. The dock composition lives at `src/systems/homepage/discover/dock/Dock.tsx`, with Smart Chat at `dock/panels/smart-chat/SmartChatPanel.tsx` and session-local conversation state in `dock/composer/useSmartChatConversations.ts`. It still has no provider-search request, no structured discovery context and no persistent assistant conversation API.
 - The current Smart Chat thread explicitly renders: “I can keep your messages visible in this session, but I can't analyse your request or look for service providers just yet.” The composer therefore is a UI shell, not an operating discovery agent.
 - `src/systems/homepage/discover/ConversationPanel.tsx` is now a compatibility export for `dock/panels/provider-chats/ProviderChatsPanel.tsx`. It remains a local demonstration using hardcoded provider conversations; it is not the provider negotiation system and must not be reused as a source of real provider data.
-- `src/domain/marketplace/service-discovery-search.ts` searches only the local service taxonomy for category/subcategory suggestions. It does not search provider records, pricing, coverage or availability.
+- `src/domain/services/service-discovery-search.ts` contains deterministic local taxonomy suggestions. It does not query provider records; provider matching is handled by the separate server discovery read model.
 
 ### API and database
 
-- Current `vercel.json` routes expose Moodboard taxonomy/media, Super Admin, activity and client calendar/reminders. There is no service-provider discovery, provider account, enquiry, offer or booking API route in the current runtime.
-- Current `server/functions` contains the Moodboard/Super Admin and calendar handlers; no active provider-discovery or negotiation handler exists.
-- `database/migrations/README.md` documents only Moodboard, Super Admin and client calendar/reminder relations. It explicitly states that no authoritative provider booking table or API currently exists.
+- Current `vercel.json` exposes guest discovery summary and identified provider-results POST routes in addition to Moodboard, Super Admin, activity and client calendar/reminders. Provider account self-service, enquiries, offers, provider conversations and authoritative booking routes are not implemented.
+- `server/functions/discovery-summary.mjs` and `server/functions/discovery-providers.mjs` implement the two-stage guest discovery read model. They use the normalized provider catalogue migration as their schema contract. No provider self-service, enquiry, offer, negotiation or booking handler exists yet.
+- `database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql` defines the proposed provider profile, service offering, pricing, modes, locations, coverage, availability and guest rate-limit schema. It is authored but has not been applied to a hosted database. No authoritative provider booking, enquiry, offer or conversation schema currently exists.
 - `20261231_010_retire_deferred_provider_and_retail_schema.sql` is the deliberate retirement boundary for old provider and retail relations. Do not reverse that migration or restore the retired schema by copying old tables back.
 - `20261231_011_client_calendar_and_reminders.sql` creates client-owned calendar records and provider-booking references only. It is not a provider booking system.
 - `server/functions/calendar.mjs` demonstrates the current backend conventions: PostgreSQL via the shared runtime pool, authenticated-user enforcement, parameterised SQL, private/no-store responses and transactional writes.
 
 ## 3. Architectural boundaries
+
+### 3.0 Participant workspaces
+
+The frontend is organised around three distinct participants:
+
+- `src/workspaces/client` owns service discovery, provider comparison, client communications, enquiries, booking and client account experiences. Its current pages are composed from the existing `src/systems/homepage` implementation.
+- `src/workspaces/provider` owns provider identity/onboarding, service catalogue, prices, coverage, availability, incoming enquiries, provider-authored offers, conversations, portfolio and provider booking operations. The workspace boundary is documented, but provider self-service UI and routes are not yet implemented.
+- `src/workspaces/admin` owns platform governance, taxonomy, provider verification/publication, safety, moderation and audit operations. Its public entrypoint currently composes the existing Super Admin page and feature modules.
+
+The app shell imports executable pages through workspace entrypoints. Workspace internals must not import another participant workspace. Cross-participant collaboration uses service-domain contracts and server-authorised APIs. The provider workspace is deliberately not exposed as a route until its authenticated UI and server-side access controls are implemented.
+
+Canonical taxonomy and deterministic service discovery rules live in `src/domain/services`, independent of the client Moodboard and admin UI. The old `src/domain/marketplace` path is a compatibility facade only.
 
 ### 3.1 Discovery read model
 
@@ -65,7 +77,7 @@ Suppress provider-level identity and avoid leaking individual pricing records th
 
 ### 3.2 Provider catalogue and coverage records
 
-The current database has no retained provider catalogue. The implementation must design and introduce a new service-only schema through a separately reviewed forward migration. Do not revive store/product tables or assume that migration 010 can be undone.
+The current database has no verified, applied provider catalogue. Migration `20270101_012_provider_catalogue_and_guest_discovery.sql` has been authored as a new service-only forward migration and remains unapplied. It defines provider profiles, service offerings, pricing, modes, locations, coverage, availability and rate limits. The discovery handlers are authored against that contract but cannot return live provider records until the migration is applied and the catalogue is populated through the approved process. Do not revive store/product tables or assume migration 010 can be undone.
 
 The schema design must cover these authoritative concepts (final names and normalisation are to be fixed in the approved migration plan):
 
