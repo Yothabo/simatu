@@ -37,6 +37,27 @@ const formatBookingDate = (date: string) => new Date(date + 'T12:00:00').toLocal
 
 
 
+const getDiscoveryPlaceholder = (category: string, subcategory: string) => {
+  const key = subcategory.trim().toLocaleLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (category === 'Beauty & Grooming') {
+    const beautyPlaceholders: Record<string, string> = {
+      'hair-styling-and-treatment': "Tell me what you'd like done with your hair...",
+      barbering: 'Tell me what haircut or grooming service you need...',
+      'braiding-and-protective-styles': 'Tell me what braid or protective style you have in mind...',
+      'nails-and-nail-art': "Tell me what you'd like done with your nails...",
+      makeup: "Tell me what makeup look you're going for...",
+      'skincare-treatments': "Tell me what you'd like help with for your skin...",
+      'lashes-and-brows': "Tell me what you'd like done with your lashes or brows...",
+      'waxing-and-grooming': 'Tell me what grooming service you need...',
+      'massage-and-beauty-therapy': "Tell me what kind of beauty treatment you're looking for...",
+    };
+    if (beautyPlaceholders[key]) return beautyPlaceholders[key];
+  }
+  if (subcategory.trim()) return `Tell me what you need for ${subcategory.trim().toLocaleLowerCase()}...`;
+  if (category.trim()) return `Tell me what you need for ${category.trim().toLocaleLowerCase()}...`;
+  return 'Tell me what you need...';
+};
+
 interface ServiceRequestComposerProps {
   category: string;
   subcategory: string;
@@ -50,10 +71,11 @@ interface ServiceRequestComposerProps {
   onLibraryPanelChange?: (open: boolean) => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const navigate = useNavigate();
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [description, setDescription] = useState('');
+  const discoveryPlaceholder = useMemo(() => getDiscoveryPlaceholder(category, subcategory), [category, subcategory]);
   const [outgoingMessage, setOutgoingMessage] = useState('');
   const outgoingMessageTimerRef = useRef<number | null>(null);
   const [images, setImages] = useState<File[]>([]);
@@ -825,7 +847,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <div className="simatu-attachment-wrap">
             <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
           </div>
-          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message your provider...') : assistantConversationOpen && assistantThreadOpen ? 'Ask me anything about your service...' : assistantConversationOpen ? 'Tell me what service you need...' : 'Tell me what you need...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
+          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message your provider...') : assistantConversationOpen && assistantThreadOpen ? 'Ask me anything about your service...' : assistantConversationOpen ? 'Tell me what service you need...' : discoveryPlaceholder} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
           <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message')  : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
         </div>
