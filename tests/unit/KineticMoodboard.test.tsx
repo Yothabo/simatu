@@ -75,6 +75,29 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('button', { name: /Lerato Cleaning Services/ })).toBeInTheDocument();
   });
 
+  it('opens a separate Ask Simatu conversation on first send without entering provider Conversations', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    const composer = screen.getByRole('textbox', { name: 'Ask Simatu' });
+    fireEvent.change(composer, { target: { value: 'I need a hairstylist for a wedding.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+
+    expect(screen.getByRole('heading', { name: 'Ask Simatu' })).toBeInTheDocument();
+    expect(screen.getByRole('log', { name: 'Your conversation with Simatu' })).toHaveTextContent('I need a hairstylist for a wedding.');
+    expect(screen.getByRole('status')).toHaveTextContent('Simatu Intelligence is not connected yet');
+    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Conversations' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens Ask Simatu from its own navigation tab and keeps it separate from provider chats', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Simatu' }));
+    expect(screen.getByRole('heading', { name: 'Ask Simatu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ask Simatu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('heading', { name: 'Chats' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Me' })).toBeInTheDocument();
+  });
+
   it('shows back, provider name and chat options without an avatar in an open chat', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Conversations' }));
