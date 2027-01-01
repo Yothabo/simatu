@@ -144,10 +144,24 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
         ? { ...conversation, preview: body || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), previewTime: 'Now', messages: [...conversation.messages, message] }
         : conversation));
+      onAssistantProcessingChange(true);
+      window.requestAnimationFrame(() => {
+        const unavailableMessage: DemoMessage = {
+          id: 'assistant-unavailable-' + Date.now().toString(36),
+          sender: 'provider',
+          body: 'Simatu Intelligence is not configured yet, so I cannot process this message. Your message has been added to this local preview only.',
+          time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date()),
+          delivery: 'delivered',
+        };
+        setConversations((current) => current.map((conversation) => conversation.id === activeConversationId
+          ? { ...conversation, preview: unavailableMessage.body, previewTime: 'Now', messages: [...conversation.messages, unavailableMessage] }
+          : conversation));
+        onAssistantProcessingChange(false);
+      });
     };
     window.addEventListener('simatu:chat-send', handleSend);
     return () => window.removeEventListener('simatu:chat-send', handleSend);
-  }, [activeConversationId, threadOpen]);
+  }, [activeConversationId, threadOpen, onAssistantProcessingChange]);
 
   useEffect(() => {
     const handleEditStart = (event: Event) => {
