@@ -39,7 +39,7 @@ export default async function discoverySummary(request) {
     );
     if (!taxonomy.rowCount) return json({ error: 'That service is not currently available.' }, 404);
 
-    const [totals, modes, prices, travel] = await Promise.all([
+    const [totals, modes, prices, travelCountsResult, travelRanges] = await Promise.all([
       pool.query(
         PROVIDER_DISCOVERY_CTE + `
         SELECT
@@ -103,7 +103,7 @@ export default async function discoverySummary(request) {
     ]);
 
     const total = totals.rows[0] || {};
-    const travelCounts = travel.rows[0] || {};
+    const travelCounts = travelCountsResult.rows[0] || {};
     const response = {
       discoveryToken: createDiscoveryToken(input),
       expiresInSeconds: 600,
@@ -128,7 +128,7 @@ export default async function discoverySummary(request) {
           medianAmount: row.median_amount === null ? null : Number(row.median_amount),
           pricedServices: Number(row.priced_services),
         })),
-        travelFeeRanges: travel.rows.map((row) => ({
+        travelFeeRanges: travelRanges.rows.map((row) => ({
           currency: String(row.currency).trim(),
           minimumAmount: Number(row.minimum_amount),
           maximumAmount: Number(row.maximum_amount),
