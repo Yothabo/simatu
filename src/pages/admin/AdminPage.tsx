@@ -46,7 +46,7 @@ export default function AdminPage() {
         overflow: 'hidden',
         padding: 0,
         margin: 0,
-        background: '#111',
+        background: 'var(--hp-color-background)',
       }}
     >
       <header style={{
