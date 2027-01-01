@@ -3,6 +3,6 @@
         .simatu-nav-button>svg,.simatu-nav-button>.simatu-thinking-stars{font-size:var(--dock-icon-size);color:var(--dock-icon-muted);opacity:1;transition:opacity .16s ease,color .16s ease}
         .simatu-nav-button>.simatu-thinking-stars svg{opacity:1}
         .simatu-nav-button:hover{background:transparent;color:var(--dock-icon-muted);transform:none}.simatu-nav-button[aria-expanded='true'],.simatu-nav-button[aria-current='page']{background:var(--dock-icon-active-background);color:var(--dock-icon-active)}
-        .simatu-nav-button[aria-expanded='true']>svg,.simatu-nav-button[aria-expanded='true']>.simatu-thinking-stars,.simatu-nav-button[aria-current='page']>svg,.simatu-nav-button[aria-current='page']>.simatu-thinking-stars,{color:var(--dock-icon-active);opacity:1}
+        .simatu-nav-button[aria-expanded='true']>svg,.simatu-nav-button[aria-expanded='true']>.simatu-thinking-stars,.simatu-nav-button[aria-current='page']>svg,.simatu-nav-button[aria-current='page']>.simatu-thinking-stars{color:var(--dock-icon-active);opacity:1}
 
 .simatu-nav-button{font-size:var(--hp-font-size-xs)}
