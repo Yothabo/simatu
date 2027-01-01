@@ -12,7 +12,7 @@
   min-height: 100vh;
   background-color: var(--admin-bg) !important;
   color: var(--admin-text-primary);
-  color-scheme: light;
+  color-scheme: dark;
   transition:
     background-color 180ms ease,
     color 180ms ease;
@@ -138,9 +138,9 @@
 .admin-toast {
   border: 1px solid var(--admin-accent) !important;
   border-left: 4px solid var(--admin-accent) !important;
-  border-radius: 4px !important;
+  border-radius: var(--hp-radius-medium) !important;
   background: var(--admin-accent) !important;
-  color: #FFFFFF !important;
+  color: var(--hp-color-on-primary) !important;
   font-family: inherit !important;
   font-size: 13px !important;
   font-weight: 600 !important;
