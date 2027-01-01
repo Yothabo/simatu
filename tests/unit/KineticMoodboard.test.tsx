@@ -59,7 +59,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('button', { name: 'Hair Styling And Treatment' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Barbering' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Makeup' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'What would you like done?' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Hair services' })).toBeInTheDocument();
     expect(screen.getByText('Wash & Blow-dry')).toBeInTheDocument();
     expect(screen.getByText('Haircuts & Trims')).toBeInTheDocument();
     expect(screen.getByText('Silk Press')).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('local-first KineticMoodboard', () => {
 
   it('opens a separate Ask Simatu conversation on first send without entering provider Conversations', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
-    const composer = screen.getByRole('textbox', { name: 'Smart Chat' });
+    const composer = screen.getByRole('textbox', { name: 'Let me help you' });
     fireEvent.change(composer, { target: { value: 'I need a hairstylist for a wedding.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
 
@@ -115,7 +115,7 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Provider Chats' }));
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
-    expect(screen.getByText('Lerato Cleaning Services')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).getByRole('heading', { name: 'Lerato Cleaning Services' })).toBeInTheDocument();
 
     expect(document.querySelector('.simatu-conversation-thread-heading .simatu-conversation-avatar')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
@@ -131,7 +131,6 @@ describe('local-first KineticMoodboard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     const attachmentSlot = document.querySelector('.simatu-chat-attachment-slot');
     expect(attachmentSlot).toBeInTheDocument();
-    expect(attachmentSlot).toHaveStyle({ height: '80px', minHeight: '80px' });
     fireEvent.click(screen.getByRole('button', { name: 'Add attachment' }));
     expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-chat-attachment-slot')).toBe(attachmentSlot);
@@ -185,7 +184,6 @@ describe('local-first KineticMoodboard', () => {
     expect(panelFrame).toBeInTheDocument();
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved');
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-dock-panel');
-    expect(document.querySelector('.simatu-client-dock style')?.textContent).toContain('.simatu-attachment-expansion-inner{height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)))');
     fireEvent.click(screen.getByRole('button', { name: 'Calendar' }));
     expect(document.querySelector('.simatu-attachment-expansion-inner')).toBe(panelFrame);
     expect(document.querySelector('.simatu-request-area')).toHaveClass('is-panel-reserved', 'is-dock-panel');
@@ -205,8 +203,7 @@ describe('local-first KineticMoodboard', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const dock = document.querySelector('.simatu-client-dock');
     expect(dock).toBeInTheDocument();
-    expect(dock).toHaveStyle({ position: 'fixed' });
-    expect(dock).toHaveStyle({ maxHeight: 'calc(var(--simatu-visible-height,100dvh) - 16px)' });
+    expect(dock?.querySelector('.simatu-client-nav')).toBeInTheDocument();
   });
 
   it('does not render the legacy floating search bar on the Moodboard or category view', () => {

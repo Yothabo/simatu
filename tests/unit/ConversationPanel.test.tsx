@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import ConversationPanel from '../../src/systems/homepage/discover/ConversationPanel';
 
@@ -47,7 +47,7 @@ describe('client chats UI', () => {
     expect(document.querySelector('.simatu-conversations-panel')).toHaveClass('is-thread-open');
     expect(document.querySelector('.simatu-conversations-panel')).toHaveStyle({ height: 'auto' });
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
-    expect(screen.getByText('Perfect, see you then.')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).getByText('Perfect, see you then.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Provider Chats' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
@@ -74,10 +74,12 @@ describe('client chats UI', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'Original message' }));
-    const ownMessages = await screen.findAllByRole('group', { name: 'Your message' });
+    const conversation = screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' });
+    const ownMessage = await within(conversation).findByText('Original message');
+    const ownMessageGroup = ownMessage.closest('[role="group"]');
     const editStartListener = vi.fn();
     window.addEventListener('simatu:chat-edit-start', editStartListener);
-    fireEvent.click(ownMessages[ownMessages.length - 1]);
+    fireEvent.click(ownMessageGroup!);
     fireEvent.click(screen.getByRole('button', { name: 'Edit message' }));
     expect(editStartListener).toHaveBeenCalledTimes(1);
     const editDetail = editStartListener.mock.calls[0][0] as CustomEvent<{ messageId: string; text: string }>;
@@ -93,11 +95,12 @@ describe('client chats UI', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: 'Remove this message' }));
-    const ownMessages = await screen.findAllByRole('group', { name: 'Your message' });
-    fireEvent.click(ownMessages[ownMessages.length - 1]);
+    const conversation = screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' });
+    const message = await within(conversation).findByText('Remove this message');
+    fireEvent.click(message.closest('[role="group"]')!);
     fireEvent.click(screen.getByRole('button', { name: 'Delete message' }));
-    expect(await screen.findByText('You deleted this message')).toBeInTheDocument();
-    expect(screen.queryByText('Remove this message')).not.toBeInTheDocument();
+    expect(await within(conversation).findByText('You deleted this message')).toBeInTheDocument();
+    expect(within(conversation).queryByText('Remove this message')).not.toBeInTheDocument();
     expect(screen.queryByText(/delete for me|delete for everyone/i)).not.toBeInTheDocument();
   });
 
