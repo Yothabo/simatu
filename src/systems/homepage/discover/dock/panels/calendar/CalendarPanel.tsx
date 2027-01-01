@@ -1,7 +1,7 @@
 import './CalendarPanel.css';
 import React from 'react';
 import { FaCalendarAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
-import { DockPanelBody, DockPanelHeader } from '../../../DockPanelPrimitives';
+import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
 import type { CalendarEntry, CalendarNotification } from './calendar.types';
 
 interface CalendarPanelProps {
