@@ -3,8 +3,7 @@ import { clientSupabase } from '../../../utils/client-supabase';
 import { FaArrowLeft, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaImage, FaPlus, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
 import ConversationPanel from './ConversationPanel';
-import DockPanelHeader from './DockPanelHeader';
-import { DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
+import { DockPanelHeader, DockPanelBody, DockPanelFooter, DockPanelTabs } from './DockPanelPrimitives';
 
 export interface ServiceRequestDraft {
   category: string;
