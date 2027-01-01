@@ -468,7 +468,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       });
       const createdAt = Date.now();
       const messageRecord: AssistantMessage = { id: `assistant-request-${createdAt}`, text: message, attachments, createdAt };
-      if (activeAssistantConversationId && assistantThreadOpen) {
+      if (assistantConversationOpen && activeAssistantConversationId && assistantThreadOpen) {
         setAssistantConversations((current) => current.map((conversation) => conversation.id === activeAssistantConversationId
           ? { ...conversation, preview: message || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), updatedAt: createdAt, messages: [...conversation.messages, messageRecord] }
           : conversation));
