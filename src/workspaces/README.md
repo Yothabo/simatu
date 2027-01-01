@@ -21,7 +21,7 @@ Simatu has three participant-facing workspaces. These are application boundaries
 | Workspace | Current implementation | Status |
 |---|---|---|
 | Client | Moodboard discovery, account utility pages, safety guidance, calendar and local chat surfaces | Partial; provider matching and booking workflows are in progress |
-| Provider | Provider catalogue schema and guest discovery read APIs exist; no provider self-service UI or provider account workflow | Backend foundation only |
+| Provider | Provider catalogue migration is authored but unapplied; guest discovery read APIs exist, but no provider self-service UI or account workflow | Backend foundation only |
 | Admin | Super Admin authentication and Moodboard taxonomy administration | Partial; provider review and wider governance modules remain outstanding |
 
 The provider workspace intentionally has no application route until there is a real provider-facing workflow to expose.
