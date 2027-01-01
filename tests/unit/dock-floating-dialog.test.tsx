@@ -24,9 +24,10 @@ describe('shared anchored floating dialog', () => {
     expect(moreMenu).toContain('anchorRef={anchorRef}');
     expect(composer).toContain('<FloatingDialog');
     expect(composer).toContain('anchorRef={attachmentButtonRef}');
-    expect(composer).toContain('{composerVisible && <div className="simatu-chat-attachment-slot">');
+    expect(composer).toContain('<div className="simatu-chat-attachment-slot">');
     expect(composer).toContain('<FloatingDialog open={chatAttachmentOpen}');
     expect(composer).not.toContain('attachmentAreaVisible && <FloatingDialog');
+    expect(composer).not.toContain('composerVisible && <FloatingDialog');
   });
 
   it('connects each dialog to its own trigger button', () => {
