@@ -2,9 +2,9 @@ import type { MoodboardItem } from './moodboard/model/moodboard.types';
 import {
   DISCOVERY_MARKETS,
   DISCOVERY_SUBCATEGORIES,
-} from '../../../domain/marketplace/service-taxonomy';
-export { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../../domain/marketplace/service-taxonomy';
-export type { DiscoverySubcategory } from '../../../domain/marketplace/service-taxonomy';
+} from '../../../domain/services/service-taxonomy';
+export { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../../domain/services/service-taxonomy';
+export type { DiscoverySubcategory } from '../../../domain/services/service-taxonomy';
 
 export const getMarketById = (id: string) => DISCOVERY_MARKETS.find((market) => market.id === id || market.category.toLowerCase().replace(/[^a-z0-9]+/g, '-') === id);
 export const getSubcategories = (marketId: string) => DISCOVERY_SUBCATEGORIES[marketId] || [];
