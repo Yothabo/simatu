@@ -37,6 +37,7 @@
         .simatu-attachment-toggle{background:transparent!important;border:0!important;box-shadow:none!important;transition:color .16s ease!important}
         .simatu-attachment-toggle:hover,.simatu-attachment-toggle:active{background:transparent!important;transform:none!important}
                 .simatu-attachment-toggle svg{transition:transform .24s ease}
+        .simatu-attachment-toggle[aria-expanded='true'] svg{transform:rotate(45deg)}
         .simatu-request-area.is-hidden{display:none}
         .simatu-request-area.is-panel-reserved{visibility:hidden;pointer-events:none}
         .simatu-chat-attachment-slot{position:absolute;z-index:60;left:0;right:0;bottom:calc(100% + 9px);display:flex;flex-direction:column;align-items:center;min-height:0;pointer-events:none}
