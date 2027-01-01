@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "activeTaskId": "SIM-002",
+  "activeTaskId": "SIM-003",
   "nextTaskId": null,
-  "updatedAt": "2026-12-31T20:36:44.327Z",
+  "updatedAt": "2027-01-01T09:00:00.000+02:00",
   "tasks": [
     {
       "id": "SIM-UI",
@@ -322,7 +322,7 @@
       "id": "SIM-002",
       "title": "Client calendar plans, booking synchronisation and reminders",
       "taskType": "standard",
-      "status": "active",
+      "status": "paused",
       "currentStage": "implement",
       "priority": "P1",
       "dependsOn": [],
@@ -634,7 +634,7 @@
         "Wire syncBookingToCalendar into the future authoritative provider booking service; end-to-end automatic booking population is not available until that service exists."
       ],
       "createdAt": "2026-12-31T18:27:07.751Z",
-      "updatedAt": "2026-12-31T20:36:44.327Z",
+      "updatedAt": "2027-01-01T09:00:00.000+02:00",
       "activatedAt": "2026-12-31T18:27:15.075Z",
       "pauseHistory": [
         {
@@ -663,9 +663,17 @@
           "gitStatus": "remote Git status unavailable",
           "changedFiles": [],
           "resumedAt": "2026-12-31T18:48:57.917Z"
+        },
+        {
+          "pausedAt": "2027-01-01T09:00:00.000+02:00",
+          "stage": "implement",
+          "reason": "Paused at the owner's direction to prioritise a separate client discovery, provider matching, guest access, privacy, negotiation and two-sided reputation architecture task. Existing calendar implementation and outstanding work are preserved unchanged.",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch codex/simatu-work; no hosted database or deployment operation performed.",
+          "changedFiles": []
         }
       ],
-      "pausedAt": "2026-12-31T18:48:57.916Z",
+      "pausedAt": "2027-01-01T09:00:00.000+02:00",
       "scopeAmendments": [
         {
           "added": [
@@ -695,7 +703,119 @@
           "actor": "repository-owner"
         }
       ],
-      "resumedAt": "2026-12-31T18:48:57.917Z"
+      "resumedAt": "2026-12-31T18:48:57.917Z",
+      "reason": "Paused at the owner's direction to prioritise a separate client discovery, provider matching, guest access, privacy, negotiation and two-sided reputation architecture task. Existing calendar implementation and outstanding work are preserved unchanged."
+    },
+    {
+      "id": "SIM-003",
+      "title": "Client discovery, provider matching, guest access and two-sided trust",
+      "taskType": "standard",
+      "status": "active",
+      "currentStage": "plan",
+      "priority": "P0",
+      "dependsOn": [],
+      "objective": "Translate the approved Simatu client discovery and trust direction into a coherent technical architecture and staged implementation plan: guest-first discovery with progressive conversational account creation, fair location-aware provider matching, client-controlled individual or multi-provider invitations, provider offer and bounded negotiation workflows, two-sided verified reviews, and privacy-preserving identity/location handling.",
+      "scope": [
+        "api",
+        "database/migrations",
+        "docs/architecture",
+        "docs/governance",
+        "docs/identity-access",
+        "docs/implementation",
+        "docs/product",
+        "server/functions",
+        "src/domain/marketplace",
+        "src/systems/homepage/discover",
+        "src/utils",
+        "tests/unit",
+        "scripts/check-architecture.js"
+      ],
+      "acceptanceCriteria": [
+        "The technical plan identifies the authoritative records, state transitions, API boundaries and ownership rules for service requests, provider invitations, provider responses/offers, client acceptance, bookings, reviews and reputation calculations.",
+        "Guest discovery can be completed without registration; account creation and email-control verification are required before provider requests are delivered or binding actions occur.",
+        "Initial account creation uses minimal, progressive conversational collection and does not infer a verified name from an email username.",
+        "Identity, display name, approximate discovery location and exact service address are distinct data concepts with purpose-limited access, disclosure and retention.",
+        "Provider matching separates mandatory eligibility from preferences and ranking; distance is not an automatic exclusion when coverage and willingness to travel are valid.",
+        "Fair exposure controls avoid permanent opaque exclusion of eligible or new providers and do not rank solely by cheapest price.",
+        "Clients explicitly choose an individual provider or a selected group to receive a request; provider invitations are not automatically broadcast.",
+        "Provider offers, client counteroffers, assistant-authorised actions and confirmed bookings are distinct states; no autonomous assistant-to-assistant negotiation is permitted.",
+        "Client-side negotiation assistance cannot exceed explicitly authorised budget, scope or commitment limits.",
+        "Client and provider reviews are linked to eligible completed engagements; a rating requires written feedback; averages are computed from eligible reviews and shown with review counts.",
+        "Review publication, moderation, reporting and appeal rules protect legitimate criticism while addressing fabricated reviews, retaliation and abusive allegations.",
+        "The design includes abuse controls, participant-scoped backend authorisation, auditability, data retention/deletion and applicable South African privacy review.",
+        "Implementation sequencing, migrations, tests, rollout dependencies and unresolved owner decisions are documented before code implementation.",
+        "No hosted database mutation, production deployment, beta merge or production release occurs without separate explicit authorisation."
+      ],
+      "stageRecords": {
+        "inspect": {
+          "evidence": "INSPECT completed on codex/simatu-work. Confirmed the current branch is codex/simatu-work. Reviewed the current task register, canonical product baseline, service lifecycle, documentation status, identity/access, discovery standards, security architecture and dispute policy. Identified conflicts in the existing baseline: blanket prohibition of negotiation assistance, distance and fair-exposure rules that did not fully capture the new client direction, and incomplete guest-first, two-sided review and progressive privacy requirements. Confirmed SIM-002 is active in IMPLEMENT and must be paused to preserve the one-active-normal-task rule. No source code, database, hosted environment, beta or main branch was changed.",
+          "completedAt": "2027-01-01T09:00:00.000+02:00"
+        },
+        "assess": {
+          "evidence": "ASSESS completed. The owner-approved product direction is a specialised Smart Chat service-discovery and matching workflow, a universal composer routing across capabilities, guest-first discovery, email-control verification before provider-facing actions, fair location-aware matching without automatic distance exclusion, client-controlled individual or multi-provider invitations, provider-authored offers with bounded client-side negotiation assistance, and two-sided verified reviews. The owner requires minimal personal-data collection and conversational rather than form-heavy onboarding. A new canonical product model was added and the product baseline, service lifecycle, identity/access, discovery, security, dispute and documentation-status references were reconciled. This remains product/architecture direction, not implementation evidence. The existing calendar task is paused; no schema, API, UI or hosted behaviour was changed.",
+          "completedAt": "2027-01-01T09:00:00.000+02:00"
+        },
+        "plan": {
+          "evidence": "The product architecture baseline is recorded in docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md and cross-referenced from canonical product, lifecycle, identity/access, discovery, security, dispute and documentation-status documents. The next planning step is a source/schema-aware technical design covering records, state machines, API boundaries, matching/fairness logic, auth/session separation, address handling, review integrity, migration dependencies and test strategy. Implementation is not yet authorised by this task record; the owner must review and approve the technical plan before code or schema work.",
+          "completedAt": "2027-01-01T09:00:00.000+02:00",
+          "approvedToImplement": false
+        }
+      },
+      "checkpoints": [
+        {
+          "note": "INSPECT completed; current branch and canonical documents reviewed; no application or hosted changes.",
+          "stage": "inspect",
+          "createdAt": "2027-01-01T09:00:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Remote branch verified; no deployment or hosted database operation.",
+          "changedFiles": []
+        },
+        {
+          "note": "ASSESS completed; owner decisions consolidated into canonical product architecture documentation and cross-document addenda.",
+          "stage": "assess",
+          "createdAt": "2027-01-01T09:00:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "Documentation commits recorded; implementation not started.",
+          "changedFiles": [
+            "docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md",
+            "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
+            "docs/product/SERVICE_BOOKING_LIFECYCLE.md",
+            "docs/identity-access/IDENTITY_AND_ACCESS.md",
+            "docs/implementation/SEARCH_AND_DISCOVERY_STANDARDS.md",
+            "docs/architecture/SECURITY_ARCHITECTURE.md",
+            "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
+            "docs/DOCUMENTATION_STATUS.md"
+          ]
+        }
+      ],
+      "changedFiles": [
+        "docs/product/CLIENT_DISCOVERY_TRUST_PRIVACY_AND_NEGOTIATION_MODEL.md",
+        "docs/product/PRODUCT_AND_SCOPE_BASELINE.md",
+        "docs/product/SERVICE_BOOKING_LIFECYCLE.md",
+        "docs/identity-access/IDENTITY_AND_ACCESS.md",
+        "docs/implementation/SEARCH_AND_DISCOVERY_STANDARDS.md",
+        "docs/architecture/SECURITY_ARCHITECTURE.md",
+        "docs/governance/PLATFORM_DISPUTE_COMPLAINT_AND_APPEAL_RESOLUTION_POLICY.md",
+        "docs/DOCUMENTATION_STATUS.md"
+      ],
+      "verification": {
+        "checks": []
+      },
+      "finalDiffReviewed": false,
+      "outstanding": [
+        "Inspect current source, schema and migrations to establish the actual implementation baseline before technical design.",
+        "Resolve matching fairness and provider invitation limits.",
+        "Define exact review window, moderation and appeal workflow.",
+        "Define the scope of client-authorised negotiation and when human approval is mandatory.",
+        "Define email authentication, display-name, phone and risk-based identity verification details.",
+        "Define precise-address storage, disclosure, retention and deletion controls with applicable South African legal review.",
+        "Produce a source/schema-aware technical implementation plan and obtain explicit owner approval before implementation."
+      ],
+      "createdAt": "2027-01-01T09:00:00.000+02:00",
+      "updatedAt": "2027-01-01T09:00:00.000+02:00",
+      "activatedAt": "2027-01-01T09:00:00.000+02:00",
+      "pauseHistory": [],
+      "scopeAmendments": []
     }
   ],
   "programme": {
