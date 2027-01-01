@@ -86,18 +86,20 @@ if (/store_admin|storeId|storeSlug/.test(adminTypeSource) || !/role:\s*'super_ad
   errors.push('The frontend administrator model must contain only the platform Super Admin role.');
 }
 
-// Exact Vercel runtime allowlist for Moodboard, Super Admin and client calendar. Netlify Functions are retired.
+// Exact Vercel runtime allowlist for Moodboard, Super Admin, client calendar and guest discovery. Netlify Functions are retired.
 const expectedRoutes = new Set([
   '/api/activity(/.*)?',
   '/api/calendar(/.*)?',
   '/api/calendar-reminders(/.*)?',
+  '/api/discovery/providers(/.*)?',
+  '/api/discovery/summary(/.*)?',
   '/api/admin-context(/.*)?',
   '/api/admin-moodboard-media(/.*)?',
   '/api/admin-moodboard-taxonomy(/.*)?',
   '/api/admin-session(/.*)?',
   '/api/moodboard-taxonomy(/.*)?',
 ]);
-const expectedApiEntrypoints = ['admin-moodboard.mjs', 'admin.mjs', 'calendar-reminders.mjs', 'calendar.mjs', 'core.mjs'];
+const expectedApiEntrypoints = ['admin-moodboard.mjs', 'admin.mjs', 'calendar-reminders.mjs', 'calendar.mjs', 'core.mjs', 'discovery-providers.mjs', 'discovery-summary.mjs'];
 const expectedServerHandlers = [
   'activity.mjs',
   'admin-context.mjs',
@@ -106,6 +108,8 @@ const expectedServerHandlers = [
   'admin-session.mjs',
   'calendar-reminders.mjs',
   'calendar.mjs',
+  'discovery-providers.mjs',
+  'discovery-summary.mjs',
   'moodboard-taxonomy.mjs',
 ];
 if (!exists('vercel.json')) {
@@ -116,7 +120,7 @@ if (!exists('vercel.json')) {
     String(route.src || '').startsWith('/api/')
   ).map((route) => route.src);
   if (actualRoutes.length !== expectedRoutes.size || actualRoutes.some((route) => !expectedRoutes.has(route))) {
-    errors.push('Vercel API routes must match the Moodboard, Super Admin and client calendar allowlist.');
+    errors.push('Vercel API routes must match the Moodboard, Super Admin, client calendar and guest discovery allowlist.');
   }
 }
 const actualApiEntrypoints = fs.existsSync(path.resolve('api'))
@@ -176,6 +180,24 @@ if (!exists('database/migrations/20261231_010_retire_deferred_provider_and_retai
   }
   if (sql.includes('DELETE FROM auth.users')) {
     errors.push('Schema retirement must never delete Supabase Auth users.');
+  }
+}
+
+// SIM-003 provider catalogue migration is authored but not applied by this repository task.
+const providerCatalogueMigration = path.resolve('database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql');
+if (!exists('database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql')) {
+  errors.push('The service-provider catalogue and guest discovery migration is missing.');
+} else {
+  const sql = fs.readFileSync(providerCatalogueMigration, 'utf8');
+  for (const required of ['public.provider_profiles', 'public.provider_service_offerings',
+    'public.provider_service_pricing', 'public.provider_service_modes', 'public.provider_service_locations',
+    'public.provider_coverage_areas', 'public.provider_availability_rules',
+    'public.provider_discovery_rate_limits', 'ENABLE ROW LEVEL SECURITY', 'REVOKE ALL']) {
+    if (!sql.includes(required)) errors.push('The provider catalogue migration is missing security/schema safeguard: ' + required);
+  }
+  if (/CREATE TABLE IF NOT EXISTS public\.(?:provider_services|provider_service_coverage|service_provider_profiles|stores|products)\\b/.test(sql) ||
+      !/Approximate public discovery coordinate only/.test(sql)) {
+    errors.push('The provider catalogue must not restore retired tables or store exact addresses as public discovery coordinates.');
   }
 }
 
