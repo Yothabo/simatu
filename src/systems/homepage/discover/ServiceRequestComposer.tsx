@@ -21,6 +21,14 @@ const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeSt
 const formatCalendarTime = (value: string, timezone: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
 const calendarDateKey = (value: string, timezone: string) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).format(new Date(value));
 const formatCalendarStatus = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+const createAssistantConversationTitle = (message: string) => {
+  const normalized = message.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+  if (!normalized) return 'Photo request';
+  const title = normalized.charAt(0).toLocaleUpperCase() + normalized.slice(1);
+  if (title.length <= 56) return title;
+  const wordBoundary = title.lastIndexOf(' ', 55);
+  return title.slice(0, wordBoundary > 24 ? wordBoundary : 55).trimEnd() + '…';
+};
 
 const toDateKey = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 const formatBookingDate = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -474,7 +482,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           ? { ...conversation, preview: message || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), updatedAt: createdAt, messages: [...conversation.messages, messageRecord] }
           : conversation));
       } else {
-        const title = message ? (message.length > 42 ? message.slice(0, 42).trimEnd() + '…' : message) : 'Photo request';
+        const title = createAssistantConversationTitle(message);
         const conversation: AssistantConversation = { id: `ask-${createdAt}`, title, preview: message || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`), updatedAt: createdAt, messages: [messageRecord] };
         setAssistantConversations((current) => [conversation, ...current]);
         setActiveAssistantConversationId(conversation.id);
@@ -678,16 +686,16 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
           </div>}
-          {dockPanel === 'saved' && <section className="simatu-library-panel simatu-saved-panel" aria-label="Saved services">
-            <DockPanelHeader icon={<FaBookmark />} title="Saved services" optionsLabel="Saved services options" />
+          {dockPanel === 'saved' && <section className="simatu-library-panel simatu-saved-panel" aria-label="Saved Services">
+            <DockPanelHeader icon={<FaBookmark />} title="Saved Services" optionsLabel="Saved services options" />
             <DockPanelBody className="simatu-saved-body">
               {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
             </DockPanelBody>
           </section>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
-          {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Let me help you">
+          {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Chat with Simatu">
             {assistantThreadOpen ? <>
-              <DockPanelHeader icon={<WiStars />} title="Let me help you" optionsLabel="Conversation options" />
+              <DockPanelHeader icon={<WiStars />} title={activeAssistantConversation?.title || "Chat with Simatu"} optionsLabel="Conversation options" />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
                   {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
@@ -700,7 +708,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                 </div>
               </DockPanelBody>
             </> : <>
-              <DockPanelHeader icon={<WiStars />} title="Let me help you" optionsLabel="Conversation options" />
+              <DockPanelHeader icon={<WiStars />} title="Chat with Simatu" optionsLabel="Conversation options" />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
@@ -805,9 +813,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       <DockPanelTabs className="simatu-client-nav">
         <button type="button" className="simatu-nav-button" aria-label="Moodboard" title="Moodboard" onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Let me help you" title="Let me help you" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Me" title="Me" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Provider Chats" title="Provider Chats" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Chat with Simatu" title="Chat with Simatu" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="My Profile" title="My Profile" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
       </DockPanelTabs>
     </div>
   );
