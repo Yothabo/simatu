@@ -31,22 +31,5 @@ export function useDockInteractions({
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
   }, [setAttachmentError, setChatAttachmentOpen, setDescription, setEditingChatMessageId, setImages]);
 
-  useEffect(() => {
-    if (dockPanel !== 'attachments') return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!attachmentMenuRef.current?.contains(event.target as Node)) {
-        setDockPanelSmoothly(null);
-      }
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDockPanelSmoothly(null);
-    };
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [attachmentMenuRef, dockPanel, setDockPanelSmoothly]);
 }
 
