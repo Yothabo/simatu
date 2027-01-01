@@ -137,6 +137,17 @@
             "src/systems/homepage/discover/dock/hooks/useDockController.ts",
             "tests/unit/dock-floating-dialog.test.tsx"
           ]
+        },
+        {
+          "note": "Removed the obsolete DockPanel='attachments' outside-click handler after deleting the legacy attachment panel path; FloatingDialog is now the sole owner of attachment dismissal. Simplified useDockInteractions to edit-start handling only and updated the regression test to assert no legacy attachment state remains.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T03:14:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; single shared attachment dialog path, legacy state and competing dismissal handler removed; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/hooks/useDockInteractions.ts",
+            "tests/unit/dock-floating-dialog.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -165,7 +176,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T03:05:00+02:00",
+      "updatedAt": "2027-01-02T03:14:00+02:00",
       "dependsOn": []
     },
     {
