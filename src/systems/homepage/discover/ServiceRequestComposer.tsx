@@ -45,8 +45,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [attachmentError, setAttachmentError] = useState('');
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
-  const [initialChatOpen, setInitialChatOpen] = useState(false);
-  const conversationHistoryOpen = dockPanel === 'conversations' || initialChatOpen;
+  const conversationHistoryOpen = dockPanel === 'conversations';
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [askFeedback, setAskFeedback] = useState('');
   const [requestStatus, setRequestStatus] = useState('');
@@ -338,7 +337,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   }, [libraryPanelVisible, onLibraryPanelChange]);
 
   const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | null) => {
-    setInitialChatOpen(false);
     if (nextPanel !== 'conversations') setChatThreadOpen(false);
     const element = dockPanelRef.current;
     if (element) {
@@ -358,7 +356,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const startHeight = dockStartHeightRef.current ?? element.getBoundingClientRect().height;
     dockStartHeightRef.current = null;
     const panelFrame = element.querySelector<HTMLElement>('.simatu-attachment-expansion-inner');
-    const targetHeight = (dockPanel || initialChatOpen) ? (panelFrame?.getBoundingClientRect().height ?? element.scrollHeight) : 0;
+    const targetHeight = (dockPanel) ? (panelFrame?.getBoundingClientRect().height ?? element.scrollHeight) : 0;
     element.style.height = `${startHeight}px`;
 
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -376,7 +374,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     const animation = element.animate(
       [{ height: `${startHeight}px` }, { height: `${targetHeight}px` }],
       {
-        duration: (dockPanel || initialChatOpen) ? 320 : 220,
+        duration: (dockPanel) ? 320 : 220,
         easing: dockPanel ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)',
       }
     );
@@ -397,7 +395,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       element.style.height = `${interruptedHeight}px`;
       dockAnimationRef.current = null;
     };
-  }, [dockPanel, initialChatOpen]);
+  }, [dockPanel]);
 
   useEffect(() => {
     if (dockPanel !== 'attachments' && !chatAttachmentOpen) return;
@@ -483,7 +481,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   };
 
   return (
-    <div className={`simatu-client-dock ${dockPanel || initialChatOpen ? 'is-expanded' : ''}`} ref={attachmentMenuRef}>
+    <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}`} ref={attachmentMenuRef}>
       <style>{`
         .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}.simatu-client-dock.is-expanded{height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));display:flex;flex-direction:column}.simatu-client-dock.is-expanded>.simatu-request-area{flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-library-panel,.simatu-client-dock.is-expanded>.simatu-conversations-panel{flex:1 1 auto;min-height:0}
         .simatu-request-status{display:flex;align-items:center;gap:8px;margin:0 8px 5px;padding:7px 10px;border:1px solid var(--hp-color-border);border-radius:10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1.3 var(--hp-font-family)}.simatu-request-status-spinner{width:11px;height:11px;flex:0 0 11px;border:1.5px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:simatu-request-spin .7s linear infinite}@keyframes simatu-request-spin{to{transform:rotate(360deg)}}.simatu-request-status-dots{display:flex;gap:3px;margin-left:auto}.simatu-request-status-dots i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:simatu-request-dot 1s ease-in-out infinite}.simatu-request-status-dots i:nth-child(2){animation-delay:.15s}.simatu-request-status-dots i:nth-child(3){animation-delay:.3s}@keyframes simatu-request-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.simatu-request-status-spinner,.simatu-request-status-dots i{animation:none}}
@@ -608,7 +606,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @media(prefers-reduced-motion:reduce){.simatu-dock-action,.simatu-nav-button,.simatu-attachment-expansion,.simatu-library-expansion{transition:none;transform:none}}
       `}</style>
 
-      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel || initialChatOpen ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel && !initialChatOpen}>
+      <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel}>
         <div className="simatu-attachment-expansion-inner">
           {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
@@ -668,7 +666,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>
       </div>
 
-      <div className={`simatu-request-area ${dockPanel || initialChatOpen ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen)}>
+      <div className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen)}>
       {conversationHistoryOpen && <div className="simatu-chat-attachment-slot">
         {chatThreadOpen && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
@@ -690,7 +688,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
         </div>}
         <span className="simatu-ask-ai-icon" aria-hidden="true"><span className="simatu-ask-ai-icon-layer is-visible"><WiStars /></span></span>
-        <textarea ref={messageInputRef} className={`simatu-request-input ${conversationHistoryOpen && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onFocus={() => { if (!dockPanel) setInitialChatOpen(true); }} onChange={(event) => { setDescription(event.target.value); setAskFeedback(''); }} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : (askFeedback || 'Tell Simatu what service you need...')} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+        <textarea ref={messageInputRef} className={`simatu-request-input ${conversationHistoryOpen && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => { setDescription(event.target.value); setAskFeedback(''); }} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : (askFeedback || 'Tell Simatu what service you need...')} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
         {(conversationHistoryOpen && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
       </div>
