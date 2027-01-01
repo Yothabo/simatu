@@ -1,9 +1,9 @@
 import './KineticMoodboard.css';
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
 export type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
-import { MOODBOARD_RETURN_POSITION_KEY, useMoodboardNavigation } from './hooks/useMoodboardNavigation';
+import { useMoodboardNavigation } from './hooks/useMoodboardNavigation';
 import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { useMoodboardGestures } from './hooks/useMoodboardGestures';
 import MoodboardCanvas from './components/MoodboardCanvas';
@@ -13,10 +13,10 @@ import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
 import { useMoodboardBoardModel } from './hooks/useMoodboardBoardModel';
 import { useMoodboardViewport } from './hooks/useMoodboardViewport';
 import { useMoodboardCategoryActions } from './hooks/useMoodboardCategoryActions';
+import { useMoodboardReturnPosition } from './hooks/useMoodboardReturnPosition';
 import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../../shared/components/SharedImage';
-import { clampMoodboardPosition } from '../kinetic-moodboard-physics';
 import ServiceRequestComposer from '../ServiceRequestComposer';
 
 interface KineticMoodboardProps {
@@ -131,27 +131,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     applyPosition,
   });
 
-  useEffect(() => {
-    stopMotion();
-
-    if (selectedCategory) {
-      applyPosition(0, 0);
-      return;
-    }
-
-    const returnPosition = categoryReturnPositionRef.current;
-    categoryReturnPositionRef.current = null;
-    if (returnPosition) {
-      const restoredPosition = clampMoodboardPosition(returnPosition, viewport, {
-        width: boardWidth,
-        height: boardHeight,
-      });
-      applyPosition(restoredPosition.x, restoredPosition.y);
-      try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
-    }
-    // Preserve the current position when bounds change; restore only on an explicit return.
-  }, [selectedCategory, applyPosition, stopMotion]);
-
+  useMoodboardReturnPosition({
+    selectedCategory,
+    categoryReturnPositionRef,
+    viewport,
+    boardWidth,
+    boardHeight,
+    applyPosition,
+    stopMotion,
+  });
 
 
   return (
