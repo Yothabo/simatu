@@ -1,0 +1,30 @@
+.simatu-ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+.simatu-ui-button:focus-visible { outline: 2px solid var(--simatu-ui-focus, #738c80); outline-offset: 3px; }
+.simatu-ui-button:disabled { cursor: not-allowed; opacity: 0.55; }
+.simatu-ui-button--sm { min-height: 2rem; padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+.simatu-ui-button--md { min-height: 2.5rem; padding: 0.55rem 1rem; font-size: 0.9rem; }
+.simatu-ui-button--lg { min-height: 3rem; padding: 0.7rem 1.2rem; font-size: 1rem; }
+.simatu-ui-button--full { width: 100%; }
+.simatu-ui-button--primary { background: var(--simatu-ui-accent, #283b32); color: var(--simatu-ui-on-accent, #fff); }
+.simatu-ui-button--primary:hover:not(:disabled) { background: var(--simatu-ui-accent-hover, #1d2d25); }
+.simatu-ui-button--secondary { background: var(--simatu-ui-surface, #fff); border-color: var(--simatu-ui-border, #d8ddd9); color: var(--simatu-ui-text, #202521); }
+.simatu-ui-button--secondary:hover:not(:disabled) { background: var(--simatu-ui-surface-hover, #f2f4f2); }
+.simatu-ui-button--ghost { background: transparent; color: var(--simatu-ui-text, #202521); }
+.simatu-ui-button--ghost:hover:not(:disabled) { background: var(--simatu-ui-surface-hover, #f2f4f2); }
+.simatu-ui-button--danger { background: var(--simatu-ui-danger, #a93434); color: #fff; }
+.simatu-ui-button--danger:hover:not(:disabled) { background: var(--simatu-ui-danger-hover, #872828); }
+.simatu-ui-button__spinner { width: 0.9rem; height: 0.9rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: simatu-ui-spin 700ms linear infinite; }
+@keyframes simatu-ui-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .simatu-ui-button { transition: none; } .simatu-ui-button__spinner { animation-duration: 1400ms; } }
