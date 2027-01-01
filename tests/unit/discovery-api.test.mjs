@@ -70,7 +70,7 @@ describe('provider catalogue schema and discovery query boundaries', () => {
 });
 
 describe('guest provider discovery primitives', () => {
-  it('validates taxonomy slugs, approximate coordinates and bounded radius', () => {
+  it('validates taxonomy slugs, approximate coordinates and bounded radius', async () => {
     const request = new Request('https://simatu.test/api/discovery/summary', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
