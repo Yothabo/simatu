@@ -9,3 +9,5 @@
 .simatu-library-empty{align-self:stretch;margin:auto 0;padding:12px 8px;border:0;border-radius:0;background:transparent;color:var(--hp-color-text-muted);text-align:center;font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.5 var(--hp-font-family)}
 .simatu-saved-body:has(>.simatu-library-empty){display:flex;align-items:center;justify-content:center}
 .simatu-saved-body>.simatu-library-empty{width:100%;margin:0}
+
+.simatu-library-item,.simatu-library-empty{font-size:var(--hp-font-size-sm)}
