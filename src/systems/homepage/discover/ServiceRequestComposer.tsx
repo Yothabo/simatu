@@ -870,7 +870,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         </div>}
         {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
-      <div className={`simatu-request-row ${conversationHistoryOpen && chatThreadOpen || assistantConversationOpen && assistantThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
+      <div className={`simatu-request-row ${conversationHistoryOpen || assistantConversationOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
@@ -881,7 +881,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <div className="simatu-attachment-wrap">
             <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
           </div>
-          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Tell me what you need...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
+          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message your provider...') : assistantConversationOpen && assistantThreadOpen ? 'Ask me anything about your service...' : assistantConversationOpen ? 'Tell me what service you need...' : 'Tell me what you need...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
           <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message')  : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
         </div>
