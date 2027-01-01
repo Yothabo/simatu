@@ -54,9 +54,13 @@ export function useDockController({ setChatThreadOpen, setAssistantThreadOpen }:
       return;
     }
 
+    const panelStyles = window.getComputedStyle(element);
+    const durationToken = panelStyles.getPropertyValue(dockPanel ? '--dock-panel-open-duration' : '--dock-panel-close-duration').trim();
+    const duration = Number.parseFloat(durationToken) || (dockPanel ? 320 : 220);
+    const easing = panelStyles.getPropertyValue(dockPanel ? '--dock-panel-open-ease' : '--dock-panel-close-ease').trim() || (dockPanel ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)');
     const animation = element.animate(
       [{ height: `${startHeight}px` }, { height: `${targetHeight}px` }],
-      { duration: dockPanel ? 320 : 220, easing: dockPanel ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)' }
+      { duration, easing }
     );
     dockAnimationRef.current = animation;
     animation.onfinish = () => {
