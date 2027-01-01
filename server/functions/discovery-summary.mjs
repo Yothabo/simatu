@@ -63,8 +63,8 @@ export default async function discoverySummary(request) {
         PROVIDER_DISCOVERY_CTE + `
         SELECT currency,
                MIN(min_amount)::numeric AS minimum_amount,
-               MAX(COALESCE(max_amount,min_amount))::numeric AS maximum_amount,
-               percentile_cont(0.5) WITHIN GROUP (ORDER BY COALESCE(max_amount,min_amount))::numeric AS median_amount,
+               MAX(max_amount)::numeric AS maximum_amount,
+               percentile_cont(0.5) WITHIN GROUP (ORDER BY min_amount)::numeric AS median_amount,
                COUNT(DISTINCT offering_id)::int AS priced_services
         FROM (
           SELECT DISTINCT offering_id,currency,min_amount,max_amount
@@ -88,7 +88,7 @@ export default async function discoverySummary(request) {
         PROVIDER_DISCOVERY_CTE + `
         SELECT travel_currency AS currency,
                MIN(travel_min_amount)::numeric AS minimum_amount,
-               MAX(COALESCE(travel_max_amount,travel_min_amount))::numeric AS maximum_amount,
+               MAX(travel_max_amount)::numeric AS maximum_amount,
                COUNT(DISTINCT offering_id)::int AS services_with_known_travel_fee
         FROM (
           SELECT DISTINCT offering_id,travel_currency,travel_min_amount,travel_max_amount
@@ -130,8 +130,8 @@ export default async function discoverySummary(request) {
         })),
         travelFeeRanges: travelRanges.rows.map((row) => ({
           currency: String(row.currency).trim(),
-          minimumAmount: Number(row.minimum_amount),
-          maximumAmount: Number(row.maximum_amount),
+          minimumAmount: row.minimum_amount === null ? null : Number(row.minimum_amount),
+          maximumAmount: row.maximum_amount === null ? null : Number(row.maximum_amount),
           servicesWithKnownTravelFee: Number(row.services_with_known_travel_fee),
         })),
         travelFees: {
