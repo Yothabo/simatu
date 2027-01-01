@@ -340,7 +340,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             <h1 className="kinetic-moodboard__category-title">{selectedCategoryItem.category}</h1>
           </div>
         </>}
-        <div ref={boardRef} className="kinetic-moodboard__board" style={{ transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
+        <div ref={boardRef} className="kinetic-moodboard__board" style={{ width: boardWidth, height: boardHeight, gridTemplateColumns: `repeat(${boardColumns}, ${tileWidth}px)`, gridTemplateRows: `repeat(${boardRows}, ${tileHeight}px)`, gap, transform: `translate3d(${positionRef.current.x}px,${positionRef.current.y}px,0)` }}>
           {homepageBoardTilesFallback.map((item, index) => {
             const parent = marketItems.find(m => m.id === item.id || item.id.startsWith(m.id + '-'));
             const categorySlug = item.destination?.categorySlug || (parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '');
@@ -350,7 +350,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             const tileRows = item.shape?.rows ?? 1;
             const tileColumns = item.shape?.columns ?? 1;
             return (
-            <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (subcategoryBoard) return; if (adminMode) { onItemClick?.(item); return; } openDiscovery(item); }} aria-label={item.title} aria-disabled={subcategoryBoard || !interactive} tabIndex={subcategoryBoard ? -1 : undefined} disabled={!interactive} style={{ '--discover-row': tileRow, gridColumn: `${tileColumn + 1} / span ${tileColumns}`, gridRow: `${tileRow + 1} / span ${tileRows}` } as React.CSSProperties} draggable={false}>
+            <button type="button" className="kinetic-moodboard__tile" key={item.id + '-' + index} data-discovery-category={categorySlug} data-discovery-subcategory={subcategorySlug} data-discovery-tile-key={item.id} onClick={() => { if (dragRef.current.moved) { dragRef.current.moved = false; return; } if (subcategoryBoard) return; if (adminMode) { onItemClick?.(item); return; } openDiscovery(item); }} aria-label={item.title} aria-disabled={subcategoryBoard || !interactive} tabIndex={subcategoryBoard ? -1 : undefined} disabled={!interactive} style={{ '--discover-row': tileRow, width: tileWidth, height: tileHeight, borderRadius, gridColumn: `${tileColumn + 1} / span ${tileColumns}`, gridRow: `${tileRow + 1} / span ${tileRows}` } as React.CSSProperties} draggable={false}>
               <SharedImage src={item.image} jxlSrc={item.imageJxl} alt={item.alt} loading="eager" fetchPriority={index < 12 ? 'high' : 'low'} decoding="async" draggable={false} objectPosition={item.objectPosition || 'center'} />
               {showLabels && <span className="kinetic-moodboard__label"><span className="kinetic-moodboard__category">{item.destination?.kind === 'subcategory' ? item.title : item.category}</span></span>}
             </button>
