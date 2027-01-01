@@ -1,6 +1,6 @@
 # Database foundation
 
-The active database foundation supports the Moodboard taxonomy and media, the platform Super Admin security boundary, the authenticated client calendar/reminder capability, and the new service-provider catalogue/guest discovery schema authored in migration 012.
+The retained database foundation currently supports the Moodboard taxonomy and media, the platform Super Admin security boundary, and the authenticated client calendar/reminder capability. Migration 012 adds the next service-provider catalogue/guest discovery schema to the repository, but it has not been applied to a hosted database.
 
 Retained schema objects:
 
@@ -18,7 +18,7 @@ The retained SQL files define the Moodboard, platform administrator and client c
 
 Migration `20261231_010_retire_deferred_provider_and_retail_schema.sql` is the forward-only retirement boundary for legacy provider workflow and retail relations from older environments. Migration `20270101_012_provider_catalogue_and_guest_discovery.sql` introduces a new normalized provider catalogue using new relation names; it does not recreate the retired `provider_services`, `provider_service_coverage` or `service_provider_profiles` tables. It uses `DROP TABLE IF EXISTS` without `CASCADE`, preserves the retained Moodboard, Super Admin and client calendar relations, and never deletes Supabase Auth users. The read-only catalog audit on 2026-12-31 found only the six Moodboard and Super Admin public relations; the retirement statements are therefore no-ops in that audited database.
 
-Moodboard media is stored separately in the `moodboard-media` bucket. Browser clients may read published taxonomy; writes and media metadata management remain behind the authenticated Super Admin API.
+## Authored provider catalogue schema (not yet applied)\n\nMigration `20270101_012_provider_catalogue_and_guest_discovery.sql` introduces `provider_profiles`, `provider_service_offerings`, `provider_service_pricing`, `provider_service_modes`, `provider_service_locations`, `provider_coverage_areas`, `provider_travel_fee_rules`, `provider_availability_rules`, `provider_availability_exceptions`, `provider_service_media` and `provider_discovery_rate_limits`. These are new normalized relations, not restorations of the legacy tables retired by migration 010. The migration is repository-only until the owner separately approves a non-production target and its application.\n\nMoodboard media is stored separately in the `moodboard-media` bucket. Browser clients may read published taxonomy; writes and media metadata management remain behind the authenticated Super Admin API.
 
 
 ## Product scope boundary
