@@ -1123,6 +1123,16 @@
             "scripts/check-architecture.js",
             "server/functions/discovery-providers.mjs"
           ]
+        },
+        {
+          "note": "Removed the final new-code import from the legacy domain/marketplace namespace. Moodboard predictive search now imports its suggestion contract from src/domain/services; the old namespace remains compatibility-only. CI identified this import through the new architecture guard, so it is recorded before rerunning verification.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T22:15:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; service-domain import boundary corrected; verification rerun pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1168,6 +1178,7 @@
         "src/systems/homepage/discover/DockTypography.css",
         "src/systems/homepage/discover/KineticMoodboard.css",
         "src/systems/homepage/discover/KineticMoodboard.tsx",
+        "src/systems/homepage/discover/MoodboardPredictiveSearch.tsx",
         "src/systems/homepage/discover/ServiceRequestComposer.css",
         "src/systems/homepage/discover/ServiceRequestComposer.tsx",
         "src/systems/homepage/discover/SmartChatPanel.css",
@@ -1289,7 +1300,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T22:00:00.000+02:00",
+      "updatedAt": "2027-01-01T22:15:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
