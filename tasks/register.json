@@ -1325,6 +1325,16 @@
           "changedFiles": [
             "tests/unit/dock-discovery-placeholder.test.ts"
           ]
+        },
+        {
+          "note": "Corrected the DockExpandedPanels import path for the shared attachment-menu stylesheet. The expanded-panel component is at the dock root, so it imports from ./shared; the composer remains at dock/composer and correctly imports via ../shared.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T21:10:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; shared stylesheet path corrected; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/DockExpandedPanels.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -1530,7 +1540,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:08:00+02:00",
+      "updatedAt": "2027-01-01T21:10:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
