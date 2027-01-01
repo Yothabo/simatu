@@ -111,6 +111,8 @@ describe('Moodboard taxonomy', () => {
     expect(moodboard).toContain('bundled taxonomy remains complete when optional metadata is unavailable.');
     expect(moodboard).not.toContain('/api/marketplace-discovery-tiles');
     expect(moodboard).not.toContain('Service discovery is temporarily unavailable');
+    const compatibilityEntry = readFileSync(resolve(process.cwd(), 'src/systems/homepage/discover/KineticMoodboard.tsx'), 'utf8');
+    expect(compatibilityEntry).toContain('MOODBOARD_SUBCATEGORY_TILE_MANIFEST');
   });
 
   it('seeds the Moodboard category and subcategory catalogue in the reset migration', () => {
