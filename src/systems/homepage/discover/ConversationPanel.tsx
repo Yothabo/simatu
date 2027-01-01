@@ -99,10 +99,9 @@ const INITIAL_CONVERSATIONS: DemoConversation[] = [
 interface ConversationPanelProps {
   onDraftChange: (value: string) => void;
   onThreadChange: (open: boolean) => void;
-  onAssistantProcessingChange: (processing: boolean) => void;
 }
 
-const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange, onAssistantProcessingChange }) => {
+const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, onThreadChange }) => {
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
   const [activeConversationId, setActiveConversationId] = useState('');
   const [threadOpen, setThreadOpen] = useState(false);
@@ -164,7 +163,6 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
             : conversation));
           setRequestStatus('');
           responseTimerRef.current = null;
-          onAssistantProcessingChange(false);
         }, 850);
       }, 650);
     };
@@ -173,7 +171,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       window.removeEventListener('simatu:chat-send', handleSend);
       if (responseTimerRef.current) clearTimeout(responseTimerRef.current);
     };
-  }, [activeConversationId, threadOpen, onAssistantProcessingChange]);
+  }, [activeConversationId, threadOpen]);
 
   useEffect(() => {
     const handleEditStart = (event: Event) => {
