@@ -21,7 +21,11 @@ WITH eligible_rows AS (
     pricing.max_amount,
     pricing.duration_minutes,
     pricing.conditions AS pricing_conditions,
+    location.id AS location_id,
     location.public_area_label,
+    location.radius_km,
+    location.willingness_to_travel,
+    location.max_travel_km,
     location.distance_km,
     travel.fee_model AS travel_fee_model,
     travel.currency AS travel_currency,
@@ -125,9 +129,11 @@ eligible AS (
   SELECT *
   FROM eligible_rows
   WHERE
-    $3::double precision IS NULL
-    OR mode = 'remote'
-    OR (
+    (mode = 'remote' OR location_id IS NOT NULL)
+    AND (
+      $3::double precision IS NULL
+      OR mode = 'remote'
+      OR (
       distance_km IS NOT NULL
       AND (
         (mode = 'provider_location' AND distance_km <= $5::double precision)
@@ -171,6 +177,9 @@ export function parseDiscoveryInput(request) {
   const rawLongitude = url.searchParams.get('longitude');
   if ((rawLatitude === null) !== (rawLongitude === null)) {
     return { error: 'Share an approximate location to search by distance.' };
+  }
+  if (rawLatitude !== null && (!rawLatitude.trim() || !rawLongitude.trim())) {
+    return { error: 'The approximate location is invalid.' };
   }
   const latitude = rawLatitude === null ? null : Number(rawLatitude);
   const longitude = rawLongitude === null ? null : Number(rawLongitude);
