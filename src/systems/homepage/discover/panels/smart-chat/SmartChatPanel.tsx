@@ -1,6 +1,7 @@
 import './SmartChatPanel.css';
 import React from 'react';
 import { BsStars } from 'react-icons/bs';
+import { FaArrowLeft } from 'react-icons/fa';
 import { DockPanelBody, DockPanelHeader } from '../../DockPanelPrimitives';
 import type { AssistantConversation, AssistantMessage } from './smart-chat.types';
 
@@ -27,7 +28,7 @@ const SmartChatPanel: React.FC<SmartChatPanelProps> = ({
     {assistantThreadOpen ? <>
       <DockPanelHeader
         title={activeAssistantConversation?.title || 'Smart Chat'}
-        leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={onBackToList}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg></button>}
+        leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={onBackToList}><FaArrowLeft aria-hidden="true" /></button>}
       />
       <DockPanelBody className="simatu-assistant-body">
         <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
