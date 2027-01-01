@@ -828,6 +828,10 @@
         "src/utils",
         "src/workspaces",
         "src/workspaces/client/README.md",
+        "src/workspaces/client/discovery/api/discovery.api.ts",
+        "src/workspaces/client/discovery/api/discovery.types.ts",
+        "src/workspaces/client/discovery/api/index.ts",
+        "src/workspaces/client/discovery/index.ts",
         "src/workspaces/client/index.ts",
         "src/workspaces/client/pages/ActivityHistoryPage.tsx",
         "src/workspaces/client/pages/ClientAccountPages.tsx",
@@ -836,6 +840,7 @@
         "src/workspaces/client/pages/activity-data.ts",
         "tests/task-controller.test.mjs",
         "tests/unit",
+        "tests/unit/client-discovery-api.test.ts",
         "tests/unit/dock-discovery-placeholder.test.ts",
         "vercel.json",
         "vite.config.ts"
@@ -1394,6 +1399,22 @@
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work; client page migration verified; database-backed discovery integration remains outstanding",
           "changedFiles": []
+        },
+        {
+          "note": "Added the client-owned two-stage provider-discovery API boundary. The typed client starts an aggregate-only market summary, then fetches identified provider cards separately using the short-lived signed token. Requests use POST JSON bodies, no-store caching, typed response contracts and a safe error type that preserves HTTP status. Added unit tests for request contracts, token-based provider paging, server errors, network errors and invalid payloads. Exported the API from the client workspace and documented that it is not yet connected to a results screen; the provider catalogue migration remains unapplied and must be verified before live use.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T21:50:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; client page ownership verified; typed discovery API added; new verification pending",
+          "changedFiles": [
+            "src/workspaces/client/discovery/api/discovery.types.ts",
+            "src/workspaces/client/discovery/api/discovery.api.ts",
+            "src/workspaces/client/discovery/api/index.ts",
+            "src/workspaces/client/discovery/index.ts",
+            "src/workspaces/client/index.ts",
+            "src/workspaces/client/README.md",
+            "tests/unit/client-discovery-api.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1548,6 +1569,10 @@
         "src/workspaces/admin/README.md",
         "src/workspaces/admin/index.ts",
         "src/workspaces/client/README.md",
+        "src/workspaces/client/discovery/api/discovery.api.ts",
+        "src/workspaces/client/discovery/api/discovery.types.ts",
+        "src/workspaces/client/discovery/api/index.ts",
+        "src/workspaces/client/discovery/index.ts",
         "src/workspaces/client/index.ts",
         "src/workspaces/client/pages/ActivityHistoryPage.tsx",
         "src/workspaces/client/pages/ClientAccountPages.tsx",
@@ -1558,6 +1583,7 @@
         "tests/task-controller.test.mjs",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/client-discovery-api.test.ts",
         "tests/unit/discovery-api.test.mjs",
         "tests/unit/discovery-taxonomy.test.ts",
         "tests/unit/dock-discovery-placeholder.test.ts",
@@ -1623,7 +1649,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T21:40:00+02:00",
+      "updatedAt": "2027-01-01T21:50:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
