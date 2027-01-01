@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-export type DockPanel = 'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null;
+export type DockPanel = 'saved' | 'recent' | 'conversations' | 'assistant' | null;
 
 interface UseDockControllerOptions {
   setChatThreadOpen: (open: boolean) => void;
