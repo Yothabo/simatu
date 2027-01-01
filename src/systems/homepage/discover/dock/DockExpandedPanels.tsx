@@ -1,6 +1,5 @@
-import React from 'react';
 import { FaCamera, FaImage } from 'react-icons/fa';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
 import CalendarPanel from './panels/calendar/CalendarPanel';
 import SmartChatPanel from './panels/smart-chat/SmartChatPanel';
