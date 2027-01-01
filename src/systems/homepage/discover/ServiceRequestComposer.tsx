@@ -516,12 +516,19 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-library-panel[aria-label="Calendar"]{display:flex;flex:1 1 auto;flex-direction:column;gap:24px;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:8px 5px 10px}.simatu-calendar-heading{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}.simatu-calendar-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}.simatu-calendar-heading .simatu-conversations-heading-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;color:var(--hp-color-text);font-size:15px}.simatu-calendar-heading .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-calendar-heading .simatu-conversation-options:hover{background:var(--hp-color-background)}
         
         .simatu-calendar-group{display:grid;gap:8px;min-width:0}
-        .simatu-calendar-month{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .simatu-calendar-month{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
+        .simatu-calendar-month .simatu-calendar-month-nav{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--hp-color-border);border-radius:50%;background:transparent;color:var(--hp-color-text);font:600 20px/1 var(--hp-font-family);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-calendar-month .simatu-calendar-month-nav:focus-visible,.simatu-calendar-day:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
+        .simatu-calendar-month .simatu-calendar-month-nav:active{transform:scale(.96)}
+        .simatu-calendar-month .simatu-activity-group-heading{justify-self:center;margin:0;text-align:center}
         .simatu-calendar-grid{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
         .simatu-calendar-grid th,.simatu-calendar-grid td{width:14.285%;padding:3px 0;text-align:center;vertical-align:middle}
-        .simatu-calendar-grid th{color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1.3 var(--hp-font-family)}
-        .simatu-calendar-grid td button{display:inline-grid;place-items:center;min-width:32px;min-height:32px;padding:0 5px}
-        .simatu-calendar-day-disabled{opacity:.28;cursor:not-allowed}
+        .simatu-calendar-grid th{height:24px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1.2 var(--hp-font-family);text-align:center}
+        .simatu-calendar-grid td{height:40px}
+        .simatu-calendar-grid td .simatu-calendar-day{position:relative;display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;min-width:36px;min-height:36px;margin:0 auto;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 11px/1 var(--hp-font-family);font-variant-numeric:tabular-nums;text-align:center;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-calendar-grid td .simatu-calendar-day[aria-pressed=true]{border-color:var(--hp-color-text);background:var(--hp-color-text);color:var(--hp-color-background)}
+        .simatu-calendar-grid td .simatu-calendar-day.is-booked:not([aria-pressed=true])::after{position:absolute;bottom:4px;left:50%;width:3px;height:3px;border-radius:50%;background:currentColor;content:"";transform:translateX(-50%)}
+        .simatu-calendar-grid td .simatu-calendar-day-disabled{opacity:.28;cursor:not-allowed}
         .simatu-calendar-editor{display:grid;gap:8px}
         .simatu-calendar-auth{display:grid;gap:8px}
         .simatu-calendar-auth input{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid var(--hp-color-border);border-radius:10px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.4 var(--hp-font-family)}
@@ -585,9 +592,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
               <div className="simatu-calendar-month">
-                <button type="button" className="simatu-activity-filter" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
+                <button type="button" className="simatu-calendar-month-nav" aria-label="Previous month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
                 <h3 className="simatu-activity-group-heading">{monthLabel}</h3>
-                <button type="button" className="simatu-activity-filter" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button>
+                <button type="button" className="simatu-calendar-month-nav" aria-label="Next month" onClick={() => setCalendarMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))}>›</button>
               </div>
               <table className="simatu-calendar-grid" aria-label={monthLabel + ' appointments'}>
                 <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <th key={day} scope="col">{day}</th>)}</tr></thead>
@@ -599,7 +606,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   const isPast = dateKey < todayCalendarDate;
                   const isDisabled = isPast && dayEntries.length === 0;
                   return <td key={weekday}>
-                    <button type="button" className={'simatu-activity-filter ' + (isDisabled ? 'simatu-calendar-day-disabled' : '')} aria-pressed={selectedCalendarDate === dateKey} disabled={isDisabled} onClick={() => selectCalendarDate(dateKey)}>{day}{dayEntries.length ? ' •' : ''}</button>
+                    <button type="button" className={'simatu-calendar-day' + (isDisabled ? ' simatu-calendar-day-disabled' : '') + (dayEntries.length ? ' is-booked' : '')} aria-label={new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + (dayEntries.length ? ', ' + dayEntries.length + (dayEntries.length === 1 ? ' appointment' : ' appointments') : '')} aria-pressed={selectedCalendarDate === dateKey} disabled={isDisabled} onClick={() => selectCalendarDate(dateKey)}>{day}</button>
                   </td>;
                 })}</tr>)}</tbody>
               </table>
