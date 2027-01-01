@@ -1,0 +1,9 @@
+/* Single source of truth for the Simatu visual language. */
+@import './colors.css';
+@import './spacing.css';
+@import './sizing.css';
+@import './typography.css';
+@import './effects.css';
+@import './motion.css';
+@import './breakpoints.css';
+@import './semantic.css';
