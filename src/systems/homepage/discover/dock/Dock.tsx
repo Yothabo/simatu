@@ -1,5 +1,5 @@
 import './Dock.css';
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FaCalendarAlt, FaCamera, FaComments, FaEllipsisH, FaImage, FaRandom, FaThLarge } from 'react-icons/fa';
 import { BsStars } from 'react-icons/bs';
 import ConversationPanel from './panels/provider-chats/ProviderChatsPanel';
@@ -12,6 +12,11 @@ import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import { DockPanelTabs } from './shared/DockPanelPrimitives';
+import { useDockController } from './hooks/useDockController';
+import { useDockVisibility } from './hooks/useDockVisibility';
+import { useDockInputSizing } from './hooks/useDockInputSizing';
+import { useDockInteractions } from './hooks/useDockInteractions';
+import { useDockComposerSubmission } from './hooks/useDockComposerSubmission';
 
 export interface ServiceRequestDraft {
   category: string;
@@ -64,11 +69,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [description, setDescription] = useState('');
   const discoveryPlaceholder = useMemo(() => getDiscoveryPlaceholder(category, subcategory), [category, subcategory]);
-  const [outgoingMessage, setOutgoingMessage] = useState('');
-  const outgoingMessageTimerRef = useRef<number | null>(null);
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
-  const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null>(null);
-  const assistantConversationOpen = dockPanel === 'assistant';
   const smartChat = useSmartChatConversations();
   const {
     assistantConversations,
@@ -82,273 +83,56 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     returnToAssistantList,
     finishAssistantReturn,
   } = smartChat;
+  const { dockPanel, dockPanelRef, dockAnimationRef, libraryPanelVisible, setDockPanelSmoothly } = useDockController({
+    setChatThreadOpen,
+    setAssistantThreadOpen,
+  });
+  const assistantConversationOpen = dockPanel === 'assistant';
   const conversationHistoryOpen = dockPanel === 'conversations';
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
-  const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const calendar = useClientCalendar(dockPanel === 'recent');
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
-  const { images, setImages, attachmentError, setAttachmentError, imagePreviews, addImages, removeImage, fileInputRef, cameraInputRef } = useChatAttachments();
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
-  const dockPanelRef = useRef<HTMLDivElement>(null);
-  const dockAnimationRef = useRef<Animation | null>(null);
-  const dockStartHeightRef = useRef<number | null>(null);
-  const scrollPositionsRef = useRef(new WeakMap<EventTarget, number>());
-  const [dockScrollHidden, setDockScrollHidden] = useState(false);
+  const { images, setImages, attachmentError, setAttachmentError, imagePreviews, addImages, removeImage, fileInputRef, cameraInputRef } = useChatAttachments();
 
-  useEffect(() => {
-    const handleScroll = (event: Event) => {
-      const eventTarget = event.target;
-      const target = eventTarget instanceof Document
-        ? eventTarget.scrollingElement
-        : eventTarget instanceof HTMLElement
-          ? eventTarget
-          : null;
-      if (!target || attachmentMenuRef.current?.contains(target)) return;
-      const currentTop = target.scrollTop;
-      const previousTop = scrollPositionsRef.current.get(target) ?? currentTop;
-      scrollPositionsRef.current.set(target, currentTop);
-      const delta = currentTop - previousTop;
-      if (Math.abs(delta) < 2) return;
-      // Scrolling the page/content down (scrollTop increases) hides the dock;
-      // scrolling back toward the top reveals it.
-      setDockScrollHidden(delta > 0);
-    };
-    const handleMoodboardScroll = (event: Event) => {
-      if (dockPanel) return;
-      const detail = (event as CustomEvent<{ hidden?: boolean }>).detail;
-      if (typeof detail?.hidden === 'boolean') setDockScrollHidden(detail.hidden);
-    };
-    document.addEventListener('scroll', handleScroll, true);
-    window.addEventListener('simatu:content-scroll-direction', handleMoodboardScroll);
-    return () => {
-      document.removeEventListener('scroll', handleScroll, true);
-      window.removeEventListener('simatu:content-scroll-direction', handleMoodboardScroll);
-    };
-  }, [dockPanel]);
-
-  useEffect(() => {
-    if (dockPanel) setDockScrollHidden(false);
-  }, [dockPanel]);
-  useEffect(() => () => {
-    if (outgoingMessageTimerRef.current !== null) window.clearTimeout(outgoingMessageTimerRef.current);
-  }, []);
-  useLayoutEffect(() => {
-    const input = messageInputRef.current;
-    if (!input) return;
-    const resizeInput = () => {
-      input.style.height = 'auto';
-      const styles = window.getComputedStyle(input);
-      const lineHeight = Number.parseFloat(styles.lineHeight) || 20;
-      const padding = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
-      const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
-      const maxHeight = Math.max(38, Math.min(120, visibleHeight * 0.22));
-      input.style.setProperty('--simatu-chat-input-max-height', `${maxHeight}px`);
-      const contentHeight = Math.max(lineHeight + padding, input.scrollHeight);
-      input.style.height = `${Math.min(contentHeight, maxHeight)}px`;
-      input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
-      input.scrollTop = input.scrollHeight;
-    };
-    resizeInput();
-    const viewport = window.visualViewport;
-    viewport?.addEventListener('resize', resizeInput);
-    viewport?.addEventListener('scroll', resizeInput);
-    window.addEventListener('resize', resizeInput);
-    return () => {
-      viewport?.removeEventListener('resize', resizeInput);
-      viewport?.removeEventListener('scroll', resizeInput);
-      window.removeEventListener('resize', resizeInput);
-    };
-  }, [description, dockPanel, chatThreadOpen]);
-
-  useEffect(() => {
-    const handleEditStart = (event: Event) => {
-      const detail = (event as CustomEvent<{ messageId: string; text: string }>).detail;
-      if (!detail?.messageId || typeof detail.text !== 'string') return;
-      setEditingChatMessageId(detail.messageId);
-      setDescription(detail.text);
-      setImages([]);
-      setAttachmentError('');
-      setChatAttachmentOpen(false);
-    };
-    window.addEventListener('simatu:chat-edit-start', handleEditStart);
-    return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
-  }, []);
-
+  const { dockScrollHidden } = useDockVisibility({ dockPanel, attachmentMenuRef, dockAnimationRef });
+  useDockInputSizing({ messageInputRef, description, dockPanel, chatThreadOpen });
+  useDockInteractions({
+    dockPanel,
+    chatAttachmentOpen,
+    attachmentMenuRef,
+    setDockPanelSmoothly,
+    setChatAttachmentOpen,
+    setEditingChatMessageId,
+    setDescription,
+    setImages,
+    setAttachmentError,
+  });
   const libraryPanelOpen = dockPanel === 'saved';
-
-
-  useLayoutEffect(() => {
-    const dock = attachmentMenuRef.current;
-    if (!dock) return;
-
-    const updateVisibleViewport = () => {
-      const viewport = window.visualViewport;
-      const visibleHeight = viewport?.height ?? window.innerHeight;
-      const visibleTop = viewport?.offsetTop ?? 0;
-      const bottomOffset = Math.max(8, window.innerHeight - visibleTop - visibleHeight + 8);
-      dock.style.setProperty('--simatu-visible-height', `${visibleHeight}px`);
-      dock.style.setProperty('--simatu-dock-bottom', `${bottomOffset}px`);
-      if (dock.querySelector('.simatu-attachment-expansion.is-open') && !dockAnimationRef.current) {
-        const frame = dock.querySelector<HTMLElement>('.simatu-attachment-expansion-inner');
-        const expansion = dock.querySelector<HTMLElement>('.simatu-attachment-expansion');
-        if (frame && expansion) expansion.style.height = `${frame.getBoundingClientRect().height}px`;
-      }
-    };
-
-    updateVisibleViewport();
-    window.addEventListener('resize', updateVisibleViewport);
-    window.visualViewport?.addEventListener('resize', updateVisibleViewport);
-    window.visualViewport?.addEventListener('scroll', updateVisibleViewport);
-
-    return () => {
-      window.removeEventListener('resize', updateVisibleViewport);
-      window.visualViewport?.removeEventListener('resize', updateVisibleViewport);
-      window.visualViewport?.removeEventListener('scroll', updateVisibleViewport);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (libraryPanelOpen) setLibraryPanelVisible(true);
-  }, [libraryPanelOpen]);
-
+  const { outgoingMessage, submit } = useDockComposerSubmission({
+    description,
+    images,
+    editingChatMessageId,
+    assistantConversationOpen,
+    conversationHistoryOpen,
+    chatThreadOpen,
+    sendAssistantMessage,
+    setDockPanelSmoothly,
+    setDescription,
+    setImages,
+    setAttachmentError,
+    setEditingChatMessageId,
+  });
   useEffect(() => {
     onLibraryPanelChange?.(libraryPanelVisible);
   }, [libraryPanelVisible, onLibraryPanelChange]);
-
-  const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null) => {
-    if (nextPanel !== 'conversations') setChatThreadOpen(false);
-    if (nextPanel !== 'assistant') setAssistantThreadOpen(false);
-    const element = dockPanelRef.current;
-    if (element) {
-      const currentHeight = element.getBoundingClientRect().height;
-      dockAnimationRef.current?.cancel();
-      dockAnimationRef.current = null;
-      element.style.height = `${currentHeight}px`;
-      dockStartHeightRef.current = currentHeight;
-    }
-    setDockPanel(nextPanel);
-  };
-
-  useLayoutEffect(() => {
-    const element = dockPanelRef.current;
-    if (!element) return;
-
-    const startHeight = dockStartHeightRef.current ?? element.getBoundingClientRect().height;
-    dockStartHeightRef.current = null;
-    const panelFrame = element.querySelector<HTMLElement>('.simatu-attachment-expansion-inner');
-    const targetHeight = (dockPanel) ? (panelFrame?.getBoundingClientRect().height ?? element.scrollHeight) : 0;
-    element.style.height = `${startHeight}px`;
-
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      element.style.height = `${targetHeight}px`;
-      if (!dockPanel) setLibraryPanelVisible(false);
-      return;
-    }
-
-    if (Math.abs(startHeight - targetHeight) < 1) {
-      element.style.height = `${targetHeight}px`;
-      if (!dockPanel) setLibraryPanelVisible(false);
-      return;
-    }
-
-    const animation = element.animate(
-      [{ height: `${startHeight}px` }, { height: `${targetHeight}px` }],
-      {
-        duration: (dockPanel) ? 320 : 220,
-        easing: dockPanel ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)',
-      }
-    );
-    dockAnimationRef.current = animation;
-
-    animation.onfinish = () => {
-      if (dockAnimationRef.current !== animation) return;
-      element.style.height = `${targetHeight}px`;
-      animation.cancel();
-      dockAnimationRef.current = null;
-      if (!dockPanel) setLibraryPanelVisible(false);
-    };
-
-    return () => {
-      if (dockAnimationRef.current !== animation) return;
-      const interruptedHeight = element.getBoundingClientRect().height;
-      animation.cancel();
-      element.style.height = `${interruptedHeight}px`;
-      dockAnimationRef.current = null;
-    };
-  }, [dockPanel]);
-
-  useEffect(() => {
-    if (!moreMenuOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMoreMenuOpen(false); };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [moreMenuOpen]);
-
-  useEffect(() => {
-    if (dockPanel !== 'attachments' && !chatAttachmentOpen) return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!attachmentMenuRef.current?.contains(event.target as Node)) {
-        if (dockPanel === 'attachments') setDockPanelSmoothly(null);
-        setChatAttachmentOpen(false);
-      }
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (dockPanel === 'attachments') setDockPanelSmoothly(null);
-        setChatAttachmentOpen(false);
-      }
-    };
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [dockPanel, chatAttachmentOpen]);
-
-  const playMessageCloudEffect = (message: string) => {
-    if (!message) return;
-    if (outgoingMessageTimerRef.current !== null) window.clearTimeout(outgoingMessageTimerRef.current);
-    setOutgoingMessage(message);
-    outgoingMessageTimerRef.current = window.setTimeout(() => {
-      setOutgoingMessage('');
-      outgoingMessageTimerRef.current = null;
-    }, 760);
-  };
-
-  const submit = () => {
-    const message = description.trim();
-    if (assistantConversationOpen || (!conversationHistoryOpen && !chatThreadOpen)) {
-      if (!message && !images.length) return;
-      sendAssistantMessage(message, images);
-      playMessageCloudEffect(message);
-      setDescription('');
-      setImages([]);
-      setAttachmentError('');
-      if (!assistantConversationOpen) setDockPanelSmoothly('assistant');
-      return;
-    }
-    if (conversationHistoryOpen && chatThreadOpen) {
-      if (editingChatMessageId) {
-        window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: editingChatMessageId, text: message } }));
-        setEditingChatMessageId(null);
-        setDescription('');
-        return;
-      }
-      if (!message && !images.length) return;
-      window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: { text: message, attachments: images } }));
-      playMessageCloudEffect(message);
-      setDescription('');
-      setImages([]);
-      setAttachmentError('');
-    }
-  };
 
   const exploreRandomly = () => {
     if (onExploreRandomly) onExploreRandomly();
     else window.dispatchEvent(new CustomEvent('simatu:explore-randomly'));
   };
+
 
   return (
     <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}${dockScrollHidden && !dockPanel ? ' is-scroll-hidden' : ''}`} ref={attachmentMenuRef}>
