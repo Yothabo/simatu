@@ -11,7 +11,7 @@ import ChatComposer from './composer/ChatComposer';
 import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
 import { useClientCalendar } from './panels/calendar/useClientCalendar';
-import { DockPanelTabs } from '../DockPanelPrimitives';
+import { DockPanelTabs } from './shared/DockPanelPrimitives';
 
 export interface ServiceRequestDraft {
   category: string;
