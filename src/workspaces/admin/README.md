@@ -1,19 +1,15 @@
 # Admin workspace
 
-The admin workspace is the platform-governance experience. It is not a provider workspace and must not be used for ordinary provider self-service.
+The Admin workspace owns platform governance, service taxonomy management, provider oversight and administrative workflows.
 
-## Responsibilities
+## Visual system
 
-- Platform administrator authentication and privileged session management.
-- Service taxonomy governance and publication.
-- Provider verification, discoverability and service eligibility decisions.
-- Safety, complaints, moderation, appeals and abuse controls.
-- Platform configuration, operational oversight and audit review.
+Admin uses the central Simatu design system at `src/design-system/foundations`. The homepage established the visual language and is the source of truth for palette, typography, spacing, sizing, motion, effects and responsive foundations.
 
-## Current implementation locations
+Admin-specific components may expose Admin workflow behavior and composition, but they must use the central semantic tokens. Do not introduce an Admin-only palette, font family, spacing scale, radius system or theme.
 
-The public entrypoint in `index.ts` composes the existing Super Admin page from `src/pages/admin`. Admin authentication and feature modules remain under `src/features/admin` during the gradual migration.
+The `design-system/index.ts` file is a compatibility entrypoint for Admin-owned components. It is not a separate visual system. Existing Admin styles still use `--admin-*` aliases while those consumers are migrated to `--simatu-*`.
 
-## Authority boundary
+## Authority
 
-Admin-only actions must be authorised by the server against the platform administrator identity and recorded where they change material platform state. Provider accounts cannot grant themselves admin privileges or self-approve verification/publication.
+Admin controls platform governance. Provider self-service and client discovery must not import Admin workflows or inherit Admin authorization logic.
