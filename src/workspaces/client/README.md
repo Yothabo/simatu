@@ -14,7 +14,7 @@ The client workspace is the service-seeker experience.
 
 ## Current implementation locations
 
-The public entrypoint in `index.ts` composes existing client pages from `src/systems/homepage`. Moodboard and dock internals remain feature-owned under `src/systems/homepage/discover` while the gradual migration proceeds.
+The public entrypoint in `index.ts` composes client-owned pages from `pages/`. The Moodboard and dock remain reusable discovery-system modules under `src/systems/homepage/discover` while their client-facing orchestration is migrated.
 
 ## Boundary
 
