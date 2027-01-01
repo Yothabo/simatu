@@ -1624,6 +1624,16 @@
           "changedFiles": [
             "src/workspaces/client/index.ts"
           ]
+        },
+        {
+          "note": "Build and TypeScript passed after removing the stale client CSS import. The new design-system regression test then exposed a Vitest URL-scheme issue from using new URL(import.meta.url) under the configured runner. Updated fixture loading to resolve repository-root paths with node:path; this is test harness plumbing only, not an application change. Re-running full verification.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T23:44:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; production build passed in prior run; test fixture path corrected; full verification pending",
+          "changedFiles": [
+            "tests/unit/design-system-central-foundations.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -1935,7 +1945,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T23:38:00+02:00",
+      "updatedAt": "2027-01-01T23:44:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
