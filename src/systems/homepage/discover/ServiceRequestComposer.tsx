@@ -17,7 +17,18 @@ type RecentCategory = { id: string; category: string; title: string; image: stri
 type CalendarNotification = { id: string; title: string; message: string; createdAt: string; readAt: string | null };
 type CalendarEntry = { id: string; type: 'personal_plan' | 'provider_booking'; title: string; description: string; startsAt: string; endsAt: string | null; timezone: string; reminderMinutesBefore: number | null; status: string; sourceBookingId: string | null; providerName: string | null; serviceName: string | null; bookedAt: string | null; createdAt: string; updatedAt: string };
 
-const askContextPrompts = [\n  'Tell me what service you need and where.',\n  'Finding the right service provider for you…',\n  'Comparing prices, reviews and availability…',\n  'I can help negotiate a price within your budget.',\n  'Let’s find a time and set up your appointment.',\n  'Ready when you are — I can help you book.',\n  'Attach photos so providers can understand the job.',\n  'Example: Find artisans from R100–R500 and negotiate within my budget.',\n];\n\nconst defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
+const askContextPrompts = [
+  'Tell me what service you need and where.',
+  'Finding the right service provider for you…',
+  'Comparing prices, reviews and availability…',
+  'I can help negotiate a price within your budget.',
+  'Let’s find a time and set up your appointment.',
+  'Ready when you are — I can help you book.',
+  'Attach photos so providers can understand the job.',
+  'Example: Find artisans from R100–R500 and negotiate within my budget.',
+];
+
+const defaultCalendarTime = () => new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
 const formatCalendarTime = (value: string, timezone: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
 const calendarDateKey = (value: string, timezone: string) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).format(new Date(value));
 const formatCalendarStatus = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -47,7 +58,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
   const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
-  const [assistantProcessing, setAssistantProcessing] = useState(false);\n  const [askContextIndex, setAskContextIndex] = useState(0);
+  const [assistantProcessing, setAssistantProcessing] = useState(false);
+  const [askContextIndex, setAskContextIndex] = useState(0);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const [libraryPanelVisible, setLibraryPanelVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -117,7 +129,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
   }, []);
 
-  useEffect(() => {\n    if (dockPanel === 'conversations' && chatThreadOpen) return;\n    const interval = window.setInterval(() => setAskContextIndex((index) => (index + 1) % askContextPrompts.length), 3600);\n    return () => window.clearInterval(interval);\n  }, [dockPanel, chatThreadOpen]);\n\n  const hasDraft = Boolean(description.trim() || images.length);
+  useEffect(() => {
+    if (dockPanel === 'conversations' && chatThreadOpen) return;
+    const interval = window.setInterval(() => setAskContextIndex((index) => (index + 1) % askContextPrompts.length), 3600);
+    return () => window.clearInterval(interval);
+  }, [dockPanel, chatThreadOpen]);
+
+  const hasDraft = Boolean(description.trim() || images.length);
   const libraryPanelOpen = dockPanel === 'saved';
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay();
@@ -439,7 +457,9 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         setDescription('');
         return;
       }
+      if (assistantProcessing) return;
       if (!message && !images.length) return;
+      setAssistantProcessing(true);
       window.dispatchEvent(new CustomEvent('simatu:chat-send', { detail: { text: message, attachments: images } }));
       setDescription('');
       setImages([]);
@@ -452,7 +472,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
   };
 
-  const stopAssistant = () => {\n    window.dispatchEvent(new CustomEvent('simatu:chat-stop'));\n    setAssistantProcessing(false);\n  };\n\n  const exploreRandomly = () => {
+  const stopAssistant = () => {
+    window.dispatchEvent(new CustomEvent('simatu:chat-stop'));
+    setAssistantProcessing(false);
+  };
+
+  const exploreRandomly = () => {
     if (onExploreRandomly) onExploreRandomly();
     else window.dispatchEvent(new CustomEvent('simatu:explore-randomly'));
   };
