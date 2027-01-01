@@ -6,14 +6,22 @@ import ScrollToHash from './components/ScrollToHash';
 import { useTouchSelection } from '../shared/hooks/useTouchSelection';
 
 const DiscoveryPage = React.lazy(
-  () => import('../systems/homepage').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
+  () => import('../workspaces/client').then(({ DiscoveryPage }) => ({ default: DiscoveryPage }))
+);
+const ActivityHistoryPage = React.lazy(
+  () => import('../workspaces/client').then(({ ActivityHistoryPage }) => ({ default: ActivityHistoryPage }))
+);
+const ClientAccountPages = React.lazy(
+  () => import('../workspaces/client').then(({ ClientAccountPages }) => ({ default: ClientAccountPages }))
+);
+const SafetyServicesPage = React.lazy(
+  () => import('../workspaces/client').then(({ SafetyServicesPage }) => ({ default: SafetyServicesPage }))
+);
+const AdminPage = React.lazy(
+  () => import('../workspaces/admin').then(({ AdminPage }) => ({ default: AdminPage }))
 );
 const NotFound = React.lazy(() => import('../pages/NotFound'));
 const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
-const AdminPage = React.lazy(() => import('../pages/admin/AdminPage'));
-const ActivityHistoryPage = React.lazy(() => import('../systems/homepage/pages/ActivityHistoryPage'));
-const ClientAccountPages = React.lazy(() => import('../systems/homepage/pages/ClientAccountPages'));
-const SafetyServicesPage = React.lazy(() => import('../systems/homepage/pages/SafetyServicesPage'));
 
 function RouteLoadingFallback() {
   return (
