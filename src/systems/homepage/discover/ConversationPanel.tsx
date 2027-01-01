@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import DockPanelHeader from './DockPanelHeader';
+import { DockPanelBody } from './DockPanelPrimitives';
 import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 
 type ChatMessageAttachment = { name: string; type: string; url: string };
@@ -227,12 +228,12 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
     <section className={`simatu-conversations-panel ${threadOpen ? "is-thread-open" : ""}`} aria-label="Chats">
       <style>{`
         .simatu-conversations-panel{position:relative;display:block;width:100%;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));min-width:0;overflow:hidden;padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
-        .simatu-conversations-view{position:absolute;top:4px;bottom:8px;left:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;overflow-y:auto;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
+        .simatu-conversations-view{position:absolute;top:4px;bottom:8px;left:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;overscroll-behavior:contain;background:var(--hp-color-surface);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
         .simatu-conversations-view.is-list{transform:translateX(0)}
         .simatu-conversations-view.is-thread{transform:translateX(calc(100% + 4px))}
         .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-list{transform:translateX(calc(-100% - 4px))}
         .simatu-conversations-panel.is-thread-open .simatu-conversations-view.is-thread{transform:translateX(0)}
-        .simatu-conversation-list{flex:1;align-content:start}
+        .simatu-conversation-list{flex:1;align-content:start}.simatu-conversation-list-body{flex:1 1 auto;min-height:0;overflow-y:auto}
         @media(prefers-reduced-motion:reduce){.simatu-conversations-view{transition:none}}
         .simatu-conversations-heading{display:flex;align-items:center;gap:4px;min-height:42px;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
         .simatu-conversations-heading h2{margin:0;font:var(--hp-font-weight-semibold) 11px/1.3 var(--hp-font-family)}
@@ -256,7 +257,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         .simatu-conversation-unread{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#8aa89b;color:#fff;font:var(--hp-font-weight-semibold) 8px/1 var(--hp-font-family)}
         .simatu-conversation-status .is-sent,.simatu-conversation-status .is-delivered,.simatu-conversation-message-meta .is-sent,.simatu-conversation-message-meta .is-delivered{color:var(--hp-color-text-muted)}
         .simatu-conversation-status .is-read,.simatu-conversation-message-meta .is-read{color:#53bdeb}
-        .simatu-conversation-thread{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;flex:1;min-width:0;min-height:0}
+        .simatu-conversation-thread{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;min-height:0}
         .simatu-conversation-thread-heading{display:flex;align-items:center;gap:4px;min-width:0;padding:2px 4px 9px;border-bottom:1px solid var(--hp-color-border)}
         .simatu-conversation-back{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
          .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}
@@ -286,7 +287,8 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
 
       <div className={`simatu-conversations-view is-list ${threadOpen ? "" : "is-current"}`} aria-hidden={threadOpen}>
         <DockPanelHeader icon={<FaComments />} title="Chats" optionsLabel="Chat list options" />
-        <nav className="simatu-conversation-list" aria-label="Chats">
+        <DockPanelBody className="simatu-conversation-list-body">
+          <nav className="simatu-conversation-list" aria-label="Chats">
           {conversations.map((conversation) => {
             const lastMessage = conversation.messages[conversation.messages.length - 1];
             return <button key={conversation.id} type="button" className="simatu-conversation-item" onClick={() => selectConversation(conversation.id)} tabIndex={threadOpen ? -1 : 0}>
@@ -303,16 +305,17 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
               </span>
             </button>;
           })}
-        </nav>
+          </nav>
+        </DockPanelBody>
       </div>
       <div className={`simatu-conversations-view is-thread ${threadOpen ? "is-current" : ""}`} aria-hidden={!threadOpen}>
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.provider + " conversation"}>
-          <header className="simatu-conversation-thread-heading">
-            <button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>
-            <strong>{activeConversation.provider}</strong>
-            <button type="button" className="simatu-conversation-options" aria-label="Chat options" title="Chat options"><FaEllipsisV aria-hidden="true" /></button>
-          </header>
-          <div className="simatu-conversation-messages" role="log" aria-label="Messages">
+          <DockPanelHeader
+            title={activeConversation.provider}
+            leading={<button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
+            action={<button type="button" className="simatu-dock-panel-header-options" aria-label="Chat options" title="Chat options"><FaEllipsisV aria-hidden="true" /></button>}
+          />
+          <DockPanelBody className="simatu-conversation-messages" role="log" ariaLabel="Messages">
             {activeConversation.messages.map((message) => {
               const editable = message.sender === 'client' && !message.deleted && Boolean(message.createdAt) && Date.now() - (message.createdAt || 0) <= 5 * 60 * 1000;
               const canManage = message.sender === 'client' && !message.deleted;
@@ -328,7 +331,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
               </div>;
             })}
             {requestStatus && <div className="simatu-conversation-request-status" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" /><span>{requestStatus}</span><span className="status-dots" aria-hidden="true"><i /><i /><i /></span></div>}
-          </div>
+          </DockPanelBody>
         </section>}
       </div>
     </section>
