@@ -101,11 +101,14 @@ describe('Moodboard taxonomy', () => {
   });
 
   it('renders Moodboard tiles from bundled taxonomy when the optional database overlay fails', () => {
-    const moodboard = readFileSync(resolve(process.cwd(), 'src/systems/homepage/discover/KineticMoodboard.tsx'), 'utf8');
+    const moodboard = [
+      readFileSync(resolve(process.cwd(), 'src/systems/homepage/discover/moodboard/KineticMoodboard.tsx'), 'utf8'),
+      readFileSync(resolve(process.cwd(), 'src/systems/homepage/discover/moodboard/hooks/useMoodboardTaxonomy.ts'), 'utf8'),
+    ].join('\n');
     expect(moodboard).toContain('useState<MoodboardItem[]>(DISCOVERY_MARKETS)');
     expect(moodboard).toContain('DISCOVERY_SUBCATEGORIES');
     expect(moodboard).toContain("fetch('/api/moodboard-taxonomy'");
-    expect(moodboard).toContain('bundled taxonomy is the complete availability fallback.');
+    expect(moodboard).toContain('bundled taxonomy remains complete when optional metadata is unavailable.');
     expect(moodboard).not.toContain('/api/marketplace-discovery-tiles');
     expect(moodboard).not.toContain('Service discovery is temporarily unavailable');
   });
