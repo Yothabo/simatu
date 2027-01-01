@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clientSupabase } from '../../../utils/client-supabase';
-import { FaBell, FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
+import { FaBookmark, FaCalendarAlt, FaCamera, FaChevronLeft, FaChevronRight, FaComments, FaEllipsisV, FaImage, FaPaperPlane, FaPaperclip, FaRandom, FaThLarge, FaUserCircle } from 'react-icons/fa';
 import { WiStars } from 'react-icons/wi';
 import ConversationPanel from './ConversationPanel';
 
@@ -44,7 +44,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const [images, setImages] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState('');
   const [editingChatMessageId, setEditingChatMessageId] = useState<string | null>(null);
-  const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | null>(null);
+  const [dockPanel, setDockPanel] = useState<'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null>(null);
+  const assistantConversationOpen = dockPanel === 'assistant';
+  const [assistantMessages, setAssistantMessages] = useState<Array<{ id: string; text: string; attachments: Array<{ name: string; url: string }>; createdAt: number }>>([]);
+  const assistantAttachmentUrlsRef = useRef<string[]>([]);
   const conversationHistoryOpen = dockPanel === 'conversations';
   const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [askFeedback, setAskFeedback] = useState('');
@@ -336,7 +339,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     onLibraryPanelChange?.(libraryPanelVisible);
   }, [libraryPanelVisible, onLibraryPanelChange]);
 
-  const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | null) => {
+  const setDockPanelSmoothly = (nextPanel: 'attachments' | 'saved' | 'recent' | 'conversations' | 'assistant' | null) => {
     if (nextPanel !== 'conversations') setChatThreadOpen(false);
     const element = dockPanelRef.current;
     if (element) {
@@ -438,8 +441,22 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   };
 
   const submit = () => {
+    const message = description.trim();
+    if (assistantConversationOpen || (!conversationHistoryOpen && !chatThreadOpen)) {
+      if (!message && !images.length) return;
+      const attachments = images.map((file) => {
+        const url = URL.createObjectURL(file);
+        assistantAttachmentUrlsRef.current.push(url);
+        return { name: file.name, url };
+      });
+      setAssistantMessages((current) => [...current, { id: `assistant-request-${Date.now()}-${current.length}`, text: message, attachments, createdAt: Date.now() }]);
+      setDescription('');
+      setImages([]);
+      setAttachmentError('');
+      if (!assistantConversationOpen) setDockPanelSmoothly('assistant');
+      return;
+    }
     if (conversationHistoryOpen && chatThreadOpen) {
-      const message = description.trim();
       if (editingChatMessageId) {
         window.dispatchEvent(new CustomEvent('simatu:chat-edit-save', { detail: { messageId: editingChatMessageId, text: message } }));
         setEditingChatMessageId(null);
@@ -451,28 +468,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       setDescription('');
       setImages([]);
       setAttachmentError('');
-      return;
     }
-    if (!hasDraft) return;
-    const request = { category, subcategory, description: description.trim(), images };
-    setAskFeedback('');
-    if (requestStatusTimerRef.current) clearTimeout(requestStatusTimerRef.current);
-    setRequestStatus('Sending your request…');
-    if (onSubmit) onSubmit(request);
-    else window.dispatchEvent(new CustomEvent('simatu:service-request-submit', { detail: request }));
-    setDescription('');
-    setImages([]);
-    requestStatusTimerRef.current = setTimeout(() => {
-      setRequestStatus('Checking Simatu Intelligence…');
-      requestStatusTimerRef.current = setTimeout(() => {
-        setRequestStatus('Retrying connection…');
-        requestStatusTimerRef.current = setTimeout(() => {
-          setRequestStatus('');
-          setAskFeedback("Simatu Intelligence isn't configured yet. I couldn't process that request.");
-          requestStatusTimerRef.current = null;
-        }, 850);
-      }, 700);
-    }, 500);
   };
 
   const exploreRandomly = () => {
@@ -483,7 +479,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   return (
     <div className={`simatu-client-dock ${dockPanel ? 'is-expanded' : ''}`} ref={attachmentMenuRef}>
       <style>{`
-        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}.simatu-client-dock.is-expanded{height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));display:flex;flex-direction:column}.simatu-client-dock.is-expanded>.simatu-request-area{flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-library-panel,.simatu-client-dock.is-expanded>.simatu-conversations-panel{flex:1 1 auto;min-height:0}
+        .simatu-client-dock{position:fixed;z-index:20;left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom),var(--simatu-dock-bottom,8px));display:flex;flex-direction:column;width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:0;margin:0;padding:10px;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;border:1px solid var(--hp-color-border-strong);border-radius:24px;background:var(--hp-color-surface);box-shadow:0 12px 36px rgba(0,0,0,.2);color:var(--hp-color-text);transform:translateX(-50%)}.simatu-client-dock.is-expanded{height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));min-height:min(680px,calc(var(--simatu-visible-height,100dvh) - 16px));display:flex;flex-direction:column}.simatu-client-dock.is-expanded>.simatu-request-area{flex:0 0 auto;margin-top:auto}.simatu-client-dock.is-expanded>.simatu-library-panel,.simatu-client-dock.is-expanded>.simatu-conversations-panel,.simatu-client-dock.is-expanded>.simatu-assistant-panel{flex:1 1 auto;min-height:0}
         .simatu-request-status{display:flex;align-items:center;gap:8px;margin:0 8px 5px;padding:7px 10px;border:1px solid var(--hp-color-border);border-radius:10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 10px/1.3 var(--hp-font-family)}.simatu-request-status-spinner{width:11px;height:11px;flex:0 0 11px;border:1.5px solid var(--hp-color-border-strong);border-top-color:var(--hp-color-text);border-radius:50%;animation:simatu-request-spin .7s linear infinite}@keyframes simatu-request-spin{to{transform:rotate(360deg)}}.simatu-request-status-dots{display:flex;gap:3px;margin-left:auto}.simatu-request-status-dots i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:simatu-request-dot 1s ease-in-out infinite}.simatu-request-status-dots i:nth-child(2){animation-delay:.15s}.simatu-request-status-dots i:nth-child(3){animation-delay:.3s}@keyframes simatu-request-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.simatu-request-status-spinner,.simatu-request-status-dots i{animation:none}}
         .simatu-request-row{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:54px;padding:3px 5px 11px;border:0;border-radius:16px;background:transparent;box-shadow:none;box-sizing:border-box}
         .simatu-request-input{display:block;align-self:flex-end;flex:1 1 0%;flex-shrink:0;min-width:0;height:38px;max-height:min(180px,30dvh);min-height:38px;margin:0;padding:10px 8px!important;box-sizing:border-box;resize:none;overflow-x:hidden;overflow-y:auto;line-height:1.4;border:0;outline:0;background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.4 var(--hp-font-family)}
@@ -538,7 +534,20 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-                .simatu-library-panel{max-height:none;overflow:visible;padding:8px 5px 10px}
+                .simatu-assistant-panel{display:flex;flex-direction:column;min-width:0;min-height:0;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
+        .simatu-assistant-panel>.simatu-conversations-heading{flex:0 0 auto}
+        .simatu-assistant-preview-label{margin-left:auto;padding:4px 8px;border:1px solid var(--hp-color-border);border-radius:999px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 8px/1 var(--hp-font-family)}
+        .simatu-assistant-messages{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-end;gap:9px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 5px}
+        .simatu-assistant-intro{align-self:flex-start;max-width:88%;margin:0;padding:11px 12px;border:1px solid var(--hp-color-border);border-radius:13px;border-bottom-left-radius:4px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 10px/1.5 var(--hp-font-family)}
+        .simatu-assistant-message{display:grid;gap:5px;max-width:86%;padding:9px 11px;border-radius:13px;border-bottom-right-radius:4px;background:var(--hp-color-text);color:var(--hp-color-background);font:var(--hp-font-weight-regular) 10px/1.45 var(--hp-font-family);overflow-wrap:anywhere}
+        .simatu-assistant-message p{margin:0;white-space:pre-wrap}
+        .simatu-assistant-message time{justify-self:end;font-size:8px;opacity:.7}
+        .simatu-assistant-message-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:5px}
+        .simatu-assistant-message-media figure{min-width:0;margin:0}
+        .simatu-assistant-message-media img{display:block;width:100%;max-height:150px;aspect-ratio:1/1;object-fit:cover;border-radius:7px}
+        .simatu-assistant-message-media figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;opacity:.75}
+        .simatu-assistant-unavailable{flex:0 0 auto;margin:4px 5px 7px;padding:8px 10px;border:1px solid var(--hp-color-border);border-radius:10px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.4 var(--hp-font-family)}
+        .simatu-library-panel{max-height:none;overflow:visible;padding:8px 5px 10px}
         .simatu-library-heading{display:flex;align-items:center;gap:8px;margin:0 4px 9px;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-sm)/1.3 var(--hp-font-family)}
         .simatu-library-heading svg{flex:0 0 auto;font-size:14px;color:var(--hp-color-text-muted)}
         .simatu-library-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -617,6 +626,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             {savedDiscoveries.length ? <div className="simatu-library-list">{savedDiscoveries.slice(0, 8).map((item) => <button type="button" key={item.id} className="simatu-library-item" onClick={() => { onSavedDiscoverySelect?.(item); setDockPanelSmoothly(null); }}><img src={item.image} alt="" loading="lazy"/><span>{item.title}</span></button>)}</div> : <p className="simatu-library-empty">Services you save will appear here.</p>}
           </div>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
+          {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Ask Simatu conversation">
+            <header className="simatu-conversations-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><WiStars /></span><h2>Ask Simatu</h2><span className="simatu-assistant-preview-label">Preview</span></header>
+            <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with Simatu">
+              {assistantMessages.length === 0 && <p className="simatu-assistant-intro">Tell me what service you need. You can describe the style, timing, location and budget, and attach reference photos.</p>}
+              {assistantMessages.map((message) => <article className="simatu-assistant-message" key={message.id}>
+                {message.text && <p>{message.text}</p>}
+                {message.attachments.length > 0 && <div className="simatu-assistant-message-media">{message.attachments.map((attachment) => <figure key={attachment.url}><img src={attachment.url} alt={attachment.name} /><figcaption>{attachment.name}</figcaption></figure>)}</div>}
+                <time>{new Date(message.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
+              </article>)}
+            </div>
+            <p className="simatu-assistant-unavailable" role="status">Your messages stay visible in this session, but Simatu Intelligence is not connected yet. I have not analysed your request or searched for providers.</p>
+          </section>
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
@@ -667,33 +688,32 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>
 
       <div className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen)}>
-      {conversationHistoryOpen && <div className="simatu-chat-attachment-slot">
-        {chatThreadOpen && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
+      {(conversationHistoryOpen || assistantConversationOpen) && <div className="simatu-chat-attachment-slot">
+        {(chatThreadOpen || assistantConversationOpen) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
           <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
         </div>}
-        {chatThreadOpen && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
+        {(chatThreadOpen || assistantConversationOpen) && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
           {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
             <img src={url} alt={file.name} />
             <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
           </div>)}
         </div>}
-        {chatThreadOpen && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
+        {(chatThreadOpen || assistantConversationOpen) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
       </div>}
-      {!chatThreadOpen && requestStatus && <div className="simatu-request-status" role="status" aria-live="polite"><span className="simatu-request-status-spinner" aria-hidden="true" /><span>{requestStatus}</span><span className="simatu-request-status-dots" aria-hidden="true"><i /><i /><i /></span></div>}
-      <div className={`simatu-request-row ${conversationHistoryOpen && chatThreadOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
+      <div className={`simatu-request-row ${conversationHistoryOpen && chatThreadOpen || assistantConversationOpen ? 'is-chat-composer' : ''} ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Ask Simatu">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
-        {conversationHistoryOpen && chatThreadOpen && <div className="simatu-attachment-wrap">
+        {(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) && <div className="simatu-attachment-wrap">
           <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
         </div>}
         <span className="simatu-ask-ai-icon" aria-hidden="true"><span className="simatu-ask-ai-icon-layer is-visible"><WiStars /></span></span>
-        <textarea ref={messageInputRef} className={`simatu-request-input ${conversationHistoryOpen && chatThreadOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => { setDescription(event.target.value); setAskFeedback(''); }} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : (askFeedback || 'Tell Simatu what service you need...')} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+        <textarea ref={messageInputRef} className={`simatu-request-input ${conversationHistoryOpen && chatThreadOpen || assistantConversationOpen ? 'is-chat-input' : ''}`} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Tell me what you need...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
         {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
-        {(conversationHistoryOpen && chatThreadOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={dockPanel === 'conversations' && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
+        {(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen ? Boolean(description.trim() || images.length || editingChatMessageId) : hasDraft) && <button type="button" className="simatu-dock-action simatu-send" onClick={submit} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : assistantConversationOpen ? 'Send to Simatu' : 'Send request'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
       </div>
 
-      {imagePreviews.length > 0 && !(conversationHistoryOpen && chatThreadOpen) && <div className="simatu-dock-preview" aria-live="polite">
+      {imagePreviews.length > 0 && !(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) && <div className="simatu-dock-preview" aria-live="polite">
         {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
           <img src={url} alt={file.name} />
           <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
@@ -705,8 +725,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         <button type="button" className="simatu-nav-button" aria-label={category ? 'Return to Moodboard' : 'Explore randomly'} onClick={category ? onHome : exploreRandomly}>{category ? <FaThLarge aria-hidden="true" /> : <FaRandom aria-hidden="true" />}</button>
         <button type="button" className="simatu-nav-button" aria-label="Calendar" title="Calendar" aria-expanded={dockPanel === 'recent'} onClick={() => setDockPanelSmoothly(dockPanel === 'recent' ? null : 'recent')}><FaCalendarAlt aria-hidden="true" /></button>
         <button type="button" className="simatu-nav-button" aria-label="Conversations" title="Conversations" aria-expanded={dockPanel === 'conversations'} onClick={() => setDockPanelSmoothly(dockPanel === 'conversations' ? null : 'conversations')}><FaComments aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Notifications" title="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>
-        <button type="button" className="simatu-nav-button" aria-label="Profile" title="Profile" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Ask Simatu" title="Ask Simatu" aria-expanded={assistantConversationOpen} onClick={() => setDockPanelSmoothly(assistantConversationOpen ? null : 'assistant')}><WiStars aria-hidden="true" /></button>
+        <button type="button" className="simatu-nav-button" aria-label="Me" title="Me" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-profile'))}><FaUserCircle aria-hidden="true" /></button>
       </nav>
     </div>
   );
