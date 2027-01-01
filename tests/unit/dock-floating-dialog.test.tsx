@@ -140,11 +140,14 @@ describe('shared anchored floating dialog', () => {
     expect(screen.queryByRole('dialog', { name: 'Test dialog' })).not.toBeInTheDocument();
   });
 
-  it('keeps the send control visibly inactive until it has content or an edit to save', () => {
-    expect(composer).toContain("disabled={!(description.trim() || images.length || editingChatMessageId)}");
+  it('renders the send control only when the text area contains non-whitespace text', () => {
+    expect(composer).toContain("{description.trim().length > 0 && <button type=\"button\" className=\"simatu-dock-action simatu-send\"");
+    expect(composer).toContain("description.trim().length > 0 ? 'is-composing has-send-action' : ''");
     const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
-    expect(composerCss).toContain('.simatu-send:disabled{color:var(--dock-icon-muted);opacity:.42;cursor:not-allowed}');
-    expect(composerCss).toContain('.simatu-send:hover:not(:disabled)');
+    expect(composerCss).toContain('.simatu-chat-composer-shell{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);');
+    expect(composerCss).toContain('.simatu-chat-composer-shell.has-send-action{grid-template-columns:38px minmax(0,1fr) 36px}');
+    expect(composerCss).toContain('.simatu-chat-composer-shell.has-send-action{grid-template-columns:34px minmax(0,1fr) 34px}');
+    expect(composerCss).not.toContain('.simatu-send:disabled');
   });
 
   it('uses the centralized muted and active icon colors across dock controls', () => {
