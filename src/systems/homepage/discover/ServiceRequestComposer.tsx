@@ -645,7 +645,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-attachment-expansion-inner{display:flex;flex:1 1 auto;flex-direction:column;height:auto;min-height:0;overflow-y:hidden;overscroll-behavior:contain}
         .simatu-attachment-expansion-inner{touch-action:pan-y}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px}
-        .simatu-chat-attachment-slot{position:absolute;z-index:60;left:0;right:0;bottom:calc(100% + 9px);display:flex;flex-direction:column;align-items:stretch;min-height:0;pointer-events:none}
+        .simatu-chat-attachment-slot{position:absolute;z-index:60;left:0;right:0;bottom:calc(100% + 9px);display:flex;flex-direction:column;align-items:flex-start;min-height:0;pointer-events:none}
         .simatu-request-area{position:relative;z-index:50}.simatu-chat-attachment-slot .simatu-attachment-menu{position:relative;z-index:61;width:max-content;max-width:100%;isolation:isolate;pointer-events:auto}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{position:relative;z-index:1}.simatu-request-row.is-chat-composer .simatu-attachment-wrap,.simatu-request-row.is-chat-composer .simatu-send{position:relative;z-index:9}
         .simatu-chat-attachment-preview{display:flex;flex-wrap:wrap;gap:9px;overflow:visible;padding:10px 8px 9px}
         .simatu-chat-attachment-preview .simatu-dock-image{position:relative;flex:0 0 64px;width:64px;height:64px;overflow:visible}
@@ -863,23 +863,23 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       </div>
 
       <DockPanelFooter className={`simatu-request-area ${dockPanel ? 'is-dock-panel' : ''} ${libraryPanelOpen || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen) || (conversationHistoryOpen && !chatThreadOpen) ? 'is-panel-reserved' : ''}`} aria-hidden={libraryPanelOpen || (conversationHistoryOpen && !chatThreadOpen) || (libraryPanelVisible && !conversationHistoryOpen && !assistantConversationOpen)}>
-      {(conversationHistoryOpen || assistantConversationOpen || dockPanel === null) && <div className="simatu-chat-attachment-slot">
-        {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
-          <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
-          <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
-        </div>}
-        {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
-          {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
-            <img src={url} alt={file.name} />
-            <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
-          </div>)}
-        </div>}
-        {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
-      </div>}
       <div className={`simatu-request-row is-chat-composer ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => addImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => addImages(event.target.files)} aria-label="Take a photo" />
         <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
+          {(conversationHistoryOpen || assistantConversationOpen || dockPanel === null) && <div className="simatu-chat-attachment-slot">
+            {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && chatAttachmentOpen && <div className="simatu-attachment-menu simatu-chat-attachment-menu" role="menu" aria-label="Add an attachment">
+              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
+              <button type="button" role="menuitem" className="simatu-attachment-option" onClick={() => { setChatAttachmentOpen(false); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
+            </div>}
+            {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && imagePreviews.length > 0 && <div className="simatu-dock-preview simatu-chat-attachment-preview" aria-label="Selected photos">
+              {imagePreviews.map(({ file, url }, index) => <div className="simatu-dock-image" key={file.name + file.lastModified + index}>
+                <img src={url} alt={file.name} />
+                <button type="button" onClick={() => removeImage(index)} aria-label={'Remove ' + file.name}>×</button>
+              </div>)}
+            </div>}
+            {(chatThreadOpen || (assistantConversationOpen && assistantThreadOpen) || dockPanel === null) && attachmentError && <p className="simatu-chat-attachment-error" role="alert">{attachmentError}</p>}
+          </div>}
           {outgoingMessage && <div className="simatu-message-cloud-flight" aria-hidden="true">
             <span className="simatu-message-cloud-flight-text">{outgoingMessage}</span>
             <i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" /><i className="simatu-message-cloud-particle" />
