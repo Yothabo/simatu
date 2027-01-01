@@ -1,4 +1,4 @@
-import type { MoodboardItem } from '../model/moodboard.types';
+import type { ServiceTaxonomyCategory as MoodboardItem } from '../../../../../domain/services/service-taxonomy';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_COUNT } from '../../discovery-taxonomy';
 
 export const MOODBOARD_SUBCATEGORY_TILE_MANIFEST: MoodboardItem[] = (() => {
