@@ -128,7 +128,12 @@ export default async function discoveryProviders(request) {
       params,
     );
 
-    const total = Number(result.rows[0]?.total_count || 0);
+    const total = Number(result.rows[0]?.total_count ?? (
+      await pool.query(
+        PROVIDER_DISCOVERY_CTE + ' SELECT COUNT(DISTINCT provider_id)::int AS total_count FROM eligible',
+        params.slice(0, 6),
+      )
+    ).rows[0]?.total_count ?? 0);
     return json({
       page,
       pageSize,
