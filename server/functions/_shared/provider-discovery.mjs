@@ -165,40 +165,42 @@ function discoverySecret() {
   return secret;
 }
 
-export function parseDiscoveryInput(request) {
-  const url = new URL(request.url);
-  const categorySlug = url.searchParams.get('categorySlug') || '';
-  const subcategorySlug = url.searchParams.get('subcategorySlug') || '';
+export async function parseDiscoveryInput(request) {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: 'Choose a service to search for.' };
+  }
+  const categorySlug = typeof body.categorySlug === 'string' ? body.categorySlug : '';
+  const subcategorySlug = typeof body.subcategorySlug === 'string' ? body.subcategorySlug : '';
   if (!SLUG_PATTERN.test(categorySlug) || !SLUG_PATTERN.test(subcategorySlug)) {
     return { error: 'Choose a valid service.' };
   }
 
-  const rawLatitude = url.searchParams.get('latitude');
-  const rawLongitude = url.searchParams.get('longitude');
-  if ((rawLatitude === null) !== (rawLongitude === null)) {
+  const hasLatitude = body.latitude !== null && body.latitude !== undefined;
+  const hasLongitude = body.longitude !== null && body.longitude !== undefined;
+  if (hasLatitude !== hasLongitude) {
     return { error: 'Share an approximate location to search by distance.' };
   }
-  if (rawLatitude !== null && (!rawLatitude.trim() || !rawLongitude.trim())) {
-    return { error: 'The approximate location is invalid.' };
-  }
-  const latitude = rawLatitude === null ? null : Number(rawLatitude);
-  const longitude = rawLongitude === null ? null : Number(rawLongitude);
-  if (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) {
+  const rawLatitude = hasLatitude ? Number(body.latitude) : null;
+  const rawLongitude = hasLongitude ? Number(body.longitude) : null;
+  if (rawLatitude !== null && (!Number.isFinite(rawLatitude) || rawLatitude < -90 || rawLatitude > 90)) {
     return { error: 'The approximate latitude is invalid.' };
   }
-  if (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)) {
+  if (rawLongitude !== null && (!Number.isFinite(rawLongitude) || rawLongitude < -180 || rawLongitude > 180)) {
     return { error: 'The approximate longitude is invalid.' };
   }
+  // Coarsen geolocation to roughly kilometre-level precision before it reaches SQL or the signed token.
+  const latitude = rawLatitude === null ? null : Math.round(rawLatitude * 100) / 100;
+  const longitude = rawLongitude === null ? null : Math.round(rawLongitude * 100) / 100;
 
-  const rawRadius = url.searchParams.get('radiusKm');
-  const radiusKm = rawRadius === null ? 20 : Number(rawRadius);
+  const radiusKm = body.radiusKm === undefined ? 20 : Number(body.radiusKm);
   if (!Number.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 200) {
     return { error: 'Choose a search radius between 1 and 200 km.' };
   }
-  const mode = url.searchParams.get('mode');
+  const mode = typeof body.mode === 'string' ? body.mode : null;
   if (mode && !MODES.has(mode)) return { error: 'Choose a valid appointment mode.' };
 
-  return { categorySlug, subcategorySlug, latitude, longitude, radiusKm, mode: mode || null };
+  return { categorySlug, subcategorySlug, latitude, longitude, radiusKm, mode };
 }
 
 export function createDiscoveryToken(input, now = Date.now()) {
