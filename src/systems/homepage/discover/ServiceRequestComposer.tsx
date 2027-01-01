@@ -653,7 +653,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         @keyframes simatu-dock-panel-enter-previous{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
         @keyframes simatu-dock-panel-exit-next{from{transform:translate3d(0,0,0)}to{transform:translate3d(-100%,0,0)}}
         @keyframes simatu-dock-panel-exit-previous{from{transform:translate3d(0,0,0)}to{transform:translate3d(100%,0,0)}}
-        @media(prefers-reduced-motion:reduce){.simatu-attachment-expansion-inner.is-sliding-next,.simatu-attachment-expansion-inner.is-sliding-previous,.simatu-attachment-expansion-inner.is-sliding-out-next,.simatu-attachment-expansion-inner.is-sliding-out-previous{animation:none!important}}
+        @media(prefers-reduced-motion:reduce){.simatu-attachment-expansion-inner.is-sliding-next,.simatu-attachment-expansion-inner.is-sliding-previous,.simatu-attachment-expansion-inner.is-sliding-out-next,.simatu-attachment-expansion-inner.is-sliding-out-previous{animation-duration:.01ms!important;animation-delay:0s!important}}
         .simatu-attachment-menu{position:relative;z-index:7;display:flex;align-items:center;gap:8px;padding:0 5px 0 5px}
         .simatu-chat-attachment-slot{height:auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
         .simatu-chat-attachment-slot{position:relative;z-index:7}.simatu-chat-attachment-slot .simatu-attachment-menu{position:relative;z-index:8;width:100%;isolation:isolate}.simatu-request-row.is-chat-composer .simatu-request-input.is-chat-input{z-index:1}.simatu-request-row.is-chat-composer>.simatu-attachment-wrap,.simatu-request-row.is-chat-composer>.simatu-send{z-index:9}
@@ -766,7 +766,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       `}</style>
 
       <div ref={dockPanelRef} className={`simatu-attachment-expansion ${dockPanel ? 'is-open' : ''} ${dockPanel === 'attachments' ? 'is-floating-attachments' : ''}`} aria-hidden={!dockPanel} onTouchStart={handlePanelTouchStart} onTouchEnd={handlePanelTouchEnd}>
-        <div className={`simatu-attachment-expansion-inner${panelSlide ? (panelSlide.phase === 'exit' ? ' is-sliding-out-' : ' is-sliding-') + panelSlide.direction : ''}`} onAnimationEnd={() => { if (panelSlide?.phase === 'enter') setPanelSlide(null); }}>
+        <div className={`simatu-attachment-expansion-inner${panelSlide ? (panelSlide.phase === 'exit' ? ' is-sliding-out-' : ' is-sliding-') + panelSlide.direction : ''}`} onAnimationEnd={(event) => { if (event.target === event.currentTarget && panelSlide?.phase === 'enter') setPanelSlide(null); }}>
           {dockPanel === 'attachments' && <div className="simatu-attachment-menu" role="menu" aria-label="Add an attachment">
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); fileInputRef.current?.click(); }}><FaImage aria-hidden="true" /><span>Choose a photo</span></button>
             <button type="button" role="menuitem" tabIndex={dockPanel === 'attachments' ? 0 : -1} className="simatu-attachment-option" onClick={() => { setDockPanelSmoothly(null); cameraInputRef.current?.click(); }}><FaCamera aria-hidden="true" /><span>Take a photo</span></button>
