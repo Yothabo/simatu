@@ -1,9 +1,9 @@
 .simatu-library-panel[aria-label="Calendar"]{display:flex;flex:1 1 auto;flex-direction:column;gap:8px;min-height:0;max-height:none;overflow:hidden;padding:4px 2px 8px}
 .simatu-calendar-group{display:grid;gap:8px;min-width:0}
         .simatu-calendar-month{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px}
-        .simatu-calendar-month .simatu-calendar-month-nav{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--hp-color-border);border-radius:50%;background:transparent;color:var(--hp-color-text);font-size:13px;line-height:1;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .simatu-calendar-month .simatu-calendar-month-nav{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--hp-color-border);border-radius:50%;background:transparent;color:var(--dock-icon-muted);font-size:13px;line-height:1;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
         .simatu-calendar-month .simatu-calendar-month-nav:focus-visible,.simatu-calendar-day:focus-visible{outline:2px solid var(--hp-color-border-strong);outline-offset:2px}
-        .simatu-calendar-month .simatu-calendar-month-nav:active{transform:scale(.96)}
+        .simatu-calendar-month .simatu-calendar-month-nav:active{color:var(--dock-icon-active);transform:scale(.96)}
         .simatu-calendar-month .simatu-activity-group-heading{justify-self:center;margin:0;text-align:center}
         .simatu-calendar-grid{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
         .simatu-calendar-grid th,.simatu-calendar-grid td{width:14.285%;padding:3px 0;text-align:center;vertical-align:middle}
