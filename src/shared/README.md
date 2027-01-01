@@ -1,10 +1,8 @@
 # Shared components
 
-This folder contains presentation primitives that can be used by more than one workspace without importing workspace business rules or workspace-specific design tokens.
+This folder contains workspace-neutral primitives that consume the central Simatu design system.
 
-## Public component API
-
-Import reusable controls from `src/shared/components` or the `src/shared` barrel:
+Import reusable controls from `src/shared/components`:
 
 ```tsx
 import { Badge, Button, Card, FormField, Modal, SelectInput, TextArea, TextInput } from '@/shared';
@@ -23,12 +21,12 @@ import { Badge, Button, Card, FormField, Modal, SelectInput, TextArea, TextInput
 | `ConfirmModal` | Generic confirmation interaction |
 | `SharedImage` | Shared responsive image rendering |
 
-Each UI primitive owns its implementation and stylesheet in a same-named folder under `ui/`.
+Each UI primitive owns its implementation and stylesheet in a same-named folder under `ui/`. Visual values resolve from the central `--simatu-*` semantic token API.
 
 ## Ownership rules
 
 - Shared primitives must not import client, provider, admin, Moodboard or dock feature code.
-- Shared primitives must not depend on Admin tokens or Admin-specific visual identity.
-- Workspace-specific controls remain in their owning workspace. The `AdminButton`, `AdminInput`, `AdminCard` and related components are **Admin design-system components**, not shared primitives.
-- The Admin design system currently has a legacy source location at `src/design-system`. Its public workspace-facing entrypoint is `src/workspaces/admin/design-system`; implementation migration is tracked separately.
-- Shared components provide low-level building blocks. They do not own booking, discovery, pricing, provider eligibility, payment or permission rules.
+- Shared primitives consume central tokens and must not define workspace-specific themes.
+- Workspace-specific behavior stays in its owning workspace. A provider approval action is not a generic button abstraction; it composes the shared Button.
+- Admin-specific components remain Admin-owned but must consume central design tokens. They are not a second design system.
+- Shared components do not own booking, discovery, pricing, provider eligibility, payment or permission rules.
