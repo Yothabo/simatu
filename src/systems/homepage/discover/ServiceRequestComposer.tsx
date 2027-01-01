@@ -634,7 +634,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ onHome,
               </article>)}
             </div>
             <p className="simatu-assistant-unavailable" role="status">Your messages stay visible in this session, but Simatu Intelligence is not connected yet. I have not analysed your request or searched for providers.</p>
-          </section>
+          </section>}
           {dockPanel === 'recent' && <div className="simatu-library-panel" aria-label="Calendar">
             <header className="simatu-conversations-heading simatu-calendar-heading"><span className="simatu-conversations-heading-icon" aria-hidden="true"><FaCalendarAlt /></span><h2>Calendar</h2><button type="button" className="simatu-conversation-options" aria-label="Calendar options" title="Calendar options"><FaEllipsisV aria-hidden="true" /></button></header>
             <section className="simatu-calendar-group" aria-label="Monthly calendar">
