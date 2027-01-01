@@ -1,0 +1,187 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  pool: { query: vi.fn() },
+}));
+
+vi.mock('pg', () => ({ Pool: vi.fn(() => mocks.pool) }));
+vi.mock('../../server/functions/_shared/marketplace-db-ssl.mjs', () => ({
+  marketplaceDbSsl: () => ({}),
+  runtimeDatabaseUrl: () => 'postgres://discovery-test',
+}));
+
+import discoverySummary from '../../server/functions/discovery-summary.mjs';
+import discoveryProviders from '../../server/functions/discovery-providers.mjs';
+import {
+  consumeDiscoveryRateLimit,
+  createDiscoveryToken,
+  parseDiscoveryInput,
+  verifyDiscoveryToken,
+} from '../../server/functions/_shared/provider-discovery.mjs';
+
+const input = {
+  categorySlug: 'beauty',
+  subcategorySlug: 'hair-styling',
+  latitude: -26.2041,
+  longitude: 28.0473,
+  radiusKm: 20,
+  mode: null,
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  process.env.DISCOVERY_TOKEN_SECRET = 'test-discovery-secret-that-is-at-least-32-bytes-long';
+});
+afterEach(() => {
+  delete process.env.DISCOVERY_TOKEN_SECRET;
+  vi.restoreAllMocks();
+});
+
+describe('guest provider discovery primitives', () => {
+  it('validates taxonomy slugs, approximate coordinates and bounded radius', () => {
+    const request = new Request('https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&latitude=-26.2&longitude=28.0&radiusKm=20&mode=client_location');
+    expect(parseDiscoveryInput(request)).toEqual({
+      categorySlug: 'beauty',
+      subcategorySlug: 'hair-styling',
+      latitude: -26.2,
+      longitude: 28,
+      radiusKm: 20,
+      mode: 'client_location',
+    });
+    expect(parseDiscoveryInput(new Request('https://simatu.test/api/discovery/summary?categorySlug=bad%20slug&subcategorySlug=hair-styling'))).toHaveProperty('error');
+    expect(parseDiscoveryInput(new Request('https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&latitude=-26.2'))).toHaveProperty('error');
+    expect(parseDiscoveryInput(new Request('https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&radiusKm=500'))).toHaveProperty('error');
+  });
+
+  it('signs short-lived discovery tokens and rejects tampering and expiry', () => {
+    const token = createDiscoveryToken(input, 1000);
+    expect(verifyDiscoveryToken(token, 1001)).toMatchObject({
+      categorySlug: 'beauty',
+      subcategorySlug: 'hair-styling',
+      latitude: -26.2041,
+      longitude: 28.0473,
+      radiusKm: 20,
+    });
+    expect(verifyDiscoveryToken(token + 'x', 1001)).toBeNull();
+    expect(verifyDiscoveryToken(token, 601001)).toBeNull();
+  });
+
+  it('stores only an HMAC of the client IP in rate-limit queries', async () => {
+    mocks.pool.query.mockResolvedValue({ rows: [{ request_count: 2 }] });
+    const request = new Request('https://simatu.test/api/discovery/summary', {
+      headers: { 'x-forwarded-for': '203.0.113.8, 10.0.0.1' },
+    });
+    await expect(consumeDiscoveryRateLimit(mocks.pool, request, 'summary', 30)).resolves.toBe(true);
+    const keyHash = mocks.pool.query.mock.calls[0][1][0];
+    expect(keyHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(keyHash).not.toContain('203.0.113.8');
+    expect(mocks.pool.query.mock.calls[0][0]).toContain('provider_discovery_rate_limits');
+  });
+});
+
+describe('guest market summary endpoint', () => {
+  it('returns aggregate market information without provider identities', async () => {
+    mocks.pool.query
+      .mockResolvedValueOnce({ rows: [{ request_count: 1 }] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 'taxonomy' }] })
+      .mockResolvedValueOnce({ rows: [{
+        eligible_specialists: 7, eligible_services: 9, quote_required_services: 2,
+        missing_price_services: 1, providers_with_published_schedules: 4,
+      }] })
+      .mockResolvedValueOnce({ rows: [{ mode: 'client_location', provider_count: 5 }, { mode: 'remote', provider_count: 2 }] })
+      .mockResolvedValueOnce({ rows: [{
+        currency: 'ZAR', minimum_amount: '150', maximum_amount: '900',
+        median_amount: '450', priced_services: 6,
+      }] })
+      .mockResolvedValueOnce({ rows: [{ quote_required: 2, no_travel_fee: 3, not_specified: 2 }] })
+      .mockResolvedValueOnce({ rows: [{
+        currency: 'ZAR', minimum_amount: '30', maximum_amount: '120',
+        services_with_known_travel_fee: 3,
+      }] });
+
+    const response = await discoverySummary(new Request(
+      'https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling&latitude=-26.2&longitude=28.0',
+    ));
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.market.eligibleSpecialists).toBe(7);
+    expect(payload.market.eligibleServices).toBe(9);
+    expect(payload.market.appointmentModes).toHaveLength(2);
+    expect(payload.market.servicePriceRanges[0]).toMatchObject({ currency: 'ZAR', minimumAmount: 150, maximumAmount: 900 });
+    expect(payload.market.travelFees).toEqual({ quoteRequired: 2, noTravelFee: 3, notSpecified: 2 });
+    expect(payload.discoveryToken).toBeTruthy();
+    expect(payload.market).not.toHaveProperty('providers');
+    expect(payload.market).not.toHaveProperty('displayName');
+    expect(response.headers.get('cache-control')).toContain('no-store');
+  });
+
+  it('rejects invalid taxonomy input before querying the database', async () => {
+    const response = await discoverySummary(new Request(
+      'https://simatu.test/api/discovery/summary?categorySlug=bad%20slug&subcategorySlug=hair-styling',
+    ));
+    expect(response.status).toBe(400);
+    expect(mocks.pool.query).not.toHaveBeenCalled();
+  });
+
+  it('rate-limits repeated guest summary requests', async () => {
+    mocks.pool.query.mockResolvedValueOnce({ rows: [{ request_count: 31 }] });
+    const response = await discoverySummary(new Request(
+      'https://simatu.test/api/discovery/summary?categorySlug=beauty&subcategorySlug=hair-styling',
+    ));
+    expect(response.status).toBe(429);
+    expect(mocks.pool.query).toHaveBeenCalledOnce();
+  });
+});
+
+describe('identified provider results endpoint', () => {
+  it('requires a valid discovery token before exposing provider identities', async () => {
+    const response = await discoveryProviders(new Request('https://simatu.test/api/discovery/providers?token=invalid'));
+    expect(response.status).toBe(410);
+    expect(mocks.pool.query).not.toHaveBeenCalled();
+  });
+
+  it('returns public provider cards only in the second discovery stage', async () => {
+    const token = createDiscoveryToken(input);
+    mocks.pool.query
+      .mockResolvedValueOnce({ rows: [{ request_count: 1 }] })
+      .mockResolvedValueOnce({ rows: [{
+        provider_id: '00000000-0000-4000-8000-000000000001',
+        display_name: 'A Provider',
+        public_slug: 'a-provider',
+        biography: 'Hair specialist',
+        avatar_url: 'https://cdn.example.test/avatar.jpg',
+        area_label: 'Rosebank',
+        distance_km: '4.2',
+        has_published_schedule: true,
+        total_count: 1,
+        services: [{ offeringId: 'service-1', title: 'Braiding', appointmentModes: ['client_location'] }],
+      }] });
+
+    const response = await discoveryProviders(new Request(
+      'https://simatu.test/api/discovery/providers?token=' + encodeURIComponent(token),
+    ));
+    const payload = await response.json();
+    expect(response.status).toBe(200);
+    expect(payload.sortMode).toBe('alphabetical_unranked');
+    expect(payload.totalProviders).toBe(1);
+    expect(payload.providers[0]).toMatchObject({
+      providerId: '00000000-0000-4000-8000-000000000001',
+      displayName: 'A Provider',
+      serviceArea: 'Rosebank',
+      distanceKm: 4.2,
+      availabilityIndicator: 'published_schedule',
+    });
+    expect(payload.providers[0]).not.toHaveProperty('email');
+    expect(payload.providers[0]).not.toHaveProperty('phone');
+    expect(payload.providers[0]).not.toHaveProperty('address');
+  });
+
+  it('validates pagination and does not query for invalid pages', async () => {
+    const token = createDiscoveryToken(input);
+    const response = await discoveryProviders(new Request(
+      'https://simatu.test/api/discovery/providers?token=' + encodeURIComponent(token) + '&page=0',
+    ));
+    expect(response.status).toBe(400);
+    expect(mocks.pool.query).not.toHaveBeenCalled();
+  });
+});
