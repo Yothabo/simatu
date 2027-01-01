@@ -1,6 +1,9 @@
+import React, { useRef, useState } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import FloatingDialog from '../../src/systems/homepage/discover/dock/shared/FloatingDialog';
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
@@ -75,5 +78,63 @@ describe('shared anchored floating dialog', () => {
     expect(sizing).toContain('Math.min(120, visibleHeight * 0.22)');
     expect(sizing).toContain('input.style.overflowY = contentHeight > maxHeight ? \'auto\' : \'hidden\'');
     expect(sizing).toContain('viewport?.addEventListener(\'resize\', resizeInput)');
+  });
+
+  it('lets the trigger close its own open dialog without the floating layer intercepting the click', () => {
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      const anchorRef = useRef<HTMLButtonElement>(null);
+      return <>
+        <button ref={anchorRef} type="button" onClick={() => setOpen((value) => !value)}>Toggle dialog</button>
+        <FloatingDialog open={open} anchorRef={anchorRef} onClose={() => setOpen(false)} ariaLabel="Test dialog">
+          <button type="button">Dialog action</button>
+        </FloatingDialog>
+      </>;
+    }
+
+    render(<Harness />);
+    expect(screen.getByRole('dialog', { name: 'Test dialog' })).toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: 'Toggle dialog' });
+    fireEvent.pointerDown(trigger);
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('dialog', { name: 'Test dialog' })).not.toBeInTheDocument();
+  });
+
+  it('closes on outside pointerdown but does not close for interactions inside the dialog', () => {
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      const anchorRef = useRef<HTMLButtonElement>(null);
+      return <>
+        <button ref={anchorRef} type="button">Dialog trigger</button>
+        <FloatingDialog open={open} anchorRef={anchorRef} onClose={() => setOpen(false)} ariaLabel="Test dialog">
+          <button type="button">Dialog action</button>
+        </FloatingDialog>
+        <button type="button">Outside action</button>
+      </>;
+    }
+
+    const view = render(<Harness />);
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Dialog action' }));
+    expect(screen.getByRole('dialog', { name: 'Test dialog' })).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside action' }));
+    expect(screen.queryByRole('dialog', { name: 'Test dialog' })).not.toBeInTheDocument();
+    view.unmount();
+  });
+
+  it('closes on Escape', () => {
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      const anchorRef = useRef<HTMLButtonElement>(null);
+      return <>
+        <button ref={anchorRef} type="button">Dialog trigger</button>
+        <FloatingDialog open={open} anchorRef={anchorRef} onClose={() => setOpen(false)} ariaLabel="Test dialog">
+          <span>Dialog content</span>
+        </FloatingDialog>
+      </>;
+    }
+
+    render(<Harness />);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Test dialog' })).not.toBeInTheDocument();
   });
 });
