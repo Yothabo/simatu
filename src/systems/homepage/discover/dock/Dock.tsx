@@ -83,13 +83,13 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     returnToAssistantList,
     finishAssistantReturn,
   } = smartChat;
+  const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const { dockPanel, dockPanelRef, dockAnimationRef, libraryPanelVisible, setDockPanelSmoothly } = useDockController({
     setChatThreadOpen,
     setAssistantThreadOpen,
   });
   const assistantConversationOpen = dockPanel === 'assistant';
   const conversationHistoryOpen = dockPanel === 'conversations';
-  const [chatThreadOpen, setChatThreadOpen] = useState(false);
   const [chatAttachmentOpen, setChatAttachmentOpen] = useState(false);
   const calendar = useClientCalendar(dockPanel === 'recent');
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
