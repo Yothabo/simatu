@@ -38,6 +38,16 @@ describe('local-first KineticMoodboard', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+
+  it('keeps Explore inactive by default and opens a random category when selected', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    const explore = screen.getByRole('button', { name: 'Explore' });
+    expect(explore).not.toHaveAttribute('aria-current', 'page');
+    fireEvent.click(explore);
+    expect(screen.getByRole('heading', { name: DISCOVERY_MARKETS[0].category })).toBeInTheDocument();
+  });
+
   it('opens the parent category context when a subcategory tile is selected', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const firstMarket = DISCOVERY_MARKETS[0];
