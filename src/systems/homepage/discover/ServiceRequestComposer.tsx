@@ -195,12 +195,12 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (response.status === 401) setCalendarSignedIn(false);
-        throw new Error(payload.error || 'Unable to load your calendar.');
+        throw new Error(payload.error || 'I couldn’t load your calendar.');
       }
       setCalendarEntries(Array.isArray(payload.entries) ? payload.entries : []);
       setCalendarNotifications(Array.isArray(payload.notifications) ? payload.notifications : []);
     } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'Unable to load your calendar.');
+      setCalendarError(error instanceof Error ? error.message : 'I couldn’t load your calendar.');
     } finally {
       setCalendarLoading(false);
     }
@@ -246,7 +246,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       if (error) throw error;
       setCalendarAuthMessage('Check your email for a secure sign-in link. Open it on this device to access your calendar.');
     } catch (error) {
-      setCalendarAuthMessage(error instanceof Error ? error.message : 'Unable to send a sign-in link.');
+      setCalendarAuthMessage(error instanceof Error ? error.message : 'I couldn’t send the sign-in link.');
     } finally {
       setCalendarAuthLoading(false);
     }
@@ -288,7 +288,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Unable to save this plan.');
+      if (!response.ok) throw new Error(payload.error || 'I couldn’t save this plan.');
       const savedDate = calendarFormDate;
       setEditingCalendarEntryId(null);
       setCalendarTitle('');
@@ -296,7 +296,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       await loadCalendar();
       selectCalendarDate(savedDate);
     } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'Unable to save this plan.');
+      setCalendarError(error instanceof Error ? error.message : 'I couldn’t save this plan.');
     }
   };
 
@@ -320,10 +320,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         body: JSON.stringify({ status }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Unable to update this plan.');
+      if (!response.ok) throw new Error(payload.error || 'I couldn’t update this plan.');
       await loadCalendar();
     } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'Unable to update this plan.');
+      setCalendarError(error instanceof Error ? error.message : 'I couldn’t update this plan.');
     }
   };
 
@@ -335,10 +335,10 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Unable to remove this plan.');
+      if (!response.ok) throw new Error(payload.error || 'I couldn’t remove this plan.');
       await loadCalendar();
     } catch (error) {
-      setCalendarError(error instanceof Error ? error.message : 'Unable to remove this plan.');
+      setCalendarError(error instanceof Error ? error.message : 'I couldn’t remove this plan.');
     }
   };
 
@@ -689,7 +689,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Let me help you">
             {assistantThreadOpen ? <>
               <DockPanelHeader
-                leading={<button type="button" className="simatu-assistant-back" aria-label="Back to Ask Simatu history" onClick={() => { setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaArrowLeft aria-hidden="true" /></button>}
+                leading={<button type="button" className="simatu-assistant-back" aria-label="Back to your conversations" onClick={() => { setAssistantThreadOpen(false); setDescription(''); setImages([]); }}><FaArrowLeft aria-hidden="true" /></button>}
                 title="Let me help you"
                 action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}><FaPlus aria-hidden="true" /></button>}
               />
@@ -707,7 +707,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </> : <>
               <DockPanelHeader icon={<WiStars />} title="Let me help you" action={<button type="button" className="simatu-assistant-new" aria-label="New conversation" title="New conversation" onClick={() => { setActiveAssistantConversationId(null); setAssistantThreadOpen(true); setDescription(''); setImages([]); messageInputRef.current?.focus(); }}><FaPlus aria-hidden="true" /></button>} />
               <DockPanelBody className="simatu-assistant-body">
-                {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Ask Simatu conversation history">
+                {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
                   {assistantConversations.map((conversation) => <button type="button" className="simatu-assistant-history-item" key={conversation.id} onClick={() => { setActiveAssistantConversationId(conversation.id); setAssistantThreadOpen(true); setDescription(''); setImages([]); }}>
                     <span className="simatu-assistant-history-icon" aria-hidden="true"><WiStars /></span>
                     <span className="simatu-assistant-history-copy"><strong>{conversation.title}</strong><span>{conversation.preview}</span></span>
@@ -793,7 +793,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
           <div className="simatu-attachment-wrap">
             <button type="button" className="simatu-dock-action simatu-attachment-toggle" aria-label={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} title={chatAttachmentOpen ? 'Close attachments' : 'Add attachment'} aria-haspopup="menu" aria-expanded={chatAttachmentOpen} onClick={() => setChatAttachmentOpen((open) => !open)}><FaPaperclip aria-hidden="true" /></button>
           </div>
-          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Message Simatu...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Ask Simatu'} />
+          <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Edit message...' : 'Message...') : 'Tell me what you need...'} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={() => { window.dispatchEvent(new CustomEvent('simatu:chat-edit-cancel')); setEditingChatMessageId(null); setDescription(''); }} aria-label="Cancel editing message" title="Cancel edit">×</button>}
           <button type="button" className="simatu-dock-action simatu-send" onClick={submit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message')  : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
         </div>
