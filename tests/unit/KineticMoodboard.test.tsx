@@ -186,6 +186,9 @@ describe('local-first KineticMoodboard', () => {
     expect(document.querySelector('.simatu-dock-panel-body')).toBeInTheDocument();
     expect(document.querySelector('.simatu-dock-panel-footer')).toBeInTheDocument();
     expect(document.querySelector('.simatu-dock-panel-tabs')).toBeInTheDocument();
+    const dockStyles = document.querySelector('.simatu-client-dock style')?.textContent || '';
+    expect(dockStyles).toContain('.simatu-client-dock.is-expanded>.simatu-client-nav{margin:0}');
+    expect(dockStyles).toContain('.simatu-request-area.is-dock-panel{min-height:0;flex:0 0 auto;margin-top:auto}');
   });
 
   it('keeps the client dock fixed to the visible viewport', () => {
