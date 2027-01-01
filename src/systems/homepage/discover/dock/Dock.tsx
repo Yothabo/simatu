@@ -4,6 +4,7 @@ import MoreMenu from './panels/more/MoreMenu';
 import ChatComposer from './composer/ChatComposer';
 import { useChatAttachments } from './composer/useChatAttachments';
 import { useSmartChatConversations } from './composer/useSmartChatConversations';
+import { useClientCalendar } from './panels/calendar/useClientCalendar';
 import DockNavigation from './DockNavigation';
 import DockExpandedPanels from './DockExpandedPanels';
 import { getDiscoveryPlaceholder } from './composer/discovery-placeholder';
