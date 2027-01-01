@@ -14,12 +14,18 @@
       "scope": [
         "public",
         "src",
+        "src/systems/homepage/discover/dock/Dock.tsx",
+        "src/systems/homepage/discover/dock/DockNavigation.tsx",
         "src/systems/homepage/discover/dock/composer/ChatComposer.css",
         "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
+        "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
+        "src/systems/homepage/discover/dock/shared/FloatingDialog.css",
+        "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "tests/unit",
         "tests/unit/dock-composer-surface.test.tsx",
+        "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
         "tests/unit/dock-more-menu-layout.test.tsx"
       ],
@@ -66,14 +72,38 @@
             "src/systems/homepage/discover/dock/composer/ChatComposer.css",
             "tests/unit/dock-floating-panel-style.test.tsx"
           ]
+        },
+        {
+          "note": "Corrected the floating-panel implementation by introducing a reusable FloatingDialog primitive that owns the shared surface styling, portal layer, outside-click and Escape dismissal, responsive width, and viewport-aware positioning relative to an anchor button. Both MoreMenu and the attachment popup now use this same component. MoreMenu is anchored to its More navigation button; attachment actions are anchored to the plus button. Position recalculates on viewport resize, scrolling and element resize, and flips below the trigger when there is insufficient room above. Removed duplicated attachment surface styling and fixed-position centring from the individual menus. Added regression coverage for shared component use and trigger anchoring.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T02:05:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; shared anchored FloatingDialog implemented for More and attachment; CI verification pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
+            "src/systems/homepage/discover/dock/shared/FloatingDialog.css",
+            "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
+            "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+            "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
+            "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
+            "src/systems/homepage/discover/dock/Dock.tsx",
+            "src/systems/homepage/discover/dock/DockNavigation.tsx",
+            "tests/unit/dock-floating-dialog.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
+        "src/systems/homepage/discover/dock/Dock.tsx",
+        "src/systems/homepage/discover/dock/DockNavigation.tsx",
         "src/systems/homepage/discover/dock/composer/ChatComposer.css",
         "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
+        "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
+        "src/systems/homepage/discover/dock/shared/FloatingDialog.css",
+        "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "tests/unit/dock-composer-surface.test.tsx",
+        "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
         "tests/unit/dock-more-menu-layout.test.tsx"
       ],
@@ -83,7 +113,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T01:22:00+02:00",
+      "updatedAt": "2027-01-02T02:05:00+02:00",
       "dependsOn": []
     },
     {
