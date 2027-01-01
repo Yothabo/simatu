@@ -1068,6 +1068,20 @@
             "docs/architecture/SIM-003_CLIENT_DISCOVERY_AND_PROVIDER_MATCHING_TECHNICAL_PLAN.md",
             "scripts/check-architecture.js"
           ]
+        },
+        {
+          "note": "Hardened Batch A privacy and matching boundaries: guest searches now use POST bodies instead of URL query parameters; latitude/longitude are coarsened to two decimal places before SQL and token creation; provider coordinates are stored at two-decimal precision; provider results require a signed short-lived token in the POST body. Provider results remain explicitly alphabetical/unranked pending owner approval of exposure/rotation. Added API tests for validation, token tampering/expiry, HMAC-only IP rate limits, aggregate identity separation, second-stage provider disclosure and schema privacy constraints. Migration remains unapplied.",
+          "stage": "implement",
+          "createdAt": "2027-01-01T21:00:00.000+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Batch A API/schema authored; CI verification pending; no hosted DB or deployment actions",
+          "changedFiles": [
+            "server/functions/_shared/provider-discovery.mjs",
+            "server/functions/discovery-summary.mjs",
+            "server/functions/discovery-providers.mjs",
+            "database/migrations/20270101_012_provider_catalogue_and_guest_discovery.sql",
+            "tests/unit/discovery-api.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -1215,7 +1229,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-01T20:40:00.000+02:00",
+      "updatedAt": "2027-01-01T21:00:00.000+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
