@@ -1,4 +1,5 @@
 import type { SelectHTMLAttributes } from 'react';
+import '../Control.css';
 import './SelectInput.css';
 
 export interface SelectInputProps extends SelectHTMLAttributes<HTMLSelectElement> {
