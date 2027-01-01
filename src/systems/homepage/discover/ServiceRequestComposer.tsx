@@ -140,9 +140,18 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
       // scrolling back toward the top reveals it.
       setDockScrollHidden(delta > 0);
     };
+    const handleMoodboardScroll = (event: Event) => {
+      if (dockPanel) return;
+      const detail = (event as CustomEvent<{ hidden?: boolean }>).detail;
+      if (typeof detail?.hidden === 'boolean') setDockScrollHidden(detail.hidden);
+    };
     document.addEventListener('scroll', handleScroll, true);
-    return () => document.removeEventListener('scroll', handleScroll, true);
-  }, []);
+    window.addEventListener('simatu:content-scroll-direction', handleMoodboardScroll);
+    return () => {
+      document.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('simatu:content-scroll-direction', handleMoodboardScroll);
+    };
+  }, [dockPanel]);
 
   useEffect(() => {
     if (dockPanel) setDockScrollHidden(false);
