@@ -594,7 +594,15 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
         .simatu-dock-image{position:relative;width:42px;height:42px;overflow:hidden;border-radius:9px;background:var(--hp-color-background)}
         .simatu-dock-image img{display:block;width:100%;height:100%;object-fit:cover}
         .simatu-dock-image button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.76);color:#fff;font-size:10px;cursor:pointer}
-                .simatu-assistant-back,.simatu-assistant-new{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-assistant-back:hover,.simatu-assistant-new:hover{background:var(--hp-color-background)}.simatu-assistant-history{display:grid;gap:2px;min-width:0}.simatu-assistant-history-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}.simatu-assistant-history-item:hover{background:var(--hp-color-background)}.simatu-assistant-history-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--hp-color-background);font-size:17px}.simatu-assistant-history-copy{display:grid;gap:4px;min-width:0}.simatu-assistant-history-copy strong,.simatu-assistant-history-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.simatu-assistant-history-copy strong{font:var(--hp-font-weight-semibold) 10px/1.3 var(--hp-font-family)}.simatu-assistant-history-copy span,.simatu-assistant-history-item time{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}.simatu-assistant-panel{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}.simatu-assistant-heading{width:100%;box-sizing:border-box}.simatu-assistant-heading .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-assistant-heading .simatu-conversation-options:hover{background:var(--hp-color-background)}
+                .simatu-assistant-back,.simatu-assistant-new{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-assistant-back:hover,.simatu-assistant-new:hover{background:var(--hp-color-background)}.simatu-assistant-history{display:grid;gap:2px;min-width:0}.simatu-assistant-history-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}.simatu-assistant-history-item:hover{background:var(--hp-color-background)}.simatu-assistant-history-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--hp-color-background);font-size:17px}.simatu-assistant-history-copy{display:grid;gap:4px;min-width:0}.simatu-assistant-history-copy strong,.simatu-assistant-history-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.simatu-assistant-history-copy strong{font:var(--hp-font-weight-semibold) 10px/1.3 var(--hp-font-family)}.simatu-assistant-history-copy span,.simatu-assistant-history-item time{color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) 9px/1.3 var(--hp-font-family)}.simatu-assistant-panel{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;height:min(520px,max(240px,calc(var(--simatu-visible-height,100dvh)*.62)));padding:4px 2px 8px;box-sizing:border-box;color:var(--hp-color-text);font-family:var(--hp-font-family)}
+        .simatu-assistant-panel{position:relative;display:block;overflow:hidden}
+        .simatu-assistant-subview{position:absolute;inset:4px 2px 8px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;width:100%;overflow:hidden;background:var(--hp-color-surface)}
+        .simatu-assistant-subview.is-thread{animation:simatu-assistant-thread-enter .28s cubic-bezier(.22,.61,.36,1) both}
+        .simatu-assistant-subview.is-list{animation:simatu-assistant-list-enter .28s cubic-bezier(.22,.61,.36,1) both}
+        @keyframes simatu-assistant-thread-enter{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+        @keyframes simatu-assistant-list-enter{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
+        @media(prefers-reduced-motion:reduce){.simatu-assistant-subview{animation:none!important}}
+.simatu-assistant-heading{width:100%;box-sizing:border-box}.simatu-assistant-heading .simatu-conversation-options{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-left:auto;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hp-color-text);cursor:pointer}.simatu-assistant-heading .simatu-conversation-options:hover{background:var(--hp-color-background)}
         .simatu-assistant-panel>.simatu-conversations-heading{flex:0 0 auto}
         .simatu-assistant-preview-label{margin-left:auto;padding:4px 8px;border:1px solid var(--hp-color-border);border-radius:999px;color:var(--hp-color-text-muted);font:var(--hp-font-weight-medium) 8px/1 var(--hp-font-family)}
         .simatu-assistant-messages{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;gap:9px;min-height:0;overflow:visible;padding:12px 5px 76px}
@@ -697,8 +705,8 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
             </DockPanelBody>
           </section>}
           {conversationHistoryOpen && <ConversationPanel onDraftChange={setDescription} onThreadChange={setChatThreadOpen} />}
-          {assistantConversationOpen && <section className="simatu-assistant-panel" aria-label="Smart Chat">
-            {assistantThreadOpen ? <>
+          {assistantConversationOpen && <section className={`simatu-assistant-panel ${assistantThreadOpen ? "is-thread-open" : ""}`} aria-label="Smart Chat">
+            {assistantThreadOpen ? <div className="simatu-assistant-subview is-thread">
               <DockPanelHeader title={activeAssistantConversation?.title || "Smart Chat"} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to Smart Chat conversations" title="Back to conversations" onClick={() => { setAssistantThreadOpen(false); setDescription(""); setImages([]); setChatAttachmentOpen(false); setAttachmentError(""); }}><FaArrowLeft aria-hidden="true" /></button>} />
               <DockPanelBody className="simatu-assistant-body">
                 <div className="simatu-assistant-messages" role="log" aria-label="Your conversation with me">
@@ -711,7 +719,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   <p className="simatu-assistant-unavailable" role="status">I can keep your messages visible in this session, but I can't analyse your request or look for service providers just yet.</p>
                 </div>
               </DockPanelBody>
-            </> : <>
+            </div> : <div className="simatu-assistant-subview is-list">
               <DockPanelHeader icon={<span className="simatu-thinking-stars" aria-hidden="true"><BsStars /></span>} title="Smart Chat" />
               <DockPanelBody className="simatu-assistant-body">
                 {assistantConversations.length ? <div className="simatu-assistant-history" aria-label="Your conversations with me">
@@ -722,7 +730,7 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
                   </button>)}
                 </div> : <p className="simatu-assistant-intro">Your conversations with me will appear here. Start by telling me which service you need.</p>}
               </DockPanelBody>
-            </>}
+            </div>}
           </section>}
           {dockPanel === 'recent' && <section className="simatu-library-panel" aria-label="Calendar">
             <DockPanelHeader icon={<FaCalendarAlt />} title="Calendar" />
