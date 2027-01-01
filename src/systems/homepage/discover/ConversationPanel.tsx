@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import DockPanelHeader from './DockPanelHeader';
-import { DockPanelBody } from './DockPanelPrimitives';
+import { DockPanelBody, DockPanelHeader as SharedDockPanelHeader } from './DockPanelPrimitives';
 import { FaArrowLeft, FaComments, FaEllipsisV, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 
 type ChatMessageAttachment = { name: string; type: string; url: string };
@@ -310,7 +310,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
       </div>
       <div className={`simatu-conversations-view is-thread ${threadOpen ? "is-current" : ""}`} aria-hidden={!threadOpen}>
         {activeConversation && <section className="simatu-conversation-thread" aria-label={activeConversation.provider + " conversation"}>
-          <DockPanelHeader
+          <SharedDockPanelHeader
             title={activeConversation.provider}
             leading={<button type="button" className="simatu-conversation-back" aria-label="Back to chats" onClick={() => { setThreadOpen(false); onThreadChange(false); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
             action={<button type="button" className="simatu-dock-panel-header-options" aria-label="Chat options" title="Chat options"><FaEllipsisV aria-hidden="true" /></button>}
