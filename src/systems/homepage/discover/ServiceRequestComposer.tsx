@@ -39,7 +39,7 @@ interface ServiceRequestComposerProps {
   onLibraryPanelChange?: (open: boolean) => void;
 }
 
-const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ category, subcategory, onSubmit, onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
+const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ onHome, onExploreRandomly, savedDiscoveries = [], recentCategories = [], onSavedDiscoverySelect, onRecentCategorySelect, onLibraryPanelChange }) => {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [attachmentError, setAttachmentError] = useState('');
@@ -121,10 +121,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
     };
     window.addEventListener('simatu:chat-edit-start', handleEditStart);
     return () => window.removeEventListener('simatu:chat-edit-start', handleEditStart);
-  }, []);
-
-  useEffect(() => () => {
-    if (requestStatusTimerRef.current) clearTimeout(requestStatusTimerRef.current);
   }, []);
 
   const hasDraft = Boolean(description.trim() || images.length);
