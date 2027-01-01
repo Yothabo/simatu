@@ -46,9 +46,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   const { dockScrollHidden } = useDockVisibility({ dockPanel, attachmentMenuRef, dockAnimationRef });
   useDockInputSizing({ messageInputRef, description, dockPanel, chatThreadOpen });
   useDockInteractions({
-    dockPanel,
-    attachmentMenuRef,
-    setDockPanelSmoothly,
     setChatAttachmentOpen,
     setEditingChatMessageId,
     setDescription,
