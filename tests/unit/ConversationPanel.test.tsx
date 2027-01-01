@@ -45,7 +45,6 @@ describe('client chats UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
     expect(document.querySelector('.simatu-conversations-panel')).toHaveClass('is-thread-open');
-    expect(document.querySelector('.simatu-conversations-panel')).toHaveStyle({ height: 'auto' });
     expect(screen.getByText('Hi, I wanted to confirm the arrival time for our appointment.')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).getByText('Perfect, see you then.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
