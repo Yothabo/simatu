@@ -61,7 +61,7 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
       <div className={`simatu-request-row is-chat-composer ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
         <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={(event) => onAddImages(event.target.files)} aria-label="Choose photos" />
         <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => onAddImages(event.target.files)} aria-label="Take a photo" />
-        <div className={`simatu-chat-composer-shell ${description.length > 0 ? 'is-composing' : ''}`}>
+        <div className={`simatu-chat-composer-shell ${description.trim().length > 0 ? 'is-composing has-send-action' : ''}`}>
           <div className="simatu-chat-attachment-slot">
             <FloatingDialog open={chatAttachmentOpen} anchorRef={attachmentButtonRef} onClose={onAttachmentClose} className="simatu-attachment-menu simatu-chat-attachment-menu" ariaLabel="Add an attachment" width={360}>
               <div role="menu" aria-label="Add an attachment">
@@ -86,7 +86,7 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
           </div>
           <textarea ref={messageInputRef} className="simatu-request-input is-chat-input" value={description} onChange={(event) => onDescriptionChange(event.target.value)} placeholder={placeholder} rows={1} aria-label={conversationHistoryOpen && chatThreadOpen ? 'Message' : 'Let me help you'} />
           {conversationHistoryOpen && chatThreadOpen && editingChatMessageId && <button type="button" className="simatu-dock-action simatu-chat-cancel-edit" onClick={onCancelEdit} aria-label="Cancel editing message" title="Cancel edit">×</button>}
-          <button type="button" className="simatu-dock-action simatu-send" onClick={onSubmit} disabled={!(description.trim() || images.length || editingChatMessageId)} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>
+          {description.trim().length > 0 && <button type="button" className="simatu-dock-action simatu-send" onClick={onSubmit} aria-label={conversationHistoryOpen && chatThreadOpen ? (editingChatMessageId ? 'Save edited message' : 'Send message') : 'Send message'} title={editingChatMessageId ? 'Save edit' : 'Send'}><FaPaperPlane aria-hidden="true" /></button>}
         </div>
       </div>
       {imagePreviews.length > 0 && !(conversationHistoryOpen && chatThreadOpen || assistantConversationOpen) && <div className="simatu-dock-preview" aria-live="polite">
