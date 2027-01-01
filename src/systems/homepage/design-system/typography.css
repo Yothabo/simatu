@@ -3,6 +3,8 @@
   --hp-font-size-xs: 0.625rem;
   --hp-font-size-sm: 0.8125rem;
   --hp-font-size-base: 1rem;
+  --hp-font-size-lg: 1.125rem;
+  --hp-font-size-xl: 1.25rem;
   --hp-font-size-display: clamp(2.75rem, 7.2vw, 6.75rem);
   --hp-font-weight-regular: 400;
   --hp-font-weight-medium: 500;

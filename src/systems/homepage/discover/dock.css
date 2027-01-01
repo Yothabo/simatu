@@ -189,3 +189,16 @@
 .simatu-dock-panel-body{flex:1 1 auto;min-height:0;min-width:0;overscroll-behavior:contain}
 .simatu-dock-panel-footer{flex:0 0 auto}
 .simatu-dock-panel-tabs{flex:0 0 auto}
+
+/* Dock typography follows the Moodboard scale: 10px / 13px / 16px / 18px. */
+.simatu-request-status,.simatu-assistant-history-copy span,.simatu-assistant-history-item time,.simatu-assistant-intro,.simatu-assistant-message,.simatu-activity-detail,.simatu-calendar-grid th,.simatu-calendar-editor-actions button,.simatu-calendar-actions button,.simatu-activity-view-all,.simatu-activity-meta,.simatu-nav-button,.simatu-more-section h2{font-size:var(--hp-font-size-xs)}
+.simatu-request-input,.simatu-conversation-message,.simatu-conversation-item-copy span,.simatu-activity-filter,.simatu-activity-group-heading,.simatu-library-item,.simatu-library-empty,.simatu-calendar-auth input,.simatu-calendar-auth button,.simatu-calendar-editor input,.simatu-calendar-editor textarea,.simatu-calendar-editor select,.simatu-more-link{font-size:var(--hp-font-size-sm)}
+.simatu-conversation-item-copy strong,.simatu-conversation-thread-heading strong,.simatu-conversations-heading h2,.simatu-calendar-heading h2,.simatu-dock-panel-header h2,.simatu-library-heading,.simatu-activity-title,.simatu-assistant-history-copy strong,.simatu-more-heading{font-size:var(--hp-font-size-base)}
+.simatu-assistant-message time,.simatu-assistant-message-media figcaption,.simatu-conversation-item time,.simatu-conversation-message-meta,.simatu-message-edited,.simatu-activity-group-heading svg{font-size:var(--hp-font-size-xs)}
+.simatu-activity-title{font-size:var(--hp-font-size-sm)}
+.simatu-activity-detail,.simatu-activity-meta{line-height:1.45}
+.simatu-calendar-grid th{font-size:var(--hp-font-size-xs)}
+.simatu-calendar-grid td .simatu-calendar-day{font-size:var(--hp-font-size-sm)}
+.simatu-more-section h2{font-size:var(--hp-font-size-xs)}
+.simatu-more-link{font-size:var(--hp-font-size-sm)}
+.simatu-dock-panel-header h2,.simatu-calendar-heading h2,.simatu-conversations-heading h2{font-size:var(--hp-font-size-base)}

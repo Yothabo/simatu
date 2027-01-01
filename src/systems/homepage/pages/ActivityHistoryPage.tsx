@@ -33,23 +33,23 @@ export default function ActivityHistoryPage() {
   return (
     <main className="min-h-screen bg-[#181715] px-4 py-7 text-[#f1eee8] sm:px-7 sm:py-10">
       <div className="mx-auto w-full max-w-3xl">
-        <button type="button" className="inline-flex items-center gap-2 py-2 text-sm text-[#b8b2a8]" onClick={() => navigate('/')}>
+        <button type="button" className="inline-flex items-center gap-2 py-2 text-base text-[#b8b2a8]" onClick={() => navigate('/')}>
           <FaArrowLeft aria-hidden="true" /> Back to Moodboard
         </button>
         {!type ? (
           <>
             <div className="mt-8 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#292722]"><FaHistory /></span><h1 className="text-3xl font-semibold tracking-tight">Recent activity</h1></div>
-            <p className="mb-6 mt-2 text-sm text-[#aaa49a]">Choose the activity you want to view.</p>
+            <p className="mb-6 mt-2 text-base text-[#aaa49a]">Choose the activity you want to view.</p>
             <nav className="flex flex-wrap gap-2" aria-label="Activity types">
-              {ACTIVITY_TYPES.map((item) => <Link key={item} className="rounded-full border border-[#393630] px-4 py-2 text-xs text-[#b8b2a8]" to={'/activity/' + item}>{ACTIVITY_SECTIONS[item].title}</Link>)}
+              {ACTIVITY_TYPES.map((item) => <Link key={item} className="rounded-full border border-[#393630] px-4 py-2 text-sm text-[#b8b2a8]" to={'/activity/' + item}>{ACTIVITY_SECTIONS[item].title}</Link>)}
             </nav>
           </>
         ) : (
           <>
             <div className="mt-8 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#292722]"><Icon /></span><h1 className="text-3xl font-semibold tracking-tight">{section?.title}</h1></div>
-            <p className="mb-5 mt-2 text-sm text-[#aaa49a]">{section?.description}</p>
+            <p className="mb-5 mt-2 text-base text-[#aaa49a]">{section?.description}</p>
             <nav className="mb-5 flex gap-2 overflow-x-auto pb-2" aria-label="Activity type">
-              {ACTIVITY_TYPES.map((item) => <Link key={item} className={'shrink-0 rounded-full border px-3 py-2 text-xs ' + (item === type ? 'border-[#eee9df] bg-[#eee9df] text-[#181715]' : 'border-[#393630] text-[#b8b2a8]')} to={'/activity/' + item} aria-current={item === type ? 'page' : undefined}>{ACTIVITY_SECTIONS[item].title}</Link>)}
+              {ACTIVITY_TYPES.map((item) => <Link key={item} className={'shrink-0 rounded-full border px-3 py-2 text-sm ' + (item === type ? 'border-[#eee9df] bg-[#eee9df] text-[#181715]' : 'border-[#393630] text-[#b8b2a8]')} to={'/activity/' + item} aria-current={item === type ? 'page' : undefined}>{ACTIVITY_SECTIONS[item].title}</Link>)}
             </nav>
             {visibleRecords.length ? (
               <div className="grid gap-2" aria-live="polite">
@@ -57,18 +57,18 @@ export default function ActivityHistoryPage() {
                   <article key={item.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#302e29] bg-[#211f1b] p-3 sm:p-4">
                     {type === 'services' && 'image' in item && item.image ? <img className="h-10 w-10 shrink-0 rounded-xl object-cover" src={item.image} alt="" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#302e29]"><Icon /></span>}
                     <span className="grid min-w-0 flex-1 gap-1">
-                      <span className="truncate text-sm font-semibold">{item.title}</span>
-                      <span className="text-xs leading-relaxed text-[#aaa49a]">{item.detail}</span>
-                      <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[#918b81]"><span>{item.time}</span>{'status' in item && <span className="text-[#e4dfd5]">{item.status}</span>}</span>
+                      <span className="truncate text-base font-semibold">{item.title}</span>
+                      <span className="text-sm leading-relaxed text-[#aaa49a]">{item.detail}</span>
+                      <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#918b81]"><span>{item.time}</span>{'status' in item && <span className="text-[#e4dfd5]">{item.status}</span>}</span>
                     </span>
                   </article>
                 ))}
               </div>
-            ) : <div className="rounded-2xl border border-dashed border-[#393630] px-5 py-10 text-center text-sm leading-relaxed text-[#aaa49a]">Nothing here yet. Your activity will appear here when you start using Simatu.</div>}
+            ) : <div className="rounded-2xl border border-dashed border-[#393630] px-5 py-10 text-center text-base leading-relaxed text-[#aaa49a]">Nothing here yet. Your activity will appear here when you start using Simatu.</div>}
             {records.length > PAGE_SIZE && <div className="mt-5 flex items-center justify-between gap-3">
-              <button type="button" className="rounded-full border border-[#393630] px-4 py-2 text-xs disabled:opacity-30" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</button>
-              <span className="text-xs tabular-nums text-[#aaa49a]">Page {page} of {pageCount}</span>
-              <button type="button" className="rounded-full border border-[#393630] px-4 py-2 text-xs disabled:opacity-30" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount}>Next</button>
+              <button type="button" className="rounded-full border border-[#393630] px-4 py-2 text-sm disabled:opacity-30" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</button>
+              <span className="text-sm tabular-nums text-[#aaa49a]">Page {page} of {pageCount}</span>
+              <button type="button" className="rounded-full border border-[#393630] px-4 py-2 text-sm disabled:opacity-30" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount}>Next</button>
             </div>}
           </>
         )}
