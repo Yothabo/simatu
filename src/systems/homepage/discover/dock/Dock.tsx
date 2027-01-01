@@ -47,7 +47,6 @@ const ServiceRequestComposer: React.FC<ServiceRequestComposerProps> = ({ categor
   useDockInputSizing({ messageInputRef, description, dockPanel, chatThreadOpen });
   useDockInteractions({
     dockPanel,
-    chatAttachmentOpen,
     attachmentMenuRef,
     setDockPanelSmoothly,
     setChatAttachmentOpen,
