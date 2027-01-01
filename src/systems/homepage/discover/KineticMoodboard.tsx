@@ -1,6 +1,7 @@
 import './KineticMoodboard.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
+export type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
 import { MOODBOARD_RETURN_POSITION_KEY, useMoodboardNavigation } from './hooks/useMoodboardNavigation';
 import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
@@ -9,7 +10,7 @@ import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
 import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../shared/components/SharedImage';
 import { clampMoodboardPosition, parseMoodboardPosition } from './kinetic-moodboard-physics';
-import { DISCOVERY_MARKETS, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES, MOODBOARD_TILE_COUNT } from './discovery-taxonomy';
 import ServiceRequestComposer from './ServiceRequestComposer';
 
 interface KineticMoodboardProps {
@@ -237,9 +238,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     }
   }, [boardWidth, boardHeight, viewport.width, viewport.height]);
 
+  const { dragging, dragRef, stopMotion, onPointerDown, onPointerMove, onPointerUp, onWheel } = useMoodboardGestures({
+    interactive,
+    enableWheel,
+    enableMomentum,
+    viewportHeight: viewport.height,
+    positionRef,
+    boundsRef,
+    applyPosition,
+  });
+
   useEffect(() => {
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    frameRef.current = null;
+    stopMotion();
 
     if (selectedCategory) {
       applyPosition(0, 0);
@@ -257,7 +267,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
     }
     // Preserve the current position when bounds change; restore only on an explicit return.
-  }, [selectedCategory, applyPosition]);
+  }, [selectedCategory, applyPosition, stopMotion]);
 
   useEffect(() => {
     const savedPosition = restorePositionRef.current;
@@ -289,16 +299,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     };
     applyPosition(positionRef.current.x, positionRef.current.y);
   }, [applyPosition, boardWidth, boardHeight, viewport.width, viewport.height]);
-
-  const { dragging, dragRef, stopMotion, onPointerDown, onPointerMove, onPointerUp, onWheel } = useMoodboardGestures({
-    interactive,
-    enableWheel,
-    enableMomentum,
-    viewportHeight: viewport.height,
-    positionRef,
-    boundsRef,
-    applyPosition,
-  });
 
   return (
     <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : "Explore categories"}>
