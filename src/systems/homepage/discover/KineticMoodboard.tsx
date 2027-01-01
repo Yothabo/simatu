@@ -1,23 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { MoodboardItem } from './model/moodboard.types';
+import { HAIR_SERVICE_TILES } from './data/hair-service-tiles';
+import { MOODBOARD_SUBCATEGORY_TILE_MANIFEST } from './data/moodboard-manifest';
 import SharedImage from '../../../shared/components/SharedImage';
 import { advanceMoodboardMomentum, clampMoodboardPosition, parseMoodboardPosition, serializeMoodboardPosition } from './kinetic-moodboard-physics';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from './discovery-taxonomy';
 import ServiceRequestComposer from './ServiceRequestComposer';
-
-export interface MoodboardItem {
-  id: string;
-  image: string;
-  imageJxl?: string;
-  alt: string;
-  category: string;
-  title: string;
-  objectPosition?: string;
-  destinationPath?: string;
-  position?: { row: number; column: number };
-  shape?: { rows: number; columns: number };
-  destination?: { kind: 'category' | 'subcategory'; categorySlug: string; subcategorySlug?: string };
-}
-
 
 interface KineticMoodboardProps {
   items?: MoodboardItem[];
@@ -48,79 +36,6 @@ const MAX_FLING_VELOCITY = 3600;
 const SETTLE_TIME_CONSTANT_MS = 70;
 const MOODBOARD_RETURN_POSITION_KEY = 'simatu-discover-return';
 const MOODBOARD_TILE_COUNT = 64;
-
-export const MOODBOARD_SUBCATEGORY_TILE_MANIFEST: MoodboardItem[] = (() => {
-  const selected: MoodboardItem[] = [];
-  const selectedKeys = new Set<string>();
-  const selectedTitles = new Set<string>();
-  for (let round = 0; selected.length < MOODBOARD_TILE_COUNT; round += 1) {
-    let foundInRound = false;
-    for (const market of DISCOVERY_MARKETS) {
-      const subcategory = DISCOVERY_SUBCATEGORIES[market.id]?.[round];
-      if (!subcategory) continue;
-      const key = `${market.id}-${subcategory.id}`;
-      const titleKey = subcategory.title.trim().toLocaleLowerCase();
-      if (selectedKeys.has(key) || selectedTitles.has(titleKey)) continue;
-      selectedKeys.add(key);
-      selectedTitles.add(titleKey);
-      const index = selected.length;
-      selected.push({
-        id: key,
-        image: subcategory.image,
-        imageJxl: subcategory.imageJxl,
-        alt: subcategory.alt,
-        category: market.category,
-        title: subcategory.title,
-        position: { row: Math.floor(index / 8), column: index % 8 },
-        shape: { rows: 1, columns: 1 },
-        destination: { kind: 'subcategory', categorySlug: market.id, subcategorySlug: subcategory.id },
-      });
-      foundInRound = true;
-      if (selected.length >= MOODBOARD_TILE_COUNT) break;
-    }
-    if (!foundInRound) break;
-  }
-  return selected;
-})();
-
-const HAIR_SERVICE_TILES: MoodboardItem[] = [
-  { id: 'wash-and-blow-dry', title: 'Wash & Blow-dry', image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=720&q=85', alt: 'Hair stylist working in a salon', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 0 }, shape: { rows: 1, columns: 1 } },
-  { id: 'haircuts-and-trims', title: 'Haircuts & Trims', image: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=720&q=85', alt: 'Professional haircut in a salon', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 1 }, shape: { rows: 1, columns: 1 } },
-  { id: 'silk-press', title: 'Silk Press', image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=720&q=85', alt: 'Silk press hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 2 }, shape: { rows: 1, columns: 1 } },
-  { id: 'hair-treatments', title: 'Hair Treatments', image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=720&q=85', alt: 'Hair treatment and styling', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 3 }, shape: { rows: 1, columns: 1 } },
-  { id: 'wig-installation', title: 'Wig Installation', image: 'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=720&q=85', alt: 'Professionally styled wig', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 4 }, shape: { rows: 1, columns: 1 } },
-  { id: 'loc-maintenance', title: 'Loc Maintenance', image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?auto=format&fit=crop&w=720&q=85', alt: 'Natural loc hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 0, column: 5 }, shape: { rows: 1, columns: 1 } },
-  { id: 'braiding', title: 'Braiding', image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=720&q=85', alt: 'Intricate braided hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 1, column: 0 }, shape: { rows: 1, columns: 1 } },
-  { id: 'knotless-braids', title: 'Knotless Braids', image: 'https://images.unsplash.com/photo-1595475884562-073c30d45670?auto=format&fit=crop&w=720&q=85', alt: 'Knotless braids', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 1, column: 1 }, shape: { rows: 1, columns: 1 } },
-  { id: 'box-braids', title: 'Box Braids', image: 'https://images.unsplash.com/photo-1605980776566-0486c3ac7617?auto=format&fit=crop&w=720&q=85', alt: 'Box braided hair', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 1, column: 2 }, shape: { rows: 1, columns: 1 } },
-  { id: 'cornrows', title: 'Cornrows', image: 'https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=720&q=85', alt: 'Cornrow hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 1, column: 3 }, shape: { rows: 1, columns: 1 } },
-  { id: 'french-braids', title: 'French Braids', image: 'https://www.freundin.de/sites/default/files/styles/media_small_m/public/images/2016-05/8990497_576f054878.jpg?itok=JXLKW3BL', alt: 'French braided hair', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 1, column: 4 }, shape: { rows: 1, columns: 1 } },
-  { id: 'twist-styles', title: 'Twist Styles', image: 'https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=720&q=85', alt: 'Twist hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 1, column: 5 }, shape: { rows: 1, columns: 1 } },
-  { id: 'passion-twists', title: 'Passion Twists', image: 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=720&q=85', alt: 'Passion twists', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 2, column: 0 }, shape: { rows: 1, columns: 1 } },
-  { id: 'senegalese-twists', title: 'Senegalese Twists', image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=720&q=85', alt: 'Senegalese twists', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 2, column: 1 }, shape: { rows: 1, columns: 1 } },
-  { id: 'faux-locs', title: 'Faux Locs', image: 'https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=720&q=85', alt: 'Faux locs', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 2, column: 2 }, shape: { rows: 1, columns: 1 } },
-  { id: 'starter-locs', title: 'Starter Locs', image: 'https://images.unsplash.com/photo-1562004760-aceed7bb0fe3?auto=format&fit=crop&w=720&q=85', alt: 'Starter locs', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 2, column: 3 }, shape: { rows: 1, columns: 1 } },
-  { id: 'loc-retwist', title: 'Loc Retwist', image: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=720&q=85', alt: 'Freshly retwisted locs', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 2, column: 4 }, shape: { rows: 1, columns: 1 } },
-  { id: 'loc-styling', title: 'Loc Styling', image: 'https://images.unsplash.com/photo-1592647420148-bfcc177e2117?auto=format&fit=crop&w=720&q=85', alt: 'Styled locs', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 2, column: 5 }, shape: { rows: 1, columns: 1 } },
-  { id: 'natural-hair-styling', title: 'Natural Hair Styling', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=720&q=85', alt: 'Natural hair styling', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 3, column: 0 }, shape: { rows: 1, columns: 1 } },
-  { id: 'wash-and-go', title: 'Wash & Go', image: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=720&q=85', alt: 'Wash and go curls', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 3, column: 1 }, shape: { rows: 1, columns: 1 } },
-  { id: 'twist-out', title: 'Twist-out', image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=720&q=85', alt: 'Defined twist-out curls', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 3, column: 2 }, shape: { rows: 1, columns: 1 } },
-  { id: 'braid-out', title: 'Braid-out', image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=720&q=85', alt: 'Defined braid-out curls', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 3, column: 3 }, shape: { rows: 1, columns: 1 } },
-  { id: 'blowout', title: 'Hair Blowout', image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=720&q=85', alt: 'Smooth salon blowout', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 3, column: 4 }, shape: { rows: 1, columns: 1 } },
-  { id: 'hair-colouring', title: 'Hair Colouring', image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=720&q=85', alt: 'Professional hair colouring', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 3, column: 5 }, shape: { rows: 1, columns: 1 } },
-  { id: 'highlights', title: 'Highlights', image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=720&q=85', alt: 'Hair highlights', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 4, column: 0 }, shape: { rows: 1, columns: 1 } },
-  { id: 'balayage', title: 'Balayage', image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=720&q=85', alt: 'Balayage hair colour', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 4, column: 1 }, shape: { rows: 1, columns: 1 } },
-  { id: 'relaxer-treatment', title: 'Relaxer Treatment', image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=720&q=85', alt: 'Relaxed hair styling', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 4, column: 2 }, shape: { rows: 1, columns: 1 } },
-  { id: 'keratin-treatment', title: 'Keratin Treatment', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=720&q=85', alt: 'Keratin smoothing treatment', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 4, column: 3 }, shape: { rows: 1, columns: 1 } },
-  { id: 'deep-conditioning', title: 'Deep Conditioning', image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=720&q=85', alt: 'Deep conditioning treatment', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 4, column: 4 }, shape: { rows: 1, columns: 1 } },
-  { id: 'scalp-treatment', title: 'Scalp Treatment', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=720&q=85', alt: 'Scalp care treatment', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 4, column: 5 }, shape: { rows: 1, columns: 1 } },
-  { id: 'hair-extensions', title: 'Hair Extensions', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=720&q=85', alt: 'Hair extensions', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 5, column: 0 }, shape: { rows: 1, columns: 1 } },
-  { id: 'extension-removal', title: 'Extension Removal', image: 'https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=720&q=85', alt: 'Hair extension removal', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 5, column: 1 }, shape: { rows: 1, columns: 1 } },
-  { id: 'fringe-trim', title: 'Fringe Trim', image: 'https://i2.wp.com/www.hadviser.com/wp-content/uploads/2021/08/20-long-bangs-for-a-big-forehead-COTPOGlgmg5.jpg?resize=978%2C1102&ssl=1', alt: 'Fringe haircut', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 5, column: 2 }, shape: { rows: 1, columns: 1 } },
-  { id: 'bridal-hairstyling', title: 'Bridal Hairstyling', image: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=720&q=85', alt: 'Bridal hair styling', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 5, column: 3 }, shape: { rows: 1, columns: 1 } },
-  { id: 'event-hairstyling', title: 'Event Hairstyling', image: 'https://images.unsplash.com/photo-1512316609839-ce289d3eba0a?auto=format&fit=crop&w=720&q=85', alt: 'Special event hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 5, column: 4 }, shape: { rows: 1, columns: 1 } },
-  { id: 'protective-styling', title: 'Protective Styling', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=720&q=85', alt: 'Protective hairstyle', category: 'Hair Styling & Treatment', destination: { kind: 'subcategory', categorySlug: 'beauty-grooming', subcategorySlug: 'hair-styling-and-treatment' }, position: { row: 5, column: 5 }, shape: { rows: 1, columns: 1 } },
-];
 
 const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   items,
