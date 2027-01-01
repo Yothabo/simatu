@@ -24,11 +24,11 @@ No budget question is required before discovery. Show the actual market price di
 
 ### Moodboard and Smart Chat
 
-- `src/systems/homepage/discover/KineticMoodboard.tsx` currently routes normal category tiles through `openDiscovery`, which changes the selected category/subcategory. Its nested service-board tile handler explicitly returns when `subcategoryBoard` is true. The nested board is rendered with `interactive`, but its tile click is intentionally inert.
+- `src/systems/homepage/discover/KineticMoodboard.tsx` is now a compatibility export. The implementation lives at `src/systems/homepage/discover/moodboard/KineticMoodboard.tsx`; nested service-board tile clicks remain intentionally inert until Batch B. Moodboard navigation, persistence, gestures, canvas and tile rendering are separated into hooks/components.
 - The parent Moodboard renders `ServiceRequestComposer` with only the selected category and subcategory display strings. It does not pass the selected taxonomy IDs as structured Smart Chat context.
-- `src/systems/homepage/discover/ServiceRequestComposer.tsx` owns the existing Smart Chat dock panel and session-local assistant conversation state. It can create a local thread and show messages, but it has no provider-search request, no structured discovery context and no persistent assistant conversation API.
+- `src/systems/homepage/discover/ServiceRequestComposer.tsx` is now a compatibility export. The dock composition lives at `src/systems/homepage/discover/dock/Dock.tsx`, with Smart Chat at `dock/panels/smart-chat/SmartChatPanel.tsx` and session-local conversation state in `dock/composer/useSmartChatConversations.ts`. It still has no provider-search request, no structured discovery context and no persistent assistant conversation API.
 - The current Smart Chat thread explicitly renders: “I can keep your messages visible in this session, but I can't analyse your request or look for service providers just yet.” The composer therefore is a UI shell, not an operating discovery agent.
-- `src/systems/homepage/discover/ConversationPanel.tsx` is a local demonstration using hardcoded provider conversations. Its send handler adds local messages and a simulated unavailable response; it is not the provider negotiation system and must not be reused as a source of real provider data.
+- `src/systems/homepage/discover/ConversationPanel.tsx` is now a compatibility export for `dock/panels/provider-chats/ProviderChatsPanel.tsx`. It remains a local demonstration using hardcoded provider conversations; it is not the provider negotiation system and must not be reused as a source of real provider data.
 - `src/domain/marketplace/service-discovery-search.ts` searches only the local service taxonomy for category/subcategory suggestions. It does not search provider records, pricing, coverage or availability.
 
 ### API and database
@@ -148,8 +148,8 @@ Reviews are permitted only for genuine completed engagements. Client and provide
 - Verify no provider identity or exact address leaks from the summary endpoint.
 
 ### Batch B — Moodboard and Smart Chat integration
-- Make subcategory service tiles actionable without changing Moodboard layout or visual styling.
-- Pass structured taxonomy context into the existing Smart Chat dock and open it immediately.
+- Make subcategory service tiles actionable in `discover/moodboard/KineticMoodboard.tsx` without changing Moodboard layout or visual styling.
+- Pass structured taxonomy context from Moodboard into `discover/dock/Dock.tsx` and open Smart Chat immediately.
 - Execute discovery on the server and render the aggregate market snapshot as the first assistant message.
 - Add explicit transition from market summary to identified provider results.
 - Preserve context through thread navigation and retries; do not create duplicate conversations/searches from repeated clicks.
@@ -189,4 +189,4 @@ The following are deliberately not guessed:
 
 ## 10. Approval boundary
 
-This plan is prepared from the current source and migration inventory on `codex/simatu-work`. The active task remains in PLAN until the owner reviews and explicitly approves this technical plan. No provider schema, API, Smart Chat behaviour, hosted database, protected branch or deployment changes are authorised by this planning document alone.
+The owner explicitly approved this technical plan and authorised implementation on 2027-01-01. SIM-003 is in IMPLEMENT on `codex/simatu-work`. The homepage structural refactor tranche is complete and verified; Batch A (authoritative provider data and guest discovery) is the next implementation phase. Repository migrations and API code may be prepared and tested, but applying migrations to any hosted database, merging to `beta`, touching `main`, deploying or releasing requires separate explicit authorisation.
