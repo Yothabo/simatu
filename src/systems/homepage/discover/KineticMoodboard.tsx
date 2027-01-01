@@ -797,6 +797,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         .kinetic-moodboard__hair-service:focus-visible{outline:2px solid var(--hp-color-text);outline-offset:3px}
         .kinetic-moodboard__hair-service:hover img{transform:scale(1.035)}
         @media(max-width:640px){.kinetic-moodboard__hair-services{padding:var(--hp-size-2) var(--hp-size-16) var(--hp-size-12)}.kinetic-moodboard__hair-services-heading{margin-bottom:var(--hp-size-12)}.kinetic-moodboard__hair-services-grid{gap:var(--hp-size-10)}.kinetic-moodboard__hair-service{aspect-ratio:1.08}.kinetic-moodboard__hair-service-title{left:var(--hp-size-10);right:var(--hp-size-8);bottom:var(--hp-size-10)}}
+        @media(prefers-reduced-motion:reduce){.kinetic-moodboard__hair-service img{transition:none}}
       `}</style>
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
