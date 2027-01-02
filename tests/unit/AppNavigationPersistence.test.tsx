@@ -1,45 +1,52 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppRoutes } from '../../src/app/App';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import { usePageNavigation } from '../../src/shared/hooks/usePageNavigation';
 
-const lifecycle = vi.hoisted(() => ({ discoveryMounts: 0 }));
+function OriginPage() {
+  const { openPage } = usePageNavigation('/');
+  return <main><h1>Origin page</h1><button type="button" onClick={() => openPage('/detail')}>Open detail</button></main>;
+}
 
-vi.mock('../../src/workspaces/client', () => ({
-  DiscoveryPage: () => {
-    useEffect(() => {
-      lifecycle.discoveryMounts += 1;
-    }, []);
-    return <div data-testid="persistent-discovery">Moodboard</div>;
-  },
-  ActivityHistoryPage: () => {
-    const navigate = useNavigate();
-    return <div>Activity <button type="button" onClick={() => navigate('/providers/cleaning')}>Open provider</button></div>;
-  },
-  ClientAccountPages: () => <div>Account</div>,
-  SafetyServicesPage: () => <div>Safety</div>,
-  ProviderProfilePage: () => <div>Provider profile</div>,
-}));
+function DetailPage() {
+  const { goBack } = usePageNavigation('/');
+  return <main><h1>Detail page</h1><button type="button" onClick={goBack}>Close detail</button></main>;
+}
 
-vi.mock('../../src/workspaces/admin', () => ({ AdminPage: () => <div>Admin</div> }));
-vi.mock('../../src/pages/NotFound', () => ({ default: () => <div>Not found</div> }));
-vi.mock('../../src/pages/UpdatePassword', () => ({ default: () => <div>Update password</div> }));
+function HomePage() {
+  return <main><h1>Moodboard home</h1></main>;
+}
 
-describe('persistent client navigation', () => {
-  beforeEach(() => {
-    lifecycle.discoveryMounts = 0;
+describe('origin-preserving page navigation', () => {
+  it('returns to the exact route that opened a page', () => {
+    render(
+      <MemoryRouter initialEntries={['/origin']}>
+        <Routes>
+          <Route path="/origin" element={<OriginPage />} />
+          <Route path="/detail" element={<DetailPage />} />
+          <Route path="/" element={<HomePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open detail' }));
+    expect(screen.getByRole('heading', { name: 'Detail page' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
+    expect(screen.getByRole('heading', { name: 'Origin page' })).toBeInTheDocument();
   });
 
-  it('keeps the Moodboard mounted while client pages open above it', async () => {
-    render(<MemoryRouter initialEntries={['/activity']}><AppRoutes /></MemoryRouter>);
+  it('uses the Moodboard fallback for a directly opened page without an origin', () => {
+    render(
+      <MemoryRouter initialEntries={['/detail']}>
+        <Routes>
+          <Route path="/detail" element={<DetailPage />} />
+          <Route path="/" element={<HomePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
 
-    expect(await screen.findByText('Activity')).toBeInTheDocument();
-    expect(screen.getByTestId('persistent-discovery')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Open provider' }));
-
-    expect(await screen.findByText('Provider profile')).toBeInTheDocument();
-    expect(screen.getByTestId('persistent-discovery')).toBeInTheDocument();
-    expect(lifecycle.discoveryMounts).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
+    expect(screen.getByRole('heading', { name: 'Moodboard home' })).toBeInTheDocument();
   });
 });
