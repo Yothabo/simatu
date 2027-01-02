@@ -134,7 +134,11 @@ for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
 const appPath = path.join(sourceRoot, 'app', 'App.tsx');
 const appSource = exists('src/app/App.tsx') ? fs.readFileSync(appPath, 'utf8') : '';
 const hasRoutedDiscovery = /path="\/"\s+element=\{<DiscoveryPage\s*\/>\}/.test(appSource);
-const hasPersistentDiscovery = appSource.includes('<DiscoveryPage />') && /path="\/"\s+element=\{null\}/.test(appSource);
+const persistentDiscoveryIndex = appSource.indexOf('<DiscoveryPage />');
+const routesIndex = appSource.indexOf('<Routes>');
+const hasPersistentDiscovery = persistentDiscoveryIndex >= 0 &&
+  persistentDiscoveryIndex < routesIndex &&
+  /path="\/"\s+element=\{null\}/.test(appSource);
 if ((!hasRoutedDiscovery && !hasPersistentDiscovery) ||
     !/path="\/admin"/.test(appSource) ||
     !/path="\/update-password"/.test(appSource)) {
