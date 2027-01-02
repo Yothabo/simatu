@@ -113,11 +113,11 @@ function EditableContactDetail({
         <button
           className="simatu-my-profile__icon-action"
           type="button"
-          aria-label={editing ? 'Save ' + title.toLowerCase() : 'Edit ' + title.toLowerCase()}
-          title={editing ? 'Save' : 'Edit'}
+          aria-label={editing && draft.trim() ? 'Save ' + title.toLowerCase() : 'Edit ' + title.toLowerCase()}
+          title={editing && draft.trim() ? 'Save' : 'Edit'}
           onClick={() => {
             if (editing) {
-              save();
+              if (draft.trim()) save();
               return;
             }
             setDraft('');
@@ -125,7 +125,7 @@ function EditableContactDetail({
             setEditing(true);
           }}
         >
-          {editing ? <SaveIcon /> : <PenIcon />}
+          {editing && draft.trim() ? <SaveIcon /> : <PenIcon />}
         </button>
       </div>
       {editing ? (
