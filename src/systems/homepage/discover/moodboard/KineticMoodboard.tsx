@@ -42,7 +42,6 @@ interface KineticMoodboardProps {
   subcategoryBoard?: boolean;
   savedOnly?: boolean;
   initialDiscoveryId?: string;
-  initialDiscovery?: MoodboardItem;
   onSavedCategorySelect?: (item: MoodboardItem) => void;
 }
 
@@ -78,8 +77,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
   const handleSubcategoryTrackScroll = useSubcategoryTrackMotion();
-  const { savedDiscoveries, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery } = useMoodboardPersistence();
-  const boardItems = savedOnly ? savedDiscoveries : items;
+  const { savedDiscoveryIds, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery } = useMoodboardPersistence();
   const {
     selectedCategory,
     selectedSubcategory,
@@ -97,6 +95,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     recordVisitedCategory,
   });
   const { marketItems, marketSubcategories } = useMoodboardTaxonomy(!subcategoryBoard);
+  // Saved state stores stable IDs; resolve current category metadata from the canonical taxonomy.
+  const savedDiscoveries = savedDiscoveryIds
+    .map((id) => marketItems.find((item) => item.id === id))
+    .filter((item): item is MoodboardItem => Boolean(item));
+  const boardItems = savedOnly ? savedDiscoveries : items;
   const exploreRandomly = () => {
     // Explore behaves like selecting a random tile from the actual home board.
     // Home-board tiles represent subcategories; openDiscovery then preserves
@@ -143,18 +146,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
 
   useEffect(() => {
-    const discoveryToOpen = initialDiscovery || (initialDiscoveryId
-      ? marketItems.find((item) => item.id === initialDiscoveryId)
-      : undefined);
-    if (!discoveryToOpen) {
+    if (!initialDiscoveryId) {
       initialDiscoveryHandledRef.current = null;
       return;
     }
-    const discoveryKey = discoveryToOpen.id;
-    if (initialDiscoveryHandledRef.current === discoveryKey) return;
-    initialDiscoveryHandledRef.current = discoveryKey;
+    const discoveryToOpen = marketItems.find((item) => item.id === initialDiscoveryId);
+    if (!discoveryToOpen || initialDiscoveryHandledRef.current === initialDiscoveryId) return;
+    initialDiscoveryHandledRef.current = initialDiscoveryId;
     openDiscovery(discoveryToOpen);
-  }, [initialDiscovery, initialDiscoveryId, marketItems, openDiscovery]);
+  }, [initialDiscoveryId, marketItems, openDiscovery]);
 
   const { viewportRef, boardRef, boundsRef, viewport, applyPosition } = useMoodboardViewport({
     positionRef,
@@ -302,8 +302,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         onRecentCategorySelect={(category) => {
           const market = marketItems.find((entry) => entry.category === category);
           if (!market) return;
-          recordVisitedCategory(market.category);
-          selectCategory(market.category);
+          openDiscovery(market);
         }}
       />}
 
