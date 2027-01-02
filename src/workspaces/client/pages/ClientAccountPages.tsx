@@ -6,9 +6,9 @@ import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-
 import { useLocation } from 'react-router-dom';
 
 const PAGE_TITLES: Record<string, string> = {
-  '/saved': 'Saved Services',
-  '/profile': 'My Profile',
-  '/settings': 'Settings',
+  '/saved': 'Saved',
+  '/profile': 'Profile',
+  '/settings': 'Preferences',
   '/help': 'Help & Support',
   '/contact': 'Contact Simatu',
 };
@@ -16,7 +16,7 @@ const PAGE_TITLES: Record<string, string> = {
 export default function ClientAccountPages() {
   const { pathname } = useLocation();
   const { goBack } = usePageNavigation('/');
-  if (pathname === '/profile') return <MyProfilePage />;
+  if (['/profile', '/saved', '/settings'].includes(pathname)) return <MyProfilePage />;
   const title = PAGE_TITLES[pathname] || PAGE_TITLES['/profile'];
   const hero = DISCOVERY_MARKETS[1] || DISCOVERY_MARKETS[0];
 
