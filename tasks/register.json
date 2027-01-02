@@ -2431,6 +2431,18 @@
             "src/workspaces/client/pages/SafetyServicesPage.css",
             "tests/unit/SafetyServicesPage.test.tsx"
           ]
+        },
+        {
+          "note": "Removed the standalone introductory block and high-emphasis immediate-danger warning banner. The safety page now starts directly with the selected topic heading, summary and guidance list, preserving the typography, colour and spacing hierarchy the owner identified as successful. Emergency advice remains within the relevant 'When something feels wrong' topic, rather than competing visually with every other topic. Removed obsolete intro/emergency CSS and updated regression tests to enforce the consistent topic-led layout.",
+          "stage": "refine",
+          "createdAt": "2027-01-02T19:42:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; safety page standardized around the topic content hierarchy; verification pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/SafetyServicesPage.tsx",
+            "src/workspaces/client/pages/SafetyServicesPage.css",
+            "tests/unit/SafetyServicesPage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2776,7 +2788,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T19:30:00+02:00",
+      "updatedAt": "2027-01-02T19:42:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
