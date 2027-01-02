@@ -37,6 +37,7 @@ describe('My Profile page', () => {
     const moodboard = screen.getByRole('region', { name: 'Saved categories' });
     expect(within(moodboard).getByRole('button', { name: savedCategory.title })).toHaveClass('kinetic-moodboard__tile');
     expect(moodboard).toHaveClass('kinetic-moodboard__saved-cards');
+    expect(document.querySelector('.simatu-client-dock')).not.toBeInTheDocument();
     expect(within(moodboard).queryByText(savedCategory.title)).not.toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
   });
@@ -79,6 +80,7 @@ describe('My Profile page', () => {
     const moodboard = screen.getByRole('region', { name: 'Saved categories' });
     fireEvent.click(within(moodboard).getByRole('button', { name: savedCategory.title }));
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-client-dock')).toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
   });
 
