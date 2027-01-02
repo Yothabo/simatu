@@ -1,8 +1,4 @@
 import React, { useState } from 'react';
-import {
-  FaExclamationTriangle, FaShieldAlt, FaClipboardCheck, FaMapMarkerAlt,
-  FaUserCheck, FaComments, FaInfoCircle, FaCreditCard,
-} from 'react-icons/fa';
 import { DiscoveryPageShell } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
@@ -11,62 +7,57 @@ import './SafetyServicesPage.css';
 const SAFETY_SECTIONS = [
   {
     id: 'before-booking',
-    title: 'Before booking',
-    icon: FaUserCheck,
-    heading: 'Get comfortable with the provider',
-    summary: 'Take a moment to understand who you are considering and whether the service is right for you.',
+    title: 'Choosing a provider',
+    heading: 'Know who you are booking',
+    summary: 'Take time to review the person offering the service. A clear profile and an open conversation help you make a considered decision.',
     steps: [
-      'Review the provider’s profile, service details and available information.',
-      'Ask who will carry out the work and whether anyone else will attend.',
-      'For regulated work, ask about relevant qualifications, registration or licences.',
+      'Read the provider profile and service description. Look for clear, consistent details.',
+      'Ask who will carry out the work and whether anyone else will be present.',
+      'For regulated work, ask which qualifications, registrations or licences apply. Verify them with the relevant issuing body.',
     ],
   },
   {
     id: 'agree-details',
-    title: 'Agree the details',
-    icon: FaClipboardCheck,
-    heading: 'Be clear about the work',
-    summary: 'A clear agreement helps prevent misunderstandings before the appointment starts.',
+    title: 'Agreeing the service',
+    heading: 'Set expectations before work begins',
+    summary: 'Make sure you and the provider have the same understanding of the work, the cost and the arrangements.',
     steps: [
-      'Confirm what is included, what is excluded and what the provider will deliver.',
-      'Agree on the price, call-out fees, materials, timing and service location.',
-      'Discuss cancellation terms and any deposit before making a commitment.',
+      'Describe the work you need and confirm exactly what is included and excluded.',
+      'Agree the full price, call-out fees, materials, timing and service location in writing.',
+      'Understand cancellation terms and any deposit before you commit.',
     ],
   },
   {
     id: 'payments',
     title: 'Payments',
-    icon: FaCreditCard,
-    heading: 'Understand where your money goes',
-    summary: 'Never feel pressured to pay before you understand the amount and the reason for the payment.',
+    heading: 'Pay with a clear record',
+    summary: 'Know what you are paying for, who receives the money and what proof of payment you will keep.',
     steps: [
-      'Confirm the total amount and what each payment covers.',
-      'Check the recipient and payment details independently before transferring money.',
-      'Keep receipts and written records of deposits, balances and agreed changes.',
+      'Confirm the total cost and the purpose of each payment before paying.',
+      'Independently check the recipient and payment details. Be cautious if bank details change unexpectedly.',
+      'Keep receipts and written records of deposits, balances and any agreed changes.',
     ],
   },
   {
     id: 'appointment',
-    title: 'At the appointment',
-    icon: FaMapMarkerAlt,
-    heading: 'Stay aware when meeting in person',
-    summary: 'Use sensible precautions whether you are visiting a provider or welcoming someone to your property.',
+    title: 'Meeting in person',
+    heading: 'Keep control of the appointment',
+    summary: 'Whether you are visiting a provider or inviting someone to your property, make arrangements that help you feel comfortable.',
     steps: [
-      'Check that the person who arrives matches the details agreed with you.',
-      'Consider telling someone you trust who is visiting or where you are going.',
-      'Do not proceed if the identity, circumstances or requested work materially differ from what was agreed.',
+      'Check that the person who arrives is the person you agreed to meet.',
+      'Tell someone you trust where you are going or who is expected at your property.',
+      'If the person, location or requested work differs materially from the agreement, pause and clarify before proceeding.',
     ],
   },
   {
     id: 'concerns',
-    title: 'If concerned',
-    icon: FaComments,
-    heading: 'Pause when something feels wrong',
-    summary: 'You can stop and reassess an arrangement if you feel uncomfortable or notice something unexpected.',
+    title: 'When something feels wrong',
+    heading: 'You can stop and reassess',
+    summary: 'You do not have to continue with an appointment or arrangement that makes you feel unsafe or pressured.',
     steps: [
-      'If it is safe, pause the service and move away from the situation.',
-      'Keep relevant messages, receipts or other records if doing so is safe.',
-      'For threats, suspected crime or immediate danger, contact the appropriate local emergency service or authority.',
+      'If it is safe to do so, stop the service and move to a place where you feel secure.',
+      'Keep relevant messages, receipts and other records, provided it is safe to do so.',
+      'For threats, suspected crime or immediate danger, contact the appropriate emergency service or authority directly.',
     ],
   },
 ] as const;
@@ -76,7 +67,6 @@ export default function SafetyServicesPage() {
   const [activeSectionId, setActiveSectionId] = useState<string>(SAFETY_SECTIONS[0].id);
   const hero = DISCOVERY_MARKETS.find((item) => item.id === 'home-property') || DISCOVERY_MARKETS[0];
   const activeSection = SAFETY_SECTIONS.find((section) => section.id === activeSectionId) || SAFETY_SECTIONS[0];
-  const ActiveIcon = activeSection.icon;
 
   return (
     <DiscoveryPageShell
@@ -92,40 +82,27 @@ export default function SafetyServicesPage() {
       onSubcategorySelect={setActiveSectionId}
     >
       <div className="simatu-safety-page">
-        <section className="simatu-safety-page__intro">
-          <span className="simatu-safety-page__intro-icon"><FaShieldAlt aria-hidden="true" /></span>
-          <div>
-            <p className="simatu-safety-page__eyebrow">YOUR SAFETY MATTERS</p>
-            <p>Practical guidance for choosing a provider, agreeing on a service and meeting in person. Take your time and only proceed when you feel comfortable.</p>
-          </div>
-        </section>
+        <header className="simatu-safety-page__intro">
+          <h2>Make informed choices. Stay in control.</h2>
+          <p>Practical guidance for finding a provider, agreeing on a service and meeting with confidence. Take your time, ask questions and proceed when the arrangements feel right.</p>
+        </header>
 
         <section className="simatu-safety-page__emergency" aria-labelledby="safety-emergency-title">
-          <span className="simatu-safety-page__alert-icon"><FaExclamationTriangle aria-hidden="true" /></span>
-          <div>
-            <h2 id="safety-emergency-title">In immediate danger?</h2>
-            <p>Move to a safe place and contact local emergency services or the police directly. Do not wait for a response from Simatu. Simatu is not an emergency-response service.</p>
-          </div>
+          <h2 id="safety-emergency-title">If you are in immediate danger</h2>
+          <p>Move to a safe place and contact emergency services or the police directly. Do not wait for a response from Simatu. Simatu is not an emergency-response service.</p>
         </section>
 
-        <section className="simatu-safety-page__topic" aria-live="polite" aria-atomic="true">
-          <div className="simatu-safety-page__topic-heading">
-            <span className="simatu-safety-page__topic-icon"><ActiveIcon aria-hidden="true" /></span>
-            <div>
-              <p className="simatu-safety-page__eyebrow">SAFETY GUIDE</p>
-              <h2>{activeSection.heading}</h2>
-            </div>
-          </div>
-          <p className="simatu-safety-page__summary">{activeSection.summary}</p>
-          <ol className="simatu-safety-page__steps">
+        <article className="simatu-safety-page__topic" aria-live="polite" aria-atomic="true">
+          <header className="simatu-safety-page__topic-heading">
+            <h2>{activeSection.heading}</h2>
+            <p>{activeSection.summary}</p>
+          </header>
+          <ul className="simatu-safety-page__steps">
             {activeSection.steps.map((step) => <li key={step}>{step}</li>)}
-          </ol>
-        </section>
+          </ul>
+        </article>
 
-        <section className="simatu-safety-page__boundary" aria-label="Important information">
-          <FaInfoCircle aria-hidden="true" />
-          <p>These guidelines are general information, not a safety guarantee or a substitute for emergency assistance, professional advice or checks required for a particular service. Provider information and documents should not be treated as independently verified unless Simatu clearly states exactly what was checked.</p>
-        </section>
+        <p className="simatu-safety-page__boundary">These guidelines are general information, not a safety guarantee or a substitute for emergency assistance, professional advice or checks required for a particular service. Provider information and documents should not be treated as independently verified unless Simatu clearly states exactly what was checked.</p>
       </div>
     </DiscoveryPageShell>
   );
