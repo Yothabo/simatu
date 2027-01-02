@@ -42,6 +42,7 @@ interface KineticMoodboardProps {
   subcategoryBoard?: boolean;
   savedOnly?: boolean;
   initialDiscoveryId?: string;
+  initialDiscovery?: MoodboardItem;
   onSavedCategorySelect?: (item: MoodboardItem) => void;
 }
 
@@ -65,6 +66,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   subcategoryBoard = false,
   savedOnly = false,
   initialDiscoveryId,
+  initialDiscovery,
   onSavedCategorySelect,
   className = '',
   style,
@@ -141,16 +143,18 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   };
 
   useEffect(() => {
-    if (!initialDiscoveryId) {
+    const discoveryToOpen = initialDiscovery || (initialDiscoveryId
+      ? marketItems.find((item) => item.id === initialDiscoveryId)
+      : undefined);
+    const discoveryKey = discoveryToOpen?.id || null;
+    if (!discoveryKey) {
       initialDiscoveryHandledRef.current = null;
       return;
     }
-    if (initialDiscoveryHandledRef.current === initialDiscoveryId) return;
-    const initialDiscovery = marketItems.find((item) => item.id === initialDiscoveryId);
-    if (!initialDiscovery) return;
-    initialDiscoveryHandledRef.current = initialDiscoveryId;
-    openDiscovery(initialDiscovery);
-  }, [initialDiscoveryId, marketItems, openDiscovery]);
+    if (initialDiscoveryHandledRef.current === discoveryKey) return;
+    initialDiscoveryHandledRef.current = discoveryKey;
+    openDiscovery(discoveryToOpen);
+  }, [initialDiscovery, initialDiscoveryId, marketItems, openDiscovery]);
 
   const { viewportRef, boardRef, boundsRef, viewport, applyPosition } = useMoodboardViewport({
     positionRef,
