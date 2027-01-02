@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DiscoveryPageShell, type SubcategoryCarouselItem } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
-import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../../systems/homepage/discover/discovery-taxonomy';
-import SharedImage from '../../../shared/components/SharedImage';
-import '../../../systems/homepage/discover/moodboard/components/MoodboardTile.css';
+import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
+import KineticMoodboard from '../../../systems/homepage/discover/moodboard/KineticMoodboard';
 import './MyProfilePage.css';
 
 const CLIENT = {
@@ -21,15 +20,6 @@ const PROFILE_SECTIONS: readonly SubcategoryCarouselItem[] = [
   { id: 'saved', title: 'Saved' },
 ];
 
-const findServiceImage = (categoryId: string, serviceId: string) =>
-  DISCOVERY_SUBCATEGORIES[categoryId]?.find((service) => service.id === serviceId)?.image ||
-  DISCOVERY_MARKETS.find((market) => market.id === categoryId)?.image || '';
-
-const SAVED_ITEMS = [
-  { id: 'hair', title: 'Natural hair styling', image: findServiceImage('beauty-grooming', 'hair-styling-and-treatment'), alt: 'Hair styling and treatment' },
-  { id: 'plumbing', title: 'Plumbing repairs', image: findServiceImage('home-property', 'plumbing'), alt: 'Plumbing service' },
-  { id: 'cleaning', title: 'Home cleaning', image: findServiceImage('cleaning-hygiene', 'home-cleaning'), alt: 'Home cleaning service' },
-] as const;
 
 type ChoiceId = 'budgetApproach' | 'travelRange' | 'timingFlexibility' | 'counterofferAuthority';
 type ToggleId = 'atMyPlace' | 'atProviderPlace' | 'walkIn' | 'relevantExperience' | 'availabilityFirst' | 'includeNewProviders' | 'providerMessages' | 'bookingReminders' | 'offerUpdates';
@@ -141,7 +131,6 @@ export default function MyProfilePage() {
     counterofferAuthority: 'approval',
   });
   const [toggles, setToggles] = useState(TOGGLE_DEFAULTS);
-  const [savedItems] = useState([...SAVED_ITEMS]);
   const hero = DISCOVERY_MARKETS[1] || DISCOVERY_MARKETS[0];
   const activeTitle = PROFILE_SECTIONS.find((item) => item.id === activeSection)?.title || 'Profile';
 
@@ -177,14 +166,8 @@ export default function MyProfilePage() {
         )}
 
         {activeSection === 'saved' && (
-          <section className="simatu-my-profile__section" aria-label="Saved Moodboard tiles">
-            <div className="simatu-my-profile__saved-grid">
-              {savedItems.map((item) => (
-                <div className="kinetic-moodboard__tile simatu-my-profile__saved-tile" key={item.id} role="img" aria-label={item.title}>
-                  <SharedImage src={item.image} alt="" loading="lazy" decoding="async" />
-                </div>
-              ))}
-            </div>
+          <section className="simatu-my-profile__saved-board" aria-label="Saved Moodboard">
+            <KineticMoodboard savedOnly interactive colorReveal />
           </section>
         )}
 
