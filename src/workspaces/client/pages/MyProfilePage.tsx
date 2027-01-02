@@ -314,7 +314,7 @@ export default function MyProfilePage() {
                 <div className="simatu-my-profile__avatar" aria-label="Profile photo">
                   {profilePhoto ? <img src={profilePhoto} alt="" /> : <span>NK</span>}
                 </div>
-                <input ref={photoInputRef} className="simatu-my-profile__photo-input" type="file" accept="image/*" aria-label="Choose profile photo" onChange={(event) => {
+                <input ref={photoInputRef} className="simatu-my-profile__photo-input" type="file" accept="image/*" aria-label="Choose profile photo" onClick={(event) => event.stopPropagation()} onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (!file) return;
                   const reader = new FileReader();
