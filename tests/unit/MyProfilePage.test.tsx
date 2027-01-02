@@ -40,17 +40,17 @@ describe('My Profile page', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
     const emailInput = screen.getByRole('textbox', { name: 'Email' });
+    expect(emailInput).toHaveAttribute('placeholder', 'naledi.khumalo@example.com');
+    expect(screen.queryByRole('button', { name: 'Cancel editing email' })).not.toBeInTheDocument();
     fireEvent.change(emailInput, { target: { value: 'naledi.new@example.com' } });
-    expect(screen.getByRole('button', { name: 'Save email' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel editing email' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save email' }));
     expect(screen.getByText('naledi.new@example.com')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit mobile' }));
     const mobileInput = screen.getByRole('textbox', { name: 'Mobile' });
+    expect(mobileInput).toHaveAttribute('placeholder', '+27 82 555 0148');
+    expect(screen.queryByRole('button', { name: 'Cancel editing mobile' })).not.toBeInTheDocument();
     fireEvent.change(mobileInput, { target: { value: '+27 83 123 4567' } });
-    expect(screen.getByRole('button', { name: 'Save mobile' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel editing mobile' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save mobile' }));
     expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
