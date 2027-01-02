@@ -44,9 +44,11 @@ describe('My Profile page', () => {
     expect(emailEditor).toHaveAttribute('contenteditable', 'true');
     expect(emailEditor.tagName).not.toBe('INPUT');
     expect(screen.queryByRole('button', { name: 'Cancel editing email' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit email' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save email' })).not.toBeInTheDocument();
     emailEditor.textContent = 'naledi.new@example.com';
     fireEvent.input(emailEditor);
+    expect(screen.getByRole('button', { name: 'Save email' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save email' }));
     expect(screen.getByText('naledi.new@example.com')).toBeInTheDocument();
 
@@ -56,9 +58,11 @@ describe('My Profile page', () => {
     expect(mobileEditor).toHaveAttribute('contenteditable', 'true');
     expect(mobileEditor.tagName).not.toBe('INPUT');
     expect(screen.queryByRole('button', { name: 'Cancel editing mobile' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit mobile' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit mobile' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save mobile' })).not.toBeInTheDocument();
     mobileEditor.textContent = '+27 83 123 4567';
     fireEvent.input(mobileEditor);
+    expect(screen.getByRole('button', { name: 'Save mobile' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save mobile' }));
     expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
