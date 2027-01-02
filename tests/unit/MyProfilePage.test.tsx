@@ -34,19 +34,23 @@ describe('My Profile page', () => {
 
   it('opens Simatu preferences from the former settings route', () => {
     render(<MemoryRouter initialEntries={['/settings']}><MyProfilePage /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Shape your Simatu experience' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Budget & value' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Location & convenience' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Make Simatu work around you' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Finding the right service' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Provider matching' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Updates & offers' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Quotes, bookings & updates' })).toBeInTheDocument();
   });
 
   it('renders preference options as accessible switches that can be toggled', () => {
     render(<MemoryRouter initialEntries={['/settings']}><MyProfilePage /></MemoryRouter>);
-    const budgetSwitch = screen.getByRole('switch', { name: 'Prioritise my budget' });
-    expect(budgetSwitch).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(budgetSwitch);
-    expect(budgetSwitch).toHaveAttribute('aria-checked', 'false');
+    const experienceSwitch = screen.getByRole('switch', { name: 'Relevant experience' });
+    expect(experienceSwitch).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(experienceSwitch);
+    expect(experienceSwitch).toHaveAttribute('aria-checked', 'false');
+    const budgetOptions = screen.getByRole('group', { name: 'How should I compare providers?' });
+    const valueOption = within(budgetOptions).getByRole('button', { name: 'Best value' });
+    expect(valueOption).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(valueOption);
+    expect(valueOption).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/preference changes are not saved/i)).toBeInTheDocument();
   });
 
