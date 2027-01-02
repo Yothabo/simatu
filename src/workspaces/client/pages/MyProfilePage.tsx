@@ -89,6 +89,20 @@ function EditableContactDetail({
     editorRef.current.focus();
   }, [editing]);
 
+  useEffect(() => {
+    if (!editing) return;
+    const discardOnOutsidePointer = (event: PointerEvent) => {
+      const card = editorRef.current?.closest('.simatu-my-profile__profile-detail');
+      if (card && event.target instanceof Node && !card.contains(event.target)) {
+        setEditing(false);
+        setDraft('');
+        setError('');
+      }
+    };
+    document.addEventListener('pointerdown', discardOnOutsidePointer);
+    return () => document.removeEventListener('pointerdown', discardOnOutsidePointer);
+  }, [editing]);
+
   const save = () => {
     const nextValue = draft.trim();
     const valid = type === 'email'
@@ -143,6 +157,7 @@ function EditableContactDetail({
             suppressContentEditableWarning
             spellCheck={false}
             data-placeholder={value}
+            data-empty={draft.trim().length === 0 ? 'true' : 'false'}
             onInput={(event) => {
               setDraft(event.currentTarget.textContent || '');
               setError('');
