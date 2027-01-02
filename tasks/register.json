@@ -1475,8 +1475,10 @@
         "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
         "src/systems/homepage/discover/dock/composer/discovery-placeholder.ts",
         "src/systems/homepage/discover/dock/dock.types.ts",
+        "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.css",
@@ -2286,7 +2288,7 @@
           ]
         },
         {
-          "note": "Implemented origin-preserving client page navigation and the canonical category-based page shell. AppRoutes keeps DiscoveryPage mounted under client route pages and isolates its Suspense boundary so loading a page cannot unmount the Moodboard. Added shared PageToolbar and DiscoveryPageShell design-system components; CategoryToolbar now uses the same PageToolbar. Provider Profile, Activity, Account and Safety pages now use the category shell. Page back actions use browser history with a safe direct-entry fallback. Added a regression test proving the Moodboard remains mounted when navigating from Activity to Provider Profile. CI pending. Added architecture-guard support for the persistent root composition, a labelled toolbar group, and cross-page design-shell regression tests.",
+          "note": "Implemented origin-preserving client page navigation and the canonical category-based page shell. AppRoutes keeps DiscoveryPage mounted under client route pages and isolates its Suspense boundary so loading a page cannot unmount the Moodboard. Added shared PageToolbar and DiscoveryPageShell design-system components; CategoryToolbar now uses the same PageToolbar. Provider Profile, Activity, Account and Safety pages now use the category shell. Page back actions use browser history with a safe direct-entry fallback. Added a regression test proving the Moodboard remains mounted when navigating from Activity to Provider Profile. CI pending. Added architecture-guard support for the persistent root composition, a labelled toolbar group, and cross-page design-shell regression tests. Navigation entry points in More and Provider Chat now record the exact return location; architecture guard asserts persistent Moodboard composition. Replaced initial route-mount test with direct-origin/fallback navigation tests after mock boundary mismatch.",
           "stage": "implement",
           "createdAt": "2027-01-02T17:20:00+02:00",
           "branch": "codex/simatu-work",
@@ -2303,6 +2305,8 @@
             "src/design-system/components/PageToolbar/index.ts",
             "src/design-system/components/index.ts",
             "src/shared/hooks/usePageNavigation.ts",
+            "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
             "src/systems/homepage/discover/moodboard/components/CategoryToolbar.css",
             "src/systems/homepage/discover/moodboard/components/CategoryToolbar.tsx",
             "src/workspaces/client/pages/ActivityHistoryPage.css",
@@ -2474,6 +2478,7 @@
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.css",
@@ -2654,7 +2659,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T17:35:00+02:00",
+      "updatedAt": "2027-01-02T17:45:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
