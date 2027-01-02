@@ -20,3 +20,8 @@ export { AdminText } from './AdminText';
 
 export { SubcategoryCarousel } from './SubcategoryCarousel';
 export type { SubcategoryCarouselItem, SubcategoryCarouselProps } from './SubcategoryCarousel';
+
+export { PageToolbar } from './PageToolbar';
+export type { PageToolbarAction, PageToolbarProps } from './PageToolbar';
+export { DiscoveryPageShell } from './DiscoveryPageShell';
+export type { DiscoveryPageShellProps } from './DiscoveryPageShell';
