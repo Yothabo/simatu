@@ -23,6 +23,7 @@ const ConversationPanel: React.FC<ConversationPanelProps> = ({ onDraftChange, on
         editingMessageId={chats.editingMessageId}
         requestStatus={chats.requestStatus}
         onBack={chats.closeThread}
+        onDeleteChat={chats.deleteActiveConversation}
       />
     </section>
   );
