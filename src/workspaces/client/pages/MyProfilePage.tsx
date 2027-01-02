@@ -1,127 +1,110 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { DiscoveryPageShell, type SubcategoryCarouselItem } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
 import './MyProfilePage.css';
 
-const PROFILE_SECTIONS: readonly SubcategoryCarouselItem[] = [
-  { id: 'overview', title: 'Overview' },
-  { id: 'personal', title: 'Personal details' },
-  { id: 'contact', title: 'Contact' },
-  { id: 'addresses', title: 'Addresses' },
-  { id: 'preferences', title: 'Preferences' },
-];
-
-const SAMPLE_CLIENT_PROFILE = {
+const CLIENT = {
   name: 'Naledi Khumalo',
-  preferredName: 'Naledi',
   initials: 'NK',
   email: 'naledi.khumalo@example.com',
   phone: '+27 82 555 0148',
-  contactMethod: 'WhatsApp',
-  dateOfBirth: 'Not shared',
-  homeAddress: 'Randburg, Johannesburg',
-  workAddress: 'Not added',
-  serviceAreas: ['Randburg', 'Rosebank', 'Sandton'],
-  languages: ['English', 'isiZulu'],
-  communication: 'Appointment updates and provider messages',
-  accessibility: 'No requirements added',
+  area: 'Randburg, Johannesburg',
 } as const;
 
-type ProfileField = { label: string; value: string; helper?: string };
+const PROFILE_SECTIONS: readonly SubcategoryCarouselItem[] = [
+  { id: 'overview', title: 'Overview' },
+  { id: 'saved', title: 'Saved' },
+  { id: 'preferences', title: 'Preferences' },
+  { id: 'account', title: 'Account' },
+];
 
-const PROFILE_FIELDS: Record<string, readonly ProfileField[]> = {
-  personal: [
-    { label: 'Full name', value: SAMPLE_CLIENT_PROFILE.name },
-    { label: 'Preferred name', value: SAMPLE_CLIENT_PROFILE.preferredName },
-    { label: 'Date of birth', value: SAMPLE_CLIENT_PROFILE.dateOfBirth, helper: 'Optional. Only share this if a service genuinely requires it.' },
-  ],
-  contact: [
-    { label: 'Email address', value: SAMPLE_CLIENT_PROFILE.email },
-    { label: 'Mobile number', value: SAMPLE_CLIENT_PROFILE.phone },
-    { label: 'Preferred contact method', value: SAMPLE_CLIENT_PROFILE.contactMethod },
-  ],
-  addresses: [
-    { label: 'Home area', value: SAMPLE_CLIENT_PROFILE.homeAddress, helper: 'A general area is enough for discovery. Share the full service address privately when needed.' },
-    { label: 'Work address', value: SAMPLE_CLIENT_PROFILE.workAddress },
-    { label: 'Preferred service areas', value: SAMPLE_CLIENT_PROFILE.serviceAreas.join(' · ') },
-  ],
-  preferences: [
-    { label: 'Languages', value: SAMPLE_CLIENT_PROFILE.languages.join(' · ') },
-    { label: 'Communication', value: SAMPLE_CLIENT_PROFILE.communication },
-    { label: 'Accessibility requirements', value: SAMPLE_CLIENT_PROFILE.accessibility },
-  ],
-};
-
-function ProfileFieldList({ fields }: { fields: readonly ProfileField[] }) {
-  return (
-    <section className="simatu-my-profile__fields" aria-label="Profile information">
-      {fields.map((field) => (
-        <article className="simatu-my-profile__field" key={field.label}>
-          <div className="simatu-my-profile__field-copy">
-            <h3>{field.label}</h3>
-            {field.helper && <p>{field.helper}</p>}
-          </div>
-          <span>{field.value}</span>
-        </article>
-      ))}
-    </section>
-  );
-}
+const SAVED_ITEMS = [
+  { id: 'hair', title: 'Natural hair styling', provider: 'Amara Hair Studio', area: 'Randburg', category: 'Hair' },
+  { id: 'plumbing', title: 'Plumbing repairs', provider: 'Mandla Plumbing', area: 'Northcliff', category: 'Home services' },
+  { id: 'cleaning', title: 'Home cleaning', provider: 'Lerato Cleaning Services', area: 'Randburg', category: 'Cleaning' },
+] as const;
 
 export default function MyProfilePage() {
+  const location = useLocation();
   const { goBack } = usePageNavigation('/');
-  const [activeSection, setActiveSection] = useState('overview');
+  const routeSection = location.pathname === '/saved' ? 'saved' : location.pathname === '/settings' ? 'preferences' : 'overview';
+  const [activeSection, setActiveSection] = useState(routeSection);
   const hero = DISCOVERY_MARKETS[1] || DISCOVERY_MARKETS[0];
   const activeTitle = PROFILE_SECTIONS.find((item) => item.id === activeSection)?.title || 'Overview';
 
-  const overviewFields: readonly ProfileField[] = [
-    { label: 'Email address', value: SAMPLE_CLIENT_PROFILE.email },
-    { label: 'Mobile number', value: SAMPLE_CLIENT_PROFILE.phone },
-    { label: 'Home area', value: SAMPLE_CLIENT_PROFILE.homeAddress },
-    { label: 'Preferred contact', value: SAMPLE_CLIENT_PROFILE.contactMethod },
-  ];
-
   return (
     <DiscoveryPageShell
-      title="My Profile"
+      title={CLIENT.name}
       heroImage={hero.image}
       heroAlt={hero.alt}
       onBack={goBack}
       backLabel="Back to previous page"
       showSubcategoryCarousel
       subcategories={PROFILE_SECTIONS}
-      subcategoryLabel="Profile sections"
+      subcategoryLabel="Account"
       selectedSubcategoryId={activeSection}
       onSubcategorySelect={setActiveSection}
     >
       <div className="simatu-my-profile">
-        <section className="simatu-my-profile__identity" aria-label="Account identity">
-          <div className="simatu-my-profile__avatar" aria-hidden="true">{SAMPLE_CLIENT_PROFILE.initials}</div>
-          <div className="simatu-my-profile__identity-copy">
-            <h2>{SAMPLE_CLIENT_PROFILE.name}</h2>
-            <p>Client account · Johannesburg</p>
-          </div>
-        </section>
-
-        <header className="simatu-my-profile__intro">
-          <h2>{activeTitle}</h2>
-          <p>Your personal details help coordinate bookings and communication. You control what you share with each provider.</p>
-        </header>
-
-        {activeSection === 'overview' ? (
+        {activeSection === 'overview' && (
           <>
-            <ProfileFieldList fields={overviewFields} />
-            <section className="simatu-my-profile__privacy">
-              <h3>Your information, your choice</h3>
-              <p>Your private contact details and exact address should only be shared when they are needed to arrange a service. A provider should not need your account passwords, banking PINs or one-time codes.</p>
+            <header className="simatu-my-profile__welcome">
+              <div className="simatu-my-profile__avatar" aria-hidden="true">{CLIENT.initials}</div>
+              <div>
+                <h2>{CLIENT.name}</h2>
+                <p>{CLIENT.area}</p>
+              </div>
+            </header>
+            <section className="simatu-my-profile__summary" aria-label="Account summary">
+              <article><span>Email</span><strong>{CLIENT.email}</strong></article>
+              <article><span>Mobile</span><strong>{CLIENT.phone}</strong></article>
             </section>
+            <p className="simatu-my-profile__note">Manage your saved services, preferences and account details in one place.</p>
           </>
-        ) : (
-          <ProfileFieldList fields={PROFILE_FIELDS[activeSection] || PROFILE_FIELDS.personal} />
         )}
 
-        <p className="simatu-my-profile__sample-note">Sample client information for UI review only. These details are fictional and are not connected to an account or database.</p>
+        {activeSection === 'saved' && (
+          <section className="simatu-my-profile__section" aria-label="Saved services and providers">
+            <header><h2>Saved for later</h2><p>Providers and services you want to come back to.</p></header>
+            <div className="simatu-my-profile__saved-list">
+              {SAVED_ITEMS.map((item) => (
+                <article className="simatu-my-profile__saved-item" key={item.id}>
+                  <div><span>{item.category}</span><h3>{item.title}</h3><p>{item.provider} · {item.area}</p></div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeSection === 'preferences' && (
+          <section className="simatu-my-profile__section" aria-label="Preferences">
+            <header><h2>Your preferences</h2><p>Set how Simatu communicates and helps you manage services.</p></header>
+            <div className="simatu-my-profile__settings-list">
+              <article><div><h3>Language</h3><p>Language used across Simatu.</p></div><strong>English</strong></article>
+              <article><div><h3>Booking updates</h3><p>Appointment confirmations and changes.</p></div><strong>On</strong></article>
+              <article><div><h3>Provider messages</h3><p>Updates from providers you contact.</p></div><strong>On</strong></article>
+              <article><div><h3>Recommendations</h3><p>Relevant service suggestions.</p></div><strong>On</strong></article>
+            </div>
+          </section>
+        )}
+
+        {activeSection === 'account' && (
+          <section className="simatu-my-profile__section" aria-label="Account settings">
+            <header><h2>Account details</h2><p>Essential information used to manage your Simatu account and bookings.</p></header>
+            <div className="simatu-my-profile__settings-list">
+              <article><div><h3>Name</h3></div><strong>{CLIENT.name}</strong></article>
+              <article><div><h3>Email address</h3></div><strong>{CLIENT.email}</strong></article>
+              <article><div><h3>Mobile number</h3></div><strong>{CLIENT.phone}</strong></article>
+              <article><div><h3>Area</h3></div><strong>{CLIENT.area}</strong></article>
+            </div>
+            <p className="simatu-my-profile__note">Your full service address should be shared with a provider only when needed for a booking.</p>
+          </section>
+        )}
+
+        <p className="simatu-my-profile__sample-note">Fictional sample account for UI review. No real client information is used.</p>
+        <span className="simatu-my-profile__active-title" aria-live="polite">{activeTitle}</span>
       </div>
     </DiscoveryPageShell>
   );
