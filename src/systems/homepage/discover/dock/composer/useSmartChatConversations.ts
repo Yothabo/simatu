@@ -44,7 +44,6 @@ export function useSmartChatConversations() {
         : conversation));
       return;
     }
-    const title = createAssistantConversationTitle(message);
     const conversation: AssistantConversation = {
       id: `ask-${createdAt}`,
       title: 'Smart Chat',
