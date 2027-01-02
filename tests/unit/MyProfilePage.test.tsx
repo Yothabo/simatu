@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import MyProfilePage from '../../src/workspaces/client/pages/MyProfilePage';
 import KineticMoodboard from '../../src/systems/homepage/discover/moodboard/KineticMoodboard';
 import DiscoveryPage from '../../src/workspaces/client/pages/DiscoveryPage';
-import { DISCOVERY_MARKETS } from '../../src/systems/homepage/discover/discovery-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 describe('My Profile page', () => {
   it('uses the shared page shell with Profile, Preferences and Saved in the account carousel', () => {
@@ -77,6 +77,7 @@ describe('My Profile page', () => {
     const moodboard = render(<KineticMoodboard items={[savedCategory]} interactive colorReveal />);
     fireEvent.click(screen.getByRole('button', { name: savedCategory.title }));
     fireEvent.click(screen.getByRole('button', { name: 'Save category' }));
+    expect(JSON.parse(localStorage.getItem('simatu-saved-discoveries') || '[]')).toEqual([savedCategory.id]);
     moodboard.unmount();
 
     render(
@@ -88,6 +89,9 @@ describe('My Profile page', () => {
     const savedBoard = screen.getByRole('region', { name: 'Saved categories' });
     fireEvent.click(within(savedBoard).getByRole('button', { name: savedCategory.title }));
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
+    const subcategories = screen.getByRole('group', { name: `${savedCategory.category} subcategories` });
+    const expectedSubcategory = DISCOVERY_SUBCATEGORIES[savedCategory.id][0];
+    expect(within(subcategories).getByRole('button', { name: expectedSubcategory.title })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Back to categories' }));
     expect(screen.getByRole('region', { name: 'Saved categories' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: savedCategory.category })).not.toBeInTheDocument();
