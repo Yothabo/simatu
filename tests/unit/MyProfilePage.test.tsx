@@ -39,18 +39,24 @@ describe('My Profile page', () => {
   it('places pen actions beside email and mobile titles and edits both values', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
-    const emailInput = screen.getByRole('textbox', { name: 'Email' });
-    expect(emailInput).toHaveAttribute('placeholder', 'naledi.khumalo@example.com');
+    const emailEditor = screen.getByRole('textbox', { name: 'Email' });
+    expect(emailEditor).toHaveAttribute('data-placeholder', 'naledi.khumalo@example.com');
+    expect(emailEditor).toHaveAttribute('contenteditable', 'true');
+    expect(emailEditor.tagName).not.toBe('INPUT');
     expect(screen.queryByRole('button', { name: 'Cancel editing email' })).not.toBeInTheDocument();
-    fireEvent.change(emailInput, { target: { value: 'naledi.new@example.com' } });
+    emailEditor.textContent = 'naledi.new@example.com';
+    fireEvent.input(emailEditor);
     fireEvent.click(screen.getByRole('button', { name: 'Save email' }));
     expect(screen.getByText('naledi.new@example.com')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit mobile' }));
-    const mobileInput = screen.getByRole('textbox', { name: 'Mobile' });
-    expect(mobileInput).toHaveAttribute('placeholder', '+27 82 555 0148');
+    const mobileEditor = screen.getByRole('textbox', { name: 'Mobile' });
+    expect(mobileEditor).toHaveAttribute('data-placeholder', '+27 82 555 0148');
+    expect(mobileEditor).toHaveAttribute('contenteditable', 'true');
+    expect(mobileEditor.tagName).not.toBe('INPUT');
     expect(screen.queryByRole('button', { name: 'Cancel editing mobile' })).not.toBeInTheDocument();
-    fireEvent.change(mobileInput, { target: { value: '+27 83 123 4567' } });
+    mobileEditor.textContent = '+27 83 123 4567';
+    fireEvent.input(mobileEditor);
     fireEvent.click(screen.getByRole('button', { name: 'Save mobile' }));
     expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
