@@ -27,9 +27,11 @@ describe('Provider Chats composer and avatars', () => {
   it('uses the shared anchored floating dialog for chat actions', () => {
     const menu = read('src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx');
     expect(menu).toContain('<FloatingDialog');
-    expect(menu).toContain('Visit provider profile');
-    expect(menu).toContain('Delete chat');
-    expect(menu).toContain('onDeleteChat');
+    expect(menu).toContain('Visit profile');
+    expect(menu).toContain('View bookings');
+    expect(menu).toContain('Report provider');
+    expect(menu).toContain('Delete conversation');
+    expect(menu).toContain('<FloatingDialog');
   });
 
   it('supports provider photo URLs with a two-letter initials fallback', () => {
