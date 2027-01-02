@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import MetaTags from './components/MetaTags';
 import ScrollToHash from './components/ScrollToHash';
@@ -29,8 +29,9 @@ const UpdatePassword = React.lazy(() => import('../pages/UpdatePassword'));
 function RouteLoadingFallback() {
   return (
     <main role="status" aria-live="polite" aria-label="Loading Simatu" style={{
-      minHeight: '100vh', display: 'grid', placeContent: 'center',
-      padding: 24, background: '#181715', color: '#fff',
+      position: 'fixed', inset: 0, zIndex: 100, minHeight: '100dvh',
+      display: 'grid', placeContent: 'center', padding: 24,
+      background: 'var(--simatu-color-canvas)', color: 'var(--simatu-color-text)',
     }}>
       Loading page...
     </main>
@@ -38,11 +39,16 @@ function RouteLoadingFallback() {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+  const isStandaloneRoute = pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/update-password';
+  const showPersistentClientHome = !isStandaloneRoute;
+
   return (
     <>
       <Suspense fallback={<RouteLoadingFallback />}>
+        {showPersistentClientHome && <DiscoveryPage />}
         <Routes>
-          <Route path="/" element={<DiscoveryPage />} />
+          <Route path="/" element={null} />
           <Route path="/activity" element={<ActivityHistoryPage />} />
           <Route path="/activity/:type" element={<ActivityHistoryPage />} />
           <Route path="/saved" element={<ClientAccountPages />} />
