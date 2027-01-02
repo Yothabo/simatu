@@ -484,6 +484,20 @@
             "src/workspaces/client/pages/ProviderProfilePage.css",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Moved the Service provider eyebrow out of the hero title stack and into the floating toolbar, centered horizontally between the back and action controls. Replaced the provider full-image dark gradient with the category hero bottom fade: 38% height, fading from page background through 78% background mix at 34% to transparent. Added a regression assertion for the centered toolbar eyebrow.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T14:35:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider eyebrow and hero gradient aligned to category treatment; CI pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfileToolbar.css",
+            "src/workspaces/client/pages/ProviderProfileToolbar.tsx",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -544,7 +558,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T14:15:00+02:00",
+      "updatedAt": "2027-01-02T14:35:00+02:00",
       "dependsOn": []
     },
     {
