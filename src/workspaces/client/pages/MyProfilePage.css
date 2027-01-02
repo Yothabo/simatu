@@ -64,3 +64,6 @@
 .simatu-my-profile__profile-photo-card{display:flex;flex-direction:column;align-items:stretch;gap:var(--hp-size-8)}
 .simatu-my-profile__profile-photo-card>span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
 .simatu-my-profile__profile-photo-card .simatu-my-profile__avatar{width:var(--hp-size-64);height:var(--hp-size-64);border-radius:50%}
+
+.simatu-my-profile__contact-input{width:100%;min-width:0;min-height:40px;padding:var(--hp-size-8) var(--hp-size-10);border:1px solid var(--simatu-color-border-strong);border-radius:var(--simatu-radius-md);background:var(--simatu-color-canvas);color:var(--simatu-color-text);font:inherit;font-size:var(--simatu-font-size-sm)}
+.simatu-my-profile__contact-input:focus-visible{outline:2px solid var(--simatu-color-focus);outline-offset:2px}
