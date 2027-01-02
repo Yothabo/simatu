@@ -7,7 +7,7 @@
 .simatu-my-profile__avatar{display:grid;place-items:center;flex:0 0 auto;width:var(--hp-size-52);height:var(--hp-size-52);border-radius:50%;background:var(--simatu-color-surface);color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
 .simatu-my-profile__profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-10)}
 .simatu-my-profile__profile-details article{display:flex;flex-direction:column;gap:var(--hp-size-8);min-width:0;padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
-.simatu-my-profile__profile-details span,.simatu-my-profile__saved-item span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
+.simatu-my-profile__profile-details span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
 .simatu-my-profile__profile-details strong{overflow-wrap:anywhere;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-medium)}
 .simatu-my-profile__preference-group{display:flex;flex-direction:column;gap:var(--hp-size-10)}
 .simatu-my-profile__preference-group>h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
