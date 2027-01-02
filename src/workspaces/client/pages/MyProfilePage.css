@@ -58,3 +58,5 @@
 .simatu-my-profile__avatar{overflow:hidden}
 .simatu-my-profile__avatar img{display:block;width:100%;height:100%;object-fit:cover}
 .simatu-my-profile__visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.simatu-my-profile__detail-actions{display:flex;align-items:center;gap:var(--hp-size-4)}
