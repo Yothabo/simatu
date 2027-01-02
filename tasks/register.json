@@ -536,6 +536,19 @@
             "src/workspaces/client/pages/ProviderProfilePage.tsx",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Corrected the provider page carousel placement and visibility. The shared SubcategoryTrack was mounted but had no visible geometry because empty tracks render no chips and the generic track is transparent. Kept the shared component mounted in the same hero overlay position as the category page, added a provider-specific class hook and a blank pill-shaped visual rail (no text or subcategory content), and removed the redundant empty section below the hero. Regression test verifies the shared track and provider class.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T16:00:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider empty carousel now visibly occupies category-equivalent hero position; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -598,7 +611,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T15:40:00+02:00",
+      "updatedAt": "2027-01-02T16:00:00+02:00",
       "dependsOn": []
     },
     {
