@@ -103,13 +103,11 @@ describe('client chats UI', () => {
     expect(screen.queryByText(/delete for me|delete for everyone/i)).not.toBeInTheDocument();
   });
 
-  it('opens notifications from the chat header', () => {
-    const listener = vi.fn();
-    window.addEventListener('simatu:open-notifications', listener);
-    renderChats();
-    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
-    expect(listener).toHaveBeenCalledTimes(1);
-    window.removeEventListener('simatu:open-notifications', listener);
+  it('uses the Provider Chats identity icon rather than a notifications action', () => {
+    const { container } = renderChats();
+    const header = container.querySelector('.simatu-dock-panel-header');
+    expect(header?.querySelector('svg')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
   });
 
 });
