@@ -12,4 +12,6 @@
 .provider-profile-page button:focus-visible{outline:var(--dock-focus-ring);outline-offset:3px}
 @media(max-width:640px){.provider-profile-hero{aspect-ratio:16/9;min-height:0;max-height:none}.provider-profile-hero__identity{left:var(--hp-size-20);right:var(--hp-size-20)}}
 
-.provider-profile-subcategory-panel{position:relative;display:flex;flex:0 0 auto;flex-direction:column;gap:0;width:100%;height:auto;min-height:0;overflow:visible;padding:var(--hp-size-18) 0 max(var(--hp-size-20),env(safe-area-inset-bottom));box-sizing:border-box;background:var(--hp-color-background);color:var(--hp-color-text)}
+/* The provider page uses the category page's shared overlay carousel geometry. */
+.provider-profile-hero .provider-profile-subcategory-track{position:absolute;z-index:10;right:0;bottom:var(--hp-size-12);left:0;display:flex;align-items:center;min-height:var(--hp-size-42);width:100%;padding:0 var(--hp-size-20);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;visibility:visible;pointer-events:auto}
+.provider-profile-hero .provider-profile-subcategory-track:empty::after{content:"";display:block;flex:0 0 var(--hp-size-72);height:var(--hp-size-42);border:1px solid color-mix(in srgb,var(--hp-color-border-strong) 70%,transparent);border-radius:var(--hp-radius-pill);background:var(--hp-color-background);box-shadow:0 3px 14px rgba(0,0,0,.14)}
