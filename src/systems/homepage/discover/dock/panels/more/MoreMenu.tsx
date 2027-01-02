@@ -1,7 +1,7 @@
 import './MoreMenu.css';
 import React from 'react';
 import FloatingDialog from '../../shared/FloatingDialog';
-import { useNavigate } from 'react-router-dom';
+import { usePageNavigation } from '../../../../../shared/hooks/usePageNavigation';
 import { FaBookmark, FaUser, FaCog, FaShieldAlt, FaQuestionCircle, FaComments } from 'react-icons/fa';
 
 interface MoreMenuProps {
@@ -11,11 +11,11 @@ interface MoreMenuProps {
 }
 
 const MoreMenu: React.FC<MoreMenuProps> = ({ open, onClose, anchorRef }) => {
-  const navigate = useNavigate();
+  const { openPage } = usePageNavigation('/');
   if (!open) return null;
   const go = (path: string) => {
     onClose();
-    navigate(path);
+    openPage(path);
   };
   return (
     <FloatingDialog open={open} anchorRef={anchorRef} onClose={onClose} className="simatu-more-menu" ariaLabel="More navigation" width={360}>
