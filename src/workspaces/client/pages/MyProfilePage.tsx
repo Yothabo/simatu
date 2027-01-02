@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { DiscoveryPageShell, type SubcategoryCarouselItem } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
@@ -119,6 +119,7 @@ function ToggleCard({
 
 export default function MyProfilePage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { goBack } = usePageNavigation('/');
   const routeSection = location.pathname === '/saved' ? 'saved' : location.pathname === '/settings' ? 'preferences' : 'profile';
   const [activeSection, setActiveSection] = useState(routeSection);
@@ -160,7 +161,7 @@ export default function MyProfilePage() {
 
         {activeSection === 'saved' && (
           <section className="simatu-my-profile__saved-board" aria-label="Saved Moodboard">
-            <KineticMoodboard savedOnly interactive colorReveal />
+            <KineticMoodboard savedOnly interactive colorReveal onSavedCategorySelect={(item) => navigate('/', { state: { simatuOpenDiscoveryId: item.id } })} />
           </section>
         )}
 
