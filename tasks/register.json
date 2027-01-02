@@ -2419,6 +2419,18 @@
             "src/workspaces/client/pages/SafetyServicesPage.css",
             "tests/unit/SafetyServicesPage.test.tsx"
           ]
+        },
+        {
+          "note": "Refined Safety Services visual language to remove all decorative icons and eyebrow/kicker labels. Rewrote the guidance copy with more precise, calm language and stronger user agency. Replaced icon-led content blocks with an editorial hierarchy: a clear page statement, restrained emergency guidance, a focused topic heading and concise practical guidance. Retained the shared carousel and category page shell. Added regression assertions for the absence of icons and eyebrow copy.",
+          "stage": "refine",
+          "createdAt": "2027-01-02T19:30:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; icon-free editorial safety page refinement; verification pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/SafetyServicesPage.tsx",
+            "src/workspaces/client/pages/SafetyServicesPage.css",
+            "tests/unit/SafetyServicesPage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2764,7 +2776,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T19:10:00+02:00",
+      "updatedAt": "2027-01-02T19:30:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
