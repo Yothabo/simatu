@@ -54,6 +54,24 @@ describe('My Profile page', () => {
     expect(screen.getByText(/preference changes are not saved/i)).toBeInTheDocument();
   });
 
+  it('renders saved services and providers as visual Moodboard tiles', () => {
+    render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
+    const grid = screen.getByRole('region', { name: 'Saved services and providers' }).querySelector('.simatu-my-profile__saved-grid');
+    expect(grid).toBeInTheDocument();
+    expect(within(grid as HTMLElement).getAllByRole('article')).toHaveLength(3);
+    expect(within(grid as HTMLElement).getByRole('img', { name: 'Hair styling and treatment' })).toBeInTheDocument();
+    expect(within(grid as HTMLElement).getByRole('img', { name: 'Plumbing service' })).toBeInTheDocument();
+  });
+
+  it('allows a saved Moodboard tile to be removed and shows an empty state', () => {
+    render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Natural hair styling from saved' }));
+    expect(screen.queryByText('Natural hair styling')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Plumbing repairs from saved' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Home cleaning from saved' }));
+    expect(screen.getByRole('heading', { name: 'Your saved space is clear' })).toBeInTheDocument();
+  });
+
   it('opens the saved section when reached through the former saved route', () => {
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Saved for later' })).toBeInTheDocument();
