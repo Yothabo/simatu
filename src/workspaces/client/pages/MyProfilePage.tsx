@@ -120,27 +120,41 @@ function EditableContactDetail({
     setError('');
   };
 
+  const startEditing = () => {
+    if (editing) return;
+    setDraft('');
+    setError('');
+    setEditing(true);
+  };
+
   return (
-    <article className="simatu-my-profile__profile-detail">
+    <article
+      className="simatu-my-profile__profile-detail"
+      onClick={startEditing}
+      onKeyDown={(event) => {
+        if (!editing && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          startEditing();
+        }
+      }}
+      role={editing ? undefined : 'button'}
+      tabIndex={editing ? undefined : 0}
+      aria-label={editing ? undefined : 'Edit ' + title.toLowerCase()}
+    >
       <div className="simatu-my-profile__detail-heading">
         <span>{title}</span>
-        {(!editing || draft.trim()) && (
+        {editing && draft.trim() && (
           <button
             className="simatu-my-profile__icon-action"
             type="button"
-            aria-label={editing ? 'Save ' + title.toLowerCase() : 'Edit ' + title.toLowerCase()}
-            title={editing ? 'Save' : 'Edit'}
-            onClick={() => {
-              if (editing) {
-                save();
-                return;
-              }
-              setDraft('');
-              setError('');
-              setEditing(true);
+            aria-label={'Save ' + title.toLowerCase()}
+            title="Save"
+            onClick={(event) => {
+              event.stopPropagation();
+              save();
             }}
           >
-            {editing ? <SaveIcon /> : <PenIcon />}
+            <SaveIcon />
           </button>
         )}
       </div>
@@ -281,18 +295,21 @@ export default function MyProfilePage() {
         {activeSection === 'profile' && (
           <section className="simatu-my-profile__section" aria-label="Client profile">
             <div className="simatu-my-profile__profile-details">
-              <article className="simatu-my-profile__profile-photo-card">
+              <article
+                className="simatu-my-profile__profile-photo-card"
+                role="button"
+                tabIndex={0}
+                aria-label="Edit profile photo"
+                onClick={() => photoInputRef.current?.click()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    photoInputRef.current?.click();
+                  }
+                }}
+              >
                 <div className="simatu-my-profile__detail-heading">
                   <span>Profile photo</span>
-                  <button
-                    className="simatu-my-profile__icon-action"
-                    type="button"
-                    aria-label="Edit profile photo"
-                    title="Edit profile photo"
-                    onClick={() => photoInputRef.current?.click()}
-                  >
-                    <PenIcon />
-                  </button>
                 </div>
                 <div className="simatu-my-profile__avatar" aria-label="Profile photo">
                   {profilePhoto ? <img src={profilePhoto} alt="" /> : <span>NK</span>}
