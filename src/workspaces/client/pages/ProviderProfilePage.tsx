@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_CONVERSATIONS } from '../../../systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
 import ProviderProfileToolbar from './ProviderProfileToolbar';
-import SubcategoryTrack from '../../../systems/homepage/discover/moodboard/components/SubcategoryTrack';
+import { SubcategoryCarousel } from '../../../design-system';
 
 const PROVIDER_CATEGORY_BY_ID: Readonly<Record<string, string>> = {
   cleaning: 'cleaning-hygiene',
@@ -51,7 +51,7 @@ export default function ProviderProfilePage() {
         {heroImage && <img className="provider-profile-hero__image" src={heroImage} alt={providerCategory?.alt || provider.provider + ' service cover'} />}
         <div className="provider-profile-hero__shade" aria-hidden="true" />
         <ProviderProfileToolbar onBack={() => navigate('/')} onBookings={() => navigate('/activity/bookings')} onShare={() => { void shareProfile(); }} />
-        <SubcategoryTrack items={[]} selectedId={null} onSelect={() => undefined} onScroll={() => undefined} ariaLabel="Provider subcategories" className="provider-profile-subcategory-track" />
+        <SubcategoryCarousel items={[]} ariaLabel="Provider subcategories" showEmptyTrack />
         <div className="provider-profile-hero__identity">
           <h1 id="provider-profile-name">{provider.provider}</h1>
         </div>
