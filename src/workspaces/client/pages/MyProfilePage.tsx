@@ -60,18 +60,89 @@ function PenIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" /></svg>;
 }
 
-function EditableContactDetail({ title, value, type, onSave }: { title: string; value: string; type: 'email' | 'tel'; onSave: (value: string) => void }) {
+function EditableContactDetail({
+  title,
+  value,
+  type,
+  onSave,
+}: {
+  title: string;
+  value: string;
+  type: 'email' | 'tel';
+  onSave: (value: string) => void;
+}) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState('');
+
   const save = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextValue = draft.trim();
-    const valid = type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextValue) : /^\+?[0-9][0-9\s()-]{7,17}$/.test(nextValue);
-    if (!valid) { setError(type === 'email' ? 'Enter a valid email address.' : 'Enter a valid mobile number.'); return; }
-    onSave(nextValue); setEditing(false); setError('');
+    const valid = type === 'email'
+      ? /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextValue)
+      : /^\\+?[0-9][0-9\\s()-]{7,17}$/.test(nextValue);
+
+    if (!valid) {
+      setError(type === 'email' ? 'Enter a valid email address.' : 'Enter a valid mobile number.');
+      return;
+    }
+
+    onSave(nextValue);
+    setEditing(false);
+    setError('');
   };
-  return <article className="simatu-my-profile__profile-detail"><div className="simatu-my-profile__detail-heading"><span>{title}</span>{!editing && <button className="simatu-my-profile__icon-action" type="button" aria-label={'Edit ' + title.toLowerCase()} onClick={() => { setDraft(value); setError(''); setEditing(true); }}><PenIcon /></button>}</div>{editing ? <form className="simatu-my-profile__mobile-editor" onSubmit={save}><label className="simatu-my-profile__visually-hidden" htmlFor={'simatu-' + type + '-field'}>{title}</label><input id={'simatu-' + type + '-field'} type={type} autoComplete={type === 'email' ? 'email' : 'tel'} value={draft} onChange={(event) => setDraft(event.target.value)} aria-invalid={Boolean(error)} />{error && <span className="simatu-my-profile__field-error" role="alert">{error}</span>}<div className="simatu-my-profile__mobile-actions"><button className="simatu-my-profile__edit-action" type="submit">Save</button><button className="simatu-my-profile__edit-action" type="button" onClick={() => { setDraft(value); setError(''); setEditing(false); }}>Cancel</button></div></form> : <strong>{value}</strong>}</article>;
+
+  return (
+    <article className="simatu-my-profile__profile-detail">
+      <div className="simatu-my-profile__detail-heading">
+        <span>{title}</span>
+        {!editing && (
+          <button
+            className="simatu-my-profile__icon-action"
+            type="button"
+            aria-label={'Edit ' + title.toLowerCase()}
+            onClick={() => {
+              setDraft(value);
+              setError('');
+              setEditing(true);
+            }}
+          >
+            <PenIcon />
+          </button>
+        )}
+      </div>
+      {editing ? (
+        <form className="simatu-my-profile__mobile-editor" onSubmit={save}>
+          <label className="simatu-my-profile__visually-hidden" htmlFor={'simatu-' + type + '-field'}>{title}</label>
+          <input
+            id={'simatu-' + type + '-field'}
+            type={type}
+            autoComplete={type === 'email' ? 'email' : 'tel'}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-invalid={Boolean(error)}
+          />
+          {error && <span className="simatu-my-profile__field-error" role="alert">{error}</span>}
+          <div className="simatu-my-profile__mobile-actions">
+            <button className="simatu-my-profile__edit-action" type="submit">Save</button>
+            <button
+              className="simatu-my-profile__edit-action"
+              type="button"
+              onClick={() => {
+                setDraft(value);
+                setError('');
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <strong>{value}</strong>
+      )}
+    </article>
+  );
 }
 
 function ChoiceCard({
