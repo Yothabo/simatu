@@ -31,4 +31,7 @@
 .simatu-my-profile__choice:focus-visible{outline:2px solid var(--simatu-color-focus);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.simatu-my-profile__choice{transition:none}}
 
-.simatu-my-profile__saved-board{width:100%;height:min(72dvh,760px);min-height:420px;overflow:hidden}
+.simatu-my-profile__saved-board{width:100%;min-height:0;overflow:visible}
+.kinetic-moodboard__saved-cards{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;padding:0}
+.kinetic-moodboard__saved-cards .kinetic-moodboard__tile{width:100%!important;height:auto!important;aspect-ratio:230/290;border-radius:3px!important}
+@media(max-width:640px){.kinetic-moodboard__saved-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
