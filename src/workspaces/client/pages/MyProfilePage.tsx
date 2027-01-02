@@ -82,6 +82,12 @@ function EditableContactDetail({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
+  const editorRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!editing || !editorRef.current) return;
+    editorRef.current.focus();
+  }, [editing]);
 
   const save = () => {
     const nextValue = draft.trim();
@@ -124,18 +130,21 @@ function EditableContactDetail({
       </div>
       {editing ? (
         <>
-          <input
-            className="simatu-my-profile__contact-input"
-            type={type}
-            autoComplete={type === 'email' ? 'email' : 'tel'}
+          <div
+            ref={editorRef}
+            className="simatu-my-profile__contact-editor"
+            role="textbox"
             aria-label={title}
-            placeholder={value}
-            value={draft}
-            onChange={(event) => {
-              setDraft(event.target.value);
+            aria-multiline="false"
+            aria-invalid={Boolean(error)}
+            contentEditable
+            suppressContentEditableWarning
+            spellCheck={false}
+            data-placeholder={value}
+            onInput={(event) => {
+              setDraft(event.currentTarget.textContent || '');
               setError('');
             }}
-            aria-invalid={Boolean(error)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault();
@@ -151,7 +160,6 @@ function EditableContactDetail({
     </article>
   );
 }
-
 function ChoiceCard({
   title,
   value,
