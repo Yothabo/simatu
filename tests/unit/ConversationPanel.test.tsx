@@ -1,10 +1,19 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import ConversationPanel from '../../src/systems/homepage/discover/ConversationPanel';
 
+const LocationProbe = () => {
+  const { pathname } = useLocation();
+  return <output data-testid="current-path">{pathname}</output>;
+};
+
 const renderChats = () => render(
-  <ConversationPanel onDraftChange={vi.fn()} onThreadChange={vi.fn()} />,
+  <MemoryRouter initialEntries={['/']}>
+    <ConversationPanel onDraftChange={vi.fn()} onThreadChange={vi.fn()} />
+    <LocationProbe />
+  </MemoryRouter>,
 );
 
 describe('client chats UI', () => {
