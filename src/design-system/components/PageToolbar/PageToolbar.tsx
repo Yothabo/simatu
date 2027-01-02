@@ -17,7 +17,7 @@ export interface PageToolbarProps {
 
 export default function PageToolbar({ onBack, backLabel = 'Go back', actions = [] }: PageToolbarProps) {
   return (
-    <div className="simatu-page-toolbar" aria-label="Page actions">
+    <div className="simatu-page-toolbar" role="group" aria-label="Page actions">
       <button type="button" className="simatu-page-toolbar__back" aria-label={backLabel} onClick={onBack}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
       </button>
