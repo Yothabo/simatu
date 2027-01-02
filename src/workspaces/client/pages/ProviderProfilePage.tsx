@@ -5,22 +5,19 @@ import { DiscoveryPageShell } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
 import { INITIAL_CONVERSATIONS } from '../../../systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
+import { SAMPLE_PROVIDER_PROFILE } from './provider-profile.fixture';
 import './ProviderProfilePage.css';
-
 
 interface ProviderServicePreview {
   id: string;
   title: string;
   description: string;
+  price?: string;
+  duration?: string;
 }
 
 const PROVIDER_SERVICES: Readonly<Record<string, readonly ProviderServicePreview[]>> = {
-  cleaning: [
-    { id: 'home-cleaning', title: 'Home cleaning', description: 'Routine cleaning for living spaces, kitchens and bathrooms.' },
-    { id: 'deep-cleaning', title: 'Deep cleaning', description: 'A detailed clean for spaces that need extra attention.' },
-    { id: 'move-cleaning', title: 'Move-in & move-out', description: 'Cleaning support before moving in or handing a property over.' },
-    { id: 'office-cleaning', title: 'Office cleaning', description: 'Cleaning for small offices and shared workspaces.' },
-  ],
+  cleaning: SAMPLE_PROVIDER_PROFILE.services,
   braiding: [
     { id: 'knotless-braids', title: 'Knotless braids', description: 'Protective knotless braid styles in different lengths.' },
     { id: 'cornrows', title: 'Cornrows', description: 'Classic and contemporary cornrow styling.' },
@@ -70,7 +67,8 @@ export default function ProviderProfilePage() {
   const providerCategory = DISCOVERY_MARKETS.find((item) => item.id === PROVIDER_CATEGORY_BY_ID[providerId]);
   const fallbackCategory = DISCOVERY_MARKETS[0];
   const heroImage = provider?.avatar || providerCategory?.image || fallbackCategory.image;
-  const services = useMemo(() => PROVIDER_SERVICES[providerId] || [], [providerId]);
+  const sampleProfile = providerId === SAMPLE_PROVIDER_PROFILE.id ? SAMPLE_PROVIDER_PROFILE : null;
+  const services = useMemo<readonly ProviderServicePreview[]>(() => PROVIDER_SERVICES[providerId] || [], [providerId]);
   const selectedService = services.find((service) => service.id === selectedServiceId) || services[0];
 
   const shareProfile = async () => {
@@ -86,13 +84,7 @@ export default function ProviderProfilePage() {
 
   if (!provider) {
     return (
-      <DiscoveryPageShell
-        title="Provider unavailable"
-        heroImage={fallbackCategory.image}
-        heroAlt={fallbackCategory.alt}
-        onBack={goBack}
-        backLabel="Back to previous page"
-      >
+      <DiscoveryPageShell title="Provider unavailable" heroImage={fallbackCategory.image} heroAlt={fallbackCategory.alt} onBack={goBack} backLabel="Back to previous page">
         <p>This provider profile could not be found.</p>
       </DiscoveryPageShell>
     );
@@ -115,13 +107,88 @@ export default function ProviderProfilePage() {
         { id: 'share-provider', label: 'Share provider profile', icon: <FaShareAlt aria-hidden="true" />, onClick: () => { void shareProfile(); } },
       ]}
     >
-      {selectedService && (
-        <section className="simatu-provider-profile__service" aria-live="polite">
-          <p className="simatu-provider-profile__eyebrow">SERVICE</p>
-          <h2>{selectedService.title}</h2>
-          <p>{selectedService.description}</p>
-        </section>
-      )}
+      <div className="simatu-provider-profile">
+        {sampleProfile && (
+          <>
+            <header className="simatu-provider-profile__intro">
+              <h2>{sampleProfile.tagline}</h2>
+              <p>{sampleProfile.location} · {sampleProfile.experienceYears} years of experience</p>
+            </header>
+
+            <section className="simatu-provider-profile__highlights" aria-label="Provider information">
+              <article><span>Starting price</span><strong>{sampleProfile.startingPrice}</strong></article>
+              <article><span>Response time</span><strong>{sampleProfile.responseTime}</strong></article>
+              <article><span>Availability</span><strong>{sampleProfile.availability}</strong></article>
+              <article><span>Service area</span><strong>{sampleProfile.serviceRadius}</strong></article>
+            </section>
+          </>
+        )}
+
+        {selectedService && (
+          <section className="simatu-provider-profile__service" aria-live="polite">
+            <h2>{selectedService.title}</h2>
+            <p>{selectedService.description}</p>
+            {(selectedService.price || selectedService.duration) && (
+              <div className="simatu-provider-profile__service-meta">
+                {selectedService.price && <span>{selectedService.price}</span>}
+                {selectedService.duration && <span>{selectedService.duration}</span>}
+              </div>
+            )}
+          </section>
+        )}
+
+        {sampleProfile && (
+          <>
+            <section className="simatu-provider-profile__section">
+              <h2>About the provider</h2>
+              <p>{sampleProfile.about}</p>
+              <p className="simatu-provider-profile__supporting">Languages: {sampleProfile.languages.join(' · ')}</p>
+            </section>
+
+            <section className="simatu-provider-profile__section">
+              <h2>How bookings work</h2>
+              <ol>{sampleProfile.approach.map((step) => <li key={step}>{step}</li>)}</ol>
+            </section>
+
+            <section className="simatu-provider-profile__section">
+              <h2>Service areas</h2>
+              <p>{sampleProfile.serviceAreas.join(' · ')}</p>
+            </section>
+
+            <section className="simatu-provider-profile__section">
+              <h2>Training and credentials</h2>
+              <div className="simatu-provider-profile__detail-list">
+                {sampleProfile.credentials.map((item) => (
+                  <article key={item.title}>
+                    <h3>{item.title}</h3>
+                    <p>{item.issuer}</p>
+                    <span>{item.detail}</span>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="simatu-provider-profile__section">
+              <h2>Booking information</h2>
+              <div className="simatu-provider-profile__detail-list">
+                {sampleProfile.policies.map((item) => (
+                  <article key={item.title}>
+                    <h3>{item.title}</h3>
+                    <p>{item.detail}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="simatu-provider-profile__supporting">{sampleProfile.pricingNote}</p>
+            </section>
+
+            <p className="simatu-provider-profile__sample-note">{sampleProfile.profileNote}</p>
+          </>
+        )}
+
+        {!sampleProfile && !selectedService && (
+          <p className="simatu-provider-profile__empty">This provider is still completing their service information.</p>
+        )}
+      </div>
     </DiscoveryPageShell>
   );
 }
