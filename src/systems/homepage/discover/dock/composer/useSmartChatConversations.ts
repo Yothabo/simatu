@@ -3,7 +3,7 @@ import type { AssistantConversation, AssistantMessage } from '../panels/smart-ch
 
 export function createAssistantConversationTitle(messages: AssistantMessage[]) {
   const firstRequest = messages.find((message) => message.text.trim())?.text ?? '';
-  const normalized = firstRequest.replace(/\\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+  const normalized = firstRequest.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
   if (!normalized) return 'Photo request';
   const title = normalized.charAt(0).toLocaleUpperCase() + normalized.slice(1);
   if (title.length <= 56) return title;
