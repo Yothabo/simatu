@@ -1,4 +1,5 @@
 import React from 'react';
+import MyProfilePage from './MyProfilePage';
 import { DiscoveryPageShell } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
@@ -15,6 +16,7 @@ const PAGE_TITLES: Record<string, string> = {
 export default function ClientAccountPages() {
   const { pathname } = useLocation();
   const { goBack } = usePageNavigation('/');
+  if (pathname === '/profile') return <MyProfilePage />;
   const title = PAGE_TITLES[pathname] || PAGE_TITLES['/profile'];
   const hero = DISCOVERY_MARKETS[1] || DISCOVERY_MARKETS[0];
 
