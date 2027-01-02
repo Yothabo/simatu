@@ -80,11 +80,10 @@ function EditableContactDetail({
   onSave: (value: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
+  const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
 
-  const save = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const save = () => {
     const nextValue = draft.trim();
     const valid = type === 'email'
       ? /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextValue)
@@ -97,69 +96,57 @@ function EditableContactDetail({
 
     onSave(nextValue);
     setEditing(false);
+    setDraft('');
     setError('');
   };
 
   return (
     <article className="simatu-my-profile__profile-detail">
+      <div className="simatu-my-profile__detail-heading">
+        <span>{title}</span>
+        <button
+          className="simatu-my-profile__icon-action"
+          type="button"
+          aria-label={editing ? 'Save ' + title.toLowerCase() : 'Edit ' + title.toLowerCase()}
+          title={editing ? 'Save' : 'Edit'}
+          onClick={() => {
+            if (editing) {
+              save();
+              return;
+            }
+            setDraft('');
+            setError('');
+            setEditing(true);
+          }}
+        >
+          {editing ? <SaveIcon /> : <PenIcon />}
+        </button>
+      </div>
       {editing ? (
-        <form className="simatu-my-profile__mobile-editor" onSubmit={save}>
-          <div className="simatu-my-profile__detail-heading">
-            <label className="simatu-my-profile__visually-hidden" htmlFor={'simatu-' + type + '-field'}>{title}</label>
-            <span aria-hidden="true">{title}</span>
-            <div className="simatu-my-profile__detail-actions">
-              <button
-                className="simatu-my-profile__icon-action"
-                type="submit"
-                aria-label={'Save ' + title.toLowerCase()}
-                title="Save"
-              >
-                <SaveIcon />
-              </button>
-              <button
-                className="simatu-my-profile__icon-action"
-                type="button"
-                aria-label={'Cancel editing ' + title.toLowerCase()}
-                title="Cancel"
-                onClick={() => {
-                  setDraft(value);
-                  setError('');
-                  setEditing(false);
-                }}
-              >
-                <CancelIcon />
-              </button>
-            </div>
-          </div>
+        <>
           <input
-            id={'simatu-' + type + '-field'}
+            className="simatu-my-profile__contact-input"
             type={type}
             autoComplete={type === 'email' ? 'email' : 'tel'}
+            aria-label={title}
+            placeholder={value}
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setError('');
+            }}
             aria-invalid={Boolean(error)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                save();
+              }
+            }}
           />
           {error && <span className="simatu-my-profile__field-error" role="alert">{error}</span>}
-        </form>
-      ) : (
-        <>
-          <div className="simatu-my-profile__detail-heading">
-            <span>{title}</span>
-            <button
-              className="simatu-my-profile__icon-action"
-              type="button"
-              aria-label={'Edit ' + title.toLowerCase()}
-              onClick={() => {
-                setDraft(value);
-                setError('');
-                setEditing(true);
-              }}
-            >
-              <PenIcon />
-            </button>
-          </div>
-          <strong>{value}</strong>
         </>
+      ) : (
+        <strong>{value}</strong>
       )}
     </article>
   );
