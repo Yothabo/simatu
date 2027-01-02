@@ -23,6 +23,9 @@ describe('provider profile page', () => {
     expect(within(subcategoryCarousel).getByRole('button', { name: 'Home cleaning' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('navigation', { name: 'Provider details' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Home cleaning' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'About the provider' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Training and credentials' })).toBeInTheDocument();
+    expect(screen.getByText(/All details on this sample profile are fictional/)).toBeInTheDocument();
   });
 
   it('switches the service preview when a carousel item is selected', () => {
@@ -34,6 +37,8 @@ describe('provider profile page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Deep cleaning' }));
     expect(screen.getByRole('heading', { name: 'Deep cleaning' })).toBeInTheDocument();
     expect(screen.getByText('A detailed clean for spaces that need extra attention.')).toBeInTheDocument();
+    expect(screen.getByText('From R750')).toBeInTheDocument();
+    expect(screen.getByText('4–7 hours')).toBeInTheDocument();
   });
 
   it('keeps the category-style floating controls without a provider eyebrow', () => {
