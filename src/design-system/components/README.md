@@ -1,19 +1,21 @@
 # Design-system component implementations
 
-These are specialised component implementations currently used by Admin workflows. They are not a second design system.
+This is the public component layer of Simatu's central design system. Components here are available to Client, Provider, Admin and shared product surfaces.
 
 ## Rules
 
 1. Components consume the central foundations in `src/design-system/foundations`.
 2. Components must not define workspace-specific brand colors, fonts, spacing scales, radius systems or motion systems.
 3. Components must not import feature-private modules or create circular dependencies.
-4. Every component has a sibling `.states.md` documenting default, hover, focus-visible, active, disabled, loading and error states where applicable.
-5. Public Admin component APIs are exposed through the Admin workspace compatibility entrypoint while migration proceeds.
+4. Every component documents meaningful interaction and accessibility states in a sibling `.states.md`.
+5. Components with cross-workspace use belong here; workspace-specific compositions and workflows remain in `src/workspaces/*`.
 
-## Scope
+## Shared page composition
 
-This folder contains Admin-specific behavior and composition. Shared low-level primitives belong in `src/shared/components/ui`. Client, Provider and Admin all consume the same central visual foundations.
+- `PageToolbar` owns the floating back/action controls used by category detail and standalone pages.
+- `DiscoveryPageShell` owns the canonical category-style hero, fade, title placement, toolbar and content surface.
+- `SubcategoryCarousel` owns the shared horizontal track, chip states and empty rail geometry.
 
-## Adoption
+## Specialised components
 
-Migration into shared primitives or workspace-owned components happens in bounded reviews with visual and interaction regression checks. Keep Admin-specific components where their behavior is genuinely specialised; do not duplicate their visual tokens.
+The `Admin*` components provide specialised Admin workflow behaviour while consuming the same central foundations. They are not a separate theme or design system.
