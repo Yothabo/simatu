@@ -50,7 +50,7 @@ describe('local-first KineticMoodboard', () => {
     expect(screen.getByRole('heading', { name: firstMarket.category })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: firstBoardSubcategory.title })).toHaveAttribute('aria-pressed', 'true');
     expect(JSON.parse(localStorage.getItem('simatu-recent-discovery-categories') || '[]')).toEqual([firstMarket.category]);
-    expect(window.history.state?.simatuDiscoveryCategory).toBe(true);
+    expect(window.history.state?.simatuDiscoveryCategory).toBeUndefined();
   });
 
   it('uses the global design-system subcategory carousel on category views', () => {
