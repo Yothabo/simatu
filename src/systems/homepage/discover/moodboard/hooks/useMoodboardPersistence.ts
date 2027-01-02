@@ -1,11 +1,19 @@
 import { useCallback, useState } from 'react';
 import type { MoodboardItem } from '../model/moodboard.types';
 
-function readSavedDiscoveries(): MoodboardItem[] {
+function readSavedDiscoveryIds(): string[] {
   try {
     const stored = localStorage.getItem('simatu-saved-discoveries');
     const parsed: unknown = stored ? JSON.parse(stored) : [];
-    return Array.isArray(parsed) ? parsed as MoodboardItem[] : [];
+    if (!Array.isArray(parsed)) return [];
+    // Migrate the previous object-snapshot format without losing saved categories.
+    return [...new Set(parsed.map((entry) =>
+      typeof entry === 'string'
+        ? entry
+        : entry && typeof entry === 'object' && 'id' in entry && typeof entry.id === 'string'
+          ? entry.id
+          : null
+    ).filter((id): id is string => Boolean(id)))];
   } catch {
     return [];
   }
@@ -22,7 +30,7 @@ function readRecentCategories(): string[] {
 }
 
 export function useMoodboardPersistence() {
-  const [savedDiscoveries, setSavedDiscoveries] = useState<MoodboardItem[]>(readSavedDiscoveries);
+  const [savedDiscoveryIds, setSavedDiscoveryIds] = useState<string[]>(readSavedDiscoveryIds);
   const [recentCategoryNames, setRecentCategoryNames] = useState<string[]>(readRecentCategories);
 
   const recordVisitedCategory = useCallback((category: string) => {
@@ -34,14 +42,14 @@ export function useMoodboardPersistence() {
   }, []);
 
   const toggleSavedDiscovery = useCallback((item: MoodboardItem) => {
-    setSavedDiscoveries((current) => {
-      const next = current.some((saved) => saved.id === item.id)
-        ? current.filter((saved) => saved.id !== item.id)
-        : [...current, item];
+    setSavedDiscoveryIds((current) => {
+      const next = current.includes(item.id)
+        ? current.filter((id) => id !== item.id)
+        : [...current, item.id];
       try { localStorage.setItem('simatu-saved-discoveries', JSON.stringify(next)); } catch {}
       return next;
     });
   }, []);
 
-  return { savedDiscoveries, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery };
+  return { savedDiscoveryIds, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery };
 }
