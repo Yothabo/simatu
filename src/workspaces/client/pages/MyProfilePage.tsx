@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DiscoveryPageShell, type SubcategoryCarouselItem } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
-import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
+import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../../systems/homepage/discover/discovery-taxonomy';
+import SharedImage from '../../../shared/components/SharedImage';
 import './MyProfilePage.css';
 
 const CLIENT = {
@@ -19,10 +20,14 @@ const PROFILE_SECTIONS: readonly SubcategoryCarouselItem[] = [
   { id: 'saved', title: 'Saved' },
 ];
 
+const findServiceImage = (categoryId: string, serviceId: string) =>
+  DISCOVERY_SUBCATEGORIES[categoryId]?.find((service) => service.id === serviceId)?.image ||
+  DISCOVERY_MARKETS.find((market) => market.id === categoryId)?.image || '';
+
 const SAVED_ITEMS = [
-  { id: 'hair', title: 'Natural hair styling', provider: 'Amara Hair Studio', area: 'Randburg', category: 'Hair' },
-  { id: 'plumbing', title: 'Plumbing repairs', provider: 'Mandla Plumbing', area: 'Northcliff', category: 'Home services' },
-  { id: 'cleaning', title: 'Home cleaning', provider: 'Lerato Cleaning Services', area: 'Randburg', category: 'Cleaning' },
+  { id: 'hair', title: 'Natural hair styling', provider: 'Amara Hair Studio', area: 'Randburg', category: 'Hair', kind: 'Service', image: findServiceImage('beauty-grooming', 'hair-styling-and-treatment'), alt: 'Hair styling and treatment' },
+  { id: 'plumbing', title: 'Plumbing repairs', provider: 'Mandla Plumbing', area: 'Northcliff', category: 'Home services', kind: 'Provider', image: findServiceImage('home-property', 'plumbing'), alt: 'Plumbing service' },
+  { id: 'cleaning', title: 'Home cleaning', provider: 'Lerato Cleaning Services', area: 'Randburg', category: 'Cleaning', kind: 'Service', image: findServiceImage('cleaning-hygiene', 'home-cleaning'), alt: 'Home cleaning service' },
 ] as const;
 
 type ChoiceId = 'budgetApproach' | 'travelRange' | 'timingFlexibility' | 'counterofferAuthority';
@@ -141,11 +146,13 @@ export default function MyProfilePage() {
     counterofferAuthority: 'approval',
   });
   const [toggles, setToggles] = useState(TOGGLE_DEFAULTS);
+  const [savedItems, setSavedItems] = useState([...SAVED_ITEMS]);
   const hero = DISCOVERY_MARKETS[1] || DISCOVERY_MARKETS[0];
   const activeTitle = PROFILE_SECTIONS.find((item) => item.id === activeSection)?.title || 'Profile';
 
   const setChoice = (id: ChoiceId, value: string) => setChoices((current) => ({ ...current, [id]: value }));
   const togglePreference = (id: ToggleId) => setToggles((current) => ({ ...current, [id]: !current[id] }));
+  const removeSavedItem = (id: string) => setSavedItems((current) => current.filter((item) => item.id !== id));
 
   return (
     <DiscoveryPageShell
@@ -177,14 +184,29 @@ export default function MyProfilePage() {
 
         {activeSection === 'saved' && (
           <section className="simatu-my-profile__section" aria-label="Saved services and providers">
-            <header><h2>Saved for later</h2><p>Providers and services you want to come back to.</p></header>
-            <div className="simatu-my-profile__saved-list">
-              {SAVED_ITEMS.map((item) => (
-                <article className="simatu-my-profile__saved-item" key={item.id}>
-                  <div><span>{item.category}</span><h3>{item.title}</h3><p>{item.provider} · {item.area}</p></div>
-                </article>
-              ))}
-            </div>
+            <header><h2>Saved for later</h2><p>Your shortlist of services and providers.</p></header>
+            {savedItems.length > 0 ? (
+              <div className="simatu-my-profile__saved-grid">
+                {savedItems.map((item) => (
+                  <article className="simatu-my-profile__saved-tile" key={item.id}>
+                    <div className="simatu-my-profile__saved-image">
+                      <SharedImage src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+                      <span className="simatu-my-profile__saved-kind">{item.kind}</span>
+                      <button className="simatu-my-profile__saved-remove" type="button" aria-label={`Remove ${item.title} from saved`} onClick={() => removeSavedItem(item.id)}>
+                        <span aria-hidden="true">♥</span>
+                      </button>
+                      <div className="simatu-my-profile__saved-overlay">
+                        <span>{item.category}</span>
+                        <h3>{item.title}</h3>
+                        <p>{item.provider} · {item.area}</p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="simatu-my-profile__saved-empty"><h3>Your saved space is clear</h3><p>Save a service or provider from the Moodboard to keep it here.</p></div>
+            )}
           </section>
         )}
 
