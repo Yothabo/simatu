@@ -45,8 +45,12 @@ function AppRoutes() {
 
   return (
     <>
+      {showPersistentClientHome && (
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <DiscoveryPage />
+        </Suspense>
+      )}
       <Suspense fallback={<RouteLoadingFallback />}>
-        {showPersistentClientHome && <DiscoveryPage />}
         <Routes>
           <Route path="/" element={null} />
           <Route path="/activity" element={<ActivityHistoryPage />} />
