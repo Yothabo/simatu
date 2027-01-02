@@ -22,7 +22,7 @@ const PROFILE_SECTIONS: readonly SubcategoryCarouselItem[] = [
 
 
 type ChoiceId = 'budgetApproach' | 'travelRange' | 'timingFlexibility' | 'counterofferAuthority';
-type ToggleId = 'atMyPlace' | 'atProviderPlace' | 'walkIn' | 'relevantExperience' | 'availabilityFirst' | 'includeNewProviders' | 'providerMessages' | 'bookingReminders' | 'offerUpdates';
+type ToggleId = 'relevantExperience' | 'availabilityFirst' | 'includeNewProviders' | 'providerMessages' | 'bookingReminders' | 'offerUpdates';
 
 const CHOICES: Record<ChoiceId, readonly { value: string; label: string }[]> = {
   budgetApproach: [
@@ -31,9 +31,12 @@ const CHOICES: Record<ChoiceId, readonly { value: string; label: string }[]> = {
     { value: 'flexible', label: 'Flexible' },
   ],
   travelRange: [
-    { value: 'nearby', label: 'Nearby' },
-    { value: 'wider', label: 'Wider area' },
-    { value: 'open', label: 'Wherever suitable' },
+    { value: '5', label: 'Up to 5 km' },
+    { value: '10', label: 'Up to 10 km' },
+    { value: '20', label: 'Up to 20 km' },
+    { value: '30', label: 'Up to 30 km' },
+    { value: '50', label: 'Up to 50 km' },
+    { value: '100', label: 'Up to 100 km' },
   ],
   timingFlexibility: [
     { value: 'exact', label: 'My chosen time' },
@@ -47,9 +50,6 @@ const CHOICES: Record<ChoiceId, readonly { value: string; label: string }[]> = {
 };
 
 const TOGGLE_DEFAULTS: Record<ToggleId, boolean> = {
-  atMyPlace: true,
-  atProviderPlace: true,
-  walkIn: false,
   relevantExperience: true,
   availabilityFirst: true,
   includeNewProviders: true,
@@ -179,9 +179,7 @@ export default function MyProfilePage() {
                 <ChoiceCard title="How should I compare providers?" value={choices.budgetApproach} options={CHOICES.budgetApproach} onChange={(value) => setChoice('budgetApproach', value)} />
                 <ChoiceCard title="How far should I look?" value={choices.travelRange} options={CHOICES.travelRange} onChange={(value) => setChoice('travelRange', value)} />
                 <ChoiceCard title="Appointment timing" value={choices.timingFlexibility} options={CHOICES.timingFlexibility} onChange={(value) => setChoice('timingFlexibility', value)} />
-                <ToggleCard title="At my location" checked={toggles.atMyPlace} onChange={() => togglePreference('atMyPlace')} />
-                <ToggleCard title="At the provider's location" checked={toggles.atProviderPlace} onChange={() => togglePreference('atProviderPlace')} />
-                <ToggleCard title="Walk-in services" checked={toggles.walkIn} onChange={() => togglePreference('walkIn')} />
+
               </div>
             </section>
 
