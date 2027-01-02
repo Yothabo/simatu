@@ -13,7 +13,9 @@ describe('My Profile page', () => {
   it('uses directional swiping to move between Profile, Preferences and Saved', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
-    expect(screen.queryByRole('group', { name: 'Account' })).not.toBeInTheDocument();
+    const carousel = screen.getByRole('group', { name: 'Account' });
+    expect(within(carousel).getAllByRole('button')).toHaveLength(3);
+    expect(within(carousel).getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-pressed', 'true');
     const content = document.querySelector('.simatu-discovery-page-shell__content') as HTMLElement;
     fireEvent.touchStart(content, { touches: [{ identifier: 1, clientX: 220, clientY: 120 }] });
     fireEvent.touchEnd(content, { changedTouches: [{ identifier: 1, clientX: 100, clientY: 124 }] });
