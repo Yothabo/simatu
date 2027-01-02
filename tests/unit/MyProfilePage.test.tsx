@@ -1,11 +1,12 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import MyProfilePage from '../../src/workspaces/client/pages/MyProfilePage';
 import KineticMoodboard from '../../src/systems/homepage/discover/moodboard/KineticMoodboard';
+import DiscoveryPage from '../../src/workspaces/client/pages/DiscoveryPage';
 import { DISCOVERY_MARKETS } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 describe('My Profile page', () => {
@@ -76,7 +77,12 @@ describe('My Profile page', () => {
     const moodboard = render(<KineticMoodboard items={[savedCategory]} interactive colorReveal />);
     fireEvent.click(screen.getByRole('button', { name: savedCategory.title }));
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Save category' }));
+    const saveButton = screen.getByRole('button', { name: 'Save category' });
+    expect(saveButton).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(saveButton);
+    const savedButton = screen.getByRole('button', { name: 'Remove saved category' });
+    expect(savedButton).toHaveAttribute('aria-pressed', 'true');
+    expect(savedButton.querySelector('svg path')).toHaveAttribute('fill', 'currentColor');
 
     const stored = JSON.parse(localStorage.getItem('simatu-saved-discoveries') || '[]');
     expect(stored).toHaveLength(1);
@@ -84,10 +90,16 @@ describe('My Profile page', () => {
     expect(stored[0].category).toBe(savedCategory.category);
 
     moodboard.unmount();
-    render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
+    render(
+      <MemoryRouter initialEntries={['/saved']}>
+        <DiscoveryPage />
+        <Routes><Route path="/saved" element={<MyProfilePage />} /></Routes>
+      </MemoryRouter>,
+    );
     const savedBoard = screen.getByRole('region', { name: 'Saved categories' });
     fireEvent.click(within(savedBoard).getByRole('button', { name: savedCategory.title }));
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Saved categories' })).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-client-dock')).toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
   });
