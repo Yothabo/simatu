@@ -133,6 +133,10 @@ export default function MyProfilePage() {
     counterofferAuthority: 'approval',
   });
   const [toggles, setToggles] = useState(TOGGLE_DEFAULTS);
+  const [mobileNumber, setMobileNumber] = useState(CLIENT.phone);
+  const [mobileDraft, setMobileDraft] = useState(CLIENT.phone);
+  const [editingMobile, setEditingMobile] = useState(false);
+  const [mobileError, setMobileError] = useState('');
   const hero = DISCOVERY_MARKETS[1] || DISCOVERY_MARKETS[0];
   const activeTitle = PROFILE_SECTIONS.find((item) => item.id === activeSection)?.title || 'Profile';
 
@@ -157,7 +161,67 @@ export default function MyProfilePage() {
           <section className="simatu-my-profile__section" aria-label="Client profile">
             <div className="simatu-my-profile__profile-details">
               <article><span>Email</span><strong>{CLIENT.email}</strong></article>
-              <article><span>Mobile</span><strong>{CLIENT.phone}</strong></article>
+              <article className="simatu-my-profile__profile-detail">
+                <span>Mobile</span>
+                {!editingMobile ? (
+                  <>
+                    <strong>{mobileNumber}</strong>
+                    <button
+                      className="simatu-my-profile__edit-action"
+                      type="button"
+                      onClick={() => {
+                        setMobileDraft(mobileNumber);
+                        setMobileError('');
+                        setEditingMobile(true);
+                      }}
+                    >
+                      Edit mobile number
+                    </button>
+                  </>
+                ) : (
+                  <form
+                    className="simatu-my-profile__mobile-editor"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const normalized = mobileDraft.trim();
+                      if (!/^\\+?[0-9][0-9\\s()-]{7,17}$/.test(normalized)) {
+                        setMobileError('Enter a valid mobile number.');
+                        return;
+                      }
+                      setMobileNumber(normalized);
+                      setEditingMobile(false);
+                      setMobileError('');
+                    }}
+                  >
+                    <label htmlFor="simatu-mobile-number">Mobile number</label>
+                    <input
+                      id="simatu-mobile-number"
+                      type="tel"
+                      autoComplete="tel"
+                      value={mobileDraft}
+                      onChange={(event) => setMobileDraft(event.target.value)}
+                      aria-invalid={Boolean(mobileError)}
+                      aria-describedby={mobileError ? 'simatu-mobile-error' : 'simatu-mobile-verification-note'}
+                    />
+                    {mobileError && <span className="simatu-my-profile__field-error" id="simatu-mobile-error" role="alert">{mobileError}</span>}
+                    <span className="simatu-my-profile__field-note" id="simatu-mobile-verification-note">A real account change must be verified before the new number is used.</span>
+                    <div className="simatu-my-profile__mobile-actions">
+                      <button className="simatu-my-profile__edit-action" type="submit">Save number</button>
+                      <button
+                        className="simatu-my-profile__edit-action"
+                        type="button"
+                        onClick={() => {
+                          setMobileDraft(mobileNumber);
+                          setMobileError('');
+                          setEditingMobile(false);
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </article>
             </div>
           </section>
         )}
