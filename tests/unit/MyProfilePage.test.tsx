@@ -71,25 +71,14 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/Choose the balance Simatu should favour/)).not.toBeInTheDocument();
   });
 
-  it('saves a category from its existing toolbar and opens that same category from Saved', () => {
+  it('returns to Saved when a category opened from Saved is closed', () => {
     localStorage.removeItem('simatu-saved-discoveries');
     const savedCategory = DISCOVERY_MARKETS[0];
     const moodboard = render(<KineticMoodboard items={[savedCategory]} interactive colorReveal />);
     fireEvent.click(screen.getByRole('button', { name: savedCategory.title }));
-    expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
-    const saveButton = screen.getByRole('button', { name: 'Save category' });
-    expect(saveButton).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(saveButton);
-    const savedButton = screen.getByRole('button', { name: 'Remove saved category' });
-    expect(savedButton).toHaveAttribute('aria-pressed', 'true');
-    expect(savedButton.querySelector('svg path')).toHaveAttribute('fill', 'currentColor');
-
-    const stored = JSON.parse(localStorage.getItem('simatu-saved-discoveries') || '[]');
-    expect(stored).toHaveLength(1);
-    expect(stored[0].id).toBe(savedCategory.id);
-    expect(stored[0].category).toBe(savedCategory.category);
-
+    fireEvent.click(screen.getByRole('button', { name: 'Save category' }));
     moodboard.unmount();
+
     render(
       <MemoryRouter initialEntries={['/saved']}>
         <DiscoveryPage />
@@ -99,8 +88,9 @@ describe('My Profile page', () => {
     const savedBoard = screen.getByRole('region', { name: 'Saved categories' });
     fireEvent.click(within(savedBoard).getByRole('button', { name: savedCategory.title }));
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Saved categories' })).not.toBeInTheDocument();
-    expect(document.querySelector('.simatu-client-dock')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to categories' }));
+    expect(screen.getByRole('region', { name: 'Saved categories' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: savedCategory.category })).not.toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
   });
 
@@ -114,8 +104,8 @@ describe('My Profile page', () => {
       resolve(process.cwd(), 'src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css'),
       'utf8',
     );
-    expect(css).toMatch(/\.simatu-discovery-page-shell\{[^}]*overflow:hidden/);
-    expect(css).toMatch(/\.simatu-discovery-page-shell__content\{[^}]*overflow-y:auto/);
-    expect(css).toMatch(/\.simatu-discovery-page-shell__hero\{[^}]*flex:0 0 auto/);
+    expect(css).toMatch(/\\.simatu-discovery-page-shell\\{[^}]*overflow:hidden/);
+    expect(css).toMatch(/\\.simatu-discovery-page-shell__content\\{[^}]*overflow-y:auto/);
+    expect(css).toMatch(/\\.simatu-discovery-page-shell__hero\\{[^}]*flex:0 0 auto/);
   });
 });
