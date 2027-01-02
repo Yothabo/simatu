@@ -10,6 +10,9 @@ describe('Safety Services page', () => {
 
     expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
     expect(screen.getByRole('heading', { name: 'Safety Services' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Make informed choices. Stay in control.' })).toBeInTheDocument();
+    expect(screen.queryByText('YOUR SAFETY MATTERS')).not.toBeInTheDocument();
+    expect(document.querySelector('.simatu-safety-page svg')).not.toBeInTheDocument();
     const carousel = screen.getByRole('group', { name: 'Safety topics' });
     expect(within(carousel).getAllByRole('button')).toHaveLength(5);
     expect(within(carousel).getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'true');
