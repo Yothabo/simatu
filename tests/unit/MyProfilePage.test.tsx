@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import MyProfilePage from '../../src/workspaces/client/pages/MyProfilePage';
+import KineticMoodboard from '../../src/systems/homepage/discover/moodboard/KineticMoodboard';
 import { DISCOVERY_MARKETS } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 describe('My Profile page', () => {
@@ -29,17 +30,13 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
   });
 
-  it('renders saved discoveries as Moodboard-style cards rather than a Moodboard board', () => {
-    const savedCategory = DISCOVERY_MARKETS[0];
-    localStorage.setItem('simatu-saved-discoveries', JSON.stringify([savedCategory]));
-    render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
-    const moodboard = screen.getByRole('region', { name: 'Saved categories' });
-    expect(within(moodboard).getByRole('button', { name: savedCategory.title })).toHaveClass('kinetic-moodboard__tile');
-    expect(moodboard).toHaveClass('kinetic-moodboard__saved-cards');
-    expect(document.querySelector('.simatu-client-dock')).not.toBeInTheDocument();
-    expect(within(moodboard).queryByText(savedCategory.title)).not.toBeInTheDocument();
+  it('starts with no saved categories instead of fabricated Saved content', () => {
     localStorage.removeItem('simatu-saved-discoveries');
+    render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
+    const moodboard = screen.getByRole('region', { name: 'Saved categories' });
+    expect(moodboard).toHaveClass('kinetic-moodboard__saved-cards');
+    expect(within(moodboard).queryByRole('button')).not.toBeInTheDocument();
+    expect(document.querySelector('.simatu-client-dock')).not.toBeInTheDocument();
   });
 
   it('opens Simatu preferences from the former settings route', () => {
@@ -73,12 +70,23 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/Choose the balance Simatu should favour/)).not.toBeInTheDocument();
   });
 
-  it('opens a saved category through the same Moodboard category navigation', () => {
+  it('saves a category from its existing toolbar and opens that same category from Saved', () => {
+    localStorage.removeItem('simatu-saved-discoveries');
     const savedCategory = DISCOVERY_MARKETS[0];
-    localStorage.setItem('simatu-saved-discoveries', JSON.stringify([savedCategory]));
+    const moodboard = render(<KineticMoodboard items={[savedCategory]} interactive colorReveal />);
+    fireEvent.click(screen.getByRole('button', { name: savedCategory.title }));
+    expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save category' }));
+
+    const stored = JSON.parse(localStorage.getItem('simatu-saved-discoveries') || '[]');
+    expect(stored).toHaveLength(1);
+    expect(stored[0].id).toBe(savedCategory.id);
+    expect(stored[0].category).toBe(savedCategory.category);
+
+    moodboard.unmount();
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
-    const moodboard = screen.getByRole('region', { name: 'Saved categories' });
-    fireEvent.click(within(moodboard).getByRole('button', { name: savedCategory.title }));
+    const savedBoard = screen.getByRole('region', { name: 'Saved categories' });
+    fireEvent.click(within(savedBoard).getByRole('button', { name: savedCategory.title }));
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
     expect(document.querySelector('.simatu-client-dock')).toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
