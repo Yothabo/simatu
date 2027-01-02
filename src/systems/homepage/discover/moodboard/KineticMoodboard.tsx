@@ -207,7 +207,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
           </div>
         </>}
         {savedOnly ? (!selectedCategory && (
-          <div className="kinetic-moodboard__saved-cards" aria-label="Saved categories">
+          <div className="kinetic-moodboard__saved-cards" role="region" aria-label="Saved categories">
             {savedDiscoveries.map((item, index) => {
               const parent = marketItems.find((market) => market.id === item.id || item.id.startsWith(market.id + '-'));
               const categorySlug = item.destination?.categorySlug || (parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '');
