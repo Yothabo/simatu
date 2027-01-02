@@ -161,7 +161,7 @@ export default function MyProfilePage() {
 
         {activeSection === 'saved' && (
           <section className="simatu-my-profile__saved-board" aria-label="Saved Moodboard">
-            <KineticMoodboard savedOnly interactive colorReveal onSavedCategorySelect={(item) => navigate('/', { state: { simatuOpenDiscoveryId: item.id, simatuReturnToSaved: true } })} />
+            <KineticMoodboard savedOnly interactive colorReveal onSavedCategorySelect={(item) => navigate('/', { state: { simatuOpenDiscovery: item, simatuReturnToSaved: true } })} />
           </section>
         )}
 
