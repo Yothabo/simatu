@@ -1,6 +1,6 @@
 import './ProviderChatList.css';
 import React from 'react';
-import { FaCheck, FaCheckDouble, FaBell } from 'react-icons/fa';
+import { FaCheck, FaCheckDouble, FaComments } from 'react-icons/fa';
 import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
 import type { ProviderChatConversation } from './provider-chat.types';
 
@@ -13,7 +13,7 @@ interface ProviderChatListProps {
 export default function ProviderChatList({ conversations, threadOpen, onSelect }: ProviderChatListProps) {
   return (
     <div className={`simatu-conversations-view is-list ${threadOpen ? '' : 'is-current'}`} aria-hidden={threadOpen}>
-      <DockPanelHeader leading={<button type="button" className="simatu-dock-panel-header-action simatu-conversations-notifications" aria-label="Notifications" onClick={() => window.dispatchEvent(new CustomEvent('simatu:open-notifications'))}><FaBell aria-hidden="true" /></button>} title="Provider Chats" />
+      <DockPanelHeader icon={<FaComments aria-hidden="true" />} title="Provider Chats" />
       <DockPanelBody className="simatu-conversation-list-body">
         <nav className="simatu-conversation-list" aria-label="Provider Chats">
           {conversations.map((conversation) => {
