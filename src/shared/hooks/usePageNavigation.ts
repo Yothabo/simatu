@@ -18,18 +18,18 @@ export function usePageNavigation(fallback: To = '/') {
   const location = useLocation();
 
   const goBack = useCallback(() => {
-    const historyIndex = window.history.state?.idx;
-    if (typeof historyIndex === 'number' && historyIndex > 0) {
-      navigate(-1);
-      return;
-    }
-
     const returnTo = (location.state as { simatuReturnTo?: SimatuReturnLocation } | null)?.simatuReturnTo;
     if (returnTo?.pathname) {
       navigate({ pathname: returnTo.pathname, search: returnTo.search, hash: returnTo.hash }, {
         replace: true,
         state: returnTo.state,
       });
+      return;
+    }
+
+    const historyIndex = window.history.state?.idx;
+    if (typeof historyIndex === 'number' && historyIndex > 0) {
+      navigate(-1);
       return;
     }
 
