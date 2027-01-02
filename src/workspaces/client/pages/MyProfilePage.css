@@ -42,7 +42,7 @@
 .simatu-my-profile__saved-tile{min-width:0;overflow:hidden;border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
 .simatu-my-profile__saved-image{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:4/5;background:var(--simatu-color-surface)}
 .simatu-my-profile__saved-image:after{position:absolute;z-index:1;inset:35% 0 0;content:"";pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.78) 100%)}
-.simatu-my-profile__saved-image>picture>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--simatu-motion-medium) ease}
+.simatu-my-profile__saved-image>picture>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--simatu-motion-fast) ease}
 .simatu-my-profile__saved-tile:hover .simatu-my-profile__saved-image>picture>img{transform:scale(1.035)}
 .simatu-my-profile__saved-kind{position:absolute;z-index:2;top:var(--hp-size-10);left:var(--hp-size-10);padding:var(--hp-size-4) var(--hp-size-8);border:1px solid rgba(255,255,255,.28);border-radius:var(--simatu-radius-pill);background:rgba(0,0,0,.38);color:#fff;font-size:var(--simatu-font-size-xs);backdrop-filter:blur(12px)}
 .simatu-my-profile__saved-remove{position:absolute;z-index:3;top:var(--hp-size-8);right:var(--hp-size-8);display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(0,0,0,.34);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(12px)}
