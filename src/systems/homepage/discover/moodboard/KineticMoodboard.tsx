@@ -69,6 +69,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   onItemClick,
 }) => {
   const positionRef = useRef({ x: 0, y: 0 });
+  const initialDiscoveryHandledRef = useRef<string | null>(null);
   const categoryReturnPositionRef = useRef<{ x: number; y: number } | null>(null);
   const subcategoryScrollTopRef = useRef(0);
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
@@ -134,9 +135,15 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const { toggleSelectedCategorySave, shareSelectedCategory } = useMoodboardCategoryActions({ selectedCategoryItem, toggleSavedDiscovery });
 
   useEffect(() => {
-    if (!initialDiscoveryId) return;
+    if (!initialDiscoveryId) {
+      initialDiscoveryHandledRef.current = null;
+      return;
+    }
+    if (initialDiscoveryHandledRef.current === initialDiscoveryId) return;
     const initialDiscovery = marketItems.find((item) => item.id === initialDiscoveryId);
-    if (initialDiscovery) openDiscovery(initialDiscovery);
+    if (!initialDiscovery) return;
+    initialDiscoveryHandledRef.current = initialDiscoveryId;
+    openDiscovery(initialDiscovery);
   }, [initialDiscoveryId, marketItems, openDiscovery]);
 
   const { viewportRef, boardRef, boundsRef, viewport, applyPosition } = useMoodboardViewport({
