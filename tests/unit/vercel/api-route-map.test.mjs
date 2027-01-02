@@ -89,7 +89,7 @@ describe('Moodboard, Super Admin, client calendar and guest discovery Vercel API
     const app = readFileSync(resolve(root, 'src/app/App.tsx'), 'utf8');
     const password = readFileSync(resolve(root, 'src/pages/UpdatePassword.tsx'), 'utf8');
     const auth = readFileSync(resolve(root, 'server/functions/_shared/auth.mjs'), 'utf8');
-    expect(app).not.toMatch(/\\/(?:store|product|checkout|cart)(?:\\/|[\"'])/i);
+    expect(app).not.toMatch(/\/(?:store|product|checkout|cart)(?:\/|["'])/i);
     expect(password).not.toContain('admin-invitations-accept');
     expect(password).not.toContain('invitationId');
     expect(auth).not.toContain('canAccessStore');
