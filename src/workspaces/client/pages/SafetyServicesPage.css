@@ -1,0 +1,20 @@
+.simatu-safety-page{display:grid;gap:var(--hp-size-16);width:min(100%,980px);margin:0 auto}
+.simatu-safety-page__intro{display:flex;align-items:center;gap:var(--hp-size-14);padding:0 0 var(--hp-size-6)}
+.simatu-safety-page__intro-icon,.simatu-safety-page__alert-icon,.simatu-safety-page__guide-heading>span,.simatu-safety-page__concerns>span{display:grid;place-items:center;flex:0 0 var(--hp-size-42);width:var(--hp-size-42);height:var(--hp-size-42);border-radius:var(--simatu-radius-md);background:var(--simatu-color-surface-raised);color:var(--simatu-color-text)}
+.simatu-safety-page__intro-icon svg,.simatu-safety-page__alert-icon svg,.simatu-safety-page__guide-heading>span svg,.simatu-safety-page__concerns>span svg{width:18px;height:18px}
+.simatu-safety-page__intro p{max-width:70ch;margin:0;color:var(--simatu-color-text-secondary);font:var(--simatu-font-weight-regular) var(--simatu-font-size-base)/1.65 var(--simatu-font-family)}
+.simatu-safety-page__emergency,.simatu-safety-page__concerns{display:flex;align-items:flex-start;gap:var(--hp-size-14);padding:var(--hp-size-18);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-safety-page__alert-icon{background:var(--simatu-color-danger-soft);color:var(--simatu-color-danger)}
+.simatu-safety-page__emergency h2,.simatu-safety-page__concerns h2{margin:0 0 var(--hp-size-6);color:var(--simatu-color-text);font:var(--simatu-font-weight-semibold) var(--simatu-font-size-base)/1.3 var(--simatu-font-family)}
+.simatu-safety-page__emergency p,.simatu-safety-page__concerns p{max-width:75ch;margin:0;color:var(--simatu-color-text-secondary);font:var(--simatu-font-weight-regular) var(--simatu-font-size-sm)/1.65 var(--simatu-font-family)}
+.simatu-safety-page__guides{display:grid;gap:var(--hp-size-12)}
+.simatu-safety-page__guide{padding:var(--hp-size-18);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-safety-page__guide-heading{display:flex;align-items:center;gap:var(--hp-size-12)}
+.simatu-safety-page__guide-heading h2{margin:0;color:var(--simatu-color-text);font:var(--simatu-font-weight-semibold) var(--simatu-font-size-base)/1.35 var(--simatu-font-family)}
+.simatu-safety-page__guide ul{display:grid;gap:var(--hp-size-10);margin:var(--hp-size-14) 0 0;padding-left:var(--hp-size-20);color:var(--simatu-color-text-secondary);font:var(--simatu-font-weight-regular) var(--simatu-font-size-sm)/1.65 var(--simatu-font-family)}
+.simatu-safety-page__guide li{padding-left:var(--hp-size-4)}
+.simatu-safety-page__guide li::marker{color:var(--simatu-color-text)}
+.simatu-safety-page__boundary{display:flex;align-items:flex-start;gap:var(--hp-size-10);padding:0 var(--hp-size-4);color:var(--simatu-color-text-secondary)}
+.simatu-safety-page__boundary>svg{flex:0 0 15px;width:15px;height:15px;margin-top:3px}
+.simatu-safety-page__boundary p{max-width:85ch;margin:0;font:var(--simatu-font-weight-regular) var(--simatu-font-size-xs)/1.7 var(--simatu-font-family)}
+@media(min-width:760px){.simatu-safety-page__guides{grid-template-columns:repeat(2,minmax(0,1fr))}.simatu-safety-page__guide:first-child{grid-column:1/-1}.simatu-safety-page__guide:first-child ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hp-size-18)}}
