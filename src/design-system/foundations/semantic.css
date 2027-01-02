@@ -60,6 +60,8 @@
   --simatu-size-subcategory-chip-padding: 18px;
   --simatu-border-width: 1px;
   --simatu-elevation-subcategory-chip: 0 3px 14px rgba(0,0,0,.14);
+  --simatu-elevation-floating-control: 0 3px 14px rgba(0,0,0,.14);
+  --simatu-color-on-image: var(--hp-palette-white);
   --simatu-size-subcategory-chip-min-width: 72px;
   --simatu-size-subcategory-empty-track: 72px;
 
