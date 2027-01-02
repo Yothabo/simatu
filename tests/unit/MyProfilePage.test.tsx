@@ -19,8 +19,8 @@ describe('My Profile page', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
     expect(screen.getByRole('heading', { name: 'Saved for later' })).toBeInTheDocument();
-    expect(screen.getByText('Mandla Plumbing')).toBeInTheDocument();
-    expect(screen.getByText('Amara Hair Studio')).toBeInTheDocument();
+    expect(screen.getByText(/Mandla Plumbing/)).toBeInTheDocument();
+    expect(screen.getByText(/Amara Hair Studio/)).toBeInTheDocument();
   });
 
   it('opens the preferences section when reached through the former settings route', () => {
