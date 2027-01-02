@@ -8,7 +8,6 @@ import './MyProfilePage.css';
 
 const CLIENT = {
   name: 'Naledi Khumalo',
-  initials: 'NK',
   email: 'naledi.khumalo@example.com',
   phone: '+27 82 555 0148',
   area: 'Randburg, Johannesburg',
@@ -153,10 +152,6 @@ export default function MyProfilePage() {
       <div className="simatu-my-profile">
         {activeSection === 'profile' && (
           <section className="simatu-my-profile__section" aria-label="Client profile">
-            <div className="simatu-my-profile__identity">
-              <div className="simatu-my-profile__avatar" aria-hidden="true">{CLIENT.initials}</div>
-              <strong>{CLIENT.name}</strong>
-            </div>
             <div className="simatu-my-profile__profile-details">
               <article><span>Email</span><strong>{CLIENT.email}</strong></article>
               <article><span>Mobile</span><strong>{CLIENT.phone}</strong></article>
