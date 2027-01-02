@@ -9,8 +9,8 @@ const items = [
   { id: 'three', title: 'Third topic' },
 ];
 
-function ControlledCarousel({ onSelect = vi.fn() }: { onSelect?: (id: string) => void }) {
-  const [selectedId, setSelectedId] = useState('one');
+function ControlledCarousel({ onSelect = vi.fn(), initialId = 'one' }: { onSelect?: (id: string) => void; initialId?: string }) {
+  const [selectedId, setSelectedId] = useState(initialId);
   return (
     <SubcategoryCarousel
       items={items}
@@ -38,13 +38,14 @@ describe('SubcategoryCarousel side-swipe navigation', () => {
 
   it('selects the previous item when swiped right', () => {
     const onSelect = vi.fn();
-    render(<ControlledCarousel onSelect={onSelect} />);
+    render(<ControlledCarousel onSelect={onSelect} initialId="two" />);
     const track = screen.getByRole('group', { name: 'Subcategories' });
 
     fireEvent.touchStart(track, { touches: [{ clientX: 100 }] });
     fireEvent.touchEnd(track, { changedTouches: [{ clientX: 190 }] });
 
     expect(onSelect).toHaveBeenCalledWith('one');
+    expect(screen.getByRole('button', { name: 'First topic' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('does not change selection for a short horizontal movement', () => {
