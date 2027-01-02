@@ -295,7 +295,7 @@ export default function MyProfilePage() {
       onBack={goBack}
       backLabel="Back to previous page"
       contentClassName="simatu-account-swipe"
-      showSubcategoryCarousel={false}
+      showSubcategoryCarousel
       subcategories={PROFILE_SECTIONS}
       subcategoryLabel="Account"
       selectedSubcategoryId={activeSection}
