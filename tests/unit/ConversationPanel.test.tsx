@@ -119,25 +119,72 @@ describe('client chats UI', () => {
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument();
   });
 
-  it('opens chat options in the shared floating dialog and deletes the active chat', () => {
+  it('opens the provider relationship actions in the shared floating dialog', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
-    expect(screen.getByRole('dialog', { name: 'Chat options' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Visit provider profile' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete chat' }));
+    expect(screen.getByRole('dialog', { name: 'Provider chat actions' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Visit profile' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View bookings' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Report provider' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete conversation' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save provider' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rate provider' })).not.toBeInTheDocument();
+  });
+
+  it('navigates to the selected provider profile and bookings pages', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visit profile' }));
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/providers/cleaning');
+    fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View bookings' }));
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/activity/bookings');
+  });
+
+  it('opens a report dialog and clearly indicates that reporting is not connected', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Report provider' }));
+    expect(screen.getByRole('dialog', { name: 'Report provider' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Reason')).toBeInTheDocument();
+    expect(screen.getByLabelText('Additional details (optional)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Submit report' })).toBeDisabled();
+    expect(screen.getByText(/Nothing will be sent or stored/)).toBeInTheDocument();
+  });
+
+  it('requires confirmation before deleting a conversation', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete conversation' }));
+    expect(screen.getByRole('dialog', { name: 'Confirm delete conversation' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Confirm delete conversation' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Lerato Cleaning Services conversation' })).toBeInTheDocument();
+  });
+
+  it('deletes the conversation only after confirmation', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete conversation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete conversation' }));
     expect(screen.queryByRole('region', { name: 'Lerato Cleaning Services conversation' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Lerato Cleaning Services/ })).not.toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Provider Chats' })).toBeInTheDocument();
   });
 
-  it('closes the chat options dialog when returning to the chat list', () => {
+  it('closes the chat options dialog when returning to the conversation list', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: /Lerato Cleaning Services/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Chat options' }));
-    expect(screen.getByRole('dialog', { name: 'Chat options' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Provider chat actions' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
-    expect(screen.queryByRole('dialog', { name: 'Chat options' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Provider chat actions' })).not.toBeInTheDocument();
   });
 
 });
