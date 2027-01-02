@@ -146,11 +146,11 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     const discoveryToOpen = initialDiscovery || (initialDiscoveryId
       ? marketItems.find((item) => item.id === initialDiscoveryId)
       : undefined);
-    const discoveryKey = discoveryToOpen?.id || null;
-    if (!discoveryKey) {
+    if (!discoveryToOpen) {
       initialDiscoveryHandledRef.current = null;
       return;
     }
+    const discoveryKey = discoveryToOpen.id;
     if (initialDiscoveryHandledRef.current === discoveryKey) return;
     initialDiscoveryHandledRef.current = discoveryKey;
     openDiscovery(discoveryToOpen);
