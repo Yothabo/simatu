@@ -55,6 +55,11 @@
   /* Shared subcategory carousel geometry. */
   --simatu-size-subcategory-track: 42px;
   --simatu-size-subcategory-offset: 12px;
+  --simatu-size-subcategory-gap: 10px;
+  --simatu-size-subcategory-track-padding: 20px;
+  --simatu-size-subcategory-chip-padding: 18px;
+  --simatu-border-width: 1px;
+  --simatu-elevation-subcategory-chip: 0 3px 14px rgba(0,0,0,.14);
   --simatu-size-subcategory-chip-min-width: 72px;
   --simatu-size-subcategory-empty-track: 72px;
 
