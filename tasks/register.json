@@ -17,6 +17,7 @@
         "src/app/App.tsx",
         "src/design-system/README.md",
         "src/design-system/components/SubcategoryCarousel/SubcategoryCarousel.css",
+        "src/design-system/components/SubcategoryCarousel/SubcategoryCarousel.states.md",
         "src/design-system/components/SubcategoryCarousel/SubcategoryCarousel.tsx",
         "src/design-system/components/SubcategoryCarousel/index.ts",
         "src/design-system/components/index.ts",
@@ -564,6 +565,7 @@
         "src/app/App.tsx",
         "src/design-system/README.md",
         "src/design-system/components/SubcategoryCarousel/SubcategoryCarousel.css",
+        "src/design-system/components/SubcategoryCarousel/SubcategoryCarousel.states.md",
         "src/design-system/components/SubcategoryCarousel/SubcategoryCarousel.tsx",
         "src/design-system/components/SubcategoryCarousel/index.ts",
         "src/design-system/components/index.ts",
@@ -627,7 +629,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T16:30:00+02:00",
+      "updatedAt": "2027-01-02T16:45:00+02:00",
       "dependsOn": []
     },
     {
