@@ -126,7 +126,7 @@ export default function MyProfilePage() {
   const [activeSection, setActiveSection] = useState(routeSection);
   const [choices, setChoices] = useState<Record<ChoiceId, string>>({
     budgetApproach: 'balanced',
-    travelRange: 'wider',
+    travelRange: '20',
     timingFlexibility: 'flexible',
     counterofferAuthority: 'approval',
   });
