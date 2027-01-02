@@ -8,7 +8,7 @@ import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { useMoodboardGestures } from './hooks/useMoodboardGestures';
 import MoodboardCanvas from './components/MoodboardCanvas';
 import CategoryToolbar from './components/CategoryToolbar';
-import SubcategoryTrack from './components/SubcategoryTrack';
+import { SubcategoryCarousel } from '../../../../design-system';
 import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
 import { useMoodboardBoardModel } from './hooks/useMoodboardBoardModel';
 import { useMoodboardViewport } from './hooks/useMoodboardViewport';
@@ -174,11 +174,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             onToggleSave={toggleSelectedCategorySave}
             onShare={() => { void shareSelectedCategory(); }}
           />
-          <SubcategoryTrack
+          <SubcategoryCarousel
             items={orderedSelectedCategorySubcategories}
             selectedId={selectedSubcategory}
             onSelect={setSelectedSubcategory}
             onScroll={handleSubcategoryTrackScroll}
+            ariaLabel={`${selectedCategoryItem.category} subcategories`}
           />
           <div className="kinetic-moodboard__category-heading-row">
             <h1 className="kinetic-moodboard__category-title">{selectedCategoryItem.category}</h1>
