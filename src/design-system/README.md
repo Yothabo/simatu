@@ -26,4 +26,10 @@ Admin must use the same palette, typography, spacing, shape, motion and interact
 ## Migration rule
 
 Do not create parallel token sets. When an existing component uses literal visual values or old Admin variables, migrate it to the central semantic token API while preserving its behavior and checking visual regressions. Retain compatibility aliases until all consumers have moved.
-\n## Shared components\n\n- `SubcategoryCarousel` is the canonical horizontal subcategory track for Client, Provider, Admin and other product surfaces. Import it from `src/design-system` (or `src/design-system/components`).\n- The consuming page supplies items and callbacks. The component owns positioning, scrolling, chip states, focus treatment and empty-track geometry.\n- Use `showEmptyTrack` when a page needs the carousel rail visible before subcategory data exists. It renders no labels or selectable placeholder items.\n- Do not add page-specific CSS to reposition or restyle the carousel. Place it inside a positioned hero/surface and use the shared component contract.\n
+
+## Shared components
+
+- `SubcategoryCarousel` is the canonical horizontal subcategory track for Client, Provider, Admin and other product surfaces. Import it from `src/design-system` (or `src/design-system/components`).
+- The consuming page supplies items and callbacks. The component owns positioning, scrolling, chip states, focus treatment and empty-track geometry.
+- Use `showEmptyTrack` when a page needs the carousel rail visible before subcategory data exists. It renders no labels or selectable placeholder items.
+- Do not add page-specific CSS to reposition or restyle the carousel. Place it inside a positioned hero/surface and use the shared component contract.
