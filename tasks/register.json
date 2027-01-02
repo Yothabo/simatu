@@ -26,8 +26,11 @@
         "src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
@@ -44,7 +47,8 @@
         "tests/unit/dock-more-menu-layout.test.tsx",
         "tests/unit/dock-navigation-exclusivity.test.ts",
         "tests/unit/dock-panel-header.test.ts",
-        "tests/unit/dock-panel-motion.test.ts"
+        "tests/unit/dock-panel-motion.test.ts",
+        "tests/unit/provider-chat-composer-avatars.test.ts"
       ],
       "acceptanceCriteria": [
         "Presentation-only React view, stylesheet, static UI asset and component-test changes can be made while a normal task is active.",
@@ -353,6 +357,22 @@
             "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
             "tests/unit/dock-panel-header.test.ts"
           ]
+        },
+        {
+          "note": "Made the shared dock composer explicitly identify and support the active Provider Chats thread while preserving the single shared composer implementation and keeping it unavailable on the unselected conversation list. Added a reusable ProviderAvatar component used in both the provider conversation list and thread header. It displays a provider photo when avatar URL data exists and falls back to two-letter provider initials if no photo is supplied or the image fails. Removed the old duplicated one-letter avatar CSS. Added regression tests for composer visibility semantics and consistent avatar rendering.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T13:30:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; shared composer scoped to provider thread; provider avatars unified; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/composer/ChatComposer.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+            "tests/unit/provider-chat-composer-avatars.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -368,8 +388,11 @@
         "src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.css",
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
@@ -385,7 +408,8 @@
         "tests/unit/dock-more-menu-layout.test.tsx",
         "tests/unit/dock-navigation-exclusivity.test.ts",
         "tests/unit/dock-panel-header.test.ts",
-        "tests/unit/dock-panel-motion.test.ts"
+        "tests/unit/dock-panel-motion.test.ts",
+        "tests/unit/provider-chat-composer-avatars.test.ts"
       ],
       "verification": {
         "checks": []
@@ -393,7 +417,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T13:00:00+02:00",
+      "updatedAt": "2027-01-02T13:30:00+02:00",
       "dependsOn": []
     },
     {
