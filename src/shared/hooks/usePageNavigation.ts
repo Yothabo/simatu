@@ -40,21 +40,18 @@ export function usePageNavigation(fallback: To = '/') {
     const currentState = location.state && typeof location.state === 'object'
       ? location.state as Record<string, unknown>
       : {};
-    const existingReturnTo = currentState.simatuReturnTo as SimatuReturnLocation | undefined;
 
     navigate(to, {
       state: {
         ...currentState,
-        // Keep the first page that opened this flow as the return destination.
-        // Opening a second detail page must not replace the original origin.
-        simatuReturnTo: existingReturnTo?.pathname
-          ? existingReturnTo
-          : {
-              pathname: location.pathname,
-              search: location.search,
-              hash: location.hash,
-              state: location.state,
-            },
+        // Each page records its immediate parent. The parent's own return
+        // state is preserved so closing nested pages unwinds one level at a time.
+        simatuReturnTo: {
+          pathname: location.pathname,
+          search: location.search,
+          hash: location.hash,
+          state: location.state,
+        },
       },
     });
   }, [location.hash, location.pathname, location.search, location.state, navigate]);
