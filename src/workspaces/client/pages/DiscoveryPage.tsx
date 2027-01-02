@@ -1,12 +1,13 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import KineticMoodboard from '../../../systems/homepage/discover/moodboard';
+import type { MoodboardItem } from '../../../systems/homepage/discover/moodboard/model/moodboard.types';
 
 /** Root discovery page: the moodboard occupies the viewport directly. */
 export default function DiscoveryPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const routeState = location.state as { simatuOpenDiscovery?: import('../../../systems/homepage/discover/moodboard').MoodboardItem; simatuOpenDiscoveryId?: string; simatuReturnToSaved?: boolean } | null;
+  const routeState = location.state as { simatuOpenDiscovery?: MoodboardItem; simatuOpenDiscoveryId?: string; simatuReturnToSaved?: boolean } | null;
   const initialDiscovery = routeState?.simatuOpenDiscovery;
   const initialDiscoveryId = routeState?.simatuOpenDiscoveryId;
   const returnToSaved = routeState?.simatuReturnToSaved === true;
