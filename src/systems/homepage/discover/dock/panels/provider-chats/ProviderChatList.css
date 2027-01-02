@@ -2,7 +2,6 @@
 .simatu-conversation-list{display:grid;flex:1;align-content:start;gap:2px;min-width:0}
 .simatu-conversation-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-width:0;padding:10px 7px;border:0;border-radius:12px;background:transparent;color:var(--hp-color-text);text-align:left;cursor:pointer}
 .simatu-conversation-item:hover{background:var(--hp-color-background)}
-.simatu-conversation-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-semibold) 13px/1 var(--hp-font-family);overflow:hidden}
 .simatu-conversation-item-copy{display:grid;gap:5px;min-width:0;width:100%}
 .simatu-conversation-item-top,.simatu-conversation-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
 .simatu-conversation-item-top strong,.simatu-conversation-item-bottom>span:first-child{min-width:0;text-align:left}
