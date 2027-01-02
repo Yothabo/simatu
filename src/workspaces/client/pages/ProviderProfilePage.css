@@ -1,0 +1,4 @@
+.simatu-provider-profile__service{width:min(100%,920px);margin:0 auto;display:flex;flex-direction:column;gap:var(--hp-size-8)}
+.simatu-provider-profile__eyebrow{margin:0;color:var(--simatu-color-text-muted);font-size:var(--simatu-font-size-xs);font-weight:var(--simatu-font-weight-semibold);letter-spacing:.12em}
+.simatu-provider-profile__service h2{margin:0;color:var(--simatu-color-text);font-size:clamp(20px,2.4vw,28px);font-weight:var(--simatu-font-weight-semibold);letter-spacing:-.025em}
+.simatu-provider-profile__service>p:last-child{margin:0;color:var(--simatu-color-text-muted);font-size:var(--simatu-font-size-sm);line-height:1.55}
