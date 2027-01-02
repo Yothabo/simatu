@@ -1548,6 +1548,7 @@
         "tests/unit/ClientPageDesignSystem.test.tsx",
         "tests/unit/MyProfilePage.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
+        "tests/unit/SafetyServicesPage.test.tsx",
         "tests/unit/client-discovery-api.test.ts",
         "tests/unit/design-system-central-foundations.test.ts",
         "tests/unit/dock-discovery-placeholder.test.ts",
@@ -2406,6 +2407,18 @@
             "tests/unit/MyProfilePage.test.tsx",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Reworked Safety Services around the shared global SubcategoryCarousel. Added five selectable safety topics: Before booking, Agree the details, Payments, At the appointment, and If concerned. Selecting a topic updates a focused guidance panel with concise, actionable steps. Immediate-danger guidance remains visible regardless of selected topic. Replaced the previous multi-card wall of text with a clear intro, persistent emergency callout, one focused topic panel and a compact limitations note. Styling uses established semantic design tokens and the shared DiscoveryPageShell; no backend data or safety verification capability was added. Added regression coverage for carousel population, topic switching and persistent emergency guidance.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T19:10:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Safety Services carousel and focused guidance UI implemented; verification pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/SafetyServicesPage.tsx",
+            "src/workspaces/client/pages/SafetyServicesPage.css",
+            "tests/unit/SafetyServicesPage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2661,6 +2674,7 @@
         "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/MyProfilePage.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
+        "tests/unit/SafetyServicesPage.test.tsx",
         "tests/unit/client-discovery-api.test.ts",
         "tests/unit/design-system-central-foundations.test.ts",
         "tests/unit/discovery-api.test.mjs",
@@ -2750,7 +2764,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T18:55:00+02:00",
+      "updatedAt": "2027-01-02T19:10:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
@@ -2839,6 +2853,17 @@
           ],
           "reason": "Owner requested that shared discovery-style pages keep their hero image area fixed while only the content region scrolls, and that the My Profile and provider profile carousels contain usable UI-only sample sections/services. The change remains presentation-only; profile and provider data are placeholders until the approved backend work.",
           "amendedAt": "2027-01-02T18:55:00+02:00",
+          "statusAtAmendment": "active",
+          "actor": "repository-owner-approved-implementation"
+        },
+        {
+          "added": [
+            "src/workspaces/client/pages/SafetyServicesPage.tsx",
+            "src/workspaces/client/pages/SafetyServicesPage.css",
+            "tests/unit/SafetyServicesPage.test.tsx"
+          ],
+          "reason": "Owner requested a polished Safety Services experience with a populated carousel and cleaner UI/UX. This remains a client-side guidance experience using the shared category page shell and existing design tokens; no emergency-response, verification, payment or provider backend capability is being implied.",
+          "amendedAt": "2027-01-02T19:10:00+02:00",
           "statusAtAmendment": "active",
           "actor": "repository-owner-approved-implementation"
         }
