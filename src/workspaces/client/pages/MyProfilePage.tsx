@@ -259,8 +259,6 @@ export default function MyProfilePage() {
       heroAlt={hero.alt}
       onBack={goBack}
       backLabel="Back to previous page"
-      actionsAfterBack={activeSection === "profile"}
-      actions={activeSection === "profile" ? [{ id: "edit-profile-photo", label: "Edit profile photo", icon: <PenIcon />, onClick: () => photoInputRef.current?.click() }] : []}
       showSubcategoryCarousel
       subcategories={PROFILE_SECTIONS}
       subcategoryLabel="Account"
@@ -272,7 +270,18 @@ export default function MyProfilePage() {
           <section className="simatu-my-profile__section" aria-label="Client profile">
             <div className="simatu-my-profile__profile-details">
               <article className="simatu-my-profile__profile-photo-card">
-                <span>Profile photo</span>
+                <div className="simatu-my-profile__detail-heading">
+                  <span>Profile photo</span>
+                  <button
+                    className="simatu-my-profile__icon-action"
+                    type="button"
+                    aria-label="Edit profile photo"
+                    title="Edit profile photo"
+                    onClick={() => photoInputRef.current?.click()}
+                  >
+                    <PenIcon />
+                  </button>
+                </div>
                 <div className="simatu-my-profile__avatar" aria-label="Profile photo">
                   {profilePhoto ? <img src={profilePhoto} alt="" /> : <span>NK</span>}
                 </div>
