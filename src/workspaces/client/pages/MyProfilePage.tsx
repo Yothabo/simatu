@@ -10,7 +10,6 @@ const CLIENT = {
   name: 'Naledi Khumalo',
   email: 'naledi.khumalo@example.com',
   phone: '+27 82 555 0148',
-  area: 'Randburg, Johannesburg',
 } as const;
 
 const PROFILE_SECTIONS: readonly SubcategoryCarouselItem[] = [
@@ -155,7 +154,6 @@ export default function MyProfilePage() {
             <div className="simatu-my-profile__profile-details">
               <article><span>Email</span><strong>{CLIENT.email}</strong></article>
               <article><span>Mobile</span><strong>{CLIENT.phone}</strong></article>
-              <article><span>Preferred area</span><strong>{CLIENT.area}</strong></article>
             </div>
           </section>
         )}
