@@ -36,6 +36,7 @@ interface KineticMoodboardProps {
   colorReveal?: boolean;
   interactive?: boolean;
   onExit?: () => void;
+  onCategoryClose?: () => void;
   decorativeOnly?: boolean;
   adminMode?: boolean;
   subcategoryBoard?: boolean;
@@ -58,6 +59,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   colorReveal = false,
   interactive = colorReveal,
   onExit,
+  onCategoryClose,
   decorativeOnly = false,
   adminMode = false,
   subcategoryBoard = false,
@@ -191,7 +193,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         {selectedCategoryItem && <>
           <CategoryToolbar
             saved={isSelectedCategorySaved}
-            onBack={returnToMoodboard}
+            onBack={onCategoryClose || returnToMoodboard}
             onToggleSave={toggleSelectedCategorySave}
             onShare={() => { void shareSelectedCategory(); }}
           />
@@ -284,7 +286,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       {!adminMode && !subcategoryBoard && (!savedOnly || Boolean(selectedCategoryItem)) && <ServiceRequestComposer
         category={selectedCategoryItem?.category || ''}
         subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
-        onHome={returnToMoodboard}
+        onHome={onCategoryClose || returnToMoodboard}
         onExploreRandomly={exploreRandomly}
         savedDiscoveries={savedDiscoveries}
         recentCategories={recentCategories}
