@@ -74,7 +74,7 @@ describe('My Profile page', () => {
   it('returns to Saved when a category opened from Saved is closed', () => {
     localStorage.removeItem('simatu-saved-discoveries');
     const savedCategory = DISCOVERY_MARKETS[0];
-    const moodboard = render(<KineticMoodboard items={[savedCategory]} interactive colorReveal />);
+    const moodboard = render(<MemoryRouter><KineticMoodboard items={[savedCategory]} interactive colorReveal /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: savedCategory.title }));
     fireEvent.click(screen.getByRole('button', { name: 'Save category' }));
     expect(JSON.parse(localStorage.getItem('simatu-saved-discoveries') || '[]')).toEqual([savedCategory.id]);
