@@ -1,6 +1,5 @@
 import './SubcategoryCarousel.css';
-import { useRef } from 'react';
-import type { TouchEvent, UIEvent } from 'react';
+import type { UIEvent } from 'react';
 
 export interface SubcategoryCarouselItem {
   id: string;
@@ -20,8 +19,8 @@ export interface SubcategoryCarouselProps<T extends SubcategoryCarouselItem = Su
 
 /**
  * Global, workspace-neutral horizontal subcategory carousel.
- * Pages provide data and actions; this component owns its shared geometry and appearance.
- * A deliberate horizontal touch swipe moves the active selection by one item.
+ * Native horizontal scrolling and direct item selection remain its only interactions.
+ * Swipe-to-switch is owned by the page content surface, not by this track.
  */
 export default function SubcategoryCarousel<T extends SubcategoryCarouselItem>({
   items,
@@ -32,44 +31,12 @@ export default function SubcategoryCarousel<T extends SubcategoryCarouselItem>({
   showEmptyTrack = false,
   className = '',
 }: SubcategoryCarouselProps<T>) {
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (event.touches.length !== 1) {
-      touchStart.current = null;
-      return;
-    }
-    const touch = event.touches[0];
-    touchStart.current = { x: touch.clientX, y: touch.clientY };
-  };
-
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const start = touchStart.current;
-    const touch = event.changedTouches[0];
-    touchStart.current = null;
-
-    if (!start || !touch || items.length < 2) return;
-
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
-    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-
-    const selectedIndex = items.findIndex((item) => item.id === selectedId);
-    const currentIndex = selectedIndex >= 0 ? selectedIndex : 0;
-    const nextIndex = Math.max(0, Math.min(items.length - 1, currentIndex + (deltaX < 0 ? 1 : -1)));
-
-    if (nextIndex !== currentIndex) onSelect?.(items[nextIndex].id);
-  };
-
   return (
     <div
       className={`simatu-subcategory-carousel kinetic-moodboard__subcategory-track ${className}`.trim()}
       role="group"
       aria-label={ariaLabel}
       onPointerDown={(event) => event.stopPropagation()}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={() => { touchStart.current = null; }}
       onScroll={onScroll}
     >
       {items.map((item) => (
