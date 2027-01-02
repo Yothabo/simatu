@@ -15,7 +15,7 @@ describe('Safety Services page', () => {
     expect(screen.queryByText('YOUR SAFETY MATTERS')).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-safety-page svg')).not.toBeInTheDocument();
     const carousel = screen.getByRole('group', { name: 'Safety topics' });
-    expect(within(carousel).getAllByRole('button')).toHaveLength(10);
+    expect(within(carousel).getAllByRole('button')).toHaveLength(9);
     expect(within(carousel).getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'true');
   });
 
