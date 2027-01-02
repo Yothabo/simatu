@@ -29,6 +29,18 @@ describe('Safety Services page', () => {
     expect(screen.getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('switches topics when the page content is swiped horizontally', () => {
+    render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
+    const content = document.querySelector('.simatu-discovery-page-shell__content');
+    expect(content).not.toBeNull();
+
+    fireEvent.touchStart(content as Element, { touches: [{ clientX: 260, clientY: 120 }] });
+    fireEvent.touchEnd(content as Element, { changedTouches: [{ clientX: 150, clientY: 126 }] });
+
+    expect(screen.getByRole('heading', { name: 'Ask the questions that matter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Before booking' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('provides expanded guidance for privacy, property access and after-service close-out', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Privacy and information' }));
