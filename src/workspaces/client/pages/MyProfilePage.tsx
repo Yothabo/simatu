@@ -258,7 +258,9 @@ export default function MyProfilePage() {
   const { goBack } = usePageNavigation('/');
   const routeSection = location.pathname === '/saved' ? 'saved' : location.pathname === '/settings' ? 'preferences' : 'profile';
   const [activeSection, setActiveSection] = useState(routeSection);
+  const [switchDirection, setSwitchDirection] = useState<'forward' | 'backward' | 'none'>('none');
   useEffect(() => {
+    setSwitchDirection('none');
     setActiveSection(routeSection);
   }, [routeSection]);
   const [choices, setChoices] = useState<Record<ChoiceId, string>>({
@@ -277,6 +279,13 @@ export default function MyProfilePage() {
 
   const setChoice = (id: ChoiceId, value: string) => setChoices((current) => ({ ...current, [id]: value }));
   const togglePreference = (id: ToggleId) => setToggles((current) => ({ ...current, [id]: !current[id] }));
+  const selectAccountSection = (nextId: string) => {
+    const currentIndex = PROFILE_SECTIONS.findIndex((item) => item.id === activeSection);
+    const nextIndex = PROFILE_SECTIONS.findIndex((item) => item.id === nextId);
+    if (nextIndex < 0 || nextIndex === currentIndex) return;
+    setSwitchDirection(nextIndex > currentIndex ? 'forward' : 'backward');
+    setActiveSection(nextId);
+  };
 
   return (
     <DiscoveryPageShell
@@ -285,13 +294,13 @@ export default function MyProfilePage() {
       heroAlt={hero.alt}
       onBack={goBack}
       backLabel="Back to previous page"
-      showSubcategoryCarousel
+      showSubcategoryCarousel={false}
       subcategories={PROFILE_SECTIONS}
       subcategoryLabel="Account"
       selectedSubcategoryId={activeSection}
-      onSubcategorySelect={setActiveSection}
+      onSubcategorySelect={selectAccountSection}
     >
-      <div className="simatu-my-profile">
+      <div key={activeSection} className={`simatu-my-profile${switchDirection === 'none' ? '' : ` simatu-my-profile--${switchDirection}`}`}>
         {activeSection === 'profile' && (
           <section className="simatu-my-profile__section" aria-label="Client profile">
             <div className="simatu-my-profile__profile-details">
