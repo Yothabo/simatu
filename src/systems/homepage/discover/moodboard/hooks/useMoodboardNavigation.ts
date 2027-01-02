@@ -4,7 +4,6 @@ import type { MoodboardItem } from '../model/moodboard.types';
 import { serializeMoodboardPosition } from '../../kinetic-moodboard-physics';
 
 export const MOODBOARD_RETURN_POSITION_KEY = 'simatu-discover-return';
-const CATEGORY_HISTORY_STATE = 'simatuDiscoveryCategory';
 
 interface UseMoodboardNavigationOptions {
   adminMode: boolean;
@@ -23,6 +22,8 @@ export function useMoodboardNavigation({
   subcategoryContentRef,
   recordVisitedCategory,
 }: UseMoodboardNavigationOptions) {
+  // Category IDs are canonical navigation state. Display names can change when
+  // optional taxonomy metadata loads and must never control category identity.
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [carouselEntrySubcategory, setCarouselEntrySubcategory] = useState<string | null>(null);
@@ -32,8 +33,8 @@ export function useMoodboardNavigation({
     if (subcategoryContentRef.current) subcategoryContentRef.current.scrollTop = 0;
   }, [selectedSubcategory, subcategoryContentRef, subcategoryScrollTopRef]);
 
-  const selectCategory = useCallback((category: string) => {
-    if (!selectedCategory && category) {
+  const selectCategory = useCallback((categoryId: string) => {
+    if (!selectedCategory && categoryId) {
       const position = { ...positionRef.current };
       categoryReturnPositionRef.current = position;
       try {
@@ -42,32 +43,24 @@ export function useMoodboardNavigation({
         // In-memory restoration remains available when session storage is blocked.
       }
     }
-    setSelectedCategory((current) => {
-      if (!current && category) {
-        window.history.pushState(
-          { ...(window.history.state || {}), [CATEGORY_HISTORY_STATE]: true },
-          '',
-          window.location.href
-        );
-      }
-      return category;
-    });
+    setSelectedCategory(categoryId);
     setSelectedSubcategory(null);
     setCarouselEntrySubcategory(null);
   }, [categoryReturnPositionRef, positionRef, selectedCategory]);
 
+  // Category selection is local UI state, not a browser-history entry. Route
+  // transitions (including Saved -> Moodboard) remain exclusively React Router's job.
   const returnToMoodboard = useCallback(() => {
-    if (selectedCategory && window.history.state?.[CATEGORY_HISTORY_STATE]) {
-      window.history.back();
-      return;
-    }
     setSelectedCategory(null);
+    setSelectedSubcategory(null);
+    setCarouselEntrySubcategory(null);
     try { sessionStorage.removeItem(MOODBOARD_RETURN_POSITION_KEY); } catch {}
-  }, [selectedCategory]);
+  }, []);
 
   const openDiscovery = useCallback((item: MoodboardItem) => {
+    const categoryId = item.destination?.categorySlug || item.id;
     recordVisitedCategory(item.category);
-    selectCategory(item.category);
+    selectCategory(categoryId);
     const subcategoryId = item.destination?.subcategorySlug || null;
     setCarouselEntrySubcategory(subcategoryId);
     setSelectedSubcategory(subcategoryId);
@@ -75,10 +68,6 @@ export function useMoodboardNavigation({
 
   useEffect(() => {
     if (!selectedCategory || adminMode) return;
-    const handlePopState = () => {
-      setSelectedCategory(null);
-      setSelectedSubcategory(null);
-    };
     const handleKeyboard = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const isTyping = Boolean(target && (
@@ -89,12 +78,8 @@ export function useMoodboardNavigation({
       event.preventDefault();
       returnToMoodboard();
     };
-    window.addEventListener('popstate', handlePopState);
     window.addEventListener('keydown', handleKeyboard);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('keydown', handleKeyboard);
-    };
+    return () => window.removeEventListener('keydown', handleKeyboard);
   }, [selectedCategory, adminMode, returnToMoodboard]);
 
   return {
