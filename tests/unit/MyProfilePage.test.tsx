@@ -38,13 +38,17 @@ describe('My Profile page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
     const emailInput = screen.getByRole('textbox', { name: 'Email' });
     fireEvent.change(emailInput, { target: { value: 'naledi.new@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('button', { name: 'Save email' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel editing email' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save email' }));
     expect(screen.getByText('naledi.new@example.com')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit mobile' }));
     const mobileInput = screen.getByRole('textbox', { name: 'Mobile' });
     fireEvent.change(mobileInput, { target: { value: '+27 83 123 4567' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('button', { name: 'Save mobile' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel editing mobile' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save mobile' }));
     expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit mobile' })).toBeInTheDocument();
