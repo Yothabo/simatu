@@ -82,16 +82,6 @@ export default function SafetyServicesPage() {
       onSubcategorySelect={setActiveSectionId}
     >
       <div className="simatu-safety-page">
-        <header className="simatu-safety-page__intro">
-          <h2>Make informed choices. Stay in control.</h2>
-          <p>Practical guidance for finding a provider, agreeing on a service and meeting with confidence. Take your time, ask questions and proceed when the arrangements feel right.</p>
-        </header>
-
-        <section className="simatu-safety-page__emergency" aria-labelledby="safety-emergency-title">
-          <h2 id="safety-emergency-title">If you are in immediate danger</h2>
-          <p>Move to a safe place and contact emergency services or the police directly. Do not wait for a response from Simatu. Simatu is not an emergency-response service.</p>
-        </section>
-
         <article className="simatu-safety-page__topic" aria-live="polite" aria-atomic="true">
           <header className="simatu-safety-page__topic-heading">
             <h2>{activeSection.heading}</h2>
