@@ -30,3 +30,10 @@
 .simatu-my-profile__active-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:640px){.simatu-my-profile__profile-details,.simatu-my-profile__preference-grid{grid-template-columns:minmax(0,1fr)}.simatu-my-profile__preference-card{min-height:0}.simatu-my-profile__preference-copy{max-width:calc(100% - 58px)}}
 @media(prefers-reduced-motion:reduce){.simatu-my-profile__toggle,.simatu-my-profile__toggle span{transition:none}}
+
+.simatu-my-profile__preference-card--choice{align-items:stretch;flex-direction:column}
+.simatu-my-profile__choice-options{display:flex;flex-wrap:wrap;gap:var(--hp-size-6)}
+.simatu-my-profile__choice{min-height:34px;padding:var(--hp-size-6) var(--hp-size-10);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-pill);background:var(--simatu-color-canvas);color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);font-weight:var(--simatu-font-weight-medium);cursor:pointer;transition:background-color var(--simatu-motion-fast) ease,border-color var(--simatu-motion-fast) ease,color var(--simatu-motion-fast) ease}
+.simatu-my-profile__choice[aria-pressed=true]{border-color:var(--simatu-color-text);background:var(--simatu-color-text);color:var(--simatu-color-canvas)}
+.simatu-my-profile__choice:focus-visible{outline:2px solid var(--simatu-color-focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.simatu-my-profile__choice{transition:none}}
