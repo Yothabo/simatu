@@ -11,6 +11,7 @@ export interface DiscoveryPageShellProps {
   onBack: () => void;
   backLabel?: string;
   actions?: readonly PageToolbarAction[];
+  actionsAfterBack?: boolean;
   subcategories?: readonly SubcategoryCarouselItem[];
   subcategoryLabel?: string;
   showSubcategoryCarousel?: boolean;
@@ -22,7 +23,7 @@ export interface DiscoveryPageShellProps {
 }
 
 export default function DiscoveryPageShell({
-  title, heroImage, heroAlt = '', onBack, backLabel = 'Go back', actions = [],
+  title, heroImage, heroAlt = '', onBack, backLabel = 'Go back', actions = [], actionsAfterBack = false,
   subcategories, subcategoryLabel = 'Subcategories', showSubcategoryCarousel = false,
   showEmptyTrack = false, selectedSubcategoryId = null, onSubcategorySelect, children, contentClassName = '',
 }: DiscoveryPageShellProps) {
@@ -60,7 +61,7 @@ export default function DiscoveryPageShell({
       <section className="simatu-discovery-page-shell__hero" aria-labelledby="simatu-discovery-page-title">
         <img className="simatu-discovery-page-shell__image" src={heroImage} alt={heroAlt} />
         <div className="simatu-discovery-page-shell__shade" aria-hidden="true" />
-        <PageToolbar onBack={onBack} backLabel={backLabel} actions={actions} />
+        <PageToolbar onBack={onBack} backLabel={backLabel} actions={actions} actionsAfterBack={actionsAfterBack} />
         {showSubcategoryCarousel && (
           <SubcategoryCarousel
             items={subcategories || []}
