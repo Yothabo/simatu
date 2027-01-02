@@ -1,5 +1,5 @@
 import './KineticMoodboard.css';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { MoodboardItem } from './model/moodboard.types';
 export type { MoodboardItem } from './model/moodboard.types';
 import { useMoodboardTaxonomy } from './hooks/useMoodboardTaxonomy';
@@ -40,6 +40,8 @@ interface KineticMoodboardProps {
   adminMode?: boolean;
   subcategoryBoard?: boolean;
   savedOnly?: boolean;
+  initialDiscoveryId?: string;
+  onSavedCategorySelect?: (item: MoodboardItem) => void;
 }
 
 
@@ -60,6 +62,8 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   adminMode = false,
   subcategoryBoard = false,
   savedOnly = false,
+  initialDiscoveryId,
+  onSavedCategorySelect,
   className = '',
   style,
   onItemClick,
@@ -128,6 +132,12 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
 
   const { toggleSelectedCategorySave, shareSelectedCategory } = useMoodboardCategoryActions({ selectedCategoryItem, toggleSavedDiscovery });
+
+  useEffect(() => {
+    if (!initialDiscoveryId) return;
+    const initialDiscovery = marketItems.find((item) => item.id === initialDiscoveryId);
+    if (initialDiscovery) openDiscovery(initialDiscovery);
+  }, [initialDiscoveryId, marketItems, openDiscovery]);
 
   const { viewportRef, boardRef, boundsRef, viewport, applyPosition } = useMoodboardViewport({
     positionRef,
@@ -214,7 +224,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
                   showLabel={showLabels}
                   interactive={interactive}
                   subcategoryBoard={false}
-                  onClick={() => openDiscovery(item)}
+                  onClick={() => onSavedCategorySelect ? onSavedCategorySelect(item) : openDiscovery(item)}
                 />
               );
             })}
