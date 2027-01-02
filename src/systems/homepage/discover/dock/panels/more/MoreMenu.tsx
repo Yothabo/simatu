@@ -1,7 +1,7 @@
 import './MoreMenu.css';
 import React from 'react';
 import FloatingDialog from '../../shared/FloatingDialog';
-import { usePageNavigation } from '../../../../../shared/hooks/usePageNavigation';
+import { usePageNavigation } from '../../../../../../shared/hooks/usePageNavigation';
 import { FaBookmark, FaUser, FaCog, FaShieldAlt, FaQuestionCircle, FaComments } from 'react-icons/fa';
 
 interface MoreMenuProps {
