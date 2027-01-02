@@ -1,4 +1,5 @@
 import React from 'react';
+import './NotFound.css';
 import { DiscoveryPageShell } from '../design-system';
 import { usePageNavigation } from '../shared/hooks/usePageNavigation';
 import { DISCOVERY_MARKETS } from '../systems/homepage/discover/discovery-taxonomy';
