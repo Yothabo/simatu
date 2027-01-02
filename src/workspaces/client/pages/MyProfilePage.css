@@ -49,3 +49,12 @@
 .simatu-my-profile__field-note{color:var(--simatu-color-text-secondary)}
 .simatu-my-profile__field-error{color:var(--simatu-color-danger)}
 .simatu-my-profile__mobile-actions{display:flex;flex-wrap:wrap;gap:var(--hp-size-12)}
+
+.simatu-my-profile__detail-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-10)}
+.simatu-my-profile__icon-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:var(--simatu-radius-sm);background:transparent;color:var(--simatu-color-text);cursor:pointer}
+.simatu-my-profile__icon-action svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.simatu-my-profile__icon-action:focus-visible{outline:2px solid var(--simatu-color-focus);outline-offset:2px}
+.simatu-my-profile__photo-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.simatu-my-profile__avatar{overflow:hidden}
+.simatu-my-profile__avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.simatu-my-profile__visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
