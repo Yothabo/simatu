@@ -17,6 +17,9 @@ const ClientAccountPages = React.lazy(
 const SafetyServicesPage = React.lazy(
   () => import('../workspaces/client').then(({ SafetyServicesPage }) => ({ default: SafetyServicesPage }))
 );
+const ProviderProfilePage = React.lazy(
+  () => import('../workspaces/client').then(({ ProviderProfilePage }) => ({ default: ProviderProfilePage }))
+);
 const AdminPage = React.lazy(
   () => import('../workspaces/admin').then(({ AdminPage }) => ({ default: AdminPage }))
 );
@@ -48,6 +51,7 @@ function AppRoutes() {
           <Route path="/help" element={<ClientAccountPages />} />
           <Route path="/contact" element={<ClientAccountPages />} />
           <Route path="/safety-services" element={<SafetyServicesPage />} />
+          <Route path="/providers/:providerId" element={<ProviderProfilePage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="*" element={<NotFound />} />
