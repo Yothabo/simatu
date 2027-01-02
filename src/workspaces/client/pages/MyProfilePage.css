@@ -32,6 +32,9 @@
 @media(prefers-reduced-motion:reduce){.simatu-my-profile__choice{transition:none}}
 
 .simatu-my-profile__saved-board{width:100%;min-height:0;overflow:visible}
+.simatu-my-profile__saved-board .kinetic-moodboard{height:auto;min-height:0;overflow:visible}
+.simatu-my-profile__saved-board .kinetic-moodboard:before{display:none}
+.simatu-my-profile__saved-board .kinetic-moodboard__viewport{position:relative;inset:auto;height:auto;overflow:visible;touch-action:auto;user-select:auto;cursor:default}
 .kinetic-moodboard__saved-cards{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;padding:0}
-.kinetic-moodboard__saved-cards .kinetic-moodboard__tile{width:100%!important;height:auto!important;aspect-ratio:230/290;border-radius:3px!important}
+.kinetic-moodboard__saved-cards .kinetic-moodboard__tile{grid-column:auto!important;grid-row:auto!important;width:100%!important;height:auto!important;aspect-ratio:230/290;border-radius:3px!important}
 @media(max-width:640px){.kinetic-moodboard__saved-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
