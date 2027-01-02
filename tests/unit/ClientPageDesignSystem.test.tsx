@@ -6,11 +6,13 @@ import ActivityHistoryPage from '../../src/workspaces/client/pages/ActivityHisto
 import ClientAccountPages from '../../src/workspaces/client/pages/ClientAccountPages';
 import SafetyServicesPage from '../../src/workspaces/client/pages/SafetyServicesPage';
 import NotFound from '../../src/pages/NotFound';
+import ProviderProfilePage from '../../src/workspaces/client/pages/ProviderProfilePage';
 
 const pages: Array<{ path: string; Page: React.ComponentType; title: string }> = [
   { path: '/activity', Page: ActivityHistoryPage, title: 'Recent activity' },
   { path: '/profile', Page: ClientAccountPages, title: 'My Profile' },
   { path: '/safety-services', Page: SafetyServicesPage, title: 'Safety Services' },
+  { path: '/providers/cleaning', Page: ProviderProfilePage, title: 'Lerato Cleaning Services' },
   { path: '/missing', Page: NotFound, title: 'Page not found' },
 ];
 
