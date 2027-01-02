@@ -65,7 +65,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   subcategoryBoard = false,
   savedOnly = false,
   initialDiscoveryId,
-  initialDiscovery,
   onSavedCategorySelect,
   className = '',
   style,
