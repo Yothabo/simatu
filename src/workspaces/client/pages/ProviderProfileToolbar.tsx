@@ -11,7 +11,7 @@ interface ProviderProfileToolbarProps {
 export default function ProviderProfileToolbar({ onBack, onBookings, onShare }: ProviderProfileToolbarProps) {
   return (
     <div className="provider-profile-toolbar" aria-label="Provider profile actions">
-      <button type="button" className="provider-profile-toolbar__back" aria-label="Back to conversations" onClick={onBack}>
+      <button type="button" className="provider-profile-toolbar__back" aria-label="Back to Moodboard" onClick={onBack}>
         <FaArrowLeft aria-hidden="true" />
       </button>
       <div className="provider-profile-toolbar__actions">
