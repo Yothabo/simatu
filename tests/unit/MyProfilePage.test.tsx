@@ -31,6 +31,16 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
   });
 
+  it('allows the client to edit the mobile number in Profile', () => {
+    render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit mobile number' }));
+    const input = screen.getByRole('textbox', { name: 'Mobile number' });
+    fireEvent.change(input, { target: { value: '+27 83 123 4567' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save number' }));
+    expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Mobile number' })).not.toBeInTheDocument();
+  });
+
   it('starts with no saved categories instead of fabricated Saved content', () => {
     localStorage.removeItem('simatu-saved-discoveries');
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
