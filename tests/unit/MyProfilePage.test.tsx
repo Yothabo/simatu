@@ -56,6 +56,14 @@ describe('My Profile page', () => {
     expect(valueOption).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(valueOption);
     expect(valueOption).toHaveAttribute('aria-pressed', 'true');
+    const distanceOptions = screen.getByRole('group', { name: 'Provider search distance' });
+    for (const distance of ['5', '10', '20', '30', '50', '100']) {
+      expect(within(distanceOptions).getByRole('button', { name: `Up to ${distance} km` })).toBeInTheDocument();
+    }
+    expect(within(distanceOptions).getByRole('button', { name: 'Up to 20 km' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('switch', { name: 'At my location' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: "At the provider's location" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Walk-in services' })).not.toBeInTheDocument();
     expect(screen.queryByText(/preference changes are not saved/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Choose the balance Simatu should favour/)).not.toBeInTheDocument();
   });
