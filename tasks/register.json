@@ -1393,10 +1393,12 @@
         "src/design-system/README.md",
         "src/design-system/components/AdminButton/AdminButton.tsx",
         "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+        "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.states.md",
         "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.tsx",
         "src/design-system/components/DiscoveryPageShell/index.ts",
         "src/design-system/components/PRINCIPLES.md",
         "src/design-system/components/PageToolbar/PageToolbar.css",
+        "src/design-system/components/PageToolbar/PageToolbar.states.md",
         "src/design-system/components/PageToolbar/PageToolbar.tsx",
         "src/design-system/components/PageToolbar/index.ts",
         "src/design-system/components/README.md",
@@ -1431,6 +1433,8 @@
         "src/features/admin/components/admin-login/AdminLoginForm.tsx",
         "src/features/admin/components/admin-login/AdminLoginWordmark.tsx",
         "src/features/admin/components/skeleton/SkeletonBlock.tsx",
+        "src/pages/NotFound.css",
+        "src/pages/NotFound.tsx",
         "src/pages/admin/AdminDeniedScreens.tsx",
         "src/pages/admin/AdminLoadingScreen.tsx",
         "src/pages/admin/AdminPage.tsx",
@@ -2322,6 +2326,22 @@
             "tests/unit/ClientPageDesignSystem.test.tsx",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Audited the shared page shell against the actual Moodboard category implementation. Corrected its hero from 16:9 to the category's 45dvh height at all breakpoints and aligned the title baseline. Centralized the toolbar action-group elevation token. Added component state documentation. Migrated NotFound to the category shell and origin-aware back navigation; added design-system adoption coverage. CI pending.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T18:05:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; category hero geometry and global not-found page standardized; CI pending",
+          "changedFiles": [
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.states.md",
+            "src/design-system/components/PageToolbar/PageToolbar.css",
+            "src/design-system/components/PageToolbar/PageToolbar.states.md",
+            "src/pages/NotFound.tsx",
+            "src/pages/NotFound.css",
+            "tests/unit/ClientPageDesignSystem.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2352,10 +2372,12 @@
         "src/design-system/README.md",
         "src/design-system/components/AdminButton/AdminButton.tsx",
         "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+        "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.states.md",
         "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.tsx",
         "src/design-system/components/DiscoveryPageShell/index.ts",
         "src/design-system/components/PRINCIPLES.md",
         "src/design-system/components/PageToolbar/PageToolbar.css",
+        "src/design-system/components/PageToolbar/PageToolbar.states.md",
         "src/design-system/components/PageToolbar/PageToolbar.tsx",
         "src/design-system/components/PageToolbar/index.ts",
         "src/design-system/components/README.md",
@@ -2394,6 +2416,8 @@
         "src/features/admin/components/admin-login/AdminLoginForm.tsx",
         "src/features/admin/components/admin-login/AdminLoginWordmark.tsx",
         "src/features/admin/components/skeleton/SkeletonBlock.tsx",
+        "src/pages/NotFound.css",
+        "src/pages/NotFound.tsx",
         "src/pages/admin/AdminDeniedScreens.tsx",
         "src/pages/admin/AdminLoadingScreen.tsx",
         "src/pages/admin/AdminPage.tsx",
@@ -2659,7 +2683,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T17:45:00+02:00",
+      "updatedAt": "2027-01-02T18:05:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
@@ -2716,6 +2740,21 @@
           ],
           "reason": "Owner requested origin-preserving page navigation and a global category-design page composition. This batch keeps the Moodboard mounted beneath client routes, centralizes the category hero and floating toolbar in the design system, migrates client pages to that composition, and adds navigation persistence regression coverage.",
           "amendedAt": "2027-01-02T17:20:00+02:00",
+          "statusAtAmendment": "active",
+          "actor": "repository-owner-approved-implementation"
+        },
+        {
+          "added": [
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.states.md",
+            "src/design-system/components/PageToolbar/PageToolbar.css",
+            "src/design-system/components/PageToolbar/PageToolbar.states.md",
+            "src/pages/NotFound.tsx",
+            "src/pages/NotFound.css",
+            "tests/unit/ClientPageDesignSystem.test.tsx"
+          ],
+          "reason": "The page-shell audit found the first shared shell still used a 16:9 hero, unlike the category page's 45dvh hero. Corrected the shared shell geometry on desktop and mobile, moved the action-group elevation fully onto the shared token, documented shared component states, and migrated the global Not Found page to the same shell with origin-preserving back navigation.",
+          "amendedAt": "2027-01-02T18:05:00+02:00",
           "statusAtAmendment": "active",
           "actor": "repository-owner-approved-implementation"
         }
