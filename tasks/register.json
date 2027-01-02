@@ -331,6 +331,17 @@
             "src/systems/homepage/discover/dock/Dock.tsx",
             "tests/unit/dock-navigation-exclusivity.test.ts"
           ]
+        },
+        {
+          "note": "Removed the redundant chat glyph from the Provider Chats list header. The header now presents only the notification action alongside the Provider Chats title; it no longer renders both a notification bell and a second chat icon. The shared DockPanelHeader remains unchanged. Added regression assertions that the Provider Chats header has no extra icon prop or FaComments import.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T12:45:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Provider Chats list header has one icon action only; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+            "tests/unit/dock-panel-header.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -371,7 +382,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T08:35:00+02:00",
+      "updatedAt": "2027-01-02T12:45:00+02:00",
       "dependsOn": []
     },
     {
