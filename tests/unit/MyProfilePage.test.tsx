@@ -19,7 +19,9 @@ describe('My Profile page', () => {
 
   it('keeps the profile focused on identity and essential account details', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Naledi Khumalo' })).toBeInTheDocument();
+    expect(screen.getAllByText('Naledi Khumalo')).toHaveLength(1);
+    expect(screen.queryByText('NK')).not.toBeInTheDocument();
+    expect(document.querySelector('.simatu-my-profile__avatar')).not.toBeInTheDocument();
     expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
     expect(screen.getByText('+27 82 555 0148')).toBeInTheDocument();
     expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
