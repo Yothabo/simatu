@@ -264,7 +264,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         </div>
       )}
 
-      {!adminMode && !subcategoryBoard && <ServiceRequestComposer
+      {!adminMode && !subcategoryBoard && (!savedOnly || Boolean(selectedCategoryItem)) && <ServiceRequestComposer
         category={selectedCategoryItem?.category || ''}
         subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
         onHome={returnToMoodboard}
