@@ -12,6 +12,7 @@ describe('provider profile page', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Lerato Cleaning Services' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Cleaning & Hygiene' })).toHaveAttribute('src', 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85');
     expect(screen.getByRole('navigation', { name: 'Provider details' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Services' })).toBeInTheDocument();
