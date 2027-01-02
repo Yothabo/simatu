@@ -11,3 +11,5 @@
 .provider-profile-empty button{min-height:42px;margin-top:8px;padding:0 16px;border:1px solid var(--hp-color-border);border-radius:var(--hp-radius-pill);background:transparent;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1 var(--hp-font-family);cursor:pointer}
 .provider-profile-page button:focus-visible{outline:var(--dock-focus-ring);outline-offset:3px}
 @media(max-width:640px){.provider-profile-hero{aspect-ratio:16/9;min-height:0;max-height:none}.provider-profile-hero__identity{left:var(--hp-size-20);right:var(--hp-size-20)}}
+
+.provider-profile-subcategory-panel{position:relative;display:flex;flex:0 0 auto;flex-direction:column;gap:0;width:100%;height:auto;min-height:0;overflow:visible;padding:var(--hp-size-18) 0 max(var(--hp-size-20),env(safe-area-inset-bottom));box-sizing:border-box;background:var(--hp-color-background);color:var(--hp-color-text)}
