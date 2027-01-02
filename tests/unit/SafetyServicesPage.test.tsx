@@ -12,22 +12,22 @@ describe('Safety Services page', () => {
     expect(screen.getByRole('heading', { name: 'Safety Services' })).toBeInTheDocument();
     const carousel = screen.getByRole('group', { name: 'Safety topics' });
     expect(within(carousel).getAllByRole('button')).toHaveLength(5);
-    expect(within(carousel).getByRole('button', { name: 'Before booking' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(carousel).getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('switches the safety guidance when a carousel topic is selected', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
 
     fireEvent.click(screen.getByRole('button', { name: 'Payments' }));
-    expect(screen.getByRole('heading', { name: 'Understand where your money goes' })).toBeInTheDocument();
-    expect(screen.getByText('Check the recipient and payment details independently before transferring money.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pay with a clear record' })).toBeInTheDocument();
+    expect(screen.getByText('Independently check the recipient and payment details. Be cautious if bank details change unexpectedly.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Payments' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Before booking' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('keeps immediate-danger guidance visible regardless of the selected topic', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'At the appointment' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Meeting in person' }));
     expect(screen.getByRole('heading', { name: 'In immediate danger?' })).toBeInTheDocument();
     expect(screen.getByText(/Simatu is not an emergency-response service/)).toBeInTheDocument();
   });
