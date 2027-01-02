@@ -1,9 +1,17 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate, type To } from 'react-router-dom';
 
+interface SimatuReturnLocation {
+  pathname: string;
+  search: string;
+  hash: string;
+  state: unknown;
+}
+
 /**
  * Shared navigation for pages opened above the persistent Moodboard.
- * Browser history restores the exact origin; direct-entry pages use a safe fallback.
+ * Browser history restores the actual origin; an explicit return location
+ * supports memory-router flows and direct-entry fallbacks without guessing.
  */
 export function usePageNavigation(fallback: To = '/') {
   const navigate = useNavigate();
@@ -15,9 +23,32 @@ export function usePageNavigation(fallback: To = '/') {
       navigate(-1);
       return;
     }
-    navigate(fallback, { replace: true });
-  }, [fallback, navigate]);
 
-  const openPage = useCallback((to: To) => navigate(to), [navigate]);
+    const returnTo = (location.state as { simatuReturnTo?: SimatuReturnLocation } | null)?.simatuReturnTo;
+    if (returnTo?.pathname) {
+      navigate({ pathname: returnTo.pathname, search: returnTo.search, hash: returnTo.hash }, {
+        replace: true,
+        state: returnTo.state,
+      });
+      return;
+    }
+
+    navigate(fallback, { replace: true });
+  }, [fallback, location.state, navigate]);
+
+  const openPage = useCallback((to: To) => {
+    navigate(to, {
+      state: {
+        ...(location.state && typeof location.state === 'object' ? location.state : {}),
+        simatuReturnTo: {
+          pathname: location.pathname,
+          search: location.search,
+          hash: location.hash,
+          state: location.state,
+        },
+      },
+    });
+  }, [location.hash, location.pathname, location.search, location.state, navigate]);
+
   return { goBack, openPage, location };
 }
