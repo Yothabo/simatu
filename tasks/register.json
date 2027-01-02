@@ -14,6 +14,7 @@
       "scope": [
         "public",
         "src",
+        "src/app/App.tsx",
         "src/systems/homepage/discover/dock/Dock.tsx",
         "src/systems/homepage/discover/dock/DockExpandedPanels.css",
         "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
@@ -28,6 +29,8 @@
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatActionDialog.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatActionDialog.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.css",
@@ -43,9 +46,13 @@
         "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+        "src/workspaces/client/index.ts",
+        "src/workspaces/client/pages/ProviderProfilePage.css",
+        "src/workspaces/client/pages/ProviderProfilePage.tsx",
         "tests/unit",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/ProviderProfilePage.test.tsx",
         "tests/unit/dock-composer-surface.test.tsx",
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
@@ -408,9 +415,30 @@
             "tests/unit/provider-chat-composer-avatars.test.ts",
             "tests/unit/ConversationPanel.test.tsx"
           ]
+        },
+        {
+          "note": "Replaced Provider Chats menu with the agreed four relationship actions: Visit profile, View bookings, Report provider, Delete conversation. Visit profile navigates to a new /providers/:providerId page with provider identity, About, Services, Availability and Reviews sections; it displays explicit unavailable states instead of invented provider data. View bookings navigates to the existing bookings activity page. Report opens an anchored shared FloatingDialog with reason/details fields and a clear disabled submit state because no reporting backend exists. Delete opens an anchored shared confirmation dialog and only removes the conversation after confirmation. Existing sample conversations are local fixtures, so deletion is currently local to the panel session and not persisted. Added navigation, dialog, delete-confirmation and profile page regression tests.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T15:00:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider chat actions and profile page implemented; CI pending",
+          "changedFiles": [
+            "src/app/App.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatActionDialog.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatActionDialog.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+            "src/workspaces/client/index.ts",
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "tests/unit/ConversationPanel.test.tsx",
+            "tests/unit/ProviderProfilePage.test.tsx",
+            "tests/unit/provider-chat-composer-avatars.test.ts"
+          ]
         }
       ],
       "changedFiles": [
+        "src/app/App.tsx",
         "src/systems/homepage/discover/dock/Dock.tsx",
         "src/systems/homepage/discover/dock/DockExpandedPanels.css",
         "src/systems/homepage/discover/dock/DockExpandedPanels.tsx",
@@ -425,6 +453,8 @@
         "src/systems/homepage/discover/dock/panels/more/MoreMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatActionDialog.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatActionDialog.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.css",
@@ -440,8 +470,12 @@
         "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
         "src/systems/homepage/discover/moodboard/KineticMoodboard.tsx",
+        "src/workspaces/client/index.ts",
+        "src/workspaces/client/pages/ProviderProfilePage.css",
+        "src/workspaces/client/pages/ProviderProfilePage.tsx",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/ProviderProfilePage.test.tsx",
         "tests/unit/dock-composer-surface.test.tsx",
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
@@ -458,7 +492,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T14:15:00+02:00",
+      "updatedAt": "2027-01-02T15:00:00+02:00",
       "dependsOn": []
     },
     {
