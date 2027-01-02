@@ -53,6 +53,17 @@ describe('local-first KineticMoodboard', () => {
     expect(window.history.state?.simatuDiscoveryCategory).toBe(true);
   });
 
+  it('uses the global design-system subcategory carousel on category views', () => {
+    render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
+    const firstMarket = DISCOVERY_MARKETS[0];
+    const firstSubcategory = DISCOVERY_SUBCATEGORIES[firstMarket.id][0];
+    fireEvent.click(screen.getByRole('button', { name: firstSubcategory.title }));
+    const carousel = screen.getByRole('group', { name: `${firstMarket.category} subcategories` });
+    expect(carousel).toHaveClass('simatu-subcategory-carousel');
+    expect(within(carousel).getByRole('button', { name: firstSubcategory.title })).toBeInTheDocument();
+    expect(carousel.querySelector('.simatu-subcategory-carousel__empty-track')).not.toBeInTheDocument();
+  });
+
   it('opens the parent category context when a subcategory tile is selected', () => {
     render(<MemoryRouter><KineticMoodboard colorReveal interactive /></MemoryRouter>);
     const firstMarket = DISCOVERY_MARKETS[0];
