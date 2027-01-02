@@ -5,11 +5,13 @@ import { describe, expect, it } from 'vitest';
 import ActivityHistoryPage from '../../src/workspaces/client/pages/ActivityHistoryPage';
 import ClientAccountPages from '../../src/workspaces/client/pages/ClientAccountPages';
 import SafetyServicesPage from '../../src/workspaces/client/pages/SafetyServicesPage';
+import NotFound from '../../src/pages/NotFound';
 
 const pages: Array<{ path: string; Page: React.ComponentType; title: string }> = [
   { path: '/activity', Page: ActivityHistoryPage, title: 'Recent activity' },
   { path: '/profile', Page: ClientAccountPages, title: 'My Profile' },
   { path: '/safety-services', Page: SafetyServicesPage, title: 'Safety Services' },
+  { path: '/missing', Page: NotFound, title: 'Page not found' },
 ];
 
 describe('client page design-system adoption', () => {
