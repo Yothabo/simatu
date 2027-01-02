@@ -46,8 +46,8 @@ describe('My Profile page', () => {
     fireEvent.change(mobileInput, { target: { value: '+27 83 123 4567' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit email' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Edit mobile' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit mobile' })).toBeInTheDocument();
   });
 
 
