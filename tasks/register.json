@@ -58,6 +58,7 @@
         "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.css",
         "src/systems/homepage/discover/moodboard/components/SubcategoryTrack.tsx",
         "src/workspaces/client/index.ts",
+        "src/workspaces/client/pages/ClientAccountPages.tsx",
         "src/workspaces/client/pages/MyProfilePage.css",
         "src/workspaces/client/pages/MyProfilePage.tsx",
         "src/workspaces/client/pages/ProviderProfilePage.css",
