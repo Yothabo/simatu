@@ -24,6 +24,8 @@ describe('My Profile page', () => {
     expect(document.querySelector('.simatu-my-profile__avatar')).not.toBeInTheDocument();
     expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
     expect(screen.getByText('+27 82 555 0148')).toBeInTheDocument();
+    expect(screen.queryByText('Preferred area')).not.toBeInTheDocument();
+    expect(screen.queryByText('Randburg, Johannesburg')).not.toBeInTheDocument();
     expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
   });
 
