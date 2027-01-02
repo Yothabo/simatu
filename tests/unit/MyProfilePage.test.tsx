@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import MyProfilePage from '../../src/workspaces/client/pages/MyProfilePage';
+import { DISCOVERY_MARKETS } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 describe('My Profile page', () => {
   it('uses the shared page shell with Profile, Preferences and Saved in the account carousel', () => {
@@ -24,12 +25,15 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
   });
 
-  it('keeps Saved as image-only Moodboard tiles', () => {
+  it('renders the actual Moodboard tiles from saved discoveries', () => {
+    const savedCategory = DISCOVERY_MARKETS[0];
+    localStorage.setItem('simatu-saved-discoveries', JSON.stringify([savedCategory]));
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
-    const saved = screen.getByRole('region', { name: 'Saved Moodboard tiles' });
-    expect(saved.querySelectorAll('.kinetic-moodboard__tile')).toHaveLength(3);
-    expect(within(saved).queryByText(/Mandla Plumbing|Amara Hair Studio/)).not.toBeInTheDocument();
+    const moodboard = screen.getByRole('region', { name: 'Saved categories' });
+    expect(within(moodboard).getByRole('button', { name: savedCategory.category })).toHaveClass('kinetic-moodboard__tile');
+    expect(within(moodboard).queryByText(savedCategory.title)).not.toBeInTheDocument();
+    localStorage.removeItem('simatu-saved-discoveries');
   });
 
   it('opens Simatu preferences from the former settings route', () => {
@@ -55,17 +59,19 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/Choose the balance Simatu should favour/)).not.toBeInTheDocument();
   });
 
-  it('renders Saved as image-only tiles using the Moodboard tile class', () => {
+  it('opens a saved category through the same Moodboard category navigation', () => {
+    const savedCategory = DISCOVERY_MARKETS[0];
+    localStorage.setItem('simatu-saved-discoveries', JSON.stringify([savedCategory]));
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
-    const region = screen.getByRole('region', { name: 'Saved Moodboard tiles' });
-    expect(region.querySelectorAll('.kinetic-moodboard__tile')).toHaveLength(3);
-    expect(region.querySelector('.simatu-my-profile__saved-overlay')).not.toBeInTheDocument();
-    expect(within(region).queryByText(/Natural hair styling|Plumbing repairs|Home cleaning/)).not.toBeInTheDocument();
+    const moodboard = screen.getByRole('region', { name: 'Saved categories' });
+    fireEvent.click(within(moodboard).getByRole('button', { name: savedCategory.category }));
+    expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
+    localStorage.removeItem('simatu-saved-discoveries');
   });
 
   it('opens the saved section when reached through the former saved route', () => {
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
-    expect(screen.getByRole('region', { name: 'Saved Moodboard tiles' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Saved categories' })).toBeInTheDocument();
   });
 
   it('keeps the hero fixed and makes only the page content vertically scrollable', () => {
