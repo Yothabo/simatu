@@ -342,6 +342,17 @@
             "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
             "tests/unit/dock-panel-header.test.ts"
           ]
+        },
+        {
+          "note": "Corrected the previous header-icon change: removed the unrelated Notifications bell and restored the Provider Chats identity icon (FaComments). The shared DockPanelHeader now displays the chat icon with the Provider Chats title, not a notifications action. Updated regression coverage to require FaComments and reject FaBell/notification dispatch in this header.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T13:00:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; Provider Chats header uses chat identity icon only; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+            "tests/unit/dock-panel-header.test.ts"
+          ]
         }
       ],
       "changedFiles": [
@@ -382,7 +393,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T12:45:00+02:00",
+      "updatedAt": "2027-01-02T13:00:00+02:00",
       "dependsOn": []
     },
     {
