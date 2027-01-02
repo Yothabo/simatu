@@ -2443,6 +2443,17 @@
             "src/workspaces/client/pages/SafetyServicesPage.css",
             "tests/unit/SafetyServicesPage.test.tsx"
           ]
+        },
+        {
+          "note": "Expanded Safety Services from five brief topic summaries to ten substantive client guidance topics while preserving the approved minimalist topic presentation and shared carousel: choosing a provider, before booking, agreeing the service, payments, privacy and information, meeting in person, services at your property, when something feels wrong, and after the service. Added practical guidance on identity and credentials, scope and cost, deposits and payment fraud, personal data and access, in-person meetings and consent, home/property safety, escalation and incident records, and service close-out. This is general educational content, not a claim that Simatu verifies providers or guarantees safety. Updated regression coverage for the ten-topic carousel and expanded privacy/property/after-service guidance.",
+          "stage": "content",
+          "createdAt": "2027-01-02T20:05:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; expanded full safety guidance; verification pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/SafetyServicesPage.tsx",
+            "tests/unit/SafetyServicesPage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2788,7 +2799,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T19:42:00+02:00",
+      "updatedAt": "2027-01-02T20:05:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
