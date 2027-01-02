@@ -66,6 +66,7 @@
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
+        "tests/unit/SubcategoryCarousel.test.tsx",
         "tests/unit/dock-composer-surface.test.tsx",
         "tests/unit/dock-floating-dialog.test.tsx",
         "tests/unit/dock-floating-panel-style.test.tsx",
