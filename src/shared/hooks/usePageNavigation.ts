@@ -10,8 +10,8 @@ interface SimatuReturnLocation {
 
 /**
  * Shared navigation for pages opened above the persistent Moodboard.
- * The first explicit return location is authoritative across nested page opens.
- * Direct entries fall back to browser history when an in-app origin is unavailable.
+ * Each opened page records its immediate parent route, allowing nested pages
+ * to unwind one level at a time. Direct entries fall back to browser history.
  */
 export function usePageNavigation(fallback: To = '/') {
   const navigate = useNavigate();
