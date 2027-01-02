@@ -1,0 +1,20 @@
+.simatu-provider-chat-action-dialog{padding:16px}
+.simatu-chat-action-content{display:grid;gap:11px;min-width:0}
+.simatu-chat-action-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--dock-icon-active-background);color:var(--hp-color-text)}
+.simatu-chat-action-icon svg{width:16px;height:16px}
+.simatu-chat-action-icon.is-danger{color:var(--hp-color-danger,var(--hp-color-text))}
+.simatu-chat-action-content h3{margin:0;color:var(--hp-color-text);font:var(--hp-font-weight-semibold) var(--hp-font-size-base)/1.25 var(--hp-font-family)}
+.simatu-chat-action-content p{margin:0;color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.55 var(--hp-font-family)}
+.simatu-chat-action-content p strong{color:var(--hp-color-text);font-weight:var(--hp-font-weight-semibold)}
+.simatu-chat-report-label{margin-top:3px;color:var(--hp-color-text);font:var(--hp-font-weight-medium) var(--hp-font-size-xs)/1.3 var(--hp-font-family)}
+.simatu-chat-action-content select,.simatu-chat-action-content textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid var(--hp-color-border);border-radius:10px;background:var(--hp-color-background);color:var(--hp-color-text);font:var(--hp-font-weight-regular) var(--hp-font-size-sm)/1.45 var(--hp-font-family)}
+.simatu-chat-action-content textarea{resize:vertical;min-height:76px}
+.simatu-chat-action-content select:focus-visible,.simatu-chat-action-content textarea:focus-visible{outline:var(--dock-focus-ring);outline-offset:2px}
+.simatu-chat-report-notice{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:10px;background:var(--hp-color-background);color:var(--hp-color-text-muted);font:var(--hp-font-weight-regular) var(--hp-font-size-xs)/1.5 var(--hp-font-family)}
+.simatu-chat-report-notice svg{flex:0 0 13px;width:13px;height:13px;margin-top:1px}
+.simatu-chat-action-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.simatu-chat-action-button{min-height:38px;padding:0 13px;border:1px solid transparent;border-radius:10px;font:var(--hp-font-weight-semibold) var(--hp-font-size-xs)/1 var(--hp-font-family);cursor:pointer}
+.simatu-chat-action-button.is-secondary{border-color:var(--hp-color-border);background:transparent;color:var(--hp-color-text)}
+.simatu-chat-action-button.is-danger{background:var(--hp-color-danger,var(--hp-color-text));color:var(--hp-color-background)}
+.simatu-chat-action-button.is-disabled{background:var(--hp-color-background);color:var(--hp-color-text-muted);cursor:not-allowed}
+.simatu-chat-action-button:focus-visible{outline:var(--dock-focus-ring);outline-offset:2px}
