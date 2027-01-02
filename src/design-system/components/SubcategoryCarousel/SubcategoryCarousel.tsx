@@ -32,40 +32,33 @@ export default function SubcategoryCarousel<T extends SubcategoryCarouselItem>({
   showEmptyTrack = false,
   className = '',
 }: SubcategoryCarouselProps<T>) {
-  const touchStartX = useRef<number | null>(null);
-  const suppressClick = useRef(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
-    suppressClick.current = false;
+    if (event.touches.length !== 1) {
+      touchStart.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const startX = touchStartX.current;
-    const endX = event.changedTouches[0]?.clientX;
-    touchStartX.current = null;
+    const start = touchStart.current;
+    const touch = event.changedTouches[0];
+    touchStart.current = null;
 
-    if (startX === null || endX === undefined || items.length < 2) return;
+    if (!start || !touch || items.length < 2) return;
 
-    const deltaX = endX - startX;
-    if (Math.abs(deltaX) < 48) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
 
     const selectedIndex = items.findIndex((item) => item.id === selectedId);
     const currentIndex = selectedIndex >= 0 ? selectedIndex : 0;
     const nextIndex = Math.max(0, Math.min(items.length - 1, currentIndex + (deltaX < 0 ? 1 : -1)));
 
-    if (nextIndex === currentIndex) return;
-
-    suppressClick.current = true;
-    onSelect?.(items[nextIndex].id);
-  };
-
-  const handleClick = (id: string) => {
-    if (suppressClick.current) {
-      suppressClick.current = false;
-      return;
-    }
-    onSelect?.(id);
+    if (nextIndex !== currentIndex) onSelect?.(items[nextIndex].id);
   };
 
   return (
@@ -76,7 +69,7 @@ export default function SubcategoryCarousel<T extends SubcategoryCarouselItem>({
       onPointerDown={(event) => event.stopPropagation()}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      onTouchCancel={() => { touchStartX.current = null; }}
+      onTouchCancel={() => { touchStart.current = null; }}
       onScroll={onScroll}
     >
       {items.map((item) => (
@@ -86,7 +79,7 @@ export default function SubcategoryCarousel<T extends SubcategoryCarouselItem>({
           className="simatu-subcategory-carousel__item kinetic-moodboard__subcategory-chip"
           aria-pressed={selectedId === item.id}
           onPointerDown={(event) => event.stopPropagation()}
-          onClick={() => handleClick(item.id)}
+          onClick={() => onSelect?.(item.id)}
         >
           {item.title}
         </button>
