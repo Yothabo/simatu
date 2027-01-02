@@ -4,7 +4,7 @@
 .simatu-page-toolbar button:focus-visible{outline:2px solid var(--hp-color-focus);outline-offset:3px}
 .simatu-page-toolbar button svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .simatu-page-toolbar__back{border-radius:var(--hp-size-12)}
-.simatu-page-toolbar__actions{display:flex;align-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--hp-color-border-strong) 70%,transparent);border-radius:var(--hp-size-12);background:var(--hp-color-background);box-shadow:0 3px 14px rgba(0,0,0,.14)}
+.simatu-page-toolbar__actions{display:flex;align-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--hp-color-border-strong) 70%,transparent);border-radius:var(--hp-size-12);background:var(--hp-color-background);box-shadow:var(--simatu-elevation-floating-control)}
 .simatu-page-toolbar__actions button{border:0;border-radius:0;box-shadow:none}
 .simatu-page-toolbar__actions button+button{border-left:1px solid var(--hp-color-border-strong)}
 @media(max-width:640px){.simatu-page-toolbar{top:max(var(--hp-size-14),env(safe-area-inset-top));left:var(--hp-size-14);right:var(--hp-size-14)}.simatu-page-toolbar button{width:var(--hp-size-44);height:var(--hp-size-44)}}
