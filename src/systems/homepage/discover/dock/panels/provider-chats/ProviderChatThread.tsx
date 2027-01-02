@@ -24,7 +24,7 @@ export default function ProviderChatThread({ conversation, threadOpen, messageAc
       {conversation && <section className="simatu-conversation-thread" aria-label={conversation.provider + ' conversation'}>
         <DockPanelHeader
           title={conversation.provider}
-          leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={onBack} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
+          leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={() => { setMenuOpen(false); onBack(); }} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
           trailing={<button ref={menuAnchorRef} type="button" className="simatu-dock-panel-header-action" aria-label="Chat options" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} tabIndex={threadOpen ? 0 : -1}><FaEllipsisV aria-hidden="true" /></button>}
         />
         <ProviderChatMenu open={menuOpen && threadOpen} anchorRef={menuAnchorRef} onClose={() => setMenuOpen(false)} onDeleteChat={() => { setMenuOpen(false); onDeleteChat(); }} />
