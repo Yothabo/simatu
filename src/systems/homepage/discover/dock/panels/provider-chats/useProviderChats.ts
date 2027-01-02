@@ -36,6 +36,18 @@ export function useProviderChats({ onDraftChange, onThreadChange }: UseProviderC
     onThreadChange(false);
   };
 
+  const deleteActiveConversation = () => {
+    if (!activeConversationId) return;
+    setConversations((current) => current.filter((conversation) => conversation.id !== activeConversationId));
+    setActiveConversationId('');
+    setThreadOpen(false);
+    setMessageActionsId(null);
+    setEditingMessageId(null);
+    setRequestStatus('');
+    onDraftChange('');
+    onThreadChange(false);
+  };
+
   useEffect(() => {
     const handleSend = (event: Event) => {
       const detail = (event as CustomEvent<string | ChatSendPayload>).detail;
@@ -143,5 +155,6 @@ export function useProviderChats({ onDraftChange, onThreadChange }: UseProviderC
     requestStatus,
     selectConversation,
     closeThread,
+    deleteActiveConversation,
   };
 }
