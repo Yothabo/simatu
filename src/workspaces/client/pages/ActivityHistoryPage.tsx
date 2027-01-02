@@ -20,7 +20,7 @@ function readRecentServices() {
 
 export default function ActivityHistoryPage() {
   const { type: routeType } = useParams<{ type: string }>();
-  const { goBack } = usePageNavigation('/');
+  const { goBack, location } = usePageNavigation('/');
   const type = ACTIVITY_TYPES.includes(routeType as ActivityType) ? routeType as ActivityType : null;
   const [page, setPage] = useState(1);
   useEffect(() => setPage(1), [type]);
@@ -43,7 +43,7 @@ export default function ActivityHistoryPage() {
         {type && <p className="simatu-activity-page__intro">{section?.description}</p>}
         <nav className="simatu-activity-page__tabs" aria-label="Activity types">
           {ACTIVITY_TYPES.map((item) => (
-            <Link key={item} className={`simatu-activity-page__tab ${item === type ? 'is-active' : ''}`} to={'/activity/' + item} aria-current={item === type ? 'page' : undefined}>
+            <Link key={item} className={`simatu-activity-page__tab ${item === type ? 'is-active' : ''}`} to={'/activity/' + item} state={location.state} aria-current={item === type ? 'page' : undefined}>
               {ACTIVITY_SECTIONS[item].title}
             </Link>
           ))}
