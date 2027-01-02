@@ -49,6 +49,8 @@
         "src/workspaces/client/index.ts",
         "src/workspaces/client/pages/ProviderProfilePage.css",
         "src/workspaces/client/pages/ProviderProfilePage.tsx",
+        "src/workspaces/client/pages/ProviderProfileToolbar.css",
+        "src/workspaces/client/pages/ProviderProfileToolbar.tsx",
         "tests/unit",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
@@ -456,6 +458,20 @@
           "changedFiles": [
             "tests/unit/vercel/api-route-map.test.mjs"
           ]
+        },
+        {
+          "note": "Rebuilt the provider profile to follow the category detail composition: full-width 16:9 visual hero, matching floating back/action toolbar, provider name in the hero, and a horizontal chip track. The chips switch between Overview, Services, Gallery, Availability and Reviews. The toolbar offers View bookings and Share profile; no provider-save action was added. Provider information remains honest empty-state content until real provider profile records are connected.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T13:55:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; category-style provider profile implemented; CI pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "src/workspaces/client/pages/ProviderProfileToolbar.tsx",
+            "src/workspaces/client/pages/ProviderProfileToolbar.css",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -494,6 +510,8 @@
         "src/workspaces/client/index.ts",
         "src/workspaces/client/pages/ProviderProfilePage.css",
         "src/workspaces/client/pages/ProviderProfilePage.tsx",
+        "src/workspaces/client/pages/ProviderProfileToolbar.css",
+        "src/workspaces/client/pages/ProviderProfileToolbar.tsx",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
@@ -514,7 +532,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T15:20:00+02:00",
+      "updatedAt": "2027-01-02T13:55:00+02:00",
       "dependsOn": []
     },
     {
