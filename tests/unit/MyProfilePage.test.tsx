@@ -22,7 +22,7 @@ describe('My Profile page', () => {
   it('keeps the profile focused on identity and essential account details', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getAllByText('Naledi Khumalo')).toHaveLength(1);
-    expect(screen.getByText('NK')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-my-profile__avatar-add')).toBeInTheDocument();
     expect(screen.getByText('Profile photo')).toBeInTheDocument();
     const photoCard = document.querySelector('.simatu-my-profile__profile-photo-card');
     expect(photoCard?.querySelector('.simatu-my-profile__avatar')).toBeInTheDocument();
