@@ -54,7 +54,6 @@ export default function ProviderProfilePage() {
         <div className="provider-profile-hero__shade" aria-hidden="true" />
         <ProviderProfileToolbar onBack={() => navigate('/')} onBookings={() => navigate('/activity/bookings')} onShare={() => { void shareProfile(); }} />
         <div className="provider-profile-hero__identity">
-          <p className="provider-profile-hero__eyebrow">Service provider</p>
           <h1 id="provider-profile-name">{provider.provider}</h1>
         </div>
         <nav className="provider-profile-section-track" aria-label="Provider details">
