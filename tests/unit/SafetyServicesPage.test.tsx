@@ -10,7 +10,8 @@ describe('Safety Services page', () => {
 
     expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
     expect(screen.getByRole('heading', { name: 'Safety Services' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Make informed choices. Stay in control.' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Make informed choices. Stay in control.' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'If you are in immediate danger' })).not.toBeInTheDocument();
     expect(screen.queryByText('YOUR SAFETY MATTERS')).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-safety-page svg')).not.toBeInTheDocument();
     const carousel = screen.getByRole('group', { name: 'Safety topics' });
@@ -28,10 +29,11 @@ describe('Safety Services page', () => {
     expect(screen.getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('keeps immediate-danger guidance visible regardless of the selected topic', () => {
+  it('keeps emergency advice within the relevant safety topic instead of a separate warning banner', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Meeting in person' }));
-    expect(screen.getByRole('heading', { name: 'In immediate danger?' })).toBeInTheDocument();
-    expect(screen.getByText(/Simatu is not an emergency-response service/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'When something feels wrong' }));
+    expect(screen.getByRole('heading', { name: 'You can stop and reassess' })).toBeInTheDocument();
+    expect(screen.getByText(/For threats, suspected crime or immediate danger/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'If you are in immediate danger' })).not.toBeInTheDocument();
   });
 });
