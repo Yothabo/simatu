@@ -38,6 +38,7 @@ interface KineticMoodboardProps {
   decorativeOnly?: boolean;
   adminMode?: boolean;
   subcategoryBoard?: boolean;
+  savedOnly?: boolean;
 }
 
 
@@ -57,6 +58,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   decorativeOnly = false,
   adminMode = false,
   subcategoryBoard = false,
+  savedOnly = false,
   className = '',
   style,
   onItemClick,
@@ -67,6 +69,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   const subcategoryContentRef = useRef<HTMLDivElement>(null);
   const handleSubcategoryTrackScroll = useSubcategoryTrackMotion();
   const { savedDiscoveries, recentCategoryNames, recordVisitedCategory, toggleSavedDiscovery } = useMoodboardPersistence();
+  const boardItems = savedOnly ? savedDiscoveries : items;
   const {
     selectedCategory,
     selectedSubcategory,
@@ -109,7 +112,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     boardWidth,
     boardHeight,
   } = useMoodboardBoardModel({
-    items,
+    items: boardItems,
     marketItems,
     marketSubcategories,
     adminMode,
@@ -154,7 +157,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
 
   return (
-    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : "Explore categories"}>
+    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : savedOnly ? "Saved categories" : "Explore categories"}>
       <></>
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
