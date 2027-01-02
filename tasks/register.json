@@ -1522,6 +1522,7 @@
         "tests/task-controller.test.mjs",
         "tests/unit",
         "tests/unit/AppNavigationPersistence.test.tsx",
+        "tests/unit/ClientPageDesignSystem.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
         "tests/unit/client-discovery-api.test.ts",
         "tests/unit/design-system-central-foundations.test.ts",
@@ -2285,12 +2286,13 @@
           ]
         },
         {
-          "note": "Implemented origin-preserving client page navigation and the canonical category-based page shell. AppRoutes keeps DiscoveryPage mounted under client route pages and isolates its Suspense boundary so loading a page cannot unmount the Moodboard. Added shared PageToolbar and DiscoveryPageShell design-system components; CategoryToolbar now uses the same PageToolbar. Provider Profile, Activity, Account and Safety pages now use the category shell. Page back actions use browser history with a safe direct-entry fallback. Added a regression test proving the Moodboard remains mounted when navigating from Activity to Provider Profile. CI pending.",
+          "note": "Implemented origin-preserving client page navigation and the canonical category-based page shell. AppRoutes keeps DiscoveryPage mounted under client route pages and isolates its Suspense boundary so loading a page cannot unmount the Moodboard. Added shared PageToolbar and DiscoveryPageShell design-system components; CategoryToolbar now uses the same PageToolbar. Provider Profile, Activity, Account and Safety pages now use the category shell. Page back actions use browser history with a safe direct-entry fallback. Added a regression test proving the Moodboard remains mounted when navigating from Activity to Provider Profile. CI pending. Added architecture-guard support for the persistent root composition, a labelled toolbar group, and cross-page design-shell regression tests.",
           "stage": "implement",
           "createdAt": "2027-01-02T17:20:00+02:00",
           "branch": "codex/simatu-work",
           "gitStatus": "codex/simatu-work; page persistence and shared category design shell implemented; CI pending",
           "changedFiles": [
+            "scripts/check-architecture.js",
             "src/app/App.tsx",
             "src/design-system/README.md",
             "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
@@ -2313,6 +2315,7 @@
             "src/workspaces/client/pages/SafetyServicesPage.css",
             "src/workspaces/client/pages/SafetyServicesPage.tsx",
             "tests/unit/AppNavigationPersistence.test.tsx",
+            "tests/unit/ClientPageDesignSystem.test.tsx",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
         }
@@ -2558,6 +2561,7 @@
         "src/workspaces/provider/README.md",
         "tests/task-controller.test.mjs",
         "tests/unit/AppNavigationPersistence.test.tsx",
+        "tests/unit/ClientPageDesignSystem.test.tsx",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
@@ -2650,7 +2654,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T17:20:00+02:00",
+      "updatedAt": "2027-01-02T17:35:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
