@@ -150,7 +150,7 @@ describe('shared anchored floating dialog', () => {
     expect(composerCss).not.toContain('.simatu-send:disabled');
   });
 
-  it('uses the centralized muted and active icon colors across dock controls', () => {
+  it('uses centralized muted and active icon tokens with persistent states only on dock tabs', () => {
     const tokens = read('src/systems/homepage/discover/dock/shared/dock.tokens.css');
     const navigation = read('src/systems/homepage/discover/dock/DockNavigation.css');
     const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
@@ -158,23 +158,19 @@ describe('shared anchored floating dialog', () => {
     const calendarCss = read('src/systems/homepage/discover/dock/panels/calendar/CalendarPanel.css');
     const primitives = read('src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css');
     expect(tokens).toContain('--dock-icon-muted: var(--hp-color-text-muted)');
-    expect(tokens).toContain('--dock-icon-active: #fff');
-    expect(tokens).toContain('--dock-icon-muted-opacity: .42');
-    expect(navigation).toContain('opacity:var(--dock-icon-muted-opacity)');
-    expect(navigation).toContain('opacity:1');
-    expect(navigation).toContain('.simatu-nav-button>svg,.simatu-nav-button>.simatu-thinking-stars');
-    expect(navigation).toContain('.simatu-nav-button>.simatu-thinking-stars svg{opacity:1}');
-    expect(navigation).toContain('.simatu-nav-button:active>.simatu-thinking-stars');
-    expect(moreCss).toContain('opacity:var(--dock-icon-muted-opacity)');
-    expect(calendarCss).toContain('opacity:var(--dock-icon-muted-opacity)');
-    expect(composerCss).toContain('.simatu-attachment-toggle svg{opacity:var(--dock-icon-muted-opacity)');
-    expect(navigation).toContain('color:var(--dock-icon-muted)');
-    expect(navigation).toContain('[aria-current=\'page\']');
-    expect(navigation).toContain('color:var(--dock-icon-active)');
+    expect(tokens).toContain('--dock-icon-active: var(--hp-color-text)');
+    expect(tokens).toContain('--dock-icon-active-background: color-mix(in srgb, var(--hp-color-text) 9%, transparent)');
+    expect(tokens).toContain('--dock-icon-muted-opacity: 1');
+    expect(navigation).toContain('font-size:var(--dock-icon-size);color:var(--dock-icon-muted);opacity:1');
+    expect(navigation).toContain(".simatu-nav-button[aria-expanded='true']");
+    expect(navigation).toContain('background:var(--dock-icon-active-background);color:var(--dock-icon-active)');
+    expect(navigation).toContain('.simatu-nav-button:hover{background:transparent;color:var(--dock-icon-muted)');
+    expect(moreCss).toContain('color:var(--dock-icon-muted)');
+    expect(calendarCss).toContain('color:var(--dock-icon-muted)');
     expect(composerCss).toContain('color:var(--dock-icon-muted)');
     expect(composerCss).toContain('color:var(--dock-icon-active)');
+    expect(composerCss).toContain('color:var(--hp-color-text)');
     expect(moreCss).toContain('.simatu-more-link:focus-visible svg,.simatu-more-link:active svg{color:var(--dock-icon-active);opacity:1}');
-    expect(calendarCss).toContain('color:var(--dock-icon-muted)');
     expect(primitives).toContain('color:var(--dock-icon-muted)');
   });
 
@@ -189,10 +185,11 @@ describe('shared anchored floating dialog', () => {
     expect(moodboard).toContain('onExploreRandomly={exploreRandomly}');
   });
 
-  it('applies muted opacity once to Smart Chat navigation icon, matching other dock icons', () => {
+  it('keeps Explore and attachment transient rather than persistently active', () => {
     const navigationCss = read('src/systems/homepage/discover/dock/DockNavigation.css');
-    expect(navigationCss).toContain('.simatu-nav-button>svg,.simatu-nav-button>.simatu-thinking-stars{font-size:17px;opacity:var(--dock-icon-muted-opacity)');
-    expect(navigationCss).toContain('.simatu-nav-button>.simatu-thinking-stars svg{opacity:1}');
-    expect(navigationCss).not.toContain('.simatu-nav-button svg,.simatu-nav-button .simatu-thinking-stars{');
+    const composerCss = read('src/systems/homepage/discover/dock/composer/ChatComposer.css');
+    expect(navigationCss).toContain(".simatu-nav-button[aria-expanded='true']");
+    expect(navigationCss).not.toContain('.simatu-nav-button:active{background:var(--dock-icon-active-background)');
+    expect(composerCss).toContain(".simatu-dock-action.simatu-attachment-toggle[aria-expanded='true']{background:transparent!important;color:var(--dock-icon-muted)!important");
   });
 });
