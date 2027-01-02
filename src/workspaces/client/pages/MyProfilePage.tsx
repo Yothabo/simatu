@@ -110,23 +110,25 @@ function EditableContactDetail({
     <article className="simatu-my-profile__profile-detail">
       <div className="simatu-my-profile__detail-heading">
         <span>{title}</span>
-        <button
-          className="simatu-my-profile__icon-action"
-          type="button"
-          aria-label={editing && draft.trim() ? 'Save ' + title.toLowerCase() : 'Edit ' + title.toLowerCase()}
-          title={editing && draft.trim() ? 'Save' : 'Edit'}
-          onClick={() => {
-            if (editing) {
-              if (draft.trim()) save();
-              return;
-            }
-            setDraft('');
-            setError('');
-            setEditing(true);
-          }}
-        >
-          {editing && draft.trim() ? <SaveIcon /> : <PenIcon />}
-        </button>
+        {(!editing || draft.trim()) && (
+          <button
+            className="simatu-my-profile__icon-action"
+            type="button"
+            aria-label={editing ? 'Save ' + title.toLowerCase() : 'Edit ' + title.toLowerCase()}
+            title={editing ? 'Save' : 'Edit'}
+            onClick={() => {
+              if (editing) {
+                save();
+                return;
+              }
+              setDraft('');
+              setError('');
+              setEditing(true);
+            }}
+          >
+            {editing ? <SaveIcon /> : <PenIcon />}
+          </button>
+        )}
       </div>
       {editing ? (
         <>
