@@ -117,6 +117,8 @@ export default function ProviderProfilePage() {
 
             <section className="simatu-provider-profile__highlights" aria-label="Provider information">
               <article><span>Starting price</span><strong>{sampleProfile.startingPrice}</strong></article>
+              <article><span>Client rating</span><strong>{sampleProfile.rating} / 5 · {sampleProfile.reviewCount} reviews</strong></article>
+              <article><span>Completed bookings</span><strong>{sampleProfile.completedBookings}</strong></article>
               <article><span>Response time</span><strong>{sampleProfile.responseTime}</strong></article>
               <article><span>Availability</span><strong>{sampleProfile.availability}</strong></article>
               <article><span>Service area</span><strong>{sampleProfile.serviceRadius}</strong></article>
@@ -156,6 +158,32 @@ export default function ProviderProfilePage() {
             </section>
 
             <section className="simatu-provider-profile__section">
+              <h2>Recent work</h2>
+              <div className="simatu-provider-profile__detail-list">
+                {sampleProfile.workExamples.map((item) => (
+                  <article key={item.title}>
+                    <h3>{item.title}</h3>
+                    <p>{item.service}</p>
+                    <span>{item.detail}</span>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="simatu-provider-profile__section">
+              <h2>Client feedback</h2>
+              <div className="simatu-provider-profile__detail-list">
+                {sampleProfile.reviews.map((review) => (
+                  <article key={review.author + review.date}>
+                    <h3>{review.rating} / 5 · {review.author}</h3>
+                    <p>{review.service} · {review.date}</p>
+                    <span>“{review.quote}”</span>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="simatu-provider-profile__section">
               <h2>Training and credentials</h2>
               <div className="simatu-provider-profile__detail-list">
                 {sampleProfile.credentials.map((item) => (
@@ -166,6 +194,11 @@ export default function ProviderProfilePage() {
                   </article>
                 ))}
               </div>
+            </section>
+
+            <section className="simatu-provider-profile__section">
+              <h2>Profile and verification</h2>
+              <p>{sampleProfile.profileVerification}. Qualifications and training listed here are provider-stated and have not been independently checked.</p>
             </section>
 
             <section className="simatu-provider-profile__section">
