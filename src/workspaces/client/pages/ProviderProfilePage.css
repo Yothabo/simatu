@@ -1,4 +1,21 @@
-.simatu-provider-profile__service{width:min(100%,920px);margin:0 auto;display:flex;flex-direction:column;gap:var(--hp-size-8)}
-.simatu-provider-profile__eyebrow{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);font-weight:var(--simatu-font-weight-semibold);letter-spacing:.12em}
-.simatu-provider-profile__service h2{margin:0;color:var(--simatu-color-text);font-size:clamp(20px,2.4vw,28px);font-weight:var(--simatu-font-weight-semibold);letter-spacing:-.025em}
-.simatu-provider-profile__service>p:last-child{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.55}
+.simatu-provider-profile{width:min(100%,920px);margin:0 auto;display:flex;flex-direction:column;gap:var(--hp-size-24)}
+.simatu-provider-profile__intro{display:flex;flex-direction:column;gap:var(--hp-size-8)}
+.simatu-provider-profile__intro h2{max-width:760px;margin:0;color:var(--simatu-color-text);font-size:clamp(20px,2.4vw,28px);font-weight:var(--simatu-font-weight-semibold);line-height:1.2;letter-spacing:-.025em}
+.simatu-provider-profile__intro>p,.simatu-provider-profile__section>p,.simatu-provider-profile__service>p{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.65}
+.simatu-provider-profile__highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-10)}
+.simatu-provider-profile__highlights article{display:flex;flex-direction:column;gap:var(--hp-size-8);min-width:0;padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-provider-profile__highlights span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
+.simatu-provider-profile__highlights strong{color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold);line-height:1.45;overflow-wrap:anywhere}
+.simatu-provider-profile__service,.simatu-provider-profile__section{display:flex;flex-direction:column;gap:var(--hp-size-10)}
+.simatu-provider-profile__service{padding:var(--hp-size-18);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-provider-profile__service h2,.simatu-provider-profile__section h2{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold);letter-spacing:-.02em}
+.simatu-provider-profile__service-meta{display:flex;flex-wrap:wrap;gap:var(--hp-size-8) var(--hp-size-18);padding-top:var(--hp-size-4)}
+.simatu-provider-profile__service-meta span{color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-provider-profile__section ol{display:flex;flex-direction:column;gap:var(--hp-size-10);margin:0;padding-left:1.35rem;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.65}
+.simatu-provider-profile__section li{padding-left:var(--hp-size-4)}
+.simatu-provider-profile__detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-10)}
+.simatu-provider-profile__detail-list article{display:flex;flex-direction:column;gap:var(--hp-size-6);padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg)}
+.simatu-provider-profile__detail-list h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-provider-profile__detail-list p,.simatu-provider-profile__detail-list span{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.55}
+.simatu-provider-profile__supporting,.simatu-provider-profile__sample-note,.simatu-provider-profile__empty{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.6}
+@media(max-width:640px){.simatu-provider-profile__highlights,.simatu-provider-profile__detail-list{grid-template-columns:minmax(0,1fr)}.simatu-provider-profile{gap:var(--hp-size-20)}}
