@@ -18,8 +18,18 @@ describe('Provider Chats composer and avatars', () => {
     const list = read('src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx');
     const thread = read('src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx');
     expect(list).toContain('<ProviderAvatar provider={conversation.provider} avatar={conversation.avatar} />');
-    expect(thread).toContain('<ProviderAvatar provider={conversation.provider} avatar={conversation.avatar} />');
-    expect(thread).toContain('simatu-provider-thread-leading');
+    expect(thread).not.toContain('<ProviderAvatar');
+    expect(thread).toContain('aria-label="Chat options"');
+    expect(thread).toContain('<ProviderChatMenu');
+    expect(thread).toContain('title={conversation.provider}');
+  });
+
+  it('uses the shared anchored floating dialog for chat actions', () => {
+    const menu = read('src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx');
+    expect(menu).toContain('<FloatingDialog');
+    expect(menu).toContain('Visit provider profile');
+    expect(menu).toContain('Delete chat');
+    expect(menu).toContain('onDeleteChat');
   });
 
   it('supports provider photo URLs with a two-letter initials fallback', () => {
