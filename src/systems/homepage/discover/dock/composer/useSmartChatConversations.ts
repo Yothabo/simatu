@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AssistantConversation, AssistantMessage } from '../panels/smart-chat/smart-chat.types';
 
-function createAssistantConversationTitle(message: string) {
-  const normalized = message.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+function createAssistantConversationTitle(messages: AssistantMessage[]) {
+  const firstRequest = messages.find((message) => message.text.trim())?.text ?? '';
+  const normalized = firstRequest.replace(/\\s+/g, ' ').trim().replace(/[.!?]+$/, '');
   if (!normalized) return 'Photo request';
   const title = normalized.charAt(0).toLocaleUpperCase() + normalized.slice(1);
   if (title.length <= 56) return title;
@@ -46,7 +47,7 @@ export function useSmartChatConversations() {
     const title = createAssistantConversationTitle(message);
     const conversation: AssistantConversation = {
       id: `ask-${createdAt}`,
-      title,
+      title: 'Smart Chat',
       preview: message || (attachments.length === 1 ? 'Photo' : `${attachments.length} photos`),
       updatedAt: createdAt,
       messages: [messageRecord],
@@ -62,9 +63,18 @@ export function useSmartChatConversations() {
   }, []);
 
   const returnToAssistantList = useCallback(() => {
+    // Leaving the thread completes this Smart Chat session. Keep the neutral
+    // default while it is active, then name it from the user's opening request.
+    if (activeAssistantConversationId) {
+      setAssistantConversations((current) => current.map((conversation) =>
+        conversation.id === activeAssistantConversationId
+          ? { ...conversation, title: createAssistantConversationTitle(conversation.messages) }
+          : conversation,
+      ));
+    }
     setAssistantReturningToList(true);
     setAssistantThreadOpen(false);
-  }, []);
+  }, [activeAssistantConversationId]);
 
   const finishAssistantReturn = useCallback(() => setAssistantReturningToList(false), []);
 
