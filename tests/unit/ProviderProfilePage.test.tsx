@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import ProviderProfilePage from '../../src/workspaces/client/pages/ProviderProfilePage';
@@ -16,8 +16,10 @@ describe('provider profile page', () => {
     expect(heroImage).toHaveAttribute('src', 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85');
     expect(heroImage).toHaveClass('provider-profile-hero__image');
     const subcategoryCarousel = screen.getByRole('group', { name: 'Provider subcategories' });
-    expect(subcategoryCarousel).toHaveClass('kinetic-moodboard__subcategory-track', 'provider-profile-subcategory-track');
-    expect(subcategoryCarousel).toBeEmptyDOMElement();
+    expect(subcategoryCarousel).toHaveClass('simatu-subcategory-carousel');
+    expect(subcategoryCarousel).not.toHaveClass('provider-profile-subcategory-track');
+    expect(within(subcategoryCarousel).queryByRole('button')).not.toBeInTheDocument();
+    expect(subcategoryCarousel.querySelector('.simatu-subcategory-carousel__empty-track')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Provider details' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overview' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Services' })).not.toBeInTheDocument();
