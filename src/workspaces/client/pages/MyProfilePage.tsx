@@ -53,7 +53,6 @@ export default function MyProfilePage() {
             <header className="simatu-my-profile__welcome">
               <div className="simatu-my-profile__avatar" aria-hidden="true">{CLIENT.initials}</div>
               <div>
-                <h2>{CLIENT.name}</h2>
                 <p>{CLIENT.area}</p>
               </div>
             </header>
