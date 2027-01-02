@@ -1533,6 +1533,8 @@
         "src/workspaces/client/pages/ActivityHistoryPage.tsx",
         "src/workspaces/client/pages/ClientAccountPages.tsx",
         "src/workspaces/client/pages/DiscoveryPage.tsx",
+        "src/workspaces/client/pages/MyProfilePage.css",
+        "src/workspaces/client/pages/MyProfilePage.tsx",
         "src/workspaces/client/pages/ProviderProfilePage.css",
         "src/workspaces/client/pages/ProviderProfilePage.tsx",
         "src/workspaces/client/pages/ProviderProfileToolbar.css",
@@ -1544,6 +1546,7 @@
         "tests/unit",
         "tests/unit/AppNavigationPersistence.test.tsx",
         "tests/unit/ClientPageDesignSystem.test.tsx",
+        "tests/unit/MyProfilePage.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
         "tests/unit/client-discovery-api.test.ts",
         "tests/unit/design-system-central-foundations.test.ts",
@@ -2385,6 +2388,24 @@
             "src/shared/hooks/usePageNavigation.ts",
             "tests/unit/AppNavigationPersistence.test.tsx"
           ]
+        },
+        {
+          "note": "Updated the shared DiscoveryPageShell so the hero/image/toolbar area is fixed within the viewport and does not move during vertical scrolling; only the page content region scrolls vertically. The global carousel remains independently horizontally scrollable. Added a My Profile page with selectable Overview, Personal details, Contact, Addresses and Preferences carousel sections backed by clearly labelled UI placeholders. Populated each known provider's carousel with plausible service subcategories and selectable descriptions. This is UI-only sample content; no persistence or backend data contract was introduced. Added regression tests for fixed hero/content scrolling, profile section selection and provider service selection.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T18:55:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; shared hero fixed, profile and provider carousels populated with UI-only samples; verification pending",
+          "changedFiles": [
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.tsx",
+            "src/workspaces/client/pages/ClientAccountPages.tsx",
+            "src/workspaces/client/pages/MyProfilePage.tsx",
+            "src/workspaces/client/pages/MyProfilePage.css",
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "tests/unit/MyProfilePage.test.tsx",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2623,6 +2644,8 @@
         "src/workspaces/client/pages/ActivityHistoryPage.tsx",
         "src/workspaces/client/pages/ClientAccountPages.tsx",
         "src/workspaces/client/pages/DiscoveryPage.tsx",
+        "src/workspaces/client/pages/MyProfilePage.css",
+        "src/workspaces/client/pages/MyProfilePage.tsx",
         "src/workspaces/client/pages/ProviderProfilePage.css",
         "src/workspaces/client/pages/ProviderProfilePage.tsx",
         "src/workspaces/client/pages/ProviderProfileToolbar.css",
@@ -2636,6 +2659,7 @@
         "tests/unit/ClientPageDesignSystem.test.tsx",
         "tests/unit/ConversationPanel.test.tsx",
         "tests/unit/KineticMoodboard.test.tsx",
+        "tests/unit/MyProfilePage.test.tsx",
         "tests/unit/ProviderProfilePage.test.tsx",
         "tests/unit/client-discovery-api.test.ts",
         "tests/unit/design-system-central-foundations.test.ts",
@@ -2726,7 +2750,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T18:30:00+02:00",
+      "updatedAt": "2027-01-02T18:55:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
@@ -2798,6 +2822,23 @@
           ],
           "reason": "The page-shell audit found the first shared shell still used a 16:9 hero, unlike the category page's 45dvh hero. Corrected the shared shell geometry on desktop and mobile, moved the action-group elevation fully onto the shared token, documented shared component states, and migrated the global Not Found page to the same shell with origin-preserving back navigation.",
           "amendedAt": "2027-01-02T18:05:00+02:00",
+          "statusAtAmendment": "active",
+          "actor": "repository-owner-approved-implementation"
+        },
+        {
+          "added": [
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.tsx",
+            "src/workspaces/client/pages/ClientAccountPages.tsx",
+            "src/workspaces/client/pages/MyProfilePage.tsx",
+            "src/workspaces/client/pages/MyProfilePage.css",
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "tests/unit/MyProfilePage.test.tsx",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ],
+          "reason": "Owner requested that shared discovery-style pages keep their hero image area fixed while only the content region scrolls, and that the My Profile and provider profile carousels contain usable UI-only sample sections/services. The change remains presentation-only; profile and provider data are placeholders until the approved backend work.",
+          "amendedAt": "2027-01-02T18:55:00+02:00",
           "statusAtAmendment": "active",
           "actor": "repository-owner-approved-implementation"
         }
