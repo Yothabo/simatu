@@ -1,22 +1,32 @@
 .simatu-my-profile{width:min(100%,920px);margin:0 auto;display:flex;flex-direction:column;gap:var(--hp-size-20)}
-.simatu-my-profile__welcome{display:flex;align-items:center;gap:var(--hp-size-14);padding:var(--hp-size-8) 0}
-.simatu-my-profile__avatar{display:grid;place-items:center;flex:0 0 auto;width:var(--hp-size-52);height:var(--hp-size-52);border-radius:50%;background:var(--simatu-color-surface);color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
-.simatu-my-profile__welcome>div:last-child{min-width:0;display:flex;flex-direction:column;gap:var(--hp-size-4)}
-.simatu-my-profile__welcome h2{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
-.simatu-my-profile__welcome p,.simatu-my-profile__note,.simatu-my-profile__section>header p,.simatu-my-profile__sample-note{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.55}
-.simatu-my-profile__summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-10)}
-.simatu-my-profile__summary article{display:flex;flex-direction:column;gap:var(--hp-size-8);min-width:0;padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
-.simatu-my-profile__summary span,.simatu-my-profile__saved-item span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
-.simatu-my-profile__summary strong{overflow-wrap:anywhere;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-medium)}
 .simatu-my-profile__section{display:flex;flex-direction:column;gap:var(--hp-size-16)}
 .simatu-my-profile__section>header{display:flex;flex-direction:column;gap:var(--hp-size-6)}
 .simatu-my-profile__section>header h2{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
-.simatu-my-profile__saved-list,.simatu-my-profile__settings-list{display:flex;flex-direction:column;gap:var(--hp-size-10)}
-.simatu-my-profile__saved-item,.simatu-my-profile__settings-list article{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);min-width:0;padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
-.simatu-my-profile__saved-item>div,.simatu-my-profile__settings-list article>div{min-width:0;display:flex;flex-direction:column;gap:var(--hp-size-4)}
-.simatu-my-profile__saved-item h3,.simatu-my-profile__settings-list h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold)}
-.simatu-my-profile__saved-item p,.simatu-my-profile__settings-list p{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
-.simatu-my-profile__settings-list strong{max-width:55%;overflow-wrap:anywhere;text-align:right;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-medium)}
-.simatu-my-profile__sample-note{font-size:var(--simatu-font-size-xs)}
+.simatu-my-profile__identity{display:flex;align-items:center;gap:var(--hp-size-14);padding:var(--hp-size-8) 0}
+.simatu-my-profile__identity strong{color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-my-profile__avatar{display:grid;place-items:center;flex:0 0 auto;width:var(--hp-size-52);height:var(--hp-size-52);border-radius:50%;background:var(--simatu-color-surface);color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-my-profile__profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-10)}
+.simatu-my-profile__profile-details article{display:flex;flex-direction:column;gap:var(--hp-size-8);min-width:0;padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-my-profile__profile-details span,.simatu-my-profile__saved-item span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
+.simatu-my-profile__profile-details strong{overflow-wrap:anywhere;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-medium)}
+.simatu-my-profile__saved-list{display:flex;flex-direction:column;gap:var(--hp-size-10)}
+.simatu-my-profile__saved-item{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-16);min-width:0;padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-my-profile__saved-item>div{min-width:0;display:flex;flex-direction:column;gap:var(--hp-size-4)}
+.simatu-my-profile__saved-item h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-my-profile__saved-item p{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs)}
+.simatu-my-profile__preference-group{display:flex;flex-direction:column;gap:var(--hp-size-10)}
+.simatu-my-profile__preference-group>h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-md);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-my-profile__preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-10)}
+.simatu-my-profile__preference-card{display:flex;align-items:center;justify-content:space-between;gap:var(--hp-size-14);min-width:0;min-height:var(--hp-size-92);padding:var(--hp-size-16);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-my-profile__preference-copy{display:flex;flex:1 1 auto;flex-direction:column;gap:var(--hp-size-6);min-width:0}
+.simatu-my-profile__preference-copy h4{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold);line-height:1.35}
+.simatu-my-profile__preference-copy p{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.5}
+.simatu-my-profile__toggle{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;width:46px;height:27px;padding:3px;border:1px solid var(--simatu-color-border-strong);border-radius:var(--simatu-radius-pill);background:var(--simatu-color-canvas);cursor:pointer;transition:background-color var(--simatu-motion-fast) ease,border-color var(--simatu-motion-fast) ease}
+.simatu-my-profile__toggle span{display:block;width:19px;height:19px;border-radius:50%;background:var(--simatu-color-text-secondary);transform:translateX(0);transition:transform var(--simatu-motion-fast) ease,background-color var(--simatu-motion-fast) ease}
+.simatu-my-profile__toggle[aria-checked=true]{border-color:var(--simatu-color-text);background:var(--simatu-color-text)}
+.simatu-my-profile__toggle[aria-checked=true] span{background:var(--simatu-color-canvas);transform:translateX(19px)}
+.simatu-my-profile__toggle:focus-visible{outline:2px solid var(--simatu-color-focus);outline-offset:3px}
+.simatu-my-profile__preference-note,.simatu-my-profile__sample-note{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.55}
 .simatu-my-profile__active-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:640px){.simatu-my-profile__summary{grid-template-columns:minmax(0,1fr)}.simatu-my-profile__settings-list article{align-items:flex-start}.simatu-my-profile__settings-list strong{max-width:48%}}
+@media(max-width:640px){.simatu-my-profile__profile-details,.simatu-my-profile__preference-grid{grid-template-columns:minmax(0,1fr)}.simatu-my-profile__preference-card{min-height:0}.simatu-my-profile__preference-copy{max-width:calc(100% - 58px)}}
+@media(prefers-reduced-motion:reduce){.simatu-my-profile__toggle,.simatu-my-profile__toggle span{transition:none}}
