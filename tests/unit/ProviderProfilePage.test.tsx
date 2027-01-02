@@ -14,7 +14,8 @@ describe('provider profile page', () => {
     expect(screen.getByRole('heading', { name: 'Lerato Cleaning Services' })).toBeInTheDocument();
     const heroImage = screen.getByRole('img', { name: 'Cleaning & Hygiene' });
     expect(heroImage).toHaveAttribute('src', 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85');
-    expect(heroImage).toHaveClass('provider-profile-hero__image');
+    expect(heroImage).toHaveClass('simatu-discovery-page-shell__image');
+    expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
     const subcategoryCarousel = screen.getByRole('group', { name: 'Provider subcategories' });
     expect(subcategoryCarousel).toHaveClass('simatu-subcategory-carousel');
     expect(subcategoryCarousel).not.toHaveClass('provider-profile-subcategory-track');
@@ -34,7 +35,7 @@ describe('provider profile page', () => {
         <Routes><Route path="/providers/:providerId" element={<ProviderProfilePage />} /></Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: 'Back to Moodboard' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to previous page' })).toBeInTheDocument();
     expect(screen.queryByText('Service provider')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'View bookings' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Share provider profile' })).toBeInTheDocument();
