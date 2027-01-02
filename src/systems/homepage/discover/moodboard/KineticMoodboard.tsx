@@ -135,6 +135,10 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
   });
 
   const { toggleSelectedCategorySave, shareSelectedCategory } = useMoodboardCategoryActions({ selectedCategoryItem, toggleSavedDiscovery });
+  const closeSelectedCategory = () => {
+    returnToMoodboard();
+    onCategoryClose?.();
+  };
 
   useEffect(() => {
     if (!initialDiscoveryId) {
@@ -193,7 +197,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
         {selectedCategoryItem && <>
           <CategoryToolbar
             saved={isSelectedCategorySaved}
-            onBack={onCategoryClose || returnToMoodboard}
+            onBack={onCategoryClose ? closeSelectedCategory : returnToMoodboard}
             onToggleSave={toggleSelectedCategorySave}
             onShare={() => { void shareSelectedCategory(); }}
           />
@@ -286,7 +290,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
       {!adminMode && !subcategoryBoard && (!savedOnly || Boolean(selectedCategoryItem)) && <ServiceRequestComposer
         category={selectedCategoryItem?.category || ''}
         subcategory={selectedSubcategory ? selectedCategorySubcategories.find((subcategory) => subcategory.id === selectedSubcategory)?.title || selectedSubcategory : ''}
-        onHome={onCategoryClose || returnToMoodboard}
+        onHome={onCategoryClose ? closeSelectedCategory : returnToMoodboard}
         onExploreRandomly={exploreRandomly}
         savedDiscoveries={savedDiscoveries}
         recentCategories={recentCategories}
