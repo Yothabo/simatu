@@ -67,5 +67,5 @@
 
 
 .simatu-my-profile__contact-editor{min-width:0;min-height:1.4em;outline:0;border:0;background:transparent;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-medium);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;caret-color:var(--simatu-color-text)}
-.simatu-my-profile__contact-editor:empty:before{content:attr(data-placeholder);color:var(--simatu-color-text-secondary);pointer-events:none}
+.simatu-my-profile__contact-editor:empty:before{content:attr(data-placeholder);color:var(--simatu-color-text-secondary);opacity:.38;pointer-events:none}
 .simatu-my-profile__contact-editor:focus{outline:0}
