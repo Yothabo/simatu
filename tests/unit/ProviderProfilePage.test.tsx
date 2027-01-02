@@ -22,7 +22,7 @@ describe('provider profile page', () => {
     expect(within(subcategoryCarousel).getAllByRole('button')).toHaveLength(3);
     expect(within(subcategoryCarousel).getByRole('button', { name: 'Home cleaning' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('navigation', { name: 'Provider details' })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Home cleaning' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { name: 'Home cleaning' })).toHaveLength(2);
     expect(screen.getByRole('heading', { name: 'Recent work' })).toBeInTheDocument();
     expect(screen.getByText(/Fictional sample provider for UI review/)).toBeInTheDocument();
   });
@@ -34,8 +34,8 @@ describe('provider profile page', () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Deep cleaning' }));
-    expect(screen.getByRole('heading', { name: 'Deep cleaning' })).toBeInTheDocument();
-    expect(screen.getByText('A detailed clean for spaces that need extra attention.')).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { name: 'Deep cleaning' })).toHaveLength(2);
+    expect(screen.getByText('A more detailed clean for spaces that need extra attention.')).toBeInTheDocument();
     expect(screen.getByText('From R750')).toBeInTheDocument();
   });
 
