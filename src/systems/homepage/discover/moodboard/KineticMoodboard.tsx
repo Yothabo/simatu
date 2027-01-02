@@ -7,6 +7,7 @@ import { useMoodboardNavigation } from './hooks/useMoodboardNavigation';
 import { useMoodboardPersistence } from './hooks/useMoodboardPersistence';
 import { useMoodboardGestures } from './hooks/useMoodboardGestures';
 import MoodboardCanvas from './components/MoodboardCanvas';
+import MoodboardTile from './components/MoodboardTile';
 import CategoryToolbar from './components/CategoryToolbar';
 import { SubcategoryCarousel } from '../../../../design-system';
 import { useSubcategoryTrackMotion } from './hooks/useSubcategoryTrackMotion';
@@ -157,7 +158,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
 
 
   return (
-    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : savedOnly ? "Saved categories" : "Explore categories"}>
+    <section className={`kinetic-moodboard ${decorativeOnly ? 'is-decorative ' : ''}${selectedCategory ? 'has-category-selection ' : ''}${className}${colorReveal ? ' is-color-revealing' : ''}${interactive ? ' is-interactive' : ''}`} style={style} aria-label={subcategoryBoard ? "Hair service examples" : savedOnly ? "Saved" : "Explore categories"}>
       <></>
       <span className="kinetic-moodboard__reveal-sentinel" aria-hidden="true" />
       <div
@@ -188,6 +189,37 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             <h1 className="kinetic-moodboard__category-title">{selectedCategoryItem.category}</h1>
           </div>
         </>}
+        {savedOnly ? (!selectedCategory && (
+          <div className="kinetic-moodboard__saved-cards" aria-label="Saved categories">
+            {savedDiscoveries.map((item, index) => {
+              const parent = marketItems.find((market) => market.id === item.id || item.id.startsWith(market.id + '-'));
+              const categorySlug = item.destination?.categorySlug || (parent ? (parent.id === 'spaces' ? 'home-living' : parent.id) : '');
+              const subcategorySlug = item.destination?.subcategorySlug || (parent && item.id !== parent.id ? item.id.slice(parent.id.length + 1) : '');
+              return (
+                <MoodboardTile
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  categorySlug={categorySlug}
+                  subcategorySlug={subcategorySlug}
+                  row={Math.floor(index / 4)}
+                  column={index % 4}
+                  rowSpan={1}
+                  columnSpan={1}
+                  boardRows={Math.ceil(savedDiscoveries.length / 4)}
+                  boardColumns={4}
+                  tileWidth={230}
+                  tileHeight={290}
+                  borderRadius={3}
+                  showLabel={showLabels}
+                  interactive={interactive}
+                  subcategoryBoard={false}
+                  onClick={() => openDiscovery(item)}
+                />
+              );
+            })}
+          </div>
+        )) : (
         <MoodboardCanvas
           boardRef={boardRef}
           items={homepageBoardTilesFallback}
@@ -209,6 +241,7 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
             openDiscovery(item);
           }}
         />
+        )}
       </div>
       {!adminMode && selectedCategoryItem && (
         <div className="kinetic-moodboard__subcategory-panel" aria-label={`${selectedCategoryItem.category} services`}>
