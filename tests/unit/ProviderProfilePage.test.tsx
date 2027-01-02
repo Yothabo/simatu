@@ -25,6 +25,10 @@ describe('provider profile page', () => {
     expect(screen.getByRole('heading', { name: 'Home cleaning' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'About the provider' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Training and credentials' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Recent work' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Client feedback' })).toBeInTheDocument();
+    expect(screen.getByText('4.9 / 5 · 42 reviews')).toBeInTheDocument();
+    expect(screen.getByText(/Not yet verified in this sample/)).toBeInTheDocument();
     expect(screen.getByText(/All details on this sample profile are fictional/)).toBeInTheDocument();
   });
 
