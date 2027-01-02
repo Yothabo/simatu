@@ -51,13 +51,12 @@ export default function ProviderProfilePage() {
         {heroImage && <img className="provider-profile-hero__image" src={heroImage} alt={providerCategory?.alt || provider.provider + ' service cover'} />}
         <div className="provider-profile-hero__shade" aria-hidden="true" />
         <ProviderProfileToolbar onBack={() => navigate('/')} onBookings={() => navigate('/activity/bookings')} onShare={() => { void shareProfile(); }} />
-        <SubcategoryTrack items={[]} selectedId={null} onSelect={() => undefined} onScroll={() => undefined} ariaLabel="Provider subcategories" />
+        <SubcategoryTrack items={[]} selectedId={null} onSelect={() => undefined} onScroll={() => undefined} ariaLabel="Provider subcategories" className="provider-profile-subcategory-track" />
         <div className="provider-profile-hero__identity">
           <h1 id="provider-profile-name">{provider.provider}</h1>
         </div>
       </section>
 
-      <section className="provider-profile-subcategory-panel" aria-label="Provider subcategories" />
 
     </main>
   );
