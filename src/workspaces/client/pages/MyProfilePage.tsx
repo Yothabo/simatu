@@ -270,18 +270,21 @@ export default function MyProfilePage() {
       <div className="simatu-my-profile">
         {activeSection === 'profile' && (
           <section className="simatu-my-profile__section" aria-label="Client profile">
-            <div className="simatu-my-profile__identity">
-              <div className="simatu-my-profile__avatar" aria-label="Profile photo">{profilePhoto ? <img src={profilePhoto} alt="" /> : <span>NK</span>}</div>
-              <input ref={photoInputRef} className="simatu-my-profile__photo-input" type="file" accept="image/*" aria-label="Choose profile photo" onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => { if (typeof reader.result === "string") setProfilePhoto(reader.result); };
-                reader.readAsDataURL(file);
-                event.target.value = "";
-              }} />
-            </div>
             <div className="simatu-my-profile__profile-details">
+              <article className="simatu-my-profile__profile-photo-card">
+                <span>Profile photo</span>
+                <div className="simatu-my-profile__avatar" aria-label="Profile photo">
+                  {profilePhoto ? <img src={profilePhoto} alt="" /> : <span>NK</span>}
+                </div>
+                <input ref={photoInputRef} className="simatu-my-profile__photo-input" type="file" accept="image/*" aria-label="Choose profile photo" onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => { if (typeof reader.result === "string") setProfilePhoto(reader.result); };
+                  reader.readAsDataURL(file);
+                  event.target.value = "";
+                }} />
+              </article>
               <EditableContactDetail title="Email" value={email} type="email" onSave={setEmail} />
               <EditableContactDetail title="Mobile" value={mobileNumber} type="tel" onSave={setMobileNumber} />
             </div>
