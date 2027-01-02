@@ -34,6 +34,7 @@ export function useMoodboardBoardModel({
         alt: subcategory.alt,
         category: market.category,
         title: subcategory.title,
+        destination: { kind: 'subcategory' as const, categorySlug: market.id, subcategorySlug: subcategory.id },
       } as MoodboardItem))
     );
     return [...sourceItems, ...subcategoryTiles];
@@ -53,20 +54,24 @@ export function useMoodboardBoardModel({
   }, [adminMode, boardTilePool, items, marketItems]);
 
   const homepageTiles = useMemo(() => allTiles.slice(0, MOODBOARD_TILE_COUNT), [allTiles]);
+  const selectedCategoryItem = selectedCategory
+    ? marketItems.find((market) => market.id === selectedCategory)
+    : undefined;
+
   const tiles = useMemo(
     () => adminMode
       ? selectedCategory
-        ? boardTilePool.filter((item) => item.category === selectedCategory && !marketItems.some((market) => market.id === item.id))
+        ? boardTilePool.filter((item) =>
+            (item.destination?.categorySlug || marketItems.find((market) => market.category === item.category)?.id) === selectedCategory &&
+            item.id !== selectedCategory
+          )
         : marketItems
       : selectedCategory
-        ? allTiles.filter((item) => item.category === selectedCategory)
+        ? allTiles.filter((item) => (item.destination?.categorySlug || item.id) === selectedCategory)
         : allTiles.slice(0, MOODBOARD_TILE_COUNT),
     [adminMode, allTiles, boardTilePool, marketItems, selectedCategory]
   );
 
-  const selectedCategoryItem = selectedCategory
-    ? marketItems.find((market) => market.category === selectedCategory)
-    : undefined;
   const isSelectedCategorySaved = Boolean(
     selectedCategoryItem && savedDiscoveries.some((item) => item.id === selectedCategoryItem.id)
   );
