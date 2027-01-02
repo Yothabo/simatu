@@ -15,7 +15,7 @@ describe('Safety Services page', () => {
     expect(screen.queryByText('YOUR SAFETY MATTERS')).not.toBeInTheDocument();
     expect(document.querySelector('.simatu-safety-page svg')).not.toBeInTheDocument();
     const carousel = screen.getByRole('group', { name: 'Safety topics' });
-    expect(within(carousel).getAllByRole('button')).toHaveLength(5);
+    expect(within(carousel).getAllByRole('button')).toHaveLength(10);
     expect(within(carousel).getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -29,11 +29,22 @@ describe('Safety Services page', () => {
     expect(screen.getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('provides expanded guidance for privacy, property access and after-service close-out', () => {
+    render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy and information' }));
+    expect(screen.getByRole('heading', { name: 'Share only what the service needs' })).toBeInTheDocument();
+    expect(screen.getByText(/Do not share passwords, PINs, one-time codes/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Services at your property' }));
+    expect(screen.getByRole('heading', { name: 'Prepare your space and protect your home' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'After the service' }));
+    expect(screen.getByRole('heading', { name: 'Close out the work properly' })).toBeInTheDocument();
+  });
+
   it('keeps emergency advice within the relevant safety topic instead of a separate warning banner', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'When something feels wrong' }));
     expect(screen.getByRole('heading', { name: 'You can stop and reassess' })).toBeInTheDocument();
-    expect(screen.getByText(/For threats, suspected crime or immediate danger/)).toBeInTheDocument();
+    expect(screen.getByText(/For threats, violence, suspected crime or immediate danger/)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'If you are in immediate danger' })).not.toBeInTheDocument();
   });
 });
