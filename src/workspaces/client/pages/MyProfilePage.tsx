@@ -60,6 +60,14 @@ function PenIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" /></svg>;
 }
 
+function SaveIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h9V3M7 21v-8h10v8" /></svg>;
+}
+
+function CancelIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
+}
+
 function EditableContactDetail({
   title,
   value,
@@ -94,26 +102,35 @@ function EditableContactDetail({
 
   return (
     <article className="simatu-my-profile__profile-detail">
-      <div className="simatu-my-profile__detail-heading">
-        <span>{title}</span>
-        {!editing && (
-          <button
-            className="simatu-my-profile__icon-action"
-            type="button"
-            aria-label={'Edit ' + title.toLowerCase()}
-            onClick={() => {
-              setDraft(value);
-              setError('');
-              setEditing(true);
-            }}
-          >
-            <PenIcon />
-          </button>
-        )}
-      </div>
       {editing ? (
         <form className="simatu-my-profile__mobile-editor" onSubmit={save}>
-          <label className="simatu-my-profile__visually-hidden" htmlFor={'simatu-' + type + '-field'}>{title}</label>
+          <div className="simatu-my-profile__detail-heading">
+            <label className="simatu-my-profile__visually-hidden" htmlFor={'simatu-' + type + '-field'}>{title}</label>
+            <span aria-hidden="true">{title}</span>
+            <div className="simatu-my-profile__detail-actions">
+              <button
+                className="simatu-my-profile__icon-action"
+                type="submit"
+                aria-label={'Save ' + title.toLowerCase()}
+                title="Save"
+              >
+                <SaveIcon />
+              </button>
+              <button
+                className="simatu-my-profile__icon-action"
+                type="button"
+                aria-label={'Cancel editing ' + title.toLowerCase()}
+                title="Cancel"
+                onClick={() => {
+                  setDraft(value);
+                  setError('');
+                  setEditing(false);
+                }}
+              >
+                <CancelIcon />
+              </button>
+            </div>
+          </div>
           <input
             id={'simatu-' + type + '-field'}
             type={type}
@@ -123,23 +140,26 @@ function EditableContactDetail({
             aria-invalid={Boolean(error)}
           />
           {error && <span className="simatu-my-profile__field-error" role="alert">{error}</span>}
-          <div className="simatu-my-profile__mobile-actions">
-            <button className="simatu-my-profile__edit-action" type="submit">Save</button>
+        </form>
+      ) : (
+        <>
+          <div className="simatu-my-profile__detail-heading">
+            <span>{title}</span>
             <button
-              className="simatu-my-profile__edit-action"
+              className="simatu-my-profile__icon-action"
               type="button"
+              aria-label={'Edit ' + title.toLowerCase()}
               onClick={() => {
                 setDraft(value);
                 setError('');
-                setEditing(false);
+                setEditing(true);
               }}
             >
-              Cancel
+              <PenIcon />
             </button>
           </div>
-        </form>
-      ) : (
-        <strong>{value}</strong>
+          <strong>{value}</strong>
+        </>
       )}
     </article>
   );
