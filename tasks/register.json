@@ -446,6 +446,16 @@
           "changedFiles": [
             "tests/unit/vercel/api-route-map.test.mjs"
           ]
+        },
+        {
+          "note": "Corrected the route-governance assertion to permit the new client-facing /providers/:providerId page while continuing to reject retired commerce route patterns. The prior failing assertion incorrectly rejected the word provider anywhere in App.tsx.",
+          "stage": "verify",
+          "createdAt": "2027-01-02T15:20:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider page and actions complete; corrected route assertion; CI pending",
+          "changedFiles": [
+            "tests/unit/vercel/api-route-map.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -504,7 +514,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T15:10:00+02:00",
+      "updatedAt": "2027-01-02T15:20:00+02:00",
       "dependsOn": []
     },
     {
