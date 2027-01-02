@@ -82,3 +82,5 @@
 .simatu-my-profile--forward{animation:simatu-account-enter-forward 220ms cubic-bezier(.2,.7,.2,1) both}
 .simatu-my-profile--backward{animation:simatu-account-enter-backward 220ms cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){.simatu-my-profile--forward,.simatu-my-profile--backward{animation:none}}
+
+.simatu-discovery-page-shell__content.simatu-account-swipe{touch-action:pan-y}
