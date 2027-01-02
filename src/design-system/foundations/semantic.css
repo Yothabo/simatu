@@ -52,6 +52,12 @@
   --simatu-motion-base: var(--hp-motion-duration-base);
   --simatu-motion-slow: var(--hp-motion-duration-slow);
 
+  /* Shared subcategory carousel geometry. */
+  --simatu-size-subcategory-track: 42px;
+  --simatu-size-subcategory-offset: 12px;
+  --simatu-size-subcategory-chip-min-width: 72px;
+  --simatu-size-subcategory-empty-track: 72px;
+
   /* Compatibility aliases consumed by shared UI primitives. */
   --simatu-ui-accent: var(--simatu-color-primary);
   --simatu-ui-accent-hover: var(--simatu-color-primary-hover);
