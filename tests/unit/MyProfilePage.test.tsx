@@ -70,6 +70,24 @@ describe('My Profile page', () => {
   });
 
 
+  it('keeps the prior contact value as a placeholder and discards edits on outside click', () => {
+    render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
+    const editor = screen.getByRole('textbox', { name: 'Email' });
+    expect(editor).toHaveAttribute('data-placeholder', 'naledi.khumalo@example.com');
+    expect(editor).toHaveAttribute('data-empty', 'true');
+
+    editor.textContent = 'temporary@example.com';
+    fireEvent.input(editor);
+    expect(editor).toHaveAttribute('data-empty', 'false');
+    expect(screen.getByRole('button', { name: 'Save email' })).toBeInTheDocument();
+
+    fireEvent.pointerDown(document.body);
+    expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit email' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Email' })).not.toBeInTheDocument();
+  });
+
   it('starts with no saved categories instead of fabricated Saved content', () => {
     localStorage.removeItem('simatu-saved-discoveries');
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
