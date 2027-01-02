@@ -8,3 +8,4 @@
 .simatu-page-toolbar__actions button{border:0;border-radius:0;box-shadow:none}
 .simatu-page-toolbar__actions button+button{border-left:1px solid var(--hp-color-border-strong)}
 @media(max-width:640px){.simatu-page-toolbar{top:max(var(--hp-size-14),env(safe-area-inset-top));left:var(--hp-size-14);right:var(--hp-size-14)}.simatu-page-toolbar button{width:var(--hp-size-44);height:var(--hp-size-44)}}
+.simatu-page-toolbar--actions-after-back{justify-content:flex-start}
