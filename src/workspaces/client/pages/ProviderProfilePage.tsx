@@ -2,9 +2,18 @@ import './ProviderProfilePage.css';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { INITIAL_CONVERSATIONS } from '../../../systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures';
+import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
 import ProviderProfileToolbar from './ProviderProfileToolbar';
 
 const PROFILE_SECTIONS = ['Overview', 'Services', 'Gallery', 'Availability', 'Reviews'] as const;
+const PROVIDER_CATEGORY_BY_ID: Readonly<Record<string, string>> = {
+  cleaning: 'cleaning-hygiene',
+  braiding: 'beauty-grooming',
+  plumbing: 'home-property',
+  makeup: 'beauty-grooming',
+  photography: 'creative-media',
+  garden: 'agriculture-outdoor',
+};
 type ProfileSection = typeof PROFILE_SECTIONS[number];
 
 export default function ProviderProfilePage() {
@@ -12,6 +21,8 @@ export default function ProviderProfilePage() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<ProfileSection>('Overview');
   const provider = INITIAL_CONVERSATIONS.find((item) => item.id === providerId);
+  const providerCategory = DISCOVERY_MARKETS.find((item) => item.id === PROVIDER_CATEGORY_BY_ID[providerId]);
+  const heroImage = provider?.avatar || providerCategory?.image || DISCOVERY_MARKETS[0]?.image;
 
   const shareProfile = async () => {
     if (!provider) return;
@@ -41,7 +52,7 @@ export default function ProviderProfilePage() {
   return (
     <main className="provider-profile-page">
       <section className="provider-profile-hero" aria-labelledby="provider-profile-name">
-        {provider.avatar ? <img className="provider-profile-hero__image" src={provider.avatar} alt="" /> : <div className="provider-profile-hero__placeholder" aria-hidden="true"><span>{initials}</span></div>}
+        {heroImage && <img className="provider-profile-hero__image" src={heroImage} alt={providerCategory?.alt || provider.provider + ' service cover'} />}
         <div className="provider-profile-hero__shade" aria-hidden="true" />
         <ProviderProfileToolbar onBack={() => navigate('/')} onBookings={() => navigate('/activity/bookings')} onShare={() => { void shareProfile(); }} />
         <div className="provider-profile-hero__identity">
