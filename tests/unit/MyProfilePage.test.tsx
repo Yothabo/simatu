@@ -104,8 +104,8 @@ describe('My Profile page', () => {
       resolve(process.cwd(), 'src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css'),
       'utf8',
     );
-    expect(css).toMatch(/\\.simatu-discovery-page-shell\\{[^}]*overflow:hidden/);
-    expect(css).toMatch(/\\.simatu-discovery-page-shell__content\\{[^}]*overflow-y:auto/);
-    expect(css).toMatch(/\\.simatu-discovery-page-shell__hero\\{[^}]*flex:0 0 auto/);
+    expect(css).toMatch(/\.simatu-discovery-page-shell\\{[^}]*overflow:hidden/);
+    expect(css).toMatch(/\.simatu-discovery-page-shell__content\\{[^}]*overflow-y:auto/);
+    expect(css).toMatch(/\.simatu-discovery-page-shell__hero\\{[^}]*flex:0 0 auto/);
   });
 });
