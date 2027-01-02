@@ -19,7 +19,7 @@ describe('My Profile page', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Addresses' }));
     expect(screen.getByRole('heading', { name: 'Addresses' })).toBeInTheDocument();
-    expect(screen.getByText('No address added')).toBeInTheDocument();
+    expect(screen.getAllByText('No address added')).toHaveLength(2);
   });
 
   it('keeps the hero fixed and makes only the page content vertically scrollable', () => {
