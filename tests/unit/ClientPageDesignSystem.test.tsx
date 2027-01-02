@@ -6,12 +6,14 @@ import ActivityHistoryPage from '../../src/workspaces/client/pages/ActivityHisto
 import ClientAccountPages from '../../src/workspaces/client/pages/ClientAccountPages';
 import SafetyServicesPage from '../../src/workspaces/client/pages/SafetyServicesPage';
 
+const pages: Array<{ path: string; Page: React.ComponentType; title: string }> = [
+  { path: '/activity', Page: ActivityHistoryPage, title: 'Recent activity' },
+  { path: '/profile', Page: ClientAccountPages, title: 'My Profile' },
+  { path: '/safety-services', Page: SafetyServicesPage, title: 'Safety Services' },
+];
+
 describe('client page design-system adoption', () => {
-  it.each([
-    ['/activity', ActivityHistoryPage, 'Recent activity'],
-    ['/profile', ClientAccountPages, 'My Profile'],
-    ['/safety-services', SafetyServicesPage, 'Safety Services'],
-  ])('%s uses the shared category page shell', (path, Page, title) => {
+  it.each(pages)('$path uses the shared category page shell', ({ path, Page, title }) => {
     render(
       <MemoryRouter initialEntries={[path]}>
         <Routes><Route path={path} element={<Page />} /></Routes>
