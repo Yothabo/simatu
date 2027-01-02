@@ -2359,6 +2359,17 @@
             "tests/unit/AppNavigationPersistence.test.tsx",
             "tests/unit/ClientPageDesignSystem.test.tsx"
           ]
+        },
+        {
+          "note": "Corrected the navigation invariant to match the product requirement precisely: every page returns to the immediate page that opened it, not the first page in the entire flow. openPage now captures the current route on every open and carries the parent's existing return state inside that captured state. Closing nested pages therefore unwinds one level at a time. Updated regression coverage to open a nested page, close back to its immediate parent, then close again to the original route. This supersedes the prior checkpoint wording about preserving the first origin across nested opens; that interpretation was incorrect for the requested interaction.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T18:30:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; immediate-parent page return invariant implemented; CI pending",
+          "changedFiles": [
+            "src/shared/hooks/usePageNavigation.ts",
+            "tests/unit/AppNavigationPersistence.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2700,7 +2711,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T18:25:00+02:00",
+      "updatedAt": "2027-01-02T18:30:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
