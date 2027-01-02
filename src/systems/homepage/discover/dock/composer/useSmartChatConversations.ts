@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AssistantConversation, AssistantMessage } from '../panels/smart-chat/smart-chat.types';
 
-function createAssistantConversationTitle(messages: AssistantMessage[]) {
+export function createAssistantConversationTitle(messages: AssistantMessage[]) {
   const firstRequest = messages.find((message) => message.text.trim())?.text ?? '';
   const normalized = firstRequest.replace(/\\s+/g, ' ').trim().replace(/[.!?]+$/, '');
   if (!normalized) return 'Photo request';
