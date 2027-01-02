@@ -61,7 +61,8 @@
         "tests/unit/dock-navigation-exclusivity.test.ts",
         "tests/unit/dock-panel-header.test.ts",
         "tests/unit/dock-panel-motion.test.ts",
-        "tests/unit/provider-chat-composer-avatars.test.ts"
+        "tests/unit/provider-chat-composer-avatars.test.ts",
+        "tests/unit/vercel/api-route-map.test.mjs"
       ],
       "acceptanceCriteria": [
         "Presentation-only React view, stylesheet, static UI asset and component-test changes can be made while a normal task is active.",
@@ -435,6 +436,16 @@
             "tests/unit/ProviderProfilePage.test.tsx",
             "tests/unit/provider-chat-composer-avatars.test.ts"
           ]
+        },
+        {
+          "note": "Updated the API-route governance regression so it distinguishes retired commerce routes from the valid client-facing provider profile route. The provider profile page is a client route and does not restore retired provider API handlers or commerce functionality.",
+          "stage": "verify",
+          "createdAt": "2027-01-02T15:10:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; route governance assertion updated for client provider profile route; CI pending",
+          "changedFiles": [
+            "tests/unit/vercel/api-route-map.test.mjs"
+          ]
         }
       ],
       "changedFiles": [
@@ -484,7 +495,8 @@
         "tests/unit/dock-navigation-exclusivity.test.ts",
         "tests/unit/dock-panel-header.test.ts",
         "tests/unit/dock-panel-motion.test.ts",
-        "tests/unit/provider-chat-composer-avatars.test.ts"
+        "tests/unit/provider-chat-composer-avatars.test.ts",
+        "tests/unit/vercel/api-route-map.test.mjs"
       ],
       "verification": {
         "checks": []
@@ -492,7 +504,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T15:00:00+02:00",
+      "updatedAt": "2027-01-02T15:10:00+02:00",
       "dependsOn": []
     },
     {
