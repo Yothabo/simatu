@@ -498,6 +498,18 @@
             "src/workspaces/client/pages/ProviderProfileToolbar.tsx",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Aligned provider page to the category detail view. Fixed the hero image to cover the complete 16:9 hero from top to bottom; previously the combined image/shade selector incorrectly constrained the image to 38% height. Kept the category bottom-only 38% fade. Matched the category heading's 900px maximum width and bottom positioning. Removed all provider detail chips and content panels so the provider subcategory area is empty until real provider subcategories exist. Added regression coverage for the hero image and empty subcategory region.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T15:05:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; full-bleed category hero treatment and empty provider subcategory area implemented; CI pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -558,7 +570,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T14:35:00+02:00",
+      "updatedAt": "2027-01-02T15:05:00+02:00",
       "dependsOn": []
     },
     {
