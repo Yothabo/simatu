@@ -190,8 +190,6 @@ export default function MyProfilePage() {
 
         {activeSection === 'preferences' && (
           <section className="simatu-my-profile__section" aria-label="Simatu preferences">
-            <header><h2>Make Simatu work around you</h2></header>
-
             <section className="simatu-my-profile__preference-group" aria-labelledby="preference-group-discovery">
               <h3 id="preference-group-discovery">Finding the right service</h3>
               <div className="simatu-my-profile__preference-grid">
