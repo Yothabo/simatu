@@ -1,6 +1,6 @@
 import './ProviderChatMenu.css';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { usePageNavigation } from '../../../../../shared/hooks/usePageNavigation';
 import { FaCalendarCheck, FaFlag, FaTrash, FaUser } from 'react-icons/fa';
 import FloatingDialog from '../../shared/FloatingDialog';
 
@@ -14,10 +14,10 @@ interface ProviderChatMenuProps {
 }
 
 export default function ProviderChatMenu({ open, anchorRef, providerId, onClose, onReport, onDelete }: ProviderChatMenuProps) {
-  const navigate = useNavigate();
+  const { openPage } = usePageNavigation('/');
   const go = (path: string) => {
     onClose();
-    navigate(path);
+    openPage(path);
   };
 
   return (
