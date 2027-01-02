@@ -33,10 +33,11 @@ describe('shared dock panel header', () => {
   it('uses the shared header action dimensions for Provider Chats notifications', () => {
     const list = read('src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx');
     const panelCss = read('src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css');
-    expect(list).toContain('simatu-dock-panel-header-action simatu-conversations-notifications');
     expect(list).toContain('title="Provider Chats"');
-    expect(list).not.toContain('FaComments');
-    expect(list).not.toContain('icon={<');
+    expect(list).toContain('icon={<FaComments aria-hidden="true" />}');
+    expect(list).toContain('FaComments');
+    expect(list).not.toContain('FaBell');
+    expect(list).not.toContain('simatu:open-notifications');
     expect(css).toContain('.simatu-dock-panel-header-action{');
     expect(panelCss).not.toContain('.simatu-conversations-notifications{');
   });
