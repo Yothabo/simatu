@@ -1,10 +1,10 @@
-import './ProviderProfilePage.css';
 import React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { FaCalendarCheck, FaShareAlt } from 'react-icons/fa';
+import { useParams } from 'react-router-dom';
+import { DiscoveryPageShell } from '../../../design-system';
+import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
 import { INITIAL_CONVERSATIONS } from '../../../systems/homepage/discover/dock/panels/provider-chats/provider-chat.fixtures';
 import { DISCOVERY_MARKETS } from '../../../systems/homepage/discover/discovery-taxonomy';
-import ProviderProfileToolbar from './ProviderProfileToolbar';
-import { SubcategoryCarousel } from '../../../design-system';
 
 const PROVIDER_CATEGORY_BY_ID: Readonly<Record<string, string>> = {
   cleaning: 'cleaning-hygiene',
@@ -17,10 +17,11 @@ const PROVIDER_CATEGORY_BY_ID: Readonly<Record<string, string>> = {
 
 export default function ProviderProfilePage() {
   const { providerId = '' } = useParams<{ providerId: string }>();
-  const navigate = useNavigate();
+  const { goBack, openPage } = usePageNavigation('/');
   const provider = INITIAL_CONVERSATIONS.find((item) => item.id === providerId);
   const providerCategory = DISCOVERY_MARKETS.find((item) => item.id === PROVIDER_CATEGORY_BY_ID[providerId]);
-  const heroImage = provider?.avatar || providerCategory?.image || DISCOVERY_MARKETS[0]?.image;
+  const fallbackCategory = DISCOVERY_MARKETS[0];
+  const heroImage = provider?.avatar || providerCategory?.image || fallbackCategory.image;
 
   const shareProfile = async () => {
     if (!provider) return;
@@ -35,29 +36,32 @@ export default function ProviderProfilePage() {
 
   if (!provider) {
     return (
-      <main className="provider-profile-page is-unavailable">
-        <header className="provider-profile-empty">
-          <h1>Provider unavailable</h1>
-          <p>This provider profile could not be found.</p>
-          <button type="button" onClick={() => navigate('/')}>Back to Moodboard</button>
-        </header>
-      </main>
+      <DiscoveryPageShell
+        title="Provider unavailable"
+        heroImage={fallbackCategory.image}
+        heroAlt={fallbackCategory.alt}
+        onBack={goBack}
+        backLabel="Back to previous page"
+      >
+        <p>This provider profile could not be found.</p>
+      </DiscoveryPageShell>
     );
   }
 
   return (
-    <main className="provider-profile-page">
-      <section className="provider-profile-hero" aria-labelledby="provider-profile-name">
-        {heroImage && <img className="provider-profile-hero__image" src={heroImage} alt={providerCategory?.alt || provider.provider + ' service cover'} />}
-        <div className="provider-profile-hero__shade" aria-hidden="true" />
-        <ProviderProfileToolbar onBack={() => navigate('/')} onBookings={() => navigate('/activity/bookings')} onShare={() => { void shareProfile(); }} />
-        <SubcategoryCarousel items={[]} ariaLabel="Provider subcategories" showEmptyTrack />
-        <div className="provider-profile-hero__identity">
-          <h1 id="provider-profile-name">{provider.provider}</h1>
-        </div>
-      </section>
-
-
-    </main>
+    <DiscoveryPageShell
+      title={provider.provider}
+      heroImage={heroImage}
+      heroAlt={providerCategory?.alt || provider.provider + ' service cover'}
+      onBack={goBack}
+      backLabel="Back to previous page"
+      showSubcategoryCarousel
+      showEmptyTrack
+      subcategoryLabel="Provider subcategories"
+      actions={[
+        { id: 'bookings', label: 'View bookings', icon: <FaCalendarCheck aria-hidden="true" />, onClick: () => openPage('/activity/bookings') },
+        { id: 'share-provider', label: 'Share provider profile', icon: <FaShareAlt aria-hidden="true" />, onClick: () => { void shareProfile(); } },
+      ]}
+    />
   );
 }
