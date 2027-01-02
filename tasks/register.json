@@ -30,10 +30,15 @@
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
+        "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.tsx",
         "src/systems/homepage/discover/dock/shared/FloatingDialog.css",
         "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
@@ -386,6 +391,23 @@
             "tests/unit/ConversationPanel.test.tsx",
             "tests/unit/dock-floating-dialog.test.tsx"
           ]
+        },
+        {
+          "note": "Updated the open Provider Chat thread header to show only Back, provider name and a right-aligned options button; removed the provider avatar from the thread header while retaining avatars in the conversation list. Added ProviderChatMenu, which uses the existing shared FloatingDialog anchored to the header button. The menu includes Delete chat (implemented to remove the active conversation and return to the list), Close chat, and Visit provider profile (currently disabled because no provider-profile route/page exists yet; no fake navigation added). Extended the shared DockPanelHeader with a trailing slot. Added regression tests for header avatar placement, shared dialog use, menu dismissal and deletion.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T14:15:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider chat header and options menu implemented; CI pending",
+          "changedFiles": [
+            "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.css",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+            "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
+            "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
+            "tests/unit/provider-chat-composer-avatars.test.ts",
+            "tests/unit/ConversationPanel.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -405,10 +427,15 @@
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderAvatar.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.css",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatList.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.css",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatMenu.tsx",
         "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatThread.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/ProviderChatsPanel.tsx",
+        "src/systems/homepage/discover/dock/panels/provider-chats/useProviderChats.ts",
         "src/systems/homepage/discover/dock/panels/smart-chat/SmartChatPanel.css",
         "src/systems/homepage/discover/dock/shared/DockAttachmentMenu.css",
         "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.css",
+        "src/systems/homepage/discover/dock/shared/DockPanelPrimitives.tsx",
         "src/systems/homepage/discover/dock/shared/FloatingDialog.css",
         "src/systems/homepage/discover/dock/shared/FloatingDialog.tsx",
         "src/systems/homepage/discover/dock/shared/dock.tokens.css",
@@ -431,7 +458,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T13:50:00+02:00",
+      "updatedAt": "2027-01-02T14:15:00+02:00",
       "dependsOn": []
     },
     {
