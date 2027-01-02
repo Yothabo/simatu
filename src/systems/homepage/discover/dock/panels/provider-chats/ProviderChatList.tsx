@@ -2,6 +2,7 @@ import './ProviderChatList.css';
 import React from 'react';
 import { FaCheck, FaCheckDouble, FaComments } from 'react-icons/fa';
 import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
+import ProviderAvatar from './ProviderAvatar';
 import type { ProviderChatConversation } from './provider-chat.types';
 
 interface ProviderChatListProps {
@@ -19,7 +20,7 @@ export default function ProviderChatList({ conversations, threadOpen, onSelect }
           {conversations.map((conversation) => {
             const lastMessage = conversation.messages[conversation.messages.length - 1];
             return <button key={conversation.id} type="button" className="simatu-conversation-item" onClick={() => onSelect(conversation.id)} tabIndex={threadOpen ? -1 : 0}>
-              <span className="simatu-conversation-avatar" aria-hidden="true">{conversation.provider.slice(0, 1)}</span>
+              <ProviderAvatar provider={conversation.provider} avatar={conversation.avatar} />
               <span className="simatu-conversation-item-copy">
                 <span className="simatu-conversation-item-top"><strong>{conversation.provider}</strong><time>{conversation.previewTime}</time></span>
                 <span className="simatu-conversation-item-bottom">
