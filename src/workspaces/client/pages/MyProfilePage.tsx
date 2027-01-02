@@ -168,8 +168,8 @@ export default function MyProfilePage() {
       heroAlt={hero.alt}
       onBack={goBack}
       backLabel="Back to previous page"
-      actionsAfterBack
-      actions={[{ id: "edit-profile-photo", label: "Edit profile photo", icon: <PenIcon />, onClick: () => photoInputRef.current?.click() }]}
+      actionsAfterBack={activeSection === "profile"}
+      actions={activeSection === "profile" ? [{ id: "edit-profile-photo", label: "Edit profile photo", icon: <PenIcon />, onClick: () => photoInputRef.current?.click() }] : []}
       showSubcategoryCarousel
       subcategories={PROFILE_SECTIONS}
       subcategoryLabel="Account"
