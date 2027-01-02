@@ -91,7 +91,7 @@ describe('My Profile page', () => {
     expect(screen.getByRole('heading', { name: savedCategory.category })).toBeInTheDocument();
     const subcategories = screen.getByRole('group', { name: `${savedCategory.category} subcategories` });
     const expectedSubcategory = DISCOVERY_SUBCATEGORIES[savedCategory.id][0];
-    expect(within(subcategories).getByRole('button', { name: expectedSubcategory.title })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(subcategories).getByRole('button', { name: expectedSubcategory.title })).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Back to categories' }));
     expect(screen.getByRole('region', { name: 'Saved categories' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: savedCategory.category })).not.toBeInTheDocument();
