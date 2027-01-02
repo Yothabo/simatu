@@ -177,7 +177,7 @@ export default function MyProfilePage() {
               <h3 id="preference-group-discovery">Finding the right service</h3>
               <div className="simatu-my-profile__preference-grid">
                 <ChoiceCard title="How should I compare providers?" value={choices.budgetApproach} options={CHOICES.budgetApproach} onChange={(value) => setChoice('budgetApproach', value)} />
-                <ChoiceCard title="How far should I look?" value={choices.travelRange} options={CHOICES.travelRange} onChange={(value) => setChoice('travelRange', value)} />
+                <ChoiceCard title="Provider search distance" value={choices.travelRange} options={CHOICES.travelRange} onChange={(value) => setChoice('travelRange', value)} />
                 <ChoiceCard title="Appointment timing" value={choices.timingFlexibility} options={CHOICES.timingFlexibility} onChange={(value) => setChoice('timingFlexibility', value)} />
 
               </div>
