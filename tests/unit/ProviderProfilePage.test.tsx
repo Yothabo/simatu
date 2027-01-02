@@ -16,7 +16,7 @@ describe('provider profile page', () => {
     expect(heroImage).toHaveAttribute('src', 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85');
     expect(heroImage).toHaveClass('provider-profile-hero__image');
     const subcategoryCarousel = screen.getByRole('group', { name: 'Provider subcategories' });
-    expect(subcategoryCarousel).toHaveClass('kinetic-moodboard__subcategory-track');
+    expect(subcategoryCarousel).toHaveClass('kinetic-moodboard__subcategory-track', 'provider-profile-subcategory-track');
     expect(subcategoryCarousel).toBeEmptyDOMElement();
     expect(screen.queryByRole('navigation', { name: 'Provider details' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overview' })).not.toBeInTheDocument();
