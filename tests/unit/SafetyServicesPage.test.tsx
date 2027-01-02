@@ -41,7 +41,20 @@ describe('Safety Services page', () => {
     expect(screen.getByRole('button', { name: 'Before booking' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('provides expanded guidance for privacy, property access and after-service close-out', () => {
+
+  it('switches to the previous topic when page content is swiped right', () => {
+    render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Payments' }));
+    const content = document.querySelector('.simatu-discovery-page-shell__content');
+    expect(content).not.toBeNull();
+
+    fireEvent.touchStart(content as Element, { touches: [{ clientX: 120, clientY: 100 }] });
+    fireEvent.touchEnd(content as Element, { changedTouches: [{ clientX: 230, clientY: 104 }] });
+
+    expect(screen.getByRole('heading', { name: 'Set expectations before work begins' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agreeing the service' })).toHaveAttribute('aria-pressed', 'true');
+  });
+\n  it('provides expanded guidance for privacy, property access and after-service close-out', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Privacy and information' }));
     expect(screen.getByRole('heading', { name: 'Share only what the service needs' })).toBeInTheDocument();
