@@ -10,7 +10,7 @@ import ProviderProfilePage from '../../src/workspaces/client/pages/ProviderProfi
 
 const pages: Array<{ path: string; route?: string; Page: React.ComponentType; title: string }> = [
   { path: '/activity', Page: ActivityHistoryPage, title: 'Recent activity' },
-  { path: '/profile', Page: ClientAccountPages, title: 'My Profile' },
+  { path: '/profile', Page: ClientAccountPages, title: 'Naledi Khumalo' },
   { path: '/safety-services', Page: SafetyServicesPage, title: 'Safety Services' },
   { path: '/providers/cleaning', route: '/providers/:providerId', Page: ProviderProfilePage, title: 'Lerato Cleaning Services' },
   { path: '/missing', Page: NotFound, title: 'Page not found' },
