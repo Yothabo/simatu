@@ -6,7 +6,8 @@ import KineticMoodboard from '../../../systems/homepage/discover/moodboard';
 export default function DiscoveryPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const routeState = location.state as { simatuOpenDiscoveryId?: string; simatuReturnToSaved?: boolean } | null;
+  const routeState = location.state as { simatuOpenDiscovery?: import('../../../systems/homepage/discover/moodboard').MoodboardItem; simatuOpenDiscoveryId?: string; simatuReturnToSaved?: boolean } | null;
+  const initialDiscovery = routeState?.simatuOpenDiscovery;
   const initialDiscoveryId = routeState?.simatuOpenDiscoveryId;
   const returnToSaved = routeState?.simatuReturnToSaved === true;
   const closeOpenedCategory = () => {
@@ -24,6 +25,7 @@ export default function DiscoveryPage() {
         colorReveal
         interactive
         initialDiscoveryId={initialDiscoveryId}
+        initialDiscovery={initialDiscovery}
         onCategoryClose={returnToSaved ? closeOpenedCategory : undefined}
         style={{ width: '100%', height: '100%' }}
       />
