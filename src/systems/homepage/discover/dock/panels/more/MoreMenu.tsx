@@ -2,7 +2,7 @@ import './MoreMenu.css';
 import React from 'react';
 import FloatingDialog from '../../shared/FloatingDialog';
 import { usePageNavigation } from '../../../../../../shared/hooks/usePageNavigation';
-import { FaBookmark, FaUser, FaCog, FaShieldAlt, FaQuestionCircle, FaComments } from 'react-icons/fa';
+import { FaUser, FaShieldAlt, FaQuestionCircle, FaComments } from 'react-icons/fa';
 
 interface MoreMenuProps {
   open: boolean;
@@ -21,13 +21,8 @@ const MoreMenu: React.FC<MoreMenuProps> = ({ open, onClose, anchorRef }) => {
     <FloatingDialog open={open} anchorRef={anchorRef} onClose={onClose} className="simatu-more-menu" ariaLabel="More navigation" width={360}>
       <nav aria-label="More navigation">
         <section className="simatu-more-section">
-          <h2>Your Services</h2>
-          <button type="button" className="simatu-more-link" onClick={() => go('/saved')}><FaBookmark aria-hidden="true" />Saved Services</button>
-        </section>
-        <section className="simatu-more-section">
-          <h2>Your Account</h2>
-          <button type="button" className="simatu-more-link" onClick={() => go('/profile')}><FaUser aria-hidden="true" />My Profile</button>
-          <button type="button" className="simatu-more-link" onClick={() => go('/settings')}><FaCog aria-hidden="true" />Settings</button>
+          <h2>Your account</h2>
+          <button type="button" className="simatu-more-link" onClick={() => go('/profile')}><FaUser aria-hidden="true" />Naledi Khumalo</button>
         </section>
         <section className="simatu-more-section">
           <h2>Safety</h2>
