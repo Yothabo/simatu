@@ -2,6 +2,7 @@ import './ProviderChatThread.css';
 import React from 'react';
 import { FaArrowLeft, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
 import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
+import ProviderAvatar from './ProviderAvatar';
 import type { ProviderChatConversation } from './provider-chat.types';
 
 interface ProviderChatThreadProps {
@@ -18,7 +19,7 @@ export default function ProviderChatThread({ conversation, threadOpen, messageAc
   return (
     <div className={`simatu-conversations-view is-thread ${threadOpen ? 'is-current' : ''}`} aria-hidden={!threadOpen}>
       {conversation && <section className="simatu-conversation-thread" aria-label={conversation.provider + ' conversation'}>
-        <DockPanelHeader title={conversation.provider} leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={onBack} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>} />
+        <DockPanelHeader title={conversation.provider} leading={<div className="simatu-provider-thread-leading"><button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={onBack} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button><ProviderAvatar provider={conversation.provider} avatar={conversation.avatar} /></div>} />
         <DockPanelBody className="simatu-conversation-messages" role="log" ariaLabel="Messages">
           {conversation.messages.map((message) => {
             const editable = message.sender === 'client' && !message.deleted && Boolean(message.createdAt) && Date.now() - (message.createdAt || 0) <= 5 * 60 * 1000;
