@@ -15,7 +15,9 @@ describe('provider profile page', () => {
     const heroImage = screen.getByRole('img', { name: 'Cleaning & Hygiene' });
     expect(heroImage).toHaveAttribute('src', 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85');
     expect(heroImage).toHaveClass('provider-profile-hero__image');
-    expect(screen.getByRole('group', { name: 'Choose a service' })).toBeEmptyDOMElement();
+    const subcategoryCarousel = screen.getByRole('group', { name: 'Provider subcategories' });
+    expect(subcategoryCarousel).toHaveClass('kinetic-moodboard__subcategory-track');
+    expect(subcategoryCarousel).toBeEmptyDOMElement();
     expect(screen.queryByRole('navigation', { name: 'Provider details' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Overview' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Services' })).not.toBeInTheDocument();
@@ -24,7 +26,7 @@ describe('provider profile page', () => {
     expect(screen.queryByRole('button', { name: 'Reviews' })).not.toBeInTheDocument();
   });
 
-  it('keeps the category-style floating controls and centered provider eyebrow', () => {
+  it('keeps the category-style floating controls without a provider eyebrow', () => {
     render(
       <MemoryRouter initialEntries={['/providers/cleaning']}>
         <Routes><Route path="/providers/:providerId" element={<ProviderProfilePage />} /></Routes>
