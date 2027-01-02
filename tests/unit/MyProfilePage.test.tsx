@@ -7,12 +7,21 @@ import { resolve } from 'node:path';
 import MyProfilePage from '../../src/workspaces/client/pages/MyProfilePage';
 
 describe('My Profile page', () => {
-  it('uses the shared category page shell and provides profile sections in the carousel', () => {
+  it('uses the shared page shell with Profile, Preferences and Saved in the account carousel', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
     const carousel = screen.getByRole('group', { name: 'Account' });
-    expect(within(carousel).getAllByRole('button')).toHaveLength(4);
-    expect(within(carousel).getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(carousel).getAllByRole('button')).toHaveLength(3);
+    expect(within(carousel).getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(carousel).queryByRole('button', { name: 'Overview' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the profile focused on identity and essential account details', () => {
+    render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Naledi Khumalo' })).toBeInTheDocument();
+    expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
+    expect(screen.getByText('+27 82 555 0148')).toBeInTheDocument();
+    expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
   });
 
   it('consolidates saved providers and services inside the profile hub', () => {
@@ -23,20 +32,27 @@ describe('My Profile page', () => {
     expect(screen.getByText(/Amara Hair Studio/)).toBeInTheDocument();
   });
 
-  it('opens the preferences section when reached through the former settings route', () => {
+  it('opens Simatu preferences from the former settings route', () => {
     render(<MemoryRouter initialEntries={['/settings']}><MyProfilePage /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Your preferences' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Shape your Simatu experience' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Budget & value' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Location & convenience' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Provider matching' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Updates & offers' })).toBeInTheDocument();
+  });
+
+  it('renders preference options as accessible switches that can be toggled', () => {
+    render(<MemoryRouter initialEntries={['/settings']}><MyProfilePage /></MemoryRouter>);
+    const budgetSwitch = screen.getByRole('switch', { name: 'Prioritise my budget' });
+    expect(budgetSwitch).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(budgetSwitch);
+    expect(budgetSwitch).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText(/preference changes are not saved/i)).toBeInTheDocument();
   });
 
   it('opens the saved section when reached through the former saved route', () => {
     render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Saved for later' })).toBeInTheDocument();
-  });
-
-  it('shows the client name as the page title rather than a generic My Profile label', () => {
-    render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Naledi Khumalo' })).toBeInTheDocument();
-    expect(screen.queryByText('My Profile')).not.toBeInTheDocument();
   });
 
   it('keeps the hero fixed and makes only the page content vertically scrollable', () => {
