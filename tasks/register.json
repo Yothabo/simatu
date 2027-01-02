@@ -510,6 +510,19 @@
             "src/workspaces/client/pages/ProviderProfilePage.tsx",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Removed the Service provider eyebrow from the floating toolbar and restored the category page's shared SubcategoryTrack component on the provider hero. The carousel is intentionally empty (items=[]) until provider subcategories are defined, preserving category-page positioning, styling and scroll behaviour without fabricating subcategories. Updated regression tests to assert the empty shared carousel and absence of the eyebrow.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T15:25:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider eyebrow removed and shared empty subcategory carousel restored; CI pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfileToolbar.tsx",
+            "src/workspaces/client/pages/ProviderProfileToolbar.css",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -570,7 +583,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T15:05:00+02:00",
+      "updatedAt": "2027-01-02T15:25:00+02:00",
       "dependsOn": []
     },
     {
