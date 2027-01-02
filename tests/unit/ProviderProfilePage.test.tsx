@@ -1,22 +1,39 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import ProviderProfilePage from '../../src/workspaces/client/pages/ProviderProfilePage';
 
 describe('provider profile page', () => {
-  it('renders the selected provider identity and honest profile availability states', () => {
+  it('uses the category-detail composition with provider identity and detail chips', () => {
     render(
       <MemoryRouter initialEntries={['/providers/cleaning']}>
         <Routes><Route path="/providers/:providerId" element={<ProviderProfilePage />} /></Routes>
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Lerato Cleaning Services' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Provider details' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Services' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gallery' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Availability' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reviews' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Services' }));
+    expect(screen.getByRole('button', { name: 'Services' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('heading', { name: 'Services' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Availability' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Reviews' })).toBeInTheDocument();
-    expect(screen.getByText(/No ratings are displayed until then/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'About' })).not.toBeInTheDocument();
+  });
+
+  it('provides the same floating back and action controls as the category hero', () => {
+    render(
+      <MemoryRouter initialEntries={['/providers/cleaning']}>
+        <Routes><Route path="/providers/:providerId" element={<ProviderProfilePage />} /></Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View bookings' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Share provider profile' })).toBeInTheDocument();
   });
 
   it('shows an unavailable state for an unknown provider', () => {
@@ -25,6 +42,6 @@ describe('provider profile page', () => {
         <Routes><Route path="/providers/:providerId" element={<ProviderProfilePage />} /></Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'Profile unavailable' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Provider unavailable' })).toBeInTheDocument();
   });
 });
