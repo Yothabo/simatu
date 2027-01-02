@@ -1,12 +1,19 @@
 .simatu-my-profile{width:min(100%,920px);margin:0 auto;display:flex;flex-direction:column;gap:var(--hp-size-20)}
+.simatu-my-profile__identity{display:flex;align-items:center;gap:var(--hp-size-14);padding:var(--hp-size-16) 0}
+.simatu-my-profile__avatar{display:grid;place-items:center;flex:0 0 auto;width:var(--hp-size-56);height:var(--hp-size-56);border-radius:50%;background:var(--simatu-color-surface);color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold);letter-spacing:-.04em}
+.simatu-my-profile__identity-copy{min-width:0;display:flex;flex-direction:column;gap:var(--hp-size-4)}
+.simatu-my-profile__identity-copy h2{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-lg);font-weight:var(--simatu-font-weight-semibold);letter-spacing:-.025em}
+.simatu-my-profile__identity-copy p{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm)}
 .simatu-my-profile__intro{display:flex;flex-direction:column;gap:var(--hp-size-8)}
-.simatu-my-profile__eyebrow{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);font-weight:var(--simatu-font-weight-semibold);letter-spacing:.12em}
 .simatu-my-profile__intro h2{margin:0;color:var(--simatu-color-text);font-size:clamp(20px,2.4vw,28px);font-weight:var(--simatu-font-weight-semibold);letter-spacing:-.025em}
-.simatu-my-profile__intro>p:last-child{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.55}
+.simatu-my-profile__intro>p{max-width:680px;margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.55}
 .simatu-my-profile__fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hp-size-12)}
-.simatu-my-profile__field{display:flex;flex-direction:column;justify-content:space-between;gap:var(--hp-size-14);min-height:112px;padding:var(--hp-size-18);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
-.simatu-my-profile__field h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold)}
-.simatu-my-profile__field p{margin:var(--hp-size-6) 0 0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.5}
-.simatu-my-profile__field>span{color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm)}
-.simatu-my-profile__note{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.5}
+.simatu-my-profile__field{display:flex;flex-direction:column;justify-content:space-between;gap:var(--hp-size-14);min-width:0;min-height:112px;padding:var(--hp-size-18);border:1px solid var(--simatu-color-border);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-my-profile__field-copy{display:flex;flex-direction:column;gap:var(--hp-size-6)}
+.simatu-my-profile__field h3,.simatu-my-profile__privacy h3{margin:0;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);font-weight:var(--simatu-font-weight-semibold)}
+.simatu-my-profile__field p{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-xs);line-height:1.5}
+.simatu-my-profile__field>span{overflow-wrap:anywhere;color:var(--simatu-color-text);font-size:var(--simatu-font-size-sm);line-height:1.45}
+.simatu-my-profile__privacy{display:flex;flex-direction:column;gap:var(--hp-size-8);padding:var(--hp-size-18);border-radius:var(--simatu-radius-lg);background:var(--simatu-color-surface)}
+.simatu-my-profile__privacy p,.simatu-my-profile__sample-note{margin:0;color:var(--simatu-color-text-secondary);font-size:var(--simatu-font-size-sm);line-height:1.6}
+.simatu-my-profile__sample-note{font-size:var(--simatu-font-size-xs)}
 @media(max-width:640px){.simatu-my-profile__fields{grid-template-columns:minmax(0,1fr)}.simatu-my-profile__field{min-height:96px}}
