@@ -472,6 +472,18 @@
             "src/workspaces/client/pages/ProviderProfileToolbar.css",
             "tests/unit/ProviderProfilePage.test.tsx"
           ]
+        },
+        {
+          "note": "Corrected the provider hero to match the category hero's exact 16:9 image area at desktop and mobile. Removed the provider-only 4:5 mobile override, minimum height and maximum height constraints. Provider hero now uses the corresponding service-category cover image as a fallback (individual provider avatar takes precedence when present), with object-fit cover. Added a regression assertion for the cleaning provider's service image.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T14:15:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; provider hero aspect ratio and image aligned to category hero; CI pending",
+          "changedFiles": [
+            "src/workspaces/client/pages/ProviderProfilePage.tsx",
+            "src/workspaces/client/pages/ProviderProfilePage.css",
+            "tests/unit/ProviderProfilePage.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -532,7 +544,7 @@
       "finalDiffReviewed": false,
       "outstanding": [],
       "createdAt": "2026-12-12T18:22:41.406Z",
-      "updatedAt": "2027-01-02T13:55:00+02:00",
+      "updatedAt": "2027-01-02T14:15:00+02:00",
       "dependsOn": []
     },
     {
