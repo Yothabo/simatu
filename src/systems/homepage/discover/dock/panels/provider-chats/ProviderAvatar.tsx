@@ -10,7 +10,7 @@ interface ProviderAvatarProps {
 export default function ProviderAvatar({ provider, avatar, className = '' }: ProviderAvatarProps) {
   const initials = provider
     .trim()
-    .split(/\\s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => Array.from(part)[0]?.toLocaleUpperCase() || '')
