@@ -83,7 +83,6 @@ const KineticMoodboard: React.FC<KineticMoodboardProps> = ({
     selectedSubcategory,
     carouselEntrySubcategory,
     setSelectedSubcategory,
-    selectCategory,
     returnToMoodboard,
     openDiscovery,
   } = useMoodboardNavigation({
