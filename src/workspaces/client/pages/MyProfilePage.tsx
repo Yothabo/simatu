@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DiscoveryPageShell, type SubcategoryCarouselItem } from '../../../design-system';
 import { usePageNavigation } from '../../../shared/hooks/usePageNavigation';
@@ -123,6 +123,9 @@ export default function MyProfilePage() {
   const { goBack } = usePageNavigation('/');
   const routeSection = location.pathname === '/saved' ? 'saved' : location.pathname === '/settings' ? 'preferences' : 'profile';
   const [activeSection, setActiveSection] = useState(routeSection);
+  useEffect(() => {
+    setActiveSection(routeSection);
+  }, [routeSection]);
   const [choices, setChoices] = useState<Record<ChoiceId, string>>({
     budgetApproach: 'balanced',
     travelRange: '20',
