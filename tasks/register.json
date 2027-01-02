@@ -2328,7 +2328,7 @@
           ]
         },
         {
-          "note": "Audited the shared page shell against the actual Moodboard category implementation. Corrected its hero from 16:9 to the category's 45dvh height at all breakpoints and aligned the title baseline. Centralized the toolbar action-group elevation token. Added component state documentation. Migrated NotFound to the category shell and origin-aware back navigation; added design-system adoption coverage. CI pending.",
+          "note": "Audited the shared page shell against the actual Moodboard category implementation. Corrected its hero from 16:9 to the category's 45dvh height at all breakpoints and aligned the title baseline. Centralized the toolbar action-group elevation token. Added component state documentation. Migrated NotFound to the category shell and origin-aware back navigation; added design-system adoption coverage. CI pending. Navigation now prioritizes the explicitly recorded origin over intermediate browser-history entries; Activity tabs preserve the origin state. Added regression coverage for a page opened from an origin, switched to an internal tab, and then closed.",
           "stage": "implement",
           "createdAt": "2027-01-02T18:05:00+02:00",
           "branch": "codex/simatu-work",
@@ -2338,8 +2338,11 @@
             "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.states.md",
             "src/design-system/components/PageToolbar/PageToolbar.css",
             "src/design-system/components/PageToolbar/PageToolbar.states.md",
-            "src/pages/NotFound.tsx",
             "src/pages/NotFound.css",
+            "src/pages/NotFound.tsx",
+            "src/shared/hooks/usePageNavigation.ts",
+            "src/workspaces/client/pages/ActivityHistoryPage.tsx",
+            "tests/unit/AppNavigationPersistence.test.tsx",
             "tests/unit/ClientPageDesignSystem.test.tsx"
           ]
         }
@@ -2683,7 +2686,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T18:05:00+02:00",
+      "updatedAt": "2027-01-02T18:12:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
