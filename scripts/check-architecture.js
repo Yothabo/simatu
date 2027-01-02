@@ -133,7 +133,9 @@ for (const file of collectFiles(path.join(sourceRoot, 'shared'))) {
 // App composition registers client and admin workspaces through their public entrypoints.
 const appPath = path.join(sourceRoot, 'app', 'App.tsx');
 const appSource = exists('src/app/App.tsx') ? fs.readFileSync(appPath, 'utf8') : '';
-if (!/path="\/"\s+element=\{<DiscoveryPage\s*\/>\}/.test(appSource) ||
+const hasRoutedDiscovery = /path="\/"\s+element=\{<DiscoveryPage\s*\/>\}/.test(appSource);
+const hasPersistentDiscovery = appSource.includes('<DiscoveryPage />') && /path="\/"\s+element=\{null\}/.test(appSource);
+if ((!hasRoutedDiscovery && !hasPersistentDiscovery) ||
     !/path="\/admin"/.test(appSource) ||
     !/path="\/update-password"/.test(appSource)) {
   errors.push('App routes must retain client discovery, admin and password recovery.');
