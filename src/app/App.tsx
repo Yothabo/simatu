@@ -38,7 +38,7 @@ function RouteLoadingFallback() {
   );
 }
 
-function AppRoutes() {
+export function AppRoutes() {
   const { pathname } = useLocation();
   const isStandaloneRoute = pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/update-password';
   const showPersistentClientHome = !isStandaloneRoute;
