@@ -47,8 +47,6 @@ export default function ProviderProfilePage() {
     );
   }
 
-  const initials = provider.provider.trim().split(/\\s+/).slice(0, 2).map((part) => Array.from(part)[0]?.toLocaleUpperCase() || '').join('');
-
   return (
     <main className="provider-profile-page">
       <section className="provider-profile-hero" aria-labelledby="provider-profile-name">
