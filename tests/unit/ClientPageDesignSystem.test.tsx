@@ -8,11 +8,11 @@ import SafetyServicesPage from '../../src/workspaces/client/pages/SafetyServices
 import NotFound from '../../src/pages/NotFound';
 import ProviderProfilePage from '../../src/workspaces/client/pages/ProviderProfilePage';
 
-const pages: Array<{ path: string; Page: React.ComponentType; title: string }> = [
+const pages: Array<{ path: string; route?: string; Page: React.ComponentType; title: string }> = [
   { path: '/activity', Page: ActivityHistoryPage, title: 'Recent activity' },
   { path: '/profile', Page: ClientAccountPages, title: 'My Profile' },
   { path: '/safety-services', Page: SafetyServicesPage, title: 'Safety Services' },
-  { path: '/providers/cleaning', Page: ProviderProfilePage, title: 'Lerato Cleaning Services' },
+  { path: '/providers/cleaning', route: '/providers/:providerId', Page: ProviderProfilePage, title: 'Lerato Cleaning Services' },
   { path: '/missing', Page: NotFound, title: 'Page not found' },
 ];
 
@@ -20,7 +20,7 @@ describe('client page design-system adoption', () => {
   it.each(pages)('$path uses the shared category page shell', ({ path, Page, title }) => {
     render(
       <MemoryRouter initialEntries={[path]}>
-        <Routes><Route path={path} element={<Page />} /></Routes>
+        <Routes><Route path={pages.find((item) => item.path === path)?.route || path} element={<Page />} /></Routes>
       </MemoryRouter>,
     );
 
