@@ -54,7 +54,8 @@ describe('Safety Services page', () => {
     expect(screen.getByRole('heading', { name: 'Set expectations before work begins' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Agreeing the service' })).toHaveAttribute('aria-pressed', 'true');
   });
-\n  it('provides expanded guidance for privacy, property access and after-service close-out', () => {
+
+  it('provides expanded guidance for privacy, property access and after-service close-out', () => {
     render(<MemoryRouter initialEntries={['/safety-services']}><SafetyServicesPage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Privacy and information' }));
     expect(screen.getByRole('heading', { name: 'Share only what the service needs' })).toBeInTheDocument();
