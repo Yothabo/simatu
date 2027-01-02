@@ -1,6 +1,6 @@
 import './ProviderChatMenu.css';
 import React from 'react';
-import { usePageNavigation } from '../../../../../shared/hooks/usePageNavigation';
+import { usePageNavigation } from '../../../../../../shared/hooks/usePageNavigation';
 import { FaCalendarCheck, FaFlag, FaTrash, FaUser } from 'react-icons/fa';
 import FloatingDialog from '../../shared/FloatingDialog';
 
