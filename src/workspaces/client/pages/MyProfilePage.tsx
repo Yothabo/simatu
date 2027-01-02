@@ -312,7 +312,7 @@ export default function MyProfilePage() {
                   <span>Profile photo</span>
                 </div>
                 <div className="simatu-my-profile__avatar" aria-label="Profile photo">
-                  {profilePhoto ? <img src={profilePhoto} alt="" /> : <span>NK</span>}
+                  {profilePhoto ? <img src={profilePhoto} alt="" /> : <svg className="simatu-my-profile__avatar-add" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>}
                 </div>
                 <input ref={photoInputRef} className="simatu-my-profile__photo-input" type="file" accept="image/*" aria-label="Choose profile photo" onClick={(event) => event.stopPropagation()} onChange={(event) => {
                   const file = event.target.files?.[0];
