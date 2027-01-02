@@ -24,8 +24,10 @@ describe('My Profile page', () => {
     expect(screen.getAllByText('Naledi Khumalo')).toHaveLength(1);
     expect(screen.getByText('NK')).toBeInTheDocument();
     expect(screen.getByText('Profile photo')).toBeInTheDocument();
-    expect(document.querySelector('.simatu-my-profile__profile-photo-card .simatu-my-profile__avatar')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit profile photo' })).toBeInTheDocument();
+    const photoCard = document.querySelector('.simatu-my-profile__profile-photo-card');
+    expect(photoCard?.querySelector('.simatu-my-profile__avatar')).toBeInTheDocument();
+    expect(within(photoCard as HTMLElement).getByRole('button', { name: 'Edit profile photo' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-discovery-page-shell__hero [aria-label="Edit profile photo"]')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Choose profile photo')).toHaveAttribute('accept', 'image/*');
     expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
     expect(screen.getByText('+27 82 555 0148')).toBeInTheDocument();
