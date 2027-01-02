@@ -31,7 +31,7 @@ describe('provider profile page', () => {
         <Routes><Route path="/providers/:providerId" element={<ProviderProfilePage />} /></Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to Moodboard' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'View bookings' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Share provider profile' })).toBeInTheDocument();
   });
