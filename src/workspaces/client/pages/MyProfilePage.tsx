@@ -294,6 +294,7 @@ export default function MyProfilePage() {
       heroAlt={hero.alt}
       onBack={goBack}
       backLabel="Back to previous page"
+      contentClassName="simatu-account-swipe"
       showSubcategoryCarousel={false}
       subcategories={PROFILE_SECTIONS}
       subcategoryLabel="Account"
