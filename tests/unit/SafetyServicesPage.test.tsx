@@ -24,7 +24,7 @@ describe('Safety Services page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Payments' }));
     expect(screen.getByRole('heading', { name: 'Pay with a clear record' })).toBeInTheDocument();
-    expect(screen.getByText('Independently check the recipient and payment details. Be cautious if bank details change unexpectedly.')).toBeInTheDocument();
+    expect(screen.getByText(/Check the recipient and payment details independently\. Be especially cautious if bank details change unexpectedly/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Payments' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Choosing a provider' })).toHaveAttribute('aria-pressed', 'false');
   });
