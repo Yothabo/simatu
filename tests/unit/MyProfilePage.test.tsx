@@ -23,7 +23,8 @@ describe('My Profile page', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getAllByText('Naledi Khumalo')).toHaveLength(1);
     expect(screen.getByText('NK')).toBeInTheDocument();
-    expect(document.querySelector('.simatu-my-profile__avatar')).toBeInTheDocument();
+    expect(screen.getByText('Profile photo')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-my-profile__profile-photo-card .simatu-my-profile__avatar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit profile photo' })).toBeInTheDocument();
     expect(screen.getByLabelText('Choose profile photo')).toHaveAttribute('accept', 'image/*');
     expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
