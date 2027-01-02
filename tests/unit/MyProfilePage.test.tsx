@@ -10,13 +10,20 @@ import DiscoveryPage from '../../src/workspaces/client/pages/DiscoveryPage';
 import { DISCOVERY_MARKETS, DISCOVERY_SUBCATEGORIES } from '../../src/systems/homepage/discover/discovery-taxonomy';
 
 describe('My Profile page', () => {
-  it('uses the shared page shell with Profile, Preferences and Saved in the account carousel', () => {
+  it('uses directional swiping to move between Profile, Preferences and Saved', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
-    const carousel = screen.getByRole('group', { name: 'Account' });
-    expect(within(carousel).getAllByRole('button')).toHaveLength(3);
-    expect(within(carousel).getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(carousel).queryByRole('button', { name: 'Overview' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Account' })).not.toBeInTheDocument();
+    const content = document.querySelector('.simatu-discovery-page-shell__content') as HTMLElement;
+    fireEvent.touchStart(content, { touches: [{ identifier: 1, clientX: 220, clientY: 120 }] });
+    fireEvent.touchEnd(content, { changedTouches: [{ identifier: 1, clientX: 100, clientY: 124 }] });
+    expect(screen.getByRole('heading', { name: 'Finding the right service' })).toBeInTheDocument();
+    expect(document.querySelector('.simatu-my-profile')).toHaveClass('simatu-my-profile--forward');
+
+    fireEvent.touchStart(content, { touches: [{ identifier: 1, clientX: 100, clientY: 120 }] });
+    fireEvent.touchEnd(content, { changedTouches: [{ identifier: 1, clientX: 220, clientY: 124 }] });
+    expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-my-profile')).toHaveClass('simatu-my-profile--backward');
   });
 
   it('keeps the profile focused on identity and essential account details', () => {
