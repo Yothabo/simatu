@@ -31,7 +31,7 @@ describe('My Profile page', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
     const moodboard = screen.getByRole('region', { name: 'Saved categories' });
-    expect(within(moodboard).getByRole('button', { name: savedCategory.category })).toHaveClass('kinetic-moodboard__tile');
+    expect(within(moodboard).getByRole('button', { name: savedCategory.title })).toHaveClass('kinetic-moodboard__tile');
     expect(within(moodboard).queryByText(savedCategory.title)).not.toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
   });
