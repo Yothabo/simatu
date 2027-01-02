@@ -22,8 +22,10 @@ describe('My Profile page', () => {
   it('keeps the profile focused on identity and essential account details', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getAllByText('Naledi Khumalo')).toHaveLength(1);
-    expect(screen.queryByText('NK')).not.toBeInTheDocument();
-    expect(document.querySelector('.simatu-my-profile__avatar')).not.toBeInTheDocument();
+    expect(screen.getByText('NK')).toBeInTheDocument();
+    expect(document.querySelector('.simatu-my-profile__avatar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit profile photo' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Choose profile photo')).toHaveAttribute('accept', 'image/*');
     expect(screen.getByText('naledi.khumalo@example.com')).toBeInTheDocument();
     expect(screen.getByText('+27 82 555 0148')).toBeInTheDocument();
     expect(screen.queryByText('Preferred area')).not.toBeInTheDocument();
@@ -31,15 +33,23 @@ describe('My Profile page', () => {
     expect(screen.queryByText(/manage your saved services/i)).not.toBeInTheDocument();
   });
 
-  it('allows the client to edit the mobile number in Profile', () => {
+  it('places pen actions beside email and mobile titles and edits both values', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Edit mobile number' }));
-    const input = screen.getByRole('textbox', { name: 'Mobile number' });
-    fireEvent.change(input, { target: { value: '+27 83 123 4567' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save number' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit email' }));
+    const emailInput = screen.getByRole('textbox', { name: 'Email' });
+    fireEvent.change(emailInput, { target: { value: 'naledi.new@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('naledi.new@example.com')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit mobile' }));
+    const mobileInput = screen.getByRole('textbox', { name: 'Mobile' });
+    fireEvent.change(mobileInput, { target: { value: '+27 83 123 4567' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByText('+27 83 123 4567')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'Mobile number' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit email' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit mobile' })).not.toBeInTheDocument();
   });
+
 
   it('starts with no saved categories instead of fabricated Saved content', () => {
     localStorage.removeItem('simatu-saved-discoveries');
