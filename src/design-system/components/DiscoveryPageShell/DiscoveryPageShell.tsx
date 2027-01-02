@@ -14,6 +14,8 @@ export interface DiscoveryPageShellProps {
   subcategoryLabel?: string;
   showSubcategoryCarousel?: boolean;
   showEmptyTrack?: boolean;
+  selectedSubcategoryId?: string | null;
+  onSubcategorySelect?: (id: string) => void;
   children?: React.ReactNode;
   contentClassName?: string;
 }
@@ -21,7 +23,7 @@ export interface DiscoveryPageShellProps {
 export default function DiscoveryPageShell({
   title, heroImage, heroAlt = '', onBack, backLabel = 'Go back', actions = [],
   subcategories, subcategoryLabel = 'Subcategories', showSubcategoryCarousel = false,
-  showEmptyTrack = false, children, contentClassName = '',
+  showEmptyTrack = false, selectedSubcategoryId = null, onSubcategorySelect, children, contentClassName = '',
 }: DiscoveryPageShellProps) {
   return (
     <main className="simatu-discovery-page-shell">
@@ -34,6 +36,8 @@ export default function DiscoveryPageShell({
             items={subcategories || []}
             ariaLabel={subcategoryLabel}
             showEmptyTrack={showEmptyTrack}
+            selectedId={selectedSubcategoryId}
+            onSelect={onSubcategorySelect}
           />
         )}
         <h1 id="simatu-discovery-page-title" className="simatu-discovery-page-shell__title">{title}</h1>
