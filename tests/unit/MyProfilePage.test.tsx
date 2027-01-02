@@ -19,7 +19,14 @@ describe('My Profile page', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Addresses' }));
     expect(screen.getByRole('heading', { name: 'Addresses' })).toBeInTheDocument();
-    expect(screen.getAllByText('No address added')).toHaveLength(2);
+    expect(screen.getByText('Not added')).toBeInTheDocument();
+  });
+
+  it('shows a distinct client identity and sample account information', () => {
+    render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Naledi Khumalo' })).toBeInTheDocument();
+    expect(screen.getByText('Client account · Johannesburg')).toBeInTheDocument();
+    expect(screen.getByText(/Sample client information for UI review only/)).toBeInTheDocument();
   });
 
   it('keeps the hero fixed and makes only the page content vertically scrollable', () => {
