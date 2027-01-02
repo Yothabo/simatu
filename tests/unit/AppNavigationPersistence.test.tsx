@@ -21,8 +21,8 @@ function DetailTabPage() {
 }
 
 function DetailWithTabPage() {
-  const { openPage } = usePageNavigation('/');
-  return <main><h1>Detail page</h1><button type="button" onClick={() => openPage('/detail/tab')}>Open nested page</button></main>;
+  const { openPage, goBack } = usePageNavigation('/');
+  return <main><h1>Detail page</h1><button type="button" onClick={() => openPage('/detail/tab')}>Open nested page</button><button type="button" onClick={goBack}>Close detail</button></main>;
 }
 
 function HomePage() {
@@ -63,6 +63,8 @@ describe('origin-preserving page navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open detail' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open nested page' }));
     expect(screen.getByRole('heading', { name: 'Detail tab' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
+    expect(screen.getByRole('heading', { name: 'Detail page' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
     expect(screen.getByRole('heading', { name: 'Origin page' })).toBeInTheDocument();
   });
