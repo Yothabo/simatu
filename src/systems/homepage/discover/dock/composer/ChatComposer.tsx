@@ -55,7 +55,7 @@ const ChatComposer: React.FC<ChatComposerProps> = ({
 
   return (
     <DockPanelFooter
-      className={`simatu-request-area ${dockPanelOpen ? 'is-dock-panel' : ''} ${panelReserved ? 'is-panel-reserved' : ''}`}
+      className={`simatu-request-area ${dockPanelOpen ? 'is-dock-panel' : ''} ${conversationHistoryOpen && chatThreadOpen ? 'is-provider-chat-composer' : ''} ${panelReserved ? 'is-panel-reserved' : ''}`}
       ariaHidden={panelReserved || (conversationHistoryOpen && !chatThreadOpen)}
     >
       <div className={`simatu-request-row is-chat-composer ${editingChatMessageId ? 'is-editing' : ''}`} role="group" aria-label="Let me help you">
