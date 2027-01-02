@@ -74,3 +74,5 @@
 .simatu-my-profile__profile-photo-card[role=button]{cursor:pointer}
 .simatu-my-profile__profile-detail[role=button]:focus-visible,
 .simatu-my-profile__profile-photo-card[role=button]:focus-visible{outline:2px solid var(--simatu-color-focus);outline-offset:3px}
+
+.simatu-my-profile__avatar-add{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
