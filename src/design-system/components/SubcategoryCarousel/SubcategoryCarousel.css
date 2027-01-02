@@ -1,0 +1,66 @@
+.simatu-subcategory-carousel{
+  position:absolute;
+  z-index:10;
+  right:0;
+  bottom:var(--simatu-size-subcategory-offset);
+  left:0;
+  display:flex;
+  align-items:center;
+  gap:var(--simatu-space-2);
+  width:100%;
+  min-height:var(--simatu-size-subcategory-track);
+  padding:0 var(--simatu-space-4);
+  box-sizing:border-box;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x pan-y;
+  transform:none;
+  transition:none;
+  will-change:auto;
+}
+.simatu-subcategory-carousel::-webkit-scrollbar{display:none}
+.simatu-subcategory-carousel__item,
+.simatu-subcategory-carousel__empty-track{
+  flex:0 0 auto;
+  min-height:var(--simatu-size-subcategory-track);
+  box-sizing:border-box;
+  border:var(--hp-border-width) solid color-mix(in srgb,var(--simatu-color-border-strong) 70%,transparent);
+  border-radius:var(--simatu-radius-pill);
+  background:var(--simatu-color-canvas);
+  color:var(--simatu-color-text);
+  box-shadow:0 3px 14px color-mix(in srgb,var(--simatu-color-canvas) 72%,transparent);
+}
+.simatu-subcategory-carousel__item{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:var(--simatu-size-subcategory-chip-min-width);
+  padding:0 var(--simatu-space-4);
+  font:var(--hp-font-weight-medium) var(--hp-font-size-sm)/1 var(--simatu-font-family);
+  white-space:nowrap;
+  cursor:pointer;
+  transform:scaleX(1);
+  transform-origin:center;
+  will-change:transform;
+  transition:transform .24s cubic-bezier(.2,.7,.2,1),background-color var(--simatu-motion-fast) ease,color var(--simatu-motion-fast) ease;
+}
+.simatu-subcategory-carousel__empty-track{
+  display:block;
+  width:var(--simatu-size-subcategory-empty-track);
+  pointer-events:none;
+}
+.simatu-subcategory-carousel__item[aria-pressed=true]{
+  border-color:var(--simatu-color-text);
+  background:var(--simatu-color-text);
+  color:var(--simatu-color-canvas);
+}
+.simatu-subcategory-carousel__item:focus-visible{
+  outline:2px solid var(--simatu-color-focus);
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  .simatu-subcategory-carousel__item{transition:none}
+}
