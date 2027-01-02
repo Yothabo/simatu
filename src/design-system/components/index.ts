@@ -1,9 +1,5 @@
-// Admin Design System - public API.
-// Consumers import from this file only:
-//
-//   import { AdminCard, AdminText } from '../../../design-system/components';
-//
-// Components are added here as they land.
+// Central Simatu design-system public API.
+// Cross-workspace components and specialised Admin components are exported here.
 
 export { AdminCard } from './AdminCard';
 export { AdminSectionHeader } from './AdminSectionHeader';
@@ -20,7 +16,6 @@ export { AdminText } from './AdminText';
 
 export { SubcategoryCarousel } from './SubcategoryCarousel';
 export type { SubcategoryCarouselItem, SubcategoryCarouselProps } from './SubcategoryCarousel';
-
 export { PageToolbar } from './PageToolbar';
 export type { PageToolbarAction, PageToolbarProps } from './PageToolbar';
 export { DiscoveryPageShell } from './DiscoveryPageShell';
