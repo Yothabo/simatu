@@ -17,4 +17,6 @@ export { AdminInput } from './AdminInput';
 export { AdminTextarea } from './AdminTextarea';
 export { AdminSelect } from './AdminSelect';
 export { AdminText } from './AdminText';
-\nexport { SubcategoryCarousel } from './SubcategoryCarousel';\nexport type { SubcategoryCarouselItem, SubcategoryCarouselProps } from './SubcategoryCarousel';\n
+
+export { SubcategoryCarousel } from './SubcategoryCarousel';
+export type { SubcategoryCarouselItem, SubcategoryCarouselProps } from './SubcategoryCarousel';
