@@ -2345,6 +2345,20 @@
             "tests/unit/AppNavigationPersistence.test.tsx",
             "tests/unit/ClientPageDesignSystem.test.tsx"
           ]
+        },
+        {
+          "note": "Corrected the shared page hero after checking the final category CSS cascade: the actual category hero uses aspect-ratio 16/9, because a later normal-flow rule overrides the earlier 45dvh viewport rule. Updated the shared shell and mobile rule to 16:9 and corrected component state documentation. Hardened usePageNavigation.openPage to preserve the first recorded origin across nested opens rather than replacing it with the current detail page. Added a regression test that opens a nested page with openPage and verifies close returns to the original route. Added provider profile to shared-shell adoption coverage. This is a correction to the previous checkpoint's 45dvh statement; the 16:9 geometry is authoritative.",
+          "stage": "implement",
+          "createdAt": "2027-01-02T18:20:00+02:00",
+          "branch": "codex/simatu-work",
+          "gitStatus": "codex/simatu-work; final category hero geometry and first-origin navigation invariant corrected; CI pending",
+          "changedFiles": [
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.css",
+            "src/design-system/components/DiscoveryPageShell/DiscoveryPageShell.states.md",
+            "src/shared/hooks/usePageNavigation.ts",
+            "tests/unit/AppNavigationPersistence.test.tsx",
+            "tests/unit/ClientPageDesignSystem.test.tsx"
+          ]
         }
       ],
       "changedFiles": [
@@ -2686,7 +2700,7 @@
         "Select the AI provider/model and request-scoped orchestration configuration; deterministic discovery must remain independent of AI availability."
       ],
       "createdAt": "2027-01-01T09:00:00.000+02:00",
-      "updatedAt": "2027-01-02T18:12:00+02:00",
+      "updatedAt": "2027-01-02T18:20:00+02:00",
       "activatedAt": "2027-01-01T09:00:00.000+02:00",
       "pauseHistory": [],
       "scopeAmendments": [
