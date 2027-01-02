@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { usePageNavigation } from '../../src/shared/hooks/usePageNavigation';
 
@@ -21,8 +21,8 @@ function DetailTabPage() {
 }
 
 function DetailWithTabPage() {
-  const { location } = usePageNavigation('/');
-  return <main><h1>Detail page</h1><Link to="/detail/tab" state={location.state}>Change tab</Link></main>;
+  const { openPage } = usePageNavigation('/');
+  return <main><h1>Detail page</h1><button type="button" onClick={() => openPage('/detail/tab')}>Open nested page</button></main>;
 }
 
 function HomePage() {
@@ -61,7 +61,7 @@ describe('origin-preserving page navigation', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Open detail' }));
-    fireEvent.click(screen.getByRole('link', { name: 'Change tab' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open nested page' }));
     expect(screen.getByRole('heading', { name: 'Detail tab' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close detail' }));
     expect(screen.getByRole('heading', { name: 'Origin page' })).toBeInTheDocument();
