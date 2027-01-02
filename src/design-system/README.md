@@ -33,3 +33,10 @@ Do not create parallel token sets. When an existing component uses literal visua
 - The consuming page supplies items and callbacks. The component owns positioning, scrolling, chip states, focus treatment and empty-track geometry.
 - Use `showEmptyTrack` when a page needs the carousel rail visible before subcategory data exists. It renders no labels or selectable placeholder items.
 - Do not add page-specific CSS to reposition or restyle the carousel. Place it inside a positioned hero/surface and use the shared component contract.
+
+## Category-based page composition
+
+- `DiscoveryPageShell` is the canonical full-page composition for client-facing pages: full-bleed 16:9 image hero, bottom fade, floating `PageToolbar`, optional global `SubcategoryCarousel`, title placement and shared content surface.
+- Category detail views use the same `PageToolbar` primitive through `CategoryToolbar`; standalone pages use `DiscoveryPageShell`. Do not recreate toolbar geometry or hero gradients in page-local CSS.
+- Use `usePageNavigation` from `src/shared/hooks/usePageNavigation` for back navigation. It returns to the actual history origin and falls back to the Moodboard only for direct-entry routes.
+- The client Moodboard is intentionally kept mounted beneath client pages. Page navigation must not remount the discovery root or reset its category, scroll, and dock state.
