@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -96,6 +96,23 @@ describe('My Profile page', () => {
     expect(screen.getByRole('region', { name: 'Saved categories' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: savedCategory.category })).not.toBeInTheDocument();
     localStorage.removeItem('simatu-saved-discoveries');
+  });
+
+  it('resynchronises the account carousel when the same page instance receives a new route', () => {
+    function RouteControls() {
+      const navigate = useNavigate();
+      return <button type="button" onClick={() => navigate('/saved')}>Open Saved route</button>;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/profile']}>
+        <RouteControls />
+        <Routes><Route path="*" element={<MyProfilePage />} /></Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('+27 82 555 0148')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Saved route' }));
+    expect(screen.getByRole('region', { name: 'Saved categories' })).toBeInTheDocument();
   });
 
   it('opens the saved section when reached through the former saved route', () => {
