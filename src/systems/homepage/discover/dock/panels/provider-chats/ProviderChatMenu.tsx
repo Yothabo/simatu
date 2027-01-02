@@ -1,30 +1,43 @@
 import './ProviderChatMenu.css';
 import React from 'react';
-import { FaTrash, FaUser, FaTimes } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import { FaCalendarCheck, FaFlag, FaTrash, FaUser } from 'react-icons/fa';
 import FloatingDialog from '../../shared/FloatingDialog';
 
 interface ProviderChatMenuProps {
   open: boolean;
   anchorRef: { current: HTMLElement | null };
+  providerId: string;
   onClose: () => void;
-  onDeleteChat: () => void;
+  onReport: () => void;
+  onDelete: () => void;
 }
 
-export default function ProviderChatMenu({ open, anchorRef, onClose, onDeleteChat }: ProviderChatMenuProps) {
+export default function ProviderChatMenu({ open, anchorRef, providerId, onClose, onReport, onDelete }: ProviderChatMenuProps) {
+  const navigate = useNavigate();
+  const go = (path: string) => {
+    onClose();
+    navigate(path);
+  };
+
   return (
-    <FloatingDialog open={open} anchorRef={anchorRef} onClose={onClose} className="simatu-provider-chat-menu" ariaLabel="Chat options" width={236} gap={8}>
-      <nav aria-label="Chat options" className="simatu-provider-chat-menu-items">
-        <button type="button" className="simatu-provider-chat-menu-item" disabled title="Provider profiles will be available when provider profile pages are implemented">
+    <FloatingDialog open={open} anchorRef={anchorRef} onClose={onClose} className="simatu-provider-chat-menu" ariaLabel="Provider chat actions" width={248} gap={8}>
+      <nav aria-label="Provider chat actions" className="simatu-provider-chat-menu-items">
+        <button type="button" className="simatu-provider-chat-menu-item" onClick={() => go('/providers/' + encodeURIComponent(providerId))}>
           <FaUser aria-hidden="true" />
-          <span>Visit provider profile</span>
+          <span>Visit profile</span>
         </button>
-        <button type="button" className="simatu-provider-chat-menu-item" onClick={onClose}>
-          <FaTimes aria-hidden="true" />
-          <span>Close chat</span>
+        <button type="button" className="simatu-provider-chat-menu-item" onClick={() => go('/activity/bookings')}>
+          <FaCalendarCheck aria-hidden="true" />
+          <span>View bookings</span>
         </button>
-        <button type="button" className="simatu-provider-chat-menu-item is-destructive" onClick={onDeleteChat}>
+        <button type="button" className="simatu-provider-chat-menu-item" onClick={() => { onClose(); onReport(); }}>
+          <FaFlag aria-hidden="true" />
+          <span>Report provider</span>
+        </button>
+        <button type="button" className="simatu-provider-chat-menu-item is-destructive" onClick={() => { onClose(); onDelete(); }}>
           <FaTrash aria-hidden="true" />
-          <span>Delete chat</span>
+          <span>Delete conversation</span>
         </button>
       </nav>
     </FloatingDialog>
