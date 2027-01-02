@@ -1,8 +1,8 @@
 import './ProviderChatThread.css';
-import React from 'react';
-import { FaArrowLeft, FaCheck, FaCheckDouble, FaPen, FaTrash } from 'react-icons/fa';
+import React, { useRef, useState } from 'react';
+import { FaArrowLeft, FaCheck, FaCheckDouble, FaEllipsisV, FaPen, FaTrash } from 'react-icons/fa';
 import { DockPanelBody, DockPanelHeader } from '../../shared/DockPanelPrimitives';
-import ProviderAvatar from './ProviderAvatar';
+import ProviderChatMenu from './ProviderChatMenu';
 import type { ProviderChatConversation } from './provider-chat.types';
 
 interface ProviderChatThreadProps {
@@ -13,13 +13,21 @@ interface ProviderChatThreadProps {
   editingMessageId: string | null;
   requestStatus: string;
   onBack: () => void;
+  onDeleteChat: () => void;
 }
 
-export default function ProviderChatThread({ conversation, threadOpen, messageActionsId, onMessageActionsChange, editingMessageId, requestStatus, onBack }: ProviderChatThreadProps) {
+export default function ProviderChatThread({ conversation, threadOpen, messageActionsId, onMessageActionsChange, editingMessageId, requestStatus, onBack, onDeleteChat }: ProviderChatThreadProps) {
+  const menuAnchorRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className={`simatu-conversations-view is-thread ${threadOpen ? 'is-current' : ''}`} aria-hidden={!threadOpen}>
       {conversation && <section className="simatu-conversation-thread" aria-label={conversation.provider + ' conversation'}>
-        <DockPanelHeader title={conversation.provider} leading={<div className="simatu-provider-thread-leading"><button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={onBack} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button><ProviderAvatar provider={conversation.provider} avatar={conversation.avatar} /></div>} />
+        <DockPanelHeader
+          title={conversation.provider}
+          leading={<button type="button" className="simatu-dock-panel-header-back" aria-label="Back to conversations" onClick={onBack} tabIndex={threadOpen ? 0 : -1}><FaArrowLeft aria-hidden="true" /></button>}
+          trailing={<button ref={menuAnchorRef} type="button" className="simatu-dock-panel-header-action" aria-label="Chat options" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} tabIndex={threadOpen ? 0 : -1}><FaEllipsisV aria-hidden="true" /></button>}
+        />
+        <ProviderChatMenu open={menuOpen && threadOpen} anchorRef={menuAnchorRef} onClose={() => setMenuOpen(false)} onDeleteChat={() => { setMenuOpen(false); onDeleteChat(); }} />
         <DockPanelBody className="simatu-conversation-messages" role="log" ariaLabel="Messages">
           {conversation.messages.map((message) => {
             const editable = message.sender === 'client' && !message.deleted && Boolean(message.createdAt) && Date.now() - (message.createdAt || 0) <= 5 * 60 * 1000;
