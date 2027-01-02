@@ -10,23 +10,33 @@ describe('My Profile page', () => {
   it('uses the shared category page shell and provides profile sections in the carousel', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('main')).toHaveClass('simatu-discovery-page-shell');
-    const carousel = screen.getByRole('group', { name: 'Profile sections' });
-    expect(within(carousel).getAllByRole('button')).toHaveLength(5);
+    const carousel = screen.getByRole('group', { name: 'Account' });
+    expect(within(carousel).getAllByRole('button')).toHaveLength(4);
     expect(within(carousel).getByRole('button', { name: 'Overview' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('changes the profile information when a carousel section is selected', () => {
+  it('consolidates saved providers and services inside the profile hub', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Addresses' }));
-    expect(screen.getByRole('heading', { name: 'Addresses' })).toBeInTheDocument();
-    expect(screen.getByText('Not added')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }));
+    expect(screen.getByRole('heading', { name: 'Saved for later' })).toBeInTheDocument();
+    expect(screen.getByText('Mandla Plumbing')).toBeInTheDocument();
+    expect(screen.getByText('Amara Hair Studio')).toBeInTheDocument();
   });
 
-  it('shows a distinct client identity and sample account information', () => {
+  it('opens the preferences section when reached through the former settings route', () => {
+    render(<MemoryRouter initialEntries={['/settings']}><MyProfilePage /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Your preferences' })).toBeInTheDocument();
+  });
+
+  it('opens the saved section when reached through the former saved route', () => {
+    render(<MemoryRouter initialEntries={['/saved']}><MyProfilePage /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Saved for later' })).toBeInTheDocument();
+  });
+
+  it('shows the client name as the page title rather than a generic My Profile label', () => {
     render(<MemoryRouter initialEntries={['/profile']}><MyProfilePage /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Naledi Khumalo' })).toBeInTheDocument();
-    expect(screen.getByText('Client account · Johannesburg')).toBeInTheDocument();
-    expect(screen.getByText(/Sample client information for UI review only/)).toBeInTheDocument();
+    expect(screen.queryByText('My Profile')).not.toBeInTheDocument();
   });
 
   it('keeps the hero fixed and makes only the page content vertically scrollable', () => {
