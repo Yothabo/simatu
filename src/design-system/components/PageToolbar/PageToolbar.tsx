@@ -13,11 +13,12 @@ export interface PageToolbarProps {
   onBack: () => void;
   backLabel?: string;
   actions?: readonly PageToolbarAction[];
+  actionsAfterBack?: boolean;
 }
 
-export default function PageToolbar({ onBack, backLabel = 'Go back', actions = [] }: PageToolbarProps) {
+export default function PageToolbar({ onBack, backLabel = 'Go back', actions = [], actionsAfterBack = false }: PageToolbarProps) {
   return (
-    <div className="simatu-page-toolbar" role="group" aria-label="Page actions">
+    <div className={`simatu-page-toolbar${actionsAfterBack ? " simatu-page-toolbar--actions-after-back" : ""}`} role="group" aria-label="Page actions">
       <button type="button" className="simatu-page-toolbar__back" aria-label={backLabel} onClick={onBack}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
       </button>
