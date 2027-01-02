@@ -5,13 +5,15 @@ export interface DockPanelHeaderProps {
   icon?: React.ReactNode;
   title: string;
   leading?: React.ReactNode;
+  trailing?: React.ReactNode;
 }
 
-export const DockPanelHeader: React.FC<DockPanelHeaderProps> = ({ icon, title, leading }) => (
+export const DockPanelHeader: React.FC<DockPanelHeaderProps> = ({ icon, title, leading, trailing }) => (
   <header className="simatu-dock-panel-header">
     {leading}
     {icon && <span className="simatu-dock-panel-header-icon" aria-hidden="true">{icon}</span>}
     <h2>{title}</h2>
+    {trailing}
   </header>
 );
 
